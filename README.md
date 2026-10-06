@@ -1,0 +1,2 @@
+# HSR-Battle-Simulator
+
