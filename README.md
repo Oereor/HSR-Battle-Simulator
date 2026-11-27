@@ -1,6 +1,6 @@
 # HSR-Battle-Simulator
 
-纯 headless 战斗引擎。使用 TypeScript 数据定义实体、Skill、Ability、Modifier 和 Task，由统一调度器处理自然行动、额外行动和追加能力。仓库包含一场可完整执行的人工战斗。
+TypeScript headless 战斗引擎。统一调度器处理自然行动、额外行动和追加能力，运行时用 Ability、Modifier、Task 和 Callback 组合效果。CLI 提供两个原创战斗场景。
 
 ## 运行与测试
 
@@ -12,9 +12,10 @@ pnpm typecheck
 pnpm test
 pnpm build
 pnpm battle 41
+pnpm battle --pack fixtures/hardening/arena.json 41
 ```
 
-CLI 输出 JSON，包含种子、结束状态、实例快照及结构化轨迹。种子 `41` 会完成从外壳到核心阶段的人工战斗。构建后也可以直接执行 `node dist/src/demo.js 41`。
+第一个场景展示多段命中、召唤、支付与阶段切换。第二个场景从原创 Arena JSON 转换，输出合法行动驱动的完整战斗及来源记录。JSON 包含结束状态、状态快照及带因果 ID 的轨迹。相同配置、种子和输入可以重放。
 
 ## 程序接口
 
@@ -27,6 +28,6 @@ const result = engine.run(chooseSyntheticAction);
 console.log(result, engine.snapshot().phase);
 ```
 
-交互式调用可执行 `run()`，在返回 `input` 时用 `submit({ skill, targets })` 提交输入，再继续推进。用 `request` 和 `cancel` 在步骤之间控制插入请求。`trace()` 提供带因果 ID 的事件，`diagnostics()` 提供结构化错误。观察者与轨迹开关可通过构造参数设置。
+交互式执行使用 `step()` 或 `run()` 推进。收到 `input` 后可查 `legalActions(actor)` 并提交 `submit({ skill, targets })`。插入使用 `request`，可用 `cancel` 或 `updateRequestPriority` 控制待处理请求。`inspectExecution()` 返回分离的执行帧和队列视图，`trace()` 与 `diagnostics()` 提供观察和错误数据。
 
-相同配置、种子及输入顺序可重放状态与轨迹。语义以人工测试验证的模拟器契约为准。 [架构](docs/architecture.md) · [战斗语义](docs/battle-semantics.md) · [调度](docs/scheduling.md) · [假设](docs/assumptions.md) · [证据登记](docs/RUNTIME_SEMANTICS.md)
+本轮 Hardening 的引擎、原创配置和证据覆盖见交付报告。指定商业游戏角色的执行与战斗验证仍未完成。 [交付报告](docs/hardening/final-report.md) · [验收矩阵](docs/hardening/acceptance-matrix.md) · [架构](docs/architecture.md) · [语义契约](docs/hardening/semantic-contracts.md) · [假设](docs/assumptions.md)

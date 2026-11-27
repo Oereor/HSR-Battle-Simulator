@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CombatSystems, type DamageFormula } from '../src/combat.js';
+import { CombatResolution, type DamageFormula } from '../src/resolution.js';
+import { ResourceLedger } from '../src/resources.js';
 import type { EntityInstance, Resource, ResourcePool, Team } from '../src/model.js';
 
 const energy = { kind: 'energy' } as const satisfies Resource;
@@ -40,119 +41,119 @@ function fixture(damage?: DamageFormula) {
     if (!entity) throw new Error(`Unknown fixture entity ${id}`);
     return entity;
   };
-  const systems = new CombatSystems({
+  const resources = new ResourceLedger({ getEntity, teamBP: pools });
+  const combat = new CombatResolution({
     getEntity,
-    stat: (id, stat) => getEntity(id).baseStats[stat],
-    teamBP: pools,
+    stat: (id, stat) => getEntity(id).baseStats[stat] ?? 0,
     ...(damage ? { damage } : {}),
   });
-  return { systems, actor, partner, target, noHealth };
+  return { resources, combat, actor, partner, target, noHealth };
 }
 
-describe('CombatSystems resources', () => {
+describe('ResourceLedger prototype invariants', () => {
   it('keeps energy, special energy, personal BP, and each team pool separate', () => {
-    const { systems, actor, partner, target } = fixture();
-    expect(systems.changeResource(actor.id, energy, 10)).toEqual({ resource: energy, value: 10, delta: 6 });
-    expect(systems.changeResource(actor.id, energy, 1)).toBeUndefined();
-    expect(systems.resource(actor.id, specialEnergy)).toBe(7);
-    expect(systems.changeResource(actor.id, entityBP, -2)).toEqual({ resource: entityBP, value: 2, delta: -2 });
-    expect(systems.resource(partner.id, entityBP)).toBe(4);
-    expect(systems.changeResource(actor.id, teamBP, -2)).toEqual({ resource: teamBP, team: 'allies', value: 1, delta: -2 });
-    expect(systems.resource(partner.id, teamBP)).toBe(1);
-    expect(systems.resource(target.id, teamBP)).toBe(1);
-    expect(systems.changeResource(target.id, teamBP, 2)?.team).toBe('enemies');
-    expect(systems.resource(actor.id, teamBP)).toBe(1);
+    const { resources, actor, partner, target } = fixture();
+    expect(resources.changeResource(actor.id, energy, 10)).toMatchObject({ resource: energy, value: 10, delta: 6 });
+    expect(resources.changeResource(actor.id, energy, 1)).toMatchObject({ requested: 1, delta: 0 });
+    expect(resources.resource(actor.id, specialEnergy)).toBe(7);
+    expect(resources.changeResource(actor.id, entityBP, -2)).toMatchObject({ resource: entityBP, value: 2, delta: -2 });
+    expect(resources.resource(partner.id, entityBP)).toBe(4);
+    expect(resources.changeResource(actor.id, teamBP, -2)).toMatchObject({ resource: teamBP, team: 'allies', value: 1, delta: -2 });
+    expect(resources.resource(partner.id, teamBP)).toBe(1);
+    expect(resources.resource(target.id, teamBP)).toBe(1);
+    expect(resources.changeResource(target.id, teamBP, 2)?.team).toBe('enemies');
+    expect(resources.resource(actor.id, teamBP)).toBe(1);
   });
 
   it('rejects overspending, missing pools, and prototype keys without mutation', () => {
-    const { systems, actor } = fixture();
-    expect(() => systems.changeResource(actor.id, energy, -5)).toThrow(/Insufficient energy/);
-    expect(() => systems.changeResource(actor.id, { kind: 'special', key: 'missing' }, 1)).toThrow(/Unknown special:missing/);
-    expect(() => systems.resource(actor.id, { kind: 'special', key: 'toString' })).toThrow(/Unknown special:toString/);
-    expect(() => systems.changeResource(actor.id, teamBP, NaN)).toThrow(RangeError);
-    expect(systems.resource(actor.id, energy)).toBe(4);
-    expect(systems.resource(actor.id, teamBP)).toBe(3);
+    const { resources, actor } = fixture();
+    expect(() => resources.changeResource(actor.id, energy, -5)).toThrow(/Insufficient .*energy/);
+    expect(() => resources.changeResource(actor.id, { kind: 'special', key: 'missing' }, 1)).toThrow(/Unknown .*missing/);
+    expect(() => resources.resource(actor.id, { kind: 'special', key: 'toString' })).toThrow(/Unknown .*toString/);
+    expect(() => resources.changeResource(actor.id, teamBP, NaN)).toThrow(RangeError);
+    expect(resources.resource(actor.id, energy)).toBe(4);
+    expect(resources.resource(actor.id, teamBP)).toBe(3);
   });
 
   it('aggregates duplicate costs and chooses the first complete affordable alternative', () => {
-    const { systems, actor } = fixture();
-    const plan = systems.planPayment(actor.id, [
+    const { resources, actor } = fixture();
+    const plan = resources.planPayment(actor.id, [
       [{ resource: energy, amount: 3 }, { resource: energy, amount: 2 }],
       [{ resource: energy, amount: 2 }, { resource: teamBP, amount: 2 }, { resource: energy, amount: 1 }],
       [{ resource: specialEnergy, amount: 1 }],
     ]);
     expect(plan).toEqual({ actor: actor.id, alternative: 1 });
-    expect(systems.resource(actor.id, energy)).toBe(4);
-    expect(systems.resource(actor.id, teamBP)).toBe(3);
-    expect(systems.pay(plan!)).toEqual([
+    expect(resources.resource(actor.id, energy)).toBe(4);
+    expect(resources.resource(actor.id, teamBP)).toBe(3);
+    expect(resources.pay(plan!)).toMatchObject([
       { resource: energy, value: 1, delta: -3 },
       { resource: teamBP, team: 'allies', value: 1, delta: -2 },
     ]);
-    expect(systems.resource(actor.id, specialEnergy)).toBe(7);
-    expect(() => systems.pay(plan!)).toThrow(/already committed/);
+    expect(resources.resource(actor.id, specialEnergy)).toBe(7);
+    expect(() => resources.pay(plan!)).toThrow(/already committed/);
   });
 
   it('revalidates every debit and leaves earlier pools intact when a later debit fails', () => {
-    const { systems, actor, partner } = fixture();
-    const plan = systems.planPayment(actor.id, [[{ resource: energy, amount: 3 }, { resource: teamBP, amount: 3 }]]);
+    const { resources, actor, partner } = fixture();
+    const plan = resources.planPayment(actor.id, [[{ resource: energy, amount: 3 }, { resource: teamBP, amount: 3 }]]);
     expect(plan).toBeDefined();
-    systems.changeResource(partner.id, teamBP, -1);
+    resources.changeResource(partner.id, teamBP, -1);
 
-    expect(() => systems.pay(plan!)).toThrow(/Insufficient teamBP/);
-    expect(systems.resource(actor.id, energy)).toBe(4);
-    expect(systems.resource(actor.id, teamBP)).toBe(2);
+    expect(() => resources.pay(plan!)).toThrow(/Insufficient .*teamBP/);
+    expect(resources.resource(actor.id, energy)).toBe(4);
+    expect(resources.resource(actor.id, teamBP)).toBe(2);
   });
 
   it('supports free costs and absent-resource fallback without a success mutation on total failure', () => {
-    const { systems, actor } = fixture();
+    const { resources, actor } = fixture();
     const absent = { kind: 'special', key: 'missing' } as const;
-    expect(systems.planPayment(actor.id, [[{ resource: absent, amount: 1 }]])).toBeUndefined();
-    const free = systems.planPayment(actor.id, undefined);
-    expect(systems.pay(free!)).toEqual([]);
-    const fallback = systems.planPayment(actor.id, [
+    expect(resources.planPayment(actor.id, [[{ resource: absent, amount: 1 }]])).toBeUndefined();
+    const free = resources.planPayment(actor.id, undefined);
+    expect(resources.pay(free!)).toEqual([]);
+    const fallback = resources.planPayment(actor.id, [
       [{ resource: absent, amount: 1 }],
       [{ resource: specialEnergy, amount: 1 }],
     ]);
     expect(fallback?.alternative).toBe(1);
-    expect(systems.pay(fallback!)).toEqual([{ resource: specialEnergy, value: 6, delta: -1 }]);
-    expect(systems.resource(actor.id, energy)).toBe(4);
+    expect(resources.pay(fallback!)).toMatchObject([{ resource: specialEnergy, value: 6, delta: -1 }]);
+    expect(resources.resource(actor.id, energy)).toBe(4);
   });
 });
 
-describe('CombatSystems health and toughness', () => {
+describe('CombatResolution prototype invariants', () => {
   it('uses shield first, reports actual damage and healing, and records death once', () => {
-    const { systems, actor, target } = fixture();
-    expect(systems.shield(target.id, 8)).toEqual({ value: 8, delta: 8 });
-    expect(systems.damage(actor.id, target.id, 2)).toEqual({ amount: 9, absorbed: 8, died: false });
-    expect(systems.heal(target.id, 100)).toBe(9);
-    expect(systems.directDamage(target.id, 100)).toEqual({ amount: 30, absorbed: 0, died: true });
+    const { combat, actor, target } = fixture();
+    expect(combat.shield(target.id, 8)).toEqual({ value: 8, delta: 8 });
+    expect(combat.resolveAttack({ actor: actor.id, target: target.id, power: 2 })).toMatchObject({ amount: 9, absorbed: 8, died: false });
+    expect(combat.heal(target.id, 100)).toBe(9);
+    expect(combat.directDamage(target.id, 100)).toMatchObject({ amount: 30, absorbed: 0, died: true });
     expect(target.alive).toBe(false);
-    expect(systems.directDamage(target.id, 1)).toEqual({ amount: 0, absorbed: 0, died: false });
-    expect(systems.heal(target.id, 100)).toBe(0);
-    expect(systems.shield(target.id, 10)).toEqual({ value: 0, delta: 0 });
+    expect(combat.directDamage(target.id, 1)).toMatchObject({ amount: 0, absorbed: 0, died: false });
+    expect(combat.heal(target.id, 100)).toBe(0);
+    expect(combat.shield(target.id, 10)).toEqual({ value: 0, delta: 0 });
   });
 
   it('supports a configurable formula and rejects invalid output before mutating state', () => {
-    const { systems, actor, target } = fixture(({ power, attack, defense }) => power + attack + defense);
-    expect(systems.damage(actor.id, target.id, 2)).toEqual({ amount: 15, absorbed: 0, died: false });
+    const { combat, actor, target } = fixture(({ power, attack, defense }) => power + attack + defense);
+    expect(combat.resolveAttack({ actor: actor.id, target: target.id, power: 2 })).toMatchObject({ amount: 15, absorbed: 0, died: false });
     const invalid = fixture(() => Infinity);
-    expect(() => invalid.systems.damage(invalid.actor.id, invalid.target.id, 1)).toThrow(/Damage must be finite/);
+    expect(() => invalid.combat.resolveAttack({ actor: invalid.actor.id, target: invalid.target.id, power: 1 })).toThrow(/Damage must be finite/);
     expect(invalid.target.health?.hp).toBe(30);
   });
 
   it('reports toughness break only on a positive-to-zero transition', () => {
-    const { systems, target } = fixture();
-    expect(systems.toughness(target.id, 2)).toEqual({ value: 8, delta: -2, broken: false });
-    expect(systems.toughness(target.id, 99)).toEqual({ value: 0, delta: -8, broken: true });
-    expect(systems.toughness(target.id, 1)).toEqual({ value: 0, delta: 0, broken: false });
+    const { combat, target } = fixture();
+    expect(combat.toughness(target.id, 2)).toEqual({ value: 8, delta: -2, broken: false });
+    expect(combat.toughness(target.id, 99)).toEqual({ value: 0, delta: -8, broken: true });
+    expect(combat.toughness(target.id, 1)).toEqual({ value: 0, delta: 0, broken: false });
   });
 
   it('ignores removed entities and missing health and toughness components', () => {
-    const { systems, actor, target, noHealth } = fixture();
+    const { combat, actor, target, noHealth } = fixture();
     target.removed = true;
-    expect(systems.damage(actor.id, target.id, 1)).toEqual({ amount: 0, absorbed: 0, died: false });
-    expect(systems.directDamage(noHealth.id, 100)).toEqual({ amount: 0, absorbed: 0, died: false });
-    expect(systems.toughness(noHealth.id, 10)).toEqual({ value: 0, delta: 0, broken: false });
+    expect(combat.resolveAttack({ actor: actor.id, target: target.id, power: 1 })).toMatchObject({ amount: 0, absorbed: 0, died: false });
+    expect(combat.directDamage(noHealth.id, 100)).toMatchObject({ amount: 0, absorbed: 0, died: false });
+    expect(combat.toughness(noHealth.id, 10)).toEqual({ value: 0, delta: 0, broken: false });
     expect(noHealth.alive).toBe(true);
   });
 });

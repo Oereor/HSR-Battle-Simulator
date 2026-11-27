@@ -130,7 +130,10 @@ describe('synthetic relay battle', () => {
       event.type === 'resourceChanged' && event.data.reason === 'payment' && event.skillId === 'rig-relay',
     );
     expect(payments.map(event => event.data)).toEqual([
-      { resource: { kind: 'teamBP' }, team: 'allies', delta: -1, value: 0, reason: 'payment' },
+      {
+        resource: { kind: 'teamBP' }, team: 'allies', delta: -1, value: 0, reason: 'payment',
+        before: 1, requested: -1, max: 5, previousMax: 5, poolKey: JSON.stringify(['teamBP', 'allies']),
+      },
     ]);
     expect(engine.snapshot().entities[0]?.special.charge).toEqual({ value: 2, max: 2 });
     expect(engine.snapshot().teamBP.allies.value).toBe(1);

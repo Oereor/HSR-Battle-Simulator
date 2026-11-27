@@ -1,0 +1,50 @@
+{
+  "$type": "Arena",
+  "phase": "testing-field",
+  "start": ["dispatcher", "survey-cart", "mechanic", "sentry", "sentry"],
+  "units": [
+    { "$type": "Unit", "name": "dispatcher", "side": "allies", "health": 20, "speed": 6, "initiative": 10, "moves": ["mark"] },
+    { "$type": "Unit", "name": "survey-cart", "side": "allies", "health": 16, "speed": 5, "initiative": 10, "moves": ["sweep"] },
+    { "$type": "Unit", "name": "mechanic", "side": "allies", "health": 15, "speed": 4, "initiative": 10, "moves": ["test"] },
+    { "$type": "Unit", "name": "sentry", "side": "enemies", "health": 18, "speed": 3, "initiative": 10, "moves": ["probe"] }
+  ],
+  "moves": [
+    { "$type": "Move", "name": "mark", "kind": "basic", "program": "mark-target", "selection": "enemy" },
+    { "$type": "Move", "name": "sweep", "kind": "skill", "program": "sweep-field", "selection": "none" },
+    { "$type": "Move", "name": "test", "kind": "basic", "program": "diagnose", "selection": "enemy" },
+    { "$type": "Move", "name": "probe", "kind": "basic", "program": "send-probe", "selection": "enemy" }
+  ],
+  "programs": [
+    {
+      "$type": "Program",
+      "name": "mark-target",
+      "parameters": { "force": 6 },
+      "body": [
+        { "$type": "Cue", "label": "Signal visible" },
+        { "$type": "Use", "snippet": "resolve", "args": { "amount": { "$type": "Input", "name": "force" } } }
+      ]
+    },
+    {
+      "$type": "Program",
+      "name": "sweep-field",
+      "body": [{ "$type": "Damage", "target": { "$type": "Opponents" }, "amount": { "$type": "Value", "number": 2 } }]
+    },
+    {
+      "$type": "Program",
+      "name": "diagnose",
+      "enter": [{ "$type": "Heal", "target": { "$type": "Source" }, "amount": { "$type": "Value", "number": 1 } }],
+      "body": [{ "$type": "Call", "program": "mark-target", "args": { "force": { "$type": "Value", "number": 4 } } }]
+    },
+    {
+      "$type": "Program",
+      "name": "send-probe",
+      "body": [{ "$type": "Use", "snippet": "resolve", "args": { "amount": { "$type": "Value", "number": 2 } } }]
+    }
+  ],
+  "snippets": [{
+    "$type": "Snippet",
+    "name": "resolve",
+    "inputs": ["amount"],
+    "body": [{ "$type": "Damage", "target": { "$type": "Selection" }, "amount": { "$type": "Input", "name": "amount" } }]
+  }]
+}

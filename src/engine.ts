@@ -1,15 +1,23 @@
-import { CombatSystems, type DamageFormula, validateCosts } from './combat.js';
+import { CombatResolution, type DamageContext, type DamageFormula } from './resolution.js';
+import { statNames } from './model.js';
 import type {
   AbilityDefinition, AbilityExecution, ActionInput, ActionRequest, BattleConfig, BattleEvent, BattleState, Call,
   EntityDefinition, EntityId, EntityInstance, EventIdentity, EventPayloads, EventType, ExecutionContext, Flag,
-  HitDefinition, InsertOptions, ModifierDefinition, ModifierInstance, Outcome, ResourcePool, SkillDefinition, Stat,
+  InsertOptions, LegalAction, ModifierDefinition, Outcome, ResourcePool, Scalar, SkillDefinition, Stat,
   StepResult, Target, Task, TaskListTemplate, Team,
 } from './model.js';
 import {
   BattleError, Evaluators, finite, type Diagnostic, type RandomSource, type RuntimeContext, SeededRandom,
   TaskRegistry, variables,
 } from './runtime.js';
-import { BattleEventScheduler, type RequestKind, type SettlementWindow } from './scheduler.js';
+import { BattleEventScheduler, distanceAfterElapsed, type RequestKind, type SchedulerStrategy, type SettlementWindow } from './scheduler.js';
+import { frameWindow, type AbilityFrame, type ActionFrame, type AttackFrame, type AttackTask, type DetachedModifier, type Frame, type Instruction, type Pending, type PreparationFrame, type TargetedTask } from './execution.js';
+import { ModifierRuntime } from './modifiers.js';
+import { ActionRules, validateSkillDefinition } from './actions.js';
+import { assertCallbackEvent, captureListeners, EventJournal } from './events.js';
+import type { RuntimeExtensions } from './extensions.js';
+import { defined, definitionIndex as index, EntityRegistry, pool } from './state.js';
+import { ResourceLedger, type ResourceReceipt, validateResourceCosts } from './resources.js';
 
 export interface BattleOptions {
   readonly seed?: number;
@@ -18,55 +26,8 @@ export interface BattleOptions {
   readonly trace?: boolean;
   readonly observer?: (event: BattleEvent) => void;
   readonly damage?: DamageFormula;
-}
-
-interface Pending extends ActionRequest {
-  readonly id: string;
-  context: RuntimeContext;
-}
-
-interface ActionFrame {
-  readonly kind: RequestKind;
-  context: RuntimeContext;
-  input?: ActionInput;
-  gaugeReset?: true;
-}
-
-interface Listener {
-  readonly modifier: ModifierInstance;
-  readonly callback: ModifierInstance['callbacks'][number];
-}
-
-type Frame =
-  | { readonly kind: 'tasks'; readonly context: RuntimeContext; readonly tasks: readonly Task[]; readonly cursor: number }
-  | { readonly kind: 'event'; readonly context: RuntimeContext; readonly event: BattleEvent; readonly listeners: readonly Listener[]; readonly cursor: number }
-  | { readonly kind: 'continuation'; readonly context: RuntimeContext; readonly resume: () => void };
-
-function index<T extends { readonly id: string }>(definitions: readonly T[], label: string): Map<string, T> {
-  const result = new Map<string, T>();
-  for (const definition of definitions) {
-    if (definition.id.length === 0 || result.has(definition.id)) throw new Error('Invalid or duplicate ' + label + ' ID ' + definition.id);
-    result.set(definition.id, definition);
-  }
-  return result;
-}
-
-function defined<T>(definitions: ReadonlyMap<string, T>, id: string, label: string): T {
-  const value = definitions.get(id);
-  if (value === undefined) throw new Error('Unknown ' + label + ' ' + id);
-  return value;
-}
-
-function nonnegative(value: number, label: string): number {
-  if (finite(value, label) < 0) throw new RangeError(label + ' must be nonnegative');
-  return value;
-}
-
-function pool(value: Readonly<ResourcePool>, label: string): ResourcePool {
-  const { max } = value;
-  const amount = nonnegative(value.value, label);
-  if (amount > nonnegative(max, label)) throw new RangeError(label + ' exceeds its maximum');
-  return { value: amount, max };
+  readonly extensions?: RuntimeExtensions;
+  readonly scheduler?: SchedulerStrategy<ActionRequest & { readonly id: string; readonly source: ExecutionContext }>;
 }
 
 function context(actor: EntityId, targets: readonly EntityId[] = []): RuntimeContext {
@@ -81,18 +42,20 @@ export class BattleEngine {
   private readonly skills: Map<string, SkillDefinition>;
   private readonly modifierDefinitions: Map<string, ModifierDefinition>;
   private readonly templates: Map<string, TaskListTemplate>;
-  private readonly entities = new Map<EntityId, EntityInstance>();
-  private readonly modifiers = new Map<string, ModifierInstance>();
+  private readonly entities: EntityRegistry;
+  private readonly modifiers: ModifierRuntime;
   private readonly teamBP: Record<Team, ResourcePool>;
-  private readonly scheduler = new BattleEventScheduler<Pending>();
+  private readonly scheduler: BattleEventScheduler<Pending>;
   private readonly frames: Frame[] = [];
   private emissions: Frame[] = [];
   private readonly externalFrames: Frame[][] = [];
-  private readonly events: BattleEvent[] = [];
+  private readonly journal: EventJournal;
   private readonly issues: Diagnostic[] = [];
   private readonly counters = new Map<string, number>();
-  private readonly combat: CombatSystems;
+  private readonly combat: CombatResolution;
+  private readonly ledger: ResourceLedger;
   private readonly evaluators: Evaluators;
+  private readonly actionRules: ActionRules;
   private readonly tasks: TaskRegistry;
   private readonly random: RandomSource;
   private readonly options: BattleOptions;
@@ -100,122 +63,193 @@ export class BattleEngine {
   private natural: ActionFrame | undefined;
   private clock = 0;
   private phase: string;
+  private wave: number;
   private outcome: Outcome | undefined;
   private operation = 0;
   private busy = false;
-  private processing = false;
+  private processing: SettlementWindow | undefined;
   private failure: BattleError | undefined;
 
   constructor(configuration: BattleConfig, options: BattleOptions = {}) {
     const config = structuredClone(configuration);
     this.options = { ...options };
+    this.journal = new EventJournal(options.trace !== false);
+    this.scheduler = new BattleEventScheduler(this.schedulerStrategy(options.scheduler));
     this.random = options.rng ?? new SeededRandom(options.seed ?? 1);
     this.budget = options.maxOperations ?? 100_000;
     if (!Number.isSafeInteger(this.budget) || this.budget < 1) throw new RangeError('maxOperations must be a positive safe integer');
     this.entityDefinitions = index(config.entities, 'entity definition');
+    this.entities = new EntityRegistry(this.entityDefinitions, () => this.nextId('e'));
     this.abilityDefinitions = index(config.abilities, 'ability');
     this.skills = index(config.skills ?? [], 'skill');
     this.modifierDefinitions = index(config.modifiers ?? [], 'modifier');
+    this.modifiers = new ModifierRuntime(this.modifierDefinitions, () => this.nextId('m'));
     this.templates = index(config.templates ?? [], 'template');
     this.phase = config.phase ?? 'start';
+    this.wave = config.wave ?? 1;
+    if (!Number.isSafeInteger(this.wave) || this.wave < 1) throw new RangeError('Wave must be a positive integer');
     this.teamBP = {
       allies: pool(config.teamBP?.allies ?? { value: 0, max: 5 }, 'allies BP'),
       enemies: pool(config.teamBP?.enemies ?? { value: 0, max: 5 }, 'enemies BP'),
     };
-    this.combat = new CombatSystems({
+    this.ledger = new ResourceLedger({ getEntity: id => this.entity(id), teamBP: this.teamBP });
+    this.combat = new CombatResolution({
       getEntity: id => this.entity(id),
       stat: (id, stat) => this.stat(id, stat),
-      teamBP: this.teamBP,
+      random: () => this.roll(),
       ...(options.damage ? { damage: options.damage } : {}),
     });
-    this.evaluators = new Evaluators({
+    const read: ConstructorParameters<typeof Evaluators>[0] = {
       entities: () => this.entities.values(),
       entity: id => this.entity(id),
+      entityVariable: (id, name) => this.entities.variable(id, name),
       stat: (id, stat) => this.stat(id, stat),
-      resource: (id, resource) => this.combat.resource(id, resource),
+      resource: (id, resource) => this.ledger.resource(id, resource),
       modifier: (id, definition) => this.owned(id).some(m => m.definitionId === definition),
       phase: () => this.phase,
-      random: () => {
-        const result = this.random.next();
-        if (!(result >= 0 && result < 1)) throw new RangeError('RNG output must be in [0, 1)');
-        return result;
-      },
+      random: () => this.roll(),
+    };
+    const extensions = options.extensions;
+    this.evaluators = new Evaluators(read, extensions && {
+      ...(extensions.tasks && { tasks: { ...extensions.tasks } }),
+      ...(extensions.targets && { targets: { ...extensions.targets } }),
+      ...(extensions.expressions && { expressions: { ...extensions.expressions } }),
+      ...(extensions.predicates && { predicates: { ...extensions.predicates } }),
     });
+    this.actionRules = new ActionRules(this.skills, {
+      entity: read.entity, entities: read.entities,
+      available: id => this.available(id), flag: (id, flag) => this.hasFlag(id, flag),
+    }, new Evaluators({ ...read, random: () => { throw new Error('Randomness is unavailable in skill eligibility and costs'); } }), this.ledger);
     this.tasks = this.createTasks();
     for (const skill of this.skills.values()) {
       defined(this.abilityDefinitions, skill.ability, 'ability');
-      validateCosts(skill.costs);
+      if (skill.prepareAbility !== undefined) defined(this.abilityDefinitions, skill.prepareAbility, 'preparation ability');
+      validateSkillDefinition(skill);
+      for (const costs of [skill.costs, ...(skill.costOverrides ?? []).map(rule => rule.costs)]) {
+        validateResourceCosts(costs?.map(alternative => alternative.map(line => ({
+          resource: line.resource, amount: typeof line.amount === 'number' ? line.amount : 0,
+        }))));
+      }
+    }
+    for (const ability of this.abilityDefinitions.values()) {
+      if (ability.actorPolicy !== undefined && !['requiresActor', 'committed'].includes(ability.actorPolicy)) {
+        throw new Error('Unsupported ability actor policy in ' + ability.id);
+      }
+      for (const value of [...Object.values(ability.parameters ?? {}), ...Object.values(ability.variables ?? {})]) {
+        if (typeof value === 'number') finite(value, 'Ability variable');
+        else if (typeof value !== 'string' && typeof value !== 'boolean') throw new Error('Unsupported scalar in ' + ability.id);
+      }
     }
     for (const definition of this.modifierDefinitions.values()) {
-      for (const value of [definition.duration, definition.maxStacks]) {
-        if (value !== undefined && (!Number.isSafeInteger(value) || value < 1)) {
-          throw new RangeError('Modifier duration and stack cap must be positive integers');
+      for (const flag of definition.flags ?? []) {
+        if (!['noAction', 'noSkill', 'noUltimate'].includes(flag)) throw new Error('Unsupported modifier flag ' + flag);
+      }
+      for (const callback of definition.callbacks ?? []) {
+        assertCallbackEvent(callback.event);
+        finite(callback.priority ?? 0, 'Callback priority');
+      }
+      for (const hook of definition.damageHooks ?? []) {
+        finite(hook.priority ?? 0, 'Damage hook priority');
+        if (!['attacker', 'defender'].includes(hook.as) || !['multiply', 'add', 'prevent'].includes(hook.adjustment.kind)) {
+          throw new Error('Unsupported damage hook in modifier ' + definition.id);
         }
       }
-      for (const callback of definition.callbacks ?? []) finite(callback.priority ?? 0, 'Callback priority');
       for (const value of Object.values(definition.stats ?? {})) finite(value, 'Modifier stat');
     }
-    for (const id of config.initial) this.spawn(id);
+    for (const template of this.templates.values()) {
+      if (!Array.isArray(template.parameters) || Array.from(template.parameters)
+        .some(name => typeof name !== 'string' || !name.trim())) {
+        throw new Error('Invalid parameters in template ' + template.id);
+      }
+      if (new Set(template.parameters).size !== template.parameters.length) throw new Error('Duplicate parameters in template ' + template.id);
+    }
+    this.later(context(''), { op: 'battleStart' });
+    const initial = config.initial.map(id => this.spawn(id));
+    for (let i = initial.length - 1; i >= 0; i--) {
+      const entity = this.entity(initial[i]!);
+      this.installInitialModifiers(entity.id, defined(this.entityDefinitions, entity.definitionId, 'entity definition'));
+    }
   }
 
   snapshot(): BattleState {
+    const entityVariables = this.entities.variableSnapshot();
     return structuredClone({
       clock: this.clock,
       phase: this.phase,
+      wave: this.wave,
       ...(this.outcome === undefined ? {} : { outcome: this.outcome }),
       window: this.window(),
       entities: [...this.entities.values()],
+      ...(entityVariables === undefined ? {} : { entityVariables }),
       modifiers: [...this.modifiers.values()].map(modifier => ({
         ...modifier, variables: Object.fromEntries(modifier.variables),
       })),
       teamBP: this.teamBP,
       pendingRequests: this.scheduler.pending().map(request => request.id),
+      shields: Object.fromEntries([...this.entities.values()].map(entity => [entity.id, this.combat.shields(entity.id)])),
     });
   }
 
-  trace(): readonly BattleEvent[] { return structuredClone(this.events); }
+  trace(): readonly BattleEvent[] { return this.journal.trace(); }
   diagnostics(): readonly Diagnostic[] { return structuredClone(this.issues); }
 
   step(): StepResult {
     this.checkAvailable();
     if (this.outcome !== undefined && this.frames.length === 0) return { kind: 'finished', outcome: this.outcome };
     if (this.frames.length === 0) this.frames.push(...(this.externalFrames.shift() ?? []));
-    const frame = this.frames.pop();
-    if (frame) {
-      this.perform(frame.context, () => this.resume(frame));
+    const window = this.window();
+    const pending = this.selectPending(window);
+    if (pending) {
+      this.perform(pending.context, () => this.activate(pending), false, window);
       return progressing;
     }
-    const pending = this.scheduler.take(this.window());
-    if (pending) {
-      this.perform(pending.context, () => this.activate(pending));
+    const frame = this.frames.at(-1);
+    if (frame) {
+      const sourceRef = frame.kind === 'tasks' ? frame.tasks[frame.cursor]?.sourceRef : undefined;
+      const diagnosticContext = sourceRef ? { ...frame.context, identity: { ...frame.context.identity, sourceRef } } : frame.context;
+      this.perform(diagnosticContext, () => {
+        this.frames.pop();
+        this.resume(frame);
+      }, false, window);
       return progressing;
     }
     const outcome = this.detectOutcome();
     if (this.natural) {
       const action = this.natural;
-      if (outcome || !this.canTakeNaturalSkill(action.context.identity.actor)) {
+      if (outcome || !this.guardedRule(() => this.actionRules.hasLegal(action.context.identity.actor, 'natural'), action.context)) {
         this.perform(action.context, () => this.endTurn(action));
         return progressing;
       }
       if (!action.input) return { kind: 'input', actor: action.context.identity.actor };
       const { input } = action;
-      delete action.input;
-      const error = this.skillError(action.context.identity.actor, input.skill, input.targets ?? [], 'natural');
+      const error = this.guardedRule(() => this.actionRules.error(action.context.identity.actor, input.skill, input.targets ?? [], 'natural'), action.context);
       if (error) {
+        delete action.input;
         this.issues.push(this.diagnostic('input', 'Reserved input invalidated: ' + error, action.context));
         return { kind: 'input', actor: action.context.identity.actor };
       }
-      this.perform(action.context, () => this.startAction(action, input.targets ?? [], input.skill));
+      this.perform(action.context, () => {
+        delete action.input;
+        this.prepareAction(action, input.targets ?? [], input.skill);
+      }, false, 'prepareAction');
       return progressing;
     }
     if (outcome) {
+      const retained = this.scheduler.pending()[0];
+      if (retained) {
+        this.perform(retained.context, () => {
+          this.scheduler.cancel(retained.id);
+          this.cancelled(retained, 'battle-ended');
+        }, false, 'cleanup');
+        return progressing;
+      }
       this.perform(undefined, () => {
         this.outcome = outcome;
         this.emit('battleEnded', { outcome });
       });
       return progressing;
     }
-    if (!this.scheduler.canAdvance(this.window())) return { kind: 'stalled' };
+    if (!this.guardedRule(() => this.scheduler.canAdvance(this.window()))) return { kind: 'stalled' };
     this.perform(undefined, () => this.reserveNatural());
     if (!this.natural) return { kind: 'stalled' };
     return progressing;
@@ -224,10 +258,10 @@ export class BattleEngine {
   submit(input: ActionInput): void {
     this.checkAvailable();
     const action = this.natural;
-    if (!action || this.frames.length || this.externalFrames.length || this.scheduler.peek('beforeSkill') || action.input) {
+    if (!action || this.frames.length || this.externalFrames.length || this.selectPending('beforeSkill') || action.input) {
       throw new BattleError(this.diagnostic('input', 'No natural input window is open'));
     }
-    const error = this.skillError(action.context.identity.actor, input.skill, input.targets ?? [], 'natural');
+    const error = this.guardedRule(() => this.actionRules.error(action.context.identity.actor, input.skill, input.targets ?? [], 'natural'), action.context);
     if (error) throw new BattleError(this.diagnostic('input', error, action.context));
     action.input = structuredClone(input);
   }
@@ -270,7 +304,9 @@ export class BattleEngine {
   }
 
   private window(): SettlementWindow {
-    if (this.processing || this.frames.length || this.externalFrames.length) return 'executing';
+    if (this.processing) return this.processing;
+    const frame = this.frames.at(-1) ?? this.externalFrames[0]?.at(-1);
+    if (frame) return frameWindow(frame);
     return this.natural ? 'beforeSkill' : 'idle';
   }
 
@@ -280,12 +316,13 @@ export class BattleEngine {
   }
 
   private diagnostic(code: Diagnostic['code'], message: string, ctx?: RuntimeContext): Diagnostic {
-    return { code, message, time: this.clock, operation: this.operation, ...(ctx ? { context: ctx.identity } : {}) };
+    return { code, message, time: this.clock, operation: this.operation, ...(ctx ? { context: structuredClone(ctx.identity) } : {}), ...(ctx?.requestId === undefined ? {} : { requestId: ctx.requestId }) };
   }
 
-  private perform<T>(ctx: RuntimeContext | undefined, fn: () => T, external = false): T {
+  private perform<T>(ctx: RuntimeContext | undefined, fn: () => T, external = false, window = this.window()): T {
     const previousFrames = this.frames.length;
-    this.busy = this.processing = true;
+    this.busy = true;
+    this.processing = window;
     this.operation++;
     try {
       if (this.operation > this.budget) throw new BattleError(this.diagnostic('budget', 'Battle execution budget exceeded', ctx));
@@ -294,7 +331,7 @@ export class BattleEngine {
       this.failure = cause instanceof BattleError ? cause : new BattleError(
         this.diagnostic('execution', cause instanceof Error ? cause.message : String(cause), ctx), { cause },
       );
-      this.issues.push(this.failure.diagnostic);
+      this.issues.push(structuredClone(this.failure.diagnostic));
       throw this.failure;
     } finally {
       for (let i = this.emissions.length - 1; i >= 0; i--) this.frames.push(this.emissions[i]!);
@@ -302,8 +339,15 @@ export class BattleEngine {
       if (external && this.frames.length > previousFrames) {
         this.externalFrames.push(this.frames.splice(previousFrames));
       }
-      this.busy = this.processing = false;
+      this.busy = false;
+      this.processing = undefined;
     }
+  }
+
+  private roll(): number {
+    const value = this.random.next();
+    if (!(value >= 0 && value < 1)) throw new RangeError('RNG output must be in [0, 1)');
+    return value;
   }
 
   private nextId(prefix: string): string {
@@ -312,21 +356,19 @@ export class BattleEngine {
     return prefix + n;
   }
 
-  private entity(id: EntityId): EntityInstance { return defined(this.entities, id, 'entity'); }
+  private entity(id: EntityId): EntityInstance { return this.entities.get(id); }
 
   private available(id: EntityId): boolean {
-    const entity = this.entities.get(id);
-    return entity?.alive === true && !entity.removed;
+    return this.entities.available(id);
   }
 
-  private owned(owner: EntityId): ModifierInstance[] {
-    return [...this.modifiers.values()].filter(modifier => modifier.owner === owner);
-  }
+  private owned(owner: EntityId) { return this.modifiers.owned(owner); }
 
   private hasFlag(id: EntityId, flag: Flag): boolean { return this.owned(id).some(modifier => modifier.flags.includes(flag)); }
 
   private stat(id: EntityId, stat: Stat): number {
-    let value = this.entity(id).baseStats[stat];
+    if (!statNames.includes(stat)) throw new Error('Unsupported battle stat ' + stat);
+    let value = this.entity(id).baseStats[stat] ?? 0;
     for (const modifier of this.owned(id)) {
       const definition = defined(this.modifierDefinitions, modifier.definitionId, 'modifier');
       value += (definition.stats?.[stat] ?? 0) * modifier.stacks;
@@ -335,34 +377,9 @@ export class BattleEngine {
   }
 
   private emit<K extends EventType>(type: K, data: EventPayloads[K], ctx?: RuntimeContext, extra?: Partial<EventIdentity>): BattleEvent {
-    const id = this.nextId('ev');
-    const identity = ctx?.identity;
-    const event = {
-      id, type, time: this.clock, data,
-      ...(identity?.actor !== undefined ? { actor: identity.actor } : {}),
-      ...(identity?.targets.length ? { targets: identity.targets } : {}),
-      ...(identity?.actionId !== undefined ? { actionId: identity.actionId } : {}),
-      ...(identity?.executionId !== undefined ? { executionId: identity.executionId } : {}),
-      ...(identity?.skillId !== undefined ? { skillId: identity.skillId } : {}),
-      ...(identity?.abilityId !== undefined ? { abilityId: identity.abilityId } : {}),
-      ...(identity?.modifierId !== undefined ? { modifierId: identity.modifierId } : {}),
-      ...(identity?.causeId !== undefined ? { causeId: identity.causeId } : {}),
-      ...(ctx?.requestId !== undefined ? { requestId: ctx.requestId } : {}),
-      ...(ctx?.attackId !== undefined ? { attackId: ctx.attackId } : {}),
-      ...(ctx?.hitId !== undefined ? { hitId: ctx.hitId } : {}),
-      ...extra,
-    } as BattleEvent;
-    if (this.options.trace !== false) this.events.push(event);
-    const listeners: Listener[] = [];
-    if (type !== 'battleEnded') {
-      for (const modifier of this.modifiers.values()) {
-        for (const callback of modifier.callbacks) {
-          if (callback.event === type) listeners.push({ modifier, callback });
-        }
-      }
-    }
+    const event = this.journal.publish(this.nextId('ev'), this.clock, type, data, ctx, extra);
+    const listeners = captureListeners(type, this.modifiers.values());
     if (listeners.length) {
-      listeners.sort((a, b) => (b.callback.priority ?? 0) - (a.callback.priority ?? 0));
       this.emissions.push({ kind: 'event', context: ctx ?? context(''), event, listeners, cursor: 0 });
     }
     if (this.options.observer) {
@@ -375,38 +392,103 @@ export class BattleEngine {
     return event;
   }
 
+  private deferEmissions(start: number): void {
+    for (const frame of this.emissions.splice(start).reverse()) this.frames.push(frame);
+  }
+
   private caused(ctx: RuntimeContext, event: BattleEvent): RuntimeContext {
     return { ...ctx, identity: { ...ctx.identity, causeId: event.id } };
   }
 
-  private later(ctx: RuntimeContext, resume: () => void): void {
-    this.frames.push({ kind: 'continuation', context: ctx, resume });
+  inspectExecution() {
+    const describe = (frame: Frame) => structuredClone({ ...frame, window: frameWindow(frame) });
+    return {
+      window: this.window(),
+      frames: this.frames.map(describe).reverse(),
+      queuedInputFrames: this.externalFrames.map(batch => batch.map(describe).reverse()),
+      natural: structuredClone(this.natural),
+      pending: this.scheduler.scheduled().map(({ request, ...order }) => ({
+        ...order, actor: request.actor, source: request.source, targets: request.targets ?? [],
+        ...(request.ability ? { ability: request.ability } : {}),
+        ...(request.skill ? { skill: request.skill } : {}),
+      })),
+    };
   }
 
-  private taskList(ctx: RuntimeContext, tasks: readonly Task[]): void {
-    if (tasks.length) this.frames.push({ kind: 'tasks', context: ctx, tasks, cursor: 0 });
+  private schedulerStrategy(strategy: BattleOptions['scheduler']): SchedulerStrategy<Pending> {
+    if (!strategy) return {};
+    const safe = ({ request: { context: _context, ...request }, ...meta }: Parameters<NonNullable<SchedulerStrategy<Pending>['eligible']>>[0]) =>
+      Object.freeze({ ...meta, request: Object.freeze(structuredClone(request)) });
+    const { eligible, canPreempt, priority, blocksAdvance } = strategy;
+    return {
+      ...(eligible && { eligible: (candidate, window) => eligible(safe(candidate), window) }),
+      ...(canPreempt && { canPreempt: (candidate, window) => canPreempt(safe(candidate), window) }),
+      ...(priority && { priority: (candidate, window) => priority(safe(candidate), window) }),
+      ...(blocksAdvance && { blocksAdvance: candidate => blocksAdvance(safe(candidate)) }),
+    };
+  }
+
+  private guardedRule<T>(read: () => T, ctx?: RuntimeContext): T {
+    const prior = this.busy;
+    this.busy = true;
+    try {
+      return read();
+    } catch (cause) {
+      return this.perform(ctx, () => { throw cause; });
+    } finally {
+      this.busy = prior;
+    }
+  }
+
+  private selectPending(window: SettlementWindow): Pending | undefined {
+    return this.guardedRule(() => this.scheduler.peek(window));
+  }
+
+  updateRequestPriority(id: string, priority: number): boolean {
+    this.checkAvailable();
+    if (!Number.isFinite(priority)) throw new BattleError(this.diagnostic('input', 'Invalid request priority'));
+    return this.scheduler.updatePriority(id, priority);
+  }
+
+  private later(context: RuntimeContext, instruction: Instruction): void {
+    this.frames.push({ kind: 'instruction', context, instruction });
+  }
+
+  private taskList(ctx: RuntimeContext, tasks: readonly Task[], ability = ctx.activeAbility): void {
+    if (tasks.length) this.frames.push({ kind: 'tasks', context: ctx, tasks, cursor: 0, window: ctx.window ?? 'ability', ...(ability && { ability }) });
   }
 
   private resume(frame: Frame): void {
     const ctx = frame.context;
     switch (frame.kind) {
-      case 'continuation': frame.resume(); break;
+      case 'instruction':
+        this.executeInstruction(frame.instruction, ctx);
+        break;
       case 'tasks': {
+        if (frame.ability && !this.abilityCanRun(frame.ability, ctx)) break;
         const next = frame.cursor + 1;
         if (next < frame.tasks.length) this.frames.push({ ...frame, cursor: next });
-        this.tasks.execute(frame.tasks[frame.cursor]!, ctx);
+        const task = frame.tasks[frame.cursor]!;
+        const taskContext = task.sourceRef ? { ...ctx, identity: { ...ctx.identity, sourceRef: task.sourceRef } } : ctx;
+        this.tasks.execute(task, taskContext);
         break;
       }
       case 'event': {
         const next = frame.cursor + 1;
         if (next < frame.listeners.length) this.frames.push({ ...frame, cursor: next });
-        const { modifier, callback } = frame.listeners[frame.cursor]!;
-        if (!this.modifiers.has(modifier.id)) break;
+        const callbackRef = frame.listeners[frame.cursor]!;
+        const modifier = this.modifiers.get(callbackRef.modifierId);
+        if (!modifier) break;
+        const callback = modifier.callbacks[callbackRef.index]!;
+        const { attacker: _currentAttacker, ...publisher } = ctx.identity;
         const callbackCtx: RuntimeContext = {
-          ...ctx,
-          modifier,
+          window: 'callback', modifier,
+          callback: new Map(Object.entries(callback.variables ?? {})),
+          scopeOwners: { callback: modifier.owner },
           identity: {
-            ...ctx.identity, actor: modifier.owner, modifierId: modifier.id, event: frame.event, causeId: frame.event.id,
+            ...publisher, actor: modifier.owner, modifierId: modifier.id,
+            callbackId: this.nextId('cb'), callbackOwner: modifier.owner, callbackSource: modifier.source,
+            event: frame.event, causeId: frame.event.id,
           },
         };
         if (!callback.when || this.evaluators.predicate(callback.when, callbackCtx)) {
@@ -419,69 +501,86 @@ export class BattleEngine {
 
   private spawn(definitionId: string, summoner?: EntityId, team?: Team, ctx?: RuntimeContext): EntityId {
     const definition = defined(this.entityDefinitions, definitionId, 'entity definition');
-    const id = this.nextId('e');
-    const { hp, toughness, action, energy, entityBP } = definition;
-    if (hp !== undefined && nonnegative(hp, 'HP') === 0) throw new RangeError('Maximum HP must be positive');
-    const entity: EntityInstance = {
-      id, definitionId, kind: definition.kind, team: team ?? definition.team, alive: true, removed: false,
-      ...(summoner === undefined ? {} : { summoner }),
-      ...(hp === undefined ? {} : { health: { hp, max: hp, shield: 0 } }),
-      ...(toughness === undefined ? {} : { toughness: pool({ value: toughness, max: toughness }, 'Toughness') }),
-      baseStats: {
-        attack: nonnegative(definition.stats?.attack ?? 0, 'Attack'),
-        defense: nonnegative(definition.stats?.defense ?? 0, 'Defense'),
-        speed: nonnegative(definition.stats?.speed ?? 0, 'Speed'),
-      },
-      ...(energy === undefined ? {} : { energy: pool(energy, 'Energy') }),
-      ...(entityBP === undefined ? {} : { entityBP: pool(entityBP, 'Entity BP') }),
-      special: Object.fromEntries(Object.entries(definition.special ?? {}).map(([key, value]) => [key, pool(value, key)])),
-      skills: definition.skills ?? [],
-      ...(action === undefined ? {} : { action: {
-        gauge: nonnegative(action.gauge, 'Action gauge'),
-        remaining: nonnegative(action.initial ?? action.gauge, 'Initial action gauge'),
-      } }),
-    };
-    if (entity.action?.gauge === 0) throw new RangeError('Action gauge must be positive');
-    for (const skill of entity.skills) defined(this.skills, skill, 'skill');
+    for (const skill of definition.skills ?? []) defined(this.skills, skill, 'skill');
     for (const modifier of definition.modifiers ?? []) defined(this.modifierDefinitions, modifier, 'modifier');
-    this.entities.set(id, entity);
-    const ownCtx = context(id);
-    const spawnEvent = ctx && this.emit('entitySpawned', { definitionId }, ctx, { target: id });
-    for (const modifier of definition.modifiers ?? []) {
-      this.addModifier(id, modifier, spawnEvent ? this.caused(ownCtx, spawnEvent) : ownCtx, ctx !== undefined);
+    const { id } = this.entities.spawn(definitionId, summoner, team);
+    if (ctx) {
+      const spawnEvent = this.emit('entitySpawned', { definitionId }, ctx, { target: id });
+      this.installInitialModifiers(id, definition, spawnEvent);
     }
     return id;
   }
 
-  private addModifier(owner: EntityId, id: string, ctx: RuntimeContext, notify = true): void {
-    const definition = defined(this.modifierDefinitions, id, 'modifier');
-    const source = ctx.identity.actor;
-    const existing = definition.stacking === 'refresh' || definition.stacking === 'stack'
-      ? this.owned(owner).find(m => m.definitionId === id && m.source === source)
-      : undefined;
-    if (existing) {
-      if (definition.stacking === 'stack') existing.stacks = Math.min(definition.maxStacks ?? Number.MAX_SAFE_INTEGER, existing.stacks + 1);
-      if (definition.duration !== undefined) existing.remaining = definition.duration;
-      if (notify) this.emit('modifierRefreshed', { definitionId: id, stacks: existing.stacks }, ctx, { modifierId: existing.id, target: owner });
-      return;
-    }
-    const modifier: ModifierInstance = {
-      id: this.nextId('m'), definitionId: id, owner, source, stacks: 1,
-      ...(ctx.identity.executionId === undefined ? {} : { sourceExecutionId: ctx.identity.executionId }),
-      ...(definition.duration === undefined ? {} : { remaining: definition.duration }),
-      flags: definition.flags ?? [],
-      variables: new Map(Object.entries(definition.variables ?? {})),
-      callbacks: definition.callbacks ?? [],
+  private installInitialModifiers(id: EntityId, definition: EntityDefinition, cause?: BattleEvent): void {
+    const ctx = { ...(cause ? this.caused(context(id), cause) : context(id)), window: 'battleStart' as const };
+    for (const modifier of [...(definition.modifiers ?? [])].reverse()) this.later(ctx, { op: 'addInitialModifier', modifier });
+  }
+
+  private modifierContext(ctx: RuntimeContext, modifier: NonNullable<ReturnType<ModifierRuntime['get']>>, event: BattleEvent): RuntimeContext {
+    const { attacker, ...identity } = ctx.identity;
+    return {
+      window: event.type === 'modifierRemoved' ? 'cleanup' : ctx.window ?? 'ability',
+      modifier,
+      identity: {
+        ...identity, actor: modifier.owner, modifierId: modifier.id,
+        ...(event.type === 'damageProposed' && attacker !== undefined && { attacker }),
+        callbackOwner: modifier.owner, callbackSource: modifier.source,
+        event, causeId: event.id,
+      },
     };
-    this.modifiers.set(modifier.id, modifier);
-    if (notify) this.emit('modifierAdded', { definitionId: id, stacks: 1 }, ctx, { modifierId: modifier.id, target: owner });
+  }
+
+  private addModifier(owner: EntityId, id: string, ctx: RuntimeContext, owned = false, source = ctx.identity.actor): void {
+    const definition = defined(this.modifierDefinitions, id, 'modifier');
+    if (owned && !ctx.modifier) throw new Error('No enclosing modifier for owned status');
+    const { instance, kind } = this.modifiers.add(id, owner, source, {
+      ...(ctx.identity.executionId === undefined ? {} : { executionId: ctx.identity.executionId }),
+      ...(ctx.identity.abilityId === undefined ? {} : { abilityId: ctx.identity.abilityId }),
+      ...(owned ? { parentId: ctx.modifier!.id } : {}),
+    });
+    if (kind === 'ignored') return;
+    const notifications = this.emissions.length;
+    const data = { definitionId: id, stacks: instance.stacks };
+    const target = { modifierId: instance.id, target: owner };
+    if (kind === 'stacked') this.emit('modifierStacked', data, ctx, target);
+    const event = this.emit(kind === 'created' ? 'modifierAdded' : 'modifierRefreshed', data, ctx, target);
+    const hook = kind === 'created' ? definition.onCreate : kind === 'stacked' ? definition.onStack : definition.onRefresh;
+    this.deferEmissions(notifications);
+    this.taskList(this.modifierContext(ctx, instance, event), hook ?? []);
   }
 
   private removeModifier(id: string, reason: EventPayloads['modifierRemoved']['reason'], ctx: RuntimeContext): void {
-    const modifier = this.modifiers.get(id);
-    if (!modifier) return;
-    this.modifiers.delete(id);
-    this.emit('modifierRemoved', { definitionId: modifier.definitionId, reason }, ctx, { modifierId: id, target: modifier.owner });
+    const detach = (node: string): DetachedModifier | undefined => {
+      const instance = this.modifiers.remove(node);
+      if (!instance) return undefined;
+      return { instance, changes: this.combat.clearOwnedShields(node), children: [] };
+    };
+    const root = detach(id);
+    if (!root) return;
+    const pending = [root];
+    while (pending.length) {
+      const parent = pending.pop()!;
+      for (const child of this.modifiers.children(parent.instance.id)) {
+        const detached = detach(child.id)!;
+        parent.children.push(detached);
+        pending.push(detached);
+      }
+    }
+    this.announceDisposal(root, reason, ctx);
+  }
+
+  private announceDisposal(detached: DetachedModifier, reason: EventPayloads['modifierRemoved']['reason'], ctx: RuntimeContext): void {
+    const { instance, changes, children } = detached;
+    const { id, owner, definitionId } = instance;
+    const notifications = this.emissions.length;
+    const event = this.emit('modifierRemoved', { definitionId, reason }, ctx, { modifierId: id, target: owner });
+    for (const { target, ...change } of changes) {
+      this.emit('shieldChanged', { ...change, ownerId: id }, this.caused(ctx, event), { target, modifierId: id });
+    }
+    const next = this.modifierContext(ctx, instance, event);
+    for (const child of [...children].reverse()) this.later(next, { op: 'disposeModifier', detached: child });
+    this.deferEmissions(notifications);
+    this.taskList(next, defined(this.modifierDefinitions, definitionId, 'modifier').onDestroy ?? []);
   }
 
   private detectOutcome(): Outcome | undefined {
@@ -505,47 +604,22 @@ export class BattleEngine {
     this.clock = future;
     for (const candidate of candidates) {
       const action = this.entity(candidate.id).action!;
-      const ready = candidate.remaining === 0 || (candidate.speed > 0 && candidate.remaining / candidate.speed === next.elapsed);
-      action.remaining = ready ? 0 : Math.max(0, candidate.remaining - next.elapsed * candidate.speed);
+      action.remaining = distanceAfterElapsed(candidate.remaining, action.gauge, candidate.speed, next.elapsed);
     }
     const id = this.nextId('a');
     const ctx: RuntimeContext = { identity: { actor: next.id, targets: [], actionId: id } };
     const clockEvent = next.elapsed > 0 ? this.emit('clockAdvanced', { elapsed: next.elapsed }, ctx) : undefined;
     const turn = this.emit('turnStarted', { kind: 'natural' }, clockEvent ? this.caused(ctx, clockEvent) : ctx);
-    this.natural = { kind: 'natural', context: this.caused(ctx, turn) };
+    this.natural = { kind: 'natural', context: this.caused(ctx, turn), status: 'completed' };
+    this.later(this.natural.context, { op: 'tick', event: 'turnStarted', action: this.natural });
   }
 
-  private canTakeNaturalSkill(actor: EntityId): boolean {
-    if (!this.available(actor) || this.hasFlag(actor, 'noAction')) return false;
-    for (const id of this.entity(actor).skills) {
-      const skill = defined(this.skills, id, 'skill');
-      const targets = skill.target && skill.target !== 'none'
-        ? [...this.entities.values()].filter(entity => this.targetEligible(actor, entity.id, skill.target!)).map(e => e.id).slice(0, 1)
-        : [];
-      if (!this.skillError(actor, id, targets, 'natural')) return true;
-    }
-    return false;
+  legalActions(actor: EntityId, kind: RequestKind = 'natural'): readonly LegalAction[] {
+    return this.actionRules.legal(actor, kind);
   }
 
-  private targetEligible(actor: EntityId, target: EntityId, mode: NonNullable<SkillDefinition['target']>): boolean {
-    if (!this.available(target) || mode === 'none') return false;
-    return mode === 'any' || (this.entity(target).team === this.entity(actor).team) === (mode === 'ally');
-  }
-
-  private skillError(actor: EntityId, skillId: string, targets: readonly EntityId[], kind: RequestKind): string | undefined {
-    if (!this.available(actor)) return 'Actor is unavailable';
-    if (this.hasFlag(actor, 'noAction')) return 'Actor cannot act';
-    const skill = this.skills.get(skillId);
-    if (!skill || !this.entity(actor).skills.includes(skillId)) return 'Actor does not know skill ' + skillId;
-    if (skill.kind === 'ultimate' && kind === 'natural') return 'Ultimate requires an insert request';
-    if (skill.kind === 'ultimate' ? this.hasFlag(actor, 'noUltimate') : this.hasFlag(actor, 'noSkill')) return 'Skill is restricted';
-    const mode = skill.target ?? 'none';
-    if (new Set(targets).size !== targets.length || (mode === 'none' ? targets.length !== 0
-      : targets.length === 0 || !targets.every(target => this.targetEligible(actor, target, mode)))) {
-      return 'Illegal skill targets';
-    }
-    if (!this.combat.planPayment(actor, skill.costs)) return 'Skill is unaffordable';
-    return undefined;
+  validateAction(actor: EntityId, input: ActionInput, kind: RequestKind = 'natural'): string | undefined {
+    return this.actionRules.error(actor, input.skill, input.targets ?? [], kind);
   }
 
   private requestError(draft: ActionRequest): string | undefined {
@@ -556,6 +630,12 @@ export class BattleEngine {
     }
     if (draft.ability && !this.abilityDefinitions.has(draft.ability)) return 'Unknown ability ' + draft.ability;
     if (draft.skill && !this.skills.has(draft.skill)) return 'Unknown skill ' + draft.skill;
+    if (draft.priority !== undefined && !Number.isFinite(draft.priority)) return 'Invalid request priority';
+    const ability = draft.ability ?? (draft.skill ? this.skills.get(draft.skill)?.ability : undefined);
+    if (ability) {
+      try { this.parameters(ability, draft.args ?? {}); }
+      catch (cause) { return cause instanceof Error ? cause.message : String(cause); }
+    }
     return undefined;
   }
 
@@ -563,11 +643,12 @@ export class BattleEngine {
     const error = this.requestError(draft);
     if (error) throw new Error(error);
     const id = this.nextId('r');
+    const { activeAbility: _guard, ...issuingScope } = parent;
     const ctx: RuntimeContext = {
-      ...parent, requestId: id,
+      ...issuingScope, requestId: id,
       identity: { ...parent.identity, actor: draft.actor, targets: draft.targets ?? [] },
     };
-    const request: Pending = { ...draft, id, context: ctx };
+    const request: Pending = { ...draft, id, context: ctx, source: parent.identity };
     if (draft.precheck && !this.evaluators.predicate(draft.precheck, ctx)) {
       this.cancelled(request, 'precheck');
     } else {
@@ -578,64 +659,156 @@ export class BattleEngine {
     return id;
   }
 
-  private cancelled(request: Pending, reason: string, by?: RuntimeContext): void {
-    const event = this.emit('requestCancelled', { kind: request.kind, reason }, request.context,
-      by?.identity.causeId === undefined ? undefined : { causeId: by.identity.causeId });
-    this.taskList(this.caused(request.context, event), request.onCancel ?? []);
+  private cancelled(request: Pending, reason: string, causeId?: string, actionId?: string): void {
+    const event = this.emit('requestCancelled', { kind: request.kind, reason }, request.context, {
+      ...(causeId === undefined ? {} : { causeId }),
+      ...(actionId === undefined ? {} : { actionId }),
+    });
+    this.taskList({ ...this.caused(request.context, event), window: 'cleanup' }, request.onCancel ?? []);
   }
 
   private activate(request: Pending): void {
     const ctx = request.context;
     const targets = request.targets ?? [];
-    const illegal = request.skill && this.skillError(request.actor, request.skill, targets, request.kind);
-    if (!this.available(request.actor) || this.hasFlag(request.actor, 'noAction') || illegal ||
-      (request.activate && !this.evaluators.predicate(request.activate, ctx))) {
+    const illegal = request.skill && this.actionRules.error(request.actor, request.skill, targets, request.kind);
+    const rejected = !this.available(request.actor) || this.hasFlag(request.actor, 'noAction') || illegal ||
+      (request.activate && !this.evaluators.predicate(request.activate, ctx));
+    this.scheduler.cancel(request.id);
+    if (rejected) {
       this.cancelled(request, illegal || 'activation');
       return;
     }
-    const id = this.nextId('a');
     const requestCtx: RuntimeContext = {
       requestId: request.id,
-      identity: { actor: request.actor, targets, actionId: id, ...(ctx.identity.causeId ? { causeId: ctx.identity.causeId } : {}) },
+      identity: {
+        actor: request.actor, targets, actionId: this.nextId('a'),
+        ...(ctx.identity.causeId ? { causeId: ctx.identity.causeId } : {}),
+      },
     };
-    const started = this.emit('requestStarted', { kind: request.kind }, requestCtx);
-    const action: ActionFrame = { kind: request.kind, context: this.caused(requestCtx, started) };
-    this.later(action.context, () => this.emit('requestCompleted', { kind: request.kind }, action.context));
-    // Activation and payment share one operation. Events are dispatched only after the commit.
-    this.startAction(action, targets, request.skill, request.ability);
+    const action: ActionFrame = { kind: request.kind, context: requestCtx, request, status: 'completed' };
+    this.prepareAction(action, targets, request.skill, request.ability);
   }
 
-  private startAction(action: ActionFrame, targets: readonly EntityId[], skillId?: string, rawAbility?: string): void {
+  private prepareAction(action: ActionFrame, targets: readonly EntityId[], skill?: string, ability?: string): void {
     const parent = action.context;
-    const actor = parent.identity.actor;
     let ctx: RuntimeContext = {
       ...parent,
-      identity: { ...parent.identity, targets, ...(skillId === undefined ? {} : { skillId }) },
+      identity: { ...parent.identity, targets: skill ? this.actionRules.normalize(targets) : targets, ...(skill === undefined ? {} : { skillId: skill }) },
     };
-    const skill = skillId === undefined ? undefined : defined(this.skills, skillId, 'skill');
-    const plan = this.combat.planPayment(actor, skill?.costs);
-    if (!plan) throw new Error('Payment changed during activation');
-    const paid = this.combat.pay(plan);
-    this.resetNaturalGauge(action);
-    if (action.kind === 'insertAction') ctx = this.caused(ctx, this.emit('turnStarted', { kind: 'insertAction' }, ctx));
-    const started = this.emit('actionStarted', { kind: action.kind }, ctx);
-    action.context = this.caused(ctx, started);
-    for (const change of paid) this.emit('resourceChanged', { ...change, reason: 'payment' }, action.context, { target: actor });
-    this.later(action.context, () => {
-      const ended = this.emit('actionEnded', { kind: action.kind }, action.context);
-      action.context = this.caused(action.context, ended);
-      if (action.kind !== 'insertAbility') this.later(action.context, () => this.endTurn(action));
-    });
-    if (skill) {
-      this.later(action.context, () => {
-        const skillStarted = this.emit('skillStarted', {}, action.context);
-        const skillCtx = this.caused(action.context, skillStarted);
-        this.later(skillCtx, () => this.emit('skillEnded', {}, skillCtx));
-        this.later(skillCtx, () => this.startAbility(skill.ability, actor, targets, skillCtx));
-      });
-    } else if (rawAbility) {
-      this.later(action.context, () => this.startAbility(rawAbility, actor, targets, action.context));
+    if (skill) ctx = this.caused(ctx, this.emit('skillTargetsSelected', {}, ctx));
+    action.context = this.caused(ctx, this.emit('actionPreparing', { kind: action.kind }, ctx));
+    if (skill !== undefined) {
+      const preparation = defined(this.skills, skill, 'skill').prepareAbility;
+      if (preparation !== undefined) {
+        this.later(action.context, { op: 'startPreparation', preparation: { action, skill, ability: preparation } });
+        return;
+      }
     }
+    this.later(action.context, { op: 'commitAction', action, ...(skill ? { skill } : {}), ...(ability ? { ability } : {}) });
+  }
+
+  private startPreparation(preparation: PreparationFrame): void {
+    const { action, skill, ability } = preparation;
+    const { actor, targets } = action.context.identity;
+    const invalid = this.actionRules.error(actor, skill, targets, action.kind);
+    if (invalid) {
+      this.rejectUncommittedAction(action, invalid);
+      return;
+    }
+    let ctx: RuntimeContext = { ...action.context, identity: { ...action.context.identity, abilityStage: 'preparation' } };
+    ctx = this.caused(ctx, this.emit('skillPreparationStarted', { ability }, ctx));
+    this.later(ctx, { op: 'finishPreparation', preparation });
+    this.later(ctx, { op: 'beginAbility', actor, targets, ability, preparation });
+  }
+
+  private finishPreparation(preparation: PreparationFrame): void {
+    const { action, skill, ability, result } = preparation;
+    if (!result) throw new Error('Preparation finished before its ability settled');
+    const ctx: RuntimeContext = { ...action.context,
+      identity: { ...action.context.identity, abilityStage: 'preparation', causeId: result.eventId },
+    };
+    const status = result.reason === undefined ? 'completed' : 'interrupted';
+    const ended = this.emit('skillPreparationEnded', { ability, status }, ctx);
+    action.context = this.caused(action.context, ended);
+    if (result.reason !== undefined) {
+      this.later(action.context, { op: 'rejectPreparation', action, reason: result.reason });
+      return;
+    }
+    this.later(action.context, { op: 'commitAction', action, skill });
+  }
+
+  private rejectUncommittedAction(action: ActionFrame, reason: string): void {
+    const { actionId, causeId } = action.context.identity;
+    if (action.request) this.cancelled(action.request, reason, causeId, actionId);
+    else {
+      this.interrupt(action, reason);
+      this.later(action.context, { op: 'endTurn', action });
+    }
+  }
+
+  private commitAction(action: ActionFrame, skillId?: string, rawAbility?: string): void {
+    let ctx = action.context;
+    const { actor, targets } = ctx.identity;
+    const invalid = skillId ? this.actionRules.error(actor, skillId, targets, action.kind)
+      : this.available(actor) && !this.hasFlag(actor, 'noAction') ? undefined : 'Actor cannot act';
+    if (invalid) {
+      this.rejectUncommittedAction(action, invalid);
+      return;
+    }
+    const skill = skillId === undefined ? undefined : defined(this.skills, skillId, 'skill');
+    const abilityId = skill?.ability ?? rawAbility;
+    if (abilityId) this.parameters(abilityId, action.request?.args ?? {});
+    const plan = this.ledger.planPayment(actor, skill ? this.actionRules.costs(skill, actor, targets) : undefined);
+    if (!plan) throw new Error('Payment changed during activation');
+    const paid = this.ledger.pay(plan);
+    this.resetNaturalGauge(action);
+    if (action.request) ctx = this.caused(ctx, this.emit('requestStarted', { kind: action.request.kind }, ctx));
+    if (action.kind === 'insertAction') {
+      ctx = this.caused(ctx, this.emit('turnStarted', { kind: 'insertAction' }, ctx));
+    }
+    action.context = this.caused(ctx, this.emit('actionStarted', { kind: action.kind }, ctx));
+    for (const change of paid) this.resourceChanged(change, 'payment', action.context);
+    if (action.request) this.later(action.context, { op: 'finishRequest', action });
+    this.later(action.context, { op: 'finishAction', action });
+    this.later(action.context, { op: 'startActionEffects', action,
+      ...(skill ? { skill: skill.id } : {}),
+      ...(rawAbility ? { ability: rawAbility } : {}),
+    });
+    if (action.kind === 'insertAction') this.later(ctx, { op: 'tick', event: 'turnStarted', action });
+  }
+
+  private startActionEffects(action: ActionFrame, skill?: string, ability?: string): void {
+    if (skill) {
+      this.later(action.context, { op: 'beginSkill', action, skill });
+    } else if (ability) {
+      const { actor, targets } = action.context.identity;
+      this.later(action.context, {
+        op: 'beginAbility', ability, actor, targets, action,
+        ...(action.request?.args ? { args: action.request.args } : {}),
+      });
+    }
+  }
+
+  private interrupt(action: ActionFrame, reason: string): void {
+    if (action.status === 'interrupted') return;
+    action.status = 'interrupted';
+    this.emit('actionInterrupted', { reason }, action.context);
+  }
+
+  private beginSkill(action: ActionFrame, skillId: string): void {
+    const { actor, targets } = action.context.identity;
+    const invalid = this.actionRules.error(actor, skillId, targets, action.kind, false);
+    if (invalid) {
+      this.interrupt(action, invalid);
+      return;
+    }
+    const skill = defined(this.skills, skillId, 'skill');
+    const ctx = this.caused(action.context, this.emit('skillStarted', {}, action.context));
+    this.later(ctx, { op: 'finishSkill', action });
+    this.later(ctx, {
+      op: 'beginAbility', ability: skill.ability, actor, targets, action,
+      ...(action.request?.args ? { args: action.request.args } : {}),
+    });
   }
 
   private resetNaturalGauge(action: ActionFrame): void {
@@ -656,48 +829,81 @@ export class BattleEngine {
     const ended = this.emit('turnEnded', { kind: action.kind }, ctx);
     const afterTurn = this.caused(ctx, ended);
     action.context = afterTurn;
-    this.later(afterTurn, () => {
-      for (const modifier of this.owned(actor)) {
-        if (modifier.remaining === undefined) continue;
-        modifier.remaining--;
-        if (modifier.remaining === 0) this.removeModifier(modifier.id, 'expired', afterTurn);
-      }
-    });
+    this.later(afterTurn, { op: 'tick', event: 'turnEnded', action });
   }
 
-  private startAbility(id: string, actor: EntityId, targets: readonly EntityId[], parent: RuntimeContext): void {
+  private parameters(id: string, provided: Readonly<Record<string, Scalar>>): Map<string, Scalar> {
     const ability = defined(this.abilityDefinitions, id, 'ability');
+    const values = new Map(Object.entries(ability.parameters ?? {}));
+    for (const [name, value] of Object.entries(provided)) {
+      if (!values.has(name) || typeof values.get(name) !== typeof value || (typeof value === 'number' && !Number.isFinite(value))) {
+        throw new Error('Invalid parameter ' + name + ' for ability ' + id);
+      }
+      values.set(name, value);
+    }
+    return values;
+  }
+
+  private startAbility(id: string, actor: EntityId, targets: readonly EntityId[], parent: RuntimeContext,
+    args: Readonly<Record<string, Scalar>> = {}, action?: ActionFrame, preparation?: PreparationFrame): void {
+    const definition = defined(this.abilityDefinitions, id, 'ability');
+    const { attacker: _currentAttacker, ...parentIdentity } = parent.identity;
     const identity: AbilityExecution = {
-      ...parent.identity, abilityId: id, executionId: this.nextId('x'), actor, targets,
+      ...parentIdentity, abilityId: id, executionId: this.nextId('x'), actor, targets,
+      ...(definition.sourceRef === undefined ? {} : { sourceRef: definition.sourceRef }),
+      ...(parent.identity.executionId !== undefined ? { parentExecutionId: parent.identity.executionId } : {}),
     };
     const ctx: RuntimeContext = {
-      identity,
-      execution: new Map(Object.entries(ability.variables ?? {})),
+      identity, window: 'ability',
+      execution: new Map(Object.entries(definition.variables ?? {})),
+      parameter: this.parameters(id, args),
+      scopeOwners: { execution: actor, parameter: actor },
       ...(parent.requestId === undefined ? {} : { requestId: parent.requestId }),
+      ...(parent.attackId === undefined ? {} : { attackId: parent.attackId }),
+      ...(parent.hitId === undefined ? {} : { hitId: parent.hitId }),
     };
-    const event = this.emit('abilityStarted', {}, ctx);
-    const abilityCtx = this.caused(ctx, event);
-    this.later(abilityCtx, () => this.emit('abilityEnded', {}, abilityCtx));
-    this.taskList(abilityCtx, ability.tasks);
+    const ability: AbilityFrame = { id, origin: ctx, committed: definition.actorPolicy === 'committed', cancelled: false,
+      ...(action && { action }), ...(preparation && { preparation }),
+    };
+    if (!this.abilityCanRun(ability, ctx)) return;
+    const abilityCtx: RuntimeContext = { ...this.caused(ctx, this.emit('abilityStarted', {}, ctx)), activeAbility: ability };
+    this.later(abilityCtx, { op: 'finishAbility', ability });
+    this.later(abilityCtx, { op: 'abilityBody', ability });
+    this.taskList(abilityCtx, definition.onEnter ?? [], ability);
+  }
+
+  private abilityCanRun(ability: AbilityFrame, ctx: RuntimeContext): boolean {
+    if (ability.cancelled) return false;
+    const origin = ability.origin;
+    if (ability.committed || this.available(origin.identity.actor)) return true;
+    ability.cancelled = true;
+    const reason = 'Actor is unavailable';
+    const { causeId, template } = ctx.identity;
+    const event = this.emit('abilityCancelled', { reason }, origin, {
+      ...(causeId !== undefined && { causeId }), ...(template && { template }),
+    });
+    if (ability.preparation) ability.preparation.result = { eventId: event.id, reason };
+    if (ability.action) this.interrupt(ability.action, reason);
+    this.taskList({ ...this.caused(origin, event), window: 'cleanup' }, defined(this.abilityDefinitions, ability.id, 'ability').onCancel ?? []);
+    return false;
   }
 
   private lifecycle(type: 'entityDied' | 'entityRemoved', target: EntityId, ctx: RuntimeContext): void {
+    this.entities.clearVariables(target);
     const event = this.emit(type, {}, ctx, { target });
-    const next = this.caused(ctx, event);
-    this.later(next, () => {
-      for (const modifier of this.owned(target)) {
-        this.removeModifier(modifier.id, type === 'entityDied' ? 'death' : 'removed', next);
-      }
-    });
+    this.later(this.caused(ctx, event), { op: 'entityCleanup', entity: target, reason: type === 'entityDied' ? 'death' : 'removed' });
   }
 
   private damageResult(
     target: EntityId,
-    result: ReturnType<CombatSystems['damage']>,
+    result: ReturnType<CombatResolution['directDamage']>,
     ctx: RuntimeContext,
+    hit?: DamageContext,
   ): void {
     const { amount, absorbed, died } = result;
-    const event = this.emit('damage', { amount, absorbed }, ctx, { target });
+    const event = this.emit('damage', { amount, absorbed,
+      ...(hit ? { critical: hit.critical } : {}), ...(hit?.element ? { element: hit.element } : {}),
+    }, ctx, { target });
     if (died) this.lifecycle('entityDied', target, this.caused(ctx, event));
   }
 
@@ -708,97 +914,237 @@ export class BattleEngine {
     if (broken) this.emit('broken', {}, this.caused(ctx, event), { target });
   }
 
-  private attack(target: Target, hits: readonly HitDefinition[], ctx: RuntimeContext): void {
-    if (hits.length === 0) throw new Error('Attack must define at least one hit');
-    const targets = this.evaluators.targets(target, ctx);
-    if (!targets.length) return;
-    const attackCtx = { ...ctx, attackId: this.nextId('atk') };
-    const attackEvent = this.emit('attackStarted', { hits: hits.length }, attackCtx);
-    const body = this.caused(attackCtx, attackEvent);
-    this.later(body, () => this.emit('attackEnded', { hits: hits.length }, body));
-    this.later(body, () => this.hit(hits, targets, 0, 0, body));
+  private executeInstruction(instruction: Instruction, ctx: RuntimeContext): void {
+    switch (instruction.op) {
+      case 'battleStart': this.emit('battleStarted', {}); break;
+      case 'addInitialModifier': {
+        const owner = ctx.identity.actor;
+        if (this.available(owner)) this.addModifier(owner, instruction.modifier, ctx);
+        break;
+      }
+      case 'startPreparation': this.startPreparation(instruction.preparation); break;
+      case 'finishPreparation': this.finishPreparation(instruction.preparation); break;
+      case 'rejectPreparation': this.rejectUncommittedAction(instruction.action, instruction.reason); break;
+      case 'commitAction': this.commitAction(instruction.action, instruction.skill, instruction.ability); break;
+      case 'startActionEffects': this.startActionEffects(instruction.action, instruction.skill, instruction.ability); break;
+      case 'beginSkill': this.beginSkill(instruction.action, instruction.skill); break;
+      case 'finishSkill': this.emit('skillEnded', { status: instruction.action.status }, ctx); break;
+      case 'finishAction': {
+        const { action } = instruction;
+        const ended = this.emit('actionEnded', { kind: action.kind, status: action.status }, action.context);
+        action.context = this.caused(action.context, ended);
+        if (action.kind !== 'insertAbility') this.later(action.context, { op: 'endTurn', action });
+        break;
+      }
+      case 'endTurn': this.endTurn(instruction.action); break;
+      case 'tick': {
+        const { action, event } = instruction;
+        if (action.kind === 'insertAbility') break;
+        const skillId = action.context.identity.skillId;
+        const skill = skillId === undefined ? undefined : this.skills.get(skillId)?.kind;
+        for (const modifier of this.modifiers.tick({
+          actor: action.context.identity.actor, turn: action.kind, event, ...(skill && { skill }),
+        })) {
+          this.removeModifier(modifier.id, 'expired', ctx);
+        }
+        break;
+      }
+      case 'finishRequest': {
+        const { action } = instruction;
+        this.emit('requestCompleted', { kind: action.request!.kind, status: action.status }, action.context);
+        break;
+      }
+      case 'beginAbility':
+        this.startAbility(instruction.ability, instruction.actor, instruction.targets, ctx,
+          instruction.args, instruction.action, instruction.preparation);
+        break;
+      case 'abilityBody': {
+        const ability = instruction.ability;
+        if (this.abilityCanRun(ability, ctx)) {
+          this.taskList(ctx, defined(this.abilityDefinitions, ability.id, 'ability').tasks, ability);
+        }
+        break;
+      }
+      case 'finishAbility': {
+        const ability = instruction.ability;
+        if (!this.abilityCanRun(ability, ctx)) break;
+        this.later(ctx, { op: 'emitAbilityEnd', ...(ability.preparation && { preparation: ability.preparation }) });
+        const { activeAbility: _guard, ...cleanup } = ctx;
+        this.taskList({ ...cleanup, window: 'cleanup' }, defined(this.abilityDefinitions, ability.id, 'ability').onComplete ?? []);
+        break;
+      }
+      case 'emitAbilityEnd': {
+        const event = this.emit('abilityEnded', {}, ctx);
+        if (instruction.preparation) instruction.preparation.result = { eventId: event.id };
+        break;
+      }
+      case 'entityCleanup':
+        for (const modifier of this.owned(instruction.entity)) this.removeModifier(modifier.id, instruction.reason, ctx);
+        break;
+      case 'disposeModifier': this.announceDisposal(instruction.detached, 'parentRemoved', ctx); break;
+      case 'attackNext':
+        this.hit(instruction.attack, instruction.index, instruction.position, ctx);
+        break;
+      case 'attackEnd': {
+        const { attack } = instruction;
+        const event = this.emit('attackEnded', { hits: attack.task.hits.length }, ctx, { targets: attack.targets });
+        for (const [target, hits] of attack.contacted) {
+          this.emit('receivedAttack', { hits, ...(attack.task.element ? { element: attack.task.element } : {}) },
+            this.caused(ctx, event), { target, targets: attack.targets });
+        }
+        break;
+      }
+      case 'hitDamage': this.prepareDamage(instruction, ctx); break;
+      case 'commitDamage': {
+        const { damage, proposed, attack } = instruction;
+        if (!this.available(damage.target)) break;
+        const amount = this.adjustDamage(damage, proposed, ctx);
+        const result = this.combat.directDamage(damage.target, amount);
+        attack.contacted.set(damage.target, (attack.contacted.get(damage.target) ?? 0) + 1);
+        this.damageResult(damage.target, result, ctx, damage);
+        break;
+      }
+      case 'hitToughness': {
+        const { target, hit, attack } = instruction;
+        const element = attack.task.element;
+        if (this.available(target) && hit.toughness &&
+            (element === undefined || this.entity(target).weaknesses?.includes(element))) {
+          this.toughness(target, this.evaluators.number(hit.toughness, ctx), ctx);
+        }
+        break;
+      }
+      case 'hitEnd': this.emit('hitEnded', { index: instruction.index }, ctx, { target: instruction.target }); break;
+      case 'targetEffect': this.targetEffect(instruction.task, instruction.target, ctx); break;
+    }
   }
 
-  private hit(hits: readonly HitDefinition[], targets: readonly EntityId[], index: number, position: number, ctx: RuntimeContext): void {
+  private attack(task: AttackTask, ctx: RuntimeContext): void {
+    if (task.hits.length === 0) throw new Error('Attack must define at least one hit');
+    const attacker = task.attacker === undefined ? ctx.identity.actor : this.evaluators.single(task.attacker, ctx);
+    const targets = this.evaluators.targets(task.target, { ...ctx, identity: { ...ctx.identity, attacker } });
+    if (!targets.length) return;
+    const attack: AttackFrame = { task, attacker, targets, contacted: new Map() };
+    const { hitId: _previousHit, ...parent } = ctx;
+    const { hitTarget: _previousTarget, ...identity } = ctx.identity;
+    const attackCtx = { ...parent, attackId: this.nextId('atk'), identity: { ...identity, attacker } };
+    const attackEvent = this.emit('attackStarted', { hits: task.hits.length }, attackCtx, { targets });
+    const body = this.caused(attackCtx, attackEvent);
+    this.later(body, { op: 'attackEnd', attack });
+    this.later(body, { op: 'attackNext', attack, index: 0, position: 0 });
+  }
+
+  private hit(attack: AttackFrame, index: number, position: number, ctx: RuntimeContext): void {
+    const { task: { hits }, targets } = attack;
     const hit = hits[index]!;
     const target = targets[position]!;
     if (position + 1 < targets.length) {
-      this.later(ctx, () => this.hit(hits, targets, index, position + 1, ctx));
+      this.later(ctx, { op: 'attackNext', attack, index, position: position + 1 });
     } else if (index + 1 < hits.length) {
-      this.later(ctx, () => this.hit(hits, targets, index + 1, 0, ctx));
+      this.later(ctx, { op: 'attackNext', attack, index: index + 1, position: 0 });
     }
     if (!this.available(target)) return;
     const hitCtx = { ...ctx, hitId: this.nextId('hit'), identity: { ...ctx.identity, hitTarget: target } };
     const started = this.emit('hitStarted', { index }, hitCtx, { target });
     const body = this.caused(hitCtx, started);
-    this.later(body, () => this.emit('hitEnded', { index }, body, { target }));
-    if (hit.toughness !== undefined) {
-      const toughness = hit.toughness;
-      this.later(body, () => {
-        if (this.available(target)) this.toughness(target, this.evaluators.number(toughness, body), body);
-      });
-    }
-    this.later(body, () => {
-      if (!this.available(target)) return;
-      const result = this.combat.damage(body.identity.actor, target, this.evaluators.number(hit.power, body));
-      this.damageResult(target, result, body);
+    this.later(body, { op: 'hitEnd', target, index });
+    if (hit.toughness !== undefined) this.later(body, { op: 'hitToughness', target, hit, attack });
+    this.later(body, { op: 'hitDamage', target, hit, attack });
+  }
+
+  private prepareDamage(instruction: Extract<Instruction, { readonly op: 'hitDamage' | 'hitToughness' }>, ctx: RuntimeContext): void {
+    const { target, hit, attack } = instruction;
+    if (!this.available(target)) return;
+    const { identity: { skillId, actionId, executionId }, hitId, attackId } = ctx;
+    const actor = attack.attacker;
+    const { element, category } = attack.task;
+    const skillKind = skillId === undefined ? undefined : this.skills.get(skillId)?.kind;
+    const resistance = element && Object.hasOwn(this.entity(target).resistances ?? {}, element)
+      ? this.entity(target).resistances?.[element] ?? 0 : 0;
+    const damage = this.combat.prepareAttack({
+      actor, target, power: this.evaluators.number(hit.power, ctx), resistance,
+      critChance: Math.min(1, this.stat(actor, 'critChance')), critDamage: this.stat(actor, 'critDamage'),
+      damageBoost: this.stat(actor, 'damageBoost'),
+      ...(element === undefined ? {} : { element }),
+      ...(category === undefined ? {} : { kind: category }),
+      ...(skillId === undefined ? {} : { skillId }),
+      ...(skillKind === undefined ? {} : { skillKind }),
+      ...(actionId === undefined ? {} : { actionId }),
+      ...(executionId === undefined ? {} : { executionId }),
+      ...(hitId === undefined ? {} : { hitId }),
+      ...(attackId === undefined ? {} : { attackId }),
+      ...(hit.critical === undefined ? {} : { critical: hit.critical }),
+      ...(hit.multiplier === undefined ? {} : { multiplier: this.evaluators.number(hit.multiplier, ctx) }),
+      ...(hit.penetration === undefined ? {} : { penetration: this.evaluators.number(hit.penetration, ctx) }),
     });
+    if (!damage) return;
+    const proposed = this.combat.attackDamage(damage);
+    const event = this.emit('damageProposed', { amount: proposed, power: damage.power, critical: damage.critical,
+      ...(element === undefined ? {} : { element }),
+    }, ctx, { target });
+    this.later({ ...this.caused(ctx, event), identity: { ...ctx.identity, causeId: event.id, event } },
+      { op: 'commitDamage', damage, proposed, attack });
   }
 
-  private eachTarget(ctx: RuntimeContext, target: Target, effect: (id: EntityId) => void, includeInactive = false): void {
-    const targets = this.evaluators.targets(target, ctx, includeInactive);
-    for (let index = targets.length - 1; index >= 0; index--) {
-      const id = targets[index]!;
-      this.later(ctx, () => {
-        if (includeInactive || this.available(id)) effect(id);
-      });
+  private adjustDamage(context: DamageContext, proposed: number, ctx: RuntimeContext): number {
+    const modifiers = this.modifiers.values();
+    const hooks = modifiers.flatMap(modifier =>
+      (defined(this.modifierDefinitions, modifier.definitionId, 'modifier').damageHooks ?? [])
+        .filter(hook => modifier.owner === (hook.as === 'attacker' ? context.actor : context.target))
+        .map(hook => ({ modifier, hook })),
+    ).sort((a, b) => (b.hook.priority ?? 0) - (a.hook.priority ?? 0));
+    let result = proposed;
+    for (const { modifier, hook } of hooks) {
+      const frame = this.modifierContext(ctx, modifier, ctx.identity.event!);
+      if (hook.when && !this.evaluators.predicate(hook.when, frame)) continue;
+      if (hook.adjustment.kind === 'prevent') return 0;
+      const value = this.evaluators.number(hook.adjustment.value, frame);
+      result = finite(hook.adjustment.kind === 'add' ? result + value : result * value, 'Adjusted damage');
     }
+    return Math.max(0, result);
   }
 
-  private invoke(draft: Call, mode: 'triggerAbility' | ActionRequest['kind'], ctx: RuntimeContext, options?: InsertOptions & { readonly saveAs?: string }): void {
-    const actor = draft.actor ? this.evaluators.single(draft.actor, ctx, true) : ctx.identity.actor;
-    const targets = draft.targets ? this.evaluators.targets(draft.targets, ctx) : ctx.identity.targets.filter(id => this.available(id));
-    if (mode === 'triggerAbility') {
-      if (!draft.ability || draft.skill) throw new Error('TriggerAbility requires an ability');
-      this.later(ctx, () => this.startAbility(draft.ability!, actor, targets, ctx));
-      return;
-    }
-    const id = this.enqueue({
-      kind: mode, actor, targets,
-      ...(draft.ability === undefined ? {} : { ability: draft.ability }),
-      ...(draft.skill === undefined ? {} : { skill: draft.skill }),
-      ...(options?.precheck ? { precheck: options.precheck } : {}),
-      ...(options?.activate ? { activate: options.activate } : {}),
-      ...(options?.onCancel ? { onCancel: options.onCancel } : {}),
-    }, ctx);
-    if (options?.saveAs) this.storeId(ctx, options.saveAs, id);
+  private eachTarget(ctx: RuntimeContext, task: TargetedTask): void {
+    const includeInactive = task.type === 'removeModifier' || task.type === 'removeEntity';
+    const targets = this.evaluators.targets(task.target, ctx, includeInactive);
+    for (const target of [...targets].reverse()) this.later(ctx, { op: 'targetEffect', task, target });
   }
 
-  private createTasks(): TaskRegistry {
-    return new TaskRegistry({
-      attack: (task, ctx) => this.attack(task.target, task.hits, ctx),
-      damage: (task, ctx) => this.eachTarget(ctx, task.target, id => {
+  private targetEffect(task: TargetedTask, id: EntityId, ctx: RuntimeContext): void {
+    if (!this.available(id) && task.type !== 'removeModifier' && task.type !== 'removeEntity') return;
+    switch (task.type) {
+      case 'damage': {
         const result = this.combat.directDamage(id, this.evaluators.number(task.amount, ctx));
         this.damageResult(id, result, ctx);
-      }),
-      heal: (task, ctx) => this.eachTarget(ctx, task.target, id => {
+        break;
+      }
+      case 'heal': {
         const amount = this.combat.heal(id, this.evaluators.number(task.amount, ctx));
         if (amount) this.emit('healed', { amount }, ctx, { target: id });
-      }),
-      shield: (task, ctx) => this.eachTarget(ctx, task.target, id => {
-        const result = this.combat.shield(id, this.evaluators.number(task.amount, ctx));
-        if (result.delta) this.emit('shieldChanged', result, ctx, { target: id });
-      }),
-      toughness: (task, ctx) => this.eachTarget(ctx, task.target, id => {
-        this.toughness(id, this.evaluators.number(task.amount, ctx), ctx);
-      }),
-      resource: (task, ctx) => this.eachTarget(ctx, task.target, id => {
-        const change = this.combat.changeResource(id, task.resource, this.evaluators.number(task.delta, ctx));
-        if (change) this.emit('resourceChanged', { ...change, reason: 'task' }, ctx, { target: id });
-      }),
-      advance: (task, ctx) => this.eachTarget(ctx, task.target, id => {
+        break;
+      }
+      case 'shield': {
+        const ownerId = task.ownedByModifier ? ctx.modifier?.id : undefined;
+        if (task.ownedByModifier && (!ownerId || !this.modifiers.active(ownerId))) throw new Error('Owned shield needs an installed modifier');
+        const result = this.combat.shield(id, this.evaluators.number(task.amount, ctx), ownerId);
+        if (result.delta) this.emit('shieldChanged', { ...result, ...(ownerId === undefined ? {} : { ownerId }) }, ctx, { target: id });
+        break;
+      }
+      case 'applyStatus': {
+        const chance = this.evaluators.number(task.chance, ctx);
+        if (chance < 0 || chance > 1) throw new RangeError('Base status chance must be in [0, 1]');
+        const probability = Math.min(1, chance * (1 + this.stat(ctx.identity.actor, 'effectHit'))
+          * Math.max(0, 1 - this.stat(id, 'effectResist')));
+        const landed = probability === 1 || (probability > 0 && this.roll() < probability);
+        const event = this.emit('statusAttempted', { definitionId: task.modifier, landed, probability }, ctx, { target: id });
+        if (landed) this.addModifier(id, task.modifier, this.caused(ctx, event));
+        break;
+      }
+      case 'toughness': this.toughness(id, this.evaluators.number(task.amount, ctx), ctx); break;
+      case 'resource': throw new Error('Resource must resolve its own pool batch');
+      case 'resizeResource': throw new Error('Capacity change must resolve its own pool batch');
+      case 'advance': {
         const action = this.entity(id).action;
-        if (!action) return;
+        if (!action) break;
         const fraction = this.evaluators.number(task.fraction, ctx);
         if (fraction < 0 || fraction > 1) throw new RangeError('Action advance fraction must be in [0, 1]');
         const previous = action.remaining;
@@ -806,15 +1152,92 @@ export class BattleEngine {
         if (action.remaining !== previous) {
           this.emit('actionAdvanced', { remaining: action.remaining, delta: action.remaining - previous }, ctx, { target: id });
         }
-      }),
-      addModifier: (task, ctx) => this.eachTarget(ctx, task.target, id => this.addModifier(id, task.modifier, ctx)),
-      removeModifier: (task, ctx) => this.eachTarget(ctx, task.target, id => {
+        break;
+      }
+      case 'addModifier':
+        this.addModifier(id, task.modifier, ctx, task.ownedByModifier,
+          task.source ? this.evaluators.single(task.source, ctx, true) : ctx.identity.actor);
+        break;
+      case 'removeModifier':
         for (const modifier of this.owned(id)) {
           if (modifier.definitionId === task.modifier && (!task.onlyFromActor || modifier.source === ctx.identity.actor)) {
-            this.removeModifier(modifier.id, 'task', ctx);
+            this.removeModifier(modifier.id, task.dispel ? 'dispelled' : 'task', ctx);
           }
         }
-      }, true),
+        break;
+      case 'removeEntity': {
+        if (this.entities.remove(id)) this.lifecycle('entityRemoved', id, ctx);
+        break;
+      }
+      case 'attack': throw new Error('Attack must resolve its own target list');
+    }
+  }
+
+  private invoke(draft: Call, mode: 'triggerAbility' | ActionRequest['kind'], ctx: RuntimeContext, options?: InsertOptions & { readonly saveAs?: string }): void {
+    const actor = draft.actor ? this.evaluators.single(draft.actor, ctx, true) : ctx.identity.actor;
+    const targets = draft.targets ? this.evaluators.targets(draft.targets, ctx) : ctx.identity.targets.filter(id => this.available(id));
+    const args = Object.fromEntries(Object.entries(draft.args ?? {}).map(([name, expression]) => [name, this.evaluators.expression(expression, ctx)]));
+    if (mode === 'triggerAbility') {
+      if (!draft.ability || draft.skill) throw new Error('TriggerAbility requires an ability');
+      this.later(ctx, { op: 'beginAbility', ability: draft.ability, actor, targets, args });
+      return;
+    }
+    const store = options?.saveAs ? this.prepareIdStore(ctx, options.saveAs) : undefined;
+    const id = this.enqueue({
+      kind: mode, actor, targets,
+      ...(draft.ability === undefined ? {} : { ability: draft.ability }),
+      ...(draft.skill === undefined ? {} : { skill: draft.skill }),
+      args,
+      ...(options?.priority === undefined ? {} : { priority: options.priority }),
+      ...(options?.precheck ? { precheck: options.precheck } : {}),
+      ...(options?.activate ? { activate: options.activate } : {}),
+      ...(options?.onCancel ? { onCancel: options.onCancel } : {}),
+    }, ctx);
+    if (store && options?.saveAs) store.set(options.saveAs, id);
+  }
+
+  private createTasks(): TaskRegistry {
+    return new TaskRegistry({
+      extension: (task, ctx) => this.taskList(ctx, this.evaluators.extensionTasks(task, ctx)),
+      attack: (task, ctx) => this.attack(task, ctx),
+      damage: (task, ctx) => this.eachTarget(ctx, task),
+      heal: (task, ctx) => this.eachTarget(ctx, task),
+      shield: (task, ctx) => this.eachTarget(ctx, task),
+      applyStatus: (task, ctx) => {
+        defined(this.modifierDefinitions, task.modifier, 'modifier');
+        this.eachTarget(ctx, task);
+      },
+      toughness: (task, ctx) => this.eachTarget(ctx, task),
+      resource: (task, ctx) => this.changeResources(task, ctx),
+      exchangeResources: (task, ctx) => {
+        const entries = task.changes.flatMap(change => {
+          const targets = this.evaluators.targets(change.target, ctx);
+          if (targets.length === 0) return [];
+          const delta = this.evaluators.number(change.delta, ctx);
+          const seen = new Set<string>();
+          return targets.flatMap(target => {
+            const key = this.ledger.key(target, change.resource);
+            if (seen.has(key)) return [];
+            seen.add(key);
+            return [{ target, resource: change.resource, delta }];
+          });
+        });
+        for (const change of this.ledger.exchange(entries)) this.resourceChanged(change, 'exchange', ctx);
+      },
+      resizeResource: (task, ctx) => {
+        const targets = this.evaluators.targets(task.target, ctx);
+        if (targets.length === 0) return;
+        const capacity = this.evaluators.number(task.capacity, ctx);
+        for (const change of this.ledger.resizeBatch(targets.map(target => ({ target, resource: task.resource, capacity })))) {
+          this.resourceChanged(change, 'resize', ctx);
+        }
+      },
+      advance: (task, ctx) => this.eachTarget(ctx, task),
+      addModifier: (task, ctx) => {
+        defined(this.modifierDefinitions, task.modifier, 'modifier');
+        this.eachTarget(ctx, task);
+      },
+      removeModifier: (task, ctx) => this.eachTarget(ctx, task),
       removeSelfModifier: (_task, ctx) => {
         const id = ctx.identity.modifierId;
         if (!id || !ctx.modifier) throw new Error('No current modifier');
@@ -822,6 +1245,8 @@ export class BattleEngine {
       },
       declare: (task, ctx) => this.assign(task, ctx, true),
       set: (task, ctx) => this.assign(task, ctx, false),
+      declareEntityVariable: (task, ctx) => this.assignEntityVariable(task, ctx),
+      setEntityVariable: (task, ctx) => this.assignEntityVariable(task, ctx),
       if: (task, ctx) => this.taskList(ctx, this.evaluators.predicate(task.predicate, ctx) ? task.then : task.else ?? []),
       template: (task, ctx) => {
         const template = defined(this.templates, task.template, 'template');
@@ -829,8 +1254,19 @@ export class BattleEngine {
         if (template.parameters.length !== args.size || !template.parameters.every(name => args.has(name))) {
           throw new Error('Invalid arguments for template ' + template.id);
         }
-        const scope = new Map(template.parameters.map(name => [name, this.evaluators.expression(args.get(name)!, ctx)]));
-        this.taskList({ ...ctx, template: scope }, template.tasks);
+        const scope = new Map(template.parameters.map(name => [name, task.argumentType === 'number'
+          ? this.evaluators.number(args.get(name)!, ctx) : this.evaluators.expression(args.get(name)!, ctx)]));
+        const targets = task.targets === undefined ? ctx.identity.targets : this.evaluators.targets(task.targets, ctx);
+        const identity: ExecutionContext = {
+          ...ctx.identity, targets, ...(template.sourceRef && { sourceRef: template.sourceRef }),
+          template: {
+            id: this.nextId('t'), templateId: template.id,
+            ...(ctx.identity.template && { parentId: ctx.identity.template.id }),
+            ...(task.sourceRef && { call: task.sourceRef }),
+            ...(template.sourceRef && { definition: template.sourceRef }),
+          },
+        };
+        this.taskList({ ...ctx, identity, template: scope, scopeOwners: { ...ctx.scopeOwners, template: identity.actor } }, template.tasks);
       },
       triggerAbility: (task, ctx) => this.invoke(task, 'triggerAbility', ctx),
       insertAbility: (task, ctx) => this.invoke(task, 'insertAbility', ctx, task),
@@ -839,41 +1275,79 @@ export class BattleEngine {
         const id = this.evaluators.expression(task.request, ctx);
         if (typeof id !== 'string') throw new TypeError('Expected request ID');
         const pending = this.scheduler.cancel(id);
-        if (pending) this.cancelled(pending, 'explicit', ctx);
+        if (pending) this.cancelled(pending, 'explicit', ctx.identity.causeId);
+      },
+      setRequestPriority: (task, ctx) => {
+        const id = this.evaluators.expression(task.request, ctx);
+        if (typeof id !== 'string') throw new TypeError('Expected request ID');
+        if (!this.scheduler.updatePriority(id, this.evaluators.number(task.priority, ctx))) throw new Error('Request is not pending: ' + id);
       },
       spawn: (task, ctx) => {
+        const store = task.saveAs ? this.prepareIdStore(ctx, task.saveAs) : undefined;
         const id = this.spawn(task.definition, ctx.identity.actor, task.team, ctx);
-        if (task.saveAs) this.storeId(ctx, task.saveAs, id);
+        if (store && task.saveAs) store.set(task.saveAs, id);
       },
-      removeEntity: (task, ctx) => this.eachTarget(ctx, task.target, id => {
-        const entity = this.entity(id);
-        if (entity.removed) return;
-        entity.removed = true;
-        entity.alive = false;
-        this.lifecycle('entityRemoved', id, ctx);
-      }, true),
+      removeEntity: (task, ctx) => this.eachTarget(ctx, task),
       setPhase: (task, ctx) => {
         if (task.phase === this.phase) return;
         const from = this.phase;
         this.phase = task.phase;
         this.emit('phaseChanged', { from, to: task.phase }, ctx);
       },
+      setWave: (task, ctx) => {
+        if (!Number.isSafeInteger(task.wave) || task.wave < 1) throw new RangeError('Wave must be a positive integer');
+        if (task.wave === this.wave) return;
+        const from = this.wave;
+        this.wave = task.wave;
+        this.emit('waveChanged', { from, to: task.wave }, ctx);
+      },
     });
   }
 
-  private storeId(ctx: RuntimeContext, name: string, id: string): void {
+  private changeResources(task: TargetedTask & { readonly type: 'resource' }, ctx: RuntimeContext): void {
+    const targets = this.evaluators.targets(task.target, ctx);
+    if (targets.length === 0) return;
+    const delta = this.evaluators.number(task.delta, ctx);
+    for (const receipt of this.ledger.changeBatch(targets.map(target => ({ target, resource: task.resource, delta })))) {
+      if (receipt.delta !== 0) this.resourceChanged(receipt, 'task', ctx);
+    }
+  }
+
+  private resourceChanged(change: ResourceReceipt, reason: EventPayloads['resourceChanged']['reason'], ctx: RuntimeContext): void {
+    const { target, ...data } = change;
+    this.emit('resourceChanged', { ...data, reason }, ctx, { target });
+  }
+
+  private prepareIdStore(ctx: RuntimeContext, name: string): Map<string, Scalar> {
     const store = variables('execution', ctx);
     const existing = store.get(name);
     if (existing !== undefined && typeof existing !== 'string') throw new TypeError('Cannot change variable type ' + name);
-    store.set(name, id);
+    return store;
   }
 
   private assign(task: Extract<Task, { readonly type: 'declare' | 'set' }>, ctx: RuntimeContext, declaration: boolean): void {
     const store = variables(task.scope, ctx);
     const old = store.get(task.name);
     if (declaration === (old !== undefined)) throw new Error('Invalid variable write ' + task.scope + '.' + task.name);
-    const value = this.evaluators.expression(task.value, ctx);
+    if (task.scopeTarget !== undefined) this.evaluators.requireScopeTarget(task.scope, task.scopeTarget, ctx);
+    const value = task.valueType === 'number' ? this.evaluators.number(task.value, ctx) : this.evaluators.expression(task.value, ctx);
     if (old !== undefined && typeof old !== typeof value) throw new TypeError('Cannot change variable type ' + task.name);
     store.set(task.name, value);
+  }
+
+  private assignEntityVariable(task: Extract<Task, { readonly type: 'declareEntityVariable' | 'setEntityVariable' }>,
+    ctx: RuntimeContext): void {
+    if (!task.name.trim()) throw new Error('Entity variable name must be nonempty');
+    const targets = this.evaluators.targets(task.target, ctx);
+    if (targets.length === 0) return;
+    const declaration = task.type === 'declareEntityVariable';
+    const previous = targets.map(id => {
+      const old = this.entities.variable(id, task.name);
+      if (declaration === (old !== undefined)) throw new Error('Invalid entity variable write ' + id + '.' + task.name);
+      return old;
+    });
+    const value = task.valueType === 'number' ? this.evaluators.number(task.value, ctx) : this.evaluators.expression(task.value, ctx);
+    if (previous.some(old => old !== undefined && typeof old !== typeof value)) throw new TypeError('Cannot change variable type ' + task.name);
+    for (const id of targets) this.entities.writeVariable(id, task.name, value);
   }
 }
