@@ -2,7 +2,7 @@ import { selectCriticalMultiplier } from './critical.js';
 import type { Adjustment, BaseDamage, BaseDamageResult, DamageRequest, DamageResult } from './types.js';
 import { assertDamageRequest, assertLevel, DamageError } from './validation.js';
 
-function finite(value: number, path: string): number {
+export function finite(value: number, path: string): number {
   if (!Number.isFinite(value)) throw new DamageError(path, 'calculation produced a non-finite number');
   return value;
 }
@@ -15,7 +15,7 @@ function copyTerms(terms: readonly Adjustment[] = []): Adjustment[] {
   return terms.map(term => ({ ...term }));
 }
 
-function additiveMultiplier(terms: readonly Adjustment[] = [], path: string) {
+export function additiveMultiplier(terms: readonly Adjustment[] = [], path: string) {
   const total = sum(terms, path);
   return { terms: copyTerms(terms), sum: total, multiplier: finite(1 + total, path) };
 }
@@ -41,7 +41,7 @@ function calculateBase(base: BaseDamage): BaseDamageResult {
   return { mode: base.mode, components, flat, componentTotal, flatTotal, damage };
 }
 
-function calculateDefense(input: DamageRequest['defense'], attackerLevel: number): DamageResult['defense'] {
+export function calculateDefense(input: DamageRequest['defense'], attackerLevel: number): DamageResult['defense'] {
   const flat = sum(input.flat, 'result.defense.flat');
   const boost = sum(input.boosts, 'result.defense.boost');
   const reduction = sum(input.reductions, 'result.defense.reduction');
@@ -54,7 +54,7 @@ function calculateDefense(input: DamageRequest['defense'], attackerLevel: number
   return { attackerLevel, levelTerm, base: input.base, flat, boost, reduction, ignore, percentFactor, raw, effective, multiplier: levelTerm / denominator };
 }
 
-function calculateResistance(input: DamageRequest['resistance']): DamageResult['resistance'] {
+export function calculateResistance(input: DamageRequest['resistance']): DamageResult['resistance'] {
   const boost = sum(input.boosts, 'result.resistance.boost');
   const reduction = sum(input.reductions, 'result.resistance.reduction');
   const penetration = sum(input.penetrations, 'result.resistance.penetration');
@@ -63,7 +63,7 @@ function calculateResistance(input: DamageRequest['resistance']): DamageResult['
   return { base: input.base, boost, reduction, penetration, raw, effective, multiplier: 1 - effective };
 }
 
-function calculateMitigation(terms: readonly Adjustment[] = [], toughness: DamageRequest['toughness']): DamageResult['mitigation'] {
+export function calculateMitigation(terms: readonly Adjustment[] = [], toughness: DamageRequest['toughness']): DamageResult['mitigation'] {
   const reductionMultiplier = terms.reduce((product, term) => product * (1 - term.value), 1);
   const toughnessMultiplier = toughness === 'unbroken' ? 0.9 : 1;
   const raw = reductionMultiplier * toughnessMultiplier;

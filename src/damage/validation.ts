@@ -10,7 +10,7 @@ export class DamageError extends Error {
 type Fields = Record<string, unknown>;
 type Range = 'finite' | 'nonnegative' | 'unit';
 
-function fields(input: unknown, path: string, allowed: readonly string[]): Fields {
+export function fields(input: unknown, path: string, allowed: readonly string[]): Fields {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
     throw new DamageError(path, 'expected an object');
   }
@@ -31,7 +31,7 @@ function fields(input: unknown, path: string, allowed: readonly string[]): Field
   return { ...input };
 }
 
-function number(input: unknown, path: string, range: Range = 'finite'): void {
+export function number(input: unknown, path: string, range: Range = 'finite'): asserts input is number {
   if (typeof input !== 'number' || !Number.isFinite(input)) {
     throw new DamageError(path, 'expected a finite number');
   }
@@ -49,7 +49,7 @@ export function assertLevel(input: unknown, path: string): asserts input is numb
   }
 }
 
-function option<T extends string>(input: unknown, path: string, allowed: readonly T[]): T {
+export function option<T extends string>(input: unknown, path: string, allowed: readonly T[]): T {
   for (const value of allowed) {
     if (input === value) return value;
   }
@@ -72,7 +72,7 @@ function list(input: unknown, path: string, check: (entry: unknown, path: string
   return input.length;
 }
 
-function adjustments(values: Fields, key: string, path: string, range: Range = 'nonnegative'): number {
+export function adjustments(values: Fields, key: string, path: string, range: Range = 'nonnegative'): number {
   if (!Object.hasOwn(values, key)) return 0;
   return list(values[key], `${path}.${key}`, (entry, entryPath) => {
     const term = fields(entry, entryPath, ['value', 'name']);
@@ -120,6 +120,21 @@ function validateCritical(input: unknown): void {
   if (Object.hasOwn(candidate, 'critRate')) number(candidate.critRate, `${path}.critRate`);
 }
 
+export function validateDefense(input: unknown, path: string, allowIgnore: boolean): void {
+  const keys = allowIgnore ? ['boosts', 'reductions', 'ignores'] : ['boosts', 'reductions'];
+  const defense = fields(input, path, ['base', 'flat', ...keys]);
+  number(defense.base, `${path}.base`, 'nonnegative');
+  adjustments(defense, 'flat', path, 'finite');
+  for (const key of keys) adjustments(defense, key, path);
+}
+
+export function validateResistance(input: unknown, path: string, allowPenetration: boolean): void {
+  const keys = allowPenetration ? ['boosts', 'reductions', 'penetrations'] : ['boosts', 'reductions'];
+  const resistance = fields(input, path, ['base', ...keys]);
+  number(resistance.base, `${path}.base`);
+  for (const key of keys) adjustments(resistance, key, path);
+}
+
 export function assertDamageRequest(input: unknown): asserts input is DamageRequest {
   const path = 'request';
   const request = fields(input, path, [
@@ -133,16 +148,8 @@ export function assertDamageRequest(input: unknown): asserts input is DamageRequ
   number(request.effectiveWeaken, `${path}.effectiveWeaken`, 'unit');
   option(request.toughness, `${path}.toughness`, ['unbroken', 'broken', 'none']);
 
-  const defensePath = `${path}.defense`;
-  const defense = fields(request.defense, defensePath, ['base', 'flat', 'boosts', 'reductions', 'ignores']);
-  number(defense.base, `${defensePath}.base`, 'nonnegative');
-  adjustments(defense, 'flat', defensePath, 'finite');
-  for (const key of ['boosts', 'reductions', 'ignores']) adjustments(defense, key, defensePath);
-
-  const resistancePath = `${path}.resistance`;
-  const resistance = fields(request.resistance, resistancePath, ['base', 'boosts', 'reductions', 'penetrations']);
-  number(resistance.base, `${resistancePath}.base`);
-  for (const key of ['boosts', 'reductions', 'penetrations']) adjustments(resistance, key, resistancePath);
+  validateDefense(request.defense, `${path}.defense`, true);
+  validateResistance(request.resistance, `${path}.resistance`, true);
 
   for (const key of ['original', 'boosts', 'vulnerabilities']) adjustments(request, key, path);
   adjustments(request, 'reductions', path, 'unit');

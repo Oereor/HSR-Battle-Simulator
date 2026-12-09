@@ -1,4 +1,6 @@
 export { calculateDamage, ordinaryEnemyBaseDefense } from './damage/calculate.js';
+export { calculateBreakDamage } from './damage/break.js';
+export type { BreakDamageRequest, BreakDamageResult } from './damage/break.js';
 export { assertDamageRequest, DamageError } from './damage/validation.js';
 export type {
   Adjustment, BaseDamage, BaseDamageResult, ComponentResult, CriticalRule, DamageKind,
