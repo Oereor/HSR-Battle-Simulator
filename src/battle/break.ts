@@ -1,0 +1,147 @@
+import { calculateBreakDamage } from '../damage/break.js';
+import type { BreakDamageRequest } from '../damage/break.js';
+import type { ToughnessState } from '../damage/types.js';
+import { damageTerms, getDefense, targetDamageTerms } from './hit.js';
+import { alive, bounded, changeHp, entityAt } from './state.js';
+import type { BattleState } from './state.js';
+import type { BattleView, BreakDamageTrace, Effect, Element, EntityProfile, EntityState, Modifier } from './types.js';
+
+const elementalBreaks = {
+  physical: { label: '裂伤', turns: 2, delay: 0, control: false },
+  fire: { label: '灼烧', turns: 2, delay: 0, control: false },
+  ice: { label: '冻结', turns: 1, delay: 0, control: true },
+  thunder: { label: '触电', turns: 2, delay: 0, control: false },
+  wind: { label: '风化', turns: 2, delay: 0, control: false },
+  quantum: { label: '纠缠', turns: 1, delay: 0.2, control: true },
+  imaginary: { label: '禁锢', turns: 1, delay: 0.3, control: true },
+} as const;
+
+export interface BreakOrigin {
+  readonly actor: string;
+  readonly target: string;
+  readonly element: Element;
+  readonly attack: string;
+  readonly hit: number;
+  readonly cause: string;
+  readonly attackerLevel: number;
+  readonly breakEffect: number;
+  readonly maxToughness: number;
+}
+
+export function captureBreak(view: BattleView, input: Pick<BreakOrigin, 'actor' | 'target' | 'element' | 'attack' | 'hit' | 'cause'>,
+  attacker: EntityState, target: EntityState): BreakOrigin {
+  return {
+    ...input, attackerLevel: attacker.definition.level, maxToughness: target.definition.toughness ?? 0,
+    breakEffect: attacker.definition.stats.break_dmg ? view.stat(input.actor, 'break_dmg') : 0,
+  };
+}
+
+export function toughnessState(entity: EntityState): ToughnessState {
+  if (!entity.definition.toughness) return 'none';
+  return entity.toughness > 0 ? 'unbroken' : 'broken';
+}
+
+export function effectProbability(base: number, hit: number, resistance: number, specialResistance = 0): number {
+  return bounded(base * (1 + hit) * (1 - resistance) * (1 - specialResistance), 0, 1);
+}
+
+export function breakProbability(view: BattleView, origin: BreakOrigin, attacker: EntityState, target: EntityState): number {
+  if (target.definition.breakEffectImmunities?.includes(origin.element)) return 0;
+  return effectProbability(1.5,
+    attacker.definition.stats.effect_hit ? view.stat(origin.actor, 'effect_hit') : 0,
+    target.definition.stats.effect_res ? view.stat(origin.target, 'effect_res') : 0,
+    target.definition.breakEffectResistance?.[origin.element] ?? 0);
+}
+
+export function breakStatusName(element: Element): string {
+  return elementalBreaks[element].label;
+}
+
+export function breakStatus(view: BattleView, cause: BreakOrigin, target: EntityState): readonly Effect[] {
+  const { element, actor, target: holder } = cause;
+  const rule = elementalBreaks[element];
+  const key = 'weakness-break:' + element;
+  const previous = view.modifiers.find((modifier) => modifier.key === key && modifier.holder === holder && modifier.source === actor);
+  const id = key + ':' + cause.cause;
+  const modifier: Modifier = {
+    id, key, name: rule.label, holder, source: actor, blocksAction: rule.control,
+    lifetime: { entity: holder, turns: rule.turns, firstTurn: target.turns + 1, boundary: 'start' },
+    stacks: element === 'wind' && target.definition.elite ? 3 : 1,
+    values: { debuff: 1, control: Number(rule.control) },
+    breakEffect: cause,
+    ...(element === 'imaginary' ? { resolved: [{
+      id: id + ':spd', source: { instanceId: id, effectId: key, entity: actor },
+      target: { entity: holder, stat: 'spd' }, layer: 'convertible', operation: 'whiteRatio', value: -0.1,
+    }] } : {}),
+  };
+  return [
+    ...(previous ? [{ kind: 'removeModifier' as const, id: previous.id, reason: 'replaced' }] : []),
+    { kind: 'modifier', modifier },
+    ...(rule.delay ? [{ kind: 'advance' as const, entity: holder, ratio: -rule.delay * (1 + cause.breakEffect) }] : []),
+  ];
+}
+
+export function resolveBreak(
+  state: BattleState,
+  profiles: ReadonlyMap<string, EntityProfile>,
+  origin: BreakOrigin,
+  id: string,
+  modifier?: Modifier,
+): { readonly detail: BreakDamageTrace; readonly facts: ReturnType<BattleState['commit']> } | undefined {
+  const { actor, target, element, attackerLevel, maxToughness, breakEffect } = origin;
+  if (!alive(state.current(), target) || (modifier && element === 'imaginary')) return;
+  const view = state.view();
+  const defender = entityAt(state.current(), target);
+  const delayed = modifier && element !== 'imaginary' ? delayedRequest(defender, element, modifier.stacks ?? 1) : undefined;
+  const defense = view.explain({ entity: target, stat: 'def', view: 'effective' });
+  const damageContext = { actor, target, element, kind: delayed?.kind ?? 'direct' } as const;
+  const targetTerms = targetDamageTerms(view, target, element);
+  const adjustments = view.entities.flatMap(({ definition, hp }) => {
+    const read = profiles.get(definition.profile)?.breakDamage;
+    return hp > 0 && read ? [read(damageContext, view, definition.id)] : [];
+  });
+  const common = {
+    attackerLevel, maxToughness, breakEffect, defense: getDefense(defense),
+    resistance: {
+      base: defender.definition.resistances?.[element] ?? 0,
+      boosts: damageTerms(...targetTerms.map((term) => term.resistanceBoost)),
+      reductions: damageTerms(...targetTerms.map((term) => term.resistanceReduction)),
+    },
+    vulnerabilities: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.vulnerabilities)),
+    reductions: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.reductions)),
+    breakBoosts: damageTerms(...adjustments.map((term) => term.breakBoost)),
+  };
+  const request: BreakDamageRequest = delayed ? { ...common, ...delayed } : { ...common, kind: 'direct', element };
+  const result = calculateBreakDamage(request);
+  const facts = state.commit(id, (draft, publish) => {
+    publish({ kind: 'damage', actor, target, damageId: id, amount: result.damage,
+      ...(modifier ? {} : { attack: origin.attack }) });
+    changeHp(draft, target, -result.damage, actor, publish);
+  });
+  return {
+    detail: {
+      id, kind: 'break', origin, ...(modifier ? { modifier: modifier.id } : {}),
+      actor, target, reads: [defense], result,
+      hpBefore: defender.hp, hpAfter: entityAt(state.current(), target).hp,
+      toughnessBefore: defender.toughness, toughnessAfter: defender.toughness,
+    }, facts,
+  };
+}
+
+function delayedRequest(target: EntityState, element: Exclude<Element, 'imaginary'>, stacks: number):
+  Omit<Extract<BreakDamageRequest, { kind: 'dot'; element: 'physical' }>,
+    'attackerLevel' | 'maxToughness' | 'breakEffect' | 'defense' | 'resistance'> |
+  { kind: 'dot'; element: 'fire' | 'thunder'; toughness: ToughnessState } |
+  { kind: 'dot'; element: 'wind'; toughness: ToughnessState; stacks: number } |
+  { kind: 'entanglement'; element: 'quantum'; toughness: ToughnessState; stacks: number } |
+  { kind: 'frozen'; element: 'ice'; toughness: ToughnessState } {
+  const toughness = toughnessState(target);
+  switch (element) {
+    case 'physical': return { kind: 'dot', element, toughness, targetMaxHp: target.maxHp, elite: target.definition.elite ?? false };
+    case 'fire':
+    case 'thunder': return { kind: 'dot', element, toughness };
+    case 'wind': return { kind: 'dot', element, toughness, stacks };
+    case 'quantum': return { kind: 'entanglement', element, toughness, stacks };
+    case 'ice': return { kind: 'frozen', element, toughness };
+  }
+}

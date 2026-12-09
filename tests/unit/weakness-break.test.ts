@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BattleRuntime } from '../../src/battle/runtime.js';
-import type { BattleDefinition, DamageTrace, EntityDefinition, Step } from '../../src/battle/types.js';
+import type { BattleDamageTrace, BattleDefinition, EntityDefinition, Element, Hit, Step } from '../../src/battle/types.js';
 
 function entity(id: string, team: EntityDefinition['team'], overrides: Partial<EntityDefinition> = {}): EntityDefinition {
   const white = (value: number) => ({ mode: 'split' as const, white: value, convertible: value, converted: 0 });
@@ -13,17 +13,29 @@ function entity(id: string, team: EntityDefinition['team'], overrides: Partial<E
 
 function scenario(opening: readonly Step[], defender = entity('target', 'enemy', {
   toughness: 60, weaknesses: ['quantum'],
-}), attacker = entity('ally', 'ally')): BattleDefinition {
+}), attacker = entity('ally', 'ally'), others: readonly EntityDefinition[] = []): BattleDefinition {
+  const entities = [attacker, defender, ...others];
   return {
-    id: 'weakness-break', version: '1', opening, points: 3, pointLimit: 5, simplifiedBreak: true,
-    entities: [attacker, defender], profiles: [attacker, defender].map(({ id }) => ({
+    id: 'weakness-break', version: '1', opening, points: 3, pointLimit: 5,
+    entities, profiles: entities.map(({ id }) => ({
       id, skills: [{ id: 'wait', name: 'Wait', category: 'basic', plan: () => [] }],
     })),
   };
 }
 
-function damage(battle: BattleRuntime): DamageTrace[] {
-  return battle.history().filter(({ kind }) => kind === 'damage').map(({ detail }) => detail as DamageTrace);
+function damage(battle: BattleRuntime): BattleDamageTrace[] {
+  return battle.history().filter(({ kind }) => kind === 'damage').map(({ detail }) => detail as BattleDamageTrace);
+}
+
+function strike(element: Element, hits: readonly Partial<Hit>[], options: { damageKind?: 'additional' | 'dot' } = {}): Step {
+  return { kind: 'attack', attack: {
+    actor: 'ally', label: 'Strike', element, category: 'skill', ...options,
+    hits: hits.map(hit => ({ targets: ['target'], flat: 100, crit: false, ...hit })),
+  } };
+}
+
+function target(battle: BattleRuntime) {
+  return battle.snapshot().entities.find(({ definition }) => definition.id === 'target')!;
 }
 
 describe('Ordinary weakness break', () => {
@@ -33,6 +45,147 @@ describe('Ordinary weakness break', () => {
       hits: [30, 30, 0].map(toughness => ({ targets: ['target'], flat: 100, toughness, crit: false })),
     } }]));
     battle.advance();
-    expect(damage(battle).map(({ result }) => result.mitigation.toughnessMultiplier)).toEqual([0.9, 0.9, 1]);
+    const traces = damage(battle);
+    expect(traces.map(({ result }) => result.mitigation.toughnessMultiplier)).toEqual([0.9, 0.9, 0.9, 1]);
+    const [ , triggeringHit, independentBreak ] = traces;
+    expect(independentBreak).toMatchObject({ kind: 'break', origin: { cause: triggeringHit?.id, hit: 2 } });
+    expect(new Set(traces.map(({ id }) => id)).size).toBe(4);
+    expect(battle.snapshot().modifiers.find(({ key }) => key === 'weakness-break:quantum')?.stacks).toBe(1);
+  });
+
+  it('caps and deduplicates Entanglement per attack and target', () => {
+    const both = { targets: ['target', 'other'], toughness: 60 };
+    const other = entity('other', 'enemy', { toughness: 60, weaknesses: ['quantum'] });
+    const battle = new BattleRuntime(scenario([
+      strike('quantum', [both, both]),
+      strike('quantum', Array<Partial<Hit>>(7).fill({ targets: ['target', 'other'] })),
+      strike('quantum', [{}], { damageKind: 'additional' }),
+      strike('quantum', [{}], { damageKind: 'dot' }),
+      strike('quantum', [{}]), strike('quantum', [{}]), strike('quantum', [{}]), strike('quantum', [{}]),
+    ], undefined, undefined, [other]));
+    battle.advance();
+    expect(battle.snapshot().modifiers.filter(({ key }) => key === 'weakness-break:quantum')
+      .map(({ holder, stacks }) => [holder, stacks])).toEqual([['target', 5], ['other', 2]]);
+    expect(damage(battle).filter(({ kind }) => kind === 'break')).toHaveLength(2);
+  });
+
+  it('ends the target on lethal direct damage and records lethal independent break without status', () => {
+    const defender = entity('target', 'enemy', {
+      toughness: 30, weaknesses: ['quantum'],
+      stats: { ...entity('target', 'enemy').stats, hp: { mode: 'split', white: 10, convertible: 10, converted: 0 } },
+    });
+    const direct = new BattleRuntime(scenario([strike('quantum', [{ toughness: 30 }])], defender));
+    direct.advance();
+    expect(damage(direct).map(({ kind }) => kind)).toEqual(['regular']);
+    expect(target(direct)).toMatchObject({ hp: 0, toughness: 30 });
+    expect(direct.history().some(({ label }) => label === 'toughnessBroken')).toBe(false);
+
+    const viaBreak = new BattleRuntime(scenario([strike('quantum', [{ toughness: 30, flat: 0 }])], defender));
+    viaBreak.advance();
+    expect(damage(viaBreak).map(({ kind }) => kind)).toEqual(['regular', 'break']);
+    expect(target(viaBreak)).toMatchObject({ hp: 0, toughness: 0, ag: 10_000 });
+    expect(viaBreak.history().some(({ label }) => label === 'toughnessBroken')).toBe(true);
+    expect(viaBreak.snapshot().modifiers).toHaveLength(0);
+  });
+
+  it('shows the legal effect outcomes and preserves base break on resistance', () => {
+    const defender = entity('target', 'enemy', {
+      toughness: 30, weaknesses: ['quantum'],
+      stats: { ...entity('target', 'enemy').stats, effect_res: { mode: 'total', effective: 0.4 } },
+    });
+    const battle = new BattleRuntime(scenario([strike('quantum', [{ toughness: 30 }])], defender), { mode: 'observed' });
+    const window = battle.advance().window!;
+    expect(window).toMatchObject({ kind: 'decision', label: '纠缠 · 效果命中' });
+    expect(window.options.map(({ id }) => id)).toEqual(['yes', 'no']);
+    expect(() => battle.submit(window.id, 'illegal')).toThrow();
+    battle.submit(window.id, 'no');
+    battle.advance();
+    expect(target(battle)).toMatchObject({ toughness: 0, ag: 4500 });
+    expect(battle.snapshot().modifiers).toHaveLength(0);
+    const decision = battle.history().find(({ kind, label }) => kind === 'decision' && label === window.label);
+    expect((decision?.detail as { probability: number }).probability).toBeCloseTo(0.9);
+  });
+
+  it('separates base, potential and applied reduction across locks, weakness and efficiency', () => {
+    const attacker = entity('ally', 'ally', {
+      stats: { ...entity('ally', 'ally').stats, break_efficiency: { mode: 'total', effective: 0.5 } },
+    });
+    const battle = new BattleRuntime(scenario([
+      { kind: 'lockToughness', entity: 'target', locked: true },
+      strike('quantum', [{ toughness: 50 }]),
+      { kind: 'lockToughness', entity: 'target', locked: false },
+      strike('wind', [{ toughness: 20 }]),
+      strike('wind', [{ toughness: 20, ignoreWeakness: 0.5 }]),
+      strike('quantum', [{ toughness: 50 }]),
+    ], undefined, attacker));
+    battle.advance();
+    const hits = damage(battle).flatMap((entry) => entry.kind === 'regular' ? [entry.toughness] : []);
+    expect(hits.map(({ base, potential, applied }) => [base, potential, applied])).toEqual([
+      [50, 75, 0], [20, 0, 0], [20, 15, 15], [50, 75, 45],
+    ]);
+  });
+
+  it('uses source snapshot and live target defense and resistance on delayed damage', () => {
+    const defender = entity('target', 'enemy', {
+      toughness: 30, weaknesses: ['quantum'], resistances: { quantum: 0.2 },
+    });
+    const attacker = entity('ally', 'ally', {
+      natural: false, stats: { ...entity('ally', 'ally').stats, break_dmg: { mode: 'split', convertible: 1, converted: 0 } },
+    });
+    const witness = entity('witness', 'ally', { natural: false });
+    const definition = scenario([
+      strike('quantum', [{ toughness: 30, defenseIgnore: 0.5, penetration: 0.3 }]),
+      { kind: 'modifier', modifier: {
+        id: 'be', source: 'witness', holder: 'ally', key: 'be', name: 'Increased BE',
+        resolved: [{ id: 'be:break', source: { effectId: 'be', instanceId: 'be', entity: 'witness' },
+          target: { entity: 'ally', stat: 'break_dmg' }, layer: 'convertible', operation: 'add', value: 1 }],
+      } },
+      { kind: 'modifier', modifier: {
+        id: 'defenses', source: 'ally', holder: 'target', key: 'defenses', name: 'Reduced defense and resistance',
+        damageTaken: { element: 'quantum', resistanceReduction: 0.1 },
+        resolved: [{ id: 'defenses:def', source: { effectId: 'defenses', instanceId: 'defenses', entity: 'ally' },
+          target: { entity: 'target', stat: 'def' }, layer: 'convertible', operation: 'whiteRatio', value: -0.2 }],
+      } },
+      { kind: 'depart', entity: 'ally', reason: 'test' },
+    ], defender, attacker, [witness]);
+    const battle = new BattleRuntime(definition);
+    battle.advance();
+    const [regular, direct, delayed] = damage(battle);
+    expect(regular?.result.defense.ignore).toBe(0.5);
+    expect(direct?.result).toMatchObject({ kind: 'direct', breakEffect: 1, defense: { effective: 1000, ignore: 0 },
+      resistance: { effective: 0.2, penetration: 0 } });
+    expect(delayed?.result).toMatchObject({ kind: 'entanglement', breakEffect: 1, defense: { effective: 800, ignore: 0 },
+      resistance: { effective: 0.1, penetration: 0 }, mitigation: { toughnessMultiplier: 1 } });
+    expect(target(battle).toughness).toBe(30);
+    expect(BattleRuntime.replay(definition, battle.exportReplay()).history()).toEqual(battle.history());
+  });
+
+  it('consumes frozen opening and other clocks, retaining break until the next natural opportunity', () => {
+    const defender = entity('target', 'enemy', { toughness: 30, weaknesses: ['ice', 'fire'], initialAgRatio: 0 });
+    const attacker = entity('ally', 'ally', { natural: false });
+    const battle = new BattleRuntime(scenario([
+      strike('ice', [{ toughness: 30 }]),
+      { kind: 'modifier', modifier: {
+        id: 'clock', key: 'clock', name: 'Natural-turn clock', holder: 'target', source: 'ally',
+        lifetime: { entity: 'target', turns: 2 },
+      } },
+    ], defender, attacker));
+    expect(battle.advance().window?.actor).toBe('target');
+    expect(target(battle)).toMatchObject({ toughness: 30, turns: 2 });
+    expect(battle.snapshot().modifiers.find(({ id }) => id === 'clock')?.lifetime?.turns).toBe(1);
+    expect(battle.history().filter(({ kind, label }) => kind === 'turnStarted' && label === 'target').map(({ av }) => av))
+      .toEqual([31.25, 93.75]);
+    expect(damage(battle).at(-1)?.result).toMatchObject({ kind: 'frozen', mitigation: { toughnessMultiplier: 1 } });
+  });
+
+  it('recomputes ongoing DoT against recovered toughness on the following turn', () => {
+    const defender = entity('target', 'enemy', { toughness: 30, weaknesses: ['fire'], initialAgRatio: 0 });
+    const battle = new BattleRuntime(scenario([strike('fire', [{ toughness: 30 }])], defender,
+      entity('ally', 'ally', { natural: false })));
+    const first = battle.advance().window!;
+    battle.submit(first.id, 'wait');
+    battle.advance();
+    expect(damage(battle).filter(({ result }) => result.kind === 'dot')
+      .map(({ result }) => result.mitigation.toughnessMultiplier)).toEqual([1, 0.9]);
   });
 });

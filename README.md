@@ -1,6 +1,6 @@
 # HSR-Battle-Simulator
 
-提供独立的单次伤害计算、战斗内属性求值，以及可离线推进的 Headless 战斗运行时。当前战斗场景为混沌回忆【物竞天择】第十二层节点二第一波，使用锁定配装、第一波敌人和简化击破规则。可从命令行或网页战斗检查器使用同一运行时，逐节点检查结算并保存回放。 [首波验收](docs/first-wave-verification.md) · [联合运行时](docs/design/battle-runtime.md) · [伤害计算规格](docs/design/damage-calculation.md)
+提供独立的单次伤害计算、战斗内属性求值，以及可离线推进的 Headless 战斗运行时。当前战斗场景为混沌回忆【物竞天择】第十二层节点二第一波，使用锁定配装、第一波敌人与普通弱点击破。可从命令行或网页战斗检查器使用同一运行时，逐节点检查结算并保存回放。 [首波验收](docs/first-wave-verification.md) · [联合运行时](docs/design/battle-runtime.md) · [伤害计算规格](docs/design/damage-calculation.md)
 
 ## 安装与构建
 
@@ -41,6 +41,12 @@ console.log(result.defense, result.mitigation);
 
 TypeScript 调用方可以导入 `DamageRequest` 和 `DamageResult`。解析 JSON 得到 `unknown` 后可用 `assertDamageRequest` 检查。无效输入抛出带字段路径的 `DamageError`。 [请求与结果说明](docs/architecture.md)
 
+### 普通弱点击破
+
+`calculateBreakDamage(request)` 分别计算直接击破、击破 DoT、解冻伤害和纠缠。输入使用原始韧性单位，标准普攻削韧为 30。输出包含等级基数、各乘区及未舍入伤害。[击破规格](docs/design/break-mechanism.md)
+
+战斗检查器显示待执行请求、当前输入的执行位置、击破状态及独立伤害。命令行示例与浏览器使用相同规则。首波规则版本升级后，旧记录可在保存它的规则版本上重放。新规则使用新录制的输入。自建场景移除 `BattleDefinition.simplifiedBreak` 字段即可启用普通击破。读取伤害轨迹时使用 `BattleDamageTrace.kind` 区分常规伤害和击破伤害。
+
 ### 战斗内属性
 
 `evaluateStats(seeds, resolved, live)` 返回当前属性面板。`read` 读取指定属性视图，`explain` 给出战斗外输入、修正来源和取值明细。可直接传入规范化种子，或用 `createStatSeedFromPropertyContributions(entity, properties)` 汇总 HSR-Database 已提取的静态属性条目。
@@ -80,5 +86,5 @@ pnpm build
 
 - [当前架构与公共接口](docs/architecture.md)
 - [游戏实测记录模板](examples/observation-template.json)
-- [本轮交付报告](docs/delivery.md)
+- [单次伤害工具历史交付](docs/delivery.md)
 - [旧引擎历史归档](docs/archive/README.md)

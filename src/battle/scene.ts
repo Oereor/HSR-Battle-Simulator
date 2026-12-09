@@ -20,11 +20,11 @@ export function createWaveOneDefinition(): BattleDefinition {
   });
   const enemies = data.enemies.map((enemy, position) => enemyDefinition(enemy, position + 1));
   const opening: readonly Step[] = createOpening(data);
-  const version = ['wave-one-1', data.provenance.upstreamCommit, data.provenance.snapshotSha256,
+  const version = ['wave-one-2', data.provenance.upstreamCommit, data.provenance.snapshotSha256,
     data.provenance.mocSha256, data.provenance.playerRuntimeSha256].join(':');
   return {
     id: data.version, version, entities: [...players, ...enemies], opening,
-    points: 3, pointLimit: 5, simplifiedBreak: true,
+    points: 3, pointLimit: 5,
     profiles: [...createAllyProfiles(data), ...createEnemyProfiles(data)],
   };
 }

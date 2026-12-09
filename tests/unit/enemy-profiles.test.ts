@@ -47,7 +47,7 @@ function makeBattle(attack: boolean, interrupt?: 'break' | 'control') {
     } satisfies EntityProfile['skills'][number]] : [])],
   };
   return new BattleRuntime({
-    id: 'enemy-fixture', version: '1', points: 3, pointLimit: 5, simplifiedBreak: true, opening: [],
+    id: 'enemy-fixture', version: '1', points: 3, pointLimit: 5, opening: [],
     entities: [...allies, ...data.enemies.map((record, index) => enemyDefinition(record, index + 1))],
     profiles: [ally, ...createEnemyProfiles(data)],
   }, { mode: 'observed', seed: 42 });

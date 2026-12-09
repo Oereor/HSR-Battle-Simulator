@@ -286,7 +286,7 @@ function enemyData(id, marker, eliteId, hp) {
       'Configured resistance'),
   ]));
   return {
-    id, monsterId: marker.monsterId, templateId: marker.monsterTemplateId, name: marker.name,
+    id, monsterId: marker.monsterId, templateId: marker.monsterTemplateId, name: marker.name, rank: template.Rank,
     level: stage.level, hp: exactHp, spd, toughness, eliteId, difficulty,
     atk: exact(stats.attack, 'Enemy ATK'), def: exact(stats.defence, 'Enemy DEF'),
     effectRes: exact(stats.effectResistance, 'Effect RES'), effectHit: exact(stats.effectHit, 'Effect hit'),

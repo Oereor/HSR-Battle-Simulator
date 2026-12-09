@@ -1,8 +1,8 @@
 import { createWaveOneDefinition } from '../battle/scene.js';
 import { BattleRuntime } from '../battle/runtime.js';
-import { formatBattleNumber as format, formatBattlePercent as percent, summarizeAttackDamage } from '../battle/presentation.js';
+import { formatBattleNumber as format, formatBattlePercent as percent, formatBattleToughness as toughness, summarizeAttackDamage } from '../battle/presentation.js';
 import type { BattleReplay } from '../battle/runtime.js';
-import type { BattleDefinition, BattleSnapshot, DamageTrace, EntityState, Mode, TraceEntry } from '../battle/types.js';
+import type { BattleDamageTrace, BattleDefinition, BattleSnapshot, EntityState, Mode, TraceEntry } from '../battle/types.js';
 import type { StatBreakdown } from '../stat/types.js';
 import { button, element, labeled, selectField } from './controls.js';
 
@@ -11,7 +11,7 @@ const states: Record<BattleSnapshot['status'], string> = {
 };
 const statNames: Readonly<Record<string, string>> = {
   hp: '生命上限', atk: '攻击力', def: '防御力', spd: '速度',
-  crit_rate: '暴击率', crit_dmg: '暴击伤害', break_dmg: '击破特攻',
+  crit_rate: '暴击率', crit_dmg: '暴击伤害', break_dmg: '击破特攻', break_efficiency: '弱点击破效率',
   effect_hit: '效果命中', effect_res: '效果抵抗', sp_rate: '能量恢复效率',
   heal_rate: '治疗量加成', heal_taken: '受治疗量', all_dmg: '全属性增伤',
   physical_dmg: '物理增伤', fire_dmg: '火增伤', ice_dmg: '冰增伤', thunder_dmg: '雷增伤',
@@ -19,7 +19,10 @@ const statNames: Readonly<Record<string, string>> = {
 };
 const statusNames: Readonly<Record<string, string>> = {
   attack: '攻击', damage: '伤害', event: '事件', request: '插入请求', commit: '状态变更',
-  window: '输入窗口', windowSuspended: '挂起输入', choice: '选择', diagnostic: '阻塞', simplifiedBreak: '简化规则',
+  window: '输入窗口', windowSuspended: '挂起输入', choice: '选择', diagnostic: '阻塞',
+};
+const requestStages: Readonly<Record<string, string>> = {
+  waiting: '等待', queued: '排队', preparing: '准备', targeting: '选择目标', executing: '执行中',
 };
 const metricNames: Readonly<Record<Metric, string>> = {
   cut: '理论伤害', hp: '当前 HP', energy: '能量', toughness: '韧性', points: '战技点', av: '累计 AV',
@@ -68,13 +71,16 @@ const fractionFields = new Set([
   'probability', 'roll', 'critRate', 'critDamage', 'bonus', 'baseMultiplier', 'multiplierBonusTotal',
   'multiplier', 'ordinaryMultiplier', 'dotMultiplier', 'toughnessMultiplier', 'reductionMultiplier', 'percentFactor',
 ]);
+const exactDamageFields = new Set([
+  'levelBase', 'baseDamage', 'damage', 'elementMultiplier', 'maxToughnessMultiplier', 'breakEffect', 'breakEffectMultiplier',
+]);
 
 function details(
   label: string, value: unknown, isPercent?: (key: string, holder: object) => boolean,
 ): HTMLDetailsElement {
   const result = element('details');
   result.append(element('summary', label), element('pre', JSON.stringify(value, function(this: object, key, item: unknown) {
-    if (typeof item !== 'number') return item;
+    if (typeof item !== 'number' || exactDamageFields.has(key)) return item;
     return fractionFields.has(key) || isPercent?.(key, this) ? percent(item) : format(item);
   }, 2)));
   return result;
@@ -133,21 +139,34 @@ function damageDetail(event: TraceEntry, entities: readonly EntityState[]): HTML
     if (event.detail !== undefined) result.append(details('事件明细', event.detail));
     return result;
   }
-  const damage = event.detail as DamageTrace;
-  const { defense, resistance, original, boost, vulnerability, weaken, mitigation, base } = damage.result;
-  const terms = new Set<object>([...original.terms, ...boost.terms, ...vulnerability.terms, ...mitigation.terms,
-    ...(base.mode === 'components' ? base.components.flatMap((entry) => entry.multiplierBonuses ?? []) : [])]);
+  const damage = event.detail as BattleDamageTrace;
+  const { defense, resistance, vulnerability, mitigation } = damage.result;
+  const terms = new Set<object>([...vulnerability.terms, ...mitigation.terms]);
+  if (damage.kind === 'regular') {
+    const { base, boost, original } = damage.result;
+    for (const term of [...original.terms, ...boost.terms,
+      ...(base.mode === 'components' ? base.components.flatMap((entry) => entry.multiplierBonuses ?? []) : [])]) terms.add(term);
+  } else {
+    for (const term of damage.result.breakBoost.terms) terms.add(term);
+  }
   const name = (id: string) => entities.find((entity) => entity.definition.id === id)?.definition.name ?? id;
-  result.append(element('p', `${name(damage.actor)} → ${name(damage.target)} · 第 ${damage.hit} 段`),
+  const description = damage.kind === 'regular'
+    ? '第 ' + damage.hit + ' 段'
+    : '来源命中 ' + damage.origin.cause + (damage.modifier ? ' · 状态 ' + damage.modifier : '');
+  result.append(element('p', `${name(damage.actor)} → ${name(damage.target)} · ${description} · ${damage.id}`),
     table(['理论伤害', 'HP 变化', '韧性变化'], [[
       format(damage.result.damage), `${format(damage.hpBefore)} → ${format(damage.hpAfter)}`,
-      `${format(damage.toughnessBefore)} → ${format(damage.toughnessAfter)}`,
+      `${toughness(damage.toughnessBefore)} → ${toughness(damage.toughnessAfter)}`,
     ]]),
-    details('伤害乘区', damage.result, (key, holder) => holder === resistance || holder === weaken ||
+    details('伤害乘区', damage.result, (key, holder) => holder === resistance || damage.kind === 'regular' && holder === damage.result.weaken ||
       holder === defense && ['boost', 'reduction', 'ignore'].includes(key) ||
-      holder === mitigation && key === 'raw' || (holder === boost || holder === vulnerability) && key === 'sum' ||
+      holder === mitigation && key === 'raw' || holder === vulnerability && key === 'sum' ||
       key === 'value' && terms.has(holder)),
     details('属性读取与贡献', damage.reads, statPercentages(damage.reads)));
+  if (damage.kind === 'regular' && damage.toughness.base > 0) {
+    const raw = damage.toughness;
+    result.append(table(['基础削韧', '潜在削韧', '实际削韧'], [[toughness(raw.base), toughness(raw.potential), toughness(raw.applied)]]));
+  }
   return result;
 }
 
@@ -175,7 +194,7 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
   const page = element('main', undefined, 'battle-page');
   const summary = element('header', undefined, 'battle-summary');
   const progress = element('dl', undefined, 'battle-progress');
-  const note = element('p', '简化击破 · 首波结束时停止', 'battle-scope');
+  const note = element('p', '普通弱点击破 · 首波结束时停止', 'battle-scope');
   const alert = element('p', undefined, 'error');
   alert.setAttribute('role', 'alert');
   alert.hidden = true;
@@ -322,12 +341,12 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     if (key === 'cut') {
       event = history.find((entry) => entry.sequence === selectedSequence);
       if (event?.kind === 'damage') {
-        value = (event.detail as DamageTrace).result.damage;
+        value = (event.detail as BattleDamageTrace).result.damage;
         subject = event.label;
       }
     } else if (key === 'points' || key === 'av') value = snapshot[key];
     else if (entity) {
-      value = entity[key];
+      value = key === 'toughness' ? entity.toughness / 3 : entity[key];
       subject = entity.definition.name;
     }
     if (value === undefined || !Number.isFinite(observed.valueAsNumber) || observed.valueAsNumber < 0)
@@ -356,7 +375,7 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
         const numberCells = [`HP ${format(entity.hp)} / ${format(entity.maxHp)}`];
         if (energyMax !== undefined && energyMax > 0) numberCells.push(`能量 ${format(entity.energy)} / ${format(energyMax)}`);
         if ((entity.definition.toughness ?? 0) > 0)
-          numberCells.push(`韧性 ${format(entity.toughness)} / ${format(entity.definition.toughness ?? 0)}`);
+          numberCells.push(`韧性 ${toughness(entity.toughness)} / ${toughness(entity.definition.toughness ?? 0)}`);
         card.append(element('strong', name), hpBar(entity), element('span', numberCells.join(' · ')));
         return card;
       });
@@ -407,10 +426,6 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
       item.append(element('dt', label), element('dd', value));
       return item;
     }));
-    note.textContent = snapshot.divergence
-      ? `首次简化差异 · #${snapshot.divergence.sequence} · ${snapshot.divergence.label}`
-      : '简化击破 · 首波结束时停止';
-    note.classList.toggle('battle-divergence', Boolean(snapshot.divergence));
     next.disabled = advance.disabled = snapshot.status !== 'running';
     input.replaceChildren();
     if (snapshot.diagnostic) input.append(element('p', snapshot.diagnostic, 'error'));
@@ -462,8 +477,8 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     }));
     requests.replaceChildren();
     if (snapshot.requests.length) requests.append(element('h3', '待执行请求'), table(
-      ['执行者', '请求', '因果'],
-      snapshot.requests.map((entry) => [name(entry.actor), entry.label, entry.cause]),
+      ['执行者', '请求', '阶段', '因果'],
+      snapshot.requests.map((entry) => [name(entry.actor), entry.label, requestStages[entry.stage] ?? entry.stage, entry.cause]),
     ));
     renderStats(snapshot);
     const visible = traceFilter.read() === 'all' ? history : history.filter(({ kind }) => kind === 'damage');
@@ -478,12 +493,6 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     const event = visible.find(({ sequence }) => sequence === selectedSequence);
     if (event) tracePicker.value = String(event.sequence);
     eventBody.replaceChildren(event ? damageDetail(event, snapshot.entities) : element('p', '此筛选下暂无节点。', 'battle-muted'));
-    if (snapshot.divergence) eventBody.prepend(button('查看首次简化差异', () => {
-      traceFilter.set('all');
-      followingTrace = false;
-      selectedSequence = snapshot.divergence?.sequence;
-      render();
-    }, 'subtle'));
     const rows = observations.toSorted((a, b) => a.sequence - b.sequence);
     const difference = rows.find((record) => Math.abs(record.simulated - record.observed) > record.tolerance);
     evidenceResults.replaceChildren();

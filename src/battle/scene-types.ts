@@ -36,6 +36,7 @@ export interface PlayerData {
 export interface EnemyData {
   readonly id: string;
   readonly monsterId: number;
+  readonly rank: 'Minion' | 'MinionLv2' | 'Elite' | 'LittleBoss' | 'BigBoss';
   readonly name: string;
   readonly level: number;
   readonly hp: number;

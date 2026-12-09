@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import { BattleRuntime, createWaveOneDefinition } from '../dist/headless/index.js';
-import { formatBattleNumber as format, summarizeAttackDamage } from '../dist/headless/battle/presentation.js';
+import { formatBattleNumber as format, formatBattleToughness as displayToughness, summarizeAttackDamage } from '../dist/headless/battle/presentation.js';
 
 const { values } = parseArgs({
   options: {
@@ -114,15 +114,15 @@ function displayAttacks(history, snapshot, after = 0) {
   }
 }
 
-function display({ status, av, cycle, points, pointLimit, entities, window, diagnostic, divergence }) {
+function display({ status, av, cycle, points, pointLimit, entities, window, diagnostic, requests }) {
   console.log(`\n${status} · 轮次 ${format(cycle)} · AV ${format(av)} · 战技点 ${format(points)}/${format(pointLimit)}`);
   for (const entity of entities) {
     const { name, energyMax, team, toughness } = entity.definition;
     const energy = energyMax ? ` · 能量 ${format(entity.energy)}/${format(energyMax)}` : '';
-    const stance = toughness ? ` · 韧性 ${format(entity.toughness)}/${format(toughness)}` : '';
+    const stance = toughness ? ` · 韧性 ${displayToughness(entity.toughness)}/${displayToughness(toughness)}` : '';
     console.log(`${team === 'ally' ? '我方' : '敌方'} ${name} · HP ${format(entity.hp)}/${format(entity.maxHp)}${energy}${stance}`);
   }
-  if (divergence) console.log(`#${divergence.sequence} 首次简化差异 · ${divergence.label}`);
+  for (const request of requests) console.log(`${request.label} · ${request.stage} · ${request.id}`);
   if (diagnostic) console.log(diagnostic);
   if (window) {
     console.log(window.label);

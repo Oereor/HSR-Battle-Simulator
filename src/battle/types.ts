@@ -1,3 +1,5 @@
+import type { BreakDamageResult } from '../damage/break.js';
+import type { BreakOrigin } from './break.js';
 import type { DamageKind, DamageResult } from '../damage/types.js';
 import type { EntityStatSeed, LiveContribution, ResolvedContribution, StatBreakdown, StatKey, StatRead, StatView } from '../stat/types.js';
 
@@ -22,6 +24,10 @@ export interface EntityDefinition {
   readonly level: number;
   readonly stats: EntityStatSeed['stats'];
   readonly toughness?: number;
+  readonly toughnessLocked?: boolean;
+  readonly elite?: boolean;
+  readonly breakEffectResistance?: Readonly<Partial<Record<Element, number>>>;
+  readonly breakEffectImmunities?: readonly Element[];
   readonly weaknesses?: readonly Element[];
   readonly resistances?: Readonly<Partial<Record<Element, number>>>;
   readonly energyMax?: number;
@@ -37,6 +43,7 @@ export interface EntityState {
   readonly maxHp: number;
   readonly departed?: boolean;
   readonly toughness: number;
+  readonly toughnessLocked?: boolean;
   readonly energy: number;
   readonly ag: number;
   readonly turns: number;
@@ -47,6 +54,7 @@ export interface Lifetime {
   readonly entity: string;
   readonly turns: number;
   readonly firstTurn?: number;
+  readonly boundary?: 'start' | 'end';
 }
 
 export interface Modifier {
@@ -59,6 +67,8 @@ export interface Modifier {
   readonly lifetime?: Lifetime;
   readonly stacks?: number;
   readonly blocksAction?: boolean;
+  readonly breakEffect?: BreakOrigin;
+  readonly damageTaken?: TargetDamageAdjustment;
   readonly values?: Readonly<Record<string, number>>;
   readonly resolved?: readonly ResolvedContribution[];
   readonly live?: readonly LiveContribution[];
@@ -114,7 +124,7 @@ export interface Fact {
   readonly kind: 'battleStarted' | 'turnStarted' | 'turnEnded' | 'skillStarted' | 'skillEnded' |
     'attackEnded' | 'damage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'hpChanged' | 'healed' |
     'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken' |
-    'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded';
+    'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded' | 'entityDeparted' | 'toughnessChanged' | 'agChanged';
   readonly actor?: string;
   readonly target?: string;
   readonly targets?: readonly string[];
@@ -123,6 +133,7 @@ export interface Fact {
   readonly request?: string;
   readonly attack?: string;
   readonly turn?: string;
+  readonly damageId?: string;
   readonly amount?: number;
   readonly nominalAmount?: number;
   readonly reason?: string;
@@ -146,6 +157,8 @@ export type Effect =
   | { readonly kind: 'modifier'; readonly modifier: Modifier }
   | { readonly kind: 'removeModifier'; readonly id: string; readonly reason: string }
   | { readonly kind: 'advance'; readonly entity: string; readonly ratio: number }
+  | { readonly kind: 'depart'; readonly entity: string; readonly reason: string }
+  | { readonly kind: 'lockToughness'; readonly entity: string; readonly locked: boolean }
   | { readonly kind: 'spawn'; readonly entity: EntityDefinition; readonly ratio?: number }
   | { readonly kind: 'enqueue'; readonly request: Request }
   | { readonly kind: 'cancelRequest'; readonly id: string; readonly reason: string }
@@ -156,6 +169,7 @@ export interface Hit {
   readonly scaling?: { readonly stat: StatKey; readonly ratio: number };
   readonly flat?: number;
   readonly toughness?: number;
+  readonly ignoreWeakness?: number;
   readonly crit?: boolean;
   readonly boosts?: number;
   readonly vulnerabilities?: number;
@@ -219,6 +233,24 @@ export interface DamageAdjustment {
   readonly critDamage?: number;
 }
 
+export interface TargetDamageAdjustment {
+  readonly element?: Element;
+  readonly resistanceBoost?: number;
+  readonly resistanceReduction?: number;
+  readonly vulnerabilities?: number;
+  readonly reductions?: number;
+}
+
+export interface BreakDamageHookContext {
+  readonly actor: string;
+  readonly target: string;
+  readonly element: Element;
+  readonly kind: BreakDamageResult['kind'];
+}
+
+export type BreakDamageHook = (context: BreakDamageHookContext, view: BattleView, owner: string) =>
+  Pick<TargetDamageAdjustment, 'vulnerabilities' | 'reductions'> & { readonly breakBoost?: number };
+
 export type DamageHook = (context: DamageHookContext, view: BattleView, owner: string) => DamageAdjustment;
 
 export interface EntityProfile {
@@ -226,6 +258,7 @@ export interface EntityProfile {
   readonly skills: readonly Skill[];
   readonly listeners?: (owner: string) => readonly Listener[];
   readonly hit?: DamageHook;
+  readonly breakDamage?: BreakDamageHook;
 }
 
 export interface BattleDefinition {
@@ -236,7 +269,6 @@ export interface BattleDefinition {
   readonly opening: readonly Step[];
   readonly points: number;
   readonly pointLimit: number;
-  readonly simplifiedBreak: boolean;
 }
 
 export interface ExecutionContext {
@@ -268,18 +300,42 @@ export interface TraceEntry {
   readonly detail?: unknown;
 }
 
-export interface DamageTrace {
-  readonly attack: string;
-  readonly hit: number;
+export interface ToughnessTrace {
+  readonly before: number;
+  readonly after: number;
+  readonly base: number;
+  readonly potential: number;
+  readonly applied: number;
+  readonly locked: boolean;
+}
+
+interface DamageIdentity {
+  readonly id: string;
   readonly actor: string;
   readonly target: string;
   readonly reads: readonly StatBreakdown[];
-  readonly result: DamageResult;
   readonly hpBefore: number;
   readonly hpAfter: number;
   readonly toughnessBefore: number;
   readonly toughnessAfter: number;
 }
+
+export interface DamageTrace extends DamageIdentity {
+  readonly kind: 'regular';
+  readonly attack: string;
+  readonly hit: number;
+  readonly result: DamageResult;
+  readonly toughness: ToughnessTrace;
+}
+
+export interface BreakDamageTrace extends DamageIdentity {
+  readonly kind: 'break';
+  readonly origin: BreakOrigin;
+  readonly modifier?: string;
+  readonly result: BreakDamageResult;
+}
+
+export type BattleDamageTrace = DamageTrace | BreakDamageTrace;
 
 export type BattleStatus = 'running' | 'waiting' | 'waveCleared' | 'defeat' | 'blocked';
 
@@ -290,6 +346,5 @@ export interface BattleSnapshot extends Omit<BattleView, 'stat' | 'explain' | 'm
   readonly frames: readonly { readonly id: string; readonly label: string; readonly position: number;
     readonly context: ExecutionContext }[];
   readonly modifiers: readonly Omit<Modifier, 'resolved' | 'live' | 'listeners' | 'onRemove'>[];
-  readonly divergence?: TraceEntry;
   readonly diagnostic?: string;
 }

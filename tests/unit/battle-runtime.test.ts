@@ -15,7 +15,7 @@ function actor(id: string, team: EntityDefinition['team'], options: Partial<Enti
 function scenario(opening: readonly Step[], enemies = [actor('target', 'enemy')]): BattleDefinition {
   const entities = [actor('ally', 'ally'), ...enemies];
   return {
-    id: 'test', version: '1', entities, opening, points: 3, pointLimit: 5, simplifiedBreak: true,
+    id: 'test', version: '1', entities, opening, points: 3, pointLimit: 5,
     profiles: entities.map(({ id }) => ({
       id, skills: [{ id: 'wait', name: 'Wait', category: 'basic', plan: () => [] }],
     })),
@@ -87,7 +87,8 @@ describe('Headless battle runtime', () => {
       battle.submit(waiting.window!.id, selected);
     }
     expect(new Set(decisions).size).toBe(4);
-    expect(battle.advance().divergence?.label).toContain('简化击破');
+    battle.advance();
+    expect(battle.history().filter(({ kind, label }) => kind === 'damage' && label === '量子击破')).toHaveLength(2);
     const replay = battle.exportReplay();
     expect(BattleRuntime.replay(definition, replay).history()).toEqual(battle.history());
     expect(() => BattleRuntime.replay(definition, { ...replay, inputs: replay.inputs.slice(0, -1) })).toThrow();

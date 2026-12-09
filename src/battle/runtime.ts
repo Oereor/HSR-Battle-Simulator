@@ -1,14 +1,21 @@
+import { breakProbability, breakStatus, breakStatusName, captureBreak, resolveBreak } from './break.js';
+import type { BreakOrigin } from './break.js';
 import { criticalChance, resolveHit } from './hit.js';
 import { activeRequest, alive, applyEffect, BattleState, bounded, entityAt, fullAG, putEntity, removeModifier, updateRequest } from './state.js';
 import type { Publish, RequestRecord, State } from './state.js';
 import type {
   Attack, BattleDefinition, BattleSnapshot, BattleStatus, DamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
-  Listener, Mode, Option, RequestPriority, Skill, Step, TraceEntry,
+  Listener, Mode, Modifier, Option, RequestPriority, Skill, Step, TraceEntry,
 } from './types.js';
 
 interface Intent { readonly actor: string; readonly skill: Skill; readonly target?: string }
 type Instruction = Step
   | { readonly kind: 'selectSkill'; readonly actor: string; readonly natural?: boolean }
+  | { readonly kind: 'settleTurnStart'; readonly actor: string }
+  | { readonly kind: 'tickBreakStatus'; readonly modifier: string }
+  | { readonly kind: 'expireTurnStart'; readonly actor: string; readonly modifiers: readonly string[] }
+  | { readonly kind: 'recoverToughness'; readonly actor: string }
+  | { readonly kind: 'finishBreakHit'; readonly origin: BreakOrigin; readonly category: Attack['category']; readonly damage: string }
   | { readonly kind: 'prepareSkill'; readonly actor: string; readonly skill: Skill }
   | { readonly kind: 'beginRequest'; readonly id: string }
   | { readonly kind: 'startSkill' | 'finishSkill'; readonly intent: Intent };
@@ -36,6 +43,7 @@ interface AttackFrame {
   readonly context: ExecutionContext;
   readonly attack: Attack;
   readonly targets: Set<string>;
+  readonly entanglements: readonly string[];
   position: number;
   targetIndex: number;
 }
@@ -89,6 +97,7 @@ interface Dispatch {
 }
 
 const priorities: Readonly<Record<RequestPriority, number>> = { reaction: 0, chain: 1, standard: 2, afterUltimate: 3 };
+const breakElements = { physical: '物理', fire: '火', ice: '冰', thunder: '雷', wind: '风', quantum: '量子', imaginary: '虚数' } as const;
 const binary: readonly Option[] = [{ id: 'yes', label: '发生' }, { id: 'no', label: '未发生' }];
 
 export class BattleRuntime {
@@ -106,12 +115,12 @@ export class BattleRuntime {
   private dispatch: Dispatch | undefined;
   private pending: PendingInput | undefined;
   private blockedTurn = false;
+  private frozenTurn = false;
   private id = 0;
   private turnId = 0;
   private tick = 0;
   private status: BattleStatus = 'running';
   private diagnostic: string | undefined;
-  private divergence: TraceEntry | undefined;
 
   constructor(private readonly definition: BattleDefinition, options: BattleOptions = {}) {
     this.mode = options.mode ?? 'seeded';
@@ -149,7 +158,6 @@ export class BattleRuntime {
         return visible;
       }),
       ...(this.pending ? { window: this.pending.window } : {}),
-      ...(this.divergence ? { divergence: this.divergence } : {}),
       ...(this.diagnostic ? { diagnostic: this.diagnostic } : {}),
     });
   }
@@ -376,7 +384,7 @@ export class BattleRuntime {
       const registered = this.listeners.get(definition.id) ?? this.profile(definition.profile).listeners?.(definition.id) ?? [];
       this.listeners.set(definition.id, registered);
       for (const listener of registered) if (listener.kind === fact.kind) candidates.push({
-        listener, active: () => alive(this.store.current(), definition.id) || fact.kind === 'entityDied' && fact.target === definition.id,
+        listener, active: () => alive(this.store.current(), definition.id) || (fact.kind === 'entityDied' || fact.kind === 'entityDeparted') && fact.target === definition.id,
       });
     }
     for (const modifier of view.modifiers) {
@@ -411,6 +419,7 @@ export class BattleRuntime {
   private legal(actor: string, skill: Skill): boolean {
     if (this.inactive(actor)) return false;
     const entity = entityAt(this.store.current(), actor);
+    if (entity.definition.team === 'enemy' && entity.definition.toughness && entity.toughness === 0) return false;
     if (skill.energyCost !== undefined && entity.energy < skill.energyCost) return false;
     return (skill.legal?.(this.store.view(), actor) ?? true) &&
       (skill.targets === undefined || skill.targets(this.store.view(), actor).length > 0);
@@ -455,8 +464,8 @@ export class BattleRuntime {
     }
     const available = this.profile(entity.definition.profile).skills
       .filter((skill) => (skill.category === 'basic' || skill.category === 'skill') && this.legal(actor, skill));
-    if (request && available.length === 0) {
-      this.cancelRequest(request, '没有合法技能');
+    if (available.length === 0) {
+      if (request) this.cancelRequest(request, '没有合法技能');
       return;
     }
     const select = (id: string) => this.push('准备技能', [{ kind: 'prepareSkill', actor, skill: available.find((skill) => skill.id === id)! }]);
@@ -474,6 +483,22 @@ export class BattleRuntime {
     switch (instruction.kind) {
       case 'selectSkill':
         if (!instruction.natural || !this.blockedTurn) this.selection(instruction.actor, instruction.natural ?? false);
+        return;
+      case 'settleTurnStart':
+        this.settleTurnStart(instruction.actor);
+        return;
+      case 'tickBreakStatus':
+        this.tickBreakStatus(instruction.modifier);
+        return;
+      case 'expireTurnStart':
+        this.expireTurnStart(instruction.actor, instruction.modifiers, cause);
+        return;
+      case 'recoverToughness':
+        this.recoverToughness(instruction.actor, cause);
+        frame.insertion = { kind: 'turnStart' };
+        return;
+      case 'finishBreakHit':
+        this.finishBreakHit(instruction.origin, instruction.category, instruction.damage);
         return;
       case 'prepareSkill':
         this.prepare(instruction.actor, instruction.skill, frame);
@@ -544,6 +569,8 @@ export class BattleRuntime {
         if (alive(this.store.current(), instruction.attack.actor) || instruction.attack.allowDefeatedSource) this.frames.push({
           kind: 'attack', id: `attack:${++this.id}`, label: instruction.attack.label, attack: instruction.attack,
           position: 0, targetIndex: 0, targets: new Set(), context: frame.context,
+          entanglements: this.store.view().modifiers.filter(({ breakEffect }) => breakEffect?.element === 'quantum')
+            .map(({ id }) => id),
         });
         return;
       default:
@@ -556,10 +583,17 @@ export class BattleRuntime {
     if (!hit) {
       this.frames.pop();
       if (frame.attack.damageKind !== 'additional' && frame.attack.damageKind !== 'dot') {
-        this.commit(frame.id, (_draft, publish) => publish({
-          kind: 'attackEnded', actor: frame.attack.actor, attack: frame.id, category: frame.attack.category, targets: [...frame.targets],
-          ...(frame.attack.followUpTarget === undefined ? {} : { target: frame.attack.followUpTarget }),
-        }));
+        this.commit(frame.id, (draft, publish) => {
+          for (const id of frame.entanglements) {
+            const modifier = draft.modifiers.get(id);
+            if (!modifier || !frame.targets.has(modifier.holder) || (modifier.stacks ?? 1) >= 5) continue;
+            applyEffect(draft, { kind: 'modifier', modifier: { ...modifier, stacks: (modifier.stacks ?? 1) + 1 } }, frame.id, publish);
+          }
+          publish({
+            kind: 'attackEnded', actor: frame.attack.actor, attack: frame.id, category: frame.attack.category, targets: [...frame.targets],
+            ...(frame.attack.followUpTarget === undefined ? {} : { target: frame.attack.followUpTarget }),
+          });
+        });
         const parent = this.frames.at(-1);
         if (parent?.kind === 'ability') parent.insertion = { kind: 'attackEnd', attack: frame.id };
       }
@@ -575,16 +609,113 @@ export class BattleRuntime {
     const number = frame.position + 1;
     const chance = criticalChance(this.store, frame.attack.actor, hit);
     this.chance(`${frame.label} · 第 ${number} 段 · ${target} · 暴击`, chance, (critical) => {
-      const { detail, facts, broke } = resolveHit(this.store, this.profiles, frame.attack, hit, target, frame.id, number, critical);
+      const id = 'damage:' + ++this.id;
+      const { detail, facts, broke } = resolveHit(this.store, this.profiles, frame.attack, hit, target, frame.id, number, critical, id);
       frame.targets.add(target);
       this.publish(facts);
       this.record('damage', frame.label, frame.id, detail satisfies DamageTrace);
-      if (broke && this.definition.simplifiedBreak) {
-        const entry = this.record('simplifiedBreak', '简化击破：省略击破伤害、推条及附带状态', frame.id, { target });
-        this.divergence ??= entry;
+      const steps: Instruction[] = [];
+      if (broke) {
+        const state = this.store.current();
+        const { actor, element, category } = frame.attack;
+        const origin = captureBreak(this.store.view(),
+          { actor, target, element, attack: frame.id, hit: number, cause: id }, entityAt(state, actor), entityAt(state, target));
+        const damage = this.applyBreakDamage(origin);
+        if (damage) steps.push({ kind: 'finishBreakHit', origin, category, damage });
       }
       const after = hit.after;
-      if (after) this.push('命中后', [{ kind: 'compute', run: (view) => after(view, target) }]);
+      if (after) steps.push({ kind: 'compute', run: (view) => alive(this.store.current(), target) ? after(view, target) : [] });
+      if (steps.length > 0) this.push('命中后', steps);
+    });
+  }
+
+  private applyBreakDamage(origin: BreakOrigin, modifier?: Modifier): string | undefined {
+    const id = 'damage:' + ++this.id;
+    const resolved = resolveBreak(this.store, this.profiles, origin, id, modifier);
+    if (!resolved) return;
+    this.publish(resolved.facts);
+    const label = modifier ? '弱点击破 · ' + modifier.name : breakElements[origin.element] + '击破';
+    this.record('damage', label, modifier?.id ?? origin.cause, resolved.detail);
+    return id;
+  }
+
+  private finishBreakHit(origin: BreakOrigin, category: Attack['category'], damage: string): void {
+    const { target, actor, element } = origin;
+    const state = this.store.current();
+    const notify = () => this.commit(damage, (_draft, publish) => {
+      publish({ kind: 'toughnessBroken', actor, target, category, attack: origin.attack, damageId: damage });
+    });
+    if (!alive(state, target)) {
+      notify();
+      return;
+    }
+    this.apply(damage, [{ kind: 'advance', entity: target, ratio: -0.25 }]);
+    const attacker = entityAt(state, actor);
+    const probability = breakProbability(this.store.view(), origin, attacker, entityAt(state, target));
+    this.chance(breakStatusName(element) + ' · 效果命中', probability, (applied) => {
+      if (applied && alive(this.store.current(), target)) {
+        const view = this.store.view();
+        const latest = this.store.current();
+        const snapshot = captureBreak(view, origin, entityAt(latest, actor), entityAt(latest, target));
+        this.apply(damage, breakStatus(view, snapshot, entityAt(latest, target)));
+      }
+      notify();
+    });
+  }
+
+  private settleTurnStart(actor: string): void {
+    if (!alive(this.store.current(), actor)) return;
+    const state = this.store.current();
+    const turns = entityAt(state, actor).turns;
+    const due = [...state.modifiers.values()].filter(({ lifetime }) =>
+      lifetime?.entity === actor && lifetime.boundary === 'start' && (lifetime.firstTurn ?? 0) <= turns);
+    this.push('自然回合开始结算', [
+      ...due.filter(({ breakEffect }) => breakEffect && breakEffect.element !== 'imaginary')
+        .map(({ id }): Instruction => ({ kind: 'tickBreakStatus', modifier: id })),
+      { kind: 'expireTurnStart', actor, modifiers: due.map(({ id }) => id) },
+      { kind: 'recoverToughness', actor },
+    ]);
+  }
+
+  private tickBreakStatus(id: string): void {
+    const modifier = this.store.current().modifiers.get(id);
+    if (!modifier?.breakEffect || !alive(this.store.current(), modifier.holder)) return;
+    this.applyBreakDamage(modifier.breakEffect, modifier);
+    if (modifier.breakEffect.element === 'ice' && alive(this.store.current(), modifier.holder)) {
+      this.blockedTurn = true;
+      this.frozenTurn = true;
+      this.apply(id, [{ kind: 'advance', entity: modifier.holder, ratio: 0.5 }]);
+    }
+  }
+
+  private expireTurnStart(actor: string, ids: readonly string[], cause: string): void {
+    if (ids.length === 0 || !alive(this.store.current(), actor)) return;
+    this.commit(cause, (draft, publish) => {
+      for (const id of ids) {
+        const modifier = draft.modifiers.get(id);
+        if (modifier) this.consumeModifierTurn(draft, modifier, publish);
+      }
+    });
+  }
+
+  private consumeModifierTurn(draft: State, modifier: Modifier, publish: Publish): void {
+    const life = modifier.lifetime;
+    if (!life) return;
+    if (life.turns === 1) removeModifier(draft, modifier.id, 'expired', publish);
+    else {
+      const updated = { ...modifier, lifetime: { ...life, turns: life.turns - 1 } };
+      draft.modifiers.set(modifier.id, updated);
+      publish({ kind: 'modifierChanged', target: updated.holder, modifier: updated, reason: 'turnElapsed' });
+    }
+  }
+
+  private recoverToughness(actor: string, cause: string): void {
+    const entity = entityAt(this.store.current(), actor);
+    const toughness = entity.definition.toughness ?? 0;
+    if (entity.hp <= 0 || this.frozenTurn || entity.toughness > 0 || toughness === 0) return;
+    this.commit(cause, (draft, publish) => {
+      putEntity(draft, { ...entity, toughness });
+      publish({ kind: 'toughnessChanged', target: actor, amount: toughness, reason: 'recovered' });
     });
   }
 
@@ -691,13 +822,8 @@ export class BattleRuntime {
         delete draft.active;
         for (const modifier of draft.modifiers.values()) {
           const life = modifier.lifetime;
-          if (life?.entity !== active || (life.firstTurn ?? 0) > turns) continue;
-          if (life.turns === 1) removeModifier(draft, modifier.id, 'expired', publish);
-          else {
-            const updated = { ...modifier, lifetime: { ...life, turns: life.turns - 1 } };
-            draft.modifiers.set(modifier.id, updated);
-            publish({ kind: 'modifierChanged', target: updated.holder, modifier: updated, reason: 'turnElapsed' });
-          }
+          if (life?.entity !== active || life.boundary === 'start' || (life.firstTurn ?? 0) > turns) continue;
+          this.consumeModifierTurn(draft, modifier, publish);
         }
         publish({ kind: 'turnEnded', actor: active });
       });
@@ -726,19 +852,20 @@ export class BattleRuntime {
       return;
     }
     const start = (actor: string) => {
-      this.blockedTurn = this.inactive(actor);
+      this.blockedTurn = [...state.modifiers.values()].some((modifier) =>
+        modifier.holder === actor && modifier.blocksAction && !modifier.breakEffect);
+      this.frozenTurn = false;
       this.commit('naturalTurnStart', (draft, publish) => {
         move(draft);
         const entity = entityAt(draft, actor);
-        const toughness = entity.toughness === 0 ? entity.definition.toughness ?? 0 : entity.toughness;
-        putEntity(draft, { ...entity, ag: fullAG, turns: entity.turns + 1, toughness });
+        putEntity(draft, { ...entity, ag: fullAG, turns: entity.turns + 1 });
         draft.active = actor;
         publish({ kind: 'turnStarted', actor });
       });
       this.record('turnStarted', actor, 'naturalTurnStart', { delta });
       const turn = `turn:${++this.turnId}`;
-      this.push('自然行动', [{ kind: 'selectSkill', actor, natural: true }],
-        { turn, actor, action: `action:${this.turnId}` }).insertion = { kind: 'turnStart' };
+      this.push('自然行动', [{ kind: 'settleTurnStart', actor }, { kind: 'selectSkill', actor, natural: true }],
+        { turn, actor, action: 'action:' + this.turnId });
     };
     const tied = queue.filter(({ remainingAV }) => remainingAV === next.remainingAV);
     if (tied.length === 1) start(next.entity);

@@ -1,4 +1,5 @@
 import type { StatSeed } from '../../stat/types.js';
+import { effectProbability } from '../break.js';
 import { formationNeighbors, formationOccupants, formationPosition, formationTargets, isFormationTarget } from '../formation.js';
 import type { EnemyData, SkillData, WaveOneData } from '../scene-types.js';
 import type {
@@ -41,6 +42,7 @@ export function enemyDefinition(data: EnemyData, slot: number, id = data.id, sum
     id, name: data.name, profile: data.id, team: 'enemy', slot, level: data.level,
     initialAgRatio: data.monsterId === 402301001 ? 0.5 : 1,
     toughness: data.toughness, weaknesses: data.weaknesses, resistances: data.resistances,
+    elite: data.rank === 'Elite' || data.rank === 'LittleBoss' || data.rank === 'BigBoss',
     stats: {
       hp: seed(data.hp, true), atk: seed(data.atk, true), def: seed(data.def, true), spd: seed(data.spd, true),
       crit_rate: seed(0), crit_dmg: seed(0.2), effect_hit: seed(data.effectHit ?? 0),
@@ -222,8 +224,8 @@ function markParameters(griffin: EnemyData, unicorn: EnemyData): MarkParameters 
 function entangleApplication(actor: string, target: string, rules: MarkParameters): Step {
   const chance: Step = {
     kind: 'chance', label: '印记纠缠',
-    probability: (view) => rules.entangleChance * (1 + view.stat(actor, 'effect_hit')) *
-      (1 - view.stat(target, 'effect_res')),
+    probability: (view) => effectProbability(rules.entangleChance,
+      view.stat(actor, 'effect_hit'), view.stat(target, 'effect_res')),
     success: (view) => {
       if (!isAlive(view, target)) return [];
       const existing = status(view, target, entangled, actor);

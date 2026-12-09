@@ -1,6 +1,6 @@
 export const whiteStatKeys = ['hp', 'atk', 'def', 'spd'] as const;
 export const statKeys = [
-  ...whiteStatKeys, 'crit_rate', 'crit_dmg', 'break_dmg', 'effect_hit', 'effect_res',
+  ...whiteStatKeys, 'crit_rate', 'crit_dmg', 'break_dmg', 'break_efficiency', 'effect_hit', 'effect_res',
   'sp_rate', 'heal_rate', 'heal_taken', 'all_dmg', 'physical_dmg', 'fire_dmg',
   'ice_dmg', 'thunder_dmg', 'wind_dmg', 'quantum_dmg', 'imaginary_dmg', 'elation_dmg',
 ] as const;

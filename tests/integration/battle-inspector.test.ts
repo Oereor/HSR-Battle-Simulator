@@ -16,7 +16,7 @@ function actor(id: string, team: EntityDefinition['team']): EntityDefinition {
 }
 
 const definition: BattleDefinition = {
-  id: 'inspector-test', version: 'test', simplifiedBreak: true, points: 3, pointLimit: 5,
+  id: 'inspector-test', version: 'test', points: 3, pointLimit: 5,
   entities: [actor('ally', 'ally'), actor('enemy', 'enemy')],
   profiles: [
     { id: 'ally', skills: [{ id: 'basic', name: '测试普攻', category: 'basic', plan: () => [] }] },

@@ -1,4 +1,4 @@
-import type { DamageTrace, TraceEntry } from './types.js';
+import type { BattleDamageTrace, TraceEntry } from './types.js';
 
 const numbers = new Intl.NumberFormat('zh-CN', {
   maximumFractionDigits: 0, roundingMode: 'trunc', signDisplay: 'negative',
@@ -9,6 +9,8 @@ const percentages = new Intl.NumberFormat('zh-CN', {
 });
 
 export const formatBattleNumber = (value: number): string => numbers.format(value);
+const toughnessNumbers = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
+export const formatBattleToughness = (raw: number): string => toughnessNumbers.format(raw / 3);
 export const formatBattlePercent = (value: number): string => percentages.format(value);
 
 export function summarizeAttackDamage(history: readonly TraceEntry[]) {
@@ -23,7 +25,9 @@ export function summarizeAttackDamage(history: readonly TraceEntry[]) {
   }>();
   for (const event of history) {
     if (event.kind !== 'damage') continue;
-    const { attack, target, actor, result } = event.detail as DamageTrace;
+    const damage = event.detail as BattleDamageTrace;
+    const { target, actor, result } = damage;
+    const attack = damage.kind === 'regular' ? damage.attack : damage.id;
     let summary = attacks.get(attack);
     if (!summary) {
       summary = {

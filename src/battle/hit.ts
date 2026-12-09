@@ -3,9 +3,9 @@ import type { Adjustment, DamageRequest } from '../damage/types.js';
 import type { StatBreakdown, StatKey } from '../stat/types.js';
 import { bounded, changeHp, entityAt, putEntity } from './state.js';
 import type { BattleState, FactInput } from './state.js';
-import type { Attack, DamageAdjustment, DamageTrace, EntityProfile, Hit } from './types.js';
+import type { Attack, BattleView, DamageAdjustment, DamageTrace, Element, EntityProfile, Hit, ToughnessTrace } from './types.js';
 
-function terms(values: readonly (number | undefined)[]): Adjustment[] {
+export function damageTerms(...values: readonly (number | undefined)[]): Adjustment[] {
   return values.filter((value): value is number => value !== undefined && value !== 0).map((value) => ({ value }));
 }
 
@@ -18,7 +18,7 @@ function readOptional(state: BattleState, id: string, key: StatKey): number {
   return entityAt(state.current(), id).definition.stats[key] ? state.view().stat(id, key) : 0;
 }
 
-function getDefense(detail: StatBreakdown): DamageRequest['defense'] {
+export function getDefense(detail: StatBreakdown): DamageRequest['defense'] {
   const { seed } = detail;
   const base = seed.white;
   if (base === undefined) throw new Error(`Missing base DEF for ${detail.ref.entity}`);
@@ -27,7 +27,29 @@ function getDefense(detail: StatBreakdown): DamageRequest['defense'] {
   const ratio = detail.contributions.reduce((sum, entry) =>
     sum + (entry.kind === 'resolved' && entry.operation === 'whiteRatio' ? entry.value : 0), seededRatio);
   const flat = detail.value - base * (1 + ratio);
-  return { base, flat: terms([flat]), boosts: terms([Math.max(0, ratio)]), reductions: terms([Math.max(0, -ratio)]) };
+  return { base, flat: damageTerms(flat), boosts: damageTerms(Math.max(0, ratio)), reductions: damageTerms(Math.max(0, -ratio)) };
+}
+
+export function targetDamageTerms(view: BattleView, target: string, element: Element) {
+  return view.modifiers.flatMap(({ holder, damageTaken }) =>
+    holder === target && damageTaken && (damageTaken.element === undefined || damageTaken.element === element) ? [damageTaken] : []);
+}
+
+function planToughness(state: BattleState, attack: Attack, hit: Hit, target: string): ToughnessTrace {
+  const defender = entityAt(state.current(), target);
+  const before = defender.toughness;
+  const base = hit.toughness ?? 0;
+  const maximum = defender.definition.toughness ?? 0;
+  if (!Number.isFinite(base) || base < 0) throw new Error('Invalid toughness damage');
+  const ratio = hit.ignoreWeakness ?? 0;
+  if (ratio < 0 || ratio > 1 || !Number.isFinite(ratio)) throw new Error('Invalid weakness bypass ratio');
+  const eligibility = defender.definition.weaknesses?.includes(attack.element) ? 1 : ratio;
+  const efficiency = readOptional(state, attack.actor, 'break_efficiency');
+  const potential = bounded(base * (1 + efficiency) * eligibility, 0, Infinity);
+  const canReduce = maximum > 0 && !defender.toughnessLocked;
+  const remaining = canReduce ? Math.max(0, before - potential) : before;
+  const after = canReduce && potential > 0 && remaining <= Number.EPSILON * maximum * 4 ? 0 : remaining;
+  return { before, after, base, potential, applied: before - after, locked: defender.toughnessLocked ?? false };
 }
 
 export function resolveHit(
@@ -39,6 +61,7 @@ export function resolveHit(
   attackId: string,
   hitNumber: number,
   didCrit: boolean,
+  damageId: string,
 ): { readonly detail: DamageTrace; readonly facts: ReturnType<BattleState['commit']>; readonly broke: boolean } {
   const view = state.view();
   const attacker = entityAt(state.current(), attack.actor);
@@ -57,16 +80,11 @@ export function resolveHit(
     const hook = entity.hp > 0 ? profiles.get(entity.definition.profile)?.hit : undefined;
     if (hook) adjustment.push(hook({ attack, hit, target }, view, entity.definition.id));
   }
-  const originalToughness = defender.toughness;
+  const toughness = planToughness(state, attack, hit, target);
   const maxToughness = defender.definition.toughness ?? 0;
-  const reduction = defender.definition.weaknesses?.includes(attack.element) ? hit.toughness ?? 0 : 0;
-  if (!Number.isFinite(reduction) || reduction < 0) throw new Error('Invalid toughness damage');
-  const remainingToughness = originalToughness - reduction;
-  const tolerance = Number.EPSILON * maxToughness * 4;
-  const toughness = remainingToughness <= tolerance ? 0 : remainingToughness;
+  const targetTerms = targetDamageTerms(view, target, attack.element);
   const reference = hit.scaling ? read(attack.actor, hit.scaling.stat) * hit.scaling.ratio : 0;
   const elementBoost: StatKey = `${attack.element}_dmg`;
-  const broke = originalToughness > 0 && toughness === 0;
   const request: DamageRequest = {
     kind: attack.damageKind ?? 'skill',
     base: { mode: 'evaluated', value: reference + (hit.flat ?? 0) },
@@ -75,39 +93,49 @@ export function resolveHit(
       critDamage: read(attack.actor, 'crit_dmg') + (hit.critDamage ?? 0)
         + adjustment.reduce((sum, entry) => sum + (entry.critDamage ?? 0), 0),
     },
-    boosts: terms([read(attack.actor, 'all_dmg'), read(attack.actor, elementBoost), hit.boosts,
-      ...adjustment.map((entry) => entry.boosts)]),
+    boosts: damageTerms(read(attack.actor, 'all_dmg'), read(attack.actor, elementBoost), hit.boosts,
+      ...adjustment.map((entry) => entry.boosts)),
     effectiveWeaken: 0,
     attackerLevel: attacker.definition.level,
-    defense: { ...getDefense(defense), ignores: terms([hit.defenseIgnore, ...adjustment.map((entry) => entry.defenseIgnore)]) },
+    defense: { ...getDefense(defense), ignores: damageTerms(hit.defenseIgnore, ...adjustment.map((entry) => entry.defenseIgnore)) },
     resistance: { base: defender.definition.resistances?.[attack.element] ?? 0,
-      penetrations: terms([hit.penetration, ...adjustment.map((entry) => entry.penetration)]) },
-    vulnerabilities: terms([hit.vulnerabilities, ...adjustment.map((entry) => entry.vulnerabilities)]),
-    reductions: terms(adjustment.map((entry) => entry.reductions)),
-    toughness: maxToughness === 0 ? 'none' : originalToughness > 0 ? 'unbroken' : 'broken',
+      boosts: damageTerms(...targetTerms.map((entry) => entry.resistanceBoost)),
+      reductions: damageTerms(...targetTerms.map((entry) => entry.resistanceReduction)),
+      penetrations: damageTerms(hit.penetration, ...adjustment.map((entry) => entry.penetration)) },
+    vulnerabilities: damageTerms(hit.vulnerabilities, ...[...targetTerms, ...adjustment].map((entry) => entry.vulnerabilities)),
+    reductions: damageTerms(...[...targetTerms, ...adjustment].map((entry) => entry.reductions)),
+    toughness: maxToughness === 0 ? 'none' : toughness.before > 0 ? 'unbroken' : 'broken',
   };
   const result = calculateDamage(request);
-  const facts = state.commit(attackId, (draft, publish) => {
-    const event: FactInput = { kind: 'damage', actor: attack.actor, target, category: attack.category, amount: result.damage };
-    putEntity(draft, { ...defender, toughness });
+  const facts = state.commit(damageId, (draft, publish) => {
+    const event: FactInput = {
+      kind: 'damage', actor: attack.actor, target, category: attack.category, amount: result.damage, damageId, attack: attackId,
+    };
     publish(event);
-    if (broke) publish({ kind: 'toughnessBroken', actor: attack.actor, target, category: attack.category });
     changeHp(draft, target, -result.damage, attack.actor, publish);
-    if (hit.energyOnHit !== undefined) {
-      const entity = entityAt(draft, target);
-      const energy = bounded(entity.energy + hit.energyOnHit * (1 + readOptional(state, target, 'sp_rate')), 0,
+    const entity = entityAt(draft, target);
+    if (entity.hp <= 0) return;
+    if (toughness.applied > 0) {
+      putEntity(draft, { ...entity, toughness: toughness.after });
+      publish({ kind: 'toughnessChanged', actor: attack.actor, target, damageId, amount: -toughness.applied });
+    }
+    if (hit.energyOnHit !== undefined && entity.definition.team === 'ally' && (entity.definition.energyMax ?? 0) > 0) {
+      const latest = entityAt(draft, target);
+      const energy = bounded(latest.energy + hit.energyOnHit * (1 + readOptional(state, target, 'sp_rate')), 0,
         entity.definition.energyMax ?? 0);
-      if (entity.hp > 0 && energy !== entity.energy) {
-        putEntity(draft, { ...entity, energy });
-        publish({ kind: 'energyChanged', target, amount: energy - entity.energy });
+      if (energy !== latest.energy) {
+        putEntity(draft, { ...latest, energy });
+        publish({ kind: 'energyChanged', target, amount: energy - latest.energy });
       }
     }
   });
+  const updated = entityAt(state.current(), target);
   return {
-    facts, broke, detail: {
-      attack: attackId, hit: hitNumber, actor: attack.actor, target, reads, result,
-      hpBefore: defender.hp, hpAfter: entityAt(state.current(), target).hp,
-      toughnessBefore: originalToughness, toughnessAfter: toughness,
+    facts, broke: toughness.before > 0 && updated.toughness === 0, detail: {
+      id: damageId, kind: 'regular', attack: attackId, hit: hitNumber, actor: attack.actor, target, reads, result,
+      hpBefore: defender.hp, hpAfter: updated.hp,
+      toughnessBefore: toughness.before, toughnessAfter: updated.toughness,
+      toughness: { ...toughness, after: updated.toughness, applied: toughness.before - updated.toughness },
     },
   };
 }

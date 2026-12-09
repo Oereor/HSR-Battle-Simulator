@@ -76,6 +76,13 @@ export function sparkleProfile(data: PlayerData, cerydra: PlayerData): EntityPro
   const standard = skill(data, 'skill');
   const ultimate = skill(data, 'ultimate');
   const talent = skill(data, 'talent');
+  const vulnerability = (view: BattleView, actor: string): number => {
+    const illusion = findModifier(view, data.id, 'illusion', data.id)?.stacks ?? 0;
+    const cipher = findModifier(view, data.id, 'cipher', actor) ? param(ultimate, 2) : 0;
+    return illusion * (param(talent, 1) + cipher);
+  };
+  const affects = (view: BattleView, actor: string, target: string): boolean =>
+    entity(view, actor)?.definition.team === 'ally' && entity(view, target)?.definition.team === 'enemy';
   return {
     id: data.id, listeners: () => listeners(data), skills: [
       basic(data, undefined, 'atk', trace(data, '11306101', 0), (view, actor) => meritUse(view, cerydra, actor)),
@@ -118,14 +125,12 @@ export function sparkleProfile(data: PlayerData, cerydra: PlayerData): EntityPro
       },
     ],
     hit: ({ attack, target }, view) => {
-      const attacker = entity(view, attack.actor);
-      if (attacker?.definition.team !== 'ally' || entity(view, target)?.definition.team !== 'enemy') return {};
-      const illusion = findModifier(view, data.id, 'illusion', data.id)?.stacks ?? 0;
-      const cipher = findModifier(view, data.id, 'cipher', attack.actor) ? param(ultimate, 2) : 0;
+      if (!affects(view, attack.actor, target)) return {};
       return {
-        vulnerabilities: illusion * (param(talent, 1) + cipher),
+        vulnerabilities: vulnerability(view, attack.actor),
         penetration: findModifier(view, data.id, 'dreamfish', attack.actor) ? trace(data, '11306103', 1) : 0,
       };
     },
+    breakDamage: ({ actor, target }, view) => affects(view, actor, target) ? { vulnerabilities: vulnerability(view, actor) } : {},
   };
 }

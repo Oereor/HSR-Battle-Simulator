@@ -25,7 +25,7 @@ function attack(category: Attack['category'], label: string, crit?: false): Step
 function scenario(opening: readonly Step[], listeners?: EntityProfile['listeners']): BattleDefinition {
   const entities = [actor('ally', 'ally', true), actor('other', 'ally'), actor('enemy', 'enemy')];
   return {
-    id: 'scheduler-fixture', version: '1', entities, opening, points: 0, pointLimit: 5, simplifiedBreak: true,
+    id: 'scheduler-fixture', version: '1', entities, opening, points: 0, pointLimit: 5,
     profiles: entities.map(({ id }) => ({ id, ...(id === 'ally' && listeners ? { listeners } : {}), skills: [
       { id: 'basic', category: 'basic', name: 'Wait', plan: () => [] },
       { id: 'ultimate', category: 'ultimate', name: 'Ultimate', energyCost: 100,

@@ -153,7 +153,10 @@ function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
   return [
     { kind: 'compute', run: view => [
       ...living(view, 'enemy').map(target => buff(view, data.id, 'cone-vulnerability', '愿虹光永驻天空',
-        target.definition.id, [], { lifetime: duration(view, target.definition.id, cone(data, 4)) })),
+        target.definition.id, [], {
+          lifetime: duration(view, target.definition.id, cone(data, 4)),
+          damageTaken: { vulnerabilities: cone(data, 3) },
+        })),
     ] },
     { kind: 'compute', run: view => {
       if (!entity(view, actor)?.hp) return [];
@@ -311,9 +314,6 @@ export function hyacineProfiles(data: PlayerData, servant: Servant, cerydra: Pla
   return [{
     id: data.id,
     listeners: () => listeners(data, servant),
-    hit: ({ target }, view) => ({
-      vulnerabilities: findModifier(view, data.id, 'cone-vulnerability', target) ? cone(data, 3) : 0,
-    }),
     skills: [
       { ...basicMove, plan: (...args) => [lightConeUse(data), ...basicMove.plan(...args)] },
       { id: 'skill', name: skill(data, 'skill').name ?? '爱在虹光洒落时', category: 'skill',

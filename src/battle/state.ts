@@ -67,8 +67,13 @@ export function putEntity(state: State, entity: EntityState): void {
 }
 
 function createEntity(state: State, input: EntityDefinition, ratio: number): void {
-  const definition = structuredClone(input);
+  const cloned = structuredClone(input);
+  const zero = { mode: 'split' as const, convertible: 0, converted: 0 };
+  const definition: EntityDefinition = {
+    ...cloned, stats: { break_dmg: zero, break_efficiency: zero, ...cloned.stats },
+  };
   if (state.entities.has(definition.id)) throw new Error(`Duplicate entity ${definition.id}`);
+  if (!Number.isFinite(definition.position ?? definition.slot)) throw new Error(`Invalid formation position for ${definition.id}`);
   if (definition.summoner && !alive(state, definition.summoner)) throw new Error(`Inactive summoner ${definition.summoner}`);
   const hp = evaluateStats([{ entity: definition.id, stats: definition.stats }])
     .read({ entity: definition.id, stat: 'hp', view: 'effective' });
@@ -76,9 +81,13 @@ function createEntity(state: State, input: EntityDefinition, ratio: number): voi
   if (!Number.isFinite(definition.toughness ?? 0) || (definition.toughness ?? 0) < 0) {
     throw new Error(`Invalid toughness for ${definition.id}`);
   }
+  if (definition.team === 'ally' && (definition.toughness ?? 0) > 0) {
+    throw new Error(`Ordinary toughness is only supported for enemies: ${definition.id}`);
+  }
   putEntity(state, {
     definition, hp, maxHp: hp,
     toughness: definition.toughness ?? 0,
+    ...(definition.toughnessLocked ? { toughnessLocked: true } : {}),
     energy: bounded(definition.initialEnergy ?? 0, 0, definition.energyMax ?? 0),
     ag: ratio * fullAG, turns: 0, counters: {},
   });
@@ -122,6 +131,19 @@ export function changeHp(state: State, id: string, amount: number, source: strin
     }
   }
   return hp - entity.hp;
+}
+
+function departEntity(state: State, id: string, reason: string, publish: Publish): void {
+  const entity = entityAt(state, id);
+  if (entity.departed) return;
+  putEntity(state, { ...entity, hp: 0, departed: true });
+  publish({ kind: 'entityDeparted', target: id, reason });
+  for (const modifier of state.modifiers.values()) {
+    if (modifier.holder === id) removeModifier(state, modifier.id, 'holderDeparted', publish);
+  }
+  for (const child of state.entities.values()) {
+    if (child.definition.summoner === id && !child.departed) departEntity(state, child.definition.id, 'summonerDeparted', publish);
+  }
 }
 
 export class BattleState {
@@ -272,7 +294,17 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     case 'advance': {
       const entity = entityAt(state, effect.entity);
       if (!Number.isFinite(effect.ratio)) throw new Error('Invalid action advance');
-      putEntity(state, { ...entity, ag: Math.max(0, entity.ag - effect.ratio * fullAG) });
+      const ag = Math.max(0, entity.ag - effect.ratio * fullAG);
+      putEntity(state, { ...entity, ag });
+      if (ag !== entity.ag) publish({ kind: 'agChanged', target: effect.entity, amount: ag - entity.ag });
+      return;
+    }
+    case 'depart':
+      departEntity(state, effect.entity, effect.reason, publish);
+      return;
+    case 'lockToughness': {
+      const entity = entityAt(state, effect.entity);
+      if (entity.hp > 0) putEntity(state, { ...entity, toughnessLocked: effect.locked });
       return;
     }
     case 'spawn':

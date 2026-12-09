@@ -17,7 +17,10 @@ it('clears the first wave offline and restores it from the exported decisions', 
     const restored = BattleRuntime.replay(definition, replay);
     const repeated = BattleRuntime.replay(definition, replay);
     expect(restored.exportReplay()).toEqual(replay);
-    expect(restored.snapshot()).toMatchObject({ status: 'waveCleared', divergence: { kind: 'simplifiedBreak' } });
+    expect(restored.snapshot()).toMatchObject({ status: 'waveCleared' });
+    expect(restored.history()).toContainEqual(expect.objectContaining({
+      kind: 'damage', label: '量子击破', detail: expect.objectContaining({ kind: 'break' }),
+    }));
     expect(repeated.history()).toEqual(restored.history());
     expect(restored.snapshot().entities.filter(({ definition: entity, hp }) => entity.team === 'enemy' && hp > 0)).toEqual([]);
   } finally {
