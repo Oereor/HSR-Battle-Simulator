@@ -185,7 +185,7 @@ function icaHealEvent(data: PlayerData, servant: Servant, view: BattleView): Eff
   const id = spirit.definition.id;
   return [
     ...marks.map((mark): Effect => ({ kind: 'removeModifier', id: mark.id, reason: '治疗标记结算' })),
-    { kind: 'enqueue', request: { kind: 'followUp', actor: id, label: '牵起晴空的手', steps: [
+    { kind: 'enqueue', request: { kind: 'ability', priority: 'reaction', actor: id, label: '牵起晴空的手', steps: [
       { kind: 'compute', run: next => {
         const current = entity(next, id);
         if (!current || current.hp <= 0) return [];
@@ -283,7 +283,8 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
         if (event.actor === data.id && spirit && findModifier(view, data.id, 'after-rain', data.id)) {
           const id = spirit.definition.id;
           effects.push({ kind: 'enqueue', request: {
-            kind: 'extra', actor: id, label: '小伊卡·额外回合', steps: icaAttack(data, servant, id),
+            kind: 'extra', priority: 'chain', exclusive: true, actor: id, label: '小伊卡·额外回合',
+            steps: icaAttack(data, servant, id),
           } });
         }
         return effects;

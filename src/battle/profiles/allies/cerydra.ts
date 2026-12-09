@@ -107,7 +107,7 @@ function listeners(cerydra: PlayerData): readonly Listener[] {
   return [
     {
       kind: 'attackEnded', priority: 10, run(event, view) {
-        if (!event.actor || event.actor !== meritTarget(view, unit)) return [];
+        if (!event.attack || !event.actor || event.actor !== meritTarget(view, unit)) return [];
         const promoted = promotion(view, cerydra);
         if (counter(view, unit, 'pursued') >= param(talent, 3)) return promoted;
         const targets = [...new Set(event.targets ?? (event.target ? [event.target] : []))];
@@ -125,7 +125,8 @@ function listeners(cerydra: PlayerData): readonly Listener[] {
             options: state => options(state, 'enemy').filter(option => valid.includes(option.id)), select: damage }];
         } };
         return [...promoted, { kind: 'enqueue', request: {
-          actor: unit, kind: 'followUp', label: '军功·附加伤害', steps: [resolve],
+          actor: unit, kind: 'ability', label: '军功·附加伤害', phase: { afterAttack: event.attack },
+          actorPolicy: 'living', steps: [resolve],
         } }];
       },
     },

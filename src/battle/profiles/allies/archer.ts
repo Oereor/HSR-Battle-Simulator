@@ -38,7 +38,8 @@ function archerListeners(data: PlayerData): Listener[] {
             options: next => options(next, 'enemy'), select: execute };
         return [
           { kind: 'counter', entity: data.id, key: 'pending-followups', amount: 1 },
-          { kind: 'enqueue', request: { actor: data.id, kind: 'followUp', label: '心眼（真）', steps: [
+          { kind: 'enqueue', request: { actor: data.id, kind: 'followUp', label: '心眼（真）', exclusive: true,
+            onCancel: [{ kind: 'counter', entity: data.id, key: 'pending-followups', amount: -1, min: 0 }], steps: [
             { kind: 'counter', entity: data.id, key: 'pending-followups', amount: -1, min: 0 },
             { kind: 'compute', run: next => living(next, 'enemy').length > 0 ? [retarget] : [] },
           ] } },
@@ -82,12 +83,12 @@ function shot(data: PlayerData, cerydra: PlayerData, target: string): Step {
     if (!peerage || !(entity(view, cerydra.id)?.hp) || counter(view, cerydra.id, 'raid') > 0) {
       return fire(data, cerydra, view, target, false);
     }
-    return [
+    return [{ kind: 'call', label: '奇袭', exclusive: true, steps: [
       { kind: 'counter', entity: cerydra.id, key: 'raid', amount: 1, set: true },
       { kind: 'call', label: '奇袭·复制战技', steps: fire(data, cerydra, view, target, true) },
       chooseLivingEnemy(target, '奇袭·原战技备用目标', (selected, next) => fire(data, cerydra, next, selected, false)),
       { kind: 'compute', run: next => finishRaid(next, cerydra, actor) },
-    ];
+    ] }];
   } };
 }
 

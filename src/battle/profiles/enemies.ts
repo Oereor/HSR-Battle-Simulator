@@ -114,6 +114,11 @@ function clearLocks(view: BattleView, actor: string, reason: string): Effect[] {
   return pendingLock(view, actor).map((modifier) => remove(modifier, reason));
 }
 
+function cancelSecondAction(view: BattleView, actor: string, reason: string): Effect[] {
+  return view.requests.filter((request) => request.actor === actor && request.kind === 'extraAction' && request.stage !== 'executing')
+    .map((request) => ({ kind: 'cancelRequest', id: request.id, reason }));
+}
+
 function unlockOnBreak(owner: string, kind: 'griffin' | 'unicorn'): Listener {
   const repeatFlags = kind === 'griffin' ? [2, 4] : [2, 5];
   const chargeFlag = kind === 'griffin' ? 5 : 3;
@@ -124,9 +129,15 @@ function unlockOnBreak(owner: string, kind: 'griffin' | 'unicorn'): Listener {
       if (event.target !== owner || !isAlive(view, owner)) return [];
       const flag = numericCounter(view, owner, ai, 1);
       const next = repeatFlags.includes(flag) ? flag - 1 : flag === chargeFlag ? resetFlag : flag;
-      return [counter(owner, ai, next), counter(owner, extraLocked, 0), ...clearLocks(view, owner, '弱点击破解除锁定')];
+      return [counter(owner, ai, next), counter(owner, extraLocked, 0), ...clearLocks(view, owner, '弱点击破解除锁定'),
+        ...cancelSecondAction(view, owner, '弱点击破取消第二动')];
     },
   };
+}
+
+function interruptSecondActionOnControl(owner: string, kind: 'modifierAdded' | 'modifierChanged'): Listener {
+  return { kind, run: (event, view) => event.target === owner && event.modifier?.blocksAction
+    ? cancelSecondAction(view, owner, '受控取消第二动') : [] };
 }
 
 function repeatEnemyAction(owner: string): Listener {
@@ -134,12 +145,17 @@ function repeatEnemyAction(owner: string): Listener {
     kind: 'skillEnded',
     run: (event, view) => {
       if (event.actor !== owner || view.active !== owner || !isAlive(view, owner)) return [];
-      const turn = findEntity(view, owner)?.turns;
+      const entity = findEntity(view, owner);
+      const turn = entity?.turns;
       if (turn === undefined || numericCounter(view, owner, extraLocked) ||
-          numericCounter(view, owner, extraTurn, -1) === turn) return [];
+          numericCounter(view, owner, extraTurn, -1) === turn ||
+          entity && (entity.definition.toughness ?? 0) > 0 && entity.toughness === 0 ||
+          view.modifiers.some(modifier => modifier.holder === owner && modifier.blocksAction)) return [];
       return [
         counter(owner, extraTurn, turn),
-        { kind: 'enqueue', request: { kind: 'extra', actor: owner, label: '敌方额外行动' } },
+        { kind: 'enqueue', request: { kind: 'extraAction', actor: owner, label: '敌方额外行动', phase: 'actionEnd',
+          priority: 'afterUltimate', interruptBeforeStart: true,
+          eligible: latest => findEntity(latest, owner)?.turns === turn && latest.active === owner } },
       ];
     },
   };
@@ -233,7 +249,7 @@ function entangleApplication(actor: string, target: string, rules: MarkParameter
               if (event.actor !== target) return [];
               const current = latest.modifiers.find((item) => item.id === id);
               return [{ kind: 'enqueue', request: {
-                kind: 'extra', actor: target, label: '印记纠缠结算', triggered: true,
+                kind: 'ability', actor: target, label: '印记纠缠结算', actorPolicy: 'living',
                 steps: [{ kind: 'attack', attack: {
                   actor, label: '纠缠', category: 'skill', element: 'quantum', damageKind: 'additional', allowDefeatedSource: true,
                   hits: [{ targets: [target], flat: damageBase * (current?.stacks ?? 1), crit: false }],
@@ -315,7 +331,7 @@ function clearFireBrand(): Listener {
         .filter(({ definition }) => status(latest, definition.id, fireBrand)).map(option);
       if (!marked(view).length) return [];
       return [{ kind: 'enqueue', request: {
-        kind: 'extra', actor: event.actor, label: '解除艾格勒印记', triggered: true,
+        kind: 'ability', actor: event.actor, label: '解除艾格勒印记', actorPolicy: 'present',
         steps: [{ kind: 'compute', run: (latest) => {
           if (!marked(latest).length) return [];
           return [{ kind: 'choose', label: '解除艾格勒印记', input: 'random',
@@ -497,6 +513,7 @@ function eliteProfile(
     ],
     listeners: (owner) => [
       repeatEnemyAction(owner), unlockOnBreak(owner, kind),
+      interruptSecondActionOnControl(owner, 'modifierAdded'), interruptSecondActionOnControl(owner, 'modifierChanged'),
       clearEliteStatuses(owner, griffin ? fireBrand : moonBrand), griffin ? clearFireBrand() : clearMoonBrand(),
     ],
   };

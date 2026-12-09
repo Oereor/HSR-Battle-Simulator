@@ -1,12 +1,12 @@
 import { evaluateStats } from '../stat/evaluate.js';
 import type { StatFrame } from '../stat/types.js';
 import type {
-  BattleDefinition, BattleView, Effect, EntityDefinition, EntityState, Fact, Modifier, PendingRequest, Request,
+  BattleDefinition, BattleView, Effect, EntityDefinition, EntityState, Fact, Modifier, PendingRequest, Request, RequestStage,
 } from './types.js';
 
 export const fullAG = 10_000;
 
-interface QueuedRequest extends PendingRequest {
+export interface RequestRecord extends PendingRequest {
   readonly request: Request;
 }
 
@@ -14,7 +14,7 @@ export interface State {
   readonly entities: Map<string, EntityState>;
   readonly modifiers: Map<string, Modifier>;
   readonly retired: Set<string>;
-  readonly requests: QueuedRequest[];
+  readonly requests: RequestRecord[];
   points: number;
   pointLimit: number;
   id: number;
@@ -26,6 +26,26 @@ export interface State {
 export type FactInput = Omit<Fact, 'id' | 'revision' | 'cause'>;
 export type Publish = (fact: FactInput) => void;
 
+export function activeRequest({ stage }: RequestRecord): boolean {
+  return stage !== 'completed' && stage !== 'cancelled';
+}
+
+const requestTransitions: Readonly<Record<RequestStage, readonly RequestStage[]>> = {
+  queued: ['preparing', 'cancelled'],
+  preparing: ['targeting', 'executing', 'cancelled'],
+  targeting: ['executing', 'cancelled'],
+  executing: ['completed'],
+  completed: [],
+  cancelled: [],
+};
+
+export function updateRequest(state: State, id: string, stage: RequestStage): void {
+  const index = state.requests.findIndex((entry) => entry.id === id);
+  const current = state.requests[index];
+  if (!current || !requestTransitions[current.stage].includes(stage)) throw new Error(`Invalid request transition ${id} → ${stage}`);
+  state.requests[index] = { ...current, stage };
+}
+
 export function entityAt(state: State, id: string): EntityState {
   const entity = state.entities.get(id);
   if (!entity) throw new Error(`Unknown entity ${id}`);
@@ -33,7 +53,8 @@ export function entityAt(state: State, id: string): EntityState {
 }
 
 export function alive(state: State, id: string): boolean {
-  return (state.entities.get(id)?.hp ?? 0) > 0;
+  const entity = state.entities.get(id);
+  return entity !== undefined && entity.hp > 0 && !entity.departed;
 }
 
 export function bounded(value: number, min: number, max: number): number {
@@ -131,7 +152,9 @@ export class BattleState {
       revision: this.version, av: state.av, cycle: state.cycle, points: state.points, pointLimit: state.pointLimit,
       ...(state.active === undefined ? {} : { active: state.active }),
       entities: [...state.entities.values()], modifiers: [...state.modifiers.values()],
-      requests: state.requests.map(({ id, kind, actor, label, cause }) => ({ id, kind, actor, label, cause })),
+      requests: state.requests.filter(activeRequest)
+        .map(({ id, kind, actor, label, cause, sequence, stage, phase, priority }) =>
+          ({ id, kind, actor, label, cause, sequence, stage, phase, priority })),
       stat: (entity, stat, view = 'effective') => frame.read({ entity, stat, view }),
       explain: (ref) => frame.explain(ref),
     };
@@ -171,7 +194,7 @@ export class BattleState {
   }
 }
 
-function applyEffect(state: State, effect: Effect, cause: string, publish: Publish): void {
+export function applyEffect(state: State, effect: Effect, cause: string, publish: Publish): void {
   switch (effect.kind) {
     case 'unsupported':
       throw new Error(effect.reason);
@@ -256,12 +279,24 @@ function applyEffect(state: State, effect: Effect, cause: string, publish: Publi
       createEntity(state, effect.entity, effect.ratio ?? effect.entity.initialAgRatio ?? 1);
       publish({ kind: 'entitySpawned', target: effect.entity.id });
       return;
-    case 'enqueue':
-      if (!state.entities.has(effect.request.actor) || !effect.request.triggered && !alive(state, effect.request.actor)) return;
+    case 'enqueue': {
+      const { request } = effect;
+      entityAt(state, request.actor);
+      const sequence = ++state.id;
       state.requests.push({
-        id: `request:${++state.id}`, kind: effect.request.kind, actor: effect.request.actor,
-        label: effect.request.label, cause, request: effect.request,
+        id: `request:${sequence}`, sequence, kind: request.kind, actor: request.actor, label: request.label, cause, request,
+        stage: 'queued', phase: request.phase ?? 'open', priority: request.priority ?? (request.kind === 'followUp' ? 'reaction' : 'standard'),
       });
+      publish({ kind: 'requestEnqueued', actor: request.actor, request: `request:${sequence}` });
       return;
+    }
+    case 'cancelRequest': {
+      const current = state.requests.find(({ id }) => id === effect.id);
+      if (!current || !activeRequest(current) || current.stage === 'executing') return;
+      updateRequest(state, current.id, 'cancelled');
+      publish({ kind: 'requestCancelled', actor: current.actor, request: current.id, reason: effect.reason });
+      for (const cleanup of current.request.onCancel ?? []) applyEffect(state, cleanup, current.id, publish);
+      return;
+    }
   }
 }

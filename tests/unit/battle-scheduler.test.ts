@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest';
+import { BattleRuntime } from '../../src/battle/runtime.js';
+import type { Attack, BattleDefinition, Effect, EntityDefinition, EntityProfile, Request, Step } from '../../src/battle/types.js';
+
+function actor(id: string, team: EntityDefinition['team'], natural = false): EntityDefinition {
+  const stat = (white: number) => ({ white, mode: 'split' as const, convertible: white, converted: 0 });
+  return {
+    id, name: id, profile: id, team, natural, slot: 1, level: 80, energyMax: 100, initialEnergy: 100,
+    stats: {
+      hp: stat(1000), def: stat(500), spd: stat(100),
+      crit_rate: { mode: 'total', effective: 0.5 }, crit_dmg: { mode: 'total', effective: 0.5 },
+    },
+  };
+}
+
+function enqueue(kind: Request['kind'], label: string, overrides: Partial<Request> = {}): Effect {
+  return { kind: 'enqueue', request: { actor: 'ally', kind, label, steps: [], ...overrides } };
+}
+
+function attack(category: Attack['category'], label: string, crit?: false): Step {
+  return { kind: 'attack', attack: { actor: 'ally', category, label, element: 'quantum',
+    hits: [{ targets: ['enemy'], flat: 20, ...(crit === undefined ? {} : { crit }) }] } };
+}
+
+function scenario(opening: readonly Step[], listeners?: EntityProfile['listeners']): BattleDefinition {
+  const entities = [actor('ally', 'ally', true), actor('other', 'ally'), actor('enemy', 'enemy')];
+  return {
+    id: 'scheduler-fixture', version: '1', entities, opening, points: 0, pointLimit: 5, simplifiedBreak: true,
+    profiles: entities.map(({ id }) => ({ id, ...(id === 'ally' && listeners ? { listeners } : {}), skills: [
+      { id: 'basic', category: 'basic', name: 'Wait', plan: () => [] },
+      { id: 'ultimate', category: 'ultimate', name: 'Ultimate', energyCost: 100,
+        targets: () => [{ id: 'enemy', label: 'enemy' }], plan: () => [] },
+    ] })),
+  };
+}
+
+describe('battle scheduler', () => {
+  it('ranks eligible requests by priority and FIFO, and keeps a targeting ultimate reserved', () => {
+    const definition = scenario([attack('technique', 'Opening attack')], () => [{
+      kind: 'attackEnded', run: (event) => {
+        if (event.category === 'extra') return [enqueue('followUp', 'Nested follow-up')];
+        return event.category !== 'technique' ? [] : [
+          enqueue('recast', 'Recast'),
+          enqueue('extra', 'Chained extra turn', { priority: 'chain', exclusive: true, steps: [attack('extra', 'Chained attack', false)] }),
+          enqueue('followUp', 'Follow-up one'), enqueue('followUp', 'Follow-up two'),
+          enqueue('ability', 'Action-end reaction', { phase: 'actionEnd', priority: 'reaction' }),
+        ];
+      },
+    }]);
+    const battle = new BattleRuntime(definition, { mode: 'observed' });
+    const hit = battle.advance().window!;
+    battle.queueUltimate('ally', 'ultimate');
+    battle.submit(hit.id, 'no');
+    const targeting = battle.advance();
+    expect(targeting.window?.origin).toBe('ultimateTarget');
+    expect(targeting.requests).toContainEqual(expect.objectContaining({ kind: 'ultimate', actor: 'ally', stage: 'targeting' }));
+    expect(targeting.entities.find(({ definition }) => definition.id === 'ally')?.energy).toBe(100);
+    expect(battle.ultimateOptions().map(({ actor }) => actor)).toEqual(['other']);
+    battle.queueUltimate('other', 'ultimate');
+    expect(battle.advance().window?.id).toBe(targeting.window?.id);
+    battle.submit(targeting.window!.id, 'enemy');
+
+    const later = battle.advance();
+    expect(later.window).toMatchObject({ origin: 'ultimateTarget', actor: 'other' });
+    battle.submit(later.window!.id, 'enemy');
+    const next = battle.advance();
+    expect(next.window?.origin).toBe('naturalSkill');
+    expect(next.requests).toEqual([]);
+
+    const history = battle.history();
+    const starts = history.filter(({ kind }) => kind === 'requestStarted');
+    expect(starts.map(({ label }) => label)).toEqual([
+      'Follow-up one', 'Follow-up two', 'Chained extra turn', 'Nested follow-up', 'ally · Ultimate',
+      'Recast', 'other · Ultimate', 'Action-end reaction',
+    ]);
+    expect(history.filter(({ kind }) => kind === 'requestCompleted').map(({ cause }) => cause)).toEqual(starts.map(({ cause }) => cause));
+    const chain = starts[2]!.cause;
+    expect(history.filter(({ kind, label }) => kind === 'event' && label.startsWith('extraTurn')).map(({ label, cause, detail }) =>
+      [label, { cause, request: (detail as { request: string }).request }])).toEqual([
+      ['extraTurnStarted', { cause: expect.any(String), request: chain }], ['extraTurnEnded', { cause: chain, request: chain }],
+    ]);
+    expect(next.entities.map(({ turns }) => turns)).toEqual([1, 0, 0]);
+    expect(BattleRuntime.replay(definition, battle.exportReplay()).history()).toEqual(history);
+  });
+
+  it('runs attached work within its own attack and defers unrelated requests through an exclusive subcall', () => {
+    const definition = scenario([{ kind: 'call', label: 'Protected pair', exclusive: true, steps: [
+      attack('technique', 'Copy'), attack('skill', 'Original', false),
+    ] }], () => [{ kind: 'attackEnded', run: (event) => event.attack ? [
+      enqueue('followUp', 'Follow-up'),
+      enqueue('ability', 'Attached', { phase: { afterAttack: event.attack }, steps: [
+        { kind: 'attack', attack: { actor: 'ally', category: 'extra', damageKind: 'additional',
+          label: 'Attached', element: 'wind', hits: [{ targets: ['enemy'], flat: 10, crit: false }] } },
+      ] }),
+    ] : [] }]);
+    const battle = new BattleRuntime(definition, { mode: 'observed' });
+    const hit = battle.advance().window!;
+    battle.queueUltimate('other', 'ultimate');
+    battle.submit(hit.id, 'no');
+    expect(battle.advance().window).toMatchObject({ origin: 'ultimateTarget', actor: 'other' });
+    const history = battle.history();
+    expect(history.filter(({ kind }) => kind === 'damage' || kind === 'requestStarted').map(({ kind, label }) => [kind, label]))
+      .toEqual([
+        ['damage', 'Copy'], ['requestStarted', 'Attached'], ['damage', 'Attached'],
+        ['damage', 'Original'], ['requestStarted', 'Attached'], ['damage', 'Attached'],
+        ['requestStarted', 'Follow-up'], ['requestStarted', 'Follow-up'],
+      ]);
+  });
+
+  it('cancels a request once and applies its cleanup without starting or spending its cost', () => {
+    const definition = scenario([
+      enqueue('followUp', 'Cancelled', { onCancel: [{ kind: 'points', amount: 1 }], steps: [{ kind: 'points', amount: 4 }] }),
+      { kind: 'compute', run: (view) => {
+        const id = view.requests[0]!.id;
+        return [{ kind: 'cancelRequest', id, reason: 'expired' }, { kind: 'cancelRequest', id, reason: 'duplicate cancellation' }];
+      } },
+    ]);
+    const battle = new BattleRuntime(definition);
+    expect(battle.advance()).toMatchObject({ points: 1, requests: [] });
+    expect(battle.history().filter(({ kind }) => kind === 'requestCancelled')).toHaveLength(1);
+    expect(battle.history().some(({ kind }) => kind === 'requestStarted')).toBe(false);
+  });
+
+  it('closes the natural turn once after an inserted ultimate defeats the final enemy', () => {
+    const definition = scenario([]);
+    const battle = new BattleRuntime({
+      ...definition, profiles: definition.profiles.map((profile) => ({ ...profile, skills: profile.skills.map((skill) =>
+        skill.id === 'ultimate' ? { ...skill, plan: () => [{ kind: 'loseHp', source: 'ally', target: 'enemy', amount: 1000 }] } : skill),
+      })),
+    });
+    expect(battle.advance().active).toBe('ally');
+    battle.queueUltimate('ally', 'ultimate');
+    const target = battle.advance().window!;
+    battle.submit(target.id, 'enemy');
+    expect(battle.advance().status).toBe('waveCleared');
+    expect(battle.snapshot().active).toBeUndefined();
+    expect(battle.history().filter(({ kind }) => ['turnStarted', 'requestCompleted', 'turnEnded', 'waveCleared'].includes(kind))
+      .map(({ kind }) => kind)).toEqual(['turnStarted', 'requestCompleted', 'turnEnded', 'waveCleared']);
+  });
+});

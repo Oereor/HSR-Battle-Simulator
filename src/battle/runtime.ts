@@ -1,16 +1,20 @@
 import { criticalChance, resolveHit } from './hit.js';
-import { alive, BattleState, bounded, entityAt, fullAG, putEntity, removeModifier } from './state.js';
-import type { Publish, State } from './state.js';
+import { activeRequest, alive, applyEffect, BattleState, bounded, entityAt, fullAG, putEntity, removeModifier, updateRequest } from './state.js';
+import type { Publish, RequestRecord, State } from './state.js';
 import type {
   Attack, BattleDefinition, BattleSnapshot, BattleStatus, DamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
-  Listener, Mode, Option, Skill, Step, TraceEntry,
+  Listener, Mode, Option, RequestPriority, Skill, Step, TraceEntry,
 } from './types.js';
 
 interface Intent { readonly actor: string; readonly skill: Skill; readonly target?: string }
 type Instruction = Step
   | { readonly kind: 'selectSkill'; readonly actor: string; readonly natural?: boolean }
   | { readonly kind: 'prepareSkill'; readonly actor: string; readonly skill: Skill }
+  | { readonly kind: 'beginRequest'; readonly id: string }
   | { readonly kind: 'startSkill' | 'finishSkill'; readonly intent: Intent };
+
+type Insertion = { readonly kind: 'turnStart' | 'attackEnd' | 'skillEnd' | 'resumeInput' | 'exclusiveEnd' | 'idle';
+  readonly attack?: string };
 
 interface AbilityFrame {
   readonly kind: 'ability';
@@ -19,8 +23,10 @@ interface AbilityFrame {
   readonly context: ExecutionContext;
   readonly steps: readonly Instruction[];
   position: number;
-  insertion?: 'turnStart' | 'attackEnd' | 'skillEnd' | 'resumeInput';
+  insertion?: Insertion;
   resume?: Instruction;
+  exclusive?: boolean;
+  requestRoot?: string;
 }
 
 interface AttackFrame {
@@ -82,7 +88,7 @@ interface Dispatch {
   position: number;
 }
 
-const priorities = { followUp: 0, ultimate: 1, extra: 1 } as const;
+const priorities: Readonly<Record<RequestPriority, number>> = { reaction: 0, chain: 1, standard: 2, afterUltimate: 3 };
 const binary: readonly Option[] = [{ id: 'yes', label: '发生' }, { id: 'no', label: '未发生' }];
 
 export class BattleRuntime {
@@ -170,10 +176,7 @@ export class BattleRuntime {
   ultimateOptions(): readonly { readonly actor: string; readonly skill: string; readonly label: string }[] {
     if (this.status !== 'running' && this.status !== 'waiting') return [];
     if (this.pending?.window.ultimate === 'unavailable') return [];
-    const reserved = new Set(this.store.current().requests.filter(({ kind }) => kind === 'ultimate').map(({ actor }) => actor));
-    for (const { context } of this.frames) {
-      if (context.requestKind === 'ultimate' && context.actor) reserved.add(context.actor);
-    }
+    const reserved = new Set(this.store.view().requests.filter(({ kind }) => kind === 'ultimate').map(({ actor }) => actor));
     return this.store.view().entities.flatMap((entity) => {
       const { id: actor, team, profile } = entity.definition;
       if (team !== 'ally' || this.inactive(actor) || reserved.has(actor)) return [];
@@ -194,7 +197,7 @@ export class BattleRuntime {
     this.inputs.push({ tick: this.tick, kind: 'ultimate', actor, skill });
     if (pending?.resume && frame?.kind === 'ability') {
       frame.resume = pending.resume;
-      frame.insertion = 'resumeInput';
+      frame.insertion = { kind: 'resumeInput' };
       this.pending = undefined;
       this.status = 'running';
       this.record('windowSuspended', pending.window.label, pending.window.id, pending.window.context);
@@ -273,6 +276,10 @@ export class BattleRuntime {
     for (const fact of facts) {
       const { modifier, ...fields } = fact;
       this.record('event', fact.kind, fact.cause, { ...fields, ...(modifier ? { modifier: modifier.id } : {}) });
+      if (fact.kind === 'requestCancelled') {
+        const request = this.store.current().requests.find(({ id }) => id === fact.request);
+        if (request) this.record('requestCancelled', request.label, request.id, { source: request.cause, reason: fact.reason });
+      }
       this.events.push(fact);
     }
   }
@@ -316,10 +323,18 @@ export class BattleRuntime {
       throw new Error(`没有有效且唯一的输入选项：${label}`);
     }
     const frame = this.frames.at(-1);
+    const resume = this.frames.some((entry) => entry.kind === 'attack' || entry.exclusive) ? undefined : policy.resume;
+    if (resume && frame?.kind === 'ability' && this.store.current().requests
+      .some(({ kind, stage, phase }) => kind === 'ultimate' && stage === 'queued' && phase === 'open')) {
+      frame.resume = resume;
+      frame.insertion = { kind: 'resumeInput' };
+      return;
+    }
     const context = frame ? { ...frame.context, frame: frame.id, position: frame.position } : {};
-    const window = { id: `window:${++this.id}`, kind, label, options, context, origin: policy.origin, ultimate: policy.ultimate,
+    const ultimate = policy.ultimate === 'interrupt' && !resume ? 'queue' : policy.ultimate;
+    const window = { id: `window:${++this.id}`, kind, label, options, context, origin: policy.origin, ultimate,
       ...(actor === undefined ? {} : { actor }) };
-    this.pending = { window, select, ...(policy.resume === undefined ? {} : { resume: policy.resume }) };
+    this.pending = { window, select, ...(resume === undefined ? {} : { resume }) };
     this.status = 'waiting';
     this.record('window', label, window.id, window);
   }
@@ -404,8 +419,10 @@ export class BattleRuntime {
   private prepare(actor: string, skill: Skill, frame: AbilityFrame): void {
     const origin = skill.category === 'ultimate' ? 'ultimateTarget' : 'ordinaryTarget';
     const natural = frame.context.turn !== undefined && frame.context.request === undefined;
-    if (!this.legal(actor, skill)) {
+    const request = this.currentRequest(frame.context.request);
+    if (!this.legal(actor, skill) || request && !this.requestEligible(request)) {
       if (natural) this.selection(actor, true);
+      else if (request) this.cancelRequest(request, '技能已失去执行资格');
       else throw new Error(`技能已失去执行资格：${actor} / ${skill.id}`);
       return;
     }
@@ -414,23 +431,42 @@ export class BattleRuntime {
       this.push(skill.name, [{ kind: 'startSkill', intent }]);
     };
     const targets = skill.targets?.(this.store.view(), actor);
-    if (targets) this.open('target', skill.name, targets, accept, natural
+    if (!targets) {
+      accept();
+      return;
+    }
+    if (request?.stage === 'preparing') this.updateRequestStage(request, 'targeting');
+    const interruptible = natural || request?.request.interruptBeforeStart;
+    this.open('target', skill.name, targets, accept, interruptible
       ? { origin, ultimate: 'interrupt', resume: { kind: 'prepareSkill', actor, skill } }
       : { origin, ultimate: 'queue' }, actor);
-    else accept();
   }
 
   private selection(actor: string, natural: boolean): void {
-    if (this.inactive(actor)) return;
+    const request = this.currentRequest(this.frames.at(-1)?.context.request);
+    if (this.inactive(actor) || request && !this.requestEligible(request)) {
+      if (request) this.cancelRequest(request, '行动者已失去执行资格');
+      return;
+    }
     const entity = entityAt(this.store.current(), actor);
-    if (!this.store.view().entities.some(({ hp, definition }) => hp > 0 && definition.team !== entity.definition.team)) return;
+    if (!this.store.view().entities.some(({ hp, definition, departed }) => hp > 0 && !departed && definition.team !== entity.definition.team)) {
+      if (request) this.cancelRequest(request, '没有有效敌对目标');
+      return;
+    }
     const available = this.profile(entity.definition.profile).skills
       .filter((skill) => (skill.category === 'basic' || skill.category === 'skill') && this.legal(actor, skill));
+    if (request && available.length === 0) {
+      this.cancelRequest(request, '没有合法技能');
+      return;
+    }
     const select = (id: string) => this.push('准备技能', [{ kind: 'prepareSkill', actor, skill: available.find((skill) => skill.id === id)! }]);
     this.open(entity.definition.team === 'enemy' ? 'enemy' : 'skill', `${entity.definition.name} · 选择技能`,
-      available.map(({ id, name }) => ({ id, label: name })), select, natural
-        ? { origin: 'naturalSkill', ultimate: 'interrupt', resume: { kind: 'selectSkill', actor, natural } }
-        : { origin: 'insertSkill', ultimate: 'queue' }, actor);
+      available.map(({ id, name }) => ({ id, label: name })), select, {
+        origin: natural ? 'naturalSkill' : 'insertSkill',
+        ...(natural || request?.request.interruptBeforeStart
+          ? { ultimate: 'interrupt', resume: { kind: 'selectSkill', actor, natural } }
+          : { ultimate: 'queue' }),
+      }, actor);
   }
 
   private runInstruction(instruction: Instruction, frame: AbilityFrame): void {
@@ -442,15 +478,23 @@ export class BattleRuntime {
       case 'prepareSkill':
         this.prepare(instruction.actor, instruction.skill, frame);
         return;
+      case 'beginRequest': {
+        const request = this.currentRequest(instruction.id);
+        if (!request) return;
+        if (this.requestEligible(request)) this.beginRequest(request, cause);
+        else this.cancelRequest(request, '请求已失去执行资格');
+        return;
+      }
       case 'startSkill': {
         const { actor, skill, target } = instruction.intent;
-        if (!this.legal(actor, skill) || target !== undefined && !skill.targets?.(this.store.view(), actor).some(({ id }) => id === target)) {
-          throw new Error(`技能或目标不再合法：${skill.name}`);
+        const request = this.currentRequest(frame.context.request);
+        if (!this.legal(actor, skill) || request && !this.requestEligible(request) ||
+          target !== undefined && !skill.targets?.(this.store.view(), actor).some(({ id }) => id === target)) {
+          if (request) this.cancelRequest(request, '技能或目标不再合法');
+          else throw new Error(`技能或目标不再合法：${skill.name}`);
+          return;
         }
-        if (skill.energyCost !== undefined) this.apply(cause, [{ kind: 'energy', entity: actor, amount: -skill.energyCost }]);
-        this.commit(cause, (_draft, publish) => publish({
-          kind: 'skillStarted', actor, category: skill.category, skill: skill.id, ...(target === undefined ? {} : { target }),
-        }));
+        this.beginRequest(request, cause, instruction.intent);
         this.push(skill.name, [
           { kind: 'compute', run: (view) => skill.plan(view, actor, target) }, { kind: 'finishSkill', intent: instruction.intent },
         ]);
@@ -461,7 +505,7 @@ export class BattleRuntime {
         this.commit(cause, (_draft, publish) => publish({
           kind: 'skillEnded', actor, category: skill.category, skill: skill.id, ...(target === undefined ? {} : { target }),
         }));
-        frame.insertion = 'skillEnd';
+        frame.insertion = { kind: 'skillEnd' };
         return;
       }
       case 'compute': {
@@ -470,7 +514,8 @@ export class BattleRuntime {
         return;
       }
       case 'call':
-        this.push(instruction.label, instruction.steps);
+        if (instruction.exclusive) this.push(instruction.label, instruction.steps).exclusive = true;
+        else this.push(instruction.label, instruction.steps);
         return;
       case 'batch':
         this.apply(cause, instruction.effects);
@@ -512,11 +557,11 @@ export class BattleRuntime {
       this.frames.pop();
       if (frame.attack.damageKind !== 'additional' && frame.attack.damageKind !== 'dot') {
         this.commit(frame.id, (_draft, publish) => publish({
-          kind: 'attackEnded', actor: frame.attack.actor, category: frame.attack.category, targets: [...frame.targets],
+          kind: 'attackEnded', actor: frame.attack.actor, attack: frame.id, category: frame.attack.category, targets: [...frame.targets],
           ...(frame.attack.followUpTarget === undefined ? {} : { target: frame.attack.followUpTarget }),
         }));
         const parent = this.frames.at(-1);
-        if (parent?.kind === 'ability') parent.insertion = 'attackEnd';
+        if (parent?.kind === 'ability') parent.insertion = { kind: 'attackEnd', attack: frame.id };
       }
       return;
     }
@@ -543,30 +588,96 @@ export class BattleRuntime {
     });
   }
 
-  private request(): boolean {
-    const next = this.store.current().requests.toSorted((a, b) => priorities[a.kind] - priorities[b.kind])[0];
-    if (!next) return false;
-    this.commit(next.id, (draft) => {
-      const index = draft.requests.findIndex(({ id }) => id === next.id);
-      draft.requests.splice(index, 1);
+  private currentRequest(id: string | undefined): RequestRecord | undefined {
+    return this.store.current().requests.find((entry) => entry.id === id && activeRequest(entry));
+  }
+
+  private requestEligible({ actor, request }: RequestRecord): boolean {
+    const actorPolicy = request.actorPolicy ?? 'ready';
+    if (actorPolicy === 'ready' && this.inactive(actor)) return false;
+    if (actorPolicy === 'living' && !alive(this.store.current(), actor)) return false;
+    return request.eligible?.(this.store.view()) ?? true;
+  }
+
+  private updateRequestStage(entry: RequestRecord, stage: 'preparing' | 'targeting'): void {
+    this.commit(entry.id, (draft) => { updateRequest(draft, entry.id, stage); });
+    this.record(stage === 'preparing' ? 'requestPreparing' : 'requestTargeting', entry.label, entry.id,
+      { source: entry.cause, kind: entry.kind });
+  }
+
+  private cancelRequest(entry: RequestRecord, reason: string): void {
+    this.apply(entry.id, [{ kind: 'cancelRequest', id: entry.id, reason }]);
+  }
+
+  private beginRequest(entry: RequestRecord | undefined, cause: string, intent?: Intent): void {
+    this.commit(cause, (draft, publish) => {
+      if (entry) {
+        updateRequest(draft, entry.id, 'executing');
+        if (entry.kind === 'extra') {
+          publish({ kind: 'extraTurnStarted', actor: entry.actor, request: entry.id, turn: `extraTurn:${entry.sequence}` });
+        }
+      }
+      if (intent) {
+        const { actor, skill, target } = intent;
+        if (skill.energyCost !== undefined) applyEffect(draft, { kind: 'energy', entity: actor, amount: -skill.energyCost }, cause, publish);
+        publish({ kind: 'skillStarted', actor, category: skill.category, skill: skill.id,
+          ...(entry ? { request: entry.id } : {}), ...(target === undefined ? {} : { target }) });
+      }
     });
+    if (entry) this.record('requestStarted', entry.label, entry.id, { source: entry.cause, kind: entry.kind });
+  }
+
+  private finishRequest(id: string): void {
+    const entry = this.currentRequest(id);
+    if (!entry) return;
+    if (entry.stage !== 'executing') {
+      this.cancelRequest(entry, '没有开始执行');
+      return;
+    }
+    this.commit(entry.id, (draft, publish) => {
+      updateRequest(draft, entry.id, 'completed');
+      if (entry.kind === 'extra') {
+        publish({ kind: 'extraTurnEnded', actor: entry.actor, request: entry.id, turn: `extraTurn:${entry.sequence}` });
+      }
+    });
+    this.record('requestCompleted', entry.label, entry.id, { source: entry.cause, kind: entry.kind });
+  }
+
+  private request(insertion: Insertion): boolean {
+    const exclusive = this.frames.some((frame) => frame.kind === 'attack' || frame.exclusive);
+    const waiters = this.store.current().requests.filter(({ stage }) => stage === 'queued');
+    const attached = waiters.find(({ phase }) => typeof phase === 'object' && phase.afterAttack === insertion.attack);
+    const next = attached ?? (exclusive ? undefined : waiters.filter(({ phase }) => phase === 'open' ||
+      phase === 'actionEnd' && (insertion.kind === 'skillEnd' || insertion.kind === 'idle'))
+      .toSorted((a, b) => priorities[a.priority] - priorities[b.priority] || a.sequence - b.sequence)[0]);
+    if (!next) return false;
+
     const { request } = next;
     const skill = request.skill === undefined ? undefined :
       this.profile(entityAt(this.store.current(), next.actor).definition.profile).skills.find(({ id }) => id === request.skill);
-    if (!request.triggered && this.inactive(next.actor) || request.skill !== undefined && (!skill || !this.legal(next.actor, skill))) {
-      this.record('requestCancelled', next.label, next.id, { source: next.cause });
+    if (!this.requestEligible(next) || request.skill !== undefined && (!skill || !this.legal(next.actor, skill))) {
+      this.cancelRequest(next, '请求已失去执行资格');
       return true;
     }
-    this.record('requestStarted', next.label, next.id, { source: next.cause, kind: next.kind });
-    this.push(next.label, request.steps ?? (skill ? [{ kind: 'prepareSkill', actor: next.actor, skill }] : [
-      { kind: 'selectSkill', actor: next.actor },
-    ]), { ...this.frames.at(-1)?.context, actor: next.actor, action: next.id, request: next.id, requestKind: next.kind });
+
+    const steps = request.steps ? [{ kind: 'beginRequest', id: next.id } as const, ...request.steps]
+      : skill ? [{ kind: 'prepareSkill', actor: next.actor, skill } as const]
+        : [{ kind: 'selectSkill', actor: next.actor } as const];
+    this.updateRequestStage(next, 'preparing');
+    const parent = this.frames.at(-1)?.context;
+    const frame = this.push(next.label, steps, {
+      ...parent, actor: next.actor, action: `insertedAction:${next.sequence}`, request: next.id, requestKind: next.kind,
+      ...(next.kind === 'extra' ? { turn: `extraTurn:${next.sequence}` } : {}),
+    });
+    frame.requestRoot = next.id;
+    frame.exclusive = request.exclusive ?? next.kind === 'ultimate';
     return true;
   }
 
   private queue() {
     const view = this.store.view();
-    return view.entities.filter(({ hp, definition }) => hp > 0 && definition.natural !== false && definition.id !== view.active)
+    return view.entities.filter(({ hp, departed, definition }) => hp > 0 && !departed &&
+      definition.natural !== false && definition.id !== view.active)
       .map(({ ag, definition }) => ({ entity: definition.id, remainingAV: ag / view.stat(definition.id, 'spd') }))
       .toSorted((a, b) => a.remainingAV - b.remainingAV);
   }
@@ -603,7 +714,7 @@ export class BattleRuntime {
     const delta = cycleNext ? remainingCycleAV : next.remainingAV;
     const move = (draft: State) => {
       for (const entity of draft.entities.values()) {
-        if (entity.hp <= 0 || entity.definition.natural === false) continue;
+        if (entity.hp <= 0 || entity.departed || entity.definition.natural === false) continue;
         const ag = Math.max(0, entity.ag - delta * view.stat(entity.definition.id, 'spd'));
         putEntity(draft, { ...entity, ag });
       }
@@ -627,7 +738,7 @@ export class BattleRuntime {
       this.record('turnStarted', actor, 'naturalTurnStart', { delta });
       const turn = `turn:${++this.turnId}`;
       this.push('自然行动', [{ kind: 'selectSkill', actor, natural: true }],
-        { turn, actor, action: `action:${this.turnId}` }).insertion = 'turnStart';
+        { turn, actor, action: `action:${this.turnId}` }).insertion = { kind: 'turnStart' };
     };
     const tied = queue.filter(({ remainingAV }) => remainingAV === next.remainingAV);
     if (tied.length === 1) start(next.entity);
@@ -641,17 +752,31 @@ export class BattleRuntime {
       if (++this.tick > this.budget) throw new Error(`超出战斗执行预算 ${this.budget}`);
       if (this.notify()) return;
       const frame = this.frames.at(-1);
-      if ((!frame || frame.kind === 'ability' && frame.insertion) &&
-        !this.frames.some((entry) => entry.kind === 'attack') && this.request()) return;
+      if (frame?.kind === 'ability' && frame.context.request && !this.currentRequest(frame.context.request)) {
+        this.frames.pop();
+        return;
+      }
+      const insertion = !frame ? { kind: 'idle' } as const : frame.kind === 'ability' ? frame.insertion : undefined;
+      if (insertion && this.request(insertion)) return;
       if (frame?.kind === 'attack') this.hit(frame);
       else if (frame) {
         delete frame.insertion;
         const instruction = frame.resume ?? frame.steps[frame.position++];
         delete frame.resume;
         if (instruction) this.runInstruction(instruction, frame);
-        else this.frames.pop();
+        else {
+          this.frames.pop();
+          if (frame.requestRoot) this.finishRequest(frame.requestRoot);
+          const parent = this.frames.at(-1);
+          if (frame.exclusive && parent?.kind === 'ability') parent.insertion ??= { kind: 'exclusiveEnd' };
+        }
       } else {
-        const aliveTeams = new Set(this.store.view().entities.filter(({ hp }) => hp > 0).map(({ definition }) => definition.team));
+        if (this.store.current().active !== undefined) {
+          this.timeline();
+          return;
+        }
+        const aliveTeams = new Set(this.store.view().entities.filter(({ hp, departed }) => hp > 0 && !departed)
+          .map(({ definition }) => definition.team));
         if (!aliveTeams.has('enemy')) this.status = 'waveCleared';
         else if (!aliveTeams.has('ally')) this.status = 'defeat';
         else this.timeline();

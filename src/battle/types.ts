@@ -4,7 +4,10 @@ import type { EntityStatSeed, LiveContribution, ResolvedContribution, StatBreakd
 export type Element = 'physical' | 'fire' | 'ice' | 'thunder' | 'wind' | 'quantum' | 'imaginary';
 export type Team = 'ally' | 'enemy';
 export type SkillCategory = 'basic' | 'skill' | 'ultimate' | 'followUp' | 'extra' | 'technique';
-export type InsertKind = 'followUp' | 'ultimate' | 'extra';
+export type InsertKind = 'followUp' | 'ultimate' | 'extra' | 'extraAction' | 'ability' | 'recast';
+export type RequestPriority = 'reaction' | 'chain' | 'standard' | 'afterUltimate';
+export type RequestStage = 'queued' | 'preparing' | 'targeting' | 'executing' | 'completed' | 'cancelled';
+export type RequestWindow = 'open' | 'actionEnd' | { readonly afterAttack: string };
 export type Mode = 'seeded' | 'observed';
 
 export interface EntityDefinition {
@@ -69,7 +72,13 @@ export interface Request {
   readonly label: string;
   readonly steps?: readonly Step[];
   readonly skill?: string;
-  readonly triggered?: boolean;
+  readonly phase?: RequestWindow;
+  readonly priority?: RequestPriority;
+  readonly actorPolicy?: 'ready' | 'living' | 'present';
+  readonly eligible?: (view: BattleView) => boolean;
+  readonly onCancel?: readonly Effect[];
+  readonly exclusive?: boolean;
+  readonly interruptBeforeStart?: boolean;
 }
 
 export interface PendingRequest {
@@ -78,6 +87,10 @@ export interface PendingRequest {
   readonly actor: string;
   readonly label: string;
   readonly cause: string;
+  readonly sequence: number;
+  readonly stage: RequestStage;
+  readonly phase: RequestWindow;
+  readonly priority: RequestPriority;
 }
 
 export interface BattleView {
@@ -100,12 +113,16 @@ export interface Fact {
   readonly cause: string;
   readonly kind: 'battleStarted' | 'turnStarted' | 'turnEnded' | 'skillStarted' | 'skillEnded' |
     'attackEnded' | 'damage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'hpChanged' | 'healed' |
-    'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken';
+    'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken' |
+    'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded';
   readonly actor?: string;
   readonly target?: string;
   readonly targets?: readonly string[];
   readonly category?: SkillCategory;
   readonly skill?: string;
+  readonly request?: string;
+  readonly attack?: string;
+  readonly turn?: string;
   readonly amount?: number;
   readonly nominalAmount?: number;
   readonly reason?: string;
@@ -131,6 +148,7 @@ export type Effect =
   | { readonly kind: 'advance'; readonly entity: string; readonly ratio: number }
   | { readonly kind: 'spawn'; readonly entity: EntityDefinition; readonly ratio?: number }
   | { readonly kind: 'enqueue'; readonly request: Request }
+  | { readonly kind: 'cancelRequest'; readonly id: string; readonly reason: string }
   | { readonly kind: 'unsupported'; readonly reason: string };
 
 export interface Hit {
@@ -168,7 +186,7 @@ export type Step = Effect
   | { readonly kind: 'compute'; readonly run: (view: BattleView) => readonly Step[] }
   | { readonly kind: 'batch'; readonly effects: readonly Effect[] }
   | { readonly kind: 'attack'; readonly attack: Attack }
-  | { readonly kind: 'call'; readonly label: string; readonly steps: readonly Step[] }
+  | { readonly kind: 'call'; readonly label: string; readonly steps: readonly Step[]; readonly exclusive?: boolean }
   | { readonly kind: 'chance'; readonly label: string; readonly probability: (view: BattleView) => number;
       readonly success: (view: BattleView) => readonly Step[]; readonly failure?: (view: BattleView) => readonly Step[] }
   | { readonly kind: 'choose'; readonly label: string; readonly input: 'player' | 'random';

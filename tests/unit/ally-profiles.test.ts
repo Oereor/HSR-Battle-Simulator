@@ -136,6 +136,31 @@ describe('第一波我方 Profile', () => {
     expect(snapshot.points).toBe(4);
   });
 
+  it('奇袭的复制箭、原箭及附伤全部结算后才执行排入的终结技', () => {
+    const definition = createWaveOneDefinition();
+    const battle = new BattleRuntime({
+      ...definition, opening: raidOpening(), points: 2, pointLimit: 9,
+      entities: definition.entities.map((entity) => ({
+        ...entity, natural: entity.id === 'archer', initialAgRatio: entity.id === 'archer' ? 0 : 1,
+        ...(entity.id === 'sparkle' ? { initialEnergy: entity.energyMax ?? 0 } : {}),
+      })),
+    });
+    const skill = battle.advance().window!;
+    battle.submit(skill.id, 'skill');
+    const aim = battle.advance().window!;
+    battle.submit(aim.id, 'unicorn');
+    for (let step = 0; step < 300 && !battle.history().some(({ kind, label }) => kind === 'damage' && label === '伪•螺旋剑'); step++) {
+      expect(battle.step().status).toBe('running');
+    }
+    battle.queueUltimate('sparkle', 'ultimate');
+    expect(battle.advance().window?.origin).toBe('chainTarget');
+    const history = battle.history();
+    const ultimate = history.find(({ kind, label }) => kind === 'requestStarted' && label.startsWith('花火'));
+    expect(ultimate).toBeDefined();
+    expect(history.filter(({ kind, sequence }) => kind === 'damage' && sequence < ultimate!.sequence).map(({ label }) => label))
+      .toEqual(['伪•螺旋剑', '军功·附加伤害', '伪•螺旋剑', '军功·附加伤害']);
+  });
+
   it('复制击杀召唤者后，原攻击重选时排除同时死亡的召唤物', () => {
     const definition = createWaveOneDefinition();
     const battle = new BattleRuntime({
