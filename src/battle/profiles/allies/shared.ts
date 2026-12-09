@@ -1,4 +1,5 @@
 import type { StatKey } from '../../../stat/types.js';
+import { isFormationTarget } from '../../formation.js';
 import type { PlayerData, SkillData } from '../../scene-types.js';
 import type { BattleView, Effect, Hit, Lifetime, Modifier, Option, Skill, SkillCategory, Step, Team } from '../../types.js';
 
@@ -43,7 +44,8 @@ export function living(view: BattleView, team: Team) {
 }
 
 export function options(view: BattleView, team: Team): Option[] {
-  return living(view, team).map(entry => ({ id: entry.definition.id, label: entry.definition.name }));
+  return living(view, team).filter(isFormationTarget)
+    .map(entry => ({ id: entry.definition.id, label: entry.definition.name }));
 }
 
 export function counter(view: BattleView, id: string, key: string): number {
@@ -142,8 +144,9 @@ export function basic(data: PlayerData, split?: readonly number[], stat: StatKey
 
 export function chooseLivingEnemy(target: string, label: string, run: (target: string, view: BattleView) => Step[]): Step {
   return { kind: 'compute', run: view => {
-    if ((entity(view, target)?.hp ?? 0) > 0) return run(target, view);
-    if (living(view, 'enemy').length === 0) return [];
+    const preferred = entity(view, target);
+    if (preferred && isFormationTarget(preferred)) return run(target, view);
+    if (options(view, 'enemy').length === 0) return [];
     return [{
       kind: 'choose', input: 'random', label,
       options: next => options(next, 'enemy'), select: run,

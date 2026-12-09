@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formationNeighbors, formationOccupants, formationPosition, formationTargets } from '../../src/battle/formation.js';
+import { chooseLivingEnemy, options } from '../../src/battle/profiles/allies/shared.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { createWaveOneDefinition } from '../../src/battle/scene.js';
 import { BattleState } from '../../src/battle/state.js';
@@ -108,5 +109,17 @@ describe('战术站位', () => {
     expect(positions(second)).toEqual(positions(first));
     expect(state.view().entities.filter(({ definition, hp }) => definition.id.startsWith('griffin:eagle:1:') && hp === 0))
       .toHaveLength(4);
+  });
+
+  it('普通选敌与重选都排除存活但不可选的敌人', () => {
+    const definition = createWaveOneDefinition();
+    const state = new BattleState({ ...definition, entities: definition.entities.map((unit) =>
+      unit.id === 'unicorn' ? { ...unit, selectable: false } : unit) });
+    expect(options(state.view(), 'enemy').map(({ id }) => id)).toEqual(['griffin']);
+    const retarget = chooseLivingEnemy('unicorn', '重选', () => []);
+    if (retarget.kind !== 'compute') throw new Error('目标重选须在执行时求值');
+    const choice = retarget.run(state.view())[0];
+    expect(choice?.kind).toBe('choose');
+    if (choice?.kind === 'choose') expect(choice.options(state.view()).map(({ id }) => id)).toEqual(['griffin']);
   });
 });

@@ -1,7 +1,7 @@
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Listener, Step } from '../../types.js';
 import { finishRaid, meritUse } from './cerydra.js';
-import { attack, basic, buff, chooseLivingEnemy, cone, counter, duration, entity, findModifier, grantEnergy, living, options, param, rank, set, skill, trace } from './shared.js';
+import { attack, basic, buff, chooseLivingEnemy, cone, counter, duration, entity, findModifier, grantEnergy, options, param, rank, set, skill, trace } from './shared.js';
 
 function resetCircuit(actor: string): Effect[] {
   return ['circuit-attacks', 'circuit-manual'].map(key => ({
@@ -24,7 +24,7 @@ function archerListeners(data: PlayerData): Listener[] {
         const attacker = event.actor ? entity(view, event.actor) : undefined;
         if (!attacker || attacker.definition.team !== 'ally' || event.actor === data.id ||
             counter(view, data.id, 'charge') <= counter(view, data.id, 'pending-followups') ||
-            living(view, 'enemy').length === 0) return [];
+            options(view, 'enemy').length === 0) return [];
         const row = skill(data, 'talent');
         const execute = (target: string): Step[] => [
           { kind: 'counter', entity: data.id, key: 'charge', amount: -1, min: 0 },
@@ -41,7 +41,7 @@ function archerListeners(data: PlayerData): Listener[] {
           { kind: 'enqueue', request: { actor: data.id, kind: 'followUp', label: '心眼（真）', exclusive: true,
             onCancel: [{ kind: 'counter', entity: data.id, key: 'pending-followups', amount: -1, min: 0 }], steps: [
             { kind: 'counter', entity: data.id, key: 'pending-followups', amount: -1, min: 0 },
-            { kind: 'compute', run: next => living(next, 'enemy').length > 0 ? [retarget] : [] },
+            { kind: 'compute', run: next => options(next, 'enemy').length > 0 ? [retarget] : [] },
           ] } },
         ];
       },
