@@ -39,6 +39,11 @@ function target(battle: BattleRuntime) {
 }
 
 describe('Ordinary weakness break', () => {
+  it('rejects ordinary toughness on allied entities', () => {
+    expect(() => new BattleRuntime(scenario([], undefined, entity('ally', 'ally', { toughness: 30 }))))
+      .toThrow('Ordinary toughness is only supported for enemies');
+  });
+
   it('uses pre-hit toughness for every segment of ordinary direct damage', () => {
     const battle = new BattleRuntime(scenario([{ kind: 'attack', attack: {
       actor: 'ally', label: 'Three segments', element: 'quantum', category: 'skill',
@@ -187,5 +192,76 @@ describe('Ordinary weakness break', () => {
     battle.advance();
     expect(damage(battle).filter(({ result }) => result.kind === 'dot')
       .map(({ result }) => result.mitigation.toughnessMultiplier)).toEqual([1, 0.9]);
+  });
+
+  it('publishes the breaking and independent damage before notifying break and running the hit tail', () => {
+    const definition = scenario([strike('quantum', [{
+      toughness: 60, after: (view) => [{
+        kind: 'counter', entity: 'target', key: 'tail-saw-break', set: true,
+        amount: view.entities.find(({ definition }) => definition.id === 'target')?.counters['break-saw-entanglement'] ?? 0,
+      }],
+    }])]);
+    const battle = new BattleRuntime({ ...definition, profiles: definition.profiles.map(profile => ({
+      ...profile, listeners: () => profile.id === 'target' ? [{
+        kind: 'toughnessBroken', run: (event, view) => [{
+          kind: 'counter', entity: 'target', key: 'break-saw-entanglement', set: true,
+          amount: Number(view.modifiers.some(({ holder, key }) => holder === event.target && key === 'weakness-break:quantum')),
+        }],
+      }] : [],
+    })) });
+    battle.advance();
+    const [direct, independent] = damage(battle);
+    const notice = battle.history().find(({ kind, label }) => kind === 'event' && label === 'toughnessBroken');
+    expect(independent).toMatchObject({ kind: 'break', origin: { cause: direct?.id } });
+    expect(notice).toMatchObject({ cause: independent?.id, detail: { damageId: independent?.id } });
+    expect(target(battle).counters['tail-saw-break']).toBe(1);
+  });
+
+  it('processes phase-one statuses in application order and stops on the first lethal tick', () => {
+    const enemy = entity('target', 'enemy');
+    const defender = { ...enemy, toughness: 30, weaknesses: ['ice'] as const, initialAgRatio: 0,
+      stats: { ...enemy.stats, hp: { mode: 'split' as const, white: 2300, convertible: 2300, converted: 0 } } };
+    const battle = new BattleRuntime(scenario([
+      strike('ice', [{ toughness: 30 }]),
+      { kind: 'compute', run: view => {
+        const freeze = view.modifiers.find(({ breakEffect }) => breakEffect?.element === 'ice');
+        if (!freeze?.breakEffect) throw new Error('测试缺少冻结状态');
+        return [{ kind: 'modifier', modifier: {
+          ...freeze, id: 'test:burn', key: 'weakness-break:fire', name: '灼烧', blocksAction: false,
+          breakEffect: { ...freeze.breakEffect, element: 'fire' },
+        } }];
+      } },
+    ], defender, entity('ally', 'ally', { natural: false })));
+    expect(battle.advance().status).toBe('waveCleared');
+    expect(damage(battle).map(({ result }) => result.kind)).toEqual(['skill', 'direct', 'frozen']);
+    expect(target(battle)).toMatchObject({ hp: 0, toughness: 0 });
+  });
+
+  it('applies Imprisonment delay and stat contribution before the normal turn recovers', () => {
+    const ally = entity('ally', 'ally', { natural: false });
+    const attacker = { ...ally, stats: { ...ally.stats, break_dmg: { mode: 'total' as const, effective: 1 } } };
+    const defender = entity('target', 'enemy', { toughness: 30, weaknesses: ['imaginary'], initialAgRatio: 0 });
+    const battle = new BattleRuntime(scenario([strike('imaginary', [{ toughness: 30 }])], defender, attacker));
+    for (let i = 0; i < 100 && !battle.snapshot().modifiers.some(({ key }) => key === 'weakness-break:imaginary'); i++)
+      battle.step();
+    expect(target(battle).ag).toBe(8500);
+    expect(battle.inspect('target').find(({ effective }) => effective.ref.stat === 'spd')?.effective.value).toBe(72);
+    expect(battle.advance().window?.actor).toBe('target');
+    expect(target(battle)).toMatchObject({ toughness: 30, turns: 1 });
+    expect(battle.snapshot().modifiers).toHaveLength(0);
+    expect(damage(battle).map(({ result }) => result.kind)).toEqual(['skill', 'direct']);
+  });
+
+  it('retains the committed break delay when Freeze is removed before the natural opportunity', () => {
+    const defender = entity('target', 'enemy', { toughness: 30, weaknesses: ['ice'], initialAgRatio: 0 });
+    const battle = new BattleRuntime(scenario([
+      strike('ice', [{ toughness: 30 }]),
+      { kind: 'compute', run: view => view.modifiers.filter(({ breakEffect }) => breakEffect?.element === 'ice')
+        .map(({ id }) => ({ kind: 'removeModifier', id, reason: 'dispel' })) },
+    ], defender, entity('ally', 'ally', { natural: false })));
+    expect(battle.advance().window?.actor).toBe('target');
+    expect(battle.snapshot().av).toBe(31.25);
+    expect(target(battle)).toMatchObject({ toughness: 30, turns: 1 });
+    expect(damage(battle).map(({ result }) => result.kind)).toEqual(['skill', 'direct']);
   });
 });

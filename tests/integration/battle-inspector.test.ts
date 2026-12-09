@@ -96,3 +96,38 @@ it('shows per-target and total damage for each attack, truncating only after sum
   expect(readRow('.battle-attack-damage', '第二个敌人')?.lastElementChild?.textContent).toBe('1');
   expect(readRow('.battle-attack-damage', '总伤害')?.lastElementChild?.textContent).toBe('5');
 });
+
+it('shows independent break damage with precise factors and displayed toughness', () => {
+  const host = document.createElement('div');
+  const enemy = actor('enemy', 'enemy');
+  mountBattleInspector(host, {
+    ...definition,
+    entities: [actor('ally', 'ally'), {
+      ...enemy, toughness: 480, weaknesses: ['quantum'], stats: {
+        ...enemy.stats, hp: { mode: 'split', white: 20_000, convertible: 20_000, converted: 0 },
+      },
+    }],
+    opening: [{ kind: 'attack', attack: {
+      actor: 'ally', label: '普通命中', category: 'basic', element: 'quantum',
+      hits: [{ targets: ['enemy'], flat: 100, toughness: 480, crit: false }],
+    } }],
+  });
+  buttonByText(host, '推进到输入').click();
+  expect(host.querySelector('.battle-overview')?.textContent).toContain('韧性 0 / 160');
+  const attackOptions = Array.from(host.querySelectorAll('.battle-attack-damage select option'))
+    .map((option) => option.textContent);
+  expect(attackOptions).toHaveLength(3);
+  expect(attackOptions[1]).toContain('量子击破');
+  expect(attackOptions[2]).toContain('普通命中');
+  const tracePicker = [...host.querySelectorAll('.battle-records label')]
+    .find((label) => label.firstChild?.textContent === '检查点')?.querySelector('select');
+  const breakEntry = tracePicker && [...tracePicker.options].find((option) => option.textContent?.includes('量子击破'));
+  if (!tracePicker || !breakEntry) throw new Error('缺少独立击破的轨迹选项');
+  tracePicker.value = breakEntry.value;
+  tracePicker.dispatchEvent(new Event('change'));
+  const detail = host.querySelector('.battle-trace-detail');
+  expect(detail?.textContent).toContain('"elementMultiplier": 0.5');
+  expect(detail?.textContent).toContain('"maxToughnessMultiplier": 4.5');
+  expect(detail?.textContent).toContain('"levelBase": 3767.5535');
+  expect(detail?.textContent).toMatch(/来源命中 damage:\d+ · damage:\d+/);
+});

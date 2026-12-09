@@ -18,10 +18,13 @@ it('clears the first wave offline and restores it from the exported decisions', 
     const repeated = BattleRuntime.replay(definition, replay);
     expect(restored.exportReplay()).toEqual(replay);
     expect(restored.snapshot()).toMatchObject({ status: 'waveCleared' });
+    expect(repeated.snapshot()).toEqual(restored.snapshot());
     expect(restored.history()).toContainEqual(expect.objectContaining({
       kind: 'damage', label: '量子击破', detail: expect.objectContaining({ kind: 'break' }),
     }));
     expect(repeated.history()).toEqual(restored.history());
+    expect(() => BattleRuntime.replay(definition, { ...replay, version: replay.version.replace('wave-one-2', 'wave-one-1') }))
+      .toThrow('回放场景、版本或执行范围不匹配');
     expect(restored.snapshot().entities.filter(({ definition: entity, hp }) => entity.team === 'enemy' && hp > 0)).toEqual([]);
   } finally {
     rmSync(directory, { recursive: true, force: true });

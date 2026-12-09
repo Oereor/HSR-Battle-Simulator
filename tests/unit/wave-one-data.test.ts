@@ -37,8 +37,9 @@ describe('物竞天择首波离线数据', () => {
     });
     expect(waveOne.enemies.map(({ monsterId, level, spd, toughness }) => [monsterId, level, spd, toughness]))
       .toEqual([[402302001, 95, 132, 480], [402301001, 95, 158.4, 480]]);
+    expect(waveOne.enemies.map(({ rank }) => rank)).toEqual(['Elite', 'Elite']);
     expect(waveOne.summon).toMatchObject({
-      monsterId: 402201001, level: 95, difficulty: 3, eliteId: 164, hp: 680857.71975, toughness: 90,
+      monsterId: 402201001, level: 95, difficulty: 3, eliteId: 164, rank: 'MinionLv2', hp: 680857.71975, toughness: 90,
     });
   });
 
