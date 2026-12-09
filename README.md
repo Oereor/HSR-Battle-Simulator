@@ -1,6 +1,6 @@
 # HSR-Battle-Simulator
 
-计算单次普通技能伤害、常规附加伤害和非击破持续伤害（DoT），并提供独立的战斗内属性求值接口。调用方提供有效属性、已生效的贡献、命中修正、暴击结果和目标韧性状态。计算返回理论伤害与乘区明细。击破、欢愉、状态生命周期、战斗调度和实际 HP 扣除属于后续阶段。 [伤害计算规格](docs/design/damage-calculation.md) · [战斗内属性设计](docs/design/in-combat-stat.md)
+提供独立的单次伤害计算、战斗内属性求值，以及可离线推进的 Headless 战斗运行时。当前战斗场景为混沌回忆【物竞天择】第十二层节点二第一波，使用锁定配装、第一波敌人和简化击破规则。可从命令行或网页战斗检查器使用同一运行时，逐节点检查结算并保存回放。 [首波验收](docs/first-wave-verification.md) · [联合运行时](docs/design/battle-runtime.md) · [伤害计算规格](docs/design/damage-calculation.md)
 
 ## 安装与构建
 

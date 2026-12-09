@@ -1,0 +1,127 @@
+.battle-page {
+  width: min(100% - 2rem, 1370px);
+  --battle-ink: #163137;
+  --battle-muted: #52636a;
+  --battle-surface: #fff;
+  --battle-line: #cbd8d9;
+  --battle-green: #14665c;
+  color: var(--battle-ink);
+}
+
+.battle-summary {
+  margin: .9rem 0 1rem;
+  padding: clamp(1.1rem, 4vw, 2.15rem);
+  border-radius: .85rem;
+  color: #f1faf7;
+  background: linear-gradient(125deg, #143c44, #12363e 44%, #18574d);
+}
+.battle-location { margin: 0 0 .45rem; color: #a8d4c9; font-size: .84rem; font-weight: 650; }
+.battle-summary h1 { margin: 0 0 .7rem; }
+.battle-scope { margin: 0; color: #d1dedb; font-size: .86rem; }
+.battle-divergence { color: #ffe09a; }
+.battle-progress {
+  margin: 1.25rem 0 0;
+  padding-top: .75rem;
+  border-top: 1px solid #9cdac347;
+  display: grid;
+  gap: .6rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+}
+.battle-progress dt { font-size: .74rem; color: #a8d4c9; }
+.battle-progress dd { text-align: left; font-size: clamp(.98rem, 1.8vw, 1.2rem); margin-top: .15rem; }
+
+.battle-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  grid-template-areas:
+    'units exec'
+    'stats attack'
+    'stats queue'
+    'stats observe'
+    'records records'
+    'exchange exchange';
+  align-items: start;
+}
+.battle-control { grid-area: exec; }
+.battle-overview { grid-area: units; }
+.battle-attack-damage { grid-area: attack; }
+.battle-inspect { grid-area: stats; }
+.battle-timeline { grid-area: queue; }
+.battle-records { grid-area: records; }
+.battle-evidence { grid-area: observe; }
+.battle-exchange { grid-area: exchange; }
+.battle-panel {
+  min-width: 0;
+  background: var(--battle-surface);
+  border: 1px solid var(--battle-line);
+  border-radius: .65rem;
+  padding: 1rem;
+}
+.battle-panel h2 { margin: 0 0 .75rem; font-size: 1.08rem; }
+.battle-panel details + details { margin-top: .35rem; }
+.battle-panel table { margin: 0 0 .7rem; }
+.battle-config { display: flex; flex-wrap: wrap; gap: .55rem; align-items: end; margin-bottom: .65rem; }
+.battle-config > .field { flex: 1 1 7rem; }
+.battle-records .battle-config > .field:first-child { flex: 0 1 8rem; }
+.battle-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.battle-input > details { margin-top: .7rem; }
+.battle-input:empty { display: none; }
+.battle-input h3 { margin-top: .8rem; }
+.battle-muted { color: var(--battle-muted); font-size: .82rem; }
+
+.battle-units { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1rem; }
+.battle-unit-group { display: grid; align-content: start; gap: .32rem; }
+.battle-unit-group h3 { margin: 0 0 .24rem; color: var(--battle-green); }
+.battle-unit-group.enemy h3 { color: #9a4527; }
+.battle-unit {
+  width: 100%;
+  display: grid;
+  gap: .32rem;
+  text-align: left;
+  padding: .56rem .65rem;
+  color: var(--battle-ink);
+  background: #f8fbfa;
+  border: 1px solid #cbd8d9;
+}
+.battle-unit:is(:hover, [aria-pressed='true']) { border-color: var(--battle-green); background: #eff9f4; }
+.battle-unit[data-active] { box-shadow: inset .2rem 0 0 #2c8876; }
+.battle-unit > span { color: var(--battle-muted); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.battle-unit strong { font-size: .91rem; }
+.battle-unit progress { width: 100%; height: .36rem; accent-color: #348474; }
+.battle-unit-group.enemy progress { accent-color: #c06846; }
+.battle-order { display: grid; gap: .28rem; margin: 0; padding-inline-start: 1.35rem; }
+.battle-order li { padding: .32rem .55rem; border-bottom: 1px solid #e4ecea; font-size: .86rem; }
+.battle-order li > strong { color: var(--battle-green); float: right; font-variant-numeric: tabular-nums; }
+.battle-requests:not(:empty) { margin-top: .6rem; }
+.battle-trace-detail { padding: .55rem .7rem; background: #f5f9f8; border-radius: .45rem; }
+.battle-trace-detail p { margin: .35rem 0; }
+.battle-exchange .battle-actions { margin-top: .55rem; }
+
+.app-views {
+  width: min(100% - 2rem, 1160px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: .65rem auto 0;
+}
+.app-views a {
+  color: var(--accent);
+  border-radius: .3rem;
+  padding: .35rem .55rem;
+  text-underline-offset: .18rem;
+  font-size: .85rem;
+}
+.app-views a[aria-current='page'] { background: #dbeceb; font-weight: 700; }
+
+@media (max-width: 860px) {
+  .battle-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'exec' 'attack' 'units' 'queue' 'stats' 'records' 'observe' 'exchange';
+  }
+}
+@media (max-width: 420px) {
+  .battle-page { width: calc(100% - 1rem); }
+  .battle-units { gap: .55rem; }
+  .battle-panel { padding: .7rem; }
+}

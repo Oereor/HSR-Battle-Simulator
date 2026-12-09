@@ -6,6 +6,7 @@ import { createEditor } from './editor.js';
 import { emptyObservation, parseImport } from './record.js';
 import type { ObservationFields, ValidationRecord } from './record.js';
 import { format, renderBreakdown, renderComparison } from './result.js';
+import './battle.css';
 
 export function mountCalculator(host: HTMLElement): void {
   const page = element('main');
@@ -175,4 +176,41 @@ export function mountCalculator(host: HTMLElement): void {
 }
 
 const app = document.querySelector<HTMLElement>('#app');
-if (app) mountCalculator(app);
+if (app) mountViews(app);
+
+function mountViews(host: HTMLElement): void {
+  const nav = element('nav', undefined, 'app-views');
+  nav.setAttribute('aria-label', '工具');
+  const calculatorLink = element('a', '单次伤害验证');
+  calculatorLink.href = '#damage';
+  const battleLink = element('a', '战斗检查器');
+  battleLink.href = '#battle';
+  nav.append(calculatorLink, battleLink);
+  const calculator = element('div');
+  const inspector = element('div');
+  let loading = false;
+  let loaded = false;
+  host.replaceChildren(nav, calculator, inspector);
+  mountCalculator(calculator);
+
+  function showView(): void {
+    const isBattle = location.hash === '#battle';
+    calculator.hidden = isBattle;
+    inspector.hidden = !isBattle;
+    calculatorLink.setAttribute('aria-current', isBattle ? 'false' : 'page');
+    battleLink.setAttribute('aria-current', isBattle ? 'page' : 'false');
+    if (isBattle && !loading && !loaded) {
+      loading = true;
+      void import('./battle.js').then(({ mountBattleInspector }) => {
+        mountBattleInspector(inspector);
+        loaded = true;
+      }).catch((error: unknown) => {
+        const message = element('p', error instanceof Error ? error.message : String(error), 'error');
+        message.setAttribute('role', 'alert');
+        inspector.replaceChildren(message);
+      }).finally(() => { loading = false; });
+    }
+  }
+  window.addEventListener('hashchange', showView);
+  showView();
+}

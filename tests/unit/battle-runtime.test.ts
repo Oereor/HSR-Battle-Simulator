@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import { BattleRuntime } from '../../src/battle/runtime.js';
+import type { BattleDefinition, Effect, EntityDefinition, Modifier, Step } from '../../src/battle/types.js';
+
+function actor(id: string, team: EntityDefinition['team'], options: Partial<EntityDefinition> = {}): EntityDefinition {
+  const split = (white: number) => ({ white, mode: 'split' as const, convertible: white, converted: 0 });
+  return {
+    id, name: id, profile: id, team, slot: 1, level: 80, energyMax: 100, stats: {
+      hp: split(1000), atk: split(200), def: split(400), spd: split(team === 'ally' ? 100 : 80),
+      crit_rate: { mode: 'total', effective: 0.5 }, crit_dmg: { mode: 'total', effective: 0.5 },
+    }, ...options,
+  };
+}
+
+function scenario(opening: readonly Step[], enemies = [actor('target', 'enemy')]): BattleDefinition {
+  const entities = [actor('ally', 'ally'), ...enemies];
+  return {
+    id: 'test', version: '1', entities, opening, points: 3, pointLimit: 5, simplifiedBreak: true,
+    profiles: entities.map(({ id }) => ({
+      id, skills: [{ id: 'wait', name: 'Wait', category: 'basic', plan: () => [] }],
+    })),
+  };
+}
+
+function testModifier(id: string, listeners: Modifier['listeners'] = []): Effect {
+  return { kind: 'modifier', modifier: { id, key: id, name: id, holder: 'ally', source: 'ally', listeners } };
+}
+
+describe('Headless battle runtime', () => {
+  it('dispatches fixed candidates in order against each newly committed revision', () => {
+    const seen: string[] = [];
+    const d = testModifier('D', [
+      { kind: 'hpChanged', run: () => { seen.push('D on original'); return []; } },
+      { kind: 'modifierAdded', run: ({ modifier }) => { if (modifier?.id === 'D') seen.push('D on nested'); return []; } },
+    ]);
+    const battle = new BattleRuntime(scenario([
+      testModifier('A', [{ kind: 'hpChanged', run: () => {
+        seen.push('A');
+        return [{ kind: 'removeModifier', id: 'B', reason: 'test' }, d];
+      } }]),
+      testModifier('B', [{ kind: 'hpChanged', run: () => { seen.push('B'); return []; } }]),
+      testModifier('C', [{ kind: 'hpChanged', run: (event, view) => {
+        expect(event.amount).toBe(-10);
+        expect(view.revision).toBeGreaterThan(event.revision);
+        expect(view.modifiers.map(({ id }) => id)).toEqual(['A', 'C', 'D']);
+        seen.push('C');
+        return [];
+      } }]),
+      { kind: 'loseHp', source: 'target', target: 'ally', amount: 10 },
+    ]));
+    expect(battle.advance().status).toBe('waiting');
+    expect(seen).toEqual(['A', 'C', 'D on nested']);
+  });
+
+  it('rolls back a failed batch while retaining earlier revisions', () => {
+    const battle = new BattleRuntime(scenario([
+      { kind: 'points', amount: 1 },
+      { kind: 'batch', effects: [{ kind: 'points', amount: -2 }, { kind: 'unsupported', reason: 'test blocker' }] },
+    ]));
+    expect(battle.advance()).toMatchObject({ status: 'blocked', diagnostic: 'test blocker', points: 4 });
+    expect(battle.history().filter(({ kind, label }) => kind === 'event' && label === 'pointsSpent')).toHaveLength(0);
+  });
+
+  it('enforces the execution budget on nested rule steps', () => {
+    const loop: Step = { kind: 'compute', run: () => [loop] };
+    const battle = new BattleRuntime(scenario([{ kind: 'points', amount: 1 }, loop]), { budget: 12 });
+    expect(battle.advance()).toMatchObject({ status: 'blocked', points: 4 });
+    expect(battle.snapshot().diagnostic).toContain('预算');
+  });
+
+  it('keeps per-target hit decisions, break state and replay deterministic', () => {
+    const definition = scenario([{ kind: 'attack', attack: {
+      actor: 'ally', category: 'basic', label: 'Test', element: 'quantum', hits: [
+        { targets: ['target', 'other'], scaling: { stat: 'atk', ratio: 0.5 }, toughness: 30 },
+        { targets: ['target', 'other'], scaling: { stat: 'atk', ratio: 0.5 }, toughness: 30 },
+      ],
+    } }], ['target', 'other'].map((id) => actor(id, 'enemy', { toughness: 60, weaknesses: ['quantum'] })));
+    const battle = new BattleRuntime(definition, { mode: 'observed' });
+    const decisions: string[] = [];
+    for (const selected of ['no', 'yes', 'yes', 'no']) {
+      const waiting = battle.advance();
+      expect(waiting.window?.kind).toBe('decision');
+      decisions.push(waiting.window!.id);
+      const before = battle.snapshot();
+      expect(() => battle.submit(waiting.window!.id, 'invalid')).toThrow();
+      expect(battle.snapshot()).toEqual(before);
+      battle.submit(waiting.window!.id, selected);
+    }
+    expect(new Set(decisions).size).toBe(4);
+    expect(battle.advance().divergence?.label).toContain('简化击破');
+    const replay = battle.exportReplay();
+    expect(BattleRuntime.replay(definition, replay).history()).toEqual(battle.history());
+    expect(() => BattleRuntime.replay(definition, { ...replay, inputs: replay.inputs.slice(0, -1) })).toThrow();
+  });
+
+  it('clears a summoner and its child before later target selection', () => {
+    const battle = new BattleRuntime(scenario([
+      { kind: 'spawn', entity: actor('child', 'enemy', { profile: 'target', summoner: 'target' }) },
+      { kind: 'loseHp', source: 'ally', target: 'target', amount: 1000 },
+    ]));
+    expect(battle.advance().status).toBe('waveCleared');
+    expect(battle.snapshot().entities.filter(({ definition, hp }) => definition.team === 'enemy' && hp > 0)).toEqual([]);
+    expect(battle.history()).toContainEqual(expect.objectContaining({
+      label: 'entityDied', detail: expect.objectContaining({ target: 'child', reason: 'summonerDied' }),
+    }));
+  });
+
+  it('settles the natural turn before a zero-AV successor reads speed', () => {
+    const original = scenario([{ kind: 'modifier', modifier: {
+      id: 'speed', key: 'speed', name: 'Speed', holder: 'target', source: 'ally',
+      lifetime: { entity: 'ally', turns: 1 },
+      resolved: [{
+        id: 'speed:contribution', target: { entity: 'target', stat: 'spd' },
+        source: { effectId: 'speed', instanceId: 'speed', entity: 'ally' },
+        layer: 'convertible', operation: 'add', value: 25,
+      }],
+    } }]);
+    const battle = new BattleRuntime({
+      ...original, entities: original.entities.map((entity) => ({ ...entity, initialAgRatio: 0 })),
+    });
+    const tied = battle.advance().window!;
+    expect(tied.options.map(({ id }) => id)).toEqual(['ally', 'target']);
+    battle.submit(tied.id, 'ally');
+    const allyInput = battle.advance().window!;
+    battle.submit(allyInput.id, 'wait');
+    const enemy = battle.advance();
+    expect(enemy).toMatchObject({ av: 0, active: 'target', modifiers: [] });
+    expect(battle.inspect('target').find(({ effective }) => effective.ref.stat === 'spd')?.effective.value).toBe(80);
+    expect(battle.history().filter(({ kind }) => kind === 'turnStarted').map(({ detail }) => detail)).toEqual([{ delta: 0 }, { delta: 0 }]);
+  });
+
+  it('leaves ultimate energy untouched until a fresh legal target is submitted', () => {
+    const original = scenario([]);
+    const battle = new BattleRuntime({
+      ...original,
+      entities: [actor('ally', 'ally', { initialEnergy: 100 }), ...original.entities.slice(1)],
+      profiles: [{
+        id: 'ally',
+        skills: [...original.profiles[0]!.skills, {
+          id: 'ultimate', name: 'Ultimate', category: 'ultimate', energyCost: 100,
+          targets: () => [{ id: 'target', label: 'Target' }], plan: () => [],
+        }],
+      }, original.profiles[1]!],
+    });
+    const oldWindow = battle.advance().window!;
+    battle.queueUltimate('ally', 'ultimate');
+    expect(battle.snapshot().entities[0]?.energy).toBe(100);
+    const target = battle.advance().window!;
+    expect(target.kind).toBe('target');
+    expect(() => battle.submit(oldWindow.id, 'wait')).toThrow();
+    expect(battle.snapshot().entities[0]?.energy).toBe(100);
+    battle.submit(target.id, 'target');
+    expect(battle.advance().entities[0]?.energy).toBe(0);
+  });
+});

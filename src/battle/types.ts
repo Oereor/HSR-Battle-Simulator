@@ -1,0 +1,259 @@
+import type { DamageKind, DamageResult } from '../damage/types.js';
+import type { EntityStatSeed, LiveContribution, ResolvedContribution, StatBreakdown, StatKey, StatRead, StatView } from '../stat/types.js';
+
+export type Element = 'physical' | 'fire' | 'ice' | 'thunder' | 'wind' | 'quantum' | 'imaginary';
+export type Team = 'ally' | 'enemy';
+export type SkillCategory = 'basic' | 'skill' | 'ultimate' | 'followUp' | 'extra' | 'technique';
+export type InsertKind = 'followUp' | 'ultimate' | 'extra';
+export type Mode = 'seeded' | 'observed';
+
+export interface EntityDefinition {
+  readonly id: string;
+  readonly name: string;
+  readonly profile: string;
+  readonly team: Team;
+  readonly slot: number;
+  readonly level: number;
+  readonly stats: EntityStatSeed['stats'];
+  readonly toughness?: number;
+  readonly weaknesses?: readonly Element[];
+  readonly resistances?: Readonly<Partial<Record<Element, number>>>;
+  readonly energyMax?: number;
+  readonly initialEnergy?: number;
+  readonly natural?: boolean;
+  readonly summoner?: string;
+  readonly initialAgRatio?: number;
+}
+
+export interface EntityState {
+  readonly definition: EntityDefinition;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly toughness: number;
+  readonly energy: number;
+  readonly ag: number;
+  readonly turns: number;
+  readonly counters: Readonly<Record<string, number>>;
+}
+
+export interface Lifetime {
+  readonly entity: string;
+  readonly turns: number;
+  readonly firstTurn?: number;
+}
+
+export interface Modifier {
+  readonly id: string;
+  readonly key: string;
+  readonly name: string;
+  readonly holder: string;
+  readonly source: string;
+  readonly parent?: string;
+  readonly lifetime?: Lifetime;
+  readonly stacks?: number;
+  readonly blocksAction?: boolean;
+  readonly values?: Readonly<Record<string, number>>;
+  readonly resolved?: readonly ResolvedContribution[];
+  readonly live?: readonly LiveContribution[];
+  readonly listeners?: readonly Listener[];
+  readonly onRemove?: (event: Fact, view: BattleView) => readonly Effect[];
+}
+
+export interface Request {
+  readonly kind: InsertKind;
+  readonly actor: string;
+  readonly label: string;
+  readonly steps?: readonly Step[];
+  readonly skill?: string;
+  readonly triggered?: boolean;
+}
+
+export interface PendingRequest {
+  readonly id: string;
+  readonly kind: InsertKind;
+  readonly actor: string;
+  readonly label: string;
+  readonly cause: string;
+}
+
+export interface BattleView {
+  readonly revision: number;
+  readonly av: number;
+  readonly cycle: number;
+  readonly entities: readonly EntityState[];
+  readonly modifiers: readonly Modifier[];
+  readonly points: number;
+  readonly pointLimit: number;
+  readonly active?: string;
+  readonly requests: readonly PendingRequest[];
+  stat(entity: string, stat: StatKey, view?: StatView): number;
+  explain(ref: StatRead): StatBreakdown;
+}
+
+export interface Fact {
+  readonly id: string;
+  readonly revision: number;
+  readonly cause: string;
+  readonly kind: 'battleStarted' | 'turnStarted' | 'turnEnded' | 'skillStarted' | 'skillEnded' |
+    'attackEnded' | 'damage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'hpChanged' | 'healed' |
+    'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken';
+  readonly actor?: string;
+  readonly target?: string;
+  readonly targets?: readonly string[];
+  readonly category?: SkillCategory;
+  readonly skill?: string;
+  readonly amount?: number;
+  readonly nominalAmount?: number;
+  readonly reason?: string;
+  readonly modifier?: Modifier;
+}
+
+export interface Listener {
+  readonly kind: Fact['kind'];
+  readonly priority?: number;
+  readonly run: (event: Fact, view: BattleView) => readonly Effect[];
+}
+
+export type Effect =
+  | { readonly kind: 'points'; readonly amount: number; readonly actor?: string }
+  | { readonly kind: 'pointLimit'; readonly amount: number }
+  | { readonly kind: 'energy'; readonly entity: string; readonly amount: number }
+  | { readonly kind: 'counter'; readonly entity: string; readonly key: string; readonly amount: number;
+      readonly set?: boolean; readonly min?: number; readonly max?: number }
+  | { readonly kind: 'heal'; readonly source: string; readonly target: string; readonly amount: number }
+  | { readonly kind: 'loseHp'; readonly source: string; readonly target: string; readonly amount: number; readonly floor?: number }
+  | { readonly kind: 'modifier'; readonly modifier: Modifier }
+  | { readonly kind: 'removeModifier'; readonly id: string; readonly reason: string }
+  | { readonly kind: 'advance'; readonly entity: string; readonly ratio: number }
+  | { readonly kind: 'spawn'; readonly entity: EntityDefinition; readonly ratio?: number }
+  | { readonly kind: 'enqueue'; readonly request: Request }
+  | { readonly kind: 'unsupported'; readonly reason: string };
+
+export interface Hit {
+  readonly targets: readonly string[];
+  readonly scaling?: { readonly stat: StatKey; readonly ratio: number };
+  readonly flat?: number;
+  readonly toughness?: number;
+  readonly crit?: boolean;
+  readonly boosts?: number;
+  readonly vulnerabilities?: number;
+  readonly defenseIgnore?: number;
+  readonly penetration?: number;
+  readonly critDamage?: number;
+  readonly energyOnHit?: number;
+  readonly after?: (view: BattleView, target: string) => readonly Step[];
+}
+
+export interface Attack {
+  readonly actor: string;
+  readonly label: string;
+  readonly category: SkillCategory;
+  readonly element: Element;
+  readonly hits: readonly Hit[];
+  readonly damageKind?: DamageKind;
+  readonly followUpTarget?: string;
+  readonly allowDefeatedSource?: boolean;
+}
+
+export interface Option {
+  readonly id: string;
+  readonly label: string;
+}
+
+export type Step = Effect
+  | { readonly kind: 'compute'; readonly run: (view: BattleView) => readonly Step[] }
+  | { readonly kind: 'batch'; readonly effects: readonly Effect[] }
+  | { readonly kind: 'attack'; readonly attack: Attack }
+  | { readonly kind: 'call'; readonly label: string; readonly steps: readonly Step[] }
+  | { readonly kind: 'chance'; readonly label: string; readonly probability: (view: BattleView) => number;
+      readonly success: (view: BattleView) => readonly Step[]; readonly failure?: (view: BattleView) => readonly Step[] }
+  | { readonly kind: 'choose'; readonly label: string; readonly input: 'player' | 'random';
+      readonly options: (view: BattleView) => readonly Option[]; readonly select: (id: string, view: BattleView) => readonly Step[] };
+
+export interface Skill {
+  readonly id: string;
+  readonly name: string;
+  readonly category: SkillCategory;
+  readonly legal?: (view: BattleView, actor: string) => boolean;
+  readonly targets?: (view: BattleView, actor: string) => readonly Option[];
+  readonly plan: (view: BattleView, actor: string, target?: string) => readonly Step[];
+  readonly energyCost?: number;
+}
+
+export interface DamageHookContext {
+  readonly attack: Attack;
+  readonly target: string;
+  readonly hit: Hit;
+}
+
+export interface DamageAdjustment {
+  readonly boosts?: number;
+  readonly vulnerabilities?: number;
+  readonly reductions?: number;
+  readonly defenseIgnore?: number;
+  readonly penetration?: number;
+  readonly critDamage?: number;
+}
+
+export type DamageHook = (context: DamageHookContext, view: BattleView, owner: string) => DamageAdjustment;
+
+export interface EntityProfile {
+  readonly id: string;
+  readonly skills: readonly Skill[];
+  readonly listeners?: (owner: string) => readonly Listener[];
+  readonly hit?: DamageHook;
+}
+
+export interface BattleDefinition {
+  readonly id: string;
+  readonly version: string;
+  readonly entities: readonly EntityDefinition[];
+  readonly profiles: readonly EntityProfile[];
+  readonly opening: readonly Step[];
+  readonly points: number;
+  readonly pointLimit: number;
+  readonly simplifiedBreak: boolean;
+}
+
+export interface InputWindow {
+  readonly id: string;
+  readonly kind: 'skill' | 'target' | 'decision' | 'enemy';
+  readonly label: string;
+  readonly options: readonly Option[];
+  readonly actor?: string;
+}
+
+export interface TraceEntry {
+  readonly sequence: number;
+  readonly revision: number;
+  readonly av: number;
+  readonly cause: string;
+  readonly kind: string;
+  readonly label: string;
+  readonly detail?: unknown;
+}
+
+export interface DamageTrace {
+  readonly attack: string;
+  readonly hit: number;
+  readonly actor: string;
+  readonly target: string;
+  readonly reads: readonly StatBreakdown[];
+  readonly result: DamageResult;
+  readonly hpBefore: number;
+  readonly hpAfter: number;
+  readonly toughnessBefore: number;
+  readonly toughnessAfter: number;
+}
+
+export type BattleStatus = 'running' | 'waiting' | 'waveCleared' | 'defeat' | 'blocked';
+
+export interface BattleSnapshot extends Omit<BattleView, 'stat' | 'explain' | 'modifiers'> {
+  readonly status: BattleStatus;
+  readonly window?: InputWindow;
+  readonly queue: readonly { readonly entity: string; readonly remainingAV: number }[];
+  readonly frames: readonly { readonly id: string; readonly label: string; readonly position: number }[];
+  readonly modifiers: readonly Omit<Modifier, 'resolved' | 'live' | 'listeners' | 'onRemove'>[];
+  readonly divergence?: TraceEntry;
+  readonly diagnostic?: string;
+}
