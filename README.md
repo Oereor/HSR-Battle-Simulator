@@ -1,6 +1,6 @@
 # HSR-Battle-Simulator
 
-计算单次普通技能伤害、常规附加伤害和非击破持续伤害（DoT）。调用方提供有效属性、已筛选的修正项、暴击结果和目标韧性状态。计算返回理论伤害和乘区明细。击破、欢愉、属性与状态结算、战斗调度和实际 HP 扣除属于后续阶段。 [权威数学规格](docs/design/damage-calculation.md)
+计算单次普通技能伤害、常规附加伤害和非击破持续伤害（DoT），并提供独立的战斗内属性求值接口。调用方提供有效属性、已生效的贡献、命中修正、暴击结果和目标韧性状态。计算返回理论伤害与乘区明细。击破、欢愉、状态生命周期、战斗调度和实际 HP 扣除属于后续阶段。 [伤害计算规格](docs/design/damage-calculation.md) · [战斗内属性设计](docs/design/in-combat-stat.md)
 
 ## 安装与构建
 
@@ -40,6 +40,17 @@ console.log(result.defense, result.mitigation);
 ```
 
 TypeScript 调用方可以导入 `DamageRequest` 和 `DamageResult`。解析 JSON 得到 `unknown` 后可用 `assertDamageRequest` 检查。无效输入抛出带字段路径的 `DamageError`。 [请求与结果说明](docs/architecture.md)
+
+### 战斗内属性
+
+`evaluateStats(seeds, resolved, live)` 返回当前属性面板。`read` 读取指定属性视图，`explain` 给出战斗外输入、修正来源和取值明细。可直接传入规范化种子，或用 `createStatSeedFromPropertyContributions(entity, properties)` 汇总 HSR-Database 已提取的静态属性条目。
+
+```sh
+pnpm build:headless
+node examples/stat-damage.mjs
+```
+
+示例使用同一份属性面板分别计算战技、终结技和已击破目标上的战技。目标白值 DEF 为 1000，面板 DEF 为 1300，请求仍保留固定防御、百分比防御和无视防御各项。 [属性接入示例](examples/stat-damage.mjs)
 
 ## CLI
 

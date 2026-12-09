@@ -1,0 +1,162 @@
+{
+  "upstreamRevision": "7c14aacfafed74592ecb6cef682a8bbc35a8071c",
+  "description": "Synthetic contributions. Expected values use the upstream aggregatePropertyContributions and finalizePlayerStats functions.",
+  "properties": [
+    {
+      "propertyType": "BaseHP",
+      "value": 1194.264,
+      "source": "avatar",
+      "sourceId": "sample-avatar"
+    },
+    {
+      "propertyType": "BaseHP",
+      "value": 1058.4,
+      "source": "lightCone",
+      "sourceId": "sample-cone"
+    },
+    {
+      "propertyType": "HPAddedRatio",
+      "value": 0.432,
+      "source": "relicMain",
+      "sourceId": "body"
+    },
+    {
+      "propertyType": "HPDelta",
+      "value": 705.6,
+      "source": "relicMain",
+      "sourceId": "head"
+    },
+    {
+      "propertyType": "BaseAttack",
+      "value": 698.544,
+      "source": "avatar",
+      "sourceId": "sample-avatar"
+    },
+    {
+      "propertyType": "BaseAttack",
+      "value": 529.2,
+      "source": "lightCone",
+      "sourceId": "sample-cone"
+    },
+    {
+      "propertyType": "AttackAddedRatio",
+      "value": 0.12,
+      "source": "trace",
+      "sourceId": "trace-atk"
+    },
+    {
+      "propertyType": "AttackAddedRatio",
+      "value": 0.12,
+      "source": "relicSet",
+      "sourceId": "attack-set:2"
+    },
+    {
+      "propertyType": "AttackDelta",
+      "value": 352.8,
+      "source": "relicMain",
+      "sourceId": "hands"
+    },
+    {
+      "propertyType": "BaseDefence",
+      "value": 485.1,
+      "source": "avatar",
+      "sourceId": "sample-avatar"
+    },
+    {
+      "propertyType": "BaseDefence",
+      "value": 396.9,
+      "source": "lightCone",
+      "sourceId": "sample-cone"
+    },
+    {
+      "propertyType": "DefenceAddedRatio",
+      "value": 0.065,
+      "source": "relicSub",
+      "sourceId": "hands:def-ratio"
+    },
+    {
+      "propertyType": "DefenceDelta",
+      "value": 16.935,
+      "source": "relicSub",
+      "sourceId": "sphere:def-flat"
+    },
+    {
+      "propertyType": "BaseSpeed",
+      "value": 105,
+      "source": "avatar",
+      "sourceId": "sample-avatar"
+    },
+    {
+      "propertyType": "SpeedAddedRatio",
+      "value": -0.08,
+      "source": "relicSet",
+      "sourceId": "speed-set:4"
+    },
+    {
+      "propertyType": "SpeedDelta",
+      "value": 25.032,
+      "source": "relicMain",
+      "sourceId": "feet"
+    },
+    {
+      "propertyType": "SpeedDelta",
+      "value": 2.3,
+      "source": "relicSub",
+      "sourceId": "hands:spd"
+    },
+    {
+      "propertyType": "CriticalChanceBase",
+      "value": 0.05,
+      "source": "avatar",
+      "sourceId": "sample-avatar"
+    },
+    {
+      "propertyType": "CriticalChanceBase",
+      "value": 0.08,
+      "source": "relicSet",
+      "sourceId": "309:2"
+    },
+    {
+      "propertyType": "CriticalDamageBase",
+      "value": 0.5,
+      "source": "avatar",
+      "sourceId": "sample-avatar"
+    },
+    {
+      "propertyType": "CriticalDamageBase",
+      "value": 0.16,
+      "source": "lightConeAbility",
+      "sourceId": "sample-cone"
+    },
+    {
+      "propertyType": "StatusResistanceBase",
+      "value": 0,
+      "source": "trace",
+      "sourceId": "trace-effect-res"
+    },
+    {
+      "propertyType": "QuantumAddedRatio",
+      "value": 0.388803,
+      "source": "relicMain",
+      "sourceId": "sphere"
+    }
+  ],
+  "expected": {
+    "white": {
+      "hp": 2252.6639999999998,
+      "atk": 1227.7440000000001,
+      "def": 882,
+      "spd": 105
+    },
+    "effective": {
+      "hp": 3931.4148479999994,
+      "atk": 1875.2025600000002,
+      "def": 956.2649999999999,
+      "spd": 123.93200000000002,
+      "crit_rate": 0.13,
+      "crit_dmg": 0.66,
+      "effect_res": 0,
+      "quantum_dmg": 0.388803
+    }
+  }
+}
