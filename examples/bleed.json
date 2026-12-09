@@ -1,0 +1,14 @@
+{
+  "kind": "dot",
+  "base": {
+    "mode": "evaluated",
+    "name": "裂伤上限 min(10000 × 24%, 500 × 338%)",
+    "value": 1690
+  },
+  "critical": { "mode": "disabled" },
+  "effectiveWeaken": 0,
+  "attackerLevel": 80,
+  "defense": { "base": 1000 },
+  "resistance": { "base": 0.2 },
+  "toughness": "none"
+}

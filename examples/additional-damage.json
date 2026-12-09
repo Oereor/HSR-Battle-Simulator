@@ -1,0 +1,15 @@
+{
+  "kind": "additional",
+  "base": {
+    "mode": "components",
+    "components": [],
+    "flat": [{ "name": "固定基础伤害", "value": 500 }]
+  },
+  "critical": { "mode": "disabled" },
+  "original": [{ "name": "原伤害修正", "value": 1.1 }],
+  "effectiveWeaken": 0,
+  "attackerLevel": 80,
+  "defense": { "base": 1000 },
+  "resistance": { "base": 0.2 },
+  "toughness": "broken"
+}

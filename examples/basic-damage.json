@@ -1,0 +1,16 @@
+{
+  "kind": "skill",
+  "base": {
+    "mode": "components",
+    "components": [
+      { "name": "攻击力", "referenceValue": 3000, "baseMultiplier": 2 }
+    ]
+  },
+  "critical": { "mode": "normal", "didCrit": true, "critDamage": 1 },
+  "boosts": [{ "name": "适用增伤", "value": 0.5 }],
+  "effectiveWeaken": 0,
+  "attackerLevel": 80,
+  "defense": { "base": 1000 },
+  "resistance": { "base": 0.2 },
+  "toughness": "unbroken"
+}

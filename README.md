@@ -1,3 +1,73 @@
 # HSR-Battle-Simulator
 
-以社区公式、游戏配置与游戏实测逐步建立模块化战斗模拟器。本阶段的数学规格为[单次常规伤害计算](docs/design/damage-calculation.md)。旧引擎调查见[历史归档](docs/archive/README.md)。
+计算单次普通技能伤害、常规附加伤害和非击破持续伤害（DoT）。调用方提供有效属性、已筛选的修正项、暴击结果和目标韧性状态。计算返回理论伤害和乘区明细。击破、欢愉、属性与状态结算、战斗调度和实际 HP 扣除属于后续阶段。 [权威数学规格](docs/design/damage-calculation.md)
+
+## 安装与构建
+
+使用 Node.js 22.13+ 的 22.x 版本或 Node.js 24+，以及 pnpm 11.9.0。本机联网安装使用项目指定的代理。
+
+```sh
+HTTP_PROXY=http://127.0.0.1:7890 HTTPS_PROXY=http://127.0.0.1:7890 pnpm install --frozen-lockfile
+pnpm build
+```
+
+`pnpm build:headless` 单独构建 ESM 库与 CLI，输出至 `dist/headless`。`pnpm build:ui` 将网页构建至 `dist/ui`。
+
+## Headless API
+
+在项目内使用包名导入，也可直接导入 `./dist/headless/index.js`。百分比使用小数，例如 `0.2` 表示 20%。
+
+```js
+import { calculateDamage } from 'hsr-battle-simulator';
+
+const result = calculateDamage({
+  kind: 'skill',
+  base: {
+    mode: 'components',
+    components: [{ name: '攻击力', referenceValue: 3000, baseMultiplier: 2 }],
+  },
+  critical: { mode: 'normal', didCrit: true, critDamage: 1 },
+  boosts: [{ value: 0.5 }],
+  effectiveWeaken: 0,
+  attackerLevel: 80,
+  defense: { base: 1000 },
+  resistance: { base: 0.2 },
+  toughness: 'unbroken',
+});
+
+console.log(result.damage); // 6480（理论用例）
+console.log(result.defense, result.mitigation);
+```
+
+TypeScript 调用方可以导入 `DamageRequest` 和 `DamageResult`。解析 JSON 得到 `unknown` 后可用 `assertDamageRequest` 检查。无效输入抛出带字段路径的 `DamageError`。 [请求与结果说明](docs/architecture.md)
+
+## CLI
+
+```sh
+pnpm build:headless
+pnpm damage examples/basic-damage.json
+pnpm damage examples/additional-damage.json
+pnpm damage examples/bleed.json
+```
+
+CLI 接收一个请求 JSON 文件，在标准输出写入完整结果。输入错误写入标准错误，并返回非零退出码。需要在脚本中直接调用时，可运行 `node dist/headless/cli/damage.js <request.json>`。
+
+## Web 验证工具
+
+运行 `pnpm dev` 开发网页，或在构建后运行 `pnpm preview` 查看生产构建。页面预载 **6480** 理论示例。编辑各乘区并点击「计算伤害」。网页用百分数输入，填 `20` 表示 20%。
+
+填写游戏实测伤害即可查看误差。展开「原始计算结果（JSON）」查看未格式化的结果。展开「JSON 导入与导出」，粘贴请求或实测记录后可导入，也可生成并复制完整记录 JSON。 [游戏内验证指南](docs/game-verification.md)
+
+## 验证与文档
+
+```sh
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+```
+
+- [当前架构与公共接口](docs/architecture.md)
+- [游戏实测记录模板](examples/observation-template.json)
+- [本轮交付报告](docs/delivery.md)
+- [旧引擎历史归档](docs/archive/README.md)
