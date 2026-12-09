@@ -2,7 +2,10 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "declaration": true,
-    "sourceMap": true
+    "sourceMap": true,
+    "lib": ["ES2023"],
+    "rootDir": "src",
+    "outDir": "dist/headless"
   },
-  "include": ["src"]
+  "include": ["src/index.ts", "src/damage", "src/cli"]
 }

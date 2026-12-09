@@ -8,13 +8,14 @@
   },
   "packageManager": "pnpm@11.9.0",
   "exports": {
-    "types": "./dist/src/index.d.ts",
-    "default": "./dist/src/index.js"
+    "types": "./dist/headless/index.d.ts",
+    "default": "./dist/headless/index.js"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "pnpm build:headless",
+    "build:headless": "tsc -p tsconfig.build.json"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
