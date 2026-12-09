@@ -90,7 +90,8 @@ async function queueUltimate(battle, input) {
   const choices = battle.ultimateOptions();
   if (choices.length === 0) throw new Error('当前没有可排入的终结技');
   list(choices);
-  const chosen = choices[Number(await input.question('终结技编号 > ')) - 1];
+  const verb = battle.snapshot().window?.ultimate === 'interrupt' ? '插入' : '排入';
+  const chosen = choices[Number(await input.question(`${verb}终结技编号 > `)) - 1];
   if (!chosen) throw new Error('终结技选项无效');
   battle.queueUltimate(chosen.actor, chosen.skill);
 }

@@ -44,16 +44,14 @@ describe('第一波我方 Profile', () => {
 
   it('在首波验收回放中将 Archer 连发增益计入战技增伤', () => {
     const definition = createWaveOneDefinition();
-    const selections = [
-      [145, 'window:20', '402301001'], [146, 'window:22', 'cerydra'], [173, 'window:29', '402301002'],
-      [260, 'window:45', 'skill'], [261, 'window:47', 'archer'], [304, 'window:54', 'skill'],
-      [305, 'window:56', 'unicorn'], [352, 'window:69', 'unicorn'],
-    ] as const;
-    const battle = BattleRuntime.replay(definition, {
-      schema: 1, scenario: definition.id, version: definition.version, mode: 'seeded', seed: 1,
-      budget: 100000, end: 424, endTrace: 244, endStatus: 'waiting',
-      inputs: selections.map(([tick, window, selected]) => ({ tick, window, selected, kind: 'choice' })),
-    });
+    const battle = new BattleRuntime(definition, { mode: 'seeded', seed: 1 });
+    for (const selected of ['402301001', 'cerydra', '402301002', 'skill', 'archer', 'skill', 'unicorn', 'unicorn']) {
+      const window = battle.advance().window;
+      if (!window) throw new Error('首波验收缺少预期输入节点');
+      battle.submit(window.id, selected);
+    }
+    battle.advance();
+    expect(BattleRuntime.replay(definition, battle.exportReplay()).history()).toEqual(battle.history());
     const damage = (label: string) => battle.history().filter((event) => event.kind === 'damage' && event.label === label)
       .map((event) => event.detail as DamageTrace);
     const arrows = damage('伪•螺旋剑');
@@ -61,6 +59,46 @@ describe('第一波我方 Profile', () => {
     expect(arrows[1]?.result.boost.terms).toContainEqual({ value: 1 });
     expect(damage('千里眼').map(({ result }) => Math.trunc(result.damage))).toEqual([24483, 24483]);
     expect(damage('军功·附加伤害').map(({ result }) => Math.trunc(result.damage))).toEqual([7246, 7246]);
+  });
+
+  it('支持 Archer 第一箭及续选窗口的终结技插入，并在回点后恢复连发资格', () => {
+    const definition = createWaveOneDefinition();
+    const scenario = {
+      ...definition, opening: [], points: 2, pointLimit: 9,
+      entities: definition.entities.map((entity) => ({
+        ...entity, natural: entity.id === 'archer', initialAgRatio: entity.id === 'archer' ? 0 : 1,
+        ...(entity.id === 'cerydra' || entity.id === 'sparkle' ? { initialEnergy: entity.energyMax ?? 0 } : {}),
+      })),
+    };
+    const battle = new BattleRuntime(scenario);
+    const skill = battle.advance().window!;
+    battle.submit(skill.id, 'skill');
+    const firstArrow = battle.advance().window!;
+    expect(firstArrow.origin).toBe('ordinaryTarget');
+
+    battle.queueUltimate('cerydra', 'ultimate');
+    expect(() => battle.submit(firstArrow.id, 'unicorn')).toThrow();
+    const resumed = battle.advance().window!;
+    expect(resumed).toMatchObject({ origin: 'ordinaryTarget', context: firstArrow.context });
+    expect(resumed.id).not.toBe(firstArrow.id);
+    battle.submit(resumed.id, 'unicorn');
+
+    const chain = battle.advance().window!;
+    expect(chain).toMatchObject({ origin: 'chainTarget', options: [{ id: 'end' }] });
+    battle.queueUltimate('sparkle', 'ultimate');
+    const continued = battle.advance().window!;
+    expect(continued).toMatchObject({ origin: 'chainTarget', context: chain.context });
+    expect(continued.options).toContainEqual(expect.objectContaining({ id: 'unicorn' }));
+    expect(continued.id).not.toBe(chain.id);
+    battle.submit(continued.id, 'unicorn');
+    battle.advance();
+
+    const history = battle.history();
+    expect(history.filter(({ label, detail }) => label === 'pointsSpent' && (detail as Fact).actor === 'archer'))
+      .toHaveLength(2);
+    expect(history.filter(({ kind, label }) => kind === 'damage' && label === '伪•螺旋剑')).toHaveLength(2);
+    expect(history.filter(({ kind }) => kind === 'turnStarted')).toHaveLength(1);
+    expect(BattleRuntime.replay(scenario, battle.exportReplay()).history()).toEqual(history);
   });
 
   it('免费复制先于原战技扣点，五次手动战技外允许第六次伤害', () => {

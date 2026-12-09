@@ -19,7 +19,7 @@ const statNames: Readonly<Record<string, string>> = {
 };
 const statusNames: Readonly<Record<string, string>> = {
   attack: '攻击', damage: '伤害', event: '事件', request: '插入请求', commit: '状态变更',
-  window: '输入窗口', choice: '选择', diagnostic: '阻塞', simplifiedBreak: '简化规则',
+  window: '输入窗口', windowSuspended: '挂起输入', choice: '选择', diagnostic: '阻塞', simplifiedBreak: '简化规则',
 };
 const metricNames: Readonly<Record<Metric, string>> = {
   cut: '理论伤害', hp: '当前 HP', energy: '能量', toughness: '韧性', points: '战技点', av: '累计 AV',
@@ -424,9 +424,10 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     const ultimates = battle.ultimateOptions();
     if (ultimates.length > 0) {
       const ready = element('div', undefined, 'battle-actions');
+      const verb = snapshot.window?.ultimate === 'interrupt' ? '插入' : '排入';
       ready.append(...ultimates.map((option) =>
-        button(`排入 ${option.label}`, () => act(() => battle.queueUltimate(option.actor, option.skill)), 'subtle')));
-      input.append(element('h3', '可排入终结技'), ready);
+        button(`${verb} ${option.label}`, () => act(() => battle.queueUltimate(option.actor, option.skill)), 'subtle')));
+      input.append(element('h3', `可${verb}终结技`), ready);
     }
     if (snapshot.frames.length) input.append(details('执行栈', snapshot.frames));
     renderUnits(snapshot);

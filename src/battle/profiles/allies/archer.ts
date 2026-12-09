@@ -94,11 +94,17 @@ function shot(data: PlayerData, cerydra: PlayerData, target: string): Step {
 function continuation(data: PlayerData, cerydra: PlayerData): Step {
   return { kind: 'compute', run: view => {
     const row = skill(data, 'skill');
-    if (counter(view, data.id, 'circuit-manual') >= param(row, 4) ||
-        view.points < (row.cost ?? 0) || living(view, 'enemy').length === 0) return resetCircuit(data.id);
+    if (counter(view, data.id, 'circuit-manual') >= param(row, 4)) return resetCircuit(data.id);
     return [{
-      kind: 'choose', label: '回路连接·继续或结束', input: 'player',
-      options: next => [...options(next, 'enemy'), { id: 'end', label: '结束连发' }],
+      kind: 'choose', label: '回路连接·继续或结束', input: 'player', ultimateWindow: 'interrupt',
+      options: next => {
+        if (!(entity(next, data.id)?.hp) || next.modifiers.some(mod => mod.holder === data.id && mod.blocksAction)) return [];
+        const targets = options(next, 'enemy');
+        if (targets.length === 0) return [];
+        const end = { id: 'end', label: '结束连发' };
+        return next.points < (row.cost ?? 0) ? [end] : [...targets, end];
+      },
+      onEmpty: () => resetCircuit(data.id),
       select: target => target === 'end' ? resetCircuit(data.id) : [
         shot(data, cerydra, target), continuation(data, cerydra),
       ],

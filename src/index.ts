@@ -18,5 +18,5 @@ export { createWaveOneDefinition, waveOneProvenance } from './battle/scene.js';
 export type { BattleOptions, BattleReplay } from './battle/runtime.js';
 export type {
   Attack, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, DamageTrace, Effect, EntityDefinition,
-  EntityProfile, EntityState, Fact, Hit, InputWindow, Listener, Modifier, Request, Skill, Step, TraceEntry,
+  EntityProfile, EntityState, ExecutionContext, Fact, Hit, InputWindow, Listener, Modifier, Request, Skill, Step, TraceEntry,
 } from './battle/types.js';

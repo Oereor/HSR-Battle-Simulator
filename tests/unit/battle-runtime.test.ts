@@ -147,9 +147,78 @@ describe('Headless battle runtime', () => {
     expect(battle.snapshot().entities[0]?.energy).toBe(100);
     const target = battle.advance().window!;
     expect(target.kind).toBe('target');
+    expect(target).toMatchObject({ origin: 'ultimateTarget', ultimate: 'queue' });
     expect(() => battle.submit(oldWindow.id, 'wait')).toThrow();
+    expect(() => battle.queueUltimate('ally', 'ultimate')).toThrow();
     expect(battle.snapshot().entities[0]?.energy).toBe(100);
     battle.submit(target.id, 'target');
     expect(battle.advance().entities[0]?.energy).toBe(0);
+  });
+
+  it('reopens a natural target window with current options after its own actor inserts an ultimate', () => {
+    const original = scenario([], [actor('target', 'enemy'), actor('other', 'enemy')]);
+    const definition: BattleDefinition = {
+      ...original,
+      entities: [actor('ally', 'ally', { initialEnergy: 100 }), ...original.entities.slice(1)],
+      profiles: [{ id: 'ally', skills: [
+        { id: 'basic', name: 'Basic', category: 'basic', targets: (view) => view.entities
+          .filter(({ definition, hp }) => definition.team === 'enemy' && hp > 0)
+          .map(({ definition }) => ({ id: definition.id, label: definition.name })), plan: () => [] },
+        { id: 'ultimate', name: 'Ultimate', category: 'ultimate', energyCost: 100,
+          plan: () => [{ kind: 'loseHp', source: 'ally', target: 'target', amount: 1000 }] },
+      ] }, ...original.profiles.slice(1)],
+    };
+    const battle = new BattleRuntime(definition);
+    const select = battle.advance().window!;
+    battle.submit(select.id, 'basic');
+    const old = battle.advance().window!;
+    battle.queueUltimate('ally', 'ultimate');
+    const next = battle.advance().window!;
+    expect(next).toMatchObject({ origin: 'ordinaryTarget', context: old.context, options: [{ id: 'other' }] });
+    expect(() => battle.submit(old.id, 'other')).toThrow();
+    expect(() => battle.submit(next.id, 'target')).toThrow();
+    expect(battle.history().filter(({ kind }) => kind === 'turnStarted')).toHaveLength(1);
+  });
+
+  it('interrupts an enemy natural selection and resumes its same turn before it can act', () => {
+    const original = scenario([], [actor('target', 'enemy', { initialAgRatio: 0 })]);
+    const battle = new BattleRuntime({
+      ...original,
+      entities: [actor('ally', 'ally', { initialEnergy: 100 }), ...original.entities.slice(1)],
+      profiles: [{ id: 'ally', skills: [{ id: 'ultimate', name: 'Ultimate', category: 'ultimate', energyCost: 100,
+        plan: () => [] }] }, ...original.profiles.slice(1)],
+    });
+    const old = battle.advance().window!;
+    expect(old).toMatchObject({ kind: 'enemy', origin: 'naturalSkill', ultimate: 'interrupt' });
+    battle.queueUltimate('ally', 'ultimate');
+    const next = battle.advance().window!;
+    expect(next).toMatchObject({ kind: 'enemy', context: old.context });
+    expect(next.id).not.toBe(old.id);
+    expect(battle.history().filter(({ kind }) => kind === 'turnStarted')).toHaveLength(1);
+  });
+
+  it('queues an ultimate at an observed hit without interrupting the attack', () => {
+    const original = scenario([{ kind: 'attack', attack: {
+      actor: 'ally', category: 'basic', label: 'Multi-hit', element: 'quantum',
+      hits: [{ targets: ['target'], flat: 25 }, { targets: ['target'], flat: 25 }],
+    } }]);
+    const battle = new BattleRuntime({
+      ...original,
+      entities: [actor('ally', 'ally', { initialEnergy: 100 }), ...original.entities.slice(1)],
+      profiles: [{ id: 'ally', skills: [...original.profiles[0]!.skills,
+        { id: 'ultimate', name: 'Ultimate', category: 'ultimate', energyCost: 100, plan: () => [] }] },
+      ...original.profiles.slice(1)],
+    }, { mode: 'observed' });
+    const first = battle.advance().window!;
+    expect(first).toMatchObject({ origin: 'observation', ultimate: 'queue' });
+    battle.queueUltimate('ally', 'ultimate');
+    expect(battle.advance().window).toEqual(first);
+    battle.submit(first.id, 'no');
+    const second = battle.advance().window!;
+    expect(battle.history().some(({ kind }) => kind === 'requestStarted')).toBe(false);
+    battle.submit(second.id, 'no');
+    battle.advance();
+    const order = battle.history().filter(({ kind }) => kind === 'damage' || kind === 'requestStarted');
+    expect(order.map(({ kind }) => kind)).toEqual(['damage', 'damage', 'requestStarted']);
   });
 });

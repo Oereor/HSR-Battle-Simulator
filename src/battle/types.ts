@@ -168,7 +168,9 @@ export type Step = Effect
   | { readonly kind: 'chance'; readonly label: string; readonly probability: (view: BattleView) => number;
       readonly success: (view: BattleView) => readonly Step[]; readonly failure?: (view: BattleView) => readonly Step[] }
   | { readonly kind: 'choose'; readonly label: string; readonly input: 'player' | 'random';
-      readonly options: (view: BattleView) => readonly Option[]; readonly select: (id: string, view: BattleView) => readonly Step[] };
+      readonly ultimateWindow?: 'interrupt';
+      readonly options: (view: BattleView) => readonly Option[]; readonly select: (id: string, view: BattleView) => readonly Step[];
+      readonly onEmpty?: (view: BattleView) => readonly Step[] };
 
 export interface Skill {
   readonly id: string;
@@ -215,12 +217,23 @@ export interface BattleDefinition {
   readonly simplifiedBreak: boolean;
 }
 
+export interface ExecutionContext {
+  readonly turn?: string;
+  readonly action?: string;
+  readonly actor?: string;
+  readonly request?: string;
+  readonly requestKind?: InsertKind;
+}
+
 export interface InputWindow {
   readonly id: string;
   readonly kind: 'skill' | 'target' | 'decision' | 'enemy';
   readonly label: string;
   readonly options: readonly Option[];
   readonly actor?: string;
+  readonly origin: 'naturalSkill' | 'insertSkill' | 'ordinaryTarget' | 'chainTarget' | 'ultimateTarget' | 'observation';
+  readonly ultimate: 'interrupt' | 'queue' | 'unavailable';
+  readonly context: ExecutionContext & { readonly frame?: string; readonly position?: number };
 }
 
 export interface TraceEntry {
@@ -252,7 +265,8 @@ export interface BattleSnapshot extends Omit<BattleView, 'stat' | 'explain' | 'm
   readonly status: BattleStatus;
   readonly window?: InputWindow;
   readonly queue: readonly { readonly entity: string; readonly remainingAV: number }[];
-  readonly frames: readonly { readonly id: string; readonly label: string; readonly position: number }[];
+  readonly frames: readonly { readonly id: string; readonly label: string; readonly position: number;
+    readonly context: ExecutionContext }[];
   readonly modifiers: readonly Omit<Modifier, 'resolved' | 'live' | 'listeners' | 'onRemove'>[];
   readonly divergence?: TraceEntry;
   readonly diagnostic?: string;
