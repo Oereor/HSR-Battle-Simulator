@@ -1,4 +1,5 @@
 import type { StatSeed } from '../../stat/types.js';
+import { formationNeighbors, formationOccupants, formationPosition, formationTargets, isFormationTarget } from '../formation.js';
 import type { EnemyData, SkillData, WaveOneData } from '../scene-types.js';
 import type {
   BattleView, Effect, Element, EntityDefinition, EntityProfile, EntityState, Hit, Listener,
@@ -54,7 +55,7 @@ function findEntity(view: BattleView, id: string): EntityState | undefined {
 }
 
 function living(view: BattleView, team: 'ally' | 'enemy'): readonly EntityState[] {
-  return view.entities.filter((entity) => entity.definition.team === team && entity.hp > 0)
+  return view.entities.filter((entity) => entity.definition.team === team && isFormationTarget(entity))
     .toSorted((a, b) => a.definition.slot - b.definition.slot);
 }
 
@@ -343,17 +344,31 @@ function clearEliteStatuses(owner: string, mark: string): Listener {
 }
 
 function eagleReinforcements(view: BattleView, actor: string, data: EnemyData, skill: SkillData): Effect[] {
-  const previous = living(view, 'enemy').filter((entity) => entity.definition.summoner === actor);
-  const front = Math.min(...living(view, 'enemy').map((entity) => entity.definition.slot));
-  const back = Math.max(...living(view, 'enemy').map((entity) => entity.definition.slot));
+  const previous = view.entities.filter(({ definition, hp }) => definition.summoner === actor && hp > 0);
+  const remaining = formationOccupants(view.entities, 'enemy').filter(({ definition }) => definition.summoner !== actor);
+  const left = remaining[0];
+  const right = remaining.at(-1);
+  if (!left || !right) throw new Error(`召唤者 ${actor} 缺少站位`);
   const generation = numericCounter(view, actor, 'eagleGeneration') + 1;
   // The summon ability alternates SetTargetTeamLocation KeepOnFirst and KeepOnLast.
-  const slots = [front - 1, back + 1, front - 2, back + 2];
+  const leftSlot = Math.min(...remaining.map(({ definition }) => definition.slot));
+  const rightSlot = Math.max(...remaining.map(({ definition }) => definition.slot));
+  const leftPosition = formationPosition(left.definition);
+  const rightPosition = formationPosition(right.definition);
+  const placements = [
+    { slot: leftSlot - 1, position: leftPosition - 2 },
+    { slot: rightSlot + 1, position: rightPosition + 2 },
+    { slot: leftSlot - 2, position: leftPosition - 4 },
+    { slot: rightSlot + 2, position: rightPosition + 4 },
+  ];
   return [
     ...previous.map(({ definition, hp }): Effect => ({ kind: 'loseHp', source: actor, target: definition.id, amount: hp })),
     counter(actor, 'eagleGeneration', generation),
-    ...slots.map((slot, index): Effect => ({
-      kind: 'spawn', entity: enemyDefinition(data, slot, `${actor}:eagle:${generation}:${index + 1}`, actor),
+    ...placements.map(({ slot, position }, index): Effect => ({
+      kind: 'spawn', entity: {
+        ...enemyDefinition(data, slot, `${actor}:eagle:${generation}:${index + 1}`, actor),
+        position, occupiesAfterDeath: false,
+      },
       ratio: param(skill, index + 1),
     })),
   ];
@@ -370,8 +385,7 @@ function sweep(
   return {
     id: String(data.id), name: label, category: 'skill',
     plan: (view, actor) => {
-      const formation = living(view, 'ally');
-      const targets = (griffin ? formation : formation.toReversed()).slice(0, 3)
+      const targets = formationTargets(view.entities, 'ally', griffin ? 'leftToRight' : 'rightToLeft').slice(0, 3)
         .map(({ definition }) => definition.id);
       const reinforcement = griffin
         ? [{ kind: 'batch' as const, effects: eagleReinforcements(view, actor, summon, data) }]
@@ -431,9 +445,8 @@ function chargedAttack(data: SkillData, kind: 'griffin' | 'unicorn', rules: Mark
       const first = locked[0];
       if (first === undefined) return completeCharge(latest, actor);
       if (kind === 'griffin') {
-        const formation = living(latest, 'ally').map(({ definition }) => definition.id);
-        const center = formation.indexOf(first);
-        const adjacent = formation.slice(Math.max(0, center - 1), center + 2).filter((id) => id !== first);
+        const adjacent = formationNeighbors(latest.entities, 'ally', first).toReversed()
+          .map(({ definition }) => definition.id);
         const splash = adjacent.length ? [hit(adjacent, param(data, 1) / 4, (data.energy ?? 0) / 4)] : [];
         const hits = Array.from({ length: 4 }, () => [hit([first], param(data, 0) / 4, (data.energy ?? 0) / 4), ...splash]).flat();
         return [

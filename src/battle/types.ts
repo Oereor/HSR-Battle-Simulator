@@ -13,6 +13,9 @@ export interface EntityDefinition {
   readonly profile: string;
   readonly team: Team;
   readonly slot: number;
+  readonly position?: number;
+  readonly occupiesAfterDeath?: boolean;
+  readonly selectable?: boolean;
   readonly level: number;
   readonly stats: EntityStatSeed['stats'];
   readonly toughness?: number;
@@ -29,6 +32,7 @@ export interface EntityState {
   readonly definition: EntityDefinition;
   readonly hp: number;
   readonly maxHp: number;
+  readonly departed?: boolean;
   readonly toughness: number;
   readonly energy: number;
   readonly ag: number;

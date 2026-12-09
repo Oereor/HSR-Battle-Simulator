@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import waveOne from '../../src/battle/data/wave-one.json' with { type: 'json' };
+import { formationOccupants, formationTargets } from '../../src/battle/formation.js';
 import { createEnemyProfiles, enemyDefinition } from '../../src/battle/profiles/enemies.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { WaveOneData } from '../../src/battle/scene-types.js';
@@ -65,6 +66,9 @@ describe('首波敌方 Profile', () => {
     const afterSweep = choose(battle);
     const eagles = afterSweep.entities.filter(({ definition }) => definition.summoner === 'griffin');
     expect(eagles.map(({ hp }) => hp)).toEqual(Array(4).fill(data.summon.hp));
+    expect(formationTargets(afterSweep.entities, 'enemy', 'leftToRight').map(({ definition }) => definition.id)).toEqual([
+      'griffin:eagle:1:3', 'griffin:eagle:1:1', 'unicorn', 'griffin', 'griffin:eagle:1:2', 'griffin:eagle:1:4',
+    ]);
     expect(afterSweep.entities.find(({ definition }) => definition.id === 'griffin')?.turns).toBe(1);
     const sweepHits = battle.history().filter(({ kind, label, detail }) => {
       const event = detail as { actor?: string; target?: string; modifier?: string } | undefined;
@@ -73,15 +77,17 @@ describe('首波敌方 Profile', () => {
     }).map(({ label, detail }) => [label, (detail as { target: string }).target]);
     expect(sweepHits).toEqual([
       ['damage', 'ally:1'], // 穿透黑暗
-      ['damage', 'ally:1'], ['modifierAdded', 'ally:1'],
-      ['damage', 'ally:2'], ['modifierAdded', 'ally:2'],
+      ['damage', 'ally:4'], ['modifierAdded', 'ally:4'],
       ['damage', 'ally:3'], ['modifierAdded', 'ally:3'],
+      ['damage', 'ally:2'], ['modifierAdded', 'ally:2'],
     ]);
 
     choose(battle, (window) => window.options.some(({ id }) => id === 'griffin') ? 'griffin' : undefined);
     const afterKill = battle.advance();
     expect(afterKill.entities.filter(({ definition }) => definition.summoner === 'griffin').map(({ hp }) => hp))
       .toEqual([0, 0, 0, 0]);
+    expect(formationOccupants(afterKill.entities, 'enemy').map(({ definition }) => definition.id))
+      .toEqual(['unicorn', 'griffin']);
     expect(battle.history().filter(({ kind, label, detail }) =>
       kind === 'event' && label === 'entityDied' && (detail as { reason?: string }).reason === 'summonerDied').length)
       .toBe(4);

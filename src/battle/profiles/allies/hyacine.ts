@@ -1,4 +1,5 @@
 import type { StatKey, StatSeed } from '../../../stat/types.js';
+import { formationOccupants, formationPosition } from '../../formation.js';
 import type { PlayerData, SkillData, WaveOneData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Listener, Step } from '../../types.js';
 import { cleanDebuffs, meritUse } from './cerydra.js';
@@ -61,7 +62,12 @@ export function hyacineOpening(data: PlayerData): Step[] {
 
 function summon(data: PlayerData, servant: Servant): Step {
   return { kind: 'compute', run: view => {
-    if (ica(view, data)) return [];
+    const owner = entity(view, data.id);
+    if (!owner || owner.hp <= 0 || owner.departed || ica(view, data)) return [];
+    const ownerPosition = formationPosition(owner.definition);
+    const right = formationOccupants(view.entities, 'ally')
+      .find(({ definition }) => formationPosition(definition) > ownerPosition);
+    const position = right ? (ownerPosition + formationPosition(right.definition)) / 2 : ownerPosition + 1;
     const generation = counter(view, data.id, 'ica-generations') + 1;
     const id = `${servant.id}:${generation}`;
     const base = (value: number): StatSeed => ({ mode: 'split', white: value, convertible: value, converted: 0 });
@@ -79,7 +85,7 @@ function summon(data: PlayerData, servant: Servant): Step {
       { kind: 'counter', entity: data.id, key: 'ica-generations', amount: 1 },
       { kind: 'spawn', entity: {
         id, profile: 'ica', team: 'ally', name: '小伊卡', slot: 5, level: data.level,
-        stats, summoner: data.id, natural: false,
+        stats, summoner: data.id, position, occupiesAfterDeath: false, natural: false,
       } },
       { kind: 'energy', entity: data.id, amount: param(origin, 0) + (generation === 1 ? param(origin, 1) : 0) },
     ];
