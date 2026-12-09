@@ -84,7 +84,7 @@ export function resolveHit(
       penetrations: terms([hit.penetration, ...adjustment.map((entry) => entry.penetration)]) },
     vulnerabilities: terms([hit.vulnerabilities, ...adjustment.map((entry) => entry.vulnerabilities)]),
     reductions: terms(adjustment.map((entry) => entry.reductions)),
-    toughness: maxToughness === 0 ? 'none' : toughness > 0 ? 'unbroken' : 'broken',
+    toughness: maxToughness === 0 ? 'none' : originalToughness > 0 ? 'unbroken' : 'broken',
   };
   const result = calculateDamage(request);
   const facts = state.commit(attackId, (draft, publish) => {
