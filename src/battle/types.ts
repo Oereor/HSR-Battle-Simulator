@@ -19,6 +19,7 @@ export interface EntityDefinition {
   readonly team: Team;
   readonly slot: number;
   readonly position?: number;
+  // Allied units retain their formation position after death unless they release it explicitly.
   readonly occupiesAfterDeath?: boolean;
   readonly selectable?: boolean;
   readonly level: number;
@@ -113,6 +114,7 @@ export interface BattleView {
   readonly modifiers: readonly Modifier[];
   readonly points: number;
   readonly pointLimit: number;
+  readonly enemyCapacity?: number;
   readonly active?: string;
   readonly requests: readonly PendingRequest[];
   stat(entity: string, stat: StatKey, view?: StatView): number;
@@ -292,6 +294,7 @@ export interface BattleDefinition {
   readonly opening: readonly Step[];
   readonly points: number;
   readonly pointLimit: number;
+  readonly enemyCapacity?: number;
 }
 
 export interface ExecutionContext {

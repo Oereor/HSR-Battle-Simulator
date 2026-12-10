@@ -1,10 +1,10 @@
 import { evaluateStats } from '../stat/evaluate.js';
 import type { StatFrame } from '../stat/types.js';
+import { countEnemyOccupants } from './formation.js';
+import { FULL_AG, Timeline } from './timeline.js';
 import type {
   BattleDefinition, BattleView, Effect, EntityDefinition, EntityState, Fact, Modifier, PendingRequest, Request, RequestStage,
 } from './types.js';
-
-import { FULL_AG, Timeline } from './timeline.js';
 
 export interface RequestRecord extends PendingRequest {
   readonly request: Request;
@@ -17,6 +17,7 @@ export interface State {
   readonly requests: RequestRecord[];
   points: number;
   pointLimit: number;
+  readonly enemyCapacity?: number;
   id: number;
   readonly timeline: Timeline;
   readonly timelineSeeds: Map<string, number>;
@@ -148,6 +149,12 @@ function departEntity(state: State, id: string, reason: string, publish: Publish
   }
 }
 
+function validateEnemyCapacity({ enemyCapacity, entities }: State): void {
+  if (enemyCapacity === undefined) return;
+  const occupied = countEnemyOccupants(entities.values());
+  if (occupied > enemyCapacity) throw new Error(`Enemy formation capacity exceeded: ${occupied} / ${enemyCapacity}`);
+}
+
 export class BattleState {
   private state: State;
   private frame: StatFrame;
@@ -157,11 +164,17 @@ export class BattleState {
   constructor(definition: BattleDefinition) {
     if (!Number.isSafeInteger(definition.pointLimit) || !Number.isSafeInteger(definition.points) ||
       definition.points < 0 || definition.points > definition.pointLimit) throw new Error('Invalid initial skill points');
+    const { enemyCapacity } = definition;
+    if (enemyCapacity !== undefined && (!Number.isSafeInteger(enemyCapacity) || enemyCapacity < 0)) {
+      throw new Error('Invalid enemy formation capacity');
+    }
     this.state = {
+      ...(enemyCapacity === undefined ? {} : { enemyCapacity }),
       entities: new Map(), modifiers: new Map(), retired: new Set(), requests: [], id: 0,
       timeline: new Timeline(), timelineSeeds: new Map(), cycle: 0, points: definition.points, pointLimit: definition.pointLimit,
     };
     for (const entity of definition.entities) createEntity(this.state, entity, entity.initialAgRatio ?? 1);
+    validateEnemyCapacity(this.state);
     this.frame = panel(this.state);
     this.syncTimeline(this.state, this.frame);
   }
@@ -174,6 +187,7 @@ export class BattleState {
     const state = this.state;
     const frame = this.frame;
     return {
+      ...(state.enemyCapacity === undefined ? {} : { enemyCapacity: state.enemyCapacity }),
       revision: this.version, av: state.timeline.av, cycle: state.cycle, points: state.points, pointLimit: state.pointLimit,
       ...(state.active === undefined ? {} : { active: state.active }),
       entities: [...state.entities.values()], modifiers: [...state.modifiers.values()],
@@ -195,6 +209,7 @@ export class BattleState {
     const facts: FactInput[] = [];
     const publish: Publish = (fact) => facts.push({ ...fact, context: fact.context ?? context });
     operation(draft, publish);
+    validateEnemyCapacity(draft);
     const frame = panel(draft);
     for (const [id, entity] of draft.entities) {
       const maxHp = frame.read({ entity: id, stat: 'hp', view: 'effective' });

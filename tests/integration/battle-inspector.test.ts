@@ -174,3 +174,48 @@ it('keeps the live multi-ultimate window usable while inspecting and recording a
   buttonByText(host, '推进到输入').click();
   expect(host.querySelector('.battle-progress')?.textContent).toContain('4 / 5');
 });
+
+it('shows three actual Eagles in the live and historical first-wave formation and timeline', () => {
+  const host = document.createElement('div');
+  mountBattleInspector(host);
+  for (const text of ['推进到输入', '穿透黑暗', '推进到输入', '花火', '推进到输入', '降示黎明', '推进到输入']) {
+    buttonByText(host, text).click();
+  }
+  const cards = () => [...host.querySelectorAll('.battle-unit-group.enemy .battle-unit strong')].map(({ textContent }) => textContent);
+  const eagleSlots = () => [...host.querySelectorAll('.battle-order > table:first-of-type tbody tr')]
+    .filter((row) => row.firstElementChild?.textContent?.startsWith('流星铁鹰'));
+  const expectSummons = () => {
+    expect(cards()).toEqual(['月夜天马', '正阳狮鹫', '流星铁鹰', '流星铁鹰', '流星铁鹰']);
+    expect(eagleSlots()).toHaveLength(3);
+  };
+  expectSummons();
+  buttonByText(host, '进战').click();
+  expect(cards()).toEqual(['月夜天马', '正阳狮鹫']);
+  expect(eagleSlots()).toHaveLength(0);
+  buttonByText(host, '降示黎明').click();
+  expect(host.querySelector('.battle-detail-heading')?.textContent).toContain('历史检查点');
+  expectSummons();
+});
+
+it('filters defeated enemies from the unit panel while keeping earlier checkpoints inspectable', () => {
+  const host = document.createElement('div');
+  const defeated = actor('enemy', 'enemy');
+  const survivor = { ...defeated, id: 'survivor', name: '存活敌人' };
+  mountBattleInspector(host, {
+    ...definition, enemyCapacity: 2, entities: [actor('ally', 'ally'), defeated, survivor],
+    profiles: definition.profiles.map((profile) => profile.id === 'ally' ? {
+      ...profile, skills: [{ id: 'basic', name: '测试普攻', category: 'basic',
+        plan: () => [{ kind: 'loseHp', source: 'ally', target: defeated.id, amount: 100 }] }],
+    } : profile),
+  });
+  const enemies = () => [...host.querySelectorAll('.battle-unit-group.enemy .battle-unit strong')].map(({ textContent }) => textContent);
+  const slots = () => [...host.querySelectorAll('.battle-order > table:first-of-type tbody tr')]
+    .map((row) => row.firstElementChild?.textContent);
+  for (const text of ['推进到输入', '测试普攻', '推进到输入']) buttonByText(host, text).click();
+  expect(enemies()).toEqual(['存活敌人']);
+  const hasDefeatedSlot = () => slots().some((name) => name?.startsWith('测试敌人'));
+  expect(hasDefeatedSlot()).toBe(false);
+  buttonByText(host, '进战').click();
+  expect(enemies()).toEqual(['测试敌人', '存活敌人']);
+  expect(hasDefeatedSlot()).toBe(true);
+});

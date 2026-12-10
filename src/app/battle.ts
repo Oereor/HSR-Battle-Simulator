@@ -1,3 +1,4 @@
+import { isFormationOccupant } from '../battle/formation.js';
 import { createWaveOneDefinition } from '../battle/scene.js';
 import { BattleRuntime } from '../battle/runtime.js';
 import { formatBattleNumber as format, formatBattlePercent as percent, formatBattleToughness as toughness, summarizeAttackDamage } from '../battle/presentation.js';
@@ -440,10 +441,10 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     observed.value = '';
   }
 
-  function renderUnits(snapshot: BattleSnapshot): void {
+  function renderUnits(snapshot: BattleSnapshot, occupants: readonly EntityState[]): void {
     units.replaceChildren(...(['ally', 'enemy'] as const).map((team) => {
       const group = element('section', undefined, `battle-unit-group ${team}`);
-      const cards = snapshot.entities.filter((entity) => entity.definition.team === team).map((entity) => {
+      const cards = occupants.filter((entity) => entity.definition.team === team).map((entity) => {
         const { id, name, energyMax } = entity.definition;
         const card = button('', () => { selectedId = id; render(); }, 'battle-unit');
         card.setAttribute('aria-pressed', String(id === selectedId));
@@ -561,7 +562,8 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     const history = row ? allHistory.filter(({ sequence }) => traceIds.has(sequence)) : allHistory;
     const name = (id: string) => snapshot.entities.find(({ definition }) => definition.id === id)?.definition.name ??
       live.entities.find(({ definition }) => definition.id === id)?.definition.name ?? id;
-    if (!snapshot.entities.some(({ definition }) => definition.id === selectedId)) selectedId = snapshot.entities[0]?.definition.id;
+    const occupants = snapshot.entities.filter(isFormationOccupant);
+    if (!occupants.some(({ definition }) => definition.id === selectedId)) selectedId = occupants[0]?.definition.id;
     progress.replaceChildren(...[
       ['实时状态', states[live.status]], ['波次 / 轮次', `1 / ${live.cycle}`], ['累计 AV', formatAV(live.av)],
       ['战技点', `${live.points} / ${live.pointLimit}`], ['自然回合', live.active ? name(live.active) : '—'],
@@ -619,7 +621,7 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
       return [`#${event.sequence} · ${event.label}`, selected?.label ?? item.selected ?? '入队',
         item.distribution?.map(({ label, probability }) => `${label} ${percent(probability)}`).join(' / ') ?? '—'];
     })));
-    renderUnits(snapshot);
+    renderUnits(snapshot, occupants);
     const attacks = summarizeAttackDamage(history);
     const latest = element('option', '跟随最新攻击');
     latest.value = '';

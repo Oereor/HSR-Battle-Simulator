@@ -180,10 +180,11 @@ export class BattleRuntime {
   }
 
   private readSnapshot(view = this.store.view()): BattleSnapshot {
-    const { revision, av, cycle, entities, modifiers, points, pointLimit, active, requests } = view;
+    const { revision, av, cycle, entities, modifiers, points, pointLimit, enemyCapacity, active, requests } = view;
     const actionOrder = this.actionOrder();
     return {
       revision, av, cycle, entities, points, pointLimit, requests, ...(active === undefined ? {} : { active }),
+      ...(enemyCapacity === undefined ? {} : { enemyCapacity }),
       status: this.status, actionOrder,
       queue: actionOrder.natural.flatMap(({ remainingAV, actions }) => actions.map((action) => ({ ...action, remainingAV }))),
       frames: this.frames.map(({ id, label, position, context }) => ({ id, label, position, context })),

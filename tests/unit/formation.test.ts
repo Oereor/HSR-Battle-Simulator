@@ -1,13 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { formationNeighbors, formationOccupants, formationPosition, formationTargets } from '../../src/battle/formation.js';
+import { availableEnemySlots, formationNeighbors, formationOccupants, formationPosition, formationTargets } from '../../src/battle/formation.js';
+import waveOne from '../../src/battle/data/wave-one.json' with { type: 'json' };
+import { enemyDefinition } from '../../src/battle/profiles/enemies.js';
+import { FULL_AG } from '../../src/battle/timeline.js';
 import { chooseLivingEnemy, options } from '../../src/battle/profiles/allies/shared.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { createWaveOneDefinition } from '../../src/battle/scene.js';
 import { BattleState } from '../../src/battle/state.js';
+import type { WaveOneData } from '../../src/battle/scene-types.js';
 import type { EntityState } from '../../src/battle/types.js';
+
+const data = waveOne as WaveOneData;
 
 function ids(entities: readonly EntityState[]): string[] {
   return entities.map(({ definition }) => definition.id);
+}
+
+function reinforce(state: BattleState) {
+  const sweep = createWaveOneDefinition().profiles.find(({ id }) => id === 'griffin')!.skills.find(({ id }) => id === '402301002')!;
+  const steps = sweep.plan(state.view(), 'griffin');
+  expect(steps.find(({ kind }) => kind === 'attack')).toBeDefined();
+  const batch = steps.find(({ kind }) => kind === 'batch');
+  const facts = batch?.kind === 'batch' ? state.effects('狮鹫横扫前召唤', batch.effects) : [];
+  return {
+    row: formationOccupants(state.view().entities, 'enemy'),
+    spawned: facts.filter(({ kind }) => kind === 'entitySpawned').map(({ target }) => target!),
+    died: facts.filter(({ kind }) => kind === 'entityDied').map(({ target }) => target!),
+  };
 }
 
 describe('战术站位', () => {
@@ -89,26 +108,82 @@ describe('战术站位', () => {
     }
   });
 
-  it('铁鹰替换后继续占据当前敌方阵线两端', () => {
+  it('阵亡敌人释放相邻站位，不可选的存活敌人仍占位置和容量', () => {
+    const definition = createWaveOneDefinition();
+    const enemy = definition.entities.find(({ id }) => id === 'unicorn')!;
+    const distant = { ...enemy, id: 'distant', slot: 3 };
+    const state = new BattleState({ ...definition, entities: [...definition.entities, distant] });
+    const { enemyCapacity } = state.view();
+    state.effects('狮鹫阵亡', [{ kind: 'loseHp', source: 'archer', target: 'griffin', amount: 1e9 }]);
+    const afterDeath = state.view().entities;
+    expect(afterDeath.find(({ definition }) => definition.id === 'griffin')?.hp).toBe(0);
+    expect(ids(formationOccupants(afterDeath, 'enemy'))).toEqual(['unicorn', 'distant']);
+    expect(ids(formationNeighbors(afterDeath, 'enemy', 'unicorn'))).toEqual(['distant']);
+    expect(availableEnemySlots(afterDeath, enemyCapacity)).toBe(3);
+    const untargetable = afterDeath.map((entry) => entry.definition.id === 'distant'
+      ? { ...entry, definition: { ...entry.definition, selectable: false } }
+      : entry);
+    expect(availableEnemySlots(untargetable, enemyCapacity)).toBe(3);
+    expect(ids(formationTargets(untargetable, 'enemy', 'leftToRight'))).toEqual(['unicorn']);
+    expect(ids(formationNeighbors(untargetable, 'enemy', 'unicorn'))).toEqual([]);
+  });
+
+  it('替换铁鹰时计入已确定释放、已阵亡和已离场的位置', () => {
     const definition = createWaveOneDefinition();
     const state = new BattleState(definition);
-    const griffin = definition.entities.find(({ id }) => id === 'griffin');
-    const sweep = definition.profiles.find(({ id }) => id === griffin?.profile)?.skills.find(({ id }) => id === '402301002');
-    function reinforce() {
-      const step = sweep?.plan(state.view(), 'griffin').find((step) => step.kind === 'batch');
-      if (!step) throw new Error('测试缺少铁鹰召唤批次');
-      state.effects('测试召唤铁鹰', step.effects);
-      return formationOccupants(state.view().entities, 'enemy');
-    }
-    const first = reinforce();
-    const second = reinforce();
-    expect(ids(second)).toEqual([
-      'griffin:eagle:2:3', 'griffin:eagle:2:1', 'unicorn', 'griffin', 'griffin:eagle:2:2', 'griffin:eagle:2:4',
+    const first = reinforce(state);
+    const [left, right, outerLeft] = first.spawned;
+    state.effects('旧鹰阵亡及离场', [
+      { kind: 'loseHp', source: 'archer', target: left!, amount: 1e9 },
+      { kind: 'depart', entity: right!, reason: 'fixture' },
+    ]);
+    const second = reinforce(state);
+    expect(first.spawned).toEqual([1, 2, 3].map((index) => `griffin:eagle:1:${index}`));
+    expect(second.spawned).toEqual([1, 2, 3].map((index) => `griffin:eagle:2:${index}`));
+    expect(second.died).toEqual([outerLeft]);
+    expect(ids(second.row)).toEqual([
+      'griffin:eagle:2:3', 'griffin:eagle:2:1', 'unicorn', 'griffin', 'griffin:eagle:2:2',
     ]);
     const positions = (row: readonly EntityState[]) => row.map(({ definition }) => formationPosition(definition));
-    expect(positions(second)).toEqual(positions(first));
+    expect(positions(second.row)).toEqual(positions(first.row));
     expect(state.view().entities.filter(({ definition, hp }) => definition.id.startsWith('griffin:eagle:1:') && hp === 0))
-      .toHaveLength(4);
+      .toHaveLength(3);
+    const griffin = data.enemies.find(({ id }) => id === 'griffin')!;
+    const ag = new Map(second.row.map(({ definition, ag }) => [definition.id, ag]));
+    expect(second.spawned.map((id) => ag.get(id))).toEqual(griffin.skills['402301002']!.params.slice(1, 4).map((ratio) => ratio * FULL_AG));
+    expect(state.current().timeline.project().flatMap(({ actions }) => actions).filter(({ entity }) => entity.startsWith('griffin:eagle:'))
+      .map(({ entity }) => entity).sort()).toEqual(second.spawned);
+    expect(reinforce(state).died).toEqual(second.spawned);
+  });
+
+  it.each([[2, 1], [3, 0]] as const)('照常横扫，%i 个其他敌人占位时只召唤 %i 只铁鹰', (extra, expected) => {
+    const definition = createWaveOneDefinition();
+    const blockers = [
+      { ...enemyDefinition(data.summon, 3, 'other-summoner-eagle', 'unicorn'), selectable: false },
+      { ...enemyDefinition(data.summon, 4, 'griffin-other-effect', 'griffin') },
+      enemyDefinition(data.summon, 5, 'other'),
+    ].slice(0, extra);
+    const state = new BattleState({ ...definition, entities: [...definition.entities, ...blockers] });
+    const result = reinforce(state);
+    expect(result.row).toHaveLength(5);
+    expect(result.spawned).toHaveLength(expected);
+    expect(result.died).toEqual([]);
+    expect(ids(result.row)).toEqual(expect.arrayContaining(blockers.map(({ id }) => id)));
+    expect(state.view().entities.find(({ definition }) => definition.id === 'griffin')?.counters['eagleGeneration'])
+      .toBe(expected ? 1 : undefined);
+  });
+
+  it('普通敌人阵亡后可按原有四个位置和参数补满', () => {
+    const state = new BattleState(createWaveOneDefinition());
+    state.effects('天马阵亡', [{ kind: 'loseHp', source: 'archer', target: 'unicorn', amount: 1e9 }]);
+    const result = reinforce(state);
+    expect(ids(result.row)).toEqual(['griffin:eagle:1:3', 'griffin:eagle:1:1', 'griffin', 'griffin:eagle:1:2', 'griffin:eagle:1:4']);
+    expect(result.row.map(({ definition }) => formationPosition(definition))).toEqual([0, 2, 4, 6, 8]);
+    const rightmost = result.row.at(-1)!;
+    const griffin = data.enemies.find(({ id }) => id === 'griffin')!;
+    expect(rightmost.ag).toBe(griffin.skills['402301002']!.params[4]! * FULL_AG);
+    const targets = ['griffin', ...result.spawned];
+    expect(options(state.view(), 'enemy').map(({ id }) => id)).toEqual(targets);
   });
 
   it('普通选敌与重选都排除存活但不可选的敌人', () => {

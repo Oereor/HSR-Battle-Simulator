@@ -1,6 +1,9 @@
 import type { StatSeed } from '../../stat/types.js';
 import { effectProbability } from '../break.js';
-import { formationNeighbors, formationOccupants, formationPosition, formationTargets, isFormationTarget } from '../formation.js';
+import {
+  availableEnemySlots, formationNeighbors, formationOccupants, formationPosition, formationTargets,
+  isFormationOccupant, isFormationTarget,
+} from '../formation.js';
 import type { EnemyData, SkillData, WaveOneData } from '../scene-types.js';
 import type {
   BattleView, Effect, Element, EntityDefinition, EntityProfile, EntityState, Hit, Listener,
@@ -362,8 +365,14 @@ function clearEliteStatuses(owner: string, mark: string): Listener {
 }
 
 function eagleReinforcements(view: BattleView, actor: string, data: EnemyData, skill: SkillData): Effect[] {
-  const previous = view.entities.filter(({ definition, hp }) => definition.summoner === actor && hp > 0);
-  const remaining = formationOccupants(view.entities, 'enemy').filter(({ definition }) => definition.summoner !== actor);
+  const prefix = `${actor}:eagle:`;
+  const previous = view.entities.filter((entity) =>
+    entity.definition.team === 'enemy' && entity.definition.summoner === actor &&
+    entity.definition.profile === data.id && entity.definition.id.startsWith(prefix) && isFormationOccupant(entity));
+  const releasing = new Set(previous.map(({ definition }) => definition.id));
+  const capacity = availableEnemySlots(view.entities, view.enemyCapacity, releasing);
+  if (capacity === 0) return [];
+  const remaining = formationOccupants(view.entities, 'enemy').filter(({ definition }) => !releasing.has(definition.id));
   const left = remaining[0];
   const right = remaining.at(-1);
   if (!left || !right) throw new Error(`召唤者 ${actor} 缺少站位`);
@@ -382,10 +391,10 @@ function eagleReinforcements(view: BattleView, actor: string, data: EnemyData, s
   return [
     ...previous.map(({ definition, hp }): Effect => ({ kind: 'loseHp', source: actor, target: definition.id, amount: hp })),
     counter(actor, 'eagleGeneration', generation),
-    ...placements.map(({ slot, position }, index): Effect => ({
+    ...placements.slice(0, capacity).map(({ slot, position }, index): Effect => ({
       kind: 'spawn', entity: {
-        ...enemyDefinition(data, slot, `${actor}:eagle:${generation}:${index + 1}`, actor),
-        position, occupiesAfterDeath: false,
+        ...enemyDefinition(data, slot, `${prefix}${generation}:${index + 1}`, actor),
+        position,
       },
       ratio: param(skill, index + 1),
     })),
@@ -405,16 +414,14 @@ function sweep(
     plan: (view, actor) => {
       const targets = formationTargets(view.entities, 'ally', griffin ? 'leftToRight' : 'rightToLeft').slice(0, 3)
         .map(({ definition }) => definition.id);
-      const reinforcement = griffin
-        ? [{ kind: 'batch' as const, effects: eagleReinforcements(view, actor, summon, data) }]
-        : [];
+      const reinforcement = griffin ? eagleReinforcements(view, actor, summon, data) : [];
       const brand = griffin ? fireBrand : moonBrand;
       const hits = targets.map((target): Hit => ({
         ...hit([target], param(data, 0), data.energy),
         after: (latest, holder) => applyBrand(latest, actor, holder, brand, rules),
       }));
       return [
-        ...reinforcement,
+        ...(reinforcement.length ? [{ kind: 'batch' as const, effects: reinforcement }] : []),
         attack(actor, label, griffin ? 'fire' : 'quantum', hits),
       ];
     },

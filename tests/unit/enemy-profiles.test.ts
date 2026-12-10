@@ -49,7 +49,7 @@ function makeBattle(attack: boolean, interrupt?: 'break' | 'control' | 'advance'
     } satisfies EntityProfile['skills'][number]] : [])],
   };
   return new BattleRuntime({
-    id: 'enemy-fixture', version: '1', points: 3, pointLimit: 5, opening: [],
+    id: 'enemy-fixture', version: '1', points: 3, pointLimit: 5, enemyCapacity: 5, opening: [],
     entities: [...allies, ...data.enemies.map((record, index) => enemyDefinition(record, index + 1))],
     profiles: [ally, ...createEnemyProfiles(data)],
   }, { mode: 'observed', seed: 42 });
@@ -66,7 +66,7 @@ function choose(battle: BattleRuntime, select: (window: InputWindow) => string |
 }
 
 describe('首波敌方 Profile', () => {
-  it('狮鹫在同一自然回合继续横扫并召唤四只鹰，狮鹫死亡时四只鹰自毁', () => {
+  it('狮鹫在同一自然回合横扫并召唤三只鹰，狮鹫死亡时铁鹰自毁', () => {
     const battle = makeBattle(true);
     expect(choose(battle).window?.options.map(({ id }) => id)).toEqual(['402301001']);
     choose(battle);
@@ -75,9 +75,9 @@ describe('首波敌方 Profile', () => {
     expect(sweep.window?.options.map(({ id }) => id)).toEqual(['402301002']);
     const afterSweep = choose(battle);
     const eagles = afterSweep.entities.filter(({ definition }) => definition.summoner === 'griffin');
-    expect(eagles.map(({ hp }) => hp)).toEqual(Array(4).fill(data.summon.hp));
+    expect(eagles.map(({ hp }) => hp)).toEqual(Array(3).fill(data.summon.hp));
     expect(formationTargets(afterSweep.entities, 'enemy', 'leftToRight').map(({ definition }) => definition.id)).toEqual([
-      'griffin:eagle:1:3', 'griffin:eagle:1:1', 'unicorn', 'griffin', 'griffin:eagle:1:2', 'griffin:eagle:1:4',
+      'griffin:eagle:1:3', 'griffin:eagle:1:1', 'unicorn', 'griffin', 'griffin:eagle:1:2',
     ]);
     expect(afterSweep.entities.find(({ definition }) => definition.id === 'griffin')?.turns).toBe(1);
     const sweepHits = battle.history().filter(({ kind, label, detail }) => {
@@ -95,12 +95,14 @@ describe('首波敌方 Profile', () => {
     choose(battle, (window) => window.options.some(({ id }) => id === 'griffin') ? 'griffin' : undefined);
     const afterKill = battle.advance();
     expect(afterKill.entities.filter(({ definition }) => definition.summoner === 'griffin').map(({ hp }) => hp))
-      .toEqual([0, 0, 0, 0]);
+      .toEqual([0, 0, 0]);
     expect(formationOccupants(afterKill.entities, 'enemy').map(({ definition }) => definition.id))
-      .toEqual(['unicorn', 'griffin']);
+      .toEqual(['unicorn']);
     expect(battle.history().filter(({ kind, label, detail }) =>
       kind === 'event' && label === 'entityDied' && (detail as { reason?: string }).reason === 'summonerDied').length)
-      .toBe(4);
+      .toBe(3);
+    expect(afterKill.actionOrder.natural.flatMap(({ actions }) => actions).some(({ entity }) =>
+      entity === 'griffin' || entity.startsWith('griffin:eagle:'))).toBe(false);
   });
 
   it('混合印记独立造成生命上限比例伤害并推条，纠缠在被控队友下一次行动前结算', () => {

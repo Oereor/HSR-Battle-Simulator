@@ -1,3 +1,4 @@
+import { countEnemyOccupants } from '../../src/battle/formation.js';
 import { continuePostActions } from '../fixtures/battle-input.js';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -25,10 +26,37 @@ it('clears the first wave offline and restores it from the exported decisions', 
     }));
     expect(repeated.history()).toEqual(restored.history());
     expect(repeated.actionHistory()).toEqual(restored.actionHistory());
-    for (const { checkpoint } of restored.actionHistory()) {
-      if (checkpoint) expect(repeated.checkpoint(checkpoint)).toEqual(restored.checkpoint(checkpoint));
+    const capacity = definition.enemyCapacity!;
+    const terminalEntities = restored.snapshot().entities;
+    const enemies = new Set(terminalEntities.filter(({ definition }) => definition.team === 'enemy').map(({ definition }) => definition.id));
+    const active = new Set<string>();
+    let revision = 0;
+    let peak = 0;
+    for (const entry of restored.history()) {
+      if (entry.revision !== revision) peak = Math.max(peak, active.size);
+      revision = entry.revision;
+      if (entry.kind !== 'event') continue;
+      const { kind, target } = entry.detail as Fact;
+      if (!target || !enemies.has(target)) continue;
+      if (kind === 'entitySpawned') active.add(target);
+      if (kind === 'entityDied' || kind === 'entityDeparted') active.delete(target);
     }
-    expect(() => BattleRuntime.replay(definition, { ...replay, version: replay.version.replace('wave-one-5', 'wave-one-4') }))
+    expect(Math.max(peak, active.size)).toBe(capacity);
+    expect(active.size).toBe(0);
+    for (const { checkpoint } of restored.actionHistory()) {
+      if (!checkpoint) continue;
+      const historical = restored.checkpoint(checkpoint);
+      expect(repeated.checkpoint(checkpoint)).toEqual(historical);
+      const snapshot = historical!.snapshot;
+      expect(countEnemyOccupants(snapshot.entities)).toBeLessThanOrEqual(capacity);
+      const naturalEnemies = snapshot.entities.filter(({ definition, hp, departed }) => enemies.has(definition.id) &&
+        definition.natural !== false && hp > 0 && !departed).map(({ definition }) => definition.id).sort();
+      expect(snapshot.actionOrder.natural.flatMap(({ actions }) => actions).map(({ entity }) => entity)
+        .filter((entity) => enemies.has(entity)).sort()).toEqual(naturalEnemies);
+    }
+    expect(replay.schema).toBe(2);
+    expect(replay.version).toMatch(/^wave-one-6:/);
+    expect(() => BattleRuntime.replay(definition, { ...replay, version: replay.version.replace(/^wave-one-6:/, 'wave-one-5:') }))
       .toThrow('回放场景、版本或执行范围不匹配');
     expect(restored.snapshot().entities.filter(({ definition: entity, hp }) => entity.team === 'enemy' && hp > 0)).toEqual([]);
   } finally {

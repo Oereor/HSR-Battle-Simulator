@@ -61,6 +61,33 @@ describe('Headless battle runtime', () => {
     expect(battle.history().filter(({ kind, label }) => kind === 'event' && label === 'pointsSpent')).toHaveLength(0);
   });
 
+  it('enforces declared enemy capacity at setup and rolls back an invalid spawn batch', () => {
+    const starting = scenario([], [actor('target', 'enemy'), actor('other', 'enemy')]);
+    expect(() => new BattleRuntime({ ...starting, enemyCapacity: 1 })).toThrow('Enemy formation capacity exceeded: 2 / 1');
+    expect(() => new BattleRuntime({ ...starting, enemyCapacity: -1 })).toThrow('Invalid enemy formation capacity');
+
+    const spawn = { kind: 'spawn', entity: actor('extra', 'enemy', { profile: 'target' }) } as const;
+    const original = scenario([{ kind: 'batch', effects: [{ kind: 'points', amount: -1 }, spawn] }]);
+    const battle = new BattleRuntime({ ...original, enemyCapacity: 1 });
+    const snapshot = battle.advance();
+    expect(snapshot).toMatchObject({ status: 'blocked', diagnostic: 'Enemy formation capacity exceeded: 2 / 1', points: 3 });
+    expect(snapshot.entities.map(({ definition }) => definition.id)).toEqual(['ally', 'target']);
+    expect(snapshot.queue.map(({ entity }) => entity)).not.toContain('extra');
+    expect(battle.history().some(({ label, detail }) => label === 'entitySpawned' &&
+      (detail as { target?: string }).target === 'extra')).toBe(false);
+  });
+
+  it('checks capacity after all effects in one transaction', () => {
+    const definition = scenario([{ kind: 'batch', effects: [
+      { kind: 'spawn', entity: actor('replacement', 'enemy', { profile: 'target' }) },
+      { kind: 'loseHp', source: 'ally', target: 'target', amount: 1000 },
+    ] }]);
+    const snapshot = new BattleRuntime({ ...definition, enemyCapacity: 1 }).advance();
+    expect(snapshot).toMatchObject({ status: 'waiting', enemyCapacity: 1 });
+    expect(snapshot.queue.map(({ entity }) => entity)).toContain('replacement');
+    expect(snapshot.queue.map(({ entity }) => entity)).not.toContain('target');
+  });
+
   it('enforces the execution budget on nested rule steps', () => {
     const loop: Step = { kind: 'compute', run: () => [loop] };
     const battle = new BattleRuntime(scenario([{ kind: 'points', amount: 1 }, loop]), { budget: 12 });
