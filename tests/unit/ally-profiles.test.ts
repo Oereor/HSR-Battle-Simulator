@@ -101,16 +101,21 @@ describe('第一波我方 Profile', () => {
     expect(BattleRuntime.replay(scenario, battle.exportReplay()).history()).toEqual(history);
   });
 
-  it('免费复制先于原战技扣点，五次手动战技外允许第六次伤害', () => {
+  it.each([
+    { initialEnergy: 65, gains: [5, 5, 5, 5, 5, 5], finalEnergy: 126.5 },
+    { initialEnergy: 75.5, gains: [5, 5, 5, 5, 3], finalEnergy: 130 },
+  ])('奇袭两箭分别回能，未达上限继续回能至 $finalEnergy', ({ initialEnergy, gains, finalEnergy }) => {
     const definition = createWaveOneDefinition();
     const battle = new BattleRuntime({
       ...definition, opening: raidOpening(), points: 12, pointLimit: 20,
       entities: definition.entities.map((entity) => ({
         ...entity, natural: entity.id === 'archer', initialAgRatio: entity.id === 'archer' ? 0 : 1,
+        ...(entity.id === 'cerydra' ? { initialEnergy } : {}),
       })),
     }, { mode: 'seeded', seed: 2 });
 
     let snapshot = battle.advance();
+    const beforeShots = battle.history().length;
     expect(snapshot.window?.kind).toBe('skill');
     if (!snapshot.window) throw new Error('测试缺少首回合技能窗口');
     battle.submit(snapshot.window.id, 'skill');
@@ -134,6 +139,15 @@ describe('第一波我方 Profile', () => {
     expect(refunds.map(({ detail }) => (detail as Fact).amount)).toEqual([2]);
     expect((hits[0]?.sequence ?? Infinity)).toBeLessThan(costs[0]?.sequence ?? 0);
     expect(snapshot.points).toBe(4);
+    const recovery = history.slice(beforeShots).filter(({ kind, label, detail }) =>
+      kind === 'event' && label === 'energyChanged' && (detail as Fact).target === 'cerydra');
+    expect(recovery.map(({ detail }) => (detail as Fact).amount)).toEqual(gains);
+    expect(recovery[0]!.sequence).toBeLessThan(hits[0]!.sequence);
+    expect(recovery[1]!.sequence).toBeGreaterThan(hits[0]!.sequence);
+    expect(recovery[1]!.sequence).toBeLessThan(hits[1]!.sequence);
+    expect(snapshot.entities.find(({ definition }) => definition.id === 'cerydra')).toMatchObject({
+      energy: finalEnergy, counters: { 'military-charge': 4 },
+    });
   });
 
   it('奇袭的复制箭、原箭及附伤全部结算后才执行排入的终结技', () => {

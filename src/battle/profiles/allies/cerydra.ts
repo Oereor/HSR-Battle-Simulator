@@ -62,11 +62,10 @@ export function finishRaid(view: BattleView, cerydra: PlayerData, target: string
   ];
 }
 
-export function meritUse(view: BattleView, cerydra: PlayerData, actor: string): Effect[] {
-  if (meritTarget(view, cerydra.id) !== actor || !(entity(view, cerydra.id)?.hp) ||
-      counter(view, cerydra.id, 'raid') > 0) return [];
+export function meritUse(view: BattleView, cerydra: PlayerData, actor: string, copied = false): Effect[] {
+  if (meritTarget(view, cerydra.id) !== actor || !(entity(view, cerydra.id)?.hp)) return [];
   return [
-    charge(cerydra, param(skill(cerydra, 'talent'), 0)),
+    ...(!copied && counter(view, cerydra.id, 'raid') === 0 ? [charge(cerydra, param(skill(cerydra, 'talent'), 0))] : []),
     { kind: 'energy', entity: cerydra.id, amount: trace(cerydra, '1412103', 0) },
   ];
 }

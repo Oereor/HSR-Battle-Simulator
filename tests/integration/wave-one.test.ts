@@ -23,7 +23,7 @@ it('clears the first wave offline and restores it from the exported decisions', 
       kind: 'damage', label: '量子击破', detail: expect.objectContaining({ kind: 'break' }),
     }));
     expect(repeated.history()).toEqual(restored.history());
-    expect(() => BattleRuntime.replay(definition, { ...replay, version: replay.version.replace('wave-one-3', 'wave-one-2') }))
+    expect(() => BattleRuntime.replay(definition, { ...replay, version: replay.version.replace('wave-one-4', 'wave-one-3') }))
       .toThrow('回放场景、版本或执行范围不匹配');
     expect(restored.snapshot().entities.filter(({ definition: entity, hp }) => entity.team === 'enemy' && hp > 0)).toEqual([]);
   } finally {
@@ -51,11 +51,12 @@ it('matches the observed Archer quantum break against Moonlit Pegasus', () => {
   ];
   const battle = BattleRuntime.replay(definition, {
     schema: 1, scenario: definition.id, version: definition.version, mode: 'seeded', seed: 1,
-    budget: 100_000, end: 964, endTrace: 522, endStatus: 'waiting', inputs,
+    budget: 100_000, end: 967, endTrace: 525, endStatus: 'waiting', inputs,
   });
   const event = battle.history().find(({ kind, label }) => kind === 'damage' && label === '量子击破');
   expect(event?.detail).toMatchObject({ kind: 'break', actor: 'archer', target: 'unicorn', result: {
     kind: 'direct', breakEffect: 0.10368, defense: { ignore: 0.2 }, resistance: { penetration: 0.1 },
   } });
   expect(Math.trunc((event?.detail as BreakDamageTrace).result.damage)).toBe(6271);
+  expect(battle.snapshot().entities.find(({ definition }) => definition.id === 'cerydra')?.energy).toBe(130);
 });

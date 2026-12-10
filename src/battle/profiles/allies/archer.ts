@@ -58,10 +58,8 @@ function fire(data: PlayerData, cerydra: PlayerData, view: BattleView, target: s
   const counterAfter = used + 1;
   const weaponStacks = Math.min((findModifier(view, actor, 'ideal-skill', actor)?.stacks ?? 0) + 1, cone(data, 4));
   return [
-    ...(copied ? [] : [
-      { kind: 'points' as const, actor, amount: -points },
-      ...meritUse(view, cerydra, actor),
-    ]),
+    ...(copied ? [] : [{ kind: 'points' as const, actor, amount: -points }]),
+    ...meritUse(view, cerydra, actor, copied),
     attack(actor, row, 'skill', [target], { boosts: extra }),
     { kind: 'batch', effects: [
       { kind: 'counter', entity: actor, key: 'circuit-attacks', amount: 1 },
