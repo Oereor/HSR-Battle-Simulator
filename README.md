@@ -45,7 +45,11 @@ TypeScript 调用方可以导入 `DamageRequest` 和 `DamageResult`。解析 JSO
 
 `calculateBreakDamage(request)` 分别计算直接击破、击破 DoT、解冻伤害和纠缠。输入使用原始韧性单位，标准普攻削韧为 30。输出包含等级基数、各乘区及未舍入伤害。[击破规格](docs/design/break-mechanism.md)
 
-战斗检查器显示待执行请求、当前输入的执行位置、击破状态及独立伤害。命令行示例与浏览器使用相同规则。首波规则版本升级后，旧记录可在保存它的规则版本上重放。新规则使用新录制的输入。自建场景移除 `BattleDefinition.simplifiedBreak` 字段即可启用普通击破。读取伤害轨迹时使用 `BattleDamageTrace.kind` 区分常规伤害和击破伤害。
+### 战斗运行时
+
+`BattleRuntime.step()` 和 `advance()` 返回同一状态机的快照，包括实时行动序列和合法输入窗口。用 `queueUltimate(actor, skill, window.id)` 在当前窗口排入终结技。行动后窗口允许多笔入队，再用 `submit(window.id, 'continue')` 开始调度。无窗口的单步执行位置可省略窗口 ID。用 `actionHistory()` 查行动、伤害及检查点 ID，用 `checkpoint(id)` 和 `inspect(entity, id)` 读取当时的状态及属性贡献。完整底层记录通过 `history()` 读取。
+
+当前首波版本为 `wave-one-5`，回放 schema 为 2。旧输入需要在生成它的规则版本上重放。具体操作见首波验收。 [行动序列规格](docs/design/action-order.md) · [首波验收](docs/first-wave-verification.md)
 
 ### 战斗内属性
 
@@ -73,7 +77,7 @@ CLI 接收一个请求 JSON 文件，在标准输出写入完整结果。输入�
 
 运行 `pnpm dev` 开发网页，或在构建后运行 `pnpm preview` 查看生产构建。页面预载 **6480** 理论示例。编辑各乘区并点击「计算伤害」。网页用百分数输入，填 `20` 表示 20%。
 
-填写游戏实测伤害即可查看误差。展开「原始计算结果（JSON）」查看未格式化的结果。展开「JSON 导入与导出」，粘贴请求或实测记录后可导入，也可生成并复制完整记录 JSON。 [游戏内验证指南](docs/game-verification.md)
+打开「战斗检查器」可按单位与行动类型筛选历史。选中行动后，右侧展示该历史检查点，顶部保留实时执行控制。填写游戏实测伤害即可查看误差。展开「原始计算结果（JSON）」查看未格式化的结果。展开「JSON 导入与导出」，粘贴请求或实测记录后可导入，也可生成并复制完整记录 JSON。 [游戏内验证指南](docs/game-verification.md)
 
 ## 验证与文档
 
