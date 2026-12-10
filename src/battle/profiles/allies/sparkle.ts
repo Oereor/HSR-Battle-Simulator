@@ -83,6 +83,8 @@ export function sparkleProfile(data: PlayerData, cerydra: PlayerData): EntityPro
   };
   const affects = (view: BattleView, actor: string, target: string): boolean =>
     entity(view, actor)?.definition.team === 'ally' && entity(view, target)?.definition.team === 'enemy';
+  const dreamfishPenetration = (view: BattleView, actor: string): number =>
+    findModifier(view, data.id, 'dreamfish', actor) ? trace(data, '11306103', 1) : 0;
   return {
     id: data.id, listeners: () => listeners(data), skills: [
       basic(data, undefined, 'atk', trace(data, '11306101', 0), (view, actor) => meritUse(view, cerydra, actor)),
@@ -128,9 +130,12 @@ export function sparkleProfile(data: PlayerData, cerydra: PlayerData): EntityPro
       if (!affects(view, attack.actor, target)) return {};
       return {
         vulnerabilities: vulnerability(view, attack.actor),
-        penetration: findModifier(view, data.id, 'dreamfish', attack.actor) ? trace(data, '11306103', 1) : 0,
+        penetration: dreamfishPenetration(view, attack.actor),
       };
     },
-    breakDamage: ({ actor, target }, view) => affects(view, actor, target) ? { vulnerabilities: vulnerability(view, actor) } : {},
+    breakDamage: ({ actor, target, kind }, view) => affects(view, actor, target) ? {
+      vulnerabilities: vulnerability(view, actor),
+      ...(kind === 'direct' ? { penetration: dreamfishPenetration(view, actor) } : {}),
+    } : {},
   };
 }

@@ -249,7 +249,7 @@ export interface BreakDamageHookContext {
 }
 
 export type BreakDamageHook = (context: BreakDamageHookContext, view: BattleView, owner: string) =>
-  Pick<TargetDamageAdjustment, 'vulnerabilities' | 'reductions'> & { readonly breakBoost?: number };
+  Pick<DamageAdjustment, 'vulnerabilities' | 'reductions' | 'defenseIgnore' | 'penetration'> & { readonly breakBoost?: number };
 
 export type DamageHook = (context: DamageHookContext, view: BattleView, owner: string) => DamageAdjustment;
 

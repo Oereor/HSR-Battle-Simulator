@@ -153,16 +153,19 @@ describe('Ordinary weakness break', () => {
       } },
       { kind: 'depart', entity: 'ally', reason: 'test' },
     ], defender, attacker, [witness]);
-    const battle = new BattleRuntime(definition);
+    const rules = { ...definition, profiles: definition.profiles.map(profile => profile.id === witness.id
+      ? { ...profile, breakDamage: () => ({ defenseIgnore: 0.1, penetration: 0.1 }) }
+      : profile) };
+    const battle = new BattleRuntime(rules);
     battle.advance();
     const [regular, direct, delayed] = damage(battle);
     expect(regular?.result.defense.ignore).toBe(0.5);
-    expect(direct?.result).toMatchObject({ kind: 'direct', breakEffect: 1, defense: { effective: 1000, ignore: 0 },
-      resistance: { effective: 0.2, penetration: 0 } });
+    expect(direct?.result).toMatchObject({ kind: 'direct', breakEffect: 1, defense: { effective: 900, ignore: 0.1 },
+      resistance: { effective: 0.1, penetration: 0.1 } });
     expect(delayed?.result).toMatchObject({ kind: 'entanglement', breakEffect: 1, defense: { effective: 800, ignore: 0 },
       resistance: { effective: 0.1, penetration: 0 }, mitigation: { toughnessMultiplier: 1 } });
     expect(target(battle).toughness).toBe(30);
-    expect(BattleRuntime.replay(definition, battle.exportReplay()).history()).toEqual(battle.history());
+    expect(BattleRuntime.replay(rules, battle.exportReplay()).history()).toEqual(battle.history());
   });
 
   it('consumes frozen opening and other clocks, retaining break until the next natural opportunity', () => {

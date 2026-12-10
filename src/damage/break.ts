@@ -14,8 +14,6 @@ interface BreakDamageParameters {
   /** Maximum toughness in raw units. A standard single-target basic attack reduces 30 raw units. */
   readonly maxToughness: number;
   readonly breakEffect: number;
-  readonly defense: Omit<DamageRequest['defense'], 'ignores'>;
-  readonly resistance: Omit<DamageRequest['resistance'], 'penetrations'>;
   readonly vulnerabilities?: readonly Adjustment[];
   readonly reductions?: readonly Adjustment[];
   readonly breakBoosts?: readonly Adjustment[];
@@ -30,8 +28,12 @@ type BreakDamageSource =
   | { readonly kind: 'entanglement'; readonly element: 'quantum'; readonly stacks: number };
 
 export type BreakDamageRequest = BreakDamageParameters & (
-  | Extract<BreakDamageSource, { readonly kind: 'direct' }>
-  | (Exclude<BreakDamageSource, { readonly kind: 'direct' }> & { readonly toughness: ToughnessState })
+  | (Extract<BreakDamageSource, { readonly kind: 'direct' }> & Pick<DamageRequest, 'defense' | 'resistance'>)
+  | (Exclude<BreakDamageSource, { readonly kind: 'direct' }> & {
+    readonly toughness: ToughnessState;
+    readonly defense: Omit<DamageRequest['defense'], 'ignores'>;
+    readonly resistance: Omit<DamageRequest['resistance'], 'penetrations'>;
+  })
 );
 
 export interface BreakDamageResult {
@@ -81,8 +83,8 @@ function assertBreakDamageRequest(input: unknown): asserts input is BreakDamageR
   number(request.maxToughness, `${path}.maxToughness`, 'nonnegative');
   number(request.breakEffect, `${path}.breakEffect`);
   if (request.breakEffect < -1) throw new DamageError(`${path}.breakEffect`, 'expected at least -1');
-  validateDefense(request.defense, `${path}.defense`, false);
-  validateResistance(request.resistance, `${path}.resistance`, false);
+  validateDefense(request.defense, `${path}.defense`, kind === 'direct');
+  validateResistance(request.resistance, `${path}.resistance`, kind === 'direct');
   adjustments(request, 'vulnerabilities', path);
   adjustments(request, 'breakBoosts', path);
   adjustments(request, 'reductions', path, 'unit');

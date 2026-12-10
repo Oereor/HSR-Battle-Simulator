@@ -111,7 +111,11 @@ export function resolveBreak(
     reductions: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.reductions)),
     breakBoosts: damageTerms(...adjustments.map((term) => term.breakBoost)),
   };
-  const request: BreakDamageRequest = delayed ? { ...common, ...delayed } : { ...common, kind: 'direct', element };
+  const request: BreakDamageRequest = delayed ? { ...common, ...delayed } : {
+    ...common, kind: 'direct', element,
+    defense: { ...common.defense, ignores: damageTerms(...adjustments.map((term) => term.defenseIgnore)) },
+    resistance: { ...common.resistance, penetrations: damageTerms(...adjustments.map((term) => term.penetration)) },
+  };
   const result = calculateBreakDamage(request);
   const facts = state.commit(id, (draft, publish) => {
     publish({ kind: 'damage', actor, target, damageId: id, amount: result.damage,

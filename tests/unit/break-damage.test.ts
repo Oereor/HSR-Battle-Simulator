@@ -77,6 +77,17 @@ describe('Weakness Break damage', () => {
     expect(result.damage).toBeCloseTo(result.baseDamage * (1000 / 1800) * 0.9 * 1.2 * 1.15, 10);
   });
 
+  it('applies eligible defense ignore and resistance penetration to direct break', () => {
+    const result = calculateBreakDamage({
+      ...direct, breakEffect: 0.10368, defense: { base: 1149.9999, ignores: [{ value: 0.2 }] },
+      resistance: { base: 0, penetrations: [{ value: 0.1 }] }, vulnerabilities: [{ value: 0.3 }],
+    });
+    expect(result.breakEffectMultiplier).toBe(1.10368);
+    expect(result.defense.ignore).toBe(0.2);
+    expect(result.resistance.penetration).toBe(0.1);
+    expect(result.damage).toBeCloseTo(6271.37044818, 7);
+  });
+
   it('shares the defense, resistance and combined mitigation bounds', () => {
     const result = calculateBreakDamage({ ...direct, defense: { base: 100, reductions: [{ value: 2 }] },
       resistance: { base: -2 }, reductions: [{ value: 0.989 }],
@@ -90,7 +101,7 @@ describe('Weakness Break damage', () => {
 
   it.each([
     [{ ...direct, attackerLevel: 101 }, 'request.attackerLevel'],
-    [{ ...direct, defense: { base: 1000, ignores: [{ value: 0.5 }] } }, 'request.defense.ignores'],
+    [{ ...entanglement, defense: { base: 1000, ignores: [{ value: 0.5 }] } }, 'request.defense.ignores'],
     [{ ...entanglement, resistance: { base: 0.2, penetrations: [{ value: 0.3 }] } }, 'request.resistance.penetrations'],
     [{ ...entanglement, stacks: 6 }, 'request.stacks'],
     [{ ...entanglement, element: 'ice' }, 'request.element'],

@@ -116,6 +116,8 @@ function continuation(data: PlayerData, cerydra: PlayerData): Step {
 export function archerProfile(data: PlayerData, cerydra: PlayerData): EntityProfile {
   const standard = skill(data, 'skill');
   const ultimate = skill(data, 'ultimate');
+  const geniusDefenseIgnore = (view: BattleView, target: string): number =>
+    set(data, 108, 4, 0) + (entity(view, target)?.definition.weaknesses?.includes('quantum') ? set(data, 108, 4, 1) : 0);
   return { id: data.id, skills: [
     basic(data, [0.3, 0.35, 0.35], 'atk', 0, (view, actor) => meritUse(view, cerydra, actor)),
     { id: 'skill', name: standard.name ?? '伪•螺旋剑', category: 'skill',
@@ -134,10 +136,10 @@ export function archerProfile(data: PlayerData, cerydra: PlayerData): EntityProf
     if (move.actor !== data.id) return {};
     const bonus = (move.category === 'basic' || move.category === 'skill') &&
       view.stat(data.id, 'crit_rate') >= set(data, 309, 2, 1) ? set(data, 309, 2, 2) : 0;
-    const weaknesses = entity(view, target)?.definition.weaknesses;
-    return { boosts: bonus, defenseIgnore: set(data, 108, 4, 0) +
-      (weaknesses?.includes('quantum') ? set(data, 108, 4, 1) : 0) };
-  } };
+    return { boosts: bonus, defenseIgnore: geniusDefenseIgnore(view, target) };
+  }, breakDamage: ({ actor, target, kind }, view) => actor === data.id && kind === 'direct'
+    ? { defenseIgnore: geniusDefenseIgnore(view, target) }
+    : {} };
 }
 
 export function archerOpening(data: PlayerData): Step[] {
