@@ -1,10 +1,11 @@
+import { continuePostActions } from '../fixtures/battle-input.js';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { BattleRuntime, createWaveOneDefinition } from '../../src/index.js';
-import type { BattleReplay, BreakDamageTrace } from '../../src/index.js';
+import type { BattleReplay, BreakDamageTrace, Fact, InputWindow } from '../../src/index.js';
 
 it('clears the first wave offline and restores it from the exported decisions', () => {
   const directory = mkdtempSync(join(tmpdir(), 'hsr-wave-one-'));
@@ -23,7 +24,11 @@ it('clears the first wave offline and restores it from the exported decisions', 
       kind: 'damage', label: '量子击破', detail: expect.objectContaining({ kind: 'break' }),
     }));
     expect(repeated.history()).toEqual(restored.history());
-    expect(() => BattleRuntime.replay(definition, { ...replay, version: replay.version.replace('wave-one-4', 'wave-one-3') }))
+    expect(repeated.actionHistory()).toEqual(restored.actionHistory());
+    for (const { checkpoint } of restored.actionHistory()) {
+      if (checkpoint) expect(repeated.checkpoint(checkpoint)).toEqual(restored.checkpoint(checkpoint));
+    }
+    expect(() => BattleRuntime.replay(definition, { ...replay, version: replay.version.replace('wave-one-5', 'wave-one-4') }))
       .toThrow('回放场景、版本或执行范围不匹配');
     expect(restored.snapshot().entities.filter(({ definition: entity, hp }) => entity.team === 'enemy' && hp > 0)).toEqual([]);
   } finally {
@@ -31,32 +36,98 @@ it('clears the first wave offline and restores it from the exported decisions', 
   }
 }, 15000);
 
+function selectWindow(battle: BattleRuntime, kind: InputWindow['kind'], actor: string, selected: string, origin?: InputWindow['origin']) {
+  const window = battle.advance().window;
+  expect(window).toMatchObject({ kind, actor, ...(origin ? { origin } : {}) });
+  battle.submit(window!.id, selected);
+}
+
+function atSparkleBoundary() {
+  const battle = new BattleRuntime(createWaveOneDefinition(), { mode: 'seeded', seed: 1 });
+  selectWindow(battle, 'enemy', 'griffin', '402301001');
+  selectWindow(battle, 'target', 'griffin', 'sparkle');
+  selectWindow(battle, 'enemy', 'griffin', '402301002');
+  selectWindow(battle, 'skill', 'sparkle', 'skill');
+  selectWindow(battle, 'target', 'sparkle', 'archer');
+  const snapshot = battle.advance();
+  expect(snapshot.window).toMatchObject({ kind: 'postAction', actor: 'sparkle' });
+  expect(snapshot.av).toBeCloseTo(37.401820475823655, 10);
+  expect(snapshot.queue.find(({ entity }) => entity === 'archer')?.remainingAV).toBe(0);
+  expect(snapshot.queue.find(({ entity }) => entity === 'hyacine')?.remainingAV).toBeCloseTo(5.56, 2);
+  return { battle, snapshot, window: snapshot.window! };
+}
+
+it.each([['early', 2], ['late', 3]] as const)('keeps distinct same-AV Sparkle %s input and Cipher lifetime', (timing, duration) => {
+  const { battle, snapshot, window } = atSparkleBoundary();
+  const sparkleTurn = window.context.turn;
+  if (timing === 'early') battle.queueUltimate('sparkle', 'ultimate', window.id);
+  battle.submit(window.id, 'continue');
+  let archer = battle.advance();
+  expect(archer.window).toMatchObject({ kind: 'skill', actor: 'archer' });
+  expect(archer.av).toBeCloseTo(snapshot.av, 10);
+  const archerTurn = archer.window!.context.turn;
+  if (timing === 'late') {
+    battle.queueUltimate('sparkle', 'ultimate', archer.window!.id);
+    archer = battle.advance();
+    expect(archer.window).toMatchObject({ kind: 'skill', actor: 'archer', context: { turn: archerTurn } });
+  }
+  const cipher = archer.modifiers.find(({ key, holder }) => key === 'cipher' && holder === 'archer')!;
+  expect(cipher.lifetime?.turns).toBe(3);
+  battle.submit(archer.window!.id, 'basic');
+  selectWindow(battle, 'target', 'archer', 'unicorn');
+  const after = continuePostActions(battle);
+  expect(after.modifiers.find(({ id }) => id === cipher.id)?.lifetime?.turns).toBe(duration);
+
+  const history = battle.history();
+  const request = history.find(({ kind, context }) => kind === 'requestStarted' && context.actor === 'sparkle')!;
+  const complete = history.find(({ kind, cause }) => kind === 'requestCompleted' && cause === request.cause)!;
+  const out = history.find(({ label, context }) => label === 'turnEnded' && context.turn === sparkleTurn)!;
+  const turn = history.find(({ label, context }) => label === 'turnStarted' && context.turn === archerTurn)!;
+  expect(request.context.turn).toBe(timing === 'early' ? sparkleTurn : archerTurn);
+  if (timing === 'early') {
+    expect(complete.sequence).toBeLessThan(out.sequence);
+    expect(complete.sequence).toBeLessThan(turn.sequence);
+  } else expect(request.sequence).toBeGreaterThan(turn.sequence);
+  const groupAdvance = history.filter(({ label, context }) => label === 'timelineAdjusted' && context.action === request.context.action)
+    .map(({ detail }) => detail as Fact);
+  expect(groupAdvance.filter(({ target }) => target === 'sparkle').map(({ amount }) => amount)).toEqual([-1600]);
+  expect(groupAdvance.some(({ target, amount }) => target === 'archer' && amount === 0)).toBe(timing === 'early');
+  const completeRow = battle.actionHistory().find(({ id }) => id === request.context.action)!;
+  const checkpoint = battle.checkpoint(completeRow.checkpoint!)!;
+  if (timing === 'early') {
+    const zero = checkpoint.snapshot.actionOrder.natural.find(({ remainingAV }) => remainingAV === 0)!;
+    expect(zero.actions.map(({ entity }) => entity)).toEqual(['archer', 'hyacine']);
+    expect(zero.candidates).toEqual([zero.actions[0]!.id]);
+  }
+  const end = battle.actionHistory().find(({ id }) => id === `system:${archerTurn}:end`)!;
+  expect(battle.checkpoint(end.checkpoint!)?.snapshot.modifiers.find(({ id }) => id === cipher.id)?.lifetime?.turns).toBe(duration);
+  const replay = BattleRuntime.replay(createWaveOneDefinition(), battle.exportReplay());
+  expect(replay.history()).toEqual(history);
+  expect(replay.checkpoint(checkpoint.id)).toEqual(checkpoint);
+});
+
 it('matches the observed Archer quantum break against Moonlit Pegasus', () => {
-  const definition = createWaveOneDefinition();
-  const inputs: BattleReplay['inputs'] = [
-    { tick: 210, kind: 'choice', window: 'window:23', selected: '402301001' },
-    { tick: 211, kind: 'choice', window: 'window:25', selected: 'sparkle' },
-    { tick: 241, kind: 'choice', window: 'window:33', selected: '402301002' },
-    { tick: 344, kind: 'choice', window: 'window:53', selected: 'skill' },
-    { tick: 345, kind: 'choice', window: 'window:55', selected: 'archer' },
-    { tick: 403, kind: 'ultimate', actor: 'sparkle', skill: 'ultimate' },
-    { tick: 461, kind: 'choice', window: 'window:69', selected: 'skill' },
-    { tick: 462, kind: 'choice', window: 'window:71', selected: 'unicorn' },
-    { tick: 517, kind: 'choice', window: 'window:86', selected: 'unicorn' },
-    { tick: 565, kind: 'choice', window: 'window:99', selected: 'unicorn' },
-    { tick: 619, kind: 'choice', window: 'window:112', selected: 'unicorn' },
-    { tick: 667, kind: 'ultimate', actor: 'archer', skill: 'ultimate' },
-    { tick: 670, kind: 'choice', window: 'window:127', selected: 'unicorn' },
-    { tick: 808, kind: 'choice', window: 'window:168', selected: 'unicorn' },
-  ];
-  const battle = BattleRuntime.replay(definition, {
-    schema: 1, scenario: definition.id, version: definition.version, mode: 'seeded', seed: 1,
-    budget: 100_000, end: 967, endTrace: 525, endStatus: 'waiting', inputs,
-  });
+  const { battle, window } = atSparkleBoundary();
+  battle.submit(window.id, 'continue');
+  const pre = battle.advance().window!;
+  expect(pre).toMatchObject({ kind: 'skill', actor: 'archer' });
+  battle.queueUltimate('sparkle', 'ultimate', pre.id);
+  selectWindow(battle, 'skill', 'archer', 'skill');
+  selectWindow(battle, 'target', 'archer', 'unicorn', 'ordinaryTarget');
+  for (let shot = 0; shot < 3; shot++) selectWindow(battle, 'target', 'archer', 'unicorn', 'chainTarget');
+  const continuation = battle.advance().window!;
+  expect(continuation).toMatchObject({ origin: 'chainTarget', actor: 'archer' });
+  battle.queueUltimate('archer', 'ultimate', continuation.id);
+  selectWindow(battle, 'target', 'archer', 'unicorn', 'ultimateTarget');
+  selectWindow(battle, 'target', 'archer', 'unicorn', 'chainTarget');
+  continuePostActions(battle);
+
   const event = battle.history().find(({ kind, label }) => kind === 'damage' && label === '量子击破');
   expect(event?.detail).toMatchObject({ kind: 'break', actor: 'archer', target: 'unicorn', result: {
     kind: 'direct', breakEffect: 0.10368, defense: { ignore: 0.2 }, resistance: { penetration: 0.1 },
   } });
   expect(Math.trunc((event?.detail as BreakDamageTrace).result.damage)).toBe(6271);
+  expect(battle.history().filter(({ kind, label }) => kind === 'damage' && label === '伪•螺旋剑')).toHaveLength(6);
   expect(battle.snapshot().entities.find(({ definition }) => definition.id === 'cerydra')?.energy).toBe(130);
+  expect(BattleRuntime.replay(createWaveOneDefinition(), battle.exportReplay()).history()).toEqual(battle.history());
 });

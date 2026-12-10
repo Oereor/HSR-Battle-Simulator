@@ -1,8 +1,9 @@
-import type { BattleDamageTrace, TraceEntry } from './types.js';
+import type { ActionHistoryRow, ActionKind, BattleDamageTrace, ExecutionContext, Fact, TraceEntry } from './types.js';
 
 const numbers = new Intl.NumberFormat('zh-CN', {
   maximumFractionDigits: 0, roundingMode: 'trunc', signDisplay: 'negative',
 });
+const resourceFacts = new Set<Fact['kind']>(['pointsSpent', 'pointsGained', 'energyChanged', 'hpChanged', 'toughnessChanged', 'timelineAdjusted']);
 const percentages = new Intl.NumberFormat('zh-CN', {
   style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1,
   roundingMode: 'trunc', signDisplay: 'negative',
@@ -41,4 +42,61 @@ export function summarizeAttackDamage(history: readonly TraceEntry[]) {
     summary.lastSequence = event.sequence;
   }
   return [...attacks.values()];
+}
+
+
+export function projectActionHistory(history: readonly TraceEntry[], checkpoints: ReadonlyMap<string, string>): readonly ActionHistoryRow[] {
+  const rows = new Map<string, {
+    kind: ActionKind;
+    label: string;
+    context: ExecutionContext;
+    av: number;
+    sequence: number;
+    trace: number[];
+    randomCount: number;
+    continuations: ActionHistoryRow['continuations'][number][];
+    targets: Map<string, number>;
+    resourceChanges: ActionHistoryRow['resourceChanges'][number][];
+    damage: number;
+  }>();
+  for (const event of history) {
+    const id = event.context.action;
+    if (!id) continue;
+    const fact = event.kind === 'event' ? event.detail as Fact : undefined;
+    let row = rows.get(id);
+    if (!row) {
+      row = { kind: event.context.actionKind ?? 'system', label: event.label, context: event.context, av: event.av, sequence: event.sequence,
+        trace: [], randomCount: 0, continuations: [], damage: 0, targets: new Map(), resourceChanges: [] };
+      rows.set(id, row);
+    }
+    row.trace.push(event.sequence);
+    if (event.kind === 'decision') row.randomCount++;
+    if (event.kind === 'actionPlanned' || event.kind === 'turnStarted') {
+      row.label = event.label;
+      row.context = event.context;
+    }
+    if (event.kind === 'actionSuspended' || event.kind === 'actionResumed') {
+      const detail = event.detail as { position: number; child?: string };
+      row.continuations.push({ trace: event.sequence, kind: event.kind, ...detail });
+    }
+    if (fact?.kind === 'skillStarted' && fact.context?.action === id && fact.context.actor === row.context.actor) {
+      row.label = fact.skillName ?? fact.skill ?? row.label;
+      row.context = fact.context;
+    }
+    if (fact && resourceFacts.has(fact.kind)) row.resourceChanges.push({ trace: event.sequence, fact });
+    if (event.kind === 'damage') {
+      const { target, result } = event.detail as BattleDamageTrace;
+      row.damage += result.damage;
+      row.targets.set(target, (row.targets.get(target) ?? 0) + result.damage);
+    }
+  }
+  let av = 0;
+  return [...rows].map(([id, row], number) => {
+    const deltaAV = row.av - av;
+    av = row.av;
+    const checkpoint = checkpoints.get(id);
+    return { id, number, kind: row.kind, label: row.label, context: row.context, av, deltaAV,
+      firstTrace: row.sequence, trace: row.trace, randomCount: row.randomCount, continuations: row.continuations, damage: row.damage,
+      resourceChanges: row.resourceChanges, targets: [...row.targets].map(([entity, damage]) => ({ entity, damage })), ...(checkpoint ? { checkpoint } : {}) };
+  });
 }

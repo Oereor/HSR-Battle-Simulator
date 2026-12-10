@@ -1,3 +1,4 @@
+import { continuePostActions } from '../fixtures/battle-input.js';
 import { describe, expect, it } from 'vitest';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { Attack, BattleDefinition, Effect, EntityDefinition, EntityProfile, Request, Step } from '../../src/battle/types.js';
@@ -49,32 +50,32 @@ describe('battle scheduler', () => {
     }]);
     const battle = new BattleRuntime(definition, { mode: 'observed' });
     const hit = battle.advance().window!;
-    battle.queueUltimate('ally', 'ultimate');
+    battle.queueUltimate('ally', 'ultimate', battle.snapshot().window?.id);
     battle.submit(hit.id, 'no');
-    const targeting = battle.advance();
+    const targeting = continuePostActions(battle);
     expect(targeting.window?.origin).toBe('ultimateTarget');
     expect(targeting.requests).toContainEqual(expect.objectContaining({ kind: 'ultimate', actor: 'ally', stage: 'targeting' }));
     expect(targeting.entities.find(({ definition }) => definition.id === 'ally')?.energy).toBe(100);
     expect(battle.ultimateOptions().map(({ actor }) => actor)).toEqual(['other']);
-    battle.queueUltimate('other', 'ultimate');
+    battle.queueUltimate('other', 'ultimate', battle.snapshot().window?.id);
     expect(battle.advance().window?.id).toBe(targeting.window?.id);
     battle.submit(targeting.window!.id, 'enemy');
 
-    const later = battle.advance();
+    const later = continuePostActions(battle);
     expect(later.window).toMatchObject({ origin: 'ultimateTarget', actor: 'other' });
     battle.submit(later.window!.id, 'enemy');
-    const next = battle.advance();
+    const next = continuePostActions(battle);
     expect(next.window?.origin).toBe('naturalSkill');
     expect(next.requests).toEqual([]);
 
     const history = battle.history();
     const starts = history.filter(({ kind }) => kind === 'requestStarted');
     expect(starts.map(({ label }) => label)).toEqual([
-      'Follow-up one', 'Follow-up two', 'Chained extra turn', 'Nested follow-up', 'ally · Ultimate',
-      'Recast', 'other · Ultimate', 'Action-end reaction',
+      'Follow-up one', 'Follow-up two', 'Action-end reaction', 'Chained extra turn', 'Nested follow-up',
+      'ally · Ultimate', 'Recast', 'other · Ultimate',
     ]);
     expect(history.filter(({ kind }) => kind === 'requestCompleted').map(({ cause }) => cause)).toEqual(starts.map(({ cause }) => cause));
-    const chain = starts[2]!.cause;
+    const chain = starts.find(({ label }) => label === 'Chained extra turn')!.cause;
     expect(history.filter(({ kind, label }) => kind === 'event' && label.startsWith('extraTurn')).map(({ label, cause, detail }) =>
       [label, { cause, request: (detail as { request: string }).request }])).toEqual([
       ['extraTurnStarted', { cause: expect.any(String), request: chain }], ['extraTurnEnded', { cause: chain, request: chain }],
@@ -95,9 +96,9 @@ describe('battle scheduler', () => {
     ] : [] }]);
     const battle = new BattleRuntime(definition, { mode: 'observed' });
     const hit = battle.advance().window!;
-    battle.queueUltimate('other', 'ultimate');
+    battle.queueUltimate('other', 'ultimate', battle.snapshot().window?.id);
     battle.submit(hit.id, 'no');
-    expect(battle.advance().window).toMatchObject({ origin: 'ultimateTarget', actor: 'other' });
+    expect(continuePostActions(battle).window).toMatchObject({ origin: 'ultimateTarget', actor: 'other' });
     const history = battle.history();
     expect(history.filter(({ kind }) => kind === 'damage' || kind === 'requestStarted').map(({ kind, label }) => [kind, label]))
       .toEqual([
@@ -129,7 +130,7 @@ describe('battle scheduler', () => {
       })),
     });
     expect(battle.advance().active).toBe('ally');
-    battle.queueUltimate('ally', 'ultimate');
+    battle.queueUltimate('ally', 'ultimate', battle.snapshot().window?.id);
     const target = battle.advance().window!;
     battle.submit(target.id, 'enemy');
     expect(battle.advance().status).toBe('waveCleared');

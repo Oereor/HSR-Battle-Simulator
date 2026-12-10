@@ -83,6 +83,7 @@ export interface Request {
   readonly steps?: readonly Step[];
   readonly skill?: string;
   readonly phase?: RequestWindow;
+  readonly scope?: 'attached';
   readonly priority?: RequestPriority;
   readonly actorPolicy?: 'ready' | 'living' | 'present';
   readonly eligible?: (view: BattleView) => boolean;
@@ -101,6 +102,7 @@ export interface PendingRequest {
   readonly stage: RequestStage;
   readonly phase: RequestWindow;
   readonly priority: RequestPriority;
+  readonly context?: ExecutionContext;
 }
 
 export interface BattleView {
@@ -124,15 +126,19 @@ export interface Fact {
   readonly kind: 'battleStarted' | 'turnStarted' | 'turnEnded' | 'skillStarted' | 'skillEnded' |
     'attackEnded' | 'damage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'hpChanged' | 'healed' |
     'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken' |
-    'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded' | 'entityDeparted' | 'toughnessChanged' | 'agChanged';
+    'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded' | 'entityDeparted' | 'toughnessChanged' | 'agChanged' | 'timelineAdjusted' | 'actionStarted' | 'actionCompleted' | 'actionSkipped';
   readonly actor?: string;
   readonly target?: string;
   readonly targets?: readonly string[];
   readonly category?: SkillCategory;
   readonly skill?: string;
+  readonly skillName?: string;
   readonly request?: string;
   readonly attack?: string;
+  readonly action?: string;
   readonly turn?: string;
+  readonly batch?: string;
+  readonly context?: ExecutionContext;
   readonly damageId?: string;
   readonly amount?: number;
   readonly nominalAmount?: number;
@@ -146,6 +152,23 @@ export interface Listener {
   readonly run: (event: Fact, view: BattleView) => readonly Effect[];
 }
 
+export interface ActionOrderRelation { readonly before: string; readonly after: string }
+
+export interface NaturalActionGroup {
+  readonly remainingAV: number;
+  readonly actions: readonly { readonly id: string; readonly entity: string; readonly effectiveSpeed: number;
+    readonly eligible: boolean }[];
+  readonly relations: readonly ActionOrderRelation[];
+  readonly candidates: readonly string[];
+}
+
+interface TimelineTarget { readonly entity: string; readonly ratio: number }
+
+export type TimelineAdjustment =
+  | { readonly kind: 'advanceBatch'; readonly targets: readonly TimelineTarget[]; readonly order?: readonly ActionOrderRelation[] }
+  | { readonly kind: 'breakDelay'; readonly targets: readonly TimelineTarget[]; readonly reason: 'base' | 'quantum' | 'imaginary' }
+  | { readonly kind: 'thawAdvance'; readonly targets: readonly TimelineTarget[] };
+
 export type Effect =
   | { readonly kind: 'points'; readonly amount: number; readonly actor?: string }
   | { readonly kind: 'pointLimit'; readonly amount: number }
@@ -156,7 +179,7 @@ export type Effect =
   | { readonly kind: 'loseHp'; readonly source: string; readonly target: string; readonly amount: number; readonly floor?: number }
   | { readonly kind: 'modifier'; readonly modifier: Modifier }
   | { readonly kind: 'removeModifier'; readonly id: string; readonly reason: string }
-  | { readonly kind: 'advance'; readonly entity: string; readonly ratio: number }
+  | TimelineAdjustment
   | { readonly kind: 'depart'; readonly entity: string; readonly reason: string }
   | { readonly kind: 'lockToughness'; readonly entity: string; readonly locked: boolean }
   | { readonly kind: 'spawn'; readonly entity: EntityDefinition; readonly ratio?: number }
@@ -273,28 +296,42 @@ export interface BattleDefinition {
 
 export interface ExecutionContext {
   readonly turn?: string;
+  readonly naturalTurn?: string;
+  readonly naturalActor?: string;
   readonly action?: string;
+  readonly parentAction?: string;
+  readonly actionKind?: ActionKind;
   readonly actor?: string;
+  readonly skill?: string;
+  readonly frame?: string;
+  readonly parentFrame?: string;
+  readonly position?: number;
+  readonly attack?: string;
+  readonly hit?: number;
   readonly request?: string;
   readonly requestKind?: InsertKind;
 }
 
 export interface InputWindow {
   readonly id: string;
-  readonly kind: 'skill' | 'target' | 'decision' | 'enemy';
+  readonly kind: 'skill' | 'target' | 'decision' | 'enemy' | 'postAction' | 'avTie';
   readonly label: string;
   readonly options: readonly Option[];
   readonly actor?: string;
-  readonly origin: 'naturalSkill' | 'insertSkill' | 'ordinaryTarget' | 'chainTarget' | 'ultimateTarget' | 'observation';
+  readonly origin: 'naturalSkill' | 'insertSkill' | 'ordinaryTarget' | 'chainTarget' | 'ultimateTarget' | 'observation' | 'postAction' | 'avTie';
   readonly ultimate: 'interrupt' | 'queue' | 'unavailable';
-  readonly context: ExecutionContext & { readonly frame?: string; readonly position?: number };
+  readonly context: ExecutionContext;
+  readonly ultimates?: readonly UltimateOption[];
 }
+
+export interface UltimateOption { readonly actor: string; readonly skill: string; readonly label: string }
 
 export interface TraceEntry {
   readonly sequence: number;
   readonly revision: number;
   readonly av: number;
   readonly cause: string;
+  readonly context: ExecutionContext;
   readonly kind: string;
   readonly label: string;
   readonly detail?: unknown;
@@ -342,9 +379,49 @@ export type BattleStatus = 'running' | 'waiting' | 'waveCleared' | 'defeat' | 'b
 export interface BattleSnapshot extends Omit<BattleView, 'stat' | 'explain' | 'modifiers'> {
   readonly status: BattleStatus;
   readonly window?: InputWindow;
-  readonly queue: readonly { readonly entity: string; readonly remainingAV: number }[];
+  readonly queue: readonly { readonly id: string; readonly entity: string; readonly remainingAV: number;
+    readonly effectiveSpeed: number; readonly eligible: boolean }[];
+  readonly actionOrder: ActionOrderProjection;
   readonly frames: readonly { readonly id: string; readonly label: string; readonly position: number;
     readonly context: ExecutionContext }[];
   readonly modifiers: readonly Omit<Modifier, 'resolved' | 'live' | 'listeners' | 'onRemove'>[];
   readonly diagnostic?: string;
+}
+
+export type ActionKind = 'natural' | 'system' | InsertKind;
+
+export interface ActionOrderProjection {
+  readonly naturalTurn?: { readonly id: string; readonly actor: string; readonly suspended: boolean;
+    readonly subsequent: readonly { readonly action: string; readonly request: string; readonly label: string }[] };
+  readonly current?: { readonly context: ExecutionContext; readonly label: string; readonly phase: string };
+  readonly suspended: readonly ExecutionContext[];
+  readonly pending: readonly (PendingRequest & { readonly runnable: boolean; readonly waiting?: string })[];
+  readonly natural: readonly NaturalActionGroup[];
+}
+
+export interface ActionHistoryRow {
+  readonly id: string;
+  readonly number: number;
+  readonly kind: ActionKind;
+  readonly av: number;
+  readonly deltaAV: number;
+  readonly label: string;
+  readonly context: ExecutionContext;
+  readonly firstTrace: number;
+  readonly trace: readonly number[];
+  readonly randomCount: number;
+  readonly continuations: readonly { readonly trace: number; readonly kind: 'actionSuspended' | 'actionResumed';
+    readonly position: number; readonly child?: string }[];
+  readonly damage: number;
+  readonly targets: readonly { readonly entity: string; readonly damage: number }[];
+  readonly resourceChanges: readonly { readonly trace: number; readonly fact: Fact }[];
+  readonly checkpoint?: string;
+}
+
+export interface BattleCheckpoint {
+  readonly id: string;
+  readonly boundary: 'opening' | 'action' | 'turnEnd' | 'cycle' | 'terminal';
+  readonly action: string;
+  readonly trace: number;
+  readonly snapshot: BattleSnapshot;
 }

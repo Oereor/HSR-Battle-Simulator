@@ -120,8 +120,9 @@ describe('Headless battle runtime', () => {
       ...original, entities: original.entities.map((entity) => ({ ...entity, initialAgRatio: 0 })),
     });
     const tied = battle.advance().window!;
-    expect(tied.options.map(({ id }) => id)).toEqual(['ally', 'target']);
-    battle.submit(tied.id, 'ally');
+    expect(tied.kind).toBe('avTie');
+    expect(tied.options.map(({ label }) => label)).toEqual(['ally', 'target']);
+    battle.submit(tied.id, tied.options[0]!.id);
     const allyInput = battle.advance().window!;
     battle.submit(allyInput.id, 'wait');
     const enemy = battle.advance();
@@ -144,13 +145,13 @@ describe('Headless battle runtime', () => {
       }, original.profiles[1]!],
     });
     const oldWindow = battle.advance().window!;
-    battle.queueUltimate('ally', 'ultimate');
+    battle.queueUltimate('ally', 'ultimate', battle.snapshot().window?.id);
     expect(battle.snapshot().entities[0]?.energy).toBe(100);
     const target = battle.advance().window!;
     expect(target.kind).toBe('target');
     expect(target).toMatchObject({ origin: 'ultimateTarget', ultimate: 'queue' });
     expect(() => battle.submit(oldWindow.id, 'wait')).toThrow();
-    expect(() => battle.queueUltimate('ally', 'ultimate')).toThrow();
+    expect(() => battle.queueUltimate('ally', 'ultimate', battle.snapshot().window?.id)).toThrow();
     expect(battle.snapshot().entities[0]?.energy).toBe(100);
     battle.submit(target.id, 'target');
     expect(battle.advance().entities[0]?.energy).toBe(0);
@@ -173,7 +174,7 @@ describe('Headless battle runtime', () => {
     const select = battle.advance().window!;
     battle.submit(select.id, 'basic');
     const old = battle.advance().window!;
-    battle.queueUltimate('ally', 'ultimate');
+    battle.queueUltimate('ally', 'ultimate', battle.snapshot().window?.id);
     const next = battle.advance().window!;
     expect(next).toMatchObject({ origin: 'ordinaryTarget', context: old.context, options: [{ id: 'other' }] });
     expect(() => battle.submit(old.id, 'other')).toThrow();
@@ -191,7 +192,7 @@ describe('Headless battle runtime', () => {
     });
     const old = battle.advance().window!;
     expect(old).toMatchObject({ kind: 'enemy', origin: 'naturalSkill', ultimate: 'interrupt' });
-    battle.queueUltimate('ally', 'ultimate');
+    battle.queueUltimate('ally', 'ultimate', battle.snapshot().window?.id);
     const next = battle.advance().window!;
     expect(next).toMatchObject({ kind: 'enemy', context: old.context });
     expect(next.id).not.toBe(old.id);
@@ -212,7 +213,7 @@ describe('Headless battle runtime', () => {
     }, { mode: 'observed' });
     const first = battle.advance().window!;
     expect(first).toMatchObject({ origin: 'observation', ultimate: 'queue' });
-    battle.queueUltimate('ally', 'ultimate');
+    battle.queueUltimate('ally', 'ultimate', battle.snapshot().window?.id);
     expect(battle.advance().window).toEqual(first);
     battle.submit(first.id, 'no');
     const second = battle.advance().window!;

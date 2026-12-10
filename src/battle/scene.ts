@@ -20,7 +20,7 @@ export function createWaveOneDefinition(): BattleDefinition {
   });
   const enemies = data.enemies.map((enemy, position) => enemyDefinition(enemy, position + 1));
   const opening: readonly Step[] = createOpening(data);
-  const version = ['wave-one-4', data.provenance.upstreamCommit, data.provenance.snapshotSha256,
+  const version = ['wave-one-5', data.provenance.upstreamCommit, data.provenance.snapshotSha256,
     data.provenance.mocSha256, data.provenance.playerRuntimeSha256].join(':');
   return {
     id: data.version, version, entities: [...players, ...enemies], opening,

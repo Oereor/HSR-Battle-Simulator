@@ -77,7 +77,8 @@ export function breakStatus(view: BattleView, cause: BreakOrigin, target: Entity
   return [
     ...(previous ? [{ kind: 'removeModifier' as const, id: previous.id, reason: 'replaced' }] : []),
     { kind: 'modifier', modifier },
-    ...(rule.delay ? [{ kind: 'advance' as const, entity: holder, ratio: -rule.delay * (1 + cause.breakEffect) }] : []),
+    ...(rule.delay ? [{ kind: 'breakDelay' as const, reason: element === 'imaginary' ? 'imaginary' as const : 'quantum' as const,
+      targets: [{ entity: holder, ratio: -rule.delay * (1 + cause.breakEffect) }] }] : []),
   ];
 }
 

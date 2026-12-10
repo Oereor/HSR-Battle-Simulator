@@ -1,11 +1,12 @@
+import { projectActionHistory } from './presentation.js';
 import { breakProbability, breakStatus, breakStatusName, captureBreak, resolveBreak } from './break.js';
 import type { BreakOrigin } from './break.js';
 import { criticalChance, resolveHit } from './hit.js';
-import { activeRequest, alive, applyEffect, BattleState, bounded, entityAt, fullAG, putEntity, removeModifier, updateRequest } from './state.js';
+import { activeRequest, alive, applyEffect, BattleState, bounded, entityAt, putEntity, removeModifier, updateRequest } from './state.js';
 import type { Publish, RequestRecord, State } from './state.js';
 import type {
-  Attack, BattleDefinition, BattleSnapshot, BattleStatus, DamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
-  Listener, Mode, Modifier, Option, RequestPriority, Skill, Step, TraceEntry,
+  ActionOrderProjection, Attack, BattleCheckpoint, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, DamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
+  Listener, Mode, Modifier, Option, RequestPriority, Skill, Step, TraceEntry, UltimateOption,
 } from './types.js';
 
 interface Intent { readonly actor: string; readonly skill: Skill; readonly target?: string }
@@ -20,20 +21,22 @@ type Instruction = Step
   | { readonly kind: 'beginRequest'; readonly id: string }
   | { readonly kind: 'startSkill' | 'finishSkill'; readonly intent: Intent };
 
-type Insertion = { readonly kind: 'turnStart' | 'attackEnd' | 'skillEnd' | 'resumeInput' | 'exclusiveEnd' | 'idle';
+type Insertion = { readonly kind: 'turnStart' | 'attackEnd' | 'actionEnd' | 'resumeInput' | 'exclusiveEnd' | 'idle';
   readonly attack?: string };
 
 interface AbilityFrame {
   readonly kind: 'ability';
   readonly id: string;
   readonly label: string;
-  readonly context: ExecutionContext;
+  context: ExecutionContext;
   readonly steps: readonly Instruction[];
   position: number;
   insertion?: Insertion;
   resume?: Instruction;
   exclusive?: boolean;
   requestRoot?: string;
+  actionRoot?: 'natural' | 'inserted';
+  started?: boolean;
 }
 
 interface AttackFrame {
@@ -62,9 +65,28 @@ interface PendingInput {
   readonly resume?: Instruction;
 }
 
-type ReplayInput =
-  | { readonly tick: number; readonly kind: 'choice'; readonly window: string; readonly selected: string }
-  | { readonly tick: number; readonly kind: 'ultimate'; readonly actor: string; readonly skill: string };
+interface ReplayPosition {
+  readonly tick: number;
+  readonly revision: number;
+  readonly trace: number;
+  readonly context: ExecutionContext;
+  readonly window?: { readonly id: string; readonly kind: InputWindow['kind']; readonly options: readonly string[] };
+  readonly ultimates: readonly { readonly actor: string; readonly skill: string }[];
+}
+
+export type ReplayInput = ReplayPosition & (
+  | { readonly kind: 'choice' | 'continue'; readonly selected: string }
+  | { readonly kind: 'ultimate'; readonly actor: string; readonly skill: string }
+);
+
+function sameReplayValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const left = Object.entries(a);
+  const right = b as Record<string, unknown>;
+  return left.length === Object.keys(right).length &&
+    left.every(([key, value]) => Object.hasOwn(right, key) && sameReplayValue(value, right[key]));
+}
 
 export interface BattleOptions {
   readonly mode?: Mode;
@@ -73,7 +95,7 @@ export interface BattleOptions {
 }
 
 export interface BattleReplay {
-  readonly schema: 1;
+  readonly schema: 2;
   readonly scenario: string;
   readonly version: string;
   readonly mode: Mode;
@@ -82,8 +104,11 @@ export interface BattleReplay {
   readonly end: number;
   readonly endTrace: number;
   readonly endStatus: BattleStatus;
+  readonly endPosition: ReplayPosition;
   readonly inputs: readonly ReplayInput[];
 }
+
+interface HistoricalState { readonly checkpoint: BattleCheckpoint; readonly view: BattleView }
 
 interface Subscription {
   readonly listener: Listener;
@@ -108,14 +133,21 @@ export class BattleRuntime {
   private readonly frames: Frame[] = [];
   private readonly trace: TraceEntry[] = [];
   private readonly inputs: ReplayInput[] = [];
+  private readonly checkpoints = new Map<string, HistoricalState>();
+  private readonly checkpointsByAction = new Map<string, string>();
+  private readonly suspendedActions = new Set<string>();
+  private checkpointDue: { boundary: BattleCheckpoint['boundary']; action: string } | undefined;
   private readonly mode: Mode;
   private readonly seed: number;
   private readonly budget: number;
   private randomState: number;
   private dispatch: Dispatch | undefined;
   private pending: PendingInput | undefined;
+  private natural: ExecutionContext | undefined;
+  private completedBoundary: ExecutionContext | undefined;
   private blockedTurn = false;
   private frozenTurn = false;
+  private skippedNatural = false;
   private id = 0;
   private turnId = 0;
   private tick = 0;
@@ -136,7 +168,7 @@ export class BattleRuntime {
     }
     for (const entity of definition.entities) this.profile(entity.profile);
     this.store = new BattleState(definition);
-    this.push('进战', definition.opening);
+    this.push('进战', definition.opening, { action: 'system:opening', actionKind: 'system' });
     this.commit('battle', (draft, publish) => {
       publish({ kind: 'battleStarted' });
       for (const { definition: entity } of draft.entities.values()) publish({ kind: 'entitySpawned', target: entity.id });
@@ -144,10 +176,16 @@ export class BattleRuntime {
   }
 
   snapshot(): BattleSnapshot {
-    const { revision, av, cycle, entities, modifiers, points, pointLimit, active, requests } = this.store.view();
-    return structuredClone({
+    return structuredClone(this.readSnapshot());
+  }
+
+  private readSnapshot(view = this.store.view()): BattleSnapshot {
+    const { revision, av, cycle, entities, modifiers, points, pointLimit, active, requests } = view;
+    const actionOrder = this.actionOrder();
+    return {
       revision, av, cycle, entities, points, pointLimit, requests, ...(active === undefined ? {} : { active }),
-      status: this.status, queue: this.queue(),
+      status: this.status, actionOrder,
+      queue: actionOrder.natural.flatMap(({ remainingAV, actions }) => actions.map((action) => ({ ...action, remainingAV }))),
       frames: this.frames.map(({ id, label, position, context }) => ({ id, label, position, context })),
       modifiers: modifiers.map((modifier) => {
         const visible = { ...modifier };
@@ -159,14 +197,23 @@ export class BattleRuntime {
       }),
       ...(this.pending ? { window: this.pending.window } : {}),
       ...(this.diagnostic ? { diagnostic: this.diagnostic } : {}),
-    });
+    };
   }
 
-  inspect(entity: string) {
-    const { definition } = entityAt(this.store.current(), entity);
+  actionHistory() {
+    return structuredClone(projectActionHistory(this.trace, this.checkpointsByAction));
+  }
+
+  checkpoint(id: string): BattleCheckpoint | undefined {
+    return structuredClone(this.checkpoints.get(id)?.checkpoint);
+  }
+
+  inspect(entity: string, checkpoint?: string) {
+    const view = checkpoint === undefined ? this.store.view() : this.checkpoints.get(checkpoint)?.view;
+    const definition = view?.entities.find(({ definition }) => definition.id === entity)?.definition;
+    if (!view || !definition) throw new Error('检查点或实体不存在');
     return structuredClone(Object.keys(definition.stats).map((key) => {
       const stat = key as keyof typeof definition.stats;
-      const view = this.store.view();
       return {
         effective: view.explain({ entity, stat, view: 'effective' }),
         ...(definition.stats[stat]?.white === undefined ? {} : { white: view.stat(entity, stat, 'white') }),
@@ -177,13 +224,22 @@ export class BattleRuntime {
     }));
   }
 
+  private saveCheckpoint(boundary: BattleCheckpoint['boundary'], action: string, context?: ExecutionContext): void {
+    const id = 'checkpoint:' + action;
+    const view = this.store.view();
+    const trace = this.record('checkpoint', boundary, id, undefined, context).sequence;
+    const checkpoint = { id, boundary, action, trace, snapshot: this.readSnapshot(view) };
+    this.checkpoints.set(id, { checkpoint, view });
+    this.checkpointsByAction.set(action, id);
+  }
+
   history(): readonly TraceEntry[] {
     return structuredClone(this.trace);
   }
 
-  ultimateOptions(): readonly { readonly actor: string; readonly skill: string; readonly label: string }[] {
+  ultimateOptions(): readonly UltimateOption[] {
     if (this.status !== 'running' && this.status !== 'waiting') return [];
-    if (this.pending?.window.ultimate === 'unavailable') return [];
+    if (this.pending?.window.ultimate === 'unavailable' || !this.livingEnemy()) return [];
     const reserved = new Set(this.store.view().requests.filter(({ kind }) => kind === 'ultimate').map(({ actor }) => actor));
     return this.store.view().entities.flatMap((entity) => {
       const { id: actor, team, profile } = entity.definition;
@@ -193,7 +249,8 @@ export class BattleRuntime {
     });
   }
 
-  queueUltimate(actor: string, skill: string): void {
+  queueUltimate(actor: string, skill: string, window?: string): void {
+    if (window !== this.pending?.window.id) throw new Error('输入窗口已过期，或缺少当前窗口身份');
     const option = this.ultimateOptions().find((entry) => entry.actor === actor && entry.skill === skill);
     if (!option) throw new Error('当前不能排入该终结技');
     const pending = this.pending;
@@ -201,14 +258,19 @@ export class BattleRuntime {
     if (pending?.resume && (frame?.kind !== 'ability' || frame.id !== pending.window.context.frame)) {
       throw new Error('输入窗口缺少继续位置');
     }
-    this.apply(pending?.window.id ?? 'ultimateIntent', [{ kind: 'enqueue', request: { kind: 'ultimate', actor, skill, label: option.label } }]);
-    this.inputs.push({ tick: this.tick, kind: 'ultimate', actor, skill });
+    const position = this.position();
+    this.apply(pending?.window.id ?? 'ultimateIntent', [{ kind: 'enqueue', request: { kind: 'ultimate', actor, skill, label: option.label } }], position.context);
+    this.inputs.push({ ...position, kind: 'ultimate', actor, skill });
+    this.record('ultimateIntent', option.label, window ?? 'ultimateIntent', { actor, skill }, position.context);
+    if (pending?.window.kind === 'postAction') {
+      this.pending = { ...pending, window: { ...pending.window, ultimates: this.ultimateOptions() } };
+    }
     if (pending?.resume && frame?.kind === 'ability') {
       frame.resume = pending.resume;
       frame.insertion = { kind: 'resumeInput' };
       this.pending = undefined;
       this.status = 'running';
-      this.record('windowSuspended', pending.window.label, pending.window.id, pending.window.context);
+      this.record('windowSuspended', pending.window.label, pending.window.id, pending.window.context, pending.window.context);
     }
   }
 
@@ -217,10 +279,14 @@ export class BattleRuntime {
     if (!pending || pending.window.id !== window || !pending.window.options.some(({ id }) => id === selected)) {
       throw new Error('输入窗口已过期，或选项当前不合法');
     }
+    const position = this.position();
     this.pending = undefined;
     this.status = 'running';
-    this.inputs.push({ tick: this.tick, kind: 'choice', window, selected });
-    this.record('choice', pending.window.label, window, { selected });
+    const kind = pending.window.kind === 'postAction' ? 'continue' : 'choice';
+    this.inputs.push({ ...position, kind, selected });
+    const natural = pending.window.kind === 'avTie' ? this.store.current().timeline.entityForAction(selected) : undefined;
+    const context = natural ? { action: selected, actor: natural, actionKind: 'natural' as const } : position.context;
+    this.record(kind, pending.window.label, window, { selected }, context);
     try {
       pending.select(selected);
     } catch (error) {
@@ -240,13 +306,13 @@ export class BattleRuntime {
 
   exportReplay(): BattleReplay {
     return structuredClone({
-      schema: 1, scenario: this.definition.id, version: this.definition.version, mode: this.mode, seed: this.seed,
-      budget: this.budget, end: this.tick, endTrace: this.trace.length, endStatus: this.status, inputs: this.inputs,
+      schema: 2, scenario: this.definition.id, version: this.definition.version, mode: this.mode, seed: this.seed,
+      budget: this.budget, end: this.tick, endTrace: this.trace.length, endStatus: this.status, endPosition: this.position(), inputs: this.inputs,
     });
   }
 
   static replay(definition: BattleDefinition, replay: BattleReplay): BattleRuntime {
-    if (replay.schema !== 1 || replay.scenario !== definition.id || replay.version !== definition.version ||
+    if (replay.schema !== 2 || replay.scenario !== definition.id || replay.version !== definition.version ||
       !Number.isSafeInteger(replay.end) || replay.end < 0 || replay.end > replay.budget + 1 || !Array.isArray(replay.inputs)) {
       throw new Error('回放场景、版本或执行范围不匹配');
     }
@@ -257,14 +323,45 @@ export class BattleRuntime {
       if (battle.tick !== tick) throw new Error(`回放缺少窗口 ${battle.pending?.window.id ?? '输入'} 的选择`);
     };
     for (const input of replay.inputs) {
+      if (!input || typeof input !== 'object') throw new Error('回放含无效输入');
+      const { kind, ...fields } = input;
       reach(input.tick);
-      if (input.kind === 'choice') battle.submit(input.window, input.selected);
-      else if (input.kind === 'ultimate') battle.queueUltimate(input.actor, input.skill);
-      else throw new Error('回放含未知输入');
+      if (kind === 'ultimate' && 'actor' in fields && 'skill' in fields) {
+        const { actor, skill, ...position } = fields;
+        if (!sameReplayValue(battle.position(), position)) throw new Error('回放输入上下文不匹配');
+        battle.queueUltimate(actor, skill, position.window?.id);
+      } else if ((kind === 'choice' || kind === 'continue') && 'selected' in fields) {
+        const { selected, ...position } = fields;
+        if (!position.window || (kind === 'continue') !== (position.window.kind === 'postAction') ||
+            !sameReplayValue(battle.position(), position)) throw new Error('回放输入上下文不匹配');
+        battle.submit(position.window.id, selected);
+      } else throw new Error('回放含未知输入');
     }
     reach(replay.end);
-    if (battle.status !== replay.endStatus || battle.trace.length !== replay.endTrace) throw new Error('回放结束检查点不匹配');
+    if (battle.status !== replay.endStatus || battle.trace.length !== replay.endTrace || !sameReplayValue(battle.position(), replay.endPosition)) throw new Error('回放结束检查点不匹配');
     return battle;
+  }
+
+  private position(): ReplayPosition {
+    const window = this.pending?.window;
+    return {
+      tick: this.tick, revision: this.store.view().revision, trace: this.trace.length,
+      context: window?.context ?? this.execution(),
+      ...(window ? { window: { id: window.id, kind: window.kind, options: window.options.map(({ id }) => id) } } : {}),
+      ultimates: this.ultimateOptions().map(({ actor, skill }) => ({ actor, skill })),
+    };
+  }
+
+  private livingEnemy(): boolean {
+    return [...this.store.current().entities.values()].some(({ definition, hp, departed }) =>
+      definition.team === 'enemy' && hp > 0 && !departed);
+  }
+
+  private execution(): ExecutionContext {
+    const frame = this.frames.at(-1);
+    return frame ? { ...frame.context, frame: frame.id, position: frame.position,
+      ...(frame.kind === 'attack' ? { attack: frame.id, hit: frame.position + 1 } : {}) } :
+      this.completedBoundary ?? this.natural ?? {};
   }
 
   private profile(id: string): EntityProfile {
@@ -273,34 +370,35 @@ export class BattleRuntime {
     return profile;
   }
 
-  private record(kind: string, label: string, cause: string, detail?: unknown): TraceEntry {
+  private record(kind: string, label: string, cause: string, detail?: unknown, context = this.execution()): TraceEntry {
     const { av, revision } = this.store.view();
-    const entry = { sequence: this.trace.length + 1, av, revision, cause, kind, label, ...(detail === undefined ? {} : { detail }) };
+    const entry = { sequence: this.trace.length + 1, av, revision, cause, context, kind, label, ...(detail === undefined ? {} : { detail }) };
     this.trace.push(entry);
     return entry;
   }
 
-  private publish(facts: readonly Fact[]): void {
-    for (const fact of facts) {
+  private publish(facts: readonly Fact[], context = this.execution()): void {
+    for (const input of facts) {
+      const fact = { ...input, context: input.context && Object.keys(input.context).length ? input.context : context };
       const { modifier, ...fields } = fact;
-      this.record('event', fact.kind, fact.cause, { ...fields, ...(modifier ? { modifier: modifier.id } : {}) });
+      this.record('event', fact.kind, fact.cause, { ...fields, ...(modifier ? { modifier: modifier.id } : {}) }, fact.context);
       if (fact.kind === 'requestCancelled') {
         const request = this.store.current().requests.find(({ id }) => id === fact.request);
-        if (request) this.record('requestCancelled', request.label, request.id, { source: request.cause, reason: fact.reason });
+        if (request) this.record('requestCancelled', request.label, request.id, { source: request.cause, reason: fact.reason }, fact.context);
       }
       this.events.push(fact);
     }
   }
 
-  private commit(cause: string, operation: (draft: State, publish: Publish) => void): void {
-    this.publish(this.store.commit(cause, operation));
+  private commit(cause: string, operation: (draft: State, publish: Publish) => void, context = this.execution()): void {
+    this.publish(this.store.commit(cause, operation, context), context);
   }
 
-  private apply(cause: string, effects: readonly Effect[]): void {
+  private apply(cause: string, effects: readonly Effect[], context = this.execution()): void {
     if (effects.length === 0) return;
     for (const effect of effects) if (effect.kind === 'spawn') this.profile(effect.entity.profile);
-    this.publish(this.store.effects(cause, effects));
-    this.record('commit', effects.map(({ kind }) => kind).join(', '), cause, this.effectDetails(effects));
+    this.publish(this.store.effects(cause, effects, context), context);
+    this.record('commit', effects.map(({ kind }) => kind).join(', '), cause, this.effectDetails(effects), context);
   }
 
   private effectDetails(effects: readonly Effect[]): unknown {
@@ -321,12 +419,14 @@ export class BattleRuntime {
   }
 
   private push(label: string, steps: readonly Instruction[], context = this.frames.at(-1)?.context ?? {}): AbilityFrame {
-    const frame: AbilityFrame = { kind: 'ability', id: `frame:${++this.id}`, label, steps, position: 0, context };
+    const parent = this.frames.at(-1);
+    const frame: AbilityFrame = { kind: 'ability', id: `frame:${++this.id}`, label, steps, position: 0,
+      context: { ...context, ...(parent ? { parentFrame: parent.id } : {}) } };
     this.frames.push(frame);
     return frame;
   }
 
-  private open(kind: InputWindow['kind'], label: string, options: readonly Option[], select: Selection, policy: InputPolicy, actor?: string) {
+  private open(kind: InputWindow['kind'], label: string, options: readonly Option[], select: Selection, policy: InputPolicy, actor?: string, boundContext?: ExecutionContext) {
     if (options.length === 0 || new Set(options.map(({ id }) => id)).size !== options.length) {
       throw new Error(`没有有效且唯一的输入选项：${label}`);
     }
@@ -338,27 +438,30 @@ export class BattleRuntime {
       frame.insertion = { kind: 'resumeInput' };
       return;
     }
-    const context = frame ? { ...frame.context, frame: frame.id, position: frame.position } : {};
+    const context = boundContext ?? this.execution();
     const ultimate = policy.ultimate === 'interrupt' && !resume ? 'queue' : policy.ultimate;
     const window = { id: `window:${++this.id}`, kind, label, options, context, origin: policy.origin, ultimate,
+      ...(kind === 'postAction' ? { ultimates: this.ultimateOptions() } : {}),
       ...(actor === undefined ? {} : { actor }) };
     this.pending = { window, select, ...(resume === undefined ? {} : { resume }) };
     this.status = 'waiting';
-    this.record('window', label, window.id, window);
+    this.record('window', label, window.id, window, context);
   }
 
   private random(label: string, options: readonly Option[], select: Selection, probability?: number): void {
     const id = `decision:${++this.id}`;
     if (options.length === 0) throw new Error(`没有合法随机结果：${label}`);
+    const distribution = options.map(({ id, label }) => ({ id, label,
+      probability: options.length === 1 ? 1 : probability === undefined ? 1 / options.length : id === 'yes' ? probability : 1 - probability }));
     if (options.length === 1) {
       const selected = options[0]!.id;
-      this.record('decision', label, id, { selected, options, probability });
+      this.record('decision', label, id, { selected, options, probability, distribution });
       select(selected);
       return;
     }
     if (this.mode === 'observed') {
       this.open('decision', label, options, (selected) => {
-        this.record('decision', label, id, { selected, options, probability });
+        this.record('decision', label, id, { selected, options, probability, distribution });
         select(selected);
       }, { origin: 'observation', ultimate: 'queue' });
       return;
@@ -366,7 +469,7 @@ export class BattleRuntime {
     this.randomState = (Math.imul(this.randomState, 1664525) + 1013904223) >>> 0;
     const roll = this.randomState / 0x100000000;
     const selected = probability === undefined ? options[Math.floor(roll * options.length)]!.id : roll < probability ? 'yes' : 'no';
-    this.record('decision', label, id, { selected, options, probability, roll });
+    this.record('decision', label, id, { selected, options, probability, distribution, roll });
     select(selected);
   }
 
@@ -407,7 +510,7 @@ export class BattleRuntime {
     const { fact, candidates } = this.dispatch;
     const candidate = candidates[this.dispatch.position++];
     if (!candidate) this.dispatch = undefined;
-    else if (candidate.active()) this.apply(fact.id, candidate.listener.run(fact, this.store.view()));
+    else if (candidate.active()) this.apply(fact.id, candidate.listener.run(fact, this.store.view()), fact.context);
     return true;
   }
 
@@ -455,6 +558,7 @@ export class BattleRuntime {
     const request = this.currentRequest(this.frames.at(-1)?.context.request);
     if (this.inactive(actor) || request && !this.requestEligible(request)) {
       if (request) this.cancelRequest(request, '行动者已失去执行资格');
+      else if (natural) this.skipNatural('无法行动');
       return;
     }
     const entity = entityAt(this.store.current(), actor);
@@ -482,7 +586,8 @@ export class BattleRuntime {
     const cause = frame.id;
     switch (instruction.kind) {
       case 'selectSkill':
-        if (!instruction.natural || !this.blockedTurn) this.selection(instruction.actor, instruction.natural ?? false);
+        if (instruction.natural && (this.blockedTurn || this.inactive(instruction.actor))) this.skipNatural('无法行动');
+        else this.selection(instruction.actor, instruction.natural ?? false);
         return;
       case 'settleTurnStart':
         this.settleTurnStart(instruction.actor);
@@ -519,7 +624,12 @@ export class BattleRuntime {
           else throw new Error(`技能或目标不再合法：${skill.name}`);
           return;
         }
-        this.beginRequest(request, cause, instruction.intent);
+        const root = this.frames.findLast((entry): entry is AbilityFrame =>
+          entry.kind === 'ability' && entry.actionRoot !== undefined && entry.context.action === frame.context.action);
+        const context = { ...this.execution(), skill: skill.id };
+        if (root) root.context = { ...root.context, skill: skill.id };
+        frame.context = { ...frame.context, skill: skill.id };
+        this.beginRequest(request, cause, instruction.intent, context);
         this.push(skill.name, [
           { kind: 'compute', run: (view) => skill.plan(view, actor, target) }, { kind: 'finishSkill', intent: instruction.intent },
         ]);
@@ -530,7 +640,6 @@ export class BattleRuntime {
         this.commit(cause, (_draft, publish) => publish({
           kind: 'skillEnded', actor, category: skill.category, skill: skill.id, ...(target === undefined ? {} : { target }),
         }));
-        frame.insertion = { kind: 'skillEnd' };
         return;
       }
       case 'compute': {
@@ -581,6 +690,7 @@ export class BattleRuntime {
   private hit(frame: AttackFrame): void {
     const hit = frame.attack.hits[frame.position];
     if (!hit) {
+      const context = this.execution();
       this.frames.pop();
       if (frame.attack.damageKind !== 'additional' && frame.attack.damageKind !== 'dot') {
         this.commit(frame.id, (draft, publish) => {
@@ -593,7 +703,7 @@ export class BattleRuntime {
             kind: 'attackEnded', actor: frame.attack.actor, attack: frame.id, category: frame.attack.category, targets: [...frame.targets],
             ...(frame.attack.followUpTarget === undefined ? {} : { target: frame.attack.followUpTarget }),
           });
-        });
+        }, context);
         const parent = this.frames.at(-1);
         if (parent?.kind === 'ability') parent.insertion = { kind: 'attackEnd', attack: frame.id };
       }
@@ -625,7 +735,7 @@ export class BattleRuntime {
       }
       const after = hit.after;
       if (after) steps.push({ kind: 'compute', run: (view) => alive(this.store.current(), target) ? after(view, target) : [] });
-      if (steps.length > 0) this.push('命中后', steps);
+      if (steps.length > 0) this.push('命中后', steps, { ...frame.context, attack: frame.id, hit: number });
     });
   }
 
@@ -649,7 +759,7 @@ export class BattleRuntime {
       notify();
       return;
     }
-    this.apply(damage, [{ kind: 'advance', entity: target, ratio: -0.25 }]);
+    this.apply(damage, [{ kind: 'breakDelay', reason: 'base', targets: [{ entity: target, ratio: -0.25 }] }]);
     const attacker = entityAt(state, actor);
     const probability = breakProbability(this.store.view(), origin, attacker, entityAt(state, target));
     this.chance(breakStatusName(element) + ' · 效果命中', probability, (applied) => {
@@ -684,7 +794,8 @@ export class BattleRuntime {
     if (modifier.breakEffect.element === 'ice' && alive(this.store.current(), modifier.holder)) {
       this.blockedTurn = true;
       this.frozenTurn = true;
-      this.apply(id, [{ kind: 'advance', entity: modifier.holder, ratio: 0.5 }]);
+      this.skipNatural('冻结');
+      this.apply(id, [{ kind: 'thawAdvance', targets: [{ entity: modifier.holder, ratio: 0.5 }] }]);
     }
   }
 
@@ -740,7 +851,11 @@ export class BattleRuntime {
     this.apply(entry.id, [{ kind: 'cancelRequest', id: entry.id, reason }]);
   }
 
-  private beginRequest(entry: RequestRecord | undefined, cause: string, intent?: Intent): void {
+  private beginRequest(entry: RequestRecord | undefined, cause: string, intent?: Intent, context = this.execution()): void {
+    const root = this.frames.findLast((frame): frame is AbilityFrame => frame.kind === 'ability' &&
+      frame.actionRoot !== undefined && frame.context.action === context.action &&
+      (entry ? frame.requestRoot === entry.id : frame.actionRoot === 'natural'));
+    if (root) root.started = true;
     this.commit(cause, (draft, publish) => {
       if (entry) {
         updateRequest(draft, entry.id, 'executing');
@@ -748,17 +863,19 @@ export class BattleRuntime {
           publish({ kind: 'extraTurnStarted', actor: entry.actor, request: entry.id, turn: `extraTurn:${entry.sequence}` });
         }
       }
+      if (root && context.action) publish({ kind: 'actionStarted', action: context.action, ...(context.actor ? { actor: context.actor } : {}),
+        ...(context.turn ? { turn: context.turn } : {}), ...(context.request ? { request: context.request } : {}) });
       if (intent) {
         const { actor, skill, target } = intent;
         if (skill.energyCost !== undefined) applyEffect(draft, { kind: 'energy', entity: actor, amount: -skill.energyCost }, cause, publish);
-        publish({ kind: 'skillStarted', actor, category: skill.category, skill: skill.id,
+        publish({ kind: 'skillStarted', actor, category: skill.category, skill: skill.id, skillName: skill.name,
           ...(entry ? { request: entry.id } : {}), ...(target === undefined ? {} : { target }) });
       }
-    });
-    if (entry) this.record('requestStarted', entry.label, entry.id, { source: entry.cause, kind: entry.kind });
+    }, context);
+    if (entry) this.record('requestStarted', entry.label, entry.id, { source: entry.cause, kind: entry.kind }, context);
   }
 
-  private finishRequest(id: string): void {
+  private finishRequest(id: string, context: ExecutionContext): void {
     const entry = this.currentRequest(id);
     if (!entry) return;
     if (entry.stage !== 'executing') {
@@ -770,23 +887,77 @@ export class BattleRuntime {
       if (entry.kind === 'extra') {
         publish({ kind: 'extraTurnEnded', actor: entry.actor, request: entry.id, turn: `extraTurn:${entry.sequence}` });
       }
-    });
-    this.record('requestCompleted', entry.label, entry.id, { source: entry.cause, kind: entry.kind });
+    }, context);
+    this.record('requestCompleted', entry.label, entry.id, { source: entry.cause, kind: entry.kind }, context);
+  }
+
+  private readyRequests(insertion: Insertion): readonly RequestRecord[] {
+    const exclusive = this.frames.some((frame) => frame.kind === 'attack' || frame.exclusive);
+    const waiters = this.store.current().requests.filter(({ stage }) => stage === 'queued');
+    const attached = insertion.attack ? waiters.filter(({ phase }) => typeof phase === 'object' && phase.afterAttack === insertion.attack) : [];
+    const ordinary = exclusive || insertion.kind === 'attackEnd' ? [] : waiters.filter(({ phase }) =>
+      phase === 'open' || phase === 'actionEnd' && (insertion.kind === 'actionEnd' || insertion.kind === 'idle'));
+    return [...attached, ...ordinary.toSorted((a, b) => priorities[a.priority] - priorities[b.priority] || a.sequence - b.sequence)];
+  }
+
+  private requestSkill({ request, actor }: RequestRecord): Skill | undefined {
+    return request.skill === undefined ? undefined :
+      this.profile(entityAt(this.store.current(), actor).definition.profile).skills.find(({ id }) => id === request.skill);
+  }
+
+  private canStart(entry: RequestRecord, skill = this.requestSkill(entry)): boolean {
+    return this.requestEligible(entry) && (entry.request.skill === undefined || skill !== undefined && this.legal(entry.actor, skill));
+  }
+
+  private actionOrder(): ActionOrderProjection {
+    const frame = this.frames.at(-1);
+    const window = this.pending?.window;
+    const boundary = this.completedBoundary;
+    const context = window?.context ?? boundary ?? this.execution();
+    const insertion = boundary || window?.kind === 'postAction' ? { kind: 'actionEnd' } as const :
+      window?.ultimate === 'interrupt' ? { kind: 'resumeInput' } as const :
+        !frame ? { kind: 'idle' } as const : frame.kind === 'ability' ? frame.insertion : undefined;
+    const ready = insertion ? this.readyRequests(insertion) : [];
+    const requests = this.store.view().requests;
+    const readyIds = new Set(ready.map(({ id }) => id));
+    const byId = new Map(requests.map((request) => [request.id, request]));
+    const pending = [...ready.map(({ id }) => byId.get(id)!), ...requests.filter(({ id }) => !readyIds.has(id))]
+      .map((request) => {
+        const entry = this.currentRequest(request.id)!;
+        const eligible = request.stage === 'queued' && this.canStart(entry);
+        const runnable = eligible && readyIds.has(request.id) && !window;
+        const waiting = runnable ? undefined : request.stage !== 'queued' ? request.stage :
+          !eligible ? '当前资格不足' : window ? '等待输入' : typeof request.phase === 'object' ?
+            `等待攻击 ${request.phase.afterAttack}` : request.phase === 'actionEnd' ? '等待行动结束' : '等待插入边界';
+        return { ...request, runnable, ...(waiting === undefined ? {} : { waiting }) };
+      });
+    const suspended = [...new Map(this.frames.filter(({ context: parent }) =>
+      parent.action && parent.action !== context.action && this.suspendedActions.has(parent.action))
+      .map(({ context: parent }) => [parent.action, parent])).values()];
+    const natural = this.natural?.turn && this.natural.actor ? {
+      id: this.natural.turn, actor: this.natural.actor,
+      suspended: context.naturalTurn === this.natural.turn && (context.turn !== this.natural.turn || !!context.request),
+      subsequent: pending.filter(({ kind, actor, stage }) => kind === 'extraAction' && actor === this.natural?.actor &&
+        stage !== 'executing').map(({ id, sequence, label }) => ({ action: 'insertedAction:' + sequence, request: id, label })),
+    } : undefined;
+    return {
+      ...(natural ? { naturalTurn: natural } : {}),
+      ...(frame || boundary || window && context.action ? { current: {
+        context,
+        label: window?.label ?? (boundary ? '行动完成' : frame?.label ?? ''),
+        phase: window?.origin ?? (boundary ? 'completed' : frame?.kind === 'attack' ? 'attack' : 'executing'),
+      } } : {}),
+      suspended, pending, natural: this.store.current().timeline.project(),
+    };
   }
 
   private request(insertion: Insertion): boolean {
-    const exclusive = this.frames.some((frame) => frame.kind === 'attack' || frame.exclusive);
-    const waiters = this.store.current().requests.filter(({ stage }) => stage === 'queued');
-    const attached = waiters.find(({ phase }) => typeof phase === 'object' && phase.afterAttack === insertion.attack);
-    const next = attached ?? (exclusive ? undefined : waiters.filter(({ phase }) => phase === 'open' ||
-      phase === 'actionEnd' && (insertion.kind === 'skillEnd' || insertion.kind === 'idle'))
-      .toSorted((a, b) => priorities[a.priority] - priorities[b.priority] || a.sequence - b.sequence)[0]);
+    const next = this.readyRequests(insertion)[0];
     if (!next) return false;
 
     const { request } = next;
-    const skill = request.skill === undefined ? undefined :
-      this.profile(entityAt(this.store.current(), next.actor).definition.profile).skills.find(({ id }) => id === request.skill);
-    if (!this.requestEligible(next) || request.skill !== undefined && (!skill || !this.legal(next.actor, skill))) {
+    const skill = this.requestSkill(next);
+    if (!this.canStart(next, skill)) {
       this.cancelRequest(next, '请求已失去执行资格');
       return true;
     }
@@ -795,82 +966,133 @@ export class BattleRuntime {
       : skill ? [{ kind: 'prepareSkill', actor: next.actor, skill } as const]
         : [{ kind: 'selectSkill', actor: next.actor } as const];
     this.updateRequestStage(next, 'preparing');
-    const parent = this.frames.at(-1)?.context;
-    const frame = this.push(next.label, steps, {
-      ...parent, actor: next.actor, action: `insertedAction:${next.sequence}`, request: next.id, requestKind: next.kind,
-      ...(next.kind === 'extra' ? { turn: `extraTurn:${next.sequence}` } : {}),
-    });
+    const parent = this.frames.at(-1);
+    const resumed = parent?.context;
+    const standalone = request.scope !== 'attached' && typeof request.phase !== 'object';
+    const frame = this.push(next.label, steps, standalone ? {
+      ...(this.natural ? { naturalTurn: this.natural.turn!, naturalActor: this.natural.actor! } : {}),
+      ...(resumed?.action ? { parentAction: resumed.action } : {}),
+      ...(next.kind === 'extra' ? { turn: `extraTurn:${next.sequence}` } :
+        (resumed?.turn ?? this.natural?.turn) ? { turn: (resumed?.turn ?? this.natural?.turn)! } : {}),
+      action: `insertedAction:${next.sequence}`, actionKind: next.kind, actor: next.actor, request: next.id, requestKind: next.kind,
+    } : { ...resumed, actor: next.actor, request: next.id, requestKind: next.kind });
+    if (standalone && parent && resumed?.action && !this.suspendedActions.has(resumed.action)) {
+      this.suspendedActions.add(resumed.action);
+      this.record('actionSuspended', next.label, next.id, { child: frame.context.action, position: parent.position }, resumed);
+    }
+    if (standalone) {
+      frame.actionRoot = 'inserted';
+      this.record('actionPlanned', next.label, next.id, { source: next.cause }, this.execution());
+    }
     frame.requestRoot = next.id;
     frame.exclusive = request.exclusive ?? next.kind === 'ultimate';
     return true;
   }
 
-  private queue() {
-    const view = this.store.view();
-    return view.entities.filter(({ hp, departed, definition }) => hp > 0 && !departed &&
-      definition.natural !== false && definition.id !== view.active)
-      .map(({ ag, definition }) => ({ entity: definition.id, remainingAV: ag / view.stat(definition.id, 'spd') }))
-      .toSorted((a, b) => a.remainingAV - b.remainingAV);
+  private skipNatural(reason: string): void {
+    const actor = this.natural?.actor;
+    if (!actor || !this.natural?.action || this.skippedNatural) return;
+    this.skippedNatural = true;
+    const context = this.natural;
+    this.commit('naturalActionSkipped', (draft, publish) => {
+      draft.timeline.unlock(actor);
+      publish({ kind: 'actionSkipped', actor, action: context.action!, turn: context.turn!, reason });
+    }, context);
   }
 
   private timeline(): void {
     const state = this.store.current();
     const active = state.active;
     if (active) {
+      const turn = this.natural!;
+      const context = { ...turn, action: 'system:' + turn.turn + ':end', actionKind: 'system' as const, parentAction: turn.action! };
       this.commit('naturalTurnEnd', (draft, publish) => {
         const { turns } = entityAt(draft, active);
+        draft.timeline.unlock(active);
         delete draft.active;
         for (const modifier of draft.modifiers.values()) {
           const life = modifier.lifetime;
           if (life?.entity !== active || life.boundary === 'start' || (life.firstTurn ?? 0) > turns) continue;
           this.consumeModifierTurn(draft, modifier, publish);
         }
-        publish({ kind: 'turnEnded', actor: active });
-      });
-      this.record('turnEnded', active, 'naturalTurnEnd');
+        publish({ kind: 'turnEnded', actor: active, turn: context.turn! });
+      }, context);
+      this.record('turnEnded', '自然回合结束', 'naturalTurnEnd', undefined, context);
+      this.natural = undefined;
+      this.checkpointDue = { boundary: 'turnEnd', action: context.action };
       return;
     }
-    const queue = this.queue();
-    const next = queue[0];
-    if (!next) throw new Error('没有可调度的自然行动');
-    const view = this.store.view();
-    const cycleAt = 150 + view.cycle * 100;
-    const remainingCycleAV = Math.max(0, cycleAt - view.av);
-    const cycleNext = remainingCycleAV < next.remainingAV;
-    const delta = cycleNext ? remainingCycleAV : next.remainingAV;
-    const move = (draft: State) => {
-      for (const entity of draft.entities.values()) {
-        if (entity.hp <= 0 || entity.departed || entity.definition.natural === false) continue;
-        const ag = Math.max(0, entity.ag - delta * view.stat(entity.definition.id, 'spd'));
-        putEntity(draft, { ...entity, ag });
-      }
-      draft.av += delta;
-    };
-    if (cycleNext) {
-      this.commit('cycle', (draft) => { move(draft); draft.cycle++; });
-      this.record('cycle', `第 ${view.cycle + 1} 轮`, 'cycle');
+    const next = state.timeline.next(state.cycle);
+    if (next.cycle) {
+      this.commit('cycle', (draft) => { draft.timeline.move(next.at); draft.cycle++; });
+      const action = `system:cycle:${state.cycle + 1}`;
+      this.record('cycle', `第 ${state.cycle + 1} 轮`, 'cycle', undefined, { action, actionKind: 'system' });
+      this.saveCheckpoint('cycle', action, { action, actionKind: 'system' });
       return;
     }
-    const start = (actor: string) => {
-      this.blockedTurn = [...state.modifiers.values()].some((modifier) =>
+    const previousAV = state.timeline.av;
+    const start = ({ entity: actor, id: action }: { entity: string; id: string }) => {
+      this.blockedTurn = this.store.view().modifiers.some((modifier) =>
         modifier.holder === actor && modifier.blocksAction && !modifier.breakEffect);
       this.frozenTurn = false;
-      this.commit('naturalTurnStart', (draft, publish) => {
-        move(draft);
-        const entity = entityAt(draft, actor);
-        putEntity(draft, { ...entity, ag: fullAG, turns: entity.turns + 1 });
-        draft.active = actor;
-        publish({ kind: 'turnStarted', actor });
-      });
-      this.record('turnStarted', actor, 'naturalTurnStart', { delta });
+      this.skippedNatural = false;
       const turn = `turn:${++this.turnId}`;
+      const context = { turn, naturalTurn: turn, naturalActor: actor, actor, action, actionKind: 'natural' as const };
+      this.natural = context;
+      this.commit('naturalTurnStart', (draft, publish) => {
+        draft.timeline.move(next.at);
+        if (draft.timeline.begin(actor) !== action) throw new Error('自然行动已失效');
+        const entity = entityAt(draft, actor);
+        putEntity(draft, { ...entity, turns: entity.turns + 1 });
+        draft.active = actor;
+        publish({ kind: 'turnStarted', actor, turn });
+      }, context);
+      this.record('turnStarted', actor, 'naturalTurnStart', { delta: this.store.view().av - previousAV }, context);
       this.push('自然行动', [{ kind: 'settleTurnStart', actor }, { kind: 'selectSkill', actor, natural: true }],
-        { turn, actor, action: 'action:' + this.turnId });
+        context).actionRoot = 'natural';
     };
-    const tied = queue.filter(({ remainingAV }) => remainingAV === next.remainingAV);
-    if (tied.length === 1) start(next.entity);
-    else this.open('decision', '同 AV 行动顺序', tied.map(({ entity }) => ({ id: entity, label: entity })), start,
-      { origin: 'observation', ultimate: 'unavailable' });
+    if (next.candidates.length === 1) start(next.candidates[0]!);
+    else {
+      this.commit('avTie', (draft) => draft.timeline.move(next.at));
+      this.open('avTie', '同 AV 行动顺序', next.candidates.map(({ id, entity }) =>
+        ({ id, label: entityAt(state, entity).definition.name })), (id) => start(next.candidates.find((slot) => slot.id === id)!),
+        { origin: 'avTie', ultimate: 'unavailable' });
+    }
+  }
+
+  private finishFrame(frame: AbilityFrame): void {
+    const context = this.execution();
+    this.frames.pop();
+    if (context.action === 'system:opening' && this.frames.length === 0) {
+      this.checkpointDue = { boundary: 'opening', action: context.action };
+    }
+    if (frame.requestRoot) this.finishRequest(frame.requestRoot, context);
+    const parent = this.frames.at(-1);
+    if (frame.actionRoot && frame.started) {
+      this.commit('actionCompleted', (draft, publish) => {
+        if (frame.actionRoot === 'natural') draft.timeline.unlock(context.actor!);
+        publish({ kind: 'actionCompleted', action: context.action!, actor: context.actor!,
+          ...(context.turn ? { turn: context.turn } : {}), ...(context.request ? { request: context.request } : {}) });
+      }, context);
+      this.completedBoundary = context;
+    } else if (frame.exclusive && parent?.kind === 'ability') {
+      parent.insertion ??= { kind: 'exclusiveEnd' };
+    }
+  }
+
+  private actionBoundary(): boolean {
+    const context = this.completedBoundary;
+    if (!context) return false;
+    const parent = this.frames.at(-1);
+    if (parent?.kind === 'ability') parent.insertion = { kind: 'actionEnd' };
+    this.saveCheckpoint('action', context.action!, context);
+    this.completedBoundary = undefined;
+    if (!this.frames.some((frame) => frame.kind === 'attack' || frame.exclusive) && this.ultimateOptions().length) {
+      this.open('postAction', '行动后 · 终结技', [{ id: 'continue', label: '继续' }], () => {},
+        { origin: 'postAction', ultimate: 'queue' }, context.actor, context);
+      return true;
+    }
+    return false;
   }
 
   private advanceOne(): void {
@@ -878,25 +1100,30 @@ export class BattleRuntime {
     try {
       if (++this.tick > this.budget) throw new Error(`超出战斗执行预算 ${this.budget}`);
       if (this.notify()) return;
+      if (this.checkpointDue) {
+        const { boundary, action } = this.checkpointDue;
+        this.checkpointDue = undefined;
+        this.saveCheckpoint(boundary, action, { action, actionKind: 'system' });
+      }
+      if (this.actionBoundary()) return;
       const frame = this.frames.at(-1);
       if (frame?.kind === 'ability' && frame.context.request && !this.currentRequest(frame.context.request)) {
+        if (frame.actionRoot && frame.context.action) this.suspendedActions.delete(frame.context.action);
         this.frames.pop();
         return;
       }
       const insertion = !frame ? { kind: 'idle' } as const : frame.kind === 'ability' ? frame.insertion : undefined;
       if (insertion && this.request(insertion)) return;
+      if (frame?.context.action && this.suspendedActions.delete(frame.context.action)) {
+        this.record('actionResumed', frame.label, frame.id, { position: frame.position });
+      }
       if (frame?.kind === 'attack') this.hit(frame);
       else if (frame) {
         delete frame.insertion;
         const instruction = frame.resume ?? frame.steps[frame.position++];
         delete frame.resume;
         if (instruction) this.runInstruction(instruction, frame);
-        else {
-          this.frames.pop();
-          if (frame.requestRoot) this.finishRequest(frame.requestRoot);
-          const parent = this.frames.at(-1);
-          if (frame.exclusive && parent?.kind === 'ability') parent.insertion ??= { kind: 'exclusiveEnd' };
-        }
+        else this.finishFrame(frame);
       } else {
         if (this.store.current().active !== undefined) {
           this.timeline();
@@ -907,7 +1134,11 @@ export class BattleRuntime {
         if (!aliveTeams.has('enemy')) this.status = 'waveCleared';
         else if (!aliveTeams.has('ally')) this.status = 'defeat';
         else this.timeline();
-        if (this.status === 'waveCleared' || this.status === 'defeat') this.record(this.status, this.status, 'battle');
+        if (this.status === 'waveCleared' || this.status === 'defeat') {
+          const action = 'system:' + this.status;
+          this.record(this.status, this.status, 'battle', undefined, { action, actionKind: 'system' });
+          this.saveCheckpoint('terminal', action, { action, actionKind: 'system' });
+        }
       }
     } catch (error) {
       this.stop(error);

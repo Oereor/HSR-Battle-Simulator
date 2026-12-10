@@ -251,7 +251,7 @@ function entangleApplication(actor: string, target: string, rules: MarkParameter
               if (event.actor !== target) return [];
               const current = latest.modifiers.find((item) => item.id === id);
               return [{ kind: 'enqueue', request: {
-                kind: 'ability', actor: target, label: '印记纠缠结算', actorPolicy: 'living',
+                kind: 'ability', scope: 'attached', actor: target, label: '印记纠缠结算', actorPolicy: 'living',
                 steps: [{ kind: 'attack', attack: {
                   actor, label: '纠缠', category: 'skill', element: 'quantum', damageKind: 'additional', allowDefeatedSource: true,
                   hits: [{ targets: [target], flat: damageBase * (current?.stacks ?? 1), crit: false }],
@@ -263,7 +263,7 @@ function entangleApplication(actor: string, target: string, rules: MarkParameter
       };
       return [{ kind: 'batch', effects: [
         { kind: 'modifier', modifier },
-        { kind: 'advance', entity: target, ratio: -rules.entangleDelay },
+        { kind: 'advanceBatch', targets: [{ entity: target, ratio: -rules.entangleDelay }] },
       ] }];
     },
   };
@@ -535,7 +535,7 @@ function windGranted(view: BattleView, actor: string, target: string): Effect {
           if (turn === undefined || numericCounter(latest, target, backToBack, -1) === turn) return [];
           return [
             counter(target, backToBack, turn + 1),
-            { kind: 'advance', entity: target, ratio: 1 },
+            { kind: 'advanceBatch', targets: [{ entity: target, ratio: 1 }] },
           ];
         },
       },

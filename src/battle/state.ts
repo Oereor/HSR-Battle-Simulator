@@ -4,7 +4,7 @@ import type {
   BattleDefinition, BattleView, Effect, EntityDefinition, EntityState, Fact, Modifier, PendingRequest, Request, RequestStage,
 } from './types.js';
 
-export const fullAG = 10_000;
+import { FULL_AG, Timeline } from './timeline.js';
 
 export interface RequestRecord extends PendingRequest {
   readonly request: Request;
@@ -18,7 +18,8 @@ export interface State {
   points: number;
   pointLimit: number;
   id: number;
-  av: number;
+  readonly timeline: Timeline;
+  readonly timelineSeeds: Map<string, number>;
   cycle: number;
   active?: string;
 }
@@ -84,12 +85,13 @@ function createEntity(state: State, input: EntityDefinition, ratio: number): voi
   if (definition.team === 'ally' && (definition.toughness ?? 0) > 0) {
     throw new Error(`Ordinary toughness is only supported for enemies: ${definition.id}`);
   }
+  if (definition.natural !== false) state.timelineSeeds.set(definition.id, ratio);
   putEntity(state, {
     definition, hp, maxHp: hp,
     toughness: definition.toughness ?? 0,
     ...(definition.toughnessLocked ? { toughnessLocked: true } : {}),
     energy: bounded(definition.initialEnergy ?? 0, 0, definition.energyMax ?? 0),
-    ag: ratio * fullAG, turns: 0, counters: {},
+    ag: ratio * FULL_AG, turns: 0, counters: {},
   });
 }
 
@@ -157,10 +159,11 @@ export class BattleState {
       definition.points < 0 || definition.points > definition.pointLimit) throw new Error('Invalid initial skill points');
     this.state = {
       entities: new Map(), modifiers: new Map(), retired: new Set(), requests: [], id: 0,
-      av: 0, cycle: 0, points: definition.points, pointLimit: definition.pointLimit,
+      timeline: new Timeline(), timelineSeeds: new Map(), cycle: 0, points: definition.points, pointLimit: definition.pointLimit,
     };
     for (const entity of definition.entities) createEntity(this.state, entity, entity.initialAgRatio ?? 1);
     this.frame = panel(this.state);
+    this.syncTimeline(this.state, this.frame);
   }
 
   current(): State {
@@ -171,25 +174,26 @@ export class BattleState {
     const state = this.state;
     const frame = this.frame;
     return {
-      revision: this.version, av: state.av, cycle: state.cycle, points: state.points, pointLimit: state.pointLimit,
+      revision: this.version, av: state.timeline.av, cycle: state.cycle, points: state.points, pointLimit: state.pointLimit,
       ...(state.active === undefined ? {} : { active: state.active }),
       entities: [...state.entities.values()], modifiers: [...state.modifiers.values()],
       requests: state.requests.filter(activeRequest)
-        .map(({ id, kind, actor, label, cause, sequence, stage, phase, priority }) =>
-          ({ id, kind, actor, label, cause, sequence, stage, phase, priority })),
+        .map(({ id, kind, actor, label, cause, sequence, stage, phase, priority, context }) =>
+          ({ id, kind, actor, label, cause, sequence, stage, phase, priority, ...(context ? { context } : {}) })),
       stat: (entity, stat, view = 'effective') => frame.read({ entity, stat, view }),
       explain: (ref) => frame.explain(ref),
     };
   }
 
-  commit(cause: string, operation: (draft: State, publish: Publish) => void): readonly Fact[] {
+  commit(cause: string, operation: (draft: State, publish: Publish) => void, context: Fact['context'] = {}): readonly Fact[] {
     const draft: State = {
       ...this.state,
       entities: new Map(this.state.entities), modifiers: new Map(this.state.modifiers),
-      retired: new Set(this.state.retired), requests: [...this.state.requests],
+      retired: new Set(this.state.retired), requests: [...this.state.requests], timeline: this.state.timeline.clone(),
+      timelineSeeds: new Map(),
     };
     const facts: FactInput[] = [];
-    const publish: Publish = (fact) => facts.push(fact);
+    const publish: Publish = (fact) => facts.push({ ...fact, context: fact.context ?? context });
     operation(draft, publish);
     const frame = panel(draft);
     for (const [id, entity] of draft.entities) {
@@ -200,23 +204,40 @@ export class BattleState {
         putEntity(draft, { ...entity, hp, maxHp });
         if (hp !== entity.hp) publish({ kind: 'hpChanged', target: id, amount: hp - entity.hp, reason: 'maxHpChanged' });
       }
-      if (entity.hp > 0 && entity.definition.natural !== false &&
-        frame.read({ entity: id, stat: 'spd', view: 'effective' }) <= 0) throw new Error(`Invalid speed for ${id}`);
     }
+    this.syncTimeline(draft, frame);
     this.state = draft;
     this.frame = frame;
     const revision = ++this.version;
     return facts.map((fact) => ({ ...fact, cause, revision, id: `event:${++this.factId}` }));
   }
 
-  effects(cause: string, effects: readonly Effect[]): readonly Fact[] {
+  private syncTimeline(state: State, frame: StatFrame): void {
+    const speeds = new Map<string, number>();
+    for (const [id, entity] of state.entities) {
+      if (!alive(state, id) || entity.definition.natural === false) continue;
+      const speed = frame.read({ entity: id, stat: 'spd', view: 'effective' });
+      if (!Number.isFinite(speed) || speed <= 0) throw new Error(`Invalid speed for ${id}`);
+      speeds.set(id, speed);
+      const ratio = state.timelineSeeds.get(id);
+      if (ratio !== undefined) state.timeline.add(id, ratio, speed);
+    }
+    state.timelineSeeds.clear();
+    state.timeline.reconcile(speeds);
+    for (const [id, entity] of state.entities) {
+      const ag = state.timeline.gauge(id);
+      if (ag !== undefined && ag !== entity.ag) putEntity(state, { ...entity, ag });
+    }
+  }
+
+  effects(cause: string, effects: readonly Effect[], context?: Fact['context']): readonly Fact[] {
     return this.commit(cause, (draft, publish) => {
-      for (const effect of effects) applyEffect(draft, effect, cause, publish);
-    });
+      for (const effect of effects) applyEffect(draft, effect, cause, publish, context);
+    }, context);
   }
 }
 
-export function applyEffect(state: State, effect: Effect, cause: string, publish: Publish): void {
+export function applyEffect(state: State, effect: Effect, cause: string, publish: Publish, context?: Fact['context']): void {
   switch (effect.kind) {
     case 'unsupported':
       throw new Error(effect.reason);
@@ -291,12 +312,23 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     case 'removeModifier':
       removeModifier(state, effect.id, effect.reason, publish);
       return;
-    case 'advance': {
-      const entity = entityAt(state, effect.entity);
-      if (!Number.isFinite(effect.ratio)) throw new Error('Invalid action advance');
-      const ag = Math.max(0, entity.ag - effect.ratio * fullAG);
-      putEntity(state, { ...entity, ag });
-      if (ag !== entity.ag) publish({ kind: 'agChanged', target: effect.entity, amount: ag - entity.ag });
+    case 'advanceBatch':
+    case 'breakDelay':
+    case 'thawAdvance': {
+      const batch = `advanceBatch:${++state.id}`;
+      for (const { entity } of effect.targets) {
+        entityAt(state, entity);
+        const ratio = state.timelineSeeds.get(entity);
+        if (ratio !== undefined && alive(state, entity)) {
+          state.timeline.add(entity, ratio, panel(state).read({ entity, stat: 'spd', view: 'effective' }));
+          state.timelineSeeds.delete(entity);
+        }
+      }
+      const applied = state.timeline.adjust(effect, (id) => alive(state, id));
+      for (const { entity, action, amount } of applied) {
+        publish({ kind: 'timelineAdjusted', target: entity, action, amount, batch, reason: effect.kind === 'breakDelay' ? effect.reason : effect.kind });
+        if (amount !== 0) publish({ kind: 'agChanged', target: entity, action, amount, batch });
+      }
       return;
     }
     case 'depart':
@@ -316,7 +348,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       entityAt(state, request.actor);
       const sequence = ++state.id;
       state.requests.push({
-        id: `request:${sequence}`, sequence, kind: request.kind, actor: request.actor, label: request.label, cause, request,
+        id: `request:${sequence}`, sequence, kind: request.kind, actor: request.actor, label: request.label, cause, request, ...(context ? { context } : {}),
         stage: 'queued', phase: request.phase ?? 'open', priority: request.priority ?? (request.kind === 'followUp' ? 'reaction' : 'standard'),
       });
       publish({ kind: 'requestEnqueued', actor: request.actor, request: `request:${sequence}` });
@@ -327,7 +359,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       if (!current || !activeRequest(current) || current.stage === 'executing') return;
       updateRequest(state, current.id, 'cancelled');
       publish({ kind: 'requestCancelled', actor: current.actor, request: current.id, reason: effect.reason });
-      for (const cleanup of current.request.onCancel ?? []) applyEffect(state, cleanup, current.id, publish);
+      for (const cleanup of current.request.onCancel ?? []) applyEffect(state, cleanup, current.id, publish, context);
       return;
     }
   }

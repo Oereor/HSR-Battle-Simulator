@@ -186,6 +186,26 @@ describe('Ordinary weakness break', () => {
     expect(damage(battle).at(-1)?.result).toMatchObject({ kind: 'frozen', mitigation: { toughnessMultiplier: 1 } });
   });
 
+  it('冻结跳过主动行动后，同回合普通拉条可独立作用于下一代', () => {
+    const defender = entity('target', 'enemy', { toughness: 30, weaknesses: ['ice'], initialAgRatio: 0 });
+    const definition = scenario([strike('ice', [{ toughness: 30 }])], defender, entity('ally', 'ally', { natural: false }));
+    const battle = new BattleRuntime({
+      ...definition, profiles: definition.profiles.map((profile) => profile.id !== 'ally' ? profile : {
+        ...profile, listeners: () => [{ kind: 'actionSkipped', run: ({ actor }) => actor === 'target' ?
+          [{ kind: 'advanceBatch', targets: [{ entity: 'target', ratio: 0.1 }] }] : [] }],
+      }),
+    });
+    battle.advance();
+    const adjustments = battle.history().filter(({ label }) => label === 'timelineAdjusted');
+    expect(adjustments.map(({ detail }) => detail)).toMatchObject([
+      { reason: 'base', amount: 2500 }, { reason: 'thawAdvance', amount: -5000 }, { reason: 'advanceBatch', amount: -1000 },
+    ]);
+    const starts = battle.history().filter(({ kind }) => kind === 'turnStarted');
+    expect(starts.map(({ av }) => av)).toEqual([31.25, 81.25]);
+    expect(adjustments[1]!.context.turn).toBe(adjustments[2]!.context.turn);
+    expect(battle.snapshot().entities.find(({ definition }) => definition.id === 'target')?.turns).toBe(2);
+  });
+
   it('recomputes ongoing DoT against recovered toughness on the following turn', () => {
     const defender = entity('target', 'enemy', { toughness: 30, weaknesses: ['fire'], initialAgRatio: 0 });
     const battle = new BattleRuntime(scenario([strike('fire', [{ toughness: 30 }])], defender,

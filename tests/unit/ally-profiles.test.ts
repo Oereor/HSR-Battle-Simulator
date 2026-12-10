@@ -1,3 +1,4 @@
+import { continuePostActions } from '../fixtures/battle-input.js';
 import { describe, expect, it } from 'vitest';
 import { BattleRuntime, createWaveOneDefinition } from '../../src/index.js';
 import waveOne from '../../src/battle/data/wave-one.json' with { type: 'json' };
@@ -46,7 +47,7 @@ describe('第一波我方 Profile', () => {
     const definition = createWaveOneDefinition();
     const battle = new BattleRuntime(definition, { mode: 'seeded', seed: 1 });
     for (const selected of ['402301001', 'cerydra', '402301002', 'skill', 'archer', 'skill', 'unicorn', 'unicorn']) {
-      const window = battle.advance().window;
+      const window = continuePostActions(battle).window;
       if (!window) throw new Error('首波验收缺少预期输入节点');
       battle.submit(window.id, selected);
     }
@@ -76,16 +77,16 @@ describe('第一波我方 Profile', () => {
     const firstArrow = battle.advance().window!;
     expect(firstArrow.origin).toBe('ordinaryTarget');
 
-    battle.queueUltimate('cerydra', 'ultimate');
+    battle.queueUltimate('cerydra', 'ultimate', battle.snapshot().window?.id);
     expect(() => battle.submit(firstArrow.id, 'unicorn')).toThrow();
-    const resumed = battle.advance().window!;
+    const resumed = continuePostActions(battle).window!;
     expect(resumed).toMatchObject({ origin: 'ordinaryTarget', context: firstArrow.context });
     expect(resumed.id).not.toBe(firstArrow.id);
     battle.submit(resumed.id, 'unicorn');
 
     const chain = battle.advance().window!;
     expect(chain).toMatchObject({ origin: 'chainTarget', options: [{ id: 'end' }] });
-    battle.queueUltimate('sparkle', 'ultimate');
+    battle.queueUltimate('sparkle', 'ultimate', battle.snapshot().window?.id);
     const continued = battle.advance().window!;
     expect(continued).toMatchObject({ origin: 'chainTarget', context: chain.context });
     expect(continued.options).toContainEqual(expect.objectContaining({ id: 'unicorn' }));
@@ -125,7 +126,7 @@ describe('第一波我方 Profile', () => {
       if (!snapshot.window) throw new Error('测试缺少连发目标窗口');
       battle.submit(snapshot.window.id, 'unicorn');
     }
-    snapshot = battle.advance();
+    snapshot = continuePostActions(battle);
     expect(snapshot.status).toBe('waiting');
     expect(snapshot.window?.kind).toBe('skill');
     const history = battle.history();
@@ -166,13 +167,50 @@ describe('第一波我方 Profile', () => {
     for (let step = 0; step < 300 && !battle.history().some(({ kind, label }) => kind === 'damage' && label === '伪•螺旋剑'); step++) {
       expect(battle.step().status).toBe('running');
     }
-    battle.queueUltimate('sparkle', 'ultimate');
+    battle.queueUltimate('sparkle', 'ultimate', battle.snapshot().window?.id);
     expect(battle.advance().window?.origin).toBe('chainTarget');
     const history = battle.history();
     const ultimate = history.find(({ kind, label }) => kind === 'requestStarted' && label.startsWith('花火'));
     expect(ultimate).toBeDefined();
     expect(history.filter(({ kind, sequence }) => kind === 'damage' && sequence < ultimate!.sequence).map(({ label }) => label))
       .toEqual(['伪•螺旋剑', '军功·附加伤害', '伪•螺旋剑', '军功·附加伤害']);
+  });
+
+  it.each([false, true])('小伊卡阵亡时，风堇第一动完成状态为 %s 才应用提前', (afterAction) => {
+    const definition = createWaveOneDefinition();
+    const hyacine = definition.entities.find(({ id }) => id === 'hyacine')!;
+    const ica = { ...hyacine, id: 'test:ica', profile: 'ica', summoner: 'hyacine', natural: false,
+      stats: { ...hyacine.stats, all_dmg: { mode: 'split' as const, convertible: 0, converted: 0 } },
+    };
+    const battle = new BattleRuntime({
+      ...definition, opening: [], entities: [
+        ...definition.entities.map((entity) => ({
+          ...entity, initialAgRatio: 0, natural: entity.id === 'hyacine',
+          ...(entity.id === 'cerydra' ? { initialEnergy: entity.energyMax! } : {}),
+        })), ica,
+      ],
+      profiles: definition.profiles.map((profile) => profile.id === 'cerydra' ? {
+        ...profile, skills: [{ id: 'ultimate', name: '测试终结技', category: 'ultimate',
+          energyCost: definition.entities.find(({ id }) => id === 'cerydra')!.energyMax!,
+          plan: () => [{ kind: 'loseHp', source: 'cerydra', target: ica.id, amount: 1e6 }] }],
+      } : profile),
+    });
+    const first = battle.advance().window!;
+    expect(first).toMatchObject({ kind: 'skill', actor: 'hyacine' });
+    if (afterAction) {
+      battle.submit(first.id, 'basic');
+      const target = battle.advance().window!;
+      battle.submit(target.id, 'unicorn');
+    }
+    const input = battle.advance().window!;
+    expect(input.kind).toBe(afterAction ? 'postAction' : 'skill');
+    battle.queueUltimate('cerydra', 'ultimate', input.id);
+    if (afterAction) battle.submit(input.id, 'continue');
+    const next = continuePostActions(battle);
+    expect(next.status, next.diagnostic).toBe('waiting');
+    expect(next.entities.find(({ definition }) => definition.id === ica.id)?.hp).toBe(0);
+    const advances = battle.history().filter(({ label, detail }) => label === 'timelineAdjusted' && (detail as Fact).target === 'hyacine');
+    expect(advances.map(({ detail }) => (detail as Fact).amount)).toEqual(afterAction ? [-3000] : []);
   });
 
   it('复制击杀召唤者后，原攻击重选时排除同时死亡的召唤物', () => {

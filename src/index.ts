@@ -17,8 +17,9 @@ export type {
 } from './stat/types.js';
 export { BattleRuntime } from './battle/runtime.js';
 export { createWaveOneDefinition, waveOneProvenance } from './battle/scene.js';
-export type { BattleOptions, BattleReplay } from './battle/runtime.js';
+export type { BattleOptions, BattleReplay, ReplayInput } from './battle/runtime.js';
 export type {
+  ActionHistoryRow, ActionKind, ActionOrderProjection, ActionOrderRelation, BattleCheckpoint, NaturalActionGroup, TimelineAdjustment, UltimateOption,
   Attack, BattleDamageTrace, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, BreakDamageTrace, DamageTrace, Effect, EntityDefinition,
   EntityProfile, EntityState, ExecutionContext, Fact, Hit, InputWindow, InsertKind, Listener, Modifier, PendingRequest,
   Request, RequestPriority, RequestStage, RequestWindow, Skill, Step, TraceEntry,

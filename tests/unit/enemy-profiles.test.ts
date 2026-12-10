@@ -1,10 +1,11 @@
+import { continuePostActions } from '../fixtures/battle-input.js';
 import { describe, expect, it } from 'vitest';
 import waveOne from '../../src/battle/data/wave-one.json' with { type: 'json' };
 import { formationOccupants, formationTargets } from '../../src/battle/formation.js';
 import { createEnemyProfiles, enemyDefinition } from '../../src/battle/profiles/enemies.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { WaveOneData } from '../../src/battle/scene-types.js';
-import type { EntityDefinition, EntityProfile, InputWindow } from '../../src/battle/types.js';
+import type { EntityDefinition, EntityProfile, Fact, InputWindow } from '../../src/battle/types.js';
 import type { StatSeed } from '../../src/stat/types.js';
 
 const data = waveOne as WaveOneData;
@@ -16,7 +17,7 @@ function stat(value: number, white = false): StatSeed {
   };
 }
 
-function makeBattle(attack: boolean, interrupt?: 'break' | 'control') {
+function makeBattle(attack: boolean, interrupt?: 'break' | 'control' | 'advance') {
   const allies: EntityDefinition[] = [1, 2, 3, 4].map((slot) => ({
     id: `ally:${slot}`, name: `队友 ${slot}`, slot, profile: 'ally-fixture', team: 'ally', level: 80, energyMax: 100,
     ...(slot === 1 && interrupt ? { initialEnergy: 100 } : {}),
@@ -42,7 +43,8 @@ function makeBattle(attack: boolean, interrupt?: 'break' | 'control') {
       plan: (_view, actor) => interrupt === 'break'
         ? [{ kind: 'attack' as const, attack: { actor, label: '破韧', category: 'ultimate' as const, element: 'quantum' as const,
           hits: [{ targets: ['griffin'], flat: 1, toughness: 100_000, crit: false }] } }]
-        : [{ kind: 'modifier' as const, modifier: { id: 'test:control', key: 'control', name: '控制', holder: 'griffin',
+        : interrupt === 'advance' ? [{ kind: 'advanceBatch', targets: [{ entity: 'griffin', ratio: 0.2 }] }]
+          : [{ kind: 'modifier' as const, modifier: { id: 'test:control', key: 'control', name: '控制', holder: 'griffin',
           source: actor, blocksAction: true } }],
     } satisfies EntityProfile['skills'][number]] : [])],
   };
@@ -115,16 +117,74 @@ describe('首波敌方 Profile', () => {
     expect(history).toContainEqual(expect.objectContaining({ kind: 'damage', label: '纠缠' }));
   });
 
+  it('狮鹫第一动完成后可提前下一代，第二动沿用原自然回合', () => {
+    const battle = makeBattle(false, 'advance');
+    const first = choose(battle);
+    choose(battle);
+    const afterFirst = battle.advance();
+    const window = afterFirst.window!;
+    expect(window).toMatchObject({ kind: 'postAction', actor: 'griffin', context: { turn: first.window?.context.turn } });
+    const next = afterFirst.queue.find(({ entity }) => entity === 'griffin')!;
+    expect(next.eligible).toBe(true);
+    const subsequent = afterFirst.actionOrder.naturalTurn?.subsequent[0];
+    if (!subsequent) throw new Error('缺少已计划第二动');
+    expect(subsequent).toMatchObject({ request: expect.any(String), action: expect.any(String) });
+    battle.queueUltimate('ally:1', 'ultimate', window.id);
+    battle.submit(window.id, 'continue');
+    const second = battle.advance();
+    expect(second.window).toMatchObject({ origin: 'insertSkill', actor: 'griffin',
+      context: { action: subsequent.action, turn: first.window?.context.turn, request: subsequent.request } });
+    expect(second.av).toBe(afterFirst.av);
+    expect(second.queue.find(({ id }) => id === next.id)?.remainingAV).toBeCloseTo(next.remainingAV * 0.8);
+    expect(second.entities.find(({ definition }) => definition.id === 'griffin')?.turns).toBe(1);
+  });
+
+  it.each(['turnStarted', 'skillEnded'] as const)('印记纠缠在 %s 检查普通推条资格', (boundary) => {
+    const seed = makeBattle(false).snapshot();
+    const ally = { ...seed.entities[0]!.definition, initialAgRatio: 0 };
+    const unicornRecord = data.enemies.find(({ id }) => id === 'unicorn')!;
+    const profiles = createEnemyProfiles(data);
+    const unicorn = profiles.find(({ id }) => id === 'unicorn')!;
+    const sweep = unicorn.skills.find(({ id }) => id === '402302002')!;
+    const battle = new BattleRuntime({
+      id: 'mark-push', version: '1', points: 3, pointLimit: 5,
+      entities: [ally, { ...enemyDefinition(unicornRecord, 1), natural: false }],
+      opening: [{ kind: 'modifier', modifier: {
+        id: 'fire-test', key: 'eagle-brand', name: '艾格勒印记', source: 'unicorn', holder: ally.id,
+      } }],
+      profiles: [...profiles, {
+        id: ally.profile, skills: [{ id: 'basic', name: '普攻', category: 'basic', plan: () => [] }],
+        listeners: () => [{ kind: boundary, run: (fact, view) => fact.actor === ally.id &&
+          !view.entities.find(({ definition }) => definition.id === ally.id)?.counters['mark-test'] ? [
+            { kind: 'counter', entity: ally.id, key: 'mark-test', amount: 1 },
+            { kind: 'enqueue', request: { kind: 'ability', actor: 'unicorn', label: '测试插入天马横扫',
+              steps: [{ kind: 'compute', run: (latest) => sweep.plan(latest, 'unicorn') }] } },
+          ] : [] }],
+      }],
+    }, { mode: 'observed' });
+    for (let i = 0; i < 400 && !battle.snapshot().modifiers.some(({ key }) => key === 'enemy-entangle'); i++) {
+      const window = battle.snapshot().window;
+      if (window) battle.submit(window.id, window.label === '印记纠缠' ? 'yes' : window.options[0]!.id);
+      else battle.step();
+    }
+    expect(battle.snapshot().modifiers.some(({ key }) => key === 'enemy-entangle')).toBe(true);
+    const changes = battle.history().filter(({ label, detail }) =>
+      label === 'timelineAdjusted' && (detail as Fact).target === ally.id).map(({ detail }) => (detail as Fact).amount);
+    if (boundary === 'turnStarted') expect(changes).toEqual([]);
+    else expect(changes).toEqual([expect.any(Number)]);
+    if (boundary === 'skillEnded') expect(changes[0]).toBeGreaterThan(0);
+  });
+
   it.each(['break', 'control'] as const)('第二动窗口期间因 %s 取消狮鹫请求', (interrupt) => {
     const battle = makeBattle(false, interrupt);
     choose(battle);
     choose(battle);
-    const waiting = battle.advance();
+    const waiting = continuePostActions(battle);
     const oldWindow = waiting.window!;
     const request = waiting.requests.find(({ kind }) => kind === 'extraAction');
     expect(oldWindow).toMatchObject({ origin: 'insertSkill', ultimate: 'interrupt', actor: 'griffin' });
     expect(request).toMatchObject({ stage: 'preparing' });
-    battle.queueUltimate('ally:1', 'ultimate');
+    battle.queueUltimate('ally:1', 'ultimate', battle.snapshot().window?.id);
 
     expect(battle.advance().status).toBe('waiting');
     expect(() => battle.submit(oldWindow.id, '402301002')).toThrow();

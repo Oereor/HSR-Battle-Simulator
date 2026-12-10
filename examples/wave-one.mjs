@@ -35,7 +35,7 @@ async function main() {
     if (values.auto) {
       for (let decisions = 0; decisions < 2000; decisions++) {
         const ultimate = battle.ultimateOptions()[0];
-        if (ultimate) battle.queueUltimate(ultimate.actor, ultimate.skill);
+        if (ultimate) battle.queueUltimate(ultimate.actor, ultimate.skill, battle.snapshot().window?.id);
         const snapshot = battle.snapshot();
         if (snapshot.window) {
           const choice = choose(battle, snapshot);
@@ -93,7 +93,7 @@ async function queueUltimate(battle, input) {
   const verb = battle.snapshot().window?.ultimate === 'interrupt' ? '插入' : '排入';
   const chosen = choices[Number(await input.question(`${verb}终结技编号 > `)) - 1];
   if (!chosen) throw new Error('终结技选项无效');
-  battle.queueUltimate(chosen.actor, chosen.skill);
+  battle.queueUltimate(chosen.actor, chosen.skill, battle.snapshot().window?.id);
 }
 
 function list(options) {
@@ -149,7 +149,12 @@ function choose(battle, snapshot) {
       ? ['archer', 'griffin'] : ['griffin', 'unicorn'])
       if (available.has(desired)) return desired;
   }
-  if (window.kind === 'decision' && battle.exportReplay().mode === 'observed')
-    throw new Error('观测决策需由交互输入提供');
-  return window.options[0].id;
+  switch (window.kind) {
+    case 'postAction': return 'continue';
+    case 'avTie': return window.options.map(({ id }) => id).sort()[0];
+    case 'skill':
+    case 'enemy':
+    case 'target': return window.options[0].id;
+    case 'decision': throw new Error('观测随机结果需由交互输入或回放提供');
+  }
 }

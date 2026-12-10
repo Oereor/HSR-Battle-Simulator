@@ -2,7 +2,7 @@ import { createWaveOneDefinition } from '../battle/scene.js';
 import { BattleRuntime } from '../battle/runtime.js';
 import { formatBattleNumber as format, formatBattlePercent as percent, formatBattleToughness as toughness, summarizeAttackDamage } from '../battle/presentation.js';
 import type { BattleReplay } from '../battle/runtime.js';
-import type { BattleDamageTrace, BattleDefinition, BattleSnapshot, EntityState, Mode, TraceEntry } from '../battle/types.js';
+import type { ActionHistoryRow, ActionKind, BattleDamageTrace, BattleDefinition, BattleSnapshot, EntityState, Mode, TraceEntry } from '../battle/types.js';
 import type { StatBreakdown } from '../stat/types.js';
 import { button, element, labeled, selectField } from './controls.js';
 
@@ -28,6 +28,12 @@ const metricNames: Readonly<Record<Metric, string>> = {
   cut: '理论伤害', hp: '当前 HP', energy: '能量', toughness: '韧性', points: '战技点', av: '累计 AV',
 };
 type Metric = 'cut' | 'hp' | 'energy' | 'toughness' | 'points' | 'av';
+const actionNames: Record<ActionKind, string> = {
+  natural: '常规回合', ultimate: '终结技', extra: '额外回合', extraAction: '同回合后续',
+  followUp: '追击', recast: '再现', ability: '被动触发', system: '系统',
+};
+const avFormat = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const formatAV = (value: number) => avFormat.format(value);
 const flatStats = new Set(['hp', 'atk', 'def', 'spd']);
 
 function formatStat(stat: string, value: number | undefined): string {
@@ -37,6 +43,8 @@ function formatStat(stat: string, value: number | undefined): string {
 
 interface Observation {
   readonly revision: number;
+  readonly checkpoint?: string;
+  readonly entity?: string;
   readonly sequence: number;
   readonly metric: Metric;
   readonly subject: string;
@@ -180,6 +188,8 @@ function readExchange(text: string): { replay: BattleReplay; observations: Obser
     if (!record || typeof record !== 'object' || !('revision' in record) || !('sequence' in record) ||
       !('metric' in record) || !('subject' in record) || !('observed' in record) || !('simulated' in record) ||
       !('tolerance' in record) || typeof record.tolerance !== 'number' || !Number.isFinite(record.tolerance) || record.tolerance < 0 ||
+      ('checkpoint' in record && typeof record.checkpoint !== 'string') ||
+      ('entity' in record && typeof record.entity !== 'string') ||
       typeof record.metric !== 'string' || !Object.hasOwn(metricNames, record.metric) ||
       typeof record.revision !== 'number' || !Number.isSafeInteger(record.revision) || record.revision < 0 ||
       typeof record.sequence !== 'number' || !Number.isSafeInteger(record.sequence) || record.sequence < 0 ||
@@ -194,12 +204,11 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
   const page = element('main', undefined, 'battle-page');
   const summary = element('header', undefined, 'battle-summary');
   const progress = element('dl', undefined, 'battle-progress');
-  const note = element('p', '普通弱点击破 · 首波结束时停止', 'battle-scope');
   const alert = element('p', undefined, 'error');
   alert.setAttribute('role', 'alert');
   alert.hidden = true;
   summary.append(element('p', '混沌回忆 / 物竞天择 / 第十二层 · 节点二', 'battle-location'),
-    element('h1', '战斗检查器'), note, progress);
+    element('h1', '战斗检查器'), progress);
 
   const overview = panel('战斗单位', 'battle-overview');
   const units = element('div', undefined, 'battle-units');
@@ -222,6 +231,7 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     battle = new BattleRuntime(definition, { mode: mode.read(), seed: value });
     selectedId = undefined;
     selectedSequence = undefined;
+    selectedAction = undefined;
     selectedAttack = '';
     followingTrace = true;
     observations = [];
@@ -234,8 +244,8 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
   const info = element('div');
   stats.append(info);
 
-  const timeline = panel('行动顺序', 'battle-timeline');
-  const order = element('ol', undefined, 'battle-order');
+  const timeline = panel('行动序列', 'battle-timeline');
+  const order = element('div', undefined, 'battle-order');
   const requests = element('div', undefined, 'battle-requests');
   timeline.append(order, requests);
 
@@ -248,7 +258,8 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
   });
   attackDamage.append(labeled('攻击', attackPicker), attackBody);
 
-  const records = panel('结算轨迹', 'battle-records');
+  const records = element('details', undefined, 'battle-panel battle-records');
+  records.append(element('summary', '原始结算轨迹'));
   const traceFilter = selectField<'damage' | 'all'>('轨迹筛选', [['damage', '伤害'], ['all', '全部节点']]);
   const tracePicker = element('select');
   const eventBody = element('div');
@@ -263,7 +274,9 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
   traceControls.append(traceFilter.element, labeled('检查点', tracePicker),
     button('最新节点', () => { followingTrace = true; render(); }, 'subtle'));
   records.append(traceControls, eventBody);
-  const evidence = panel('游戏观察', 'battle-evidence');
+  const evidence = element('details', undefined, 'battle-panel battle-evidence');
+  evidence.append(element('summary', '实机观测与差异'));
+  const anchor = element('p', undefined, 'battle-muted');
   const metric = selectField<Metric>('对比项目', [
     ['hp', '选中单位 HP'], ['energy', '选中单位能量'], ['toughness', '选中单位韧性'],
     ['points', '队伍战技点'], ['av', '累计 AV'], ['cut', '选中伤害的理论值'],
@@ -281,7 +294,7 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
   const observationFields = element('div', undefined, 'battle-config');
   observationFields.append(metric.element, labeled('游戏读数', observed), labeled('显示容差', tolerance),
     button('登记读数', () => act(recordObservation), 'subtle'));
-  evidence.append(observationFields, evidenceResults);
+  evidence.append(anchor, observationFields, evidenceResults);
   const exchange = element('details', undefined, 'battle-panel battle-exchange');
   const json = element('textarea');
   json.rows = 6;
@@ -301,20 +314,59 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     observations = transfer.observations;
     selectedId = undefined;
     selectedSequence = undefined;
+    selectedAction = undefined;
     selectedAttack = '';
     followingTrace = true;
     exchangeStatus.textContent = '已还原回放检查点';
   }), 'subtle'));
   exchange.append(element('summary', '回放导入与导出'), labeled('回放 JSON', json), exchangeActions, exchangeStatus);
 
+  const filters = element('div', undefined, 'battle-panel battle-filters');
+  const actorFilter = element('select');
+  const randomOnly = element('input');
+  randomOnly.type = 'checkbox';
+  const kindFilters = new Map<ActionKind, HTMLInputElement>();
+  const types = element('div', undefined, 'battle-types');
+  for (const [kind, label] of Object.entries(actionNames) as [ActionKind, string][]) {
+    const checkbox = element('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = true;
+    checkbox.addEventListener('change', render);
+    kindFilters.set(kind, checkbox);
+    const filter = element('label');
+    filter.append(checkbox, badge(kind, label));
+    types.append(filter);
+  }
+  actorFilter.addEventListener('change', render);
+  randomOnly.addEventListener('change', render);
+  filters.append(labeled('行动单位', actorFilter), labeled('仅看含随机节点', randomOnly), types,
+    button('定位最新行动', () => {
+      selectedAction = battle.actionHistory().at(-1)?.id;
+      refreshSelection();
+      historyBody.querySelector('[aria-pressed="true"]')?.scrollIntoView?.({ block: 'nearest' });
+    }, 'subtle'),
+    button('实时状态', () => { selectedAction = undefined; refreshSelection(); }, 'subtle'));
+
+  const historyPane = element('section', undefined, 'battle-panel battle-history');
+  historyPane.setAttribute('aria-label', '行动历史');
+  const historyBody = element('div', undefined, 'battle-history-table');
+  historyPane.append(historyBody);
+  const detailPane = element('section', undefined, 'battle-panel battle-detail');
+  detailPane.setAttribute('aria-label', '行动详情');
+  const detailHeading = element('header', undefined, 'battle-detail-heading');
+  const actionDamage = panel('本步伤害与目标', 'battle-action-damage');
+  const randomResults = panel('玩家选择与随机结果', 'battle-random');
+  const modifiersPane = panel('全员生效状态', 'battle-modifiers');
+  detailPane.append(detailHeading, actionDamage, attackDamage, randomResults, timeline, overview, modifiersPane, stats, evidence, records);
   const grid = element('div', undefined, 'battle-grid');
-  grid.append(control, overview, attackDamage, timeline, stats, records, evidence, exchange);
-  page.append(summary, alert, grid);
+  grid.append(historyPane, detailPane);
+  page.append(summary, alert, control, filters, grid, exchange);
   host.replaceChildren(page);
 
   let battle = new BattleRuntime(definition);
   let selectedId: string | undefined;
   let selectedSequence: number | undefined;
+  let selectedAction: string | undefined;
   let selectedAttack = '';
   let followingTrace = true;
   let observations: Observation[] = [];
@@ -330,14 +382,30 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     render();
   }
 
+  function badge(kind: ActionKind, label = actionNames[kind]): HTMLElement {
+    return element('span', label, `battle-badge ${kind}`);
+  }
+
+  function refreshSelection(): void {
+    selectedSequence = undefined;
+    selectedAttack = '';
+    followingTrace = true;
+    render();
+    detailPane.scrollTop = 0;
+  }
+
   function recordObservation(): void {
-    const snapshot = battle.snapshot();
+    const row = battle.actionHistory().find(({ id }) => id === selectedAction);
+    const checkpoint = row?.checkpoint ? battle.checkpoint(row.checkpoint) : undefined;
+    if (row && !checkpoint) throw new Error('此行动尚未生成历史检查点');
+    const snapshot = checkpoint?.snapshot ?? battle.snapshot();
     const history = battle.history();
     const entity = snapshot.entities.find(({ definition }) => definition.id === selectedId);
     const key = metric.read();
-    let event = history.at(-1);
+    let event = checkpoint ? history.find(({ sequence }) => sequence === checkpoint.trace) : history.at(-1);
     let value: number | undefined;
     let subject = '战斗';
+    let observedEntity: string | undefined;
     if (key === 'cut') {
       event = history.find((entry) => entry.sequence === selectedSequence);
       if (event?.kind === 'damage') {
@@ -347,7 +415,9 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     } else if (key === 'points' || key === 'av') value = snapshot[key];
     else if (entity) {
       value = key === 'toughness' ? entity.toughness / 3 : entity[key];
-      subject = entity.definition.name;
+      const { id, name } = entity.definition;
+      observedEntity = id;
+      subject = snapshot.entities.filter(({ definition }) => definition.name === name).length > 1 ? `${name} · ${id}` : name;
     }
     if (value === undefined || !Number.isFinite(observed.valueAsNumber) || observed.valueAsNumber < 0)
       throw new Error('请选择可核对的单位或伤害节点，并填写非负游戏读数');
@@ -355,10 +425,11 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
       throw new Error('显示容差必须是非负数');
     const revision = key === 'cut' && event ? event.revision : snapshot.revision;
     const sequence = event?.sequence ?? 0;
-    observations = observations.filter((record) => record.sequence !== sequence ||
-      record.metric !== key || record.subject !== subject);
+    observations = observations.filter((record) => record.sequence !== sequence || record.revision !== revision ||
+      record.checkpoint !== checkpoint?.id || record.entity !== observedEntity || record.metric !== key || record.subject !== subject);
     observations.push({
-      revision, sequence, metric: key, subject, observed: observed.valueAsNumber,
+      revision, sequence, ...(checkpoint ? { checkpoint: checkpoint.id } : {}),
+      ...(observedEntity ? { entity: observedEntity } : {}), metric: key, subject, observed: observed.valueAsNumber,
       simulated: value, tolerance: tolerance.valueAsNumber,
     });
     observed.value = '';
@@ -376,7 +447,8 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
         if (energyMax !== undefined && energyMax > 0) numberCells.push(`能量 ${format(entity.energy)} / ${format(energyMax)}`);
         if ((entity.definition.toughness ?? 0) > 0)
           numberCells.push(`韧性 ${toughness(entity.toughness)} / ${toughness(entity.definition.toughness ?? 0)}`);
-        card.append(element('strong', name), hpBar(entity), element('span', numberCells.join(' · ')));
+        const counters = Object.entries(entity.counters).map(([key, value]) => `${key} ${format(value)}`);
+        card.append(element('strong', name), hpBar(entity), element('span', [...numberCells, ...counters].join(' · ')));
         return card;
       });
       group.append(element('h3', team === 'ally' ? '我方' : '敌方'), ...cards);
@@ -384,13 +456,13 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     }));
   }
 
-  function renderStats(snapshot: BattleSnapshot): void {
+  function renderStats(snapshot: BattleSnapshot, checkpoint?: string): void {
     const entity = snapshot.entities.find(({ definition }) => definition.id === selectedId);
     if (!entity) {
       info.replaceChildren(element('p', '选择单位查看属性与效果。'));
       return;
     }
-    const attrs = battle.inspect(entity.definition.id);
+    const attrs = battle.inspect(entity.definition.id, checkpoint);
     info.replaceChildren(element('h3', `${entity.definition.name} · Lv.${entity.definition.level}`), table(
       ['属性', '白值', '可转化', '转化所得', '有效值', '来源'],
       attrs.map((stat) => {
@@ -401,50 +473,144 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
         ];
       }),
     ));
-    const modifiers = snapshot.modifiers.filter((modifier) => modifier.holder === entity.definition.id);
-    if (modifiers.length > 0) info.append(element('h3', '当前状态'), table(
-      ['状态', '施加者', '层数', '持续条件', '明细'],
-      modifiers.map((modifier) => [
-        modifier.name, modifier.source, String(modifier.stacks ?? 1),
-        modifier.lifetime ? `${modifier.lifetime.entity} · 剩余 ${modifier.lifetime.turns} 次` : '不限回合',
-        details(modifier.key, modifier),
+  }
+
+  function renderHistory(rows: readonly ActionHistoryRow[], snapshot: BattleSnapshot): void {
+    const scroll = historyBody.scrollTop;
+    const all = element('option', '全部');
+    all.value = '';
+    const selectedActor = actorFilter.value;
+    actorFilter.replaceChildren(all, ...snapshot.entities.map(({ definition }) => {
+      const item = element('option', definition.name);
+      item.value = definition.id;
+      return item;
+    }));
+    actorFilter.value = [...actorFilter.options].some(({ value }) => value === selectedActor) ? selectedActor : '';
+    const visible = rows.filter((row) => kindFilters.get(row.kind)?.checked && (!randomOnly.checked || row.randomCount > 0) &&
+      (!actorFilter.value || row.context.actor === actorFilter.value));
+    const names = new Map(snapshot.entities.map(({ definition }) => [definition.id, definition.name]));
+    const list = table(['#', '行动值', '间隔', '类型', '执行者', '行动', '伤害'], visible.map((row) => {
+      const choose = () => { selectedAction = row.id; refreshSelection(); };
+      const select = button(row.label, choose, 'battle-row-action');
+      select.setAttribute('aria-pressed', String(row.id === selectedAction));
+      const actor = element('span', names.get(row.context.actor ?? '') ?? row.context.actor ?? '系统');
+      if (row.randomCount) actor.append(' ', element('span', `随机×${row.randomCount}`, 'battle-badge random'));
+      return [String(row.number), formatAV(row.av), '+' + formatAV(row.deltaAV), badge(row.kind), actor, select,
+        row.damage ? format(row.damage) : '—'];
+    }));
+    for (const [index, row] of Array.from(list.tBodies[0]!.rows).entries()) {
+      const action = visible[index]!;
+      row.dataset.selected = String(action.id === selectedAction);
+      row.addEventListener('click', (event) => {
+        if (event.target instanceof Element && event.target.closest('button')) return;
+        selectedAction = action.id;
+        refreshSelection();
+      });
+    }
+    historyBody.replaceChildren(list);
+    if (!visible.length) historyBody.append(element('p', '此筛选下暂无行动。', 'battle-muted'));
+    historyBody.scrollTop = scroll;
+  }
+
+  function renderTimeline(snapshot: BattleSnapshot, name: (id: string) => string): void {
+    const sequence = snapshot.actionOrder;
+    const current = sequence.current;
+    const turn = sequence.naturalTurn;
+    order.replaceChildren();
+    if (current) order.append(element('p',
+      `当前执行 · ${name(current.context.actor ?? '系统')} · ${current.label} · ${current.phase}`, 'battle-execution'));
+    if (turn) {
+      order.append(element('p', `自然回合 · ${name(turn.actor)} · ${turn.id}${turn.suspended ? ' · 挂起' : ''}`, 'battle-muted'));
+      for (const { label, action } of turn.subsequent) order.append(element('p', `${label} · ${action}`, 'battle-subsequent'));
+    }
+    if (sequence.suspended.length) order.append(details('挂起的执行位置', sequence.suspended));
+    requests.replaceChildren();
+    if (sequence.pending.length) requests.append(element('h3', '待执行请求'), table(
+      ['执行者', '请求', '阶段与等待条件'], sequence.pending.map((entry) => [
+        name(entry.actor), details(entry.label, { id: entry.id, source: entry.cause, context: entry.context }), entry.runnable ? '可执行' : requestStages[entry.waiting ?? ''] ?? entry.waiting ?? entry.stage,
       ]),
     ));
-    if (Object.keys(entity.counters).length > 0) info.append(details('专属资源', entity.counters));
+    if (sequence.natural.length) order.append(table(['单位', '剩余 AV', '有效速度', '拉推资格'], sequence.natural.flatMap((group) =>
+      group.actions.map((action) => [
+        name(action.entity) + (group.candidates.length > 1 && group.candidates.includes(action.id) ? ' · 同 AV 候选' : ''),
+        formatAV(group.remainingAV), formatAV(action.effectiveSpeed), action.eligible ? '可用' : '锁定',
+      ]),
+    )));
+    const relations = sequence.natural.flatMap((group) => group.relations.map(({ before, after }) => [
+      name(group.actions.find(({ id }) => id === before)!.entity), name(group.actions.find(({ id }) => id === after)!.entity),
+    ]));
+    if (relations.length) order.append(table(['已知先手', '后手'], relations));
   }
 
   function render(): void {
-    const snapshot = battle.snapshot();
-    const history = battle.history();
-    const name = (id: string) => snapshot.entities.find((entity) => entity.definition.id === id)?.definition.name ?? id;
-    selectedId ??= snapshot.entities[0]?.definition.id;
+    const live = battle.snapshot();
+    const rows = battle.actionHistory();
+    const allHistory = battle.history();
+    const row = rows.find(({ id }) => id === selectedAction);
+    const checkpoint = row?.checkpoint ? battle.checkpoint(row.checkpoint) : undefined;
+    const snapshot = checkpoint?.snapshot ?? live;
+    const traceIds = new Set(row?.trace);
+    const history = row ? allHistory.filter(({ sequence }) => traceIds.has(sequence)) : allHistory;
+    const name = (id: string) => snapshot.entities.find(({ definition }) => definition.id === id)?.definition.name ??
+      live.entities.find(({ definition }) => definition.id === id)?.definition.name ?? id;
+    if (!snapshot.entities.some(({ definition }) => definition.id === selectedId)) selectedId = snapshot.entities[0]?.definition.id;
     progress.replaceChildren(...[
-      ['状态', states[snapshot.status]], ['轮次', String(snapshot.cycle)], ['累计 AV', format(snapshot.av)],
-      ['战技点', `${snapshot.points} / ${snapshot.pointLimit}`], ['当前行动', snapshot.active ? name(snapshot.active) : '—'],
+      ['实时状态', states[live.status]], ['波次 / 轮次', `1 / ${live.cycle}`], ['累计 AV', formatAV(live.av)],
+      ['战技点', `${live.points} / ${live.pointLimit}`], ['自然回合', live.active ? name(live.active) : '—'],
+      ['实际执行', live.actionOrder.current?.context.actor ? name(live.actionOrder.current.context.actor) : '—'],
     ].map(([label, value]) => {
       const item = element('div');
       item.append(element('dt', label), element('dd', value));
       return item;
     }));
-    next.disabled = advance.disabled = snapshot.status !== 'running';
+    next.disabled = advance.disabled = live.status !== 'running';
     input.replaceChildren();
-    if (snapshot.diagnostic) input.append(element('p', snapshot.diagnostic, 'error'));
-    if (snapshot.window) {
-      const window = snapshot.window;
+    if (live.diagnostic) input.append(element('p', live.diagnostic, 'error'));
+    if (live.window) {
+      const window = live.window;
       const choices = element('div', undefined, 'battle-actions');
       choices.append(...window.options.map((option) =>
-        button(option.label, () => act(() => battle.submit(window.id, option.id)), 'subtle')));
+        button(option.label, () => act(() => battle.submit(window.id, option.id)), window.kind === 'postAction' ? 'primary' : 'subtle')));
       input.append(element('h3', window.label), choices);
     }
-    const ultimates = battle.ultimateOptions();
+    const ultimates = live.window?.ultimates ?? battle.ultimateOptions();
     if (ultimates.length > 0) {
       const ready = element('div', undefined, 'battle-actions');
-      const verb = snapshot.window?.ultimate === 'interrupt' ? '插入' : '排入';
+      const verb = live.window?.ultimate === 'interrupt' ? '插入' : '排入';
       ready.append(...ultimates.map((option) =>
-        button(`${verb} ${option.label}`, () => act(() => battle.queueUltimate(option.actor, option.skill)), 'subtle')));
-      input.append(element('h3', `可${verb}终结技`), ready);
+        button(`${verb} ${option.label}`, () => act(() => battle.queueUltimate(option.actor, option.skill, live.window?.id)), 'subtle')));
+      input.append(ready);
     }
-    if (snapshot.frames.length) input.append(details('执行栈', snapshot.frames));
+    if (live.window?.kind === 'postAction' && live.actionOrder.pending.length)
+      input.append(element('p', `等待请求 · ${live.actionOrder.pending.map(({ label }) => label).join('、')}`, 'battle-muted'));
+    if (live.frames.length) input.append(details('执行栈', live.frames));
+    renderHistory(rows, live);
+    detailHeading.replaceChildren();
+    if (row) detailHeading.append(badge(row.kind), element('h2', `第 ${row.number} 步 · ${name(row.context.actor ?? '系统')}`),
+      element('code', row.id));
+    else detailHeading.append(element('h2', '实时状态'));
+    detailHeading.append(element('p', checkpoint ?
+      `历史检查点 · AV ${formatAV(snapshot.av)} · 第 ${snapshot.cycle} 轮 · 战技点 ${snapshot.points} · revision ${snapshot.revision}` :
+      row ? '行动尚未完成 · 状态面板显示实时读数' : `实时 revision ${snapshot.revision}`, 'battle-muted'));
+    if (row) detailHeading.append(details('行动身份与因果', row.context));
+    if (row?.continuations.length) detailHeading.append(details('暂停与恢复位置', row.continuations));
+    if (row?.resourceChanges.length) detailHeading.append(details('本步资源与行动量变更', row.resourceChanges));
+
+    actionDamage.hidden = !row?.targets.length;
+    actionDamage.replaceChildren(element('h2', '本步伤害与目标'));
+    if (row?.targets.length) actionDamage.append(table(['目标', '伤害'], [
+      ...row.targets.map(({ entity, damage }) => [name(entity), format(damage)]),
+      ['总伤害', element('strong', format(row.damage))],
+    ]));
+    const decisions = history.filter(({ kind }) => kind === 'decision' || kind === 'choice' || kind === 'continue' || kind === 'ultimateIntent');
+    randomResults.hidden = decisions.length === 0;
+    randomResults.replaceChildren(element('h2', '玩家选择与随机结果'));
+    if (decisions.length) randomResults.append(table(['节点', '结果', '概率与候选'], decisions.map((event) => {
+      const item = event.detail as { selected?: string; distribution?: readonly { id: string; label: string; probability: number }[] };
+      const selected = item.distribution?.find(({ id }) => id === item.selected);
+      return [`#${event.sequence} · ${event.label}`, selected?.label ?? item.selected ?? '入队',
+        item.distribution?.map(({ label, probability }) => `${label} ${percent(probability)}`).join(' / ') ?? '—'];
+    })));
     renderUnits(snapshot);
     const attacks = summarizeAttackDamage(history);
     const latest = element('option', '跟随最新攻击');
@@ -469,18 +635,32 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
         ]),
         ['总伤害', element('strong', format(attack.total))],
       ]));
+      const hitRows = history.filter(({ kind, detail }) => {
+        if (kind !== 'damage') return false;
+        const damage = detail as BattleDamageTrace;
+        return (damage.kind === 'regular' ? damage.attack : damage.id) === attack.id;
+      });
+      attackBody.append(table(['结算节点', '命中目标', '伤害'], hitRows.map((event) => {
+        const damage = event.detail as BattleDamageTrace;
+        return [button(`#${event.sequence} · ${damage.kind === 'regular' ? '第 ' + damage.hit + ' 段' : '独立击破'}`, () => {
+          selectedSequence = event.sequence;
+          followingTrace = false;
+          records.open = true;
+          render();
+        }, 'subtle'), name(damage.target), format(damage.result.damage)];
+      })));
     }
-    order.replaceChildren(...snapshot.queue.map((actor) => {
-      const item = element('li');
-      item.append(element('span', name(actor.entity)), element('strong', `${format(actor.remainingAV)} AV`));
-      return item;
-    }));
-    requests.replaceChildren();
-    if (snapshot.requests.length) requests.append(element('h3', '待执行请求'), table(
-      ['执行者', '请求', '阶段', '因果'],
-      snapshot.requests.map((entry) => [name(entry.actor), entry.label, requestStages[entry.stage] ?? entry.stage, entry.cause]),
-    ));
-    renderStats(snapshot);
+    renderTimeline(snapshot, name);
+    renderStats(snapshot, checkpoint?.id);
+    modifiersPane.hidden = snapshot.modifiers.length === 0;
+    modifiersPane.replaceChildren(element('h2', '全员生效状态'));
+    if (snapshot.modifiers.length) modifiersPane.append(table(['名称', '持有者', '来源', '层数', '持续时间'],
+      snapshot.modifiers.map((modifier) => [
+        details(modifier.name, modifier), name(modifier.holder), name(modifier.source), String(modifier.stacks ?? 1),
+        modifier.lifetime ? `${modifier.lifetime.turns} 回合 · ${name(modifier.lifetime.entity)}${modifier.lifetime.boundary === 'start' ? '回合开始' : '回合结束'}` : '不限回合',
+      ])));
+    anchor.textContent = checkpoint ? `记录到历史检查点 ${checkpoint.id}` :
+      row ? '行动完成后可登记该历史状态' : `记录到实时 revision ${live.revision}`;
     const visible = traceFilter.read() === 'all' ? history : history.filter(({ kind }) => kind === 'damage');
     if (followingTrace || !visible.some(({ sequence }) => sequence === selectedSequence))
       selectedSequence = visible.at(-1)?.sequence;
@@ -493,16 +673,18 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     const event = visible.find(({ sequence }) => sequence === selectedSequence);
     if (event) tracePicker.value = String(event.sequence);
     eventBody.replaceChildren(event ? damageDetail(event, snapshot.entities) : element('p', '此筛选下暂无节点。', 'battle-muted'));
-    const rows = observations.toSorted((a, b) => a.sequence - b.sequence);
-    const difference = rows.find((record) => Math.abs(record.simulated - record.observed) > record.tolerance);
+    const evidenceRows = observations.toSorted((a, b) => a.sequence - b.sequence);
+    const difference = evidenceRows.find((record) => Math.abs(record.simulated - record.observed) > record.tolerance);
     evidenceResults.replaceChildren();
-    if (rows.length > 0) evidenceResults.append(
+    if (evidenceRows.length > 0) evidenceResults.append(
       element('p', difference ? `首次记录差异 · #${difference.sequence} · ${difference.subject}` : '已记录观察在输入的显示容差内一致。', 'battle-muted'),
-      table(['节点', '观察项', '游戏', '模拟', '差值', '容差'], rows.map((record) => [
+      table(['节点', '观察项', '游戏', '模拟', '差值', '容差'], evidenceRows.map((record) => [
         button(`#${record.sequence}`, () => {
           traceFilter.set('all');
           followingTrace = false;
+          selectedAction = record.checkpoint ? battle.checkpoint(record.checkpoint)?.action : undefined;
           selectedSequence = record.sequence;
+          records.open = true;
           render();
         }, 'subtle'), `${record.subject} · ${metricNames[record.metric]}`, format(record.observed),
         format(record.simulated), format(record.simulated - record.observed), format(record.tolerance),

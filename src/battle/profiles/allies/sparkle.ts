@@ -19,7 +19,7 @@ export function sparkleOpening(data: PlayerData): Step[] {
     { kind: 'points', actor: data.id, amount: param(technique, 0) },
     { kind: 'energy', entity: data.id, amount: param(technique, 1) },
     { kind: 'compute', run: view => view.stat(data.id, 'spd') >= set(data, 308, 2, 1)
-      ? [{ kind: 'advance', entity: data.id, ratio: set(data, 308, 2, 2) }]
+      ? [{ kind: 'advanceBatch', targets: [{ entity: data.id, ratio: set(data, 308, 2, 2) }] }]
       : [] },
   ];
 }
@@ -103,7 +103,7 @@ export function sparkleProfile(data: PlayerData, cerydra: PlayerData): EntityPro
                 { stat: 'crit_dmg', amount, converted: true },
               ], { lifetime: duration(next, target, param(standard, 2)), values: { critDamage: amount } }),
               priest(next, data, target),
-              ...(actor !== target ? [{ kind: 'advance' as const, entity: target, ratio: param(standard, 3) }] : []),
+              ...(actor !== target ? [{ kind: 'advanceBatch' as const, targets: [{ entity: target, ratio: param(standard, 3) }] }] : []),
               ...grantEnergy(actor, standard),
             ];
           } },
@@ -119,8 +119,8 @@ export function sparkleProfile(data: PlayerData, cerydra: PlayerData): EntityPro
             { kind: 'counter', entity: actor, key: 'stored-points', amount: overflow, max: param(ultimate, 4) },
             ...living(view, 'ally').map(ally => buff(view, actor, 'cipher', '谜诡', ally.definition.id, [],
               { lifetime: duration(view, ally.definition.id, param(ultimate, 3)) })),
-            ...living(view, 'ally').filter(ally => ally.definition.natural !== false)
-              .map(ally => ({ kind: 'advance' as const, entity: ally.definition.id, ratio: cone(data, 0) })),
+            { kind: 'advanceBatch', targets: living(view, 'ally').filter(ally => ally.definition.natural !== false)
+              .map(ally => ({ entity: ally.definition.id, ratio: cone(data, 0) })) },
             ...grantEnergy(actor, ultimate),
           ];
         },

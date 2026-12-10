@@ -131,3 +131,46 @@ it('shows independent break damage with precise factors and displayed toughness'
   expect(detail?.textContent).toContain('"levelBase": 3767.5535');
   expect(detail?.textContent).toMatch(/来源命中 damage:\d+ · damage:\d+/);
 });
+
+it('keeps the live multi-ultimate window usable while inspecting and recording a historical action', () => {
+  const host = document.createElement('div');
+  const profiles = definition.profiles.map((profile) => profile.id === 'ally' ? {
+    ...profile, skills: [
+      { id: 'basic', name: '测试普攻', category: 'basic' as const, plan: () => [
+        { kind: 'points' as const, amount: -1 }, { kind: 'energy' as const, entity: 'ally', amount: 100 },
+        { kind: 'energy' as const, entity: 'second', amount: 100 },
+      ] },
+      { id: 'ultimate', name: '测试终结技', category: 'ultimate' as const, energyCost: 100,
+        plan: () => [{ kind: 'points' as const, amount: 1 }] },
+    ],
+  } : profile);
+  mountBattleInspector(host, {
+    ...definition, profiles,
+    entities: [
+      { ...actor('ally', 'ally'), energyMax: 100 },
+      { ...actor('ally', 'ally'), id: 'second', name: '第二队员', energyMax: 100, natural: false },
+      actor('enemy', 'enemy'),
+    ],
+  });
+  for (const text of ['推进到输入', '测试普攻', '推进到输入']) buttonByText(host, text).click();
+  expect(host.querySelector('.battle-input h3')?.textContent).toContain('行动后');
+  const historyButton = host.querySelector<HTMLButtonElement>('.battle-history [data-selected=false] .battle-row-action')!;
+  historyButton.click();
+  expect(host.querySelector('.battle-detail-heading')?.textContent).toContain('历史检查点');
+  field<HTMLInputElement>(host, '游戏读数').value = '99';
+  buttonByText(host, '登记读数').click();
+  buttonByText(host, '排入 测试队员 · 测试终结技').click();
+  buttonByText(host, '排入 第二队员 · 测试终结技').click();
+  expect(host.querySelector('.battle-detail-heading')?.textContent).toContain('历史检查点');
+  expect(host.querySelector('.battle-input')?.textContent).toContain('等待请求');
+  expect(host.querySelector('.battle-progress')?.textContent).toContain('2 / 5');
+  buttonByText(host, '生成回放').click();
+  const saved = JSON.parse(field<HTMLTextAreaElement>(host, '回放 JSON').value);
+  expect(saved.observations).toEqual([expect.objectContaining({ checkpoint: 'checkpoint:system:opening', simulated: 100 })]);
+  expect(saved.battle.inputs.slice(-2).map((input: { window: { id: string } }) => input.window.id))
+    .toEqual([saved.battle.endPosition.window.id, saved.battle.endPosition.window.id]);
+  buttonByText(host, '读取回放').click();
+  buttonByText(host, '继续').click();
+  buttonByText(host, '推进到输入').click();
+  expect(host.querySelector('.battle-progress')?.textContent).toContain('4 / 5');
+});

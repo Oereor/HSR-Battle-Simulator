@@ -303,7 +303,7 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
     {
       kind: 'entityDied', run(event, view) {
         return event.target && entity(view, event.target)?.definition.summoner === data.id
-          ? [{ kind: 'advance', entity: data.id, ratio: param(servantSkill(servant, '1140906'), 0) }] : [];
+          ? [{ kind: 'advanceBatch', targets: [{ entity: data.id, ratio: param(servantSkill(servant, '1140906'), 0) }] }] : [];
       },
     },
   ];
