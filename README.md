@@ -49,7 +49,7 @@ TypeScript 调用方可以导入 `DamageRequest` 和 `DamageResult`。解析 JSO
 
 `BattleRuntime.step()` 和 `advance()` 返回同一状态机的快照，包括实时行动序列和合法输入窗口。用 `queueUltimate(actor, skill, window.id)` 在当前窗口排入终结技。行动后窗口允许多笔入队，再用 `submit(window.id, 'continue')` 开始调度。无窗口的单步执行位置可省略窗口 ID。用 `actionHistory()` 查行动、伤害及检查点 ID，用 `checkpoint(id)` 和 `inspect(entity, id)` 读取当时的状态及属性贡献。完整底层记录通过 `history()` 读取。
 
-当前首波版本为 `wave-one-5`，回放 schema 为 2。旧输入需要在生成它的规则版本上重放。具体操作见首波验收。 [行动序列规格](docs/design/action-order.md) · [首波验收](docs/first-wave-verification.md)
+当前首波版本为 `wave-one-6`，回放 schema 为 2。常规敌方阵型容量为五，敌人阵亡或离场时释放位置。旧输入需要在生成它的规则版本上重放。具体操作见首波验收。 [行动序列规格](docs/design/action-order.md) · [首波验收](docs/first-wave-verification.md)
 
 ### 战斗内属性
 

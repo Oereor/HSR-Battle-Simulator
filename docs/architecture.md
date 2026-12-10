@@ -4,6 +4,8 @@
 
 CLI、Inspector 和外部策略使用同一 Headless Runtime。BattleState 在一次提交中更新实体、Modifier、属性面板和自然时间轴。时间轴模块管理未来自然行动、AG 与 AV、拉推批次和精确平局。Runtime 管理执行栈、请求、输入边界及因果记录，并从同一调度器生成行动序列。Inspector 用行动投影和检查点组织历史，可同时检查历史并控制实时战斗。 [运行时契约](design/battle-runtime.md) · [行动序列](design/action-order.md)
 
+`BattleDefinition.enemyCapacity` 可为场景声明敌方阵型容量。阵型层计算在场名额与相邻关系，Profile 按空间生成召唤效果。BattleState 在初始化和原子提交时校验容量。Inspector 使用同一阵型占位规则显示实时或历史检查点中的单位，行动槽位取自运行时投影。
+
 ## 单次伤害计算
 
 `src/index.ts` 是公共入口。核心使用纯 TypeScript 计算一次命中，按固定顺序返回各乘区和最终理论伤害。CLI 在 Node.js 中读写 JSON，Vite 页面负责表单、单位转换、实测对比和记录交换。两者均调用同一公共入口。Headless 构建只编译公共入口、核心与 CLI，可独立于网页使用。
