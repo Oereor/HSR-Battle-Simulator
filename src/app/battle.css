@@ -1,4 +1,4 @@
-body:has(div:not([hidden]) > .battle-page) {
+html:has(div:not([hidden]) > .battle-page) {
   background: #11151d;
   color-scheme: dark;
 }

@@ -71,10 +71,13 @@ export function projectActionHistory(history: readonly TraceEntry[], checkpoints
     }
     row.trace.push(event.sequence);
     if (event.kind === 'decision') row.randomCount++;
-    if (event.kind === 'actionPlanned' || event.kind === 'turnStarted') {
+    if (event.kind === 'actionPlanned' || event.kind === 'turnStarted' || event.kind === 'turnEnded') {
       row.label = event.label;
       row.context = event.context;
     }
+    if (fact?.kind === 'battleStarted') row.label = '进战';
+    if (event.kind === 'waveCleared') row.label = '首波清除';
+    if (event.kind === 'defeat') row.label = '我方战败';
     if (event.kind === 'actionSuspended' || event.kind === 'actionResumed') {
       const detail = event.detail as { position: number; child?: string };
       row.continuations.push({ trace: event.sequence, kind: event.kind, ...detail });

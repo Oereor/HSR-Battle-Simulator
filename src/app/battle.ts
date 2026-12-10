@@ -24,6 +24,11 @@ const statusNames: Readonly<Record<string, string>> = {
 const requestStages: Readonly<Record<string, string>> = {
   waiting: '等待', queued: '排队', preparing: '准备', targeting: '选择目标', executing: '执行中',
 };
+const executionPhases: Readonly<Record<string, string>> = {
+  naturalSkill: '等待选技', insertSkill: '等待选技', ordinaryTarget: '等待目标', chainTarget: '等待续选',
+  ultimateTarget: '等待目标', observation: '等待观测', postAction: '等待继续', completed: '已完成',
+  attack: '攻击结算中', executing: '结算中',
+};
 const metricNames: Readonly<Record<Metric, string>> = {
   cut: '理论伤害', hp: '当前 HP', energy: '能量', toughness: '韧性', points: '战技点', av: '累计 AV',
 };
@@ -517,8 +522,11 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     const current = sequence.current;
     const turn = sequence.naturalTurn;
     order.replaceChildren();
-    if (current) order.append(element('p',
-      `当前执行 · ${name(current.context.actor ?? '系统')} · ${current.label} · ${current.phase}`, 'battle-execution'));
+    if (current) {
+      const actor = name(current.context.actor ?? '系统');
+      const label = current.label.startsWith(actor + ' · ') ? current.label : `${actor} · ${current.label}`;
+      order.append(element('p', `当前执行 · ${label} · ${executionPhases[current.phase] ?? current.phase}`, 'battle-execution'));
+    }
     if (turn) {
       order.append(element('p', `自然回合 · ${name(turn.actor)} · ${turn.id}${turn.suspended ? ' · 挂起' : ''}`, 'battle-muted'));
       for (const { label, action } of turn.subsequent) order.append(element('p', `${label} · ${action}`, 'battle-subsequent'));
