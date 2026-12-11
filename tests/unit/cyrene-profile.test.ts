@@ -1,0 +1,160 @@
+import { expect, it } from 'vitest';
+import data from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
+import { cyrenePassive, cyreneProfiles } from '../../src/battle/profiles/allies/cyrene.js';
+import { BattleRuntime } from '../../src/battle/runtime.js';
+import { createScenarioDefinition } from '../../src/battle/scene.js';
+import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
+import type { BattleDefinition, DamageTrace, EntityDefinition, Step } from '../../src/battle/types.js';
+
+const player = data.players.find(({ id }) => id === 'cyrene') as PlayerData;
+const servant = data.servants.cyrene as ServantData;
+const recollection = 'cyrene/recollection';
+const story = 'cyrene/story';
+const demiurge = `${servant.id}:1`;
+const seed = (value: number) => ({ mode: 'split' as const, convertible: value, converted: 0 });
+const whiteSeed = (value: number) => ({ ...seed(value), white: value });
+
+function unit(id: string, team: EntityDefinition['team'], slot: number): EntityDefinition {
+  return { id, profile: id, name: id, team, slot, level: 80, natural: false,
+    stats: { hp: whiteSeed(100_000), def: whiteSeed(1000), spd: whiteSeed(100), crit_rate: seed(0), crit_dmg: seed(0.5) } };
+}
+
+function scenario(opening: readonly Step[], actors: readonly EntityDefinition[], speed = whiteSeed(180)): BattleDefinition {
+  const owner = unit(player.id, 'ally', 1);
+  const enemy = unit('enemy', 'enemy', 1);
+  return {
+    id: 'cyrene-test', version: 'test', points: 3, pointLimit: 5,
+    entities: [{ ...owner, natural: true, stats: { ...owner.stats, spd: speed } }, ...actors, enemy],
+    profiles: [...cyreneProfiles(player, servant), { id: enemy.id, skills: [] }, ...[...new Set(actors
+      .map(({ profile }) => profile).filter(profile => profile !== servant.id))]
+      .map(id => ({ id, skills: [] }))],
+    opening: [...cyrenePassive(player, servant), ...opening],
+  };
+}
+
+function damages(battle: BattleRuntime): DamageTrace[] {
+  return battle.history().filter(({ kind }) => kind === 'damage').map(({ detail }) => detail as DamageTrace);
+}
+
+function resource(battle: BattleRuntime, entity: string, key: string): number | undefined {
+  return battle.inspectEntity(entity).resources.find(({ id }) => id === key)?.value;
+}
+
+function nextChoice(battle: BattleRuntime) {
+  let state = battle.advance();
+  while (state.window?.kind === 'postAction') {
+    battle.submit(state.window.id, 'continue');
+    state = battle.advance();
+  }
+  return state;
+}
+
+it('reproduces Evey’s first normal and enhanced attacks and the pre-enhanced damage panel', () => {
+  const battle = new BattleRuntime(createScenarioDefinition('remembrance-moc'), { mode: 'observed' });
+  const first = battle.advance();
+  const evey = 'evernight:evey:1';
+  expect(first.window?.kind).toBe('avTie');
+  expect(resource(battle, player.id, recollection)).toBe(6);
+  battle.submit(first.window!.id, first.queue.find(({ entity }) => entity === evey)!.id);
+  const decision = battle.advance();
+  expect(decision.window?.kind).toBe('decision');
+  battle.submit(decision.window!.id, 'griffin');
+  const enhanced = battle.advance();
+  expect(enhanced.window).toMatchObject({ kind: 'target', actor: evey });
+  expect(resource(battle, player.id, recollection)).toBe(7);
+  const inspected = battle.inspectEntity(evey);
+  expect(inspected.attributes.find(({ effective }) => effective.ref.stat === 'all_dmg')?.effective.value).toBeCloseTo(1.3);
+  expect(inspected.effects.filter(effect => effect.visible !== false).flatMap(({ name, values }) =>
+    values?.filter(({ label }) => label === 'all_dmg').map(({ value }) => [name, value]) ?? []))
+    .toEqual(expect.arrayContaining([['孤独，浮游，漆黑', 0.5], ['众愿啊，汇流如歌', 0.2], ['三相的因果', 0.2],
+      ['未眠', 0.3], ['震彻寂壤的怒啸', 0.1]]));
+  const normal = damages(battle);
+  expect(normal).toHaveLength(12);
+  expect(normal.slice(0, 2).map(({ result }) => Math.trunc(result.damage))).toEqual([3796, 911]);
+  expect(Math.trunc(normal.reduce((sum, { result }) => sum + result.damage, 0))).toBe(47076);
+  battle.submit(enhanced.window!.id, 'unicorn');
+  expect(battle.advance().window).toMatchObject({ kind: 'skill', actor: 'netherwing:1' });
+  const blast = damages(battle).slice(normal.length);
+  expect(blast.filter(({ actor }) => actor === player.id).map(({ target, result }) => [target, Math.trunc(result.damage)]))
+    .toEqual([['griffin', 16947], ['unicorn', 33895]]);
+  expect(Math.trunc(blast.reduce((sum, { result }) => sum + result.damage, 0))).toBe(262686);
+  expect(resource(battle, player.id, recollection)).toBe(8);
+  expect(resource(battle, 'evernight', 'memoria')).toBe(4);
+  expect(battle.inspectEntity('evernight').effects.some(({ name }) => name === '孤独，浮游，漆黑')).toBe(false);
+});
+
+it('retains Future for servants and counts multiple generations as one contributor', () => {
+  const ally = unit('ally', 'ally', 2);
+  const first = { ...unit('spirit:1', 'ally', 3), profile: 'spirit', summoner: ally.id };
+  const second = { ...first, id: 'spirit:2' };
+  const use = (actor: string): Step => ({ kind: 'skillUse', use: {
+    actor, skill: 'test', category: 'skill', execute: () => [],
+  } });
+  const battle = new BattleRuntime(scenario([
+    use(ally.id), use(ally.id), use(first.id), use(first.id), { kind: 'depart', entity: first.id, reason: 'test' },
+    { kind: 'spawn', entity: second }, use(second.id),
+  ], [ally, first]));
+  expect(battle.advance().diagnostic).toBeUndefined();
+  expect(resource(battle, player.id, recollection)).toBe(4);
+  expect(battle.inspectEntity(player.id).entity.counters['cyrene/future-actors']).toBe(2);
+  expect(battle.inspectEntity(ally.id).effects.some(({ name }) => name === '未来')).toBe(false);
+  expect(battle.inspectEntity(second.id).effects.some(({ name }) => name === '未来')).toBe(true);
+});
+
+it('applies the live 180-SPD team threshold and reserves ice penetration for Cyrene and Demiurge', () => {
+  const ally = unit('ally', 'ally', 2);
+  const spirit = { ...unit(demiurge, 'ally', 7), profile: servant.id, summoner: player.id };
+  const attack = (actor: string, element: 'ice' | 'fire' = 'ice'): Step => ({ kind: 'attack', attack: {
+    actor, category: 'skill', label: '测试伤害', element, hits: [{ targets: ['enemy'], flat: 100, crit: false }],
+  } });
+  const speedChange = (id: string, value: number, layer: 'converted' | 'convertible'): Step => ({
+    kind: 'modifier', modifier: {
+      id, key: id, name: id, holder: player.id, source: player.id, resolved: [{
+        id, source: { instanceId: id, effectId: id }, target: { entity: player.id, stat: 'spd' },
+        layer, operation: 'add', value,
+      }],
+    },
+  });
+  const battle = new BattleRuntime(scenario([
+    attack(ally.id), speedChange('converted-speed', 2, 'converted'), attack(ally.id), attack(player.id),
+    speedChange('convertible-speed', 100, 'convertible'), attack(player.id), attack(demiurge), attack(ally.id), attack(player.id, 'fire'),
+  ], [ally, spirit], whiteSeed(179.99)));
+  expect(battle.advance().diagnostic).toBeUndefined();
+  expect(damages(battle).map(({ result }) => result.boost.sum)).toEqual([0.2, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4]);
+  expect(damages(battle).map(({ result }) => result.resistance.penetration)).toEqual([0, 0, 0, 1.2, 1.2, 0, 0]);
+  expect(battle.inspectEntity(ally.id).attributes.find(({ effective }) => effective.ref.stat === 'all_dmg')?.effective.value)
+    .toBeCloseTo(0.4);
+});
+
+it('opens the gift for other main-team roles and automatically spends Story at three', () => {
+  const ally = unit('ally', 'ally', 2);
+  const spirit = { ...unit('spirit', 'ally', 3), summoner: ally.id };
+  const fixture = scenario([{ kind: 'counter', entity: player.id, key: recollection, amount: 24 }], [ally, spirit]);
+  const battle = new BattleRuntime({
+    ...fixture,
+    fieldListeners: [{
+      kind: 'skillEnded', run: event => event.actor === player.id && event.skill === 'ultimate'
+        ? [{ kind: 'counter', entity: player.id, key: recollection, amount: 24 }] : [],
+    }],
+  });
+  let state = battle.advance();
+  expect(state.window).toMatchObject({ kind: 'skill', actor: player.id });
+  battle.queueUltimate(player.id, 'ultimate', state.window!.id);
+  for (const expectedStory of [1, 2, 0]) {
+    state = nextChoice(battle);
+    expect(state.window).toMatchObject({ kind: 'skill', actor: demiurge });
+    expect(state.window!.options.map(({ id }) => id)).toEqual(['basic', 'skill']);
+    battle.submit(state.window!.id, 'skill');
+    state = nextChoice(battle);
+    expect(state.window).toMatchObject({ kind: 'target', actor: demiurge, options: [{ id: ally.id }] });
+    battle.submit(state.window!.id, ally.id);
+    state = nextChoice(battle);
+    expect(state.window).toMatchObject({ kind: 'skill', actor: player.id });
+    expect(resource(battle, demiurge, story)).toBe(expectedStory);
+    if (expectedStory !== 0) battle.queueUltimate(player.id, 'enhancedUltimate', state.window!.id);
+  }
+  expect(battle.history().filter(({ kind, label }) => kind === 'requestStarted' && label === '德谬歌·故事')).toHaveLength(1);
+  expect(damages(battle).some(({ actor }) => actor === demiurge)).toBe(true);
+  expect(battle.inspectEntity(spirit.id).attributes.find(({ effective }) => effective.ref.stat === 'all_dmg')?.effective.value)
+    .toBeCloseTo(0.8);
+});
