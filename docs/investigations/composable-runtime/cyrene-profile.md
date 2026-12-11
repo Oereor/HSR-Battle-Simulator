@@ -1,0 +1,17 @@
+# 昔涟与德谬歌
+
+## 开场与属性
+
+【众愿啊，汇流如歌】在昔涟在场时为存活的友方战斗单位提供 20% 全属性增伤。光环在进战初始化，后入场忆灵获得同一来源的属性贡献。【三相的因果】读取昔涟当前有效速度，达到 180 时为同一批对象提供另一个 20%。【三相的因果】计算昔涟与德谬歌的冰抗穿时先扣除速度转化值，再取超过 180 的整点数。每点提供 2% 冰抗穿，最多按 60 点计算。两个全属性贡献同时进入属性面板和通用伤害乘区。 [天赋光环](../../../../TurnBasedGameData/Config/ConfigAbility/Avatar/Avatar_Cyrene_00_Ability.json#L3048) · [速度判断模板](../../../../TurnBasedGameData/Config/ConfigAbility/Avatar/Avatar_Cyrene_00_Ability.json#L4866) · [行迹参数 1415103](../../../src/battle/data/remembrance-moc.json)
+
+进战及昔涟行动结束时向其他队友和符合条件的忆灵发放【未来】。普通队友使用技能时消耗【未来】，已解锁行迹 1415101 的忆灵在触发后保留【未来】。德谬歌弹射次数按曾借【未来】贡献追忆的不同角色身份累计，忆灵重召唤时沿用同一角色身份。录像 B 的开场追忆为 6，长夜完成自动攻击后为 7，第一次增强技后为 8。 [未来触发和身份去重](../../../../TurnBasedGameData/Config/ConfigAbility/Avatar/Avatar_Cyrene_00_Ability.json#L3413) · [录像锚点](../../../scenarios/remembrance-moc/observations.json)
+
+秘技以战技的参数展开结界，持续计数在昔涟的自然回合开始时减少。结界将命中实算伤害的 24% 作为单独真伤结算。录像 B 的首段长夜攻击实算 3796.4910 及 911.1578 真伤。第一次增强技的主、副目标真伤实算 33895.0719 和 16947.5359，对应录像的 33895 和 16947。 [锁定技能参数](../../../src/battle/data/remembrance-moc.json) · [长夜面板与总伤](evernight-profile.md)
+
+## 德谬歌的行动
+
+初次终结技召唤德谬歌、建立【往昔的涟漪】、展开无限时结界并排入德谬歌的额外回合。德谬歌的【此诗，献予一切生命】目标为德谬歌及昔涟以外的可选我方角色，选择其他忆灵的入口由目标过滤排除。通用诗的增伤对受赠角色及其忆灵生效，后入场忆灵读取受赠角色身上的效果。遐蝶、长夜月和风堇分别走各自的技能与资源入口。 [忆灵选敌别名](../../../../TurnBasedGameData/Config/ConfigCharacter/Servant/Servant_CyreneServant_00_Config.json#L136) · [赠诗施加阶段](../../../../TurnBasedGameData/Config/ConfigAbility/Servant/Servant_CyreneServant_00_Ability.json#L1064)
+
+德谬歌被召唤或昔涟施放后续终结技时获得 1 点【故事】。达到 3 点且存在敌方目标时，独立排入额外回合，在【花与箭的舞曲】执行时消耗全部【故事】。德谬歌施放忆灵技后缩减自身持续效果的剩余回合。 [故事条件检查](../../../../TurnBasedGameData/Config/ConfigAbility/Servant/Servant_CyreneServant_00_Ability.json#L11146) · [故事消耗阶段](../../../../TurnBasedGameData/Config/ConfigAbility/Servant/Servant_CyreneServant_00_Ability.json#L196) · [持续效果结算](../../../../TurnBasedGameData/Config/ConfigAbility/Servant/Servant_CyreneServant_00_Ability.json#L3215)
+
+已复现的开场分支覆盖【未来】的两次忆灵触发、速度增伤和结界真伤。录像回放尚未推进到德谬歌登场，通用诗、【故事】插入技和冰抗穿作用对象通过聚焦测试验证。额外追忆的储存和返还、脱离 `SkillUse` 的原生插入能力触发，以及刻律德菈的专属诗仍待验证。 [聚焦测试](../../../tests/unit/cyrene-profile.test.ts) · [原生追忆溢出回收模板](../../../../TurnBasedGameData/Config/ConfigAbility/Avatar/Avatar_Cyrene_00_Ability.json#L5266)

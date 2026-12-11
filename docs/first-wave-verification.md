@@ -89,11 +89,15 @@ node scripts/inspect-ica-checkpoint.mjs --without-hyacine-technique --griffin-fi
 
 ## 工程验收
 
-`wave-one-7` 沿用 schema 2。种子 1 的默认自动路径达到 `waveCleared`，90 笔输入、3742 条轨迹。全量 203 项测试、类型检查、Lint、Headless 与网页生产构建通过。 [首波回归](../tests/integration/wave-one.test.ts)
+兼容首波入口使用 `wave-one-8` 并通过组合入口装配角色、装备及开场。`--scenario archer-moc` 使用有场地事件的录像观察场景 `wave-one-9`。两者使用 Schema 2。录像观察场景通过 `node scripts/verify-scenario.mjs archer-moc` 对照。 [首波回归](../tests/integration/wave-one.test.ts) · [组合式运行时验收](investigations/composable-runtime/README.md)
 
 ### 旧版本验收记录
 
+`wave-one-7` 使用 `6abde574`，沿用 schema 2。种子 1 的默认自动路径达到 `waveCleared`，90 笔输入、3742 条轨迹。全量 203 项测试、类型检查、Lint、Headless 与网页生产构建通过。
+
 `wave-one-6` 使用 `9442861`，沿用 schema 2。回放导入校验规则版本、上下文、合法选项和执行终点。`wave-one-5` 回放使用提交 `3f5bc44`，`wave-one-4` 回放使用提交 `1ee333c3`。 [18 项行动序列验收用例](design/action-order.md#验收用例)
+
+在 `9442861` 的隔离归档中构建 Headless，使用该版本的 `BattleRuntime.replay` 严格导入 `recap-hyacine-ica.json` 中的 `battle` 字段。19 笔输入和 976 条 Trace 到达原等待窗口，重新导出的 JSON 与原始回放字段一致。 [历史回放](../recap/recap-hyacine-ica.json)
 
 `wave-one-6` 的默认自动策略以种子 1 在累计 AV 294.890085 达到 `waveCleared`。最高同时在场敌方数为 5。导出包含 90 笔输入，重放得到 3583 条 Trace、97 个历史检查点。自动化逐项比较输入、Trace、历史检查点和终态，并核对各检查点的自然行动槽位。
 
