@@ -46,6 +46,22 @@ it('creates two distinct sprouts and an independent summon action without using 
   expect(snapshot.queue.map(({ entity }) => entity)).not.toContain(fallen.id);
 });
 
+it('can steer a sprout to attack instead of healing when both skills have valid targets', () => {
+  const [ally, ...enemies] = definition.entities;
+  const battle = new BattleRuntime({ ...definition, enemySteering: true,
+    entities: [{ ...ally!, initialAgRatio: 1, stats: { ...ally!.stats, spd: { mode: 'total', effective: 100 } } }, ...enemies],
+  });
+  const tied = battle.advance();
+  expect(tied.window?.kind).toBe('avTie');
+  battle.submit(tied.window!.id, tied.queue.find(({ entity }) => entity === 'sprout:1')!.id);
+  const choice = battle.advance();
+  expect(choice.window).toMatchObject({ kind: 'enemy', actor: 'sprout:1', aiOptions: ['heal'] });
+  expect(choice.window?.options.map(({ id }) => id)).toEqual(['heal', 'bite']);
+  battle.submit(choice.window!.id, 'bite');
+  battle.advance();
+  expect(battle.history().some(({ context, label }) => context.actor === 'sprout:1' && label === '拔芽击仔')).toBe(true);
+});
+
 it('finishes the triggering attack before entering the shield ritual, which reduces ordinary hits only', () => {
   const runtime = new BattleRuntime(definition, { mode: 'seeded', seed: 1 });
   const window = runtime.advance().window!;

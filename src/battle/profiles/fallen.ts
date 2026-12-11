@@ -119,8 +119,9 @@ function sproutSkills(boss: EnemyData, sprout: EnemyData): readonly Skill[] {
     amount: attacksNext ? 1 : 0, set: true });
   const victims = (view: BattleView) => options(view, 'ally').filter(({ id }) => !findModifier(view, boss.id, 'fallen-phantom', id));
   return [
-    { id: 'heal', name: heal.name ?? '前馈控制操纵', category: 'skill', legal: (view, actor) =>
-      !!entity(view, boss.id)?.hp && (!nextAttack(view, actor) || victims(view).length === 0), plan: (view, actor) => {
+    { id: 'heal', name: heal.name ?? '前馈控制操纵', category: 'skill', legal: view =>
+      !!entity(view, boss.id)?.hp, enemyAi: (view, actor) => !nextAttack(view, actor) || victims(view).length === 0,
+    plan: (view, actor) => {
       const recipient = entity(view, boss.id);
       if (!recipient?.hp) return [];
       const prior = findModifier(view, actor, 'sprout-feedback', boss.id);
@@ -129,8 +130,8 @@ function sproutSkills(boss: EnemyData, sprout: EnemyData): readonly Skill[] {
         buff(view, actor, 'sprout-feedback', heal.name ?? '前馈控制操纵', boss.id,
           [], { stacks, values: { damageBoost: stacks * param(heal, 1) }, lifetime: duration(view, boss.id, param(heal, 2)) })];
     } },
-    { id: 'bite', name: bite.name ?? '拔芽击仔', category: 'skill', legal: (view, actor) =>
-      victims(view).length > 0 && (nextAttack(view, actor) || !entity(view, boss.id)?.hp), plan: (view, actor) => {
+    { id: 'bite', name: bite.name ?? '拔芽击仔', category: 'skill', legal: view => victims(view).length > 0,
+    enemyAi: (view, actor) => nextAttack(view, actor) || !entity(view, boss.id)?.hp, plan: (view, actor) => {
       const targets = victims(view);
       const marked = targets.find(({ id }) => findModifier(view, boss.id, huntersMark, id));
       const use = (target: string): Step[] => [cycle(actor, false),
