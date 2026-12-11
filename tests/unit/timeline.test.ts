@@ -7,7 +7,7 @@ function pull(timeline: Timeline, targets: Record<string, number>, order?: reado
     ...(order ? { order } : {}) }, () => true);
 }
 
-const next = (timeline: Timeline) => timeline.next(0).candidates.map(({ entity }) => entity);
+const next = (timeline: Timeline) => timeline.next().candidates.map(({ entity }) => entity);
 
 describe('精确自然时间轴', () => {
   it.each([0, 10])('跨批后拉优先于旧批次和未覆盖单位（%s AV）', (value) => {
@@ -63,7 +63,7 @@ describe('精确自然时间轴', () => {
     timeline.add('b', 0.3, 100);
     timeline.add('c', 0.4, 100);
     pull(timeline, { a: 0.1, b: 0.2, c: 0.3 });
-    timeline.move(timeline.next(0).at);
+    timeline.move(timeline.next().at);
     timeline.begin('early');
     expect(next(timeline)).toEqual(['a']);
 
@@ -74,7 +74,7 @@ describe('精确自然时间轴', () => {
     const group = timeline.project()[0]!;
     expect(group.relations).toEqual([{ before: group.actions[0]!.id, after: group.actions.at(-1)!.id }]);
 
-    timeline.move(timeline.next(0).at);
+    timeline.move(timeline.next().at);
     const old = timeline.begin('a');
     expect(timeline.project().flatMap(({ relations }) => relations).some(({ before, after }) => before === old || after === old)).toBe(false);
     const upcoming = timeline.project().flatMap(({ actions }) => actions).find(({ entity }) => entity === 'a')!;
@@ -95,8 +95,34 @@ describe('精确自然时间轴', () => {
     expect(timeline.project()).toHaveLength(2);
     expect(timeline.project().map(({ remainingAV }) => Math.round(remainingAV))).toEqual([10, 10]);
     expect(next(timeline)).toEqual(['earlier']);
-    timeline.move(timeline.next(0).at);
+    timeline.move(timeline.next().at);
     timeline.begin('earlier');
     expect(timeline.gauge('later')).toBeGreaterThan(0);
+  });
+
+  it('每波首轮独立计时 150 AV，后续各为 100 AV', () => {
+    const firstWave = new Timeline();
+    firstWave.add('ally', 0.5, 32);
+    firstWave.add('earlier', 0.1, 64);
+    firstWave.move(firstWave.next().at);
+    expect(firstWave.av).toBe(15.625);
+    firstWave.begin('earlier');
+
+    const secondWave = firstWave.clone();
+    secondWave.resetForWave(new Set(['ally']));
+    expect(secondWave.av).toBe(15.625);
+    expect(next(secondWave)).toEqual([]);
+
+    expect(firstWave.next().cycle).toBe(true);
+    firstWave.startCycle();
+    expect(firstWave.av).toBe(150);
+    expect(next(firstWave)).toEqual(['ally']);
+
+    expect(secondWave.next().cycle).toBe(true);
+    secondWave.startCycle();
+    expect(secondWave.av).toBe(165.625);
+    expect(secondWave.next().cycle).toBe(true);
+    secondWave.startCycle();
+    expect(secondWave.av).toBe(265.625);
   });
 });

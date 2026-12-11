@@ -1194,10 +1194,10 @@ export class BattleRuntime {
       this.checkpointDue = { boundary: 'turnEnd', action: context.action };
       return;
     }
-    const next = state.timeline.next(state.cycle);
+    const next = state.timeline.next();
     if (next.cycle) {
       this.commit('cycle', (draft, publish) => {
-        draft.timeline.move(next.at);
+        draft.timeline.startCycle();
         draft.cycle++;
         if (this.definition.fieldListeners?.some(listener => listener.kind === 'cycleStarted')) {
           publish({ kind: 'cycleStarted', amount: draft.cycle });

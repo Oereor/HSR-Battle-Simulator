@@ -20,6 +20,8 @@ function decimal(value: number): Fraction {
 }
 
 const zero = fraction(0n);
+const firstCycle = fraction(150n);
+const subsequentCycle = fraction(100n);
 export const FULL_AG = 10_000;
 const full = fraction(BigInt(FULL_AG));
 const add = (a: Fraction, b: Fraction) => fraction(a.n * b.d + b.n * a.d, a.d * b.d);
@@ -51,6 +53,7 @@ interface Slot {
 /** Mutable only inside a BattleState transaction. Public projections contain plain data. */
 export class Timeline {
   private clock = zero;
+  private cycleAt = firstCycle;
   private serial = 0;
   private slots = new Map<string, Slot>();
   private relations: readonly ActionOrderRelation[] = [];
@@ -58,6 +61,7 @@ export class Timeline {
   clone(): Timeline {
     const draft = new Timeline();
     draft.clock = this.clock;
+    draft.cycleAt = this.cycleAt;
     draft.serial = this.serial;
     draft.slots = new Map(this.slots);
     draft.relations = this.relations;
@@ -116,6 +120,7 @@ export class Timeline {
   }
 
   resetForWave(entities: ReadonlySet<string>): void {
+    this.cycleAt = add(this.clock, firstCycle);
     const reset = new Set<string>();
     for (const [entity, slot] of this.slots) {
       if (!entities.has(entity)) continue;
@@ -175,13 +180,16 @@ export class Timeline {
     });
   }
 
-  next(cycle: number) {
+  next() {
     const group = this.groups(true)[0];
     if (!group) throw new Error('没有可调度的自然行动');
-    const cycleAt = decimal(150 + cycle * 100);
-    const at = compare(cycleAt, this.clock) < 0 ? this.clock : cycleAt;
-    if (compare(at, group[0]!.due) < 0) return { at, candidates: [], cycle: true };
+    if (compare(this.cycleAt, group[0]!.due) < 0) return { at: this.cycleAt, candidates: [], cycle: true };
     return { at: group[0]!.due, candidates: this.first(group), cycle: false };
+  }
+
+  startCycle(): void {
+    this.move(this.cycleAt);
+    this.cycleAt = add(this.cycleAt, subsequentCycle);
   }
 
   move(at: Fraction): void {
