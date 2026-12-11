@@ -37,6 +37,10 @@
 | B | 2,110,589 | 23.45099 | 第四段吐息结束后，自爆首发弹射命中前累计伤害为 406281 |
 | B | 2,385,102 | 26.50113 | 首轮死龙自爆后累计伤害为 864983 |
 | B | 2,794,555 | 31.05061 | 长夜月首个终结技总伤为 196813，第二代长夜已入场 |
+| B | 8,950,520 | 99.45022 | 小伊卡群攻总伤 268173，遐蝶新蕊 90% |
+| B | 12,361,571 | 137.35079 | 德谬歌第一次赠诗选中遐蝶 |
+| B | 13,788,049 | 153.20054 | 德谬歌第二次赠诗选中长夜月 |
+| B | 14,332,581 | 159.25090 | 第二次赠诗后的【花与箭的舞曲】总伤 816318 |
 | B | 15,075,068 | 167.50076 | 死龙在第一波释放「燎尽黯泽的焰息」，显示 39% |
 | B | 15,165,036 | 168.50040 | 「战斗开始 2/2」，堕神之血·亚婆离显示 100% HP |
 | B | 15,255,083 | 169.50092 | 显示「吸引了更多【狂兽的胚芽】！」 |
@@ -50,9 +54,9 @@
 
 A 在选技暂停前有 86 项一致。首处可比差异为小伊卡第一次群攻总伤害，录像显示 `129094`，Trace `969` 实算 `129093.247812`，按整数截断显示为 `129093`。三只流星铁鹰各自的风击破跳字 `4566` 均能复现。
 
-A 默认策略在远左铁鹰首次行动的选技窗口暂停。录像中它恢复弱点击破后使用「划破夜空」`402201001`，模拟器默认策略此处给出「如流星闪耀」`402201002`。原始 `Monster_W4_Harpy_00_AI.json` 以 `ActionDelay=12`、`_ListenSkillUsed=1` 和至少一个无 `MCommon_FastAction` 或 `MCommon_FastAction_Permanent` 的队友作为使用 `Skill02` 的条件。当前默认实现按每只铁鹰记录 12 AV 的间隔。右侧铁鹰先前施放技能的模拟 AV 为 `111.11111`，远左铁鹰当前 AV 为 `133.83838`。技能使用限制的计时单位和共享范围仍待确认。以 `--steer-enemies` 显式输入录像技能，后续复现两次普攻和第一轮阿哈的相容总伤。第二轮阿哈的触发边界仍待核实。
+A 默认策略在远左铁鹰首次行动的选技窗口暂停。录像中它恢复弱点击破后使用「划破夜空」`402201001`，模拟器默认策略此处给出「如流星闪耀」`402201002`。原始 `Monster_W4_Harpy_00_AI.json` 以 `ActionDelay=12`、`_ListenSkillUsed=1` 和至少一个无 `MCommon_FastAction` 或 `MCommon_FastAction_Permanent` 的队友作为使用 `Skill02` 的条件。当前默认实现按每只铁鹰记录 12 AV 的间隔。右侧铁鹰先前施放技能的模拟 AV 为 `111.11111`，远左铁鹰当前 AV 为 `133.83838`。技能使用限制的计时单位和共享范围仍待确认。以 `--steer-enemies` 显式输入录像技能后，候选路径通过两次阿哈并到达首波清除。 [验收矩阵](acceptance-matrix.md)
 
-B 已重建长夜与死龙同 AV 时长夜先行、长夜两次攻击，以及死龙的四次连续吐息。第三次结束后死龙属性面板显示 `8499 / 34000` HP，技能仍可继续使用。配置在下一次普通吐息扣血及十段群攻前设置自爆标记，群攻完成后自动进入弹射。B 的明确输入前缀停在首轮自爆的第一个弹射随机项。敌方血条把六次弹射约束为两次命中天马、四次命中狮鹫，逐发顺序保留为随机。执行 126 次随机选择检查到 64 条完整路径，再用总伤、血条及随后已知操作约束相容路径。 [B 操作记录](../../../scenarios/remembrance-moc/operations.json)
+B 的明确输入前缀停在首轮自爆的第一个弹射随机项。敌方血条把首轮自爆约束为两次命中天马、四次命中狮鹫。后续操作挂接到随机候选，以保留哪些输入依赖未知段序。第二代死龙连续喷吐和第三代长夜伤害有相容读数。最后一段候选允许核对第四代死龙第三次焰息清波和第二波首个继续窗口。该候选超出了德谬歌总伤区间，跨波死龙生命也有差异。 [B 操作记录](../../../scenarios/remembrance-moc/operations.json) · [验收矩阵](acceptance-matrix.md)
 
 维护者补充了长夜第二动选目标时的属性面板，显示生命白值 1241、蓝字 3358、暴击率 104.2%、暴击伤害 488.8%、增伤 130%，其中【三相的因果】提供 20% 增伤。这张面板独立登记，按已确认的技能窗口定位。 [维护者面板记录](../../../scenarios/remembrance-moc/maintainer-observations.json)
 
@@ -73,8 +77,8 @@ node scripts/extract-video-frames.mjs ../GameVideo/MoC-Archer.mp4 --every 0.1 --
 ```sh
 pnpm build:headless
 node scripts/verify-scenario.mjs archer-moc
-node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 20
-node scripts/verify-scenario.mjs remembrance-moc --branches 126 --json
+node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40
+node scripts/verify-scenario.mjs remembrance-moc --branches 160 --json
 node scripts/verify-scenario.mjs remembrance-moc --out-replay ../GameVideo/remembrance-prefix.json
 node scripts/verify-scenario.mjs remembrance-moc --replay ../GameVideo/remembrance-prefix.json --strict
 ```

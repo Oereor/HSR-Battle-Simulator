@@ -28,7 +28,7 @@
 
 ## 记忆紊流与阿哈
 
-记忆紊流 `3030149` 由阶段行的 `_CreateBattleEvent` 绑定到战斗事件 `30149`。我方每次施放终结技前计入 5 笑点。`OnPhase1` 发起一次固定计入 20 笑点的欢愉时刻，同时保留场地笑点。模拟器在轮次边界触发该请求，首个边界为 150 行动值。场地行动查找或创建阿哈 `70001`。两组队伍没有可接续的欢愉技，阿哈施放技能 `7000103`【要有笑声】。自然阿哈回合的触发与消耗仍待验证。 [场地事件配置](../../../../TurnBasedGameData/Config/ConfigAbility/BattleEventAbility_2.json#L29592) · [阿哈行动模板](../../../../TurnBasedGameData/Config/ConfigGlobalTaskListTemplate/GlobalTaskListTemplate.json#L5103) · [技能表](../../../../TurnBasedGameData/ExcelOutput/BattleEventSkillConfig.json#L8401)
+记忆紊流 `3030149` 由阶段行的 `_CreateBattleEvent` 绑定到战斗事件 `30149`。我方每次施放终结技前计入 5 笑点。`OnPhase1` 发起一次固定计入 20 笑点的欢愉时刻，同时保留场地笑点。模拟器在轮次边界触发该请求，首个边界为 150 行动值。两组队伍没有可接续的欢愉技，阿哈施放技能 `7000103`【要有笑声】。有笑点时，阿哈以 `7000102` 的基础速度 80 进入自然行动序列，结算后消耗当轮笑点。 [场地事件配置](../../../../TurnBasedGameData/Config/ConfigAbility/BattleEventAbility_2.json#L29592) · [阿哈行动模板](../../../../TurnBasedGameData/Config/ConfigGlobalTaskListTemplate/GlobalTaskListTemplate.json#L5103) · [技能表](../../../../TurnBasedGameData/ExcelOutput/BattleEventSkillConfig.json#L8401)
 
 【要有笑声】执行十段弹射。每段以相同权重决定阵营，再从该阵营随机选取一个目标。我方命中的 `DamageValue` 为 1，另有 2 点基础普通能量。模拟器按每段扣除 1 点生命处理。录像 A 的四个角色各显示扣除 1 点生命，重复命中的实际生命扣除口径仍待确认。敌方命中采用量子欢愉伤害，倍率为 3，95 级阿哈的欢愉基础伤害为 `9398.516`。 [十段弹射配置](../../../../TurnBasedGameData/Config/ConfigAbility/BattleEvent/StageAbility_Elation.json#L1235) · [选目标模板](../../../../TurnBasedGameData/Config/ConfigGlobalTaskListTemplate/GlobalTaskListTemplate.json#L3281) · [等级基础伤害](../../../../TurnBasedGameData/ExcelOutput/ElationBasicLevelDamage.json#L567)
 
@@ -39,7 +39,7 @@
 | B 第二波 | `16038068` | `16128049` | 40 | 亚婆离 28276、胚芽 22620 | 192277 |
 | B 第二波，血脑屏障生效 | `29899477` | `29988020` | 45 | 亚婆离 26000 | 182004 |
 
-录像 A 的首次阿哈有两次敌方命中，分别对应已破韧与未破韧。以 0 量子抗性、`1149.9999` 防御和本次结算的有效倍率 `1.8` 代入伤害公式，得未取整的 $D_{\mathrm{break}} \approx 25375.994$ 与 $D_{\mathrm{intact}} = 0.9 D_{\mathrm{break}} \approx 22838.395$。首个阿哈差分支持将小伊卡施加的 18% 易伤限定给我方攻击者。中立阿哈的两段敌伤相加取整为 `48214`。第二个阿哈的触发及实际笑点乘区仍待确认。 [首波数据](../../../src/battle/data/wave-one.json) · [阿哈定向测试](../../../tests/unit/moc-turbulence.test.ts)
+录像 A 的首次阿哈有两次敌方命中，分别对应已破韧与未破韧。以 0 量子抗性、`1149.9999` 防御和本次结算的有效倍率 `1.8` 代入伤害公式，得未取整的 $D_{\mathrm{break}} \approx 25375.994$ 与 $D_{\mathrm{intact}} = 0.9 D_{\mathrm{break}} \approx 22838.395$，相加取整为 `48214`。花火第二次终结技结束时，阿哈还剩 `4.57354` AV，录像行动条显示 5。维护者确认接着发生的是消耗 30 笑点的自然行动。按维护者裁定，以录像暂定 30 笑点系数 `2.02222`，得到四次敌方命中合计 `105482.56658`。其他笑点数暂沿用 `1.8`，通用欢愉公式另行研究。每次我方命中发放 2 点基础回能，由接收者的回能效率缩放。 [首波数据](../../../src/battle/data/wave-one.json) · [阿哈定向测试](../../../tests/unit/moc-turbulence.test.ts)
 
 录像 B 第一次的总伤与跳字对应六次胚芽命中、两次亚婆离命中。第二次对应七次亚婆离命中，屏障从 22% 降至 16%。配置中的屏障减伤回调只对欢愉伤害以外的攻击生效，因此阿哈伤害按结算值扣除屏障。两场录像的逐段随机顺序及录像 B 对应时点的伤害修正仍待重放核对。 [屏障减伤条件](../../../../TurnBasedGameData/Config/ConfigAbility/Monster/Monster_W5_Fallen_00_Ability.json#L7285)
 

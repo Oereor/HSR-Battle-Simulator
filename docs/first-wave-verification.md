@@ -89,7 +89,7 @@ node scripts/inspect-ica-checkpoint.mjs --without-hyacine-technique --griffin-fi
 
 ## 工程验收
 
-兼容首波入口使用 `wave-one-8` 并通过组合入口装配角色、装备及开场。`--scenario archer-moc` 使用有场地事件的录像观察场景 `wave-one-9`。两者使用 Schema 2。录像观察场景通过 `node scripts/verify-scenario.mjs archer-moc` 对照。 [首波回归](../tests/integration/wave-one.test.ts) · [组合式运行时验收](investigations/composable-runtime/README.md)
+兼容首波入口使用 `wave-one-9` 并通过组合入口装配角色、装备及开场。`--scenario archer-moc` 使用有场地事件的录像观察场景 `wave-one-10`。两者使用 Schema 2。`node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40` 对照录像输入和首波清除检查点。 [首波回归](../tests/integration/wave-one.test.ts) · [组合式运行时验收](investigations/composable-runtime/README.md)
 
 ### 旧版本验收记录
 

@@ -1,6 +1,6 @@
 # HSR-Battle-Simulator
 
-提供独立的单次伤害计算、战斗内属性求值，以及可离线推进的 Headless 战斗运行时。当前战斗场景为混沌回忆【物竞天择】第十二层节点二第一波，使用锁定配装、第一波敌人与普通弱点击破。可从命令行或网页战斗检查器使用同一运行时，逐节点检查结算并保存回放。 [首波验收](docs/first-wave-verification.md) · [联合运行时](docs/design/battle-runtime.md) · [伤害计算规格](docs/design/damage-calculation.md)
+提供单次伤害计算、战斗内属性求值和可离线推进的 Headless 战斗运行时。混沌回忆【物竞天择】第十二层节点二提供两个锁定场景，Archer 队推进至第一波清除，遐蝶队可推进至亚婆离第二阶段入场。命令行与网页检查器使用同一运行时，可记录输入、重放战斗并查看任一检查点的角色、忆灵和敌方状态。 [录像验收矩阵](docs/investigations/composable-runtime/acceptance-matrix.md) · [战斗运行时](docs/design/battle-runtime.md) · [伤害计算规格](docs/design/damage-calculation.md)
 
 ## 安装与构建
 
