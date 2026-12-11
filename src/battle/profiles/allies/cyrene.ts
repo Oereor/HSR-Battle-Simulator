@@ -208,7 +208,7 @@ function listeners(data: PlayerData, servant: ServantData): readonly Listener[] 
         effects.push(sky.stacks === 1 ? { kind: 'removeModifier', id: sky.id, reason: '天空之诗消耗' }
           : { kind: 'modifier', modifier: { ...sky, stacks: sky.stacks - 1 } });
       }
-      if (event.actor === data.id && event.skill === 'enhancedUltimate') {
+      if (event.actor === data.id && event.category === 'ultimate') {
         const spirit = alliedDemiurge(view, data.id, servant);
         if (spirit) effects.push(...nextStory(view, spirit.definition.id, data, servant));
       }

@@ -201,7 +201,7 @@ it('opens the gift for other main-team roles and automatically spends Story at t
   let state = battle.advance();
   expect(state.window).toMatchObject({ kind: 'skill', actor: player.id });
   battle.queueUltimate(player.id, 'ultimate', state.window!.id);
-  for (const expectedStory of [1, 2, 0]) {
+  for (const expectedStory of [2, 0]) {
     state = nextChoice(battle);
     expect(state.window).toMatchObject({ kind: 'skill', actor: demiurge });
     expect(state.window!.options.map(({ id }) => id)).toEqual(['basic', 'skill']);
