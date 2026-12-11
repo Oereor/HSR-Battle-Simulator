@@ -80,6 +80,11 @@ describe('video observation comparison', () => {
     expect(compareObservations([fixture], [opening], [[opening, phaseStart]]).results[0]).toMatchObject({
       outcome: 'compatibleRandomBranch', trace: 80, revision: 44, actual: 2000,
     });
+    const different = { ...phaseStart, metrics: [{ metric: 'hp', entity: 'boss', value: 1990 }] };
+    expect(compareObservations([fixture], [opening], [[opening, different]]).firstDivergence).toMatchObject({
+      outcome: 'mismatched', trace: 80, actual: 1990,
+    });
+    expect(compareObservations([fixture], [opening], [[opening, different], [opening]]).counts.unaligned).toBe(1);
   });
 
   it('preserves local random compatibility after reporting a shared-prefix difference', () => {

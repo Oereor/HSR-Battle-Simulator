@@ -137,6 +137,160 @@
       "window": { "kind": "postAction", "actor": "netherwing:1" },
       "selected": "continue",
       "note": "推进模拟器的行动后窗口，使已登记的终结技开始执行。"
+    },
+    {
+      "id": "b-second-evey-normal-target",
+      "pts": 2916112,
+      "kind": "choice",
+      "window": { "kind": "decision", "label": "长夜·自动选择目标" },
+      "selected": "griffin",
+      "source": "observedRandom",
+      "note": "红色攻击动画与跳字出现在正阳狮鹫身前。"
+    },
+    {
+      "id": "b-second-evey-enhanced-target",
+      "pts": 3096026,
+      "kind": "choice",
+      "window": { "kind": "target", "actor": "evernight:evey:2" },
+      "selected": "unicorn"
+    },
+    {
+      "id": "b-griffin-first-attack",
+      "pts": 3366098,
+      "kind": "choice",
+      "window": { "kind": "enemy", "actor": "griffin" },
+      "selected": "402301001",
+      "source": "enemy"
+    },
+    {
+      "id": "b-griffin-first-target",
+      "pts": 3456121,
+      "kind": "choice",
+      "window": { "kind": "target", "actor": "griffin" },
+      "selected": "cyrene",
+      "source": "enemy"
+    },
+    {
+      "id": "b-griffin-first-dawn",
+      "pts": 3546089,
+      "kind": "choice",
+      "window": { "kind": "enemy", "actor": "griffin" },
+      "selected": "402301002",
+      "source": "enemy"
+    },
+    {
+      "id": "b-hyacine-first-skill",
+      "pts": 3816102,
+      "kind": "choice",
+      "window": { "kind": "skill", "actor": "hyacine" },
+      "selected": "skill"
+    },
+    {
+      "id": "b-hyacine-first-ultimate",
+      "pts": 4135546,
+      "kind": "ultimate",
+      "window": { "kind": "postAction", "actor": "hyacine" },
+      "actor": "hyacine",
+      "skill": "ultimate"
+    },
+    {
+      "id": "b-close-hyacine-first-skill",
+      "pts": 4135546,
+      "kind": "choice",
+      "window": { "kind": "postAction", "actor": "hyacine" },
+      "selected": "continue"
+    },
+    {
+      "id": "b-cyrene-first-skill",
+      "pts": 4923071,
+      "kind": "choice",
+      "window": { "kind": "skill", "actor": "cyrene" },
+      "selected": "skill"
+    },
+    { "id": "b-castorice-first-skill", "pts": 5602593, "kind": "choice", "window": { "kind": "skill", "actor": "castorice" }, "selected": "skill" },
+    { "id": "b-castorice-first-skill-target", "pts": 5602593, "kind": "choice", "window": { "kind": "target", "actor": "castorice" }, "selected": "griffin" },
+    { "id": "b-castorice-first-ultimate", "pts": 5715099, "kind": "ultimate", "window": { "kind": "postAction", "actor": "castorice" }, "actor": "castorice", "skill": "ultimate" },
+    { "id": "b-close-castorice-first-skill", "pts": 5715099, "kind": "choice", "window": { "kind": "postAction", "actor": "castorice" }, "selected": "continue" },
+    { "id": "b-dragon-2-first-breath", "pts": 6028493, "kind": "choice", "window": { "kind": "skill", "actor": "netherwing:2" }, "selected": "skill" },
+    { "id": "b-dragon-2-second-breath", "pts": 6273029, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:2", "origin": "chainTarget" }, "selected": "continue" },
+    { "id": "b-dragon-2-third-breath", "pts": 6498069, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:2", "origin": "chainTarget" }, "selected": "continue" },
+    { "id": "b-dragon-2-fourth-breath", "pts": 6723074, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:2", "origin": "chainTarget" }, "selected": "continue" }
+  ],
+  "candidateRandomChoices": [
+    {
+      "label": "灼掠幽墟的晦翼·弹射 1",
+      "actor": "netherwing:1",
+      "selections": ["unicorn", "unicorn", "griffin", "griffin", "griffin", "griffin"],
+      "note": "首轮弹射候选。天马两次、狮鹫四次，按血条约束取一个候选顺序。"
+    },
+    {
+      "label": "灼掠幽墟的晦翼·弹射 1",
+      "actor": "netherwing:2",
+      "selections": ["unicorn", "griffin", "griffin:eagle:1:1", "griffin:eagle:1:2", "griffin:eagle:1:3", "griffin:eagle:1:3"],
+      "note": "第二轮弹射候选。对照弹射结束总伤和下一位角色行动时的敌方阵容。",
+      "afterChoices": [
+        { "id": "b-mark-removal-after-second-dragon", "pts": 7260017, "kind": "choice", "window": { "kind": "decision", "label": "解除艾格勒印记" }, "selected": "evernight", "source": "candidateRandom" },
+        { "id": "b-evernight-first-natural-skill", "pts": 7362010, "kind": "choice", "window": { "kind": "skill", "actor": "evernight" }, "selected": "skill" },
+        { "id": "b-third-evey-enhanced-target", "pts": 7888546, "kind": "choice", "window": { "kind": "target", "actor": "evernight:evey:3" }, "selected": "unicorn" },
+        { "id": "b-unicorn-first-skill", "pts": 8230531, "kind": "choice", "window": { "kind": "enemy", "actor": "unicorn" }, "selected": "402302001", "source": "enemy" },
+        { "id": "b-unicorn-first-skill-target", "pts": 8253009, "kind": "choice", "window": { "kind": "target", "actor": "unicorn" }, "selected": "hyacine", "source": "enemy" },
+        { "id": "b-unicorn-first-lock", "pts": 8401584, "kind": "choice", "window": { "kind": "enemy", "actor": "unicorn" }, "selected": "402302003", "source": "enemy" },
+        { "id": "b-unicorn-lock-ica", "pts": 8478064, "kind": "choice", "window": { "kind": "decision", "label": "两倍上弦月" }, "selected": "ica:1", "source": "observedRandom" },
+        { "id": "b-unicorn-lock-hyacine", "pts": 8478064, "kind": "choice", "window": { "kind": "decision", "label": "两倍上弦月" }, "selected": "hyacine", "source": "observedRandom" },
+        { "id": "b-hyacine-second-skill", "pts": 8572578, "kind": "choice", "window": { "kind": "skill", "actor": "hyacine" }, "selected": "skill" },
+        { "id": "b-cyrene-second-skill", "pts": 9153061, "kind": "choice", "window": { "kind": "skill", "actor": "cyrene" }, "selected": "skill" },
+        { "id": "b-close-cyrene-second-skill", "pts": 9355536, "kind": "choice", "window": { "kind": "postAction", "actor": "cyrene" }, "selected": "continue" },
+        { "id": "b-griffin-second-normal", "pts": 9423025, "kind": "choice", "window": { "kind": "enemy", "actor": "griffin" }, "selected": "402301001", "source": "enemy" },
+        { "id": "b-griffin-second-normal-target", "pts": 9445568, "kind": "choice", "window": { "kind": "target", "actor": "griffin" }, "selected": "cyrene", "source": "enemy" },
+        { "id": "b-close-griffin-second-normal", "pts": 9490570, "kind": "choice", "window": { "kind": "postAction", "actor": "griffin" }, "selected": "continue" },
+        { "id": "b-close-ica-after-griffin-second-normal", "pts": 9535519, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "b-griffin-first-lock", "pts": 9625590, "kind": "choice", "window": { "kind": "enemy", "actor": "griffin" }, "selected": "402301003", "source": "enemy" },
+        { "id": "b-griffin-lock-ica", "pts": 9670602, "kind": "choice", "window": { "kind": "decision", "label": "点亮未来" }, "selected": "ica:1", "source": "observedRandom" },
+        { "id": "b-castorice-second-ultimate", "pts": 9715555, "kind": "ultimate", "window": { "kind": "postAction", "actor": "griffin" }, "actor": "castorice", "skill": "ultimate" },
+        { "id": "b-close-griffin-first-lock", "pts": 9715555, "kind": "choice", "window": { "kind": "postAction", "actor": "griffin" }, "selected": "continue" },
+        { "id": "b-close-castorice-second-ultimate", "pts": 10026032, "kind": "choice", "window": { "kind": "postAction", "actor": "castorice" }, "selected": "continue" },
+        { "id": "b-dragon-3-first-breath", "pts": 10026032, "kind": "choice", "window": { "kind": "skill", "actor": "netherwing:3" }, "selected": "skill" },
+        { "id": "b-dragon-3-second-breath", "pts": 10215076, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:3", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-3-third-breath", "pts": 10458099, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:3", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-3-fourth-breath", "pts": 10701109, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:3", "origin": "chainTarget" }, "selected": "continue" }
+      ]
+    },
+    {
+      "label": "灼掠幽墟的晦翼·弹射 1",
+      "actor": "netherwing:3",
+      "selections": ["unicorn", "griffin", "griffin", "griffin", "griffin", "griffin"],
+      "note": "第三轮弹射候选。两只精英的血条均未见清空；总伤以可辨认的累计读数比较。",
+      "afterChoices": [
+        { "id": "b-cyrene-first-ultimate", "pts": 11146553, "kind": "ultimate", "window": { "kind": "postAction", "actor": "netherwing:3" }, "actor": "cyrene", "skill": "ultimate" },
+        { "id": "b-close-dragon-3", "pts": 11146553, "kind": "choice", "window": { "kind": "postAction", "actor": "netherwing:3" }, "selected": "continue" },
+        { "id": "b-close-cyrene-first-ultimate", "pts": 11673075, "kind": "choice", "window": { "kind": "postAction", "actor": "cyrene" }, "selected": "continue" },
+        { "id": "b-demiurge-first-skill", "pts": 12361571, "kind": "choice", "window": { "kind": "skill", "actor": "demiurge:1" }, "selected": "skill" },
+        { "id": "b-demiurge-first-poem-target", "pts": 12361571, "kind": "choice", "window": { "kind": "target", "actor": "demiurge:1" }, "selected": "castorice" },
+        { "id": "b-evernight-second-ultimate", "pts": 12724588, "kind": "ultimate", "window": { "kind": "postAction", "actor": "demiurge:1" }, "actor": "evernight", "skill": "ultimate" },
+        { "id": "b-close-demiurge-first-poem", "pts": 12724588, "kind": "choice", "window": { "kind": "postAction", "actor": "demiurge:1" }, "selected": "continue" },
+        { "id": "b-castorice-third-ultimate", "pts": 13135563, "kind": "ultimate", "window": { "kind": "postAction", "actor": "evernight" }, "actor": "castorice", "skill": "ultimate" },
+        { "id": "b-close-evernight-second-ultimate", "pts": 13135563, "kind": "choice", "window": { "kind": "postAction", "actor": "evernight" }, "selected": "continue" },
+        { "id": "b-close-ica-after-evernight", "pts": 13135563, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "b-cyrene-second-ultimate", "pts": 13408546, "kind": "ultimate", "window": { "kind": "postAction", "actor": "castorice" }, "actor": "cyrene", "skill": "enhancedUltimate" },
+        { "id": "b-close-castorice-third-ultimate", "pts": 13408546, "kind": "choice", "window": { "kind": "postAction", "actor": "castorice" }, "selected": "continue" },
+        { "id": "b-close-cyrene-second-ultimate", "pts": 13683027, "kind": "choice", "window": { "kind": "postAction", "actor": "cyrene" }, "selected": "continue" },
+        { "id": "b-demiurge-second-skill", "pts": 13788049, "kind": "choice", "window": { "kind": "skill", "actor": "demiurge:1" }, "selected": "skill" },
+        { "id": "b-demiurge-second-poem-target", "pts": 13788049, "kind": "choice", "window": { "kind": "target", "actor": "demiurge:1" }, "selected": "evernight" },
+        { "id": "b-close-demiurge-second-poem", "pts": 14024992, "kind": "choice", "window": { "kind": "postAction", "actor": "demiurge:1" }, "selected": "continue" }
+      ]
+    },
+    {
+      "label": "花与箭的舞曲 · 第 1 段 · unicorn · 暴击",
+      "actor": "demiurge:1",
+      "selections": ["no", "yes", "unicorn", "yes", "unicorn", "yes", "unicorn", "no", "unicorn", "no", "unicorn", "yes", "no"],
+      "note": "用于继续核查换波的候选。天马阵亡、狮鹫留场，死龙以三次焰息清波。德谬歌模拟总伤高于录像，保留为差异。",
+      "afterChoices": [
+        { "id": "b-close-demiurge-story", "pts": 14367020, "kind": "choice", "window": { "kind": "postAction", "actor": "demiurge:1" }, "selected": "continue" },
+        { "id": "b-dragon-4-before-evey-4", "pts": 14469021, "kind": "choice", "window": { "kind": "avTie" }, "selectedActor": "netherwing:4" },
+        { "id": "b-dragon-4-first-breath", "pts": 14503558, "kind": "choice", "window": { "kind": "skill", "actor": "netherwing:4" }, "selected": "skill" },
+        { "id": "b-dragon-4-second-breath", "pts": 14742073, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:4", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-4-third-breath", "pts": 14913060, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:4", "origin": "chainTarget" }, "selected": "continue" }
+      ]
     }
   ],
   "visibleActions": [

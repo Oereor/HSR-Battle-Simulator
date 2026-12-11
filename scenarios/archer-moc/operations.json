@@ -746,6 +746,20 @@
       "kind": "choice",
       "window": { "kind": "postAction", "actor": "griffin" },
       "selected": "continue"
+    },
+    {
+      "id": "a-close-ica-after-griffin-praise",
+      "pts": 13770142,
+      "kind": "choice",
+      "window": { "kind": "postAction", "actor": "ica:1" },
+      "selected": "continue"
+    },
+    {
+      "id": "a-close-sparkle-ultimate-before-natural-aha",
+      "pts": 14220137,
+      "kind": "choice",
+      "window": { "kind": "postAction", "actor": "sparkle" },
+      "selected": "continue"
     }
   ],
   "candidateRandomChoices": [
@@ -756,6 +770,59 @@
         "no", "griffin:eagle:1:2", "yes", "archer", "yes", "ica:1", "yes", "sparkle", "yes", "cerydra", "yes", "hyacine"
       ],
       "note": "候选路径。录像确认两段敌伤，已击破的近左铁鹰显示 25375，右侧铁鹰显示 22838。我方受击分配及顺序仅供相容性比较。"
+    },
+    {
+      "label": "阿哈自然行动·弹射 1·阵营",
+      "selections": [
+        "yes", "cerydra", "yes", "cerydra", "no", "griffin:eagle:1:2", "no", "griffin:eagle:1:1",
+        "yes", "cerydra", "no", "griffin", "no", "griffin:eagle:1:3", "yes", "sparkle", "yes", "hyacine", "yes", "cerydra"
+      ],
+      "note": "候选路径。四名敌方目标各中一次，剩余六段分配给我方；此分配允许刻律德菈在录制时点释放终结技。逐段顺序和我方受击次数未锁定。",
+      "afterChoices": [
+        { "id": "a-close-natural-aha", "pts": 14364146, "kind": "choice", "window": { "kind": "postAction", "actor": "aha" }, "selected": "continue" },
+        { "id": "a-close-ica-after-natural-aha", "pts": 14373131, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "a-cerydra-basic-after-natural-aha", "pts": 14782579, "kind": "choice", "window": { "kind": "skill", "actor": "cerydra" }, "selected": "basic" },
+        { "id": "a-cerydra-basic-after-natural-aha-target", "pts": 14782579, "kind": "choice", "window": { "kind": "target", "actor": "cerydra" }, "selected": "griffin" },
+        { "id": "a-close-cerydra-basic-after-natural-aha", "pts": 14782579, "kind": "choice", "window": { "kind": "postAction", "actor": "cerydra" }, "selected": "continue" },
+        { "id": "a-sparkle-skill-before-third-chain", "pts": 14895113, "kind": "choice", "window": { "kind": "skill", "actor": "sparkle" }, "selected": "skill" },
+        { "id": "a-sparkle-target-before-third-chain", "pts": 14895113, "kind": "choice", "window": { "kind": "target", "actor": "sparkle" }, "selected": "archer" },
+        { "id": "a-close-sparkle-skill-before-third-chain", "pts": 15007562, "kind": "choice", "window": { "kind": "postAction", "actor": "sparkle" }, "selected": "continue" },
+        { "id": "a-archer-third-chain-skill", "pts": 15120145, "kind": "choice", "window": { "kind": "skill", "actor": "archer" }, "selected": "skill" },
+        { "id": "a-archer-third-chain-shot-1", "pts": 15232605, "kind": "choice", "window": { "kind": "target", "actor": "archer", "origin": "ordinaryTarget" }, "selected": "griffin" },
+        { "id": "a-archer-third-chain-shot-2", "pts": 15457647, "kind": "choice", "window": { "kind": "target", "actor": "archer", "origin": "chainTarget" }, "selected": "griffin" },
+        { "id": "a-archer-third-chain-shot-3", "pts": 15682604, "kind": "choice", "window": { "kind": "target", "actor": "archer", "origin": "chainTarget" }, "selected": "griffin" },
+        { "id": "a-archer-third-chain-shot-4", "pts": 15912131, "kind": "choice", "window": { "kind": "target", "actor": "archer", "origin": "chainTarget" }, "selected": "griffin" },
+        { "id": "a-archer-third-chain-shot-5", "pts": 16038094, "kind": "choice", "window": { "kind": "target", "actor": "archer", "origin": "chainTarget" }, "selected": "griffin" },
+        { "id": "a-close-archer-third-chain", "pts": 16195579, "kind": "choice", "window": { "kind": "postAction", "actor": "archer" }, "selected": "continue" },
+        { "id": "a-near-left-eagle-attack-after-natural-aha", "pts": 16416139, "kind": "choice", "window": { "kind": "enemy", "actor": "griffin:eagle:1:1" }, "selected": "402201001", "source": "enemy" },
+        { "id": "a-near-left-eagle-target-after-natural-aha", "pts": 16447570, "kind": "choice", "window": { "kind": "target", "actor": "griffin:eagle:1:1" }, "selected": "hyacine", "source": "enemy" },
+        { "id": "a-close-near-left-eagle-attack", "pts": 16497070, "kind": "choice", "window": { "kind": "postAction", "actor": "griffin:eagle:1:1" }, "selected": "continue" },
+        { "id": "a-close-ica-after-near-left-eagle", "pts": 16497070, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "a-hyacine-basic-before-second-ultimate", "pts": 16938073, "kind": "choice", "window": { "kind": "skill", "actor": "hyacine" }, "selected": "basic" },
+        { "id": "a-hyacine-basic-griffin-before-second-ultimate", "pts": 17064151, "kind": "choice", "window": { "kind": "target", "actor": "hyacine" }, "selected": "griffin" },
+        { "id": "a-close-hyacine-basic-before-second-ultimate", "pts": 17127054, "kind": "choice", "window": { "kind": "postAction", "actor": "hyacine" }, "selected": "continue" },
+        { "id": "a-close-ica-after-hyacine-basic", "pts": 17127054, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "a-right-eagle-second-attack", "pts": 17329084, "kind": "choice", "window": { "kind": "enemy", "actor": "griffin:eagle:1:2" }, "selected": "402201001", "source": "enemy" },
+        { "id": "a-right-eagle-second-attack-target", "pts": 17351565, "kind": "choice", "window": { "kind": "target", "actor": "griffin:eagle:1:2" }, "selected": "ica:1", "source": "enemy" },
+        { "id": "a-close-right-eagle-second-attack", "pts": 17395526, "kind": "choice", "window": { "kind": "postAction", "actor": "griffin:eagle:1:2" }, "selected": "continue" },
+        { "id": "a-far-left-eagle-second-attack", "pts": 17480432, "kind": "choice", "window": { "kind": "enemy", "actor": "griffin:eagle:1:3" }, "selected": "402201001", "source": "enemy" },
+        { "id": "a-far-left-eagle-second-attack-target", "pts": 17552935, "kind": "choice", "window": { "kind": "target", "actor": "griffin:eagle:1:3" }, "selected": "ica:1", "source": "enemy" },
+        { "id": "a-hyacine-second-ultimate", "pts": 17568117, "kind": "ultimate", "window": { "kind": "postAction", "actor": "griffin:eagle:1:3" }, "actor": "hyacine", "skill": "ultimate" },
+        { "id": "a-close-far-left-eagle-second-attack", "pts": 17568117, "kind": "choice", "window": { "kind": "postAction", "actor": "griffin:eagle:1:3" }, "selected": "continue" },
+        { "id": "a-hyacine-basic-after-second-ultimate", "pts": 18324099, "kind": "choice", "window": { "kind": "skill", "actor": "hyacine" }, "selected": "basic" },
+        { "id": "a-hyacine-basic-after-second-ultimate-target", "pts": 18387111, "kind": "choice", "window": { "kind": "target", "actor": "hyacine" }, "selected": "griffin" },
+        { "id": "a-sparkle-last-skill", "pts": 18610593, "kind": "choice", "window": { "kind": "skill", "actor": "sparkle" }, "selected": "skill" },
+        { "id": "a-sparkle-last-skill-target", "pts": 18682603, "kind": "choice", "window": { "kind": "target", "actor": "sparkle" }, "selected": "archer" },
+        { "id": "a-archer-last-skill", "pts": 18901514, "kind": "choice", "window": { "kind": "skill", "actor": "archer" }, "selected": "skill" },
+        { "id": "a-archer-last-skill-first-target", "pts": 18975030, "kind": "choice", "window": { "kind": "target", "actor": "archer", "origin": "ordinaryTarget" }, "selected": "griffin" },
+        { "id": "a-archer-last-ultimate", "pts": 19363564, "kind": "ultimate", "window": { "kind": "target", "actor": "archer", "origin": "chainTarget" }, "actor": "archer", "skill": "ultimate" },
+        { "id": "a-archer-last-ultimate-target", "pts": 19435599, "kind": "choice", "window": { "kind": "target", "actor": "archer", "origin": "ultimateTarget" }, "selected": "griffin" },
+        { "id": "a-cerydra-last-ultimate", "pts": 19849604, "kind": "ultimate", "window": { "kind": "postAction", "actor": "archer" }, "actor": "cerydra", "skill": "ultimate" },
+        { "id": "a-close-archer-last-ultimate", "pts": 19849604, "kind": "choice", "window": { "kind": "postAction", "actor": "archer" }, "selected": "continue" },
+        { "id": "a-follow-up-after-cerydra-last-ultimate", "pts": 20311605, "kind": "choice", "window": { "kind": "decision", "label": "心眼（真）·目标" }, "selected": "griffin:eagle:1:3", "source": "candidateRandom", "note": "候选落点；追击总伤和后续战技输入可核对，逐帧目标仍有遮挡。" },
+        { "id": "a-archer-penultimate-shot", "pts": 20578575, "kind": "choice", "window": { "kind": "target", "actor": "archer", "origin": "chainTarget" }, "selected": "griffin" },
+        { "id": "a-archer-final-shot", "pts": 20724037, "kind": "choice", "window": { "kind": "target", "actor": "archer", "origin": "chainTarget" }, "selected": "griffin" }
+      ]
     }
   ],
   "unconfirmed": [
@@ -765,7 +832,7 @@
     },
     {
       "pts": 20925153,
-      "note": "尚未形成可严格重放的全首波输入。"
+      "note": "候选分配可重放至第一波清除。我方受击分配和末次追击落点的真实随机结果仍待确认。"
     }
   ],
   "visibleActions": [

@@ -541,6 +541,234 @@
     "note": "天马与狮鹫各出现 79360 冰伤和 19046 真伤。长夜第二代已经入场。"
   },
   {
+    "id": "b-second-evey-normal-total",
+    "evidence": { "video": "remembrance-moc", "pts": 3006080 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "evernight:evey:2", "skill": "servant-normal", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "value": 56384, "format": "integerTruncated" } },
+      { "metric": "counter:memoria", "entity": "evernight", "comparison": { "kind": "exact", "value": 24 } },
+      { "metric": "counter:cyrene/recollection", "entity": "cyrene", "comparison": { "kind": "exact", "value": 11 } }
+    ]
+  },
+  {
+    "id": "b-second-evey-enhanced-total",
+    "evidence": { "video": "remembrance-moc", "pts": 3366098 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "evernight:evey:2", "skill": "servant-skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "value": 314626, "format": "integerTruncated" } },
+      { "metric": "counter:memoria", "entity": "evernight", "comparison": { "kind": "exact", "value": 4 } },
+      { "metric": "counter:cyrene/recollection", "entity": "cyrene", "comparison": { "kind": "exact", "value": 12 } },
+      { "metric": "present", "entity": "evernight:evey:2", "comparison": { "kind": "presence", "value": false } }
+    ]
+  },
+  {
+    "id": "b-griffin-first-hit-cyrene",
+    "evidence": { "video": "remembrance-moc", "pts": 3456121 },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "griffin", "skill": "402301001", "target": "cyrene", "occurrence": 1 },
+    "observations": [
+      { "metric": "hitDamage", "entity": "cyrene", "comparison": { "kind": "display", "value": 937, "format": "integerTruncated" } }
+    ]
+  },
+  {
+    "id": "b-first-hyacine-ica-summoned",
+    "evidence": { "video": "remembrance-moc", "pts": 3906119 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "hyacine", "skill": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "present", "entity": "ica:1", "comparison": { "kind": "presence", "value": true } },
+      { "metric": "skillPoints", "comparison": { "kind": "exact", "value": 4 } },
+      { "metric": "counter:memoria", "entity": "evernight", "comparison": { "kind": "exact", "value": 12 } },
+      { "metric": "counter:cyrene/recollection", "entity": "cyrene", "comparison": { "kind": "exact", "value": 13 } }
+    ]
+  },
+  {
+    "id": "b-first-ica-damaging-action",
+    "evidence": { "video": "remembrance-moc", "pts": 4698053 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "ica:1", "occurrence": 2 },
+    "observations": [ { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 628297 } } ],
+    "note": "风堇终结技结束后，小伊卡攻击的总伤害。"
+  },
+  {
+    "id": "b-cyrene-first-skill-points",
+    "evidence": { "video": "remembrance-moc", "pts": 5148107 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "cyrene", "skill": "skill", "occurrence": 1 },
+    "observations": [ { "metric": "skillPoints", "comparison": { "kind": "exact", "value": 3 } } ]
+  },
+  {
+    "id": "b-cyrene-first-skill-remaining-av",
+    "evidence": { "video": "remembrance-moc", "pts": 4792594 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "cyrene", "windowKind": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "remainingAV", "entity": "castorice", "comparison": { "kind": "display", "format": "integerCeiling", "value": 11 } },
+      { "metric": "remainingAV", "entity": "evernight", "comparison": { "kind": "display", "format": "integerCeiling", "value": 11 } },
+      { "metric": "actionOrder", "comparison": { "kind": "partialOrder", "value": ["castorice", "evernight"] } }
+    ]
+  },
+  {
+    "id": "b-castorice-first-skill-total",
+    "evidence": { "video": "remembrance-moc", "pts": 5715099 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "castorice", "skill": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 108564 } },
+      { "metric": "skillPoints", "comparison": { "kind": "exact", "value": 3 } }
+    ]
+  },
+  {
+    "id": "b-dragon-2-first-breath-result",
+    "evidence": { "video": "remembrance-moc", "pts": 6165081 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "netherwing:2", "skill": "skill", "windowOrigin": "chainTarget", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamageToDate", "comparison": { "kind": "range", "min": 300853, "max": 306931 } },
+      { "metric": "hpRatio", "entity": "netherwing:2", "comparison": { "kind": "display", "format": "percentTruncated", "value": 75 } }
+    ],
+    "note": "十段总伤显示 303892。遮挡的逐段暴击仅以总伤比较，误差限 1%。生命百分比单独比较。"
+  },
+  {
+    "id": "b-dragon-2-second-breath-result",
+    "evidence": { "video": "remembrance-moc", "pts": 6498069 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "netherwing:2", "skill": "skill", "windowOrigin": "chainTarget", "occurrence": 2 },
+    "observations": [
+      { "metric": "actionDamageToDate", "comparison": { "kind": "range", "min": 703092, "max": 717296 } },
+      { "metric": "hpRatio", "entity": "netherwing:2", "comparison": { "kind": "display", "format": "percentTruncated", "value": 50 } }
+    ],
+    "note": "录像累计总伤 710194，误差限 1%。"
+  },
+  {
+    "id": "b-dragon-2-third-breath-result",
+    "evidence": { "video": "remembrance-moc", "pts": 6723074 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "netherwing:2", "skill": "skill", "windowOrigin": "chainTarget", "occurrence": 3 },
+    "observations": [
+      { "metric": "actionDamageToDate", "comparison": { "kind": "range", "min": 1253340, "max": 1278660 } },
+      { "metric": "hpRatio", "entity": "netherwing:2", "comparison": { "kind": "display", "format": "percentTruncated", "value": 25 } }
+    ],
+    "note": "录像累计总伤 1266000，误差限 1%。"
+  },
+  {
+    "id": "b-dragon-2-fourth-breath-before-explosion",
+    "evidence": { "video": "remembrance-moc", "pts": 6918037 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "windowKind": "decision", "label": "灼掠幽墟的晦翼·弹射 1", "occurrence": 2 },
+    "observations": [ { "metric": "actionDamageToDate", "comparison": { "kind": "range", "min": 1854472, "max": 1891938 } } ],
+    "note": "录像累计总伤 1873205，误差限 1%。死龙显示 1% 并切换弹射。"
+  },
+  {
+    "id": "b-dragon-2-explosion-total",
+    "evidence": { "video": "remembrance-moc", "pts": 7260017 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "netherwing:2", "skill": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "range", "min": 2699817, "max": 2754359 } },
+      { "metric": "present", "entity": "netherwing:2", "comparison": { "kind": "presence", "value": false } },
+      { "metric": "skillPoints", "comparison": { "kind": "exact", "value": 3 } }
+    ],
+    "note": "录像总伤 2727088，弹射命中互相遮挡，误差限 1%。"
+  },
+  {
+    "id": "b-third-evey-enhanced-input-resources",
+    "evidence": { "video": "remembrance-moc", "pts": 7888546 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "evernight:evey:3", "skill": "servant-skill", "windowKind": "target", "occurrence": 1 },
+    "observations": [ { "metric": "counter:memoria", "entity": "evernight", "comparison": { "kind": "exact", "value": 55 } } ]
+  },
+  {
+    "id": "b-third-evey-enhanced-damage",
+    "evidence": { "video": "remembrance-moc", "pts": 8145047 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "evernight:evey:3", "skill": "servant-skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 1454576 } },
+      { "metric": "counter:memoria", "entity": "evernight", "comparison": { "kind": "exact", "value": 4 } }
+    ]
+  },
+  {
+    "id": "b-unicorn-first-skill-hit",
+    "evidence": { "video": "remembrance-moc", "pts": 8253009 },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "unicorn", "skill": "402302001", "target": "hyacine", "occurrence": 1 },
+    "observations": [ { "metric": "hitDamage", "entity": "hyacine", "comparison": { "kind": "display", "format": "integerTruncated", "value": 840 } } ]
+  },
+  {
+    "id": "b-ica-second-damaging-action",
+    "evidence": { "video": "remembrance-moc", "pts": 8950520 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "ica:1", "requestKind": "extra", "occurrence": 2 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 268173 } },
+      { "metric": "counter:newbud", "entity": "castorice", "comparison": { "kind": "range", "min": 30600, "max": 30939.9999 } }
+    ],
+    "note": "录像同时显示遐蝶 90% 新蕊。纳入技能结束前最后一帧可读的伤害总计。"
+  },
+  {
+    "id": "b-griffin-second-normal-hit",
+    "evidence": { "video": "remembrance-moc", "pts": 9445568 },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "griffin", "skill": "402301001", "target": "cyrene", "occurrence": 2 },
+    "observations": [ { "metric": "hitDamage", "entity": "cyrene", "comparison": { "kind": "display", "format": "integerTruncated", "value": 937 } } ]
+  },
+  {
+    "id": "b-newbud-refilled-before-third-dragon",
+    "evidence": { "video": "remembrance-moc", "pts": 9625590 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "griffin", "skill": "402301003", "occurrence": 1 },
+    "observations": [ { "metric": "counter:newbud", "entity": "castorice", "comparison": { "kind": "exact", "value": 34000 } } ]
+  },
+  {
+    "id": "b-dragon-3-explosion-total",
+    "evidence": { "video": "remembrance-moc", "pts": 11146553 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "netherwing:3", "skill": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "range", "min": 1812760, "max": 1830978 } },
+      { "metric": "present", "entity": "netherwing:3", "comparison": { "kind": "presence", "value": false } }
+    ],
+    "note": "录像总伤 1821869，误差限 0.5%。逐段分配仍有遮挡。"
+  },
+  {
+    "id": "b-first-demiurge-poem",
+    "evidence": { "video": "remembrance-moc", "pts": 12361571 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "demiurge:1", "skill": "skill", "windowKind": "target", "occurrence": 1 },
+    "observations": [
+      { "metric": "present", "entity": "demiurge:1", "comparison": { "kind": "presence", "value": true } },
+      { "metric": "skillPoints", "comparison": { "kind": "exact", "value": 2 } },
+      { "metric": "counter:cyrene/recollection", "entity": "cyrene", "comparison": { "kind": "exact", "value": 15 } }
+    ]
+  },
+  {
+    "id": "b-evernight-second-ultimate-total",
+    "evidence": { "video": "remembrance-moc", "pts": 13100982 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "evernight", "skill": "ultimate", "occurrence": 2 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 376312 } },
+      { "metric": "counter:memoria", "entity": "evernight", "comparison": { "kind": "exact", "value": 24 } }
+    ]
+  },
+  {
+    "id": "b-automatic-demiurge-attack",
+    "evidence": { "video": "remembrance-moc", "pts": 14332581 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "demiurge:1", "skill": "story", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "range", "min": 808155, "max": 824481 } },
+      { "metric": "present", "entity": "unicorn", "comparison": { "kind": "presence", "value": false } },
+      { "metric": "present", "entity": "griffin", "comparison": { "kind": "presence", "value": true } }
+    ],
+    "note": "第二次手动赠诗后自动攻击，录像总伤 816318。随机弹射和暴击以总伤 1% 范围比较。第四代死龙选技画面仅有正阳狮鹫。"
+  },
+  {
+    "id": "b-dragon-4-breath-one",
+    "evidence": { "video": "remembrance-moc", "pts": 14709018 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "netherwing:4", "windowOrigin": "chainTarget", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamageToDate", "comparison": { "kind": "display", "format": "integerTruncated", "value": 95646 } }
+    ]
+  },
+  {
+    "id": "b-dragon-4-breath-two",
+    "evidence": { "video": "remembrance-moc", "pts": 14880044 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "netherwing:4", "windowOrigin": "chainTarget", "occurrence": 2 },
+    "observations": [
+      { "metric": "actionDamageToDate", "comparison": { "kind": "display", "format": "integerTruncated", "value": 219214 } }
+    ]
+  },
+  {
+    "id": "b-first-wave-cleared",
+    "evidence": { "video": "remembrance-moc", "pts": 15120086 },
+    "anchor": { "wave": 1, "boundary": "waveCleared" },
+    "observations": [
+      { "metric": "present", "entity": "griffin", "comparison": { "kind": "presence", "value": false } },
+      { "metric": "present", "entity": "netherwing:4", "comparison": { "kind": "presence", "value": true } }
+    ]
+  },
+  {
     "id": "b-wave-two-start",
     "evidence": {
       "video": "remembrance-moc",
@@ -579,17 +807,16 @@
     "anchor": {
       "wave": 2,
       "boundary": "inputOpened",
+      "actor": "netherwing:4",
+      "windowOrigin": "chainTarget",
       "occurrence": 1
     },
     "observations": [
-      {
-        "metric": "summonGeneration",
-        "comparison": {
-          "kind": "unknown",
-          "reason": "死龙在首波结束前后均显示 39%。需以实例生命周期与当前行动标识核对跨波延续。"
-        }
-      }
-    ]
+      { "metric": "present", "entity": "netherwing:4", "comparison": { "kind": "presence", "value": true } },
+      { "metric": "actionDamageToDate", "comparison": { "kind": "display", "format": "integerTruncated", "value": 383810 } },
+      { "metric": "hpRatio", "entity": "netherwing:4", "comparison": { "kind": "range", "min": 0.38, "max": 0.40 } }
+    ],
+    "note": "第一波清场时累计总伤 383810。画面中第四代死龙以 39% 进入第二波的焰息继续窗口，区间覆盖百分比取整误差。"
   },
   {
     "id": "b-wave-two-aha-1-total",
@@ -713,5 +940,15 @@
       }
     ],
     "note": "画面出现「第二阶段」横幅。后续技能仅索引原片位置。"
+  },
+  {
+    "id": "b-acceptance-end",
+    "evidence": { "video": "remembrance-moc", "pts": 33570033 },
+    "anchor": { "wave": 2, "phase": 2, "boundary": "scenarioCompleted" },
+    "observations": [
+      { "metric": "phase", "comparison": { "kind": "exact", "value": 2 } },
+      { "metric": "present", "entity": "fallen", "comparison": { "kind": "presence", "value": true } }
+    ],
+    "note": "维护者裁定在阶段二入场状态提交后结束验收。"
   }
 ]

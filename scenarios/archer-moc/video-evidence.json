@@ -112,6 +112,24 @@
         }
       ],
       "unresolved": "逐段弹射顺序。HP 数字和伤害跳字的可读帧有不同显示延迟。"
+    },
+    {
+      "wave": 1,
+      "beforeActionPts": 14220137,
+      "damagePts": 14332590,
+      "nextInputPts": 14364146,
+      "displayedTotalDamage": 105482,
+      "punchlineBefore": 30,
+      "punchlineAfter": 0,
+      "note": "维护者确认为消耗笑点的自然行动。花火终结技收尾时，行动条显示阿哈剩余 5 AV。",
+      "unresolved": "我方受击序列与欢愉伤害的一般公式。"
     }
+  ],
+  "closingFrames": [
+    { "pts": 16290076, "detail": "再次出现弱点击破·风化，跳字 5412。" },
+    { "pts": 19800074, "detail": "Archer 第三次终结技显示总伤 412836。" },
+    { "pts": 20237997, "detail": "刻律德菈终结技显示总伤 200279。" },
+    { "pts": 20835104, "detail": "Archer 战技对正阳狮鹫的最后一击显示 339516。" },
+    { "pts": 20925153, "detail": "首波清除。" }
   ]
 }

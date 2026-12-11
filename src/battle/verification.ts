@@ -157,6 +157,13 @@ export function compareObservations(observations: readonly GameObservation[], po
           survivingBranches = matches;
           const candidate = alternativePoints[matches[0]!]!;
           result = { ...base, ...pointLocation(candidate), actual: read(candidate, metric)!, outcome: 'compatibleRandomBranch' };
+        } else if (point === undefined && survivingBranches.length > 0 && survivingBranches.every(index => {
+          const alternative = alternativePoints[index];
+          return alternative !== undefined && read(alternative, metric) !== undefined;
+        })) {
+          const candidate = alternativePoints[survivingBranches[0]!]!;
+          result = { ...base, ...pointLocation(candidate), actual: read(candidate, metric)!, outcome: 'mismatched',
+            reason: '已检查的相容分支均到达此检查点，读数均超出观测约束。' };
         } else {
           result = point === undefined
             ? { ...base, outcome: 'unaligned', reason: '缺少唯一的语义检查点' }

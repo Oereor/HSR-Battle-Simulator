@@ -1711,7 +1711,7 @@
   {
     "id": "a-first-aha-enemy-hit-broken",
     "evidence": { "video": "archer-moc", "pts": 12982578 },
-    "anchor": { "wave": 1, "boundary": "hit", "actor": "aha", "label": "要有笑声", "target": "griffin:eagle:1:1" },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "aha", "skill": "fallback", "target": "griffin:eagle:1:1" },
     "observations": [
       { "metric": "hitDamage", "entity": "griffin:eagle:1:1", "comparison": { "kind": "display", "format": "integerTruncated", "value": 25375 } }
     ]
@@ -1719,7 +1719,7 @@
   {
     "id": "a-first-aha-enemy-hit-intact",
     "evidence": { "video": "archer-moc", "pts": 12982578 },
-    "anchor": { "wave": 1, "boundary": "hit", "actor": "aha", "label": "要有笑声", "target": "griffin:eagle:1:2" },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "aha", "skill": "fallback", "target": "griffin:eagle:1:2" },
     "observations": [
       { "metric": "hitDamage", "entity": "griffin:eagle:1:2", "comparison": { "kind": "display", "format": "integerTruncated", "value": 22838 } }
     ]
@@ -1760,41 +1760,135 @@
   {
     "id": "a-hyacine-basic-after-aha-total",
     "evidence": { "video": "archer-moc", "pts": 13545100 },
-    "anchor": { "wave": 1, "boundary": "hit", "actor": "hyacine", "target": "griffin", "label": "当微风轻吻云沫" },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "hyacine", "target": "griffin", "skill": "basic", "occurrence": 1 },
     "observations": [
       { "metric": "hitDamage", "entity": "griffin", "comparison": { "kind": "display", "format": "integerTruncated", "value": 1983 } }
     ]
   },
   {
+    "id": "a-natural-aha-queued-after-griffin",
+    "evidence": { "video": "archer-moc", "pts": 14220137 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "sparkle", "skill": "ultimate", "requestKind": "ultimate", "occurrence": 2 },
+    "observations": [
+      { "metric": "remainingAV", "entity": "aha", "comparison": { "kind": "display", "format": "integerCeiling", "value": 5 } },
+      { "metric": "fieldResource:moc/30149/punchline", "comparison": { "kind": "exact", "value": 30 } }
+    ],
+    "note": "花火终结技演出末，阿哈仍在行动条上并显示剩余 5 AV。"
+  },
+  {
     "id": "a-second-aha-damage-display",
     "evidence": { "video": "archer-moc", "pts": 14332590 },
-    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "aha", "requestKind": "ability", "skill": "fallback", "occurrence": 2 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "aha", "skill": "natural-fallback", "occurrence": 1 },
     "observations": [
-      { "metric": "enemyActionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 105482 } },
-      { "metric": "fieldResource:moc/30149/punchline", "comparison": { "kind": "exact", "value": 30 } }
+      { "metric": "enemyActionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 105482 } }
     ],
     "note": "花火终结技后出现第二次阿哈演出，笑点栏显示 30。"
   },
   {
-    "id": "a-first-wave-final-damage-display",
-    "evidence": {
-      "video": "archer-moc",
-      "pts": 20790074
-    },
-    "anchor": {
-      "wave": 1,
-      "boundary": "hit",
-      "actor": "archer"
-    },
+    "id": "a-natural-aha-consumed-punchline",
+    "evidence": { "video": "archer-moc", "pts": 14364146 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "aha", "skill": "natural-fallback", "occurrence": 1 },
     "observations": [
-      {
-        "metric": "damageDisplaySpan",
-        "comparison": {
-          "kind": "unknown",
-          "reason": "画面中 339516 同时出现在整数跳字和右上角总伤害。该次显示的完整结算跨度待逐帧核对。"
-        }
-      }
+      { "metric": "fieldResource:moc/30149/punchline", "comparison": { "kind": "exact", "value": 0 } }
+    ],
+    "note": "演出结束后笑点指示和阿哈的行动条图标消失。维护者确认此行动消耗 30 笑点。"
+  },
+  {
+    "id": "a-cerydra-first-basic-after-natural-aha-damage",
+    "evidence": { "video": "archer-moc", "pts": 14782579 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "cerydra", "skill": "basic", "occurrence": 3 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 11172 } }
     ]
+  },
+  {
+    "id": "a-archer-third-chain-first-total",
+    "evidence": { "video": "archer-moc", "pts": 15345061 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "archer", "windowOrigin": "chainTarget", "occurrence": 10 },
+    "observations": [ { "metric": "damageSinceActionInput", "comparison": { "kind": "display", "format": "integerTruncated", "value": 143096 } } ]
+  },
+  {
+    "id": "a-archer-third-chain-second-total",
+    "evidence": { "video": "archer-moc", "pts": 15570078 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "archer", "windowOrigin": "chainTarget", "occurrence": 11 },
+    "observations": [ { "metric": "damageSinceActionInput", "comparison": { "kind": "display", "format": "integerTruncated", "value": 228690 } } ]
+  },
+  {
+    "id": "a-archer-third-chain-third-total",
+    "evidence": { "video": "archer-moc", "pts": 15795165 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "archer", "windowOrigin": "chainTarget", "occurrence": 12 },
+    "observations": [ { "metric": "damageSinceActionInput", "comparison": { "kind": "display", "format": "integerTruncated", "value": 312118 } } ]
+  },
+  {
+    "id": "a-archer-third-chain-fourth-total",
+    "evidence": { "video": "archer-moc", "pts": 15930143 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "archer", "windowOrigin": "chainTarget", "occurrence": 13 },
+    "observations": [ { "metric": "damageSinceActionInput", "comparison": { "kind": "display", "format": "integerTruncated", "value": 337682 } } ]
+  },
+  {
+    "id": "a-archer-third-chain-fifth-total",
+    "evidence": { "video": "archer-moc", "pts": 16132607 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "archer", "windowOrigin": "postAction", "skill": "skill", "occurrence": 2 },
+    "observations": [
+      { "metric": "damageSinceActionInput", "comparison": { "kind": "display", "format": "integerTruncated", "value": 337682 } },
+      { "metric": "skillPoints", "comparison": { "kind": "exact", "value": 1 } }
+    ]
+  },
+  {
+    "id": "a-archer-eagle-second-windshear",
+    "evidence": { "video": "archer-moc", "pts": 16290076 },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "ica:1", "target": "griffin:eagle:1:1", "label": "弱点击破 · 风化", "occurrence": 2 },
+    "observations": [ { "metric": "hitDamage", "entity": "griffin:eagle:1:1", "comparison": { "kind": "display", "format": "integerTruncated", "value": 5412 } } ]
+  },
+  {
+    "id": "a-hyacine-basic-before-second-ultimate-hit",
+    "evidence": { "video": "archer-moc", "pts": 17127054 },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "hyacine", "skill": "basic", "target": "griffin", "occurrence": 2 },
+    "observations": [ { "metric": "hitDamage", "entity": "griffin", "comparison": { "kind": "display", "format": "integerTruncated", "value": 2509 } } ]
+  },
+  {
+    "id": "a-right-eagle-wind-shear-second-tick",
+    "evidence": { "video": "archer-moc", "pts": 17212634 },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "ica:1", "target": "griffin:eagle:1:2", "label": "弱点击破 · 风化", "occurrence": 2 },
+    "observations": [ { "metric": "hitDamage", "entity": "griffin:eagle:1:2", "comparison": { "kind": "display", "format": "integerTruncated", "value": 2435 } } ]
+  },
+  {
+    "id": "a-hyacine-basic-after-second-ultimate-hit",
+    "evidence": { "video": "archer-moc", "pts": 18387111 },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "hyacine", "skill": "basic", "target": "griffin", "occurrence": 3 },
+    "observations": [ { "metric": "hitDamage", "entity": "griffin", "comparison": { "kind": "display", "format": "integerTruncated", "value": 3599 } } ]
+  },
+  {
+    "id": "a-ica-after-second-hyacine-ultimate",
+    "evidence": { "video": "archer-moc", "pts": 18198047 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "ica:1", "requestKind": "extra", "occurrence": 4 },
+    "observations": [ { "metric": "actionDamage", "comparison": { "kind": "range", "min": 139640, "max": 141044 } } ],
+    "note": "录像显示 140342。伤害基数受此前随机受击与治疗影响，比对总伤的误差限为 0.5%。"
+  },
+  {
+    "id": "a-ica-after-final-hyacine-basic",
+    "evidence": { "video": "archer-moc", "pts": 18561094 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "ica:1", "requestKind": "extra", "occurrence": 5 },
+    "observations": [ { "metric": "actionDamage", "comparison": { "kind": "range", "min": 93265, "max": 94203 } } ],
+    "note": "录像显示 93734。伤害基数受此前随机受击与治疗影响，比对总伤的误差限为 0.5%。"
+  },
+  {
+    "id": "a-third-archer-ultimate-total",
+    "evidence": { "video": "archer-moc", "pts": 19800074 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "archer", "skill": "ultimate", "requestKind": "ultimate", "occurrence": 3 },
+    "observations": [ { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 412836 } } ]
+  },
+  {
+    "id": "a-final-cerydra-ultimate-total",
+    "evidence": { "video": "archer-moc", "pts": 20237997 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "cerydra", "skill": "ultimate", "requestKind": "ultimate", "occurrence": 2 },
+    "observations": [ { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 200279 } } ]
+  },
+  {
+    "id": "a-first-wave-final-damage-display",
+    "evidence": { "video": "archer-moc", "pts": 20835104 },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "archer", "skill": "skill", "target": "griffin", "targetHpDepleted": true },
+    "observations": [ { "metric": "hitDamage", "entity": "griffin", "comparison": { "kind": "display", "format": "integerTruncated", "value": 339516 } } ]
   },
   {
     "id": "a-first-wave-cleared",

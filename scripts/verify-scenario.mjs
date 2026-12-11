@@ -48,34 +48,66 @@ function verifyOperations(battle, operations, mode) {
 function probeBranches(engine, definition, battle, budget, followingOperations, examples) {
   const queue = [];
   const traces = [];
+  const steered = new Map();
+  const interruptions = new Map();
   let explored = 0;
   let blocked = 0;
+  let completed = 0;
   let incompatibleOperations = 0;
+  const exampleAt = window => examples.find(({ label, actor }) => window?.label === label &&
+    (actor === undefined || window.context.actor === actor));
+  const applyExample = (origin, example) => {
+    const { selections } = example;
+    if (selections.length > budget - explored) return undefined;
+    const candidate = engine.BattleRuntime.replay(definition, origin.exportReplay());
+    for (const selected of selections) {
+      const { window } = candidate.snapshot();
+      if (window?.kind !== 'decision' || !window.options.some(({ id }) => id === selected)) {
+        incompatibleOperations++;
+        return undefined;
+      }
+      candidate.submit(window.id, selected);
+      candidate.advance();
+      explored++;
+    }
+    return candidate;
+  };
   const finish = candidate => {
-    const continuation = verifyOperations(candidate, followingOperations, 'observed');
-    if (continuation.id) incompatibleOperations++;
-    else if (continuation.snapshot.status === 'blocked') blocked++;
-    else traces.push(engine.projectSimulationPoints(candidate));
+    let operations = followingOperations;
+    for (;;) {
+      const continuation = verifyOperations(candidate, operations, 'observed');
+      for (const entry of continuation.steered) steered.set(entry.id, entry);
+      if (continuation.id) {
+        incompatibleOperations++;
+        const { id, reason, expected, actual } = continuation;
+        interruptions.set(id, { id, reason, expected, actual });
+        traces.push(engine.projectSimulationPoints(candidate));
+        return;
+      }
+      if (continuation.snapshot.status === 'blocked') {
+        blocked++;
+        return;
+      }
+      const example = exampleAt(continuation.snapshot.window);
+      const next = example && applyExample(candidate, example);
+      if (!next) {
+        traces.push(engine.projectSimulationPoints(candidate));
+        completed++;
+        return;
+      }
+      candidate = next;
+      operations = example.afterChoices ?? [];
+    }
   };
   const enqueue = (candidate, window) => {
     const replay = candidate.exportReplay();
     for (const { id } of window.options.toReversed()) queue.push({ replay, selected: id });
   };
   const initial = battle.snapshot().window;
-  for (const { label, selections } of examples) {
-    if (initial?.label !== label || selections.length > budget - explored) continue;
-    const candidate = engine.BattleRuntime.replay(definition, battle.exportReplay());
-    let applied = 0;
-    for (const selected of selections) {
-      const { window } = candidate.snapshot();
-      if (window?.kind !== 'decision' || !window.options.some(({ id }) => id === selected)) break;
-      candidate.submit(window.id, selected);
-      candidate.advance();
-      applied++;
-    }
-    explored += applied;
-    if (applied === selections.length && candidate.snapshot().window?.kind !== 'decision') finish(candidate);
-    else incompatibleOperations++;
+  const initialExample = exampleAt(initial);
+  if (initialExample) {
+    const candidate = applyExample(battle, initialExample);
+    if (candidate) finish(candidate);
   }
   if (initial?.kind === 'decision') enqueue(battle, initial);
   while (queue.length && explored < budget) {
@@ -88,7 +120,9 @@ function probeBranches(engine, definition, battle, budget, followingOperations, 
     else if (next.window?.kind === 'decision') enqueue(candidate, next.window);
     else finish(candidate);
   }
-  return { traces, summary: { budget, explored, blocked, incompatibleOperations, completed: traces.length, pending: queue.length } };
+  return { traces, summary: { budget, explored, blocked, incompatibleOperations, completed, pending: queue.length,
+    steered: [...steered.values()], interruptions: [...interruptions.values()],
+  } };
 }
 
 async function main() {
@@ -135,12 +169,13 @@ async function main() {
   }
   const followingOperations = operations.afterRandomChoices ?? [];
   const candidateExamples = operations.candidateRandomChoices ?? [];
-  if (!Array.isArray(candidateExamples) || candidateExamples.some(({ label, selections }) =>
-    typeof label !== 'string' || !Array.isArray(selections) || selections.length === 0 ||
-    selections.some(selected => typeof selected !== 'string'))) {
+  if (!Array.isArray(candidateExamples) || candidateExamples.some(({ label, actor, selections, afterChoices }) =>
+    typeof label !== 'string' || (actor !== undefined && typeof actor !== 'string') ||
+    !Array.isArray(selections) || selections.length === 0 ||
+    selections.some(selected => typeof selected !== 'string') || (afterChoices !== undefined && !Array.isArray(afterChoices)))) {
     throw new Error('随机候选需要起点窗口名称及有序的候选选项');
   }
-  for (const operation of [...operations.choices, ...followingOperations]) {
+  for (const operation of [...operations.choices, ...followingOperations, ...candidateExamples.flatMap(item => item.afterChoices ?? [])]) {
     if ((operation.kind !== 'choice' && operation.kind !== 'ultimate') || !operation.window?.kind ||
       !Number.isSafeInteger(operation.pts) || operation.pts < video.firstPts || operation.pts > video.lastPts) {
       throw new Error(`录像操作或 PTS 无效：${operation.id}`);
@@ -231,8 +266,12 @@ function printReport(report, { json, strict }) {
       console.log(`按录像指定敌方技能 ${entry.actor} · ${entry.selected} · PTS ${entry.pts} · 默认选项 ${entry.aiOptions.join('、')}`);
     }
     if (report.branches) {
-      const { explored, completed, pending, blocked, incompatibleOperations } = report.branches;
+      const { explored, completed, pending, blocked, incompatibleOperations, steered: branchSteering, interruptions } = report.branches;
       console.log(`随机分支 · 执行选择 ${explored} · 完成 ${completed} · 待查 ${pending} · 阻塞 ${blocked} · 后续操作不相容 ${incompatibleOperations}`);
+      for (const entry of branchSteering) {
+        console.log(`分支按录像指定敌方技能 ${entry.actor} · ${entry.selected} · PTS ${entry.pts} · 默认选项 ${entry.aiOptions.join('、')}`);
+      }
+      for (const entry of interruptions) console.log(`分支推进暂停于 ${entry.id} · ${entry.reason}`);
     }
     if (nextWindow) console.log(`下一输入窗口 ${nextWindow.kind} · ${nextWindow.label}`);
   }
