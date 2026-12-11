@@ -30,9 +30,11 @@ export function getDefense(detail: StatBreakdown): DamageRequest['defense'] {
   return { base, flat: damageTerms(flat), boosts: damageTerms(Math.max(0, ratio)), reductions: damageTerms(Math.max(0, -ratio)) };
 }
 
-export function targetDamageTerms(view: BattleView, target: string, element: Element) {
+export function targetDamageTerms(view: BattleView, actor: string, target: string, element: Element) {
+  const attackerTeam = view.entities.find(({ definition }) => definition.id === actor)?.definition.team;
   return view.modifiers.flatMap(({ holder, damageTaken }) =>
-    holder === target && damageTaken && (damageTaken.element === undefined || damageTaken.element === element) ? [damageTaken] : []);
+    holder === target && damageTaken && (damageTaken.element === undefined || damageTaken.element === element) &&
+      (damageTaken.attackerTeam === undefined || damageTaken.attackerTeam === attackerTeam) ? [damageTaken] : []);
 }
 
 function planToughness(state: BattleState, attack: Attack, hit: Hit, target: string): ToughnessTrace {
@@ -85,7 +87,7 @@ export function resolveHit(
   }
   const toughness = planToughness(state, attack, hit, target);
   const maxToughness = defender.definition.toughness ?? 0;
-  const targetTerms = targetDamageTerms(view, target, attack.element);
+  const targetTerms = targetDamageTerms(view, attack.actor, target, attack.element);
   const reference = hit.scaling ? read(hit.scaling.entity ?? attack.actor, hit.scaling.stat) * hit.scaling.ratio : 0;
   const elementBoost: StatKey = `${attack.element}_dmg`;
   const request: DamageRequest = {

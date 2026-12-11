@@ -52,7 +52,8 @@ function archerScenario(hyacineTechnique: boolean, recorded: boolean): BattleDef
     : [technique('sparkle'), ...(hyacineTechnique ? [technique('hyacine')] : []),
       technique('archer'), technique('cerydra', 'archer')];
   const version = [
-    'wave-one-8', ...(recorded ? ['recorded-opening'] : []), ...(hyacineTechnique ? [] : ['no-hyacine-technique']),
+    recorded ? 'wave-one-9' : 'wave-one-8', ...(recorded ? ['recorded-opening'] : []),
+    ...(hyacineTechnique ? [] : ['no-hyacine-technique']),
     data.provenance.upstreamCommit, data.provenance.snapshotSha256, data.provenance.mocSha256, data.provenance.playerRuntimeSha256,
   ].join(':');
   return composeScenario(profileRegistry, {
@@ -92,7 +93,7 @@ function remembranceScenario(): BattleDefinition {
   if (!boss || !sprout) throw new Error('场景缺少亚婆离或狂兽的胚芽');
   return composeScenario(profileRegistry, {
     id: remembrance.version,
-    version: ['remembrance-2', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
+    version: ['remembrance-3', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
       provenance.playerRuntimeSha256, provenance.waveOneSha256].join(':'),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     enemies: data.enemies.map((enemy, index) => enemyDefinition(enemy, index + 1)),
@@ -106,8 +107,10 @@ function remembranceScenario(): BattleDefinition {
   });
 }
 
-export function createScenarioDefinition(id: string): BattleDefinition {
-  if (id === 'archer-moc') return archerScenario(true, true);
-  if (id === 'remembrance-moc') return remembranceScenario();
-  throw new Error(`未知战斗场景 ${id}`);
+export function createScenarioDefinition(id: string, { enemySteering = false } = {}): BattleDefinition {
+  let definition: BattleDefinition;
+  if (id === 'archer-moc') definition = archerScenario(true, true);
+  else if (id === 'remembrance-moc') definition = remembranceScenario();
+  else throw new Error(`未知战斗场景 ${id}`);
+  return enemySteering ? { ...definition, enemySteering, version: `${definition.version}:enemy-steer-1` } : definition;
 }

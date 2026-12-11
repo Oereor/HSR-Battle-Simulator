@@ -9,19 +9,20 @@ async function readJson(path) {
 
 function verifyOperations(battle, operations, mode) {
   let snapshot = battle.advance();
+  const steered = [];
   for (const operation of operations) {
     if (mode === 'seeded' && operation.source === 'observedRandom') continue;
     const { window } = snapshot;
     const match = window && Object.entries(operation.window).every(([key, value]) => window[key] === value);
     if (!match) {
       return {
-        snapshot, id: operation.id, reason: '观察到的操作与当前输入窗口无法对齐',
+        snapshot, steered, id: operation.id, reason: '观察到的操作与当前输入窗口无法对齐',
         expected: operation.window, actual: window,
       };
     }
     if (operation.kind === 'ultimate') {
       if (!battle.ultimateOptions().some(option => option.actor === operation.actor && option.skill === operation.skill)) {
-        return { snapshot, id: operation.id, reason: '观察到的终结技当前无法排入', actual: window };
+        return { snapshot, steered, id: operation.id, reason: '观察到的终结技当前无法排入', actual: window };
       }
       battle.queueUltimate(operation.actor, operation.skill, window.id);
     } else {
@@ -30,28 +31,52 @@ function verifyOperations(battle, operations, mode) {
       if (!window.options.some(({ id }) => id === selected)) {
         const observed = operation.selectedActor ?? operation.selected;
         return {
-          snapshot, id: operation.id, reason: `观察到的选择 ${observed} 不是当前合法选项`,
+          snapshot, steered, id: operation.id, reason: `观察到的选择 ${observed} 不是当前合法选项`,
           expected: { ...operation.window, selected: observed }, actual: window,
         };
+      }
+      if (window.aiOptions && !window.aiOptions.includes(selected)) {
+        steered.push({ id: operation.id, pts: operation.pts, window: window.id, actor: window.actor, selected, aiOptions: window.aiOptions });
       }
       battle.submit(window.id, selected);
     }
     snapshot = battle.advance();
   }
-  return { snapshot };
+  return { snapshot, steered };
 }
 
-function probeBranches(engine, definition, battle, budget, followingOperations) {
+function probeBranches(engine, definition, battle, budget, followingOperations, examples) {
   const queue = [];
   const traces = [];
   let explored = 0;
   let blocked = 0;
   let incompatibleOperations = 0;
+  const finish = candidate => {
+    const continuation = verifyOperations(candidate, followingOperations, 'observed');
+    if (continuation.id) incompatibleOperations++;
+    else if (continuation.snapshot.status === 'blocked') blocked++;
+    else traces.push(engine.projectSimulationPoints(candidate));
+  };
   const enqueue = (candidate, window) => {
     const replay = candidate.exportReplay();
     for (const { id } of window.options.toReversed()) queue.push({ replay, selected: id });
   };
   const initial = battle.snapshot().window;
+  for (const { label, selections } of examples) {
+    if (initial?.label !== label || selections.length > budget - explored) continue;
+    const candidate = engine.BattleRuntime.replay(definition, battle.exportReplay());
+    let applied = 0;
+    for (const selected of selections) {
+      const { window } = candidate.snapshot();
+      if (window?.kind !== 'decision' || !window.options.some(({ id }) => id === selected)) break;
+      candidate.submit(window.id, selected);
+      candidate.advance();
+      applied++;
+    }
+    explored += applied;
+    if (applied === selections.length && candidate.snapshot().window?.kind !== 'decision') finish(candidate);
+    else incompatibleOperations++;
+  }
   if (initial?.kind === 'decision') enqueue(battle, initial);
   while (queue.length && explored < budget) {
     const { replay, selected } = queue.pop();
@@ -61,12 +86,7 @@ function probeBranches(engine, definition, battle, budget, followingOperations) 
     const next = candidate.advance();
     if (next.status === 'blocked') blocked++;
     else if (next.window?.kind === 'decision') enqueue(candidate, next.window);
-    else {
-      const continuation = verifyOperations(candidate, followingOperations, 'observed');
-      if (continuation.id) incompatibleOperations++;
-      else if (continuation.snapshot.status === 'blocked') blocked++;
-      else traces.push(engine.projectSimulationPoints(candidate));
-    }
+    else finish(candidate);
   }
   return { traces, summary: { budget, explored, blocked, incompatibleOperations, completed: traces.length, pending: queue.length } };
 }
@@ -76,13 +96,13 @@ async function main() {
     options: {
       help: { type: 'boolean' }, replay: { type: 'string' }, json: { type: 'boolean' },
       strict: { type: 'boolean' }, mode: { type: 'string', default: 'observed' },
-      'out-replay': { type: 'string' },
+      'out-replay': { type: 'string' }, 'steer-enemies': { type: 'boolean' },
       branches: { type: 'string' },
     },
     allowPositionals: true,
   });
   if (values.help) {
-    console.log('node scripts/verify-scenario.mjs <archer-moc|remembrance-moc> [--replay file] [--out-replay file] [--mode observed|seeded] [--branches N] [--strict] [--json]');
+    console.log('node scripts/verify-scenario.mjs <archer-moc|remembrance-moc> [--replay file] [--out-replay file] [--mode observed|seeded] [--steer-enemies] [--branches N] [--strict] [--json]');
     return;
   }
   const [scenario] = positionals;
@@ -114,6 +134,12 @@ async function main() {
     anchorIds.add(observation.id);
   }
   const followingOperations = operations.afterRandomChoices ?? [];
+  const candidateExamples = operations.candidateRandomChoices ?? [];
+  if (!Array.isArray(candidateExamples) || candidateExamples.some(({ label, selections }) =>
+    typeof label !== 'string' || !Array.isArray(selections) || selections.length === 0 ||
+    selections.some(selected => typeof selected !== 'string'))) {
+    throw new Error('随机候选需要起点窗口名称及有序的候选选项');
+  }
   for (const operation of [...operations.choices, ...followingOperations]) {
     if ((operation.kind !== 'choice' && operation.kind !== 'ultimate') || !operation.window?.kind ||
       !Number.isSafeInteger(operation.pts) || operation.pts < video.firstPts || operation.pts > video.lastPts) {
@@ -122,7 +148,7 @@ async function main() {
   }
   let definition;
   try {
-    if (engine.createScenarioDefinition) definition = engine.createScenarioDefinition(scenario);
+    if (engine.createScenarioDefinition) definition = engine.createScenarioDefinition(scenario, { enemySteering: values['steer-enemies'] });
     else if (scenario === 'archer-moc') definition = engine.createWaveOneDefinition();
   } catch (error) {
     if (!(error instanceof Error) || scenario !== 'remembrance-moc' || error.message !== `未知战斗场景 ${scenario}`) throw error;
@@ -137,6 +163,7 @@ async function main() {
   let battle;
   let mode = values.mode;
   let interruption;
+  let steered;
   if (values.replay) {
     const replay = await readJson(values.replay);
     battle = engine.BattleRuntime.replay(definition, replay);
@@ -144,21 +171,25 @@ async function main() {
   } else {
     battle = new engine.BattleRuntime(definition, { mode: values.mode });
     const progress = verifyOperations(battle, operations.choices, values.mode);
+    steered = progress.steered;
     if (progress.id) interruption = { id: progress.id, reason: progress.reason, expected: progress.expected, actual: progress.actual };
   }
   const snapshot = battle.snapshot();
   const { status, diagnostic, window } = snapshot;
+  const branchOperations = values.replay || interruption ? [] : followingOperations;
+  const branchExamples = values.replay || interruption ? [] : candidateExamples;
   const branches = branchBudget > 0
-    ? probeBranches(engine, definition, battle, branchBudget, values.replay || interruption ? [] : followingOperations)
+    ? probeBranches(engine, definition, battle, branchBudget, branchOperations, branchExamples)
     : undefined;
-  const report = engine.compareObservations(observations, engine.projectSimulationPoints(battle), branches?.traces);
+  const primary = engine.projectSimulationPoints(battle);
+  const report = engine.compareObservations(observations, primary, branches?.traces, { sharedPrefixThrough: primary.at(-1)?.trace });
   const outReplay = values['out-replay'];
   if (outReplay && !interruption && status !== 'blocked') {
     await writeFile(outReplay, JSON.stringify(battle.exportReplay(), null, 2) + '\n', { encoding: 'utf8', flag: 'wx' });
   }
   printReport({
     scenario, ruleVersion: definition.version, sources: video, status, diagnostic, nextWindow: window, mode,
-    inputCoverage: values.replay ? 'replay' : operations.coverage, interruption, branches: branches?.summary, ...report,
+    inputCoverage: values.replay ? 'replay' : operations.coverage, interruption, steered, branches: branches?.summary, ...report,
   }, values);
 }
 
@@ -179,7 +210,7 @@ function reportUnavailable(scenario, sources, observations, diagnostic, values) 
 function printReport(report, { json, strict }) {
   if (json) console.log(JSON.stringify(report, null, 2));
   else {
-    const { counts, diagnostic, firstDivergence, interruption, nextWindow, sources } = report;
+    const { counts, diagnostic, firstDivergence, interruption, nextWindow, sources, steered } = report;
     const [numerator, denominator] = sources.timeBase;
     console.log(`${report.scenario} · ${report.status}${report.mode ? ` · ${report.mode}` : ''}${report.ruleVersion ? ` · ${report.ruleVersion}` : ''}`);
     if (diagnostic) console.log(diagnostic);
@@ -196,6 +227,9 @@ function printReport(report, { json, strict }) {
       console.log(`首个已对齐差异 ${firstDivergence.id} · ${firstDivergence.metric} · trace ${firstDivergence.trace} · PTS ${firstDivergence.evidence.pts}`);
     }
     if (interruption) console.log(`操作推进暂停于 ${interruption.id} · ${interruption.reason}`);
+    for (const entry of steered ?? []) {
+      console.log(`按录像指定敌方技能 ${entry.actor} · ${entry.selected} · PTS ${entry.pts} · 默认选项 ${entry.aiOptions.join('、')}`);
+    }
     if (report.branches) {
       const { explored, completed, pending, blocked, incompatibleOperations } = report.branches;
       console.log(`随机分支 · 执行选择 ${explored} · 完成 ${completed} · 待查 ${pending} · 阻塞 ${blocked} · 后续操作不相容 ${incompatibleOperations}`);

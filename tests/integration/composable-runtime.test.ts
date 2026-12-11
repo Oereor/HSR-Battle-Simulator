@@ -21,6 +21,33 @@ it('锁定记忆队的开场来源及实际入场结算', () => {
   expect(battle.inspectEntity('cyrene').resources.find(resource => resource.name === '追忆')?.value).toBe(6);
 });
 
+it('只在显式指定模式开放敌方策略以外且满足执行条件的技能，并严格重放该选择', () => {
+  const ally = { ...unit('ally', 'ally', 100), natural: false };
+  const enemy = { ...unit('enemy', 'enemy', 100), natural: true };
+  const definition: BattleDefinition = {
+    id: 'steering', version: 'test', entities: [ally, enemy], opening: [], points: 0, pointLimit: 5,
+    profiles: [{ id: ally.id, skills: [] }, { id: enemy.id, skills: [
+      { id: 'default', name: '默认选技', category: 'skill', plan: () => [] },
+      { id: 'observed', name: '录像选技', category: 'skill', enemyAi: () => false,
+        targets: () => [{ id: ally.id, label: ally.name }], plan: () => [] },
+      { id: 'illegal', name: '执行条件不满足', category: 'skill', legal: () => false, plan: () => [] },
+    ] }],
+  };
+  expect(new BattleRuntime(definition).advance().window?.options.map(({ id }) => id)).toEqual(['default']);
+  const steeredDefinition = { ...definition, enemySteering: true, version: 'test:steer' };
+  const battle = new BattleRuntime(steeredDefinition);
+  const { window } = battle.advance();
+  expect(window?.options.map(({ id }) => id)).toEqual(['default', 'observed']);
+  expect(window?.aiOptions).toEqual(['default']);
+  expect(() => battle.submit(window!.id, 'illegal')).toThrow();
+  battle.submit(window!.id, 'observed');
+  const target = battle.advance();
+  expect(target.window).toMatchObject({ kind: 'target', options: [{ id: ally.id, label: ally.name }] });
+  const replay = battle.exportReplay();
+  expect(BattleRuntime.replay(steeredDefinition, replay).snapshot()).toEqual(target);
+  expect(() => BattleRuntime.replay(definition, replay)).toThrow();
+});
+
 it('波次与阶段提交使用独立检查点，并保留旧实体历史及回放身份', () => {
   const ally = unit('ally', 'ally', 100);
   const first = unit('first', 'enemy', 50);

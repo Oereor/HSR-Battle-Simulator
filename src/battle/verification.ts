@@ -129,7 +129,7 @@ function pointLocation(point: SimulationPoint) {
 
 /** Alternative traces must be independently executed legal branches from the same scenario and input prefix. */
 export function compareObservations(observations: readonly GameObservation[], points: readonly SimulationPoint[],
-  alternatives: readonly (readonly SimulationPoint[])[] = []): VerificationReport {
+  alternatives: readonly (readonly SimulationPoint[])[] = [], { sharedPrefixThrough = -1 } = {}): VerificationReport {
   const results: ObservationResult[] = [];
   const counts = Object.fromEntries(outcomes.map(outcome => [outcome, 0])) as Record<ObservationOutcome, number>;
   let survivingBranches = alternatives.map((_, index) => index);
@@ -150,7 +150,7 @@ export function compareObservations(observations: readonly GameObservation[], po
           return value !== undefined && agrees(comparison, value);
         });
         if (point && actual !== undefined) {
-          survivingBranches = matches;
+          if (point.trace > sharedPrefixThrough) survivingBranches = matches;
           result = { ...base, ...pointLocation(point), actual, outcome: agrees(comparison, actual) ? 'matched'
             : matches.length ? 'compatibleRandomBranch' : 'mismatched' };
         } else if (matches.length) {

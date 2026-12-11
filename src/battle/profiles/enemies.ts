@@ -567,10 +567,10 @@ function eagleProfile(data: EnemyData): EntityProfile {
   return {
     id: data.id,
     skills: [
-      { ...oneTarget(attackData, 'wind'), legal: (view, actor) => !enableWind(view, actor) },
+      { ...oneTarget(attackData, 'wind'), enemyAi: (view, actor) => !enableWind(view, actor) },
       {
         id: String(supportData.id), name: supportData.name ?? '如流星闪耀', category: 'skill',
-        legal: enableWind, targets: windTargets,
+        enemyAi: enableWind, targets: windTargets,
         plan: (view, actor, target) => target === undefined ? [] : [
           counter(actor, 'harpyWindAV', view.av), windGranted(view, actor, target),
         ],

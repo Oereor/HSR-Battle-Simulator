@@ -281,6 +281,8 @@ export interface Skill {
   readonly name: string;
   readonly category: SkillCategory;
   readonly legal?: (view: BattleView, actor: string) => boolean;
+  /** Selection policy for enemy turns. Skill and target legality are checked separately. */
+  readonly enemyAi?: (view: BattleView, actor: string) => boolean;
   readonly targets?: (view: BattleView, actor: string) => readonly Option[];
   readonly plan: (view: BattleView, actor: string, target?: string) => readonly Step[];
   readonly energyCost?: number;
@@ -333,6 +335,7 @@ export interface DamageAdjustment {
 
 export interface TargetDamageAdjustment {
   readonly element?: Element;
+  readonly attackerTeam?: Team;
   readonly resistanceBoost?: number;
   readonly resistanceReduction?: number;
   readonly vulnerabilities?: number;
@@ -376,6 +379,7 @@ export interface BattleDefinition {
   readonly opening: readonly Step[];
   readonly points: number;
   readonly pointLimit: number;
+  readonly enemySteering?: boolean;
   readonly enemyCapacity?: number;
   readonly nextWaves?: readonly BattleWave[];
   readonly stopAfterPhase?: { readonly wave: number; readonly entity: string; readonly phase: number };
@@ -411,6 +415,7 @@ export interface InputWindow {
   readonly kind: 'skill' | 'target' | 'decision' | 'enemy' | 'postAction' | 'avTie';
   readonly label: string;
   readonly options: readonly Option[];
+  readonly aiOptions?: readonly string[];
   readonly actor?: string;
   readonly origin: 'naturalSkill' | 'insertSkill' | 'ordinaryTarget' | 'chainTarget' | 'ultimateTarget' | 'observation' | 'postAction' | 'avTie';
   readonly ultimate: 'interrupt' | 'queue' | 'unavailable';

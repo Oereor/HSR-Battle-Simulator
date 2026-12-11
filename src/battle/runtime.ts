@@ -62,6 +62,7 @@ interface InputPolicy {
   readonly origin: InputWindow['origin'];
   readonly ultimate: InputWindow['ultimate'];
   readonly resume?: Instruction;
+  readonly aiOptions?: readonly string[];
 }
 
 interface PendingInput {
@@ -470,6 +471,7 @@ export class BattleRuntime {
     const context = boundContext ?? this.execution();
     const ultimate = policy.ultimate === 'interrupt' && !resume ? 'queue' : policy.ultimate;
     const window = { id: `window:${++this.id}`, kind, label, options, context, origin: policy.origin, ultimate,
+      ...(policy.aiOptions === undefined ? {} : { aiOptions: policy.aiOptions }),
       ...(kind === 'postAction' ? { ultimates: this.ultimateOptions() } : {}),
       ...(actor === undefined ? {} : { actor }) };
     this.pending = { window, select, ...(resume === undefined ? {} : { resume }) };
@@ -605,8 +607,12 @@ export class BattleRuntime {
       return;
     }
     const profile = this.profile(entity.definition.profile);
-    const available = profile.skills
+    const legal = profile.skills
       .filter((skill) => (skill.category === 'basic' || skill.category === 'skill') && this.legal(actor, skill));
+    const isEnemy = entity.definition.team === 'enemy';
+    const aiOptions = isEnemy ? legal.filter(skill => skill.enemyAi?.(this.store.view(), actor) ?? true) : legal;
+    const steering = isEnemy && natural && this.definition.enemySteering === true && aiOptions.length !== legal.length;
+    const available = steering ? legal : aiOptions;
     if (available.length === 0) {
       if (request) this.cancelRequest(request, '没有合法技能');
       return;
@@ -616,9 +622,10 @@ export class BattleRuntime {
       return;
     }
     const select = (id: string) => this.push('准备技能', [{ kind: 'prepareSkill', actor, skill: available.find((skill) => skill.id === id)! }]);
-    this.open(entity.definition.team === 'enemy' ? 'enemy' : 'skill', `${entity.definition.name} · 选择技能`,
+    this.open(isEnemy ? 'enemy' : 'skill', `${entity.definition.name} · 选择技能`,
       available.map(({ id, name }) => ({ id, label: name })), select, {
         origin: natural ? 'naturalSkill' : 'insertSkill',
+        ...(steering ? { aiOptions: aiOptions.map(({ id }) => id) } : {}),
         ...(natural || request?.request.interruptBeforeStart
           ? { ultimate: 'interrupt', resume: { kind: 'selectSkill', actor, natural } }
           : { ultimate: 'queue' }),

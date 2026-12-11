@@ -76,7 +76,7 @@ function healingCone(owner: string, cone: LightConeData): EquipmentBehavior {
         return living(view, 'enemy').map(target => buff(view, owner, 'cone-vulnerability', '愿虹光永驻天空',
           target.definition.id, [], {
             lifetime: duration(view, target.definition.id, read(4)),
-            damageTaken: { vulnerabilities: read(3) },
+            damageTaken: { vulnerabilities: read(3), attackerTeam: 'ally' },
             inspection: { kind: 'debuff', recipients: [target.definition.id] },
           }));
       }

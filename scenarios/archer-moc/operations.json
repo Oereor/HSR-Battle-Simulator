@@ -678,6 +678,15 @@
       "selected": "griffin"
     },
     {
+      "id": "a-sparkle-basic-before-aha-critical",
+      "pts": 12690180,
+      "kind": "choice",
+      "window": { "kind": "decision", "origin": "observation", "label": "独角戏 · 第 1 段 · griffin · 暴击" },
+      "selected": "yes",
+      "source": "observedRandom",
+      "note": "狮鹫头顶显示 3088。暴击分支实算 3088.393，未暴击分支实算 1001.165。"
+    },
+    {
       "id": "a-archer-basic-before-aha",
       "pts": 12870083,
       "kind": "choice",
@@ -698,6 +707,55 @@
         "actor": "archer"
       },
       "selected": "griffin"
+    }
+  ],
+  "afterRandomChoices": [
+    {
+      "id": "a-hyacine-basic-after-aha",
+      "pts": 13432570,
+      "kind": "choice",
+      "window": { "kind": "skill", "actor": "hyacine", "origin": "naturalSkill" },
+      "selected": "basic"
+    },
+    {
+      "id": "a-hyacine-basic-after-aha-target",
+      "pts": 13432570,
+      "kind": "choice",
+      "window": { "kind": "target", "actor": "hyacine", "origin": "ordinaryTarget" },
+      "selected": "griffin"
+    },
+    {
+      "id": "a-griffin-eggle-praise",
+      "pts": 13545100,
+      "kind": "choice",
+      "window": { "kind": "enemy", "actor": "griffin", "origin": "naturalSkill" },
+      "selected": "402301004",
+      "source": "enemy"
+    },
+    {
+      "id": "a-sparkle-ultimate-after-griffin-praise",
+      "pts": 13770142,
+      "kind": "ultimate",
+      "window": { "kind": "postAction", "actor": "griffin" },
+      "actor": "sparkle",
+      "skill": "ultimate"
+    },
+    {
+      "id": "a-close-griffin-praise-post-action",
+      "pts": 13770142,
+      "kind": "choice",
+      "window": { "kind": "postAction", "actor": "griffin" },
+      "selected": "continue"
+    }
+  ],
+  "candidateRandomChoices": [
+    {
+      "label": "要有笑声·弹射 1·阵营",
+      "selections": [
+        "no", "griffin:eagle:1:1", "yes", "sparkle", "yes", "cerydra", "yes", "hyacine",
+        "no", "griffin:eagle:1:2", "yes", "archer", "yes", "ica:1", "yes", "sparkle", "yes", "cerydra", "yes", "hyacine"
+      ],
+      "note": "候选路径。录像确认两段敌伤，已击破的近左铁鹰显示 25375，右侧铁鹰显示 22838。我方受击分配及顺序仅供相容性比较。"
     }
   ],
   "unconfirmed": [

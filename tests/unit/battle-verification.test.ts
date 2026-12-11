@@ -82,6 +82,18 @@ describe('video observation comparison', () => {
     });
   });
 
+  it('preserves local random compatibility after reporting a shared-prefix difference', () => {
+    const later: SimulationPoint = { ...opening, anchor: { wave: 1, boundary: 'actionCompleted' }, trace: 20,
+      metrics: [{ metric: 'actionDamage', value: 20 }] };
+    const facts = [
+      observation('earlier', 1, [{ metric: 'skillPoints', comparison: { kind: 'exact', value: 7 } }]),
+      observation('later', 2, [{ metric: 'actionDamage', comparison: { kind: 'exact', value: 20 } }], later.anchor),
+    ];
+    const report = compareObservations(facts, [opening], [[opening, later]], { sharedPrefixThrough: 10 });
+    expect(report.results.map(({ outcome }) => outcome)).toEqual(['mismatched', 'compatibleRandomBranch']);
+    expect(report.firstDivergence?.id).toBe('earlier');
+  });
+
   it('counts each Ica request kind separately when heals and attack turns are interleaved', () => {
     const point = (trace: number, requestKind: 'ability' | 'extra', value: number): SimulationPoint => ({
       anchor: { wave: 1, boundary: 'actionCompleted', actor: 'ica:1', requestKind },

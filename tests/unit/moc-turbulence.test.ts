@@ -25,7 +25,12 @@ it('轮次奖金以 20 笑点发起阿哈的十段弹射并保留场地笑点', 
   const definition: BattleDefinition = {
     id: 'turbulence-test', version: '1', entities: [ally, first, second], points: 3, pointLimit: 5,
     fieldListeners: mocTurbulence(5),
-    opening: [...turbulenceOpening(aha), { kind: 'fieldResource', key: punchline, amount: 25 }],
+    opening: [...turbulenceOpening(aha), { kind: 'fieldResource', key: punchline, amount: 25 },
+      ...[first, second].map(({ id }) => ({ kind: 'modifier' as const, modifier: {
+        id: `${id}-cone-vulnerability`, key: 'cone-vulnerability', name: '愿虹光永驻天空', source: ally.id, holder: id,
+        damageTaken: { vulnerabilities: 0.18, attackerTeam: 'ally' as const },
+      } })),
+    ],
     profiles: [...mocTurbulenceProfiles(aha, 20), { id: ally.id, skills: [
       { id: 'basic', name: '普攻', category: 'basic', plan: () => [] },
     ] }, { id: first.id, skills: [] }, { id: second.id, skills: [] }],

@@ -96,7 +96,7 @@ export function resolveBreak(
   const delayed = modifier && element !== 'imaginary' ? delayedRequest(defender, element, modifier.stacks ?? 1) : undefined;
   const defense = view.explain({ entity: target, stat: 'def', view: 'effective' });
   const damageContext = { actor, target, element, kind: delayed?.kind ?? 'direct' } as const;
-  const targetTerms = targetDamageTerms(view, target, element);
+  const targetTerms = targetDamageTerms(view, actor, target, element);
   const adjustments = view.entities.flatMap(({ definition, hp }) => {
     const profile = hp > 0 ? profiles.get(definition.profile) : undefined;
     return profile ? [profile, ...(profile.behaviors ?? [])].flatMap(({ breakDamage }) =>
