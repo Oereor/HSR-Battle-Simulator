@@ -38,7 +38,12 @@
       "MonsterSkillConfig": "2c7dc6934969346364b52e7d3fd44ba212557187d4393227d678921d0adad1dc",
       "EquipmentConfig": "8c4cde095ce9d5a7c2087b72cd42f6dbc0db3cbea808fb3c17d4967ce937240f",
       "BattleEventConfig": "bf4c81396d0bcb455c5f6975a3adf71953151f39965cfd08cf255a8fd6cfb63b",
+      "BattleEventSkillConfig": "85f7b6624958b656ac372df5a9814a8cb3440112c14e1c6c1274aa100b0b457c",
+      "ElationBasicLevelDamage": "976fc127c475dc8e8799b8e17855b4a026dcc7f148824dc2316b7af9df8f7118",
       "StageConfig": "3c31fdaaa0bc801fd0a7c6631fa07a23f670c09c51610569e58235b007058bfe"
+    },
+    "abilitySha256": {
+      "Config/ConfigAbility/BattleEvent/StageAbility_Elation.json": "326d95e4c474e929e297533c9b4d4f9784eb4b921820cd63ee58adcb39254204"
     }
   },
   "opening": [
@@ -4521,6 +4526,19 @@
     "params": [
       5,
       20
-    ]
+    ],
+    "aha": {
+      "eventId": 70001,
+      "skillId": 7000103,
+      "level": 95,
+      "hp": 10000,
+      "baseDamage": 9398.516,
+      "damageRatio": 3,
+      "allyWeight": 0.5,
+      "enemyWeight": 0.5,
+      "allyEnergy": 2,
+      "allyDamage": 1,
+      "bounces": 10
+    }
   }
 }

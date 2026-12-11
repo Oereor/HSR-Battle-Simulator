@@ -148,7 +148,7 @@ const tableFiles = await Promise.all([
   'AvatarRankConfig', 'AvatarRankConfigLD', 'EquipmentSkillConfig', 'RelicSetSkillConfig',
   'RelicSetBonusValue', 'AvatarServantConfig', 'AvatarServantSkillConfig', 'MonsterConfig',
   'MonsterTemplateConfig', 'HardLevelGroup', 'EliteGroup', 'MonsterSkillConfig',
-  ...(remembrance ? ['EquipmentConfig', 'BattleEventConfig', 'StageConfig'] : []),
+  ...(remembrance ? ['EquipmentConfig', 'BattleEventConfig', 'BattleEventSkillConfig', 'ElationBasicLevelDamage', 'StageConfig'] : []),
 ].map(async (name) => [name, await readFile(join(upstreamRoot, 'ExcelOutput', `${name}.json`))]));
 const tables = Object.fromEntries(tableFiles.map(([name, file]) => [name, parseTable(file)]));
 const avatars = [...tables.AvatarConfig, ...tables.AvatarConfigLD];
@@ -408,8 +408,36 @@ function openingInput(actor, key, kind = key) {
   return { kind, actor, skillId: skill.id, name: skill.name };
 }
 
+function ahaData(abilityFile) {
+  const event = requireOne(tables.BattleEventConfig, row => row.BattleEventID === 70001, 'Aha Battle Event');
+  assert.equal(event.HardLevel, true, 'Aha event level must follow the stage');
+  const level = requireOne(tables.ElationBasicLevelDamage, row => row.Level === stage.level, 'Aha base damage');
+  const skill = requireOne(tables.BattleEventSkillConfig, row => row.SkillID === 7000103, 'Aha fallback skill');
+  assert.equal(skill.SkillTriggerKey, 'Skill41');
+  const ability = requireOne(parseTable(abilityFile).AbilityList, row => row.Name === 'BattleEventAbility_Elation_00_Skill41_Phase2',
+    'Aha fallback ability');
+  const loop = requireOne(ability.OnStart, task => task.$type === 'RPG.GameCore.LoopExecuteTaskListWithInterval', 'Aha bounce loop');
+  const random = requireOne(loop.TaskList, task => task.$type === 'RPG.GameCore.RandomConfig', 'Aha side selection');
+  const ally = requireOne(random.TaskList, task => task.ParamTarget?.Alias === 'AllLightTeam', 'Aha ally branch');
+  const hit = requireOne(ally.TemplateParamSequences.ParamTaskList.TaskList,
+    task => task.$type === 'RPG.GameCore.DamageByAttackProperty', 'Aha ally damage');
+  const hp = requireOne(event.OverrideProperty, row => row.PropertyType === 'BaseHP', 'Aha HP');
+  const [, damageRatio, allyWeight, enemyWeight, allyEnergy] = numberList(skill.ParamList);
+  return {
+    eventId: event.BattleEventID, skillId: skill.SkillID, level: level.Level,
+    hp: decimal(hp.Value, 'Aha HP'),
+    baseDamage: decimal(level.ElationBasicLevelDamage, 'Aha base damage'),
+    damageRatio, allyWeight, enemyWeight, allyEnergy,
+    allyDamage: decimal(hit.AttackProperty.DamageValue.FixedValue, 'Aha ally damage'),
+    bounces: decimal(loop.MaxLoopCount.FixedValue, 'Aha bounce count'),
+  };
+}
+
 async function remembrancePayload() {
-  const waveOneFile = await readFile(waveOnePath);
+  const ahaAbilityPath = 'Config/ConfigAbility/BattleEvent/StageAbility_Elation.json';
+  const [waveOneFile, ahaAbilityFile] = await Promise.all([
+    readFile(waveOnePath), readFile(join(upstreamRoot, ahaAbilityPath)),
+  ]);
   const waveOneFixture = JSON.parse(waveOneFile.toString('utf8'));
   assert.equal(waveOneFixture.version, waveOneVersion, 'Expected the locked first-wave fixture');
   assert.equal(waveOneFixture.provenance.mocSha256, mocSha256, 'Both waves must come from the same encounter data');
@@ -439,6 +467,7 @@ async function remembrancePayload() {
     provenance: {
       ...provenance, turbulenceId, waveOneSha256: sha256(waveOneFile), textMapSha256: sha256(textMapFile),
       tableSha256: Object.fromEntries(tableFiles.map(([name, file]) => [name, sha256(file)])),
+      abilitySha256: { [ahaAbilityPath]: sha256(ahaAbilityFile) },
     },
     opening: [
       openingInput('cyrene', 'technique'), openingInput('hyacine', 'technique'),
@@ -453,7 +482,7 @@ async function remembrancePayload() {
       { wave: 1, fixture: waveOneVersion },
       { wave: 2, enemies: [boss], summons: [summon] },
     ],
-    turbulence: { id: turbulenceId, battleEventId, params: turbulenceParams },
+    turbulence: { id: turbulenceId, battleEventId, params: turbulenceParams, aha: ahaData(ahaAbilityFile) },
   };
 }
 

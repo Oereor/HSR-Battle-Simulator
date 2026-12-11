@@ -40,7 +40,10 @@ describe('物竞天择忆灵队离线数据', () => {
         skills: { '503201001': { params: [2, 3, 2, 3, 0.1, 0.1, 3, 5] } },
       }],
     });
-    expect(remembrance.turbulence).toEqual({ id: 3030149, battleEventId: 30149, params: [5, 20] });
+    expect(remembrance.turbulence).toMatchObject({
+      id: 3030149, battleEventId: 30149, params: [5, 20],
+      aha: { eventId: 70001, skillId: 7000103, level: 95, baseDamage: 9398.516, damageRatio: 3, bounces: 10 },
+    });
   });
 
   it('从脱敏后的贡献复算白值和有效属性', () => {
