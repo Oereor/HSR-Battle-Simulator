@@ -305,6 +305,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     case 'modifier': {
       const modifier = effect.modifier;
       if (!alive(state, modifier.holder)) throw new Error(`Inactive modifier holder ${modifier.holder}`);
+      if (modifier.values?.debuff === 1 && entityAt(state, modifier.holder).definition.immuneToDebuffs) return;
       if (state.retired.has(modifier.id)) throw new Error(`Removed modifier ID cannot be reused: ${modifier.id}`);
       const previous = state.modifiers.get(modifier.id);
       if (previous && (previous.holder !== modifier.holder || previous.key !== modifier.key || previous.source !== modifier.source)) {

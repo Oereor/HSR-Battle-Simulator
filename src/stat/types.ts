@@ -39,6 +39,7 @@ interface StatSeedOrigin {
 
 export interface SplitStatSeed extends StatSeedOrigin {
   readonly mode: 'split';
+  readonly effectiveOverride?: number;
   readonly convertible: number;
   readonly converted: number;
 }

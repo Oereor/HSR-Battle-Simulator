@@ -1,4 +1,5 @@
-import type { StatKey, StatSeed } from '../../../stat/types.js';
+import { createStatSeedFromPropertyContributions } from '../../../stat/database-seed.js';
+import type { LiveContribution, StatKey } from '../../../stat/types.js';
 import { formationOccupants, formationPosition } from '../../formation.js';
 import type { PlayerData, SkillData, WaveOneData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Listener, Step } from '../../types.js';
@@ -24,22 +25,44 @@ function stat(view: BattleView, id: string, key: StatKey): number {
 function healing(view: BattleView, data: PlayerData, source: string, target: string, ratio: number, flat: number): Effect[] {
   const defender = entity(view, target);
   if (!defender || defender.hp <= 0 || !entity(view, source)?.hp) return [];
-  const speed = view.stat(data.id, 'spd');
-  const speedTrace = trace(data, '1409103', 0);
-  const speedSteps = Math.min(trace(data, '1409103', 4),
-    Math.floor(Math.max(0, speed - speedTrace) / trace(data, '1409103', 2)));
-  const planar = speed >= set(data, 320, 2, 2) ? set(data, 320, 2, 4)
-    : speed >= set(data, 320, 2, 1) ? set(data, 320, 2, 3) : 0;
   const criticalHp = defender.hp <= defender.maxHp * trace(data, '1409101', 1) ? trace(data, '1409101', 2) : 0;
-  const outgoing = stat(view, source, 'heal_rate') + speedSteps * trace(data, '1409103', 3) + planar + criticalHp;
+  const outgoing = stat(view, source, 'heal_rate') + criticalHp;
   return [{ kind: 'heal', source, target,
     amount: (view.stat(data.id, 'hp') * ratio + flat) * (1 + outgoing) * (1 + stat(view, target, 'heal_taken')) }];
 }
 
-function forecastHp(view: BattleView, data: PlayerData, holder: string): Effect {
-  const bonus = view.stat(data.id, 'spd') > trace(data, '1409103', 0) ? trace(data, '1409103', 1) : 0;
-  return buff(view, data.id, 'storm-lull', '暴风停歇', holder,
-    [{ stat: 'hp', operation: 'whiteRatio', amount: bonus }], { values: { bonus } });
+function healingBuffs(view: BattleView, data: PlayerData, holder: string): Effect[] {
+  const owner = data.id;
+  const threshold = trace(data, '1409103', 0);
+  const live = (key: string, stat: 'hp' | 'heal_rate', index: number, reads: LiveContribution['reads'],
+    evaluate: LiveContribution['evaluate'], stage: LiveContribution['stage'] = 'conversion'): LiveContribution => {
+    const instanceId = modifierId(view, owner, key, holder);
+    return {
+      id: `${instanceId}/${index}`, source: { instanceId, effectId: key, entity: owner },
+      target: { entity: holder, stat }, stage, reads, evaluate,
+    };
+  };
+  const speed = { entity: owner, stat: 'spd', view: 'convertible' } as const;
+  const storm = 'storm-lull';
+  return [
+    buff(view, owner, storm, '暴风停歇', holder, [], { live: [
+      live(storm, 'hp', 0, [speed, { entity: holder, stat: 'hp', view: 'white' }],
+        ([spd, white]) => spd! > threshold ? white! * trace(data, '1409103', 1) : 0),
+      live(storm, 'heal_rate', 1, [speed], ([spd]) =>
+        Math.min(trace(data, '1409103', 4), Math.floor(Math.max(0, spd! - threshold) / trace(data, '1409103', 2)))
+        * trace(data, '1409103', 3)),
+    ] }),
+    buff(view, owner, 'giant-tree', '渊思寂虑的巨树', holder, [], { live: [
+      live('giant-tree', 'heal_rate', 0, [{ ...speed, view: 'effective' }], ([spd]) =>
+        spd! >= set(data, 320, 2, 2) ? set(data, 320, 2, 4)
+          : spd! >= set(data, 320, 2, 1) ? set(data, 320, 2, 3) : 0, 'afterConversion'),
+    ] }),
+  ];
+}
+
+function smile(view: BattleView, data: PlayerData, holder: string): Effect {
+  return buff(view, data.id, 'smile', '阴云莞尔', holder,
+    [{ stat: 'crit_rate', amount: trace(data, '1409101', 0) }]);
 }
 
 export function hyacineOpening(data: PlayerData): Step[] {
@@ -48,9 +71,8 @@ export function hyacineOpening(data: PlayerData): Step[] {
     { kind: 'compute', run: view => [
       buff(view, data.id, 'soft-thunder', '雷雨轻柔', data.id,
         [{ stat: 'effect_res', amount: trace(data, '1409102', 0) }]),
-      buff(view, data.id, 'smile', '阴云莞尔', data.id,
-        [{ stat: 'crit_rate', amount: trace(data, '1409101', 0) }]),
-      forecastHp(view, data, data.id),
+      smile(view, data, data.id),
+      ...healingBuffs(view, data, data.id),
       ...living(view, 'ally').map(member => buff(view, data.id, 'sunny-day', '天气正好，万物可爱！',
         member.definition.id, [{ stat: 'hp', amount: param(technique, 2), operation: 'whiteRatio' }],
         { lifetime: duration(view, member.definition.id, param(technique, 3)) })),
@@ -70,39 +92,45 @@ function summon(data: PlayerData, servant: Servant): Step {
     const position = right ? (ownerPosition + formationPosition(right.definition)) / 2 : ownerPosition + 1;
     const generation = counter(view, data.id, 'ica-generations') + 1;
     const id = `${servant.id}:${generation}`;
-    const base = (value: number): StatSeed => ({ mode: 'split', white: value, convertible: value, converted: 0 });
-    const inheritedHp = view.stat(data.id, 'hp') * param(skill(data, 'talent'), 0);
-    const stats: Record<string, StatSeed> = {
-      hp: base(inheritedHp), spd: base(0), atk: base(view.stat(data.id, 'atk')), def: base(view.stat(data.id, 'def')),
+    const inherited = createStatSeedFromPropertyContributions(data.id, data.properties).stats;
+    const ratio = param(skill(data, 'talent'), 0);
+    const hp = inherited.hp;
+    if (hp?.mode !== 'split' || hp.white === undefined) throw new Error('Missing Hyacine HP seed');
+    const zero = { mode: 'split', convertible: 0, converted: 0 } as const;
+    const stats = {
+      ...inherited,
+      hp: { ...hp, white: hp.white * ratio, convertible: hp.convertible * ratio,
+        sources: hp.sources?.map((source) => source.bucket === 'ratio' ? source : { ...source, value: source.value * ratio }) ?? [] },
+      spd: { ...zero, white: 0, effectiveOverride: 0 },
+      effect_hit: inherited.effect_hit ?? zero,
+      all_dmg: inherited.all_dmg ?? zero,
     };
-    for (const key of ['crit_rate', 'crit_dmg', 'wind_dmg', 'heal_rate', 'effect_res', 'all_dmg'] as const) {
-      const rainfall = key === 'crit_dmg' && findModifier(view, data.id, 'rainfall', data.id)
-        ? set(data, 125, 4, 1) : 0;
-      stats[key] = { mode: 'split', convertible: stat(view, data.id, key) - rainfall, converted: 0 };
-    }
     const origin = servantSkill(servant, '1140905');
     return [
       { kind: 'counter', entity: data.id, key: 'ica-generations', amount: 1 },
       { kind: 'spawn', entity: {
         id, profile: 'ica', team: 'ally', name: '小伊卡', slot: 5, level: data.level,
-        stats, summoner: data.id, position, occupiesAfterDeath: false, natural: false,
+        stats, summoner: data.id, position, occupiesAfterDeath: false, natural: false, immuneToDebuffs: true,
       } },
       { kind: 'energy', entity: data.id, amount: param(origin, 0) + (generation === 1 ? param(origin, 1) : 0) },
     ];
   } };
 }
 
+function afterRainHp(view: BattleView, data: PlayerData, row: SkillData, holder: string, parent: string): Effect {
+  const ratio = param(row, 2) + (data.eidolon >= 1 ? rank(data, '140901', 0) : 0);
+  return buff(view, data.id, 'after-rain-hp', '雨过天晴', holder,
+    [{ stat: 'hp', amount: ratio, operation: 'whiteRatio' }, { stat: 'hp', amount: param(row, 3) }], { parent });
+}
+
 function afterRain(data: PlayerData, row: SkillData): Step {
   return { kind: 'compute', run: view => {
     const source = data.id;
-    const after = 'after-rain';
-    const parent = modifierId(view, source, after, source);
-    const ratio = param(row, 2) + (data.eidolon >= 1 ? rank(data, '140901', 0) : 0);
+    const key = 'after-rain';
+    const parent = modifierId(view, source, key, source);
     return [{ kind: 'batch', effects: [
-      buff(view, source, after, '雨过天晴', source, [], { stacks: param(row, 4) }),
-      ...living(view, 'ally').map(member => buff(view, source, 'after-rain-hp', '雨过天晴·生命上限',
-        member.definition.id, [{ stat: 'hp', amount: ratio, operation: 'whiteRatio' },
-          { stat: 'hp', amount: param(row, 3) }], { parent })),
+      buff(view, source, key, '雨过天晴', source, [], { stacks: param(row, 4) }),
+      ...living(view, 'ally').map(member => afterRainHp(view, data, row, member.definition.id, parent)),
     ] }];
   } };
 }
@@ -210,7 +238,7 @@ function pointSpeed(view: BattleView, data: PlayerData, id: string): Effect {
 }
 
 function rainfallCrit(view: BattleView, data: PlayerData, target: string, parent: string): Effect {
-  return buff(view, data.id, 'rainfall-crit', '甘霖·暴击伤害', target,
+  return buff(view, data.id, 'rainfall-crit', '烈阳惊雷的女武神', target,
     [{ stat: 'crit_dmg', amount: set(data, 125, 4, 1) }], { parent });
 }
 
@@ -250,9 +278,16 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
     { kind: 'healed', run: (event, view) => healingListener(data, event, view) },
     {
       kind: 'entitySpawned', run(event, view) {
-        const parent = findModifier(view, data.id, 'rainfall', data.id);
-        return parent && event.target && entity(view, event.target)?.definition.team === 'ally'
-          ? [rainfallCrit(view, data, event.target, parent.id)] : [];
+        const target = event.target;
+        const spawned = target ? entity(view, target)?.definition : undefined;
+        if (!target || spawned?.team !== 'ally') return [];
+        const rainfall = findModifier(view, data.id, 'rainfall', data.id);
+        const effects = rainfall ? [rainfallCrit(view, data, target, rainfall.id)] : [];
+        if (spawned.profile !== 'ica' || spawned.summoner !== data.id) return effects;
+        const rain = findModifier(view, data.id, 'after-rain', data.id);
+        effects.push(smile(view, data, target), ...healingBuffs(view, data, target));
+        if (rain) effects.push(afterRainHp(view, data, skill(data, 'ultimate'), target, rain.id));
+        return effects;
       },
     },
     {
@@ -261,7 +296,7 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
         if (!id || event.reason === 'maxHpChanged' || (event.amount ?? 0) >= 0 ||
             entity(view, id)?.definition.team !== 'ally' || !(entity(view, id)?.hp)) return [];
         const spirit = ica(view, data);
-        const grantSpeed = data.eidolon >= 2 && entity(view, id)?.definition.natural !== false;
+        const grantSpeed = data.eidolon >= 2;
         return [
           ...(grantSpeed ? [pointSpeed(view, data, id)] : []),
           ...(spirit && id !== spirit.definition.id && !findModifier(view, data.id, 'ica-wound', id)

@@ -54,7 +54,11 @@ function copySeed(seed: StatSeed, stat: StatKey, path: string): StatSeed {
   };
   return seed.mode === 'split'
     ? Object.freeze({
-        mode: seed.mode, ...origin, convertible: finite(seed.convertible, `${path}.convertible`),
+        mode: seed.mode, ...origin,
+        ...(seed.effectiveOverride === undefined ? {} : {
+          effectiveOverride: finite(seed.effectiveOverride, `${path}.effectiveOverride`),
+        }),
+        convertible: finite(seed.convertible, `${path}.convertible`),
         converted: finite(seed.converted, `${path}.converted`),
       })
     : Object.freeze({ mode: seed.mode, ...origin, effective: finite(seed.effective, `${path}.effective`) });
@@ -103,6 +107,7 @@ function readCell(cell: StatCell, view: StatView, path: string): number {
     case 'converted': return requireLayers(cell, path)[view];
     case 'effective': {
       if (cell.seed.mode === 'total') return cell.seed.effective;
+      if (cell.seed.effectiveOverride !== undefined) return cell.seed.effectiveOverride;
       const { convertible, converted } = requireLayers(cell, path);
       return finite(convertible + converted, path);
     }

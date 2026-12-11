@@ -26,6 +26,7 @@ export interface EntityDefinition {
   readonly stats: EntityStatSeed['stats'];
   readonly toughness?: number;
   readonly toughnessLocked?: boolean;
+  readonly immuneToDebuffs?: boolean;
   readonly elite?: boolean;
   readonly breakEffectResistance?: Readonly<Partial<Record<Element, number>>>;
   readonly breakEffectImmunities?: readonly Element[];
