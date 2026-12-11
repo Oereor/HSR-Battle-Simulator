@@ -1,0 +1,130 @@
+import { whiteStatKeys } from '../stat/types.js';
+import type { StatBreakdown, StatKey } from '../stat/types.js';
+import type { BattleCheckpoint, BattleView, EntityProfile, EntityState, InputWindow, Lifetime, Modifier } from './types.js';
+
+export interface BattleCheckpointSummary {
+  readonly id: string;
+  readonly action: string;
+  readonly trace: number;
+  readonly boundary: BattleCheckpoint['boundary'];
+  readonly av: number;
+  readonly revision: number;
+  readonly window?: Pick<InputWindow, 'id' | 'label' | 'origin'>;
+}
+
+export interface InspectedAttribute {
+  readonly effective: StatBreakdown;
+  readonly white?: number;
+  readonly convertible?: number;
+  readonly converted?: number;
+}
+
+export interface InspectionValue {
+  readonly label: string;
+  readonly value: number;
+  readonly format?: 'percent' | 'number';
+}
+
+export interface InspectionEffect {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: 'buff' | 'debuff' | 'other';
+  readonly source: string;
+  readonly holder: string;
+  readonly recipients: readonly string[];
+  readonly description?: string;
+  readonly values?: readonly InspectionValue[];
+  readonly stacks?: number;
+  readonly lifetime?: Lifetime;
+  readonly parent?: string;
+  readonly visible?: false;
+}
+
+export interface InspectionResource {
+  readonly id: string;
+  readonly name: string;
+  readonly holder: string;
+  readonly value: number;
+  readonly max?: number;
+  readonly description?: string;
+  readonly display?: 'integer';
+}
+
+export interface InspectionContribution {
+  readonly effects?: readonly InspectionEffect[];
+  readonly resources?: readonly InspectionResource[];
+}
+
+export interface EntityInspection {
+  readonly revision: number;
+  readonly entity: EntityState;
+  readonly attributes: readonly InspectedAttribute[];
+  readonly effects: readonly InspectionEffect[];
+  readonly resources: readonly InspectionResource[];
+}
+
+const numericStats = new Set<StatKey>(whiteStatKeys);
+
+export function inspectAttributes(view: BattleView, entity: EntityState): InspectedAttribute[] {
+  const { id, stats } = entity.definition;
+  return (Object.keys(stats) as StatKey[]).map((stat) => ({
+    effective: view.explain({ entity: id, stat, view: 'effective' }),
+    ...(stats[stat]?.white === undefined ? {} : { white: view.stat(id, stat, 'white') }),
+    ...(stats[stat]?.mode === 'split' ? {
+      convertible: view.stat(id, stat, 'convertible'), converted: view.stat(id, stat, 'converted'),
+    } : {}),
+  }));
+}
+
+function inspectModifier(modifier: Modifier, attributes: readonly InspectedAttribute[]): InspectionEffect {
+  const statTerms = attributes.flatMap(({ effective }) => effective.contributions.filter(({ source }) =>
+    source.instanceId === modifier.id));
+  const damage = modifier.damageTaken;
+  const recipients = new Set(modifier.inspection?.recipients ?? [modifier.holder]);
+  for (const stat of [...modifier.resolved ?? [], ...modifier.live ?? []]) recipients.add(stat.target.entity);
+  const values: InspectionValue[] = statTerms.map(({ target, amount }) => ({
+    label: target.stat, value: amount, format: numericStats.has(target.stat) ? 'number' : 'percent',
+  }));
+  if (damage?.vulnerabilities !== undefined) values.push({ label: '易伤', value: damage.vulnerabilities, format: 'percent' });
+  if (damage?.reductions !== undefined) values.push({ label: '免伤', value: damage.reductions, format: 'percent' });
+  if (damage?.resistanceBoost !== undefined) values.push({ label: '抗性提高', value: damage.resistanceBoost, format: 'percent' });
+  if (damage?.resistanceReduction !== undefined) values.push({ label: '抗性降低', value: damage.resistanceReduction, format: 'percent' });
+  const kind = modifier.inspection?.kind ?? (modifier.breakEffect || modifier.blocksAction || modifier.values?.debuff ||
+    damage?.vulnerabilities || damage?.resistanceReduction ? 'debuff' :
+    damage?.reductions || damage?.resistanceBoost || statTerms.some(({ amount }) => amount > 0) ? 'buff' : 'other');
+  return {
+    id: modifier.id, name: modifier.name, source: modifier.source, holder: modifier.holder,
+    kind, recipients: [...recipients], ...(values.length ? { values } : {}),
+    ...(modifier.inspection?.description === undefined ? {} : { description: modifier.inspection.description }),
+    ...(modifier.stacks === undefined ? {} : { stacks: modifier.stacks }),
+    ...(modifier.lifetime === undefined ? {} : { lifetime: modifier.lifetime }),
+    ...(modifier.parent === undefined ? {} : { parent: modifier.parent }),
+    ...(modifier.visible === undefined ? {} : { visible: modifier.visible }),
+  };
+}
+
+export function projectEntityInspection(view: BattleView, entity: EntityState,
+  profiles: ReadonlyMap<string, EntityProfile>): EntityInspection {
+  const { id, energyMax, panelEnergyMax } = entity.definition;
+  const attributes = inspectAttributes(view, entity);
+  const effects = new Map<string, InspectionEffect>();
+  for (const modifier of view.modifiers) {
+    if (modifier.holder !== id && !modifier.inspection?.recipients?.includes(id) &&
+      !modifier.resolved?.some(({ target }) => target.entity === id) &&
+      !modifier.live?.some(({ target }) => target.entity === id)) continue;
+    effects.set(modifier.id, inspectModifier(modifier, attributes));
+  }
+  const resources: InspectionResource[] = [];
+  if (energyMax !== undefined && energyMax > 0) {
+    resources.push({ id: 'energy', name: '能量', holder: id, value: entity.energy, max: energyMax });
+  } else if (panelEnergyMax !== undefined) {
+    resources.push({ id: 'energy-panel', name: '面板能量上限', holder: id, value: panelEnergyMax });
+  }
+  for (const { definition } of view.entities) {
+    const inspection = profiles.get(definition.profile)?.inspection?.(definition.id, id, view);
+    if (!inspection) continue;
+    for (const effect of inspection.effects ?? []) effects.set(effect.id, effect);
+    resources.push(...inspection.resources ?? []);
+  }
+  return { revision: view.revision, entity, attributes, effects: [...effects.values()], resources };
+}

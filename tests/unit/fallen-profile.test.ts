@@ -1,0 +1,77 @@
+import { expect, it } from 'vitest';
+import { countEnemyOccupants } from '../../src/battle/formation.js';
+import { fallenOpening, fallenProfiles } from '../../src/battle/profiles/fallen.js';
+import { enemyDefinition } from '../../src/battle/profiles/enemies.js';
+import { BattleRuntime } from '../../src/battle/runtime.js';
+import stage from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
+import type { EnemyData } from '../../src/battle/scene-types.js';
+import type { BattleDefinition, DamageTrace } from '../../src/battle/types.js';
+
+const wave = stage.waves[1]!;
+const fallen = wave.enemies![0] as EnemyData;
+const sprout = wave.summons![0] as EnemyData;
+const definition: BattleDefinition = {
+  id: 'fallen-phase-one', version: 'test', points: 3, pointLimit: 5, enemyCapacity: 5,
+  entities: [
+    { id: 'test', name: '测试单位', profile: 'test', team: 'ally', slot: 1, level: 80, initialAgRatio: 0, stats: {
+      hp: { mode: 'split', white: 50_000, convertible: 50_000, converted: 0 },
+      spd: { mode: 'total', effective: 1000 },
+      def: { mode: 'split', white: 1000, convertible: 1000, converted: 0 },
+    } }, { ...enemyDefinition(fallen, 1), natural: false, phaseHp: [fallen.hp * 2] },
+  ],
+  profiles: [...fallenProfiles(fallen, sprout), { id: 'test', skills: [{
+    id: 'bash', name: '测试多段', category: 'basic', plan: () => [{ kind: 'attack', attack: { actor: 'test', label: '测试多段',
+      category: 'basic', element: 'ice', trueDamage: true, hits: [
+        { targets: [fallen.id], flat: fallen.hp * 2 }, { targets: [fallen.id], flat: fallen.hp * 2 },
+      ] } }],
+  }, {
+    id: 'shield-probe', name: '测试屏障', category: 'basic', plan: () => [false, true].map(elationDamage => ({
+      kind: 'attack', attack: { actor: 'test', label: '测试屏障', category: 'extra', damageKind: 'additional',
+        element: 'quantum', elationDamage, hits: [{ targets: [fallen.id], flat: 1000, crit: false }] },
+    })),
+  }] }],
+  opening: fallenOpening(fallen, sprout),
+};
+
+it('creates two distinct sprouts and an independent summon action without using an enemy slot', () => {
+  const runtime = new BattleRuntime(definition);
+  expect(runtime.advance().window?.actor).toBe('test');
+  const snapshot = runtime.checkpoint('checkpoint:system:opening')!.snapshot;
+  expect(snapshot.entities.filter(({ definition }) => definition.summoner === fallen.id).map(({ definition }) => definition.id))
+    .toEqual(['sprout:1', 'sprout:2']);
+  expect(countEnemyOccupants(snapshot.entities)).toBe(3);
+  expect(snapshot.queue.map(({ entity }) => entity)).toContain('fallen-spawn-event');
+  expect(snapshot.queue.map(({ entity }) => entity)).not.toContain(fallen.id);
+});
+
+it('finishes the triggering attack before entering the shield ritual, which reduces ordinary hits only', () => {
+  const runtime = new BattleRuntime(definition, { mode: 'seeded', seed: 1 });
+  const window = runtime.advance().window!;
+  expect(window.actor).toBe('test');
+  runtime.submit(window.id, 'bash');
+  for (let step = 0; step < 200; step++) {
+    const snapshot = runtime.step();
+    if (runtime.history().some(({ kind, label }) => kind === 'requestCompleted' && label === '集群连带应激')) break;
+    if (snapshot.status !== 'running') throw new Error(snapshot.diagnostic ?? snapshot.window?.label ?? snapshot.status);
+  }
+  const boss = runtime.inspectEntity(fallen.id);
+  expect(boss.entity.hp).toBeCloseTo(0.3 * fallen.hp, 6);
+  expect(boss.entity.phase).toBe(1);
+  expect(boss.entity.toughnessLocked).toBe(true);
+  expect(boss.resources.find(({ id }) => id === 'fallen-shield')?.value).toBeCloseTo(0.65 * fallen.hp, 6);
+  const attacks = runtime.history().filter(({ kind, label }) => kind === 'damage' && label === '测试多段');
+  expect(attacks).toHaveLength(2);
+  expect(runtime.history().find(({ kind, label }) => kind === 'requestStarted' && label === '集群连带应激')?.sequence)
+    .toBeGreaterThan(attacks[1]!.sequence);
+
+  const next = runtime.advance().window!;
+  expect(next.actor).toBe('test');
+  const barrier = () => runtime.inspectEntity(fallen.id).resources.find(({ id }) => id === 'fallen-shield')!.value;
+  const before = barrier();
+  runtime.submit(next.id, 'shield-probe');
+  runtime.advance();
+  const [regular, elation] = runtime.history().filter(({ kind, label }) => kind === 'damage' && label === '测试屏障')
+    .map(({ detail }) => (detail as DamageTrace).result.damage);
+  expect(regular).toBeCloseTo(elation! * 0.25, 6);
+  expect(before - barrier()).toBeCloseTo(regular! + elation!, 6);
+});

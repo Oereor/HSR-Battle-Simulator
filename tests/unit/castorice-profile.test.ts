@@ -1,0 +1,153 @@
+import { describe, expect, it } from 'vitest';
+import remembrance from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
+import { castoriceEntry, castoriceProfiles, castoriceTechnique } from '../../src/battle/profiles/allies/castorice.js';
+import { BattleRuntime } from '../../src/battle/runtime.js';
+import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
+import type { BattleDefinition, DamageTrace, EntityDefinition, Fact, Step } from '../../src/battle/types.js';
+import { createStatSeedFromPropertyContributions } from '../../src/stat/database-seed.js';
+
+const data = remembrance.players[0] as PlayerData;
+const servant = remembrance.servants.castorice as ServantData;
+const dragon = 'netherwing:1';
+const owner: EntityDefinition = {
+  id: data.id, profile: data.id, name: data.name, team: 'ally', slot: 1, level: data.level,
+  stats: {
+    all_dmg: { mode: 'split', convertible: 0, converted: 0 },
+    ...createStatSeedFromPropertyContributions(data.id, data.properties).stats,
+  },
+};
+
+function enemy(id = 'target', hp = 1_000_000): EntityDefinition {
+  return { id, profile: 'enemy', name: id, team: 'enemy', slot: 1, level: 95, natural: false,
+    stats: {
+      hp: { mode: 'total', effective: hp }, def: { mode: 'split', white: 500, convertible: 500, converted: 0 },
+      spd: { mode: 'total', effective: 100 },
+    },
+  };
+}
+
+function scenario(opening: readonly Step[], initial = enemy()): BattleDefinition {
+  return {
+    id: 'castorice-unit', version: '1', entities: [owner, initial], opening, points: 3, pointLimit: 5,
+    profiles: [...castoriceProfiles(data, servant), { id: 'enemy', skills: [] }],
+  };
+}
+
+function techniqueOpening(): Step[] {
+  return [...castoriceTechnique(data), ...castoriceEntry(data, servant, true)];
+}
+
+function state(battle: BattleRuntime, id: string) {
+  const result = battle.snapshot().entities.find(entry => entry.definition.id === id);
+  if (!result) throw new Error(`Missing test entity ${id}`);
+  return result;
+}
+
+function select(battle: BattleRuntime, id: string, actor = dragon) {
+  const { window, status, diagnostic } = battle.advance();
+  expect(status, diagnostic).toBe('waiting');
+  expect(window).toMatchObject({ actor, options: expect.arrayContaining([expect.objectContaining({ id })]) });
+  if (!window) throw new Error('Missing Castorice test input');
+  battle.submit(window.id, id);
+  return window;
+}
+
+describe('遐蝶与死龙', () => {
+  it('在秘技进战时先召唤死龙，再以实际生命消耗恢复死龙', () => {
+    const battle = new BattleRuntime(scenario(techniqueOpening()));
+    const result = battle.advance();
+    expect(result.status, result.diagnostic).toBe('waiting');
+    const castorice = state(battle, data.id);
+    const netherwing = state(battle, dragon);
+    expect(result.window).toMatchObject({ actor: dragon, origin: 'naturalSkill' });
+    expect(result.av).toBe(0);
+    expect(castorice.hp).toBeCloseTo(castorice.maxHp * 0.6, 9);
+    expect(netherwing.maxHp).toBe(34_000);
+    expect(netherwing.hp).toBeCloseTo(17_000 + castorice.maxHp * 0.4, 9);
+    expect(result.modifiers).toContainEqual(expect.objectContaining({
+      holder: 'target', key: 'netherworld-resistance', damageTaken: { resistanceReduction: 0.2 },
+    }));
+    expect(battle.history().filter(({ label }) => label === 'healed')).toHaveLength(0);
+  });
+
+  it('在未召唤死龙时记录开场新蕊、实际扣血和单次治疗折算上限', () => {
+    const battle = new BattleRuntime(scenario([
+      ...castoriceEntry(data, servant, false),
+      { kind: 'loseHp', target: data.id, source: data.id, amount: 7_000, floor: 1 },
+      { kind: 'heal', target: data.id, source: data.id, amount: 6_000 },
+    ]));
+    const result = battle.advance();
+    expect(result.status, result.diagnostic).toBe('waiting');
+    expect(state(battle, data.id).counters.newbud).toBe(10_200 + 7_000 + 4_080);
+    expect(battle.history().filter(({ kind, label }) => kind === 'event' && label === 'resourceChanged')
+      .map(({ detail }) => (detail as Fact).amount)).toEqual([10_200, 7_000, 4_080]);
+  });
+
+  it('接受直接终结技补满新蕊，死龙在场时不把该补充转为生命', () => {
+    const battle = new BattleRuntime(scenario([...techniqueOpening(), { kind: 'activateUltimates', source: 'support' }]));
+    const result = battle.advance();
+    expect(result.status, result.diagnostic).toBe('waiting');
+    expect(state(battle, data.id).counters.newbud).toBe(34_000);
+    expect(state(battle, dragon).hp).toBeCloseTo(17_000 + state(battle, data.id).maxHp * 0.4, 9);
+    expect(result.window?.options.map(({ id }) => id)).not.toContain('ultimate');
+  });
+
+  it('将昔涟诗篇许可的溢出新蕊按召唤时敌人数转入新一代死龙', () => {
+    const battle = new BattleRuntime(scenario([
+      ...castoriceEntry(data, servant, false),
+      { kind: 'modifier', modifier: { id: 'poem', key: 'cyrene/castorice-poem', name: '献予「生死」之诗',
+        source: data.id, holder: data.id, values: {
+          capRatio: 2, multiplierPerPercent: 0.0024, sparseMultiplierPerPercent: 0.0048, sparseThreshold: 2,
+        } } },
+      { kind: 'activateUltimates', source: 'support' },
+      { kind: 'loseHp', target: data.id, source: data.id, amount: 5_000 },
+    ]));
+    const opening = battle.advance();
+    expect(opening.status, opening.diagnostic).toBe('waiting');
+    expect(state(battle, data.id).counters['newbud-overflow']).toBe(5_000);
+    battle.queueUltimate(data.id, 'ultimate', opening.window?.id);
+    const afterUltimate = battle.advance();
+    expect(afterUltimate.status, afterUltimate.diagnostic).toBe('waiting');
+    expect(state(battle, data.id).counters['newbud-overflow']).toBe(0);
+    expect(state(battle, dragon).counters['netherwing-explosion-bonus']).toBeCloseTo(14 * (0.0024 + 0.0048), 10);
+  });
+
+  it('将每次焰息的十段伤害和主动引爆的六次弹射保留在各自攻击中', () => {
+    const battle = new BattleRuntime(scenario(techniqueOpening()), { seed: 1 });
+    select(battle, 'skill');
+    const continuation = battle.advance();
+    expect(continuation.status, continuation.diagnostic).toBe('waiting');
+    expect(state(battle, dragon).hp).toBeCloseTo(17_000 + state(battle, data.id).maxHp * 0.4 - 8_500, 9);
+    const first = select(battle, 'continue');
+    const second = select(battle, 'continue');
+    expect(first.context.turn).toBe(second.context.turn);
+    battle.advance();
+    expect(state(battle, dragon)).toMatchObject({ hp: 0, departed: true });
+    const events = battle.history();
+    const attacks = (label: string) => {
+      const hits = events.filter(event => event.kind === 'damage' && event.label === label)
+        .map(({ detail }) => detail as DamageTrace);
+      const groups = new Map<string, number>();
+      for (const hit of hits) groups.set(hit.attack, (groups.get(hit.attack) ?? 0) + 1);
+      return [...groups.values()];
+    };
+    expect(attacks('燎尽黯泽的焰息')).toEqual([10, 10]);
+    expect(attacks('灼掠幽墟的晦翼')).toEqual([6]);
+    expect(events.some(({ kind, label, detail }) =>
+      kind === 'event' && label === 'entityDied' && (detail as Fact).target === dragon)).toBe(false);
+  });
+
+  it('在清空首波的焰息后将死龙的连发输入与生命值保留到下一波', () => {
+    const definition: BattleDefinition = {
+      ...scenario(techniqueOpening(), enemy('first', 1)),
+      nextWaves: [{ entities: [enemy('second')] }],
+    };
+    const battle = new BattleRuntime(definition);
+    const opening = select(battle, 'skill');
+    const next = battle.advance();
+    expect(next.status, next.diagnostic).toBe('waiting');
+    expect(next).toMatchObject({ wave: 2, window: { actor: dragon, origin: 'chainTarget', context: { turn: opening.context.turn } } });
+    expect(state(battle, dragon).counters['netherwing-breaths']).toBe(1);
+    expect(state(battle, dragon).hp).toBeCloseTo(8_500 + state(battle, data.id).maxHp * 0.4, 9);
+  });
+});

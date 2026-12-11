@@ -136,6 +136,16 @@ html:has(div:not([hidden]) > .battle-page) {
 .battle-unit progress { width: 100%; height: .3rem; accent-color: #6ebfa4; }
 .battle-unit-group.enemy progress { accent-color: #d59373; }
 .battle-unit[data-active] { box-shadow: inset .15rem 0 0 var(--battle-blue); }
+.battle-inspect > .field { max-width: 22rem; }
+.battle-target-readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .9rem;
+  font-variant-numeric: tabular-nums;
+}
+.battle-target-readings p { margin: 0; }
+.battle-target-effects h5 { margin: .65rem 0 .2rem; }
+.battle-target-attributes { overflow-x: auto; }
 .battle-records .battle-config { margin-bottom: .4rem; }
 .battle-trace-detail { padding: .35rem .5rem; border-radius: .25rem; }
 .battle-trace-detail p { margin: .35rem 0; }

@@ -2,9 +2,10 @@ import type { BreakDamageResult } from '../damage/break.js';
 import type { BreakOrigin } from './break.js';
 import type { DamageKind, DamageResult } from '../damage/types.js';
 import type { EntityStatSeed, LiveContribution, ResolvedContribution, StatBreakdown, StatKey, StatRead, StatView } from '../stat/types.js';
+import type { InspectionContribution, InspectionEffect } from './inspection.js';
 
 export type Element = 'physical' | 'fire' | 'ice' | 'thunder' | 'wind' | 'quantum' | 'imaginary';
-export type Team = 'ally' | 'enemy';
+export type Team = 'ally' | 'enemy' | 'neutral';
 export type SkillCategory = 'basic' | 'skill' | 'ultimate' | 'followUp' | 'extra' | 'technique';
 export type InsertKind = 'followUp' | 'ultimate' | 'extra' | 'extraAction' | 'ability' | 'recast';
 export type RequestPriority = 'reaction' | 'chain' | 'standard' | 'afterUltimate';
@@ -13,6 +14,10 @@ export type RequestWindow = 'open' | 'actionEnd' | { readonly afterAttack: strin
 export type Mode = 'seeded' | 'observed';
 
 export interface EntityDefinition {
+  readonly avatarId?: number;
+  readonly path?: string;
+  readonly element?: Element;
+  readonly phaseHp?: readonly number[];
   readonly id: string;
   readonly name: string;
   readonly profile: string;
@@ -21,12 +26,14 @@ export interface EntityDefinition {
   readonly position?: number;
   // Allied units retain their formation position after death unless they release it explicitly.
   readonly occupiesAfterDeath?: boolean;
+  readonly occupiesFormation?: boolean;
   readonly selectable?: boolean;
   readonly level: number;
   readonly stats: EntityStatSeed['stats'];
   readonly toughness?: number;
   readonly toughnessLocked?: boolean;
   readonly immuneToDebuffs?: boolean;
+  readonly immuneToControl?: boolean;
   readonly elite?: boolean;
   readonly breakEffectResistance?: Readonly<Partial<Record<Element, number>>>;
   readonly breakEffectImmunities?: readonly Element[];
@@ -52,6 +59,7 @@ export interface EntityState {
   readonly ag: number;
   readonly turns: number;
   readonly counters: Readonly<Record<string, number>>;
+  readonly phase?: number;
 }
 
 export interface Lifetime {
@@ -69,10 +77,14 @@ export interface Modifier {
   readonly source: string;
   readonly parent?: string;
   readonly visible?: false;
+  readonly inspection?: Pick<InspectionEffect, 'kind' | 'description' | 'recipients'>;
   readonly lifetime?: Lifetime;
   readonly stacks?: number;
   readonly blocksAction?: boolean;
+  readonly immuneToControl?: boolean;
   readonly breakEffect?: BreakOrigin;
+  readonly hpFloorRatio?: number;
+  readonly hpShield?: number;
   readonly damageTaken?: TargetDamageAdjustment;
   readonly values?: Readonly<Record<string, number>>;
   readonly resolved?: readonly ResolvedContribution[];
@@ -82,6 +94,7 @@ export interface Modifier {
 }
 
 export interface Request {
+  readonly acrossWave?: 'retain' | 'cancel';
   readonly kind: InsertKind;
   readonly actor: string;
   readonly label: string;
@@ -114,6 +127,9 @@ export interface BattleView {
   readonly revision: number;
   readonly av: number;
   readonly cycle: number;
+  readonly wave?: number;
+  readonly phase?: number;
+  readonly fieldResources?: Readonly<Record<string, number>>;
   readonly entities: readonly EntityState[];
   readonly modifiers: readonly Modifier[];
   readonly points: number;
@@ -132,7 +148,8 @@ export interface Fact {
   readonly kind: 'battleStarted' | 'turnStarted' | 'turnEnded' | 'skillStarted' | 'skillEnded' |
     'attackEnded' | 'damage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'hpChanged' | 'healed' |
     'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken' |
-    'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded' | 'entityDeparted' | 'toughnessChanged' | 'agChanged' | 'timelineAdjusted' | 'actionStarted' | 'actionCompleted' | 'actionSkipped';
+    'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded' | 'entityDeparted' | 'toughnessChanged' | 'agChanged' | 'timelineAdjusted' | 'actionStarted' | 'actionCompleted' | 'actionSkipped' | 'resourceChanged' |
+    'waveStarted' | 'phaseStarted' | 'phaseDepleted' | 'cycleStarted';
   readonly actor?: string;
   readonly target?: string;
   readonly targets?: readonly string[];
@@ -148,8 +165,19 @@ export interface Fact {
   readonly damageId?: string;
   readonly amount?: number;
   readonly nominalAmount?: number;
+  readonly hp?: HpChange;
+  readonly resource?: { readonly key: string; readonly before: number; readonly after: number; readonly requested: number };
   readonly reason?: string;
   readonly modifier?: Modifier;
+}
+
+export interface HpChange {
+  readonly kind: 'damage' | 'cost' | 'healing' | 'maxHp' | 'adjustment' | 'summonerDeath';
+  readonly before: number;
+  readonly after: number;
+  readonly requested: number;
+  readonly overflow?: number;
+  readonly absorbed?: number;
 }
 
 export interface Listener {
@@ -179,10 +207,13 @@ export type Effect =
   | { readonly kind: 'points'; readonly amount: number; readonly actor?: string }
   | { readonly kind: 'pointLimit'; readonly amount: number }
   | { readonly kind: 'energy'; readonly entity: string; readonly amount: number; readonly source?: string }
+  | { readonly kind: 'fieldResource'; readonly key: string; readonly amount: number; readonly source?: string }
   | { readonly kind: 'counter'; readonly entity: string; readonly key: string; readonly amount: number;
-      readonly set?: boolean; readonly min?: number; readonly max?: number }
+      readonly set?: boolean; readonly min?: number; readonly max?: number; readonly resource?: { readonly source?: string } }
   | { readonly kind: 'heal'; readonly source: string; readonly target: string; readonly amount: number }
-  | { readonly kind: 'loseHp'; readonly source: string; readonly target: string; readonly amount: number; readonly floor?: number }
+  | { readonly kind: 'adjustHp'; readonly source: string; readonly target: string; readonly amount: number }
+  | { readonly kind: 'loseHp'; readonly source: string; readonly target: string; readonly amount: number;
+    readonly floor?: number; readonly consumeShield?: boolean }
   | { readonly kind: 'modifier'; readonly modifier: Modifier }
   | { readonly kind: 'removeModifier'; readonly id: string; readonly reason: string }
   | TimelineAdjustment
@@ -195,7 +226,9 @@ export type Effect =
 
 export interface Hit {
   readonly targets: readonly string[];
-  readonly scaling?: { readonly stat: StatKey; readonly ratio: number };
+  readonly randomTarget?: { readonly label: string; readonly options: (view: BattleView) => readonly Option[] };
+  readonly scaling?: { readonly stat: StatKey; readonly ratio: number; readonly entity?: string };
+  readonly original?: readonly number[];
   readonly flat?: number;
   readonly toughness?: number;
   readonly ignoreWeakness?: number;
@@ -216,6 +249,8 @@ export interface Attack {
   readonly element: Element;
   readonly hits: readonly Hit[];
   readonly damageKind?: DamageKind;
+  readonly trueDamage?: boolean;
+  readonly elationDamage?: boolean;
   readonly followUpTarget?: string;
   readonly killEnergy?: { readonly recipient: string; readonly baseAmount: number };
   readonly allowDefeatedSource?: boolean;
@@ -227,6 +262,9 @@ export interface Option {
 }
 
 export type Step = Effect
+  | { readonly kind: 'waveBoundary' }
+  | { readonly kind: 'activateUltimates'; readonly source: string }
+  | { readonly kind: 'skillUse'; readonly use: SkillUse }
   | { readonly kind: 'compute'; readonly run: (view: BattleView) => readonly Step[] }
   | { readonly kind: 'batch'; readonly effects: readonly Effect[] }
   | { readonly kind: 'attack'; readonly attack: Attack }
@@ -246,6 +284,34 @@ export interface Skill {
   readonly targets?: (view: BattleView, actor: string) => readonly Option[];
   readonly plan: (view: BattleView, actor: string, target?: string) => readonly Step[];
   readonly energyCost?: number;
+  /** Skill plans such as a manually extended chain submit each use themselves. */
+  readonly managesUses?: boolean;
+  readonly pay?: (view: BattleView, actor: string) => readonly Step[];
+  readonly copyable?: boolean;
+}
+
+export interface SkillUse {
+  readonly actor: string;
+  readonly skill: string;
+  readonly category: SkillCategory;
+  readonly target?: string;
+  readonly copied?: boolean;
+  readonly copyable?: boolean;
+  readonly pay?: (view: BattleView, actor: string) => readonly Step[];
+  readonly execute: (view: BattleView, use: SkillUse) => readonly Step[];
+}
+
+export interface SkillCopy {
+  readonly label: string;
+  readonly begin: readonly Step[];
+  readonly finish: (view: BattleView) => readonly Step[];
+}
+
+export interface SkillUseHook {
+  readonly id: string;
+  readonly copy?: (view: BattleView, use: SkillUse, owner: string) => SkillCopy | undefined;
+  readonly before?: (view: BattleView, use: SkillUse, owner: string) => readonly Step[];
+  readonly after?: (view: BattleView, use: SkillUse, owner: string) => readonly Step[];
 }
 
 export interface DamageHookContext {
@@ -255,6 +321,8 @@ export interface DamageHookContext {
 }
 
 export interface DamageAdjustment {
+  readonly original?: readonly number[];
+  readonly resistanceReduction?: number;
   readonly boosts?: number;
   readonly vulnerabilities?: number;
   readonly reductions?: number;
@@ -279,16 +347,25 @@ export interface BreakDamageHookContext {
 }
 
 export type BreakDamageHook = (context: BreakDamageHookContext, view: BattleView, owner: string) =>
-  Pick<DamageAdjustment, 'vulnerabilities' | 'reductions' | 'defenseIgnore' | 'penetration'> & { readonly breakBoost?: number };
+  Pick<DamageAdjustment, 'vulnerabilities' | 'reductions' | 'defenseIgnore' | 'penetration' | 'resistanceReduction'> & { readonly breakBoost?: number };
 
 export type DamageHook = (context: DamageHookContext, view: BattleView, owner: string) => DamageAdjustment;
 
-export interface EntityProfile {
-  readonly id: string;
-  readonly skills: readonly Skill[];
+export interface ProfileBehavior {
+  readonly inspection?: (owner: string, subject: string, view: BattleView) => InspectionContribution;
   readonly listeners?: (owner: string) => readonly Listener[];
   readonly hit?: DamageHook;
   readonly breakDamage?: BreakDamageHook;
+  readonly skillUse?: readonly SkillUseHook[];
+  readonly activateUltimate?: (view: BattleView, owner: string, source: string) => readonly Step[];
+  readonly afterDamage?: (detail: DamageTrace, attack: Attack, view: BattleView, owner: string) => readonly Step[];
+}
+
+export interface EntityProfile extends ProfileBehavior {
+  readonly id: string;
+  readonly skills: readonly Skill[];
+  readonly behaviors?: readonly (ProfileBehavior & { readonly id: string })[];
+  readonly autoSelectSkill?: boolean;
 }
 
 export interface BattleDefinition {
@@ -300,6 +377,14 @@ export interface BattleDefinition {
   readonly points: number;
   readonly pointLimit: number;
   readonly enemyCapacity?: number;
+  readonly nextWaves?: readonly BattleWave[];
+  readonly stopAfterPhase?: { readonly wave: number; readonly entity: string; readonly phase: number };
+  readonly fieldListeners?: readonly Listener[];
+}
+
+export interface BattleWave {
+  readonly entities: readonly EntityDefinition[];
+  readonly opening?: readonly Step[];
 }
 
 export interface ExecutionContext {
@@ -315,6 +400,7 @@ export interface ExecutionContext {
   readonly parentFrame?: string;
   readonly position?: number;
   readonly attack?: string;
+  readonly rootAttack?: string;
   readonly hit?: number;
   readonly request?: string;
   readonly requestKind?: InsertKind;
@@ -382,7 +468,7 @@ export interface BreakDamageTrace extends DamageIdentity {
 
 export type BattleDamageTrace = DamageTrace | BreakDamageTrace;
 
-export type BattleStatus = 'running' | 'waiting' | 'waveCleared' | 'defeat' | 'blocked';
+export type BattleStatus = 'running' | 'waiting' | 'waveCleared' | 'victory' | 'scenarioCompleted' | 'defeat' | 'blocked';
 
 export interface BattleSnapshot extends Omit<BattleView, 'stat' | 'explain' | 'modifiers'> {
   readonly status: BattleStatus;
@@ -428,7 +514,7 @@ export interface ActionHistoryRow {
 
 export interface BattleCheckpoint {
   readonly id: string;
-  readonly boundary: 'opening' | 'action' | 'turnEnd' | 'cycle' | 'terminal';
+  readonly boundary: 'opening' | 'action' | 'turnEnd' | 'cycle' | 'terminal' | 'input' | 'wave' | 'phase';
   readonly action: string;
   readonly trace: number;
   readonly snapshot: BattleSnapshot;

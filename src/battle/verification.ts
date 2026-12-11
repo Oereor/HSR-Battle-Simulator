@@ -1,0 +1,306 @@
+import type { BattleRuntime } from './runtime.js';
+import type { BattleDamageTrace, BattleSnapshot, ExecutionContext, InputWindow } from './types.js';
+
+export type VerificationBoundary = 'openingComplete' | 'inputOpened' | 'actionCompleted' | 'turnEnded' |
+  'attackCompleted' | 'hit' | 'waveStarted' | 'waveCleared' | 'phaseStarted' | 'scenarioCompleted';
+
+export interface SemanticAnchor {
+  readonly wave: number;
+  readonly phase?: number;
+  readonly boundary: VerificationBoundary;
+  readonly actor?: string;
+  readonly target?: string;
+  readonly targetHpDepleted?: boolean;
+  readonly skill?: string;
+  readonly requestKind?: ExecutionContext['requestKind'];
+  readonly windowKind?: InputWindow['kind'];
+  readonly windowOrigin?: InputWindow['origin'];
+  readonly label?: string;
+  /** One-based occurrence within the points matching the other fields. */
+  readonly occurrence?: number;
+}
+
+type Scalar = number | boolean | string;
+type MetricValue = Scalar | readonly string[];
+type DisplayFormat = 'integerTruncated' | 'integerCeiling' | 'percentTruncated' | 'toughnessDisplayed';
+
+export type ObservationComparison =
+  | { readonly kind: 'exact'; readonly value: Scalar }
+  | { readonly kind: 'display'; readonly value: number; readonly format: DisplayFormat }
+  | { readonly kind: 'range'; readonly min: number; readonly max: number }
+  | { readonly kind: 'sequence' | 'partialOrder'; readonly value: readonly string[] }
+  | { readonly kind: 'presence'; readonly value: boolean }
+  | { readonly kind: 'unknown'; readonly reason: string };
+
+export interface ObservationMetric {
+  readonly metric: string;
+  readonly entity?: string;
+  readonly comparison: ObservationComparison;
+}
+
+export interface GameObservation {
+  readonly id: string;
+  readonly evidence: { readonly video: string; readonly pts: number };
+  readonly anchor: SemanticAnchor;
+  readonly observations: readonly ObservationMetric[];
+  readonly note?: string;
+}
+
+export interface SimulationPoint {
+  readonly anchor: Omit<SemanticAnchor, 'occurrence'>;
+  readonly trace: number;
+  readonly revision: number;
+  readonly checkpoint?: string;
+  readonly metrics: readonly { readonly metric: string; readonly entity?: string; readonly value: MetricValue }[];
+  readonly presentEntities?: readonly string[];
+}
+
+const outcomes = ['matched', 'mismatched', 'compatibleRandomBranch', 'insufficientEvidence', 'unsupportedMetric', 'unaligned'] as const;
+type ObservationOutcome = typeof outcomes[number];
+
+interface ObservationResult {
+  readonly id: string;
+  readonly evidence: GameObservation['evidence'];
+  readonly anchor: SemanticAnchor;
+  readonly metric: string;
+  readonly entity?: string;
+  readonly comparison: ObservationComparison;
+  readonly outcome: ObservationOutcome;
+  readonly actual?: MetricValue;
+  readonly trace?: number;
+  readonly revision?: number;
+  readonly checkpoint?: string;
+  readonly reason?: string;
+}
+
+export interface VerificationReport {
+  readonly counts: Readonly<Record<ObservationOutcome, number>>;
+  readonly results: readonly ObservationResult[];
+  readonly firstDivergence?: ObservationResult;
+}
+
+function findPoint(anchor: SemanticAnchor, points: readonly SimulationPoint[]): SimulationPoint | undefined {
+  const { occurrence, ...criteria } = anchor;
+  const matches = points.filter(({ anchor: actual }) =>
+    Object.entries(criteria).every(([key, value]) => actual[key as keyof typeof actual] === value));
+  return occurrence !== undefined ? matches[occurrence - 1] : matches.length === 1 ? matches[0] : undefined;
+}
+
+function display(value: number, format: DisplayFormat): number {
+  switch (format) {
+    case 'integerTruncated': return Math.trunc(value);
+    case 'integerCeiling': return Math.ceil(value);
+    case 'percentTruncated': return Math.trunc(value * 100);
+    case 'toughnessDisplayed': return Math.round(value / 3 * 100) / 100;
+  }
+}
+
+function agrees(comparison: Exclude<ObservationComparison, { kind: 'unknown' }>, actual: MetricValue): boolean {
+  switch (comparison.kind) {
+    case 'exact':
+    case 'presence': return comparison.value === actual;
+    case 'display': return typeof actual === 'number' && display(actual, comparison.format) === comparison.value;
+    case 'range': return typeof actual === 'number' && comparison.min <= actual && actual <= comparison.max;
+    case 'sequence': return Array.isArray(actual) && comparison.value.length === actual.length &&
+      comparison.value.every((item, index) => item === actual[index]);
+    case 'partialOrder': {
+      if (!Array.isArray(actual)) return false;
+      let offset = 0;
+      for (const item of comparison.value) {
+        const index = actual.indexOf(item, offset);
+        if (index < 0) return false;
+        offset = index + 1;
+      }
+      return true;
+    }
+  }
+}
+
+function read(point: SimulationPoint, metric: ObservationMetric): MetricValue | undefined {
+  if (metric.metric === 'present' && metric.entity !== undefined && point.presentEntities !== undefined) {
+    return point.presentEntities.includes(metric.entity);
+  }
+  return point.metrics.find(item => item.metric === metric.metric && item.entity === metric.entity)?.value;
+}
+
+function pointLocation(point: SimulationPoint) {
+  return { trace: point.trace, revision: point.revision, ...(point.checkpoint ? { checkpoint: point.checkpoint } : {}) };
+}
+
+/** Alternative traces must be independently executed legal branches from the same scenario and input prefix. */
+export function compareObservations(observations: readonly GameObservation[], points: readonly SimulationPoint[],
+  alternatives: readonly (readonly SimulationPoint[])[] = []): VerificationReport {
+  const results: ObservationResult[] = [];
+  const counts = Object.fromEntries(outcomes.map(outcome => [outcome, 0])) as Record<ObservationOutcome, number>;
+  let survivingBranches = alternatives.map((_, index) => index);
+  for (const observation of observations.toSorted((left, right) => left.evidence.pts - right.evidence.pts)) {
+    const point = findPoint(observation.anchor, points);
+    const alternativePoints = alternatives.map(branch => findPoint(observation.anchor, branch));
+    for (const metric of observation.observations) {
+      const { comparison } = metric;
+      const base = { id: observation.id, evidence: observation.evidence, anchor: observation.anchor, ...metric };
+      let result: ObservationResult;
+      if (comparison.kind === 'unknown') {
+        result = { ...base, outcome: 'insufficientEvidence', reason: comparison.reason };
+      } else {
+        const actual = point === undefined ? undefined : read(point, metric);
+        const matches = survivingBranches.filter(index => {
+          const candidate = alternativePoints[index];
+          const value = candidate === undefined ? undefined : read(candidate, metric);
+          return value !== undefined && agrees(comparison, value);
+        });
+        if (point && actual !== undefined) {
+          survivingBranches = matches;
+          result = { ...base, ...pointLocation(point), actual, outcome: agrees(comparison, actual) ? 'matched'
+            : matches.length ? 'compatibleRandomBranch' : 'mismatched' };
+        } else if (matches.length) {
+          survivingBranches = matches;
+          const candidate = alternativePoints[matches[0]!]!;
+          result = { ...base, ...pointLocation(candidate), actual: read(candidate, metric)!, outcome: 'compatibleRandomBranch' };
+        } else {
+          result = point === undefined
+            ? { ...base, outcome: 'unaligned', reason: '缺少唯一的语义检查点' }
+            : { ...base, ...pointLocation(point), outcome: 'unsupportedMetric', reason: '该检查点未投影此读数' };
+        }
+      }
+      counts[result.outcome]++;
+      results.push(result);
+    }
+  }
+  const firstDivergence = results.filter(({ outcome }) => outcome === 'mismatched')
+    .toSorted((left, right) => left.trace! - right.trace! || left.evidence.pts - right.evidence.pts)[0];
+  return { results, counts, ...(firstDivergence ? { firstDivergence } : {}) };
+}
+
+function snapshotMetrics(snapshot: BattleSnapshot): SimulationPoint['metrics'] {
+  return [
+    { metric: 'skillPoints', value: snapshot.points },
+    { metric: 'cumulativeAV', value: snapshot.av },
+    { metric: 'actionOrder', value: snapshot.queue.map(({ entity }) => entity) },
+    ...snapshot.queue.map(({ entity, remainingAV }) => ({ metric: 'remainingAV', entity, value: remainingAV })),
+    ...snapshot.entities.flatMap(({ definition: { id: entity }, hp, maxHp, energy, toughness, counters }) => [
+      { metric: 'hp', entity, value: hp },
+      { metric: 'maxHp', entity, value: maxHp },
+      { metric: 'hpRatio', entity, value: hp / maxHp },
+      { metric: 'energy', entity, value: energy },
+      { metric: 'toughness', entity, value: toughness },
+      ...Object.entries(counters).map(([key, value]) => ({ metric: `counter:${key}`, entity, value })),
+    ]),
+    ...snapshot.modifiers.filter(({ visible }) => visible !== false)
+      .map(({ key, holder, stacks }) => ({ metric: `effect:${key}`, entity: holder, value: stacks ?? 1 })),
+  ];
+}
+
+const checkpointBoundaries: Readonly<Partial<Record<string, VerificationBoundary>>> = {
+  opening: 'openingComplete', action: 'actionCompleted', turnEnd: 'turnEnded',
+};
+
+const encounterBoundaries = new Set<string>(['waveStarted', 'waveCleared', 'phaseStarted', 'scenarioCompleted']);
+
+function encounterPosition(detail: unknown): { wave?: number; phase?: number } {
+  if (detail === null || typeof detail !== 'object') return {};
+  const wave = 'wave' in detail ? detail.wave : undefined;
+  const phase = 'phase' in detail ? detail.phase : undefined;
+  return {
+    ...(typeof wave === 'number' && Number.isSafeInteger(wave) && wave > 0 ? { wave } : {}),
+    ...(typeof phase === 'number' && Number.isSafeInteger(phase) && phase > 0 ? { phase } : {}),
+  };
+}
+
+export function projectSimulationPoints(battle: BattleRuntime): readonly SimulationPoint[] {
+  const points: SimulationPoint[] = [];
+  const history = battle.history();
+  const live = battle.snapshot();
+  const actionRows = new Map(battle.actionHistory().map(row => [row.id, row]));
+  const attackDamage = new Map<string, { total: number; last: number; hits: number }>();
+  const damageSinceInput = new Map<string, number>();
+  let wave = 1;
+  let phase: number | undefined;
+  for (const event of history) {
+    let boundary: VerificationBoundary | undefined;
+    let snapshot: BattleSnapshot | undefined;
+    let checkpoint: string | undefined;
+    let trace = event.sequence;
+    let windowKind: InputWindow['kind'] | undefined;
+    let windowOrigin: InputWindow['origin'] | undefined;
+    let damageActor: string | undefined;
+    let target: string | undefined;
+    let targetHpDepleted: boolean | undefined;
+    const { actor, skill, requestKind, action, attack } = event.context;
+    const metrics: SimulationPoint['metrics'][number][] = [];
+    if (event.kind === 'checkpoint') {
+      const recorded = battle.checkpoint(event.cause);
+      if (recorded !== undefined) {
+        boundary = checkpointBoundaries[recorded.boundary];
+        snapshot = recorded.snapshot;
+        checkpoint = recorded.id;
+        const row = actionRows.get(recorded.action);
+        if (row) metrics.push({ metric: 'actionDamage', value: row.damage });
+      }
+    } else if (event.kind === 'window') {
+      boundary = 'inputOpened';
+      const window = event.detail as InputWindow;
+      ({ kind: windowKind, origin: windowOrigin } = window);
+      const recorded = battle.checkpoint(`checkpoint:${window.id}`);
+      if (recorded !== undefined && recorded.snapshot.revision === event.revision) {
+        snapshot = recorded.snapshot;
+        checkpoint = recorded.id;
+      } else if (live.window?.id === event.cause && live.revision === event.revision) snapshot = live;
+      if (action !== undefined && windowKind !== 'decision') {
+        metrics.push({ metric: 'damageSinceActionInput', value: damageSinceInput.get(action) ?? 0 });
+        damageSinceInput.delete(action);
+      }
+    } else if (event.kind === 'damage') {
+      boundary = 'hit';
+      const damage = event.detail as BattleDamageTrace;
+      target = damage.target;
+      damageActor = damage.actor;
+      targetHpDepleted = damage.hpBefore > 0 && damage.hpAfter === 0;
+      metrics.push({ metric: 'hitDamage', entity: target, value: damage.result.damage },
+        { metric: 'hp', entity: target, value: damage.hpAfter }, { metric: 'toughness', entity: target, value: damage.toughnessAfter });
+      if (action !== undefined) damageSinceInput.set(action, (damageSinceInput.get(action) ?? 0) + damage.result.damage);
+      if (damage.kind === 'regular') {
+        const previous = attackDamage.get(damage.attack);
+        const last = damage.result.damage;
+        attackDamage.set(damage.attack, { total: (previous?.total ?? 0) + last, last, hits: (previous?.hits ?? 0) + 1 });
+      }
+    } else if (event.kind === 'event' && attack !== undefined && (event.detail as { kind?: string }).kind === 'attackEnded') {
+      boundary = 'attackCompleted';
+      const result = attackDamage.get(attack);
+      if (result) metrics.push(
+        { metric: 'attackDamage', value: result.total }, { metric: 'lastHitDamage', value: result.last },
+        { metric: 'hitCount', value: result.hits },
+      );
+      attackDamage.delete(attack);
+    } else if (encounterBoundaries.has(event.kind)) {
+      boundary = event.kind as VerificationBoundary;
+      const position = encounterPosition(event.detail);
+      wave = position.wave ?? wave;
+      phase = position.phase ?? (boundary === 'waveStarted' ? undefined : phase);
+      const recorded = action === undefined ? undefined : battle.checkpoint(`checkpoint:${action}`);
+      if (recorded) {
+        snapshot = recorded.snapshot;
+        checkpoint = recorded.id;
+        trace = recorded.trace;
+      }
+    }
+    if (boundary === undefined) continue;
+    const row = action === undefined ? undefined : actionRows.get(action);
+    const resolvedActor = damageActor ?? actor ?? row?.context.actor;
+    const resolvedSkill = skill ?? row?.context.skill;
+    if (snapshot) metrics.push(...snapshotMetrics(snapshot));
+    metrics.push({ metric: 'wave', value: wave }, ...(phase !== undefined ? [{ metric: 'phase', value: phase }] : []));
+    points.push({
+      anchor: { wave, boundary, label: event.label, ...(phase !== undefined ? { phase } : {}),
+        ...(target !== undefined ? { target } : {}),
+        ...(targetHpDepleted !== undefined ? { targetHpDepleted } : {}),
+        ...(resolvedActor !== undefined ? { actor: resolvedActor } : {}), ...(resolvedSkill !== undefined ? { skill: resolvedSkill } : {}),
+        ...(requestKind !== undefined ? { requestKind } : {}), ...(windowKind !== undefined ? { windowKind } : {}),
+        ...(windowOrigin !== undefined ? { windowOrigin } : {}) },
+      trace, revision: snapshot?.revision ?? event.revision, ...(checkpoint === undefined ? {} : { checkpoint }), metrics,
+      ...(snapshot ? { presentEntities: snapshot.entities.filter(({ hp, departed }) => hp > 0 && !departed)
+        .map(({ definition }) => definition.id) } : {}),
+    });
+  }
+  return points;
+}

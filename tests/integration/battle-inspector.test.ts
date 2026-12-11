@@ -2,6 +2,7 @@
 
 import { expect, it } from 'vitest';
 import { mountBattleInspector } from '../../src/app/battle.js';
+import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { Attack, BattleDefinition, EntityDefinition } from '../../src/battle/types.js';
 
 function actor(id: string, team: EntityDefinition['team']): EntityDefinition {
@@ -36,6 +37,17 @@ function field<T extends HTMLInputElement | HTMLTextAreaElement>(host: HTMLEleme
     ?.querySelector<T>('input,textarea');
   if (!node) throw new Error(`Missing field ${label}`);
   return node;
+}
+
+function dropdown(host: HTMLElement, label: string): HTMLSelectElement {
+  const node = [...host.querySelectorAll('label')].find((item) => item.firstChild?.textContent === label)?.querySelector('select');
+  if (!node) throw new Error(`Missing dropdown ${label}`);
+  return node;
+}
+
+function select(dropdown: HTMLSelectElement, value: string): void {
+  dropdown.value = value;
+  dropdown.dispatchEvent(new Event('change'));
 }
 
 it('uses runtime windows and keeps game observations separate from replay inputs', () => {
@@ -218,4 +230,102 @@ it('filters defeated enemies from the unit panel while keeping earlier checkpoin
   buttonByText(host, '进战').click();
   expect(enemies()).toEqual(['测试敌人', '存活敌人']);
   expect(hasDefeatedSlot()).toBe(true);
+});
+
+it('keeps the selected input checkpoint, resources and enemy effects tied to one historical revision', () => {
+  const host = document.createElement('div');
+  const summon = (id: string): EntityDefinition => ({
+    ...actor(id, 'ally'), name: '同名忆灵', summoner: 'ally', profile: 'servant', selectable: false, natural: false,
+  });
+  const battleDefinition: BattleDefinition = {
+    ...definition,
+    entities: [...definition.entities.map((entity) => entity.id === 'enemy'
+      ? { ...entity, natural: false, toughness: 60, weaknesses: ['ice'] as const, resistances: { ice: 0.2 } } : entity),
+    summon('servant:1'), summon('servant:2')],
+    profiles: [
+      { id: 'ally', skills: [{ id: 'basic', name: '测试普攻', category: 'basic', plan: () => [
+        { kind: 'counter', entity: 'servant:1', key: 'charge', amount: 5 },
+        { kind: 'removeModifier', id: 'vulnerable', reason: 'testExpired' },
+        { kind: 'loseHp', target: 'enemy', source: 'ally', amount: 20 },
+      ] }] }, definition.profiles[1]!,
+      { id: 'servant', skills: [], inspection: (owner, subject, view) => owner === subject ? {
+        resources: [{ id: 'charge', name: '忆质', holder: owner, max: 12,
+          value: view.entities.find(({ definition }) => definition.id === owner)?.counters.charge ?? 0 }],
+      } : {} },
+    ],
+    opening: [
+      { kind: 'counter', entity: 'servant:1', key: 'charge', amount: 3 },
+      { kind: 'counter', entity: 'servant:2', key: 'charge', amount: 6 },
+      { kind: 'modifier', modifier: { id: 'vulnerable', key: 'vulnerable', name: '敌方易伤', holder: 'enemy', source: 'ally',
+        damageTaken: { vulnerabilities: 0.18 }, lifetime: { entity: 'enemy', turns: 2 } } },
+      { kind: 'modifier', modifier: { id: 'background', key: 'background', name: '内部标记', holder: 'enemy', source: 'ally', visible: false } },
+    ],
+  };
+  mountBattleInspector(host, battleDefinition);
+  buttonByText(host, '推进到输入').click();
+  const checkpoints = dropdown(host, '历史检查点');
+  const early = [...checkpoints.options].find((option) => option.value.startsWith('checkpoint:window:'))?.value;
+  expect(early).toBeDefined();
+  for (const label of ['测试普攻', '推进到输入']) buttonByText(host, label).click();
+  const picker = dropdown(host, '检查目标');
+  const targetPanel = host.querySelector('.battle-inspect')!;
+  select(picker, 'servant:1');
+  expect(targetPanel.textContent).toContain('忆质 8 / 12');
+
+  select(checkpoints, early!);
+  expect([...picker.options].filter((option) => option.textContent?.includes('同名忆灵')).map((option) => option.textContent))
+    .toEqual(['同名忆灵 · servant:1', '同名忆灵 · servant:2']);
+  expect(targetPanel.textContent).toContain('忆质 3 / 12');
+  select(picker, 'servant:2');
+  expect(targetPanel.textContent).toContain('忆质 6 / 12');
+  select(picker, 'enemy');
+  expect(targetPanel.textContent).toContain('生命值 100 / 100');
+  expect(targetPanel.textContent).toContain('韧性 20 / 20');
+  expect(targetPanel.textContent).toContain('弱点 冰');
+  expect(targetPanel.querySelector('.battle-target-effects')?.textContent).toContain('敌方易伤 · 易伤 18.0%');
+  expect(targetPanel.querySelector('.battle-target-effects')?.textContent).not.toContain('内部标记');
+  expect(targetPanel.textContent).toContain('内部持续效果');
+  expect(buttonByText(host, '测试普攻')).toBeInstanceOf(HTMLButtonElement);
+  buttonByText(host, '实时状态').click();
+  expect(targetPanel.textContent).toContain('生命值 80 / 100');
+  expect(targetPanel.querySelector('.battle-target-effects')?.textContent).not.toContain('敌方易伤');
+
+  const runtime = new BattleRuntime(battleDefinition);
+  const snapshot = runtime.advance();
+  const liveReplay = runtime.exportReplay();
+  const historical = runtime.inspectEntity('enemy', `checkpoint:${snapshot.window!.id}`);
+  expect(historical.revision).toBe(snapshot.revision);
+  expect(historical.attributes).toEqual(runtime.inspect('enemy'));
+  expect(runtime.exportReplay()).toEqual(liveReplay);
+  const restored = BattleRuntime.replay(battleDefinition, liveReplay);
+  expect(restored.inspectionCheckpoints()).toEqual(runtime.inspectionCheckpoints());
+  expect(restored.inspectEntity('enemy', `checkpoint:${snapshot.window!.id}`)).toEqual(historical);
+});
+
+it('selects a registered scenario when importing its replay and preserves strict version checks', () => {
+  const host = document.createElement('div');
+  const alternate = { ...definition, id: 'inspector-alternate', version: 'test-alternate', points: 1 };
+  mountBattleInspector(host, {
+    scenarios: [{ id: definition.id, label: '场景甲' }, { id: alternate.id, label: '场景乙', location: '测试关卡' }],
+    createDefinition: (id) => {
+      if (id === definition.id) return definition;
+      if (id === alternate.id) return alternate;
+      throw new Error('未知场景');
+    },
+  });
+  const scenario = dropdown(host, '场景');
+  expect(host.querySelector('.battle-progress')?.textContent).toContain('3 / 5');
+  select(scenario, alternate.id);
+  expect(host.querySelector('.battle-progress')?.textContent).toContain('1 / 5');
+  expect(host.querySelector('.battle-location')?.textContent).toBe('测试关卡');
+  buttonByText(host, '生成回放').click();
+  const transfer = JSON.parse(field<HTMLTextAreaElement>(host, '回放 JSON').value);
+  select(scenario, definition.id);
+  buttonByText(host, '读取回放').click();
+  expect(scenario.value).toBe(alternate.id);
+  expect(host.querySelector('.battle-progress')?.textContent).toContain('1 / 5');
+  field<HTMLTextAreaElement>(host, '回放 JSON').value = JSON.stringify({ ...transfer, battle: { ...transfer.battle, version: 'old' } });
+  buttonByText(host, '读取回放').click();
+  expect(host.querySelector('[role="alert"]')?.textContent).toContain('版本');
+  expect(scenario.value).toBe(alternate.id);
 });

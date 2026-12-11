@@ -1,7 +1,7 @@
 import { calculateDamage } from '../damage/calculate.js';
 import type { Adjustment, DamageRequest } from '../damage/types.js';
 import type { StatBreakdown, StatKey } from '../stat/types.js';
-import { applyEffect, bounded, changeHp, entityAt, putEntity } from './state.js';
+import { applyEffect, bounded, changeHp, entityAt, nextPhaseHp, putEntity } from './state.js';
 import type { BattleState, FactInput } from './state.js';
 import type { Attack, BattleView, DamageAdjustment, DamageTrace, Element, EntityProfile, Hit, ToughnessTrace } from './types.js';
 
@@ -77,36 +77,44 @@ export function resolveHit(
   reads.push(defense);
   const adjustment: DamageAdjustment[] = [];
   for (const entity of view.entities) {
-    const hook = entity.hp > 0 ? profiles.get(entity.definition.profile)?.hit : undefined;
-    if (hook) adjustment.push(hook({ attack, hit, target }, view, entity.definition.id));
+    const profile = entity.hp > 0 ? profiles.get(entity.definition.profile) : undefined;
+    if (!profile) continue;
+    for (const behavior of [profile, ...(profile.behaviors ?? [])]) {
+      if (behavior.hit) adjustment.push(behavior.hit({ attack, hit, target }, view, entity.definition.id));
+    }
   }
   const toughness = planToughness(state, attack, hit, target);
   const maxToughness = defender.definition.toughness ?? 0;
   const targetTerms = targetDamageTerms(view, target, attack.element);
-  const reference = hit.scaling ? read(attack.actor, hit.scaling.stat) * hit.scaling.ratio : 0;
+  const reference = hit.scaling ? read(hit.scaling.entity ?? attack.actor, hit.scaling.stat) * hit.scaling.ratio : 0;
   const elementBoost: StatKey = `${attack.element}_dmg`;
   const request: DamageRequest = {
     kind: attack.damageKind ?? 'skill',
     base: { mode: 'evaluated', value: reference + (hit.flat ?? 0) },
+    original: damageTerms(...(hit.original ?? []), ...adjustment.flatMap(entry => entry.original ?? [])),
     critical: hit.crit === false ? { mode: 'disabled' } : {
       mode: 'normal', didCrit, critRate: read(attack.actor, 'crit_rate'),
       critDamage: read(attack.actor, 'crit_dmg') + (hit.critDamage ?? 0)
         + adjustment.reduce((sum, entry) => sum + (entry.critDamage ?? 0), 0),
     },
-    boosts: damageTerms(read(attack.actor, 'all_dmg'), read(attack.actor, elementBoost), hit.boosts,
-      ...adjustment.map((entry) => entry.boosts)),
+    boosts: attack.elationDamage ? damageTerms(read(attack.actor, 'elation_dmg')) :
+      damageTerms(read(attack.actor, 'all_dmg'), read(attack.actor, elementBoost), hit.boosts,
+        ...adjustment.map((entry) => entry.boosts)),
     effectiveWeaken: 0,
     attackerLevel: attacker.definition.level,
     defense: { ...getDefense(defense), ignores: damageTerms(hit.defenseIgnore, ...adjustment.map((entry) => entry.defenseIgnore)) },
     resistance: { base: defender.definition.resistances?.[attack.element] ?? 0,
       boosts: damageTerms(...targetTerms.map((entry) => entry.resistanceBoost)),
-      reductions: damageTerms(...targetTerms.map((entry) => entry.resistanceReduction)),
+      reductions: damageTerms(...[...targetTerms, ...adjustment].map((entry) => entry.resistanceReduction)),
       penetrations: damageTerms(hit.penetration, ...adjustment.map((entry) => entry.penetration)) },
     vulnerabilities: damageTerms(hit.vulnerabilities, ...[...targetTerms, ...adjustment].map((entry) => entry.vulnerabilities)),
     reductions: damageTerms(...[...targetTerms, ...adjustment].map((entry) => entry.reductions)),
     toughness: maxToughness === 0 ? 'none' : toughness.before > 0 ? 'unbroken' : 'broken',
   };
-  const result = calculateDamage(request);
+  const result = calculateDamage(attack.trueDamage ? {
+    kind: 'additional', base: request.base, critical: { mode: 'disabled' }, effectiveWeaken: 0,
+    attackerLevel: attacker.definition.level, defense: { base: 0 }, resistance: { base: 0 }, toughness: 'none',
+  } : request);
   const facts = state.commit(damageId, (draft, publish) => {
     const event: FactInput = {
       kind: 'damage', actor: attack.actor, target, category: attack.category, amount: result.damage, damageId, attack: attackId,
@@ -116,7 +124,7 @@ export function resolveHit(
     const entity = entityAt(draft, target);
     if (entity.hp <= 0) {
       const kill = attack.killEnergy;
-      if (kill && entity.definition.team === 'enemy') applyEffect(draft, {
+      if (kill && entity.definition.team === 'enemy' && nextPhaseHp(entity) === undefined) applyEffect(draft, {
         kind: 'energy', entity: kill.recipient, source: attack.actor,
         amount: kill.baseAmount * (1 + readOptional(state, kill.recipient, 'sp_rate')),
       }, damageId, publish);

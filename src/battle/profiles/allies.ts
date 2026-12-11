@@ -1,41 +1,36 @@
-import type { WaveOneData } from '../scene-types.js';
-import type { EntityProfile, Step } from '../types.js';
-import { archerOpening, archerProfile } from './allies/archer.js';
-import { cerydraOpening, cerydraProfile, train } from './allies/cerydra.js';
-import { hyacineOpening, hyacineProfiles } from './allies/hyacine.js';
-import { sparkleOpening, sparkleProfile } from './allies/sparkle.js';
-import { pointLimitAura, trace } from './allies/shared.js';
+import { ProfileRegistry } from '../composition.js';
+import type { ServantData } from '../scene-types.js';
+import { archerOpening, archerPassive, archerProfile } from './allies/archer.js';
+import { cerydraOpening, cerydraPassive, cerydraProfile } from './allies/cerydra.js';
+import { castoriceEntry, castoriceProfiles, castoriceTechnique } from './allies/castorice.js';
+import { cyrenePassive, cyreneProfiles, cyreneTechnique } from './allies/cyrene.js';
+import { evernightPassive, evernightProfiles, evernightTechnique } from './allies/evernight.js';
+import { hyacineOpening, hyacinePassive, hyacineProfiles } from './allies/hyacine.js';
+import { sparkleOpening, sparklePassive, sparkleProfile } from './allies/sparkle.js';
 
-function lineUp(data: WaveOneData) {
-  const archer = data.players.find(row => row.avatarId === 1015);
-  const sparkle = data.players.find(row => row.avatarId === 1306);
-  const cerydra = data.players.find(row => row.avatarId === 1412);
-  const hyacine = data.players.find(row => row.avatarId === 1409);
-  if (!archer || !sparkle || !cerydra || !hyacine) throw new Error('Missing first-wave player build');
-  if (archer.eidolon !== 1 || sparkle.eidolon !== 0 || sparkle.form !== 1 ||
-      cerydra.eidolon !== 0 || hyacine.eidolon !== 2) throw new Error('Unsupported first-wave player form or rank');
-  return { archer, sparkle, cerydra, hyacine };
+export function requireServant(servant: ServantData | undefined, owner: string): ServantData {
+  if (!servant) throw new Error(`缺少忆灵数据 ${owner}`);
+  return servant;
 }
 
-export function createAllyProfiles(data: WaveOneData): readonly EntityProfile[] {
-  const { archer, sparkle, cerydra, hyacine } = lineUp(data);
-  return [
-    archerProfile(archer, cerydra), sparkleProfile(sparkle, cerydra), cerydraProfile(cerydra),
-    ...hyacineProfiles(hyacine, data.servant, cerydra),
-  ];
-}
-
-export function createOpening(data: WaveOneData, hyacineTechnique = true): readonly Step[] {
-  const { archer, sparkle, cerydra, hyacine } = lineUp(data);
-  return [
-    { kind: 'compute', run: view => [{ kind: 'batch', effects: pointLimitAura(view, archer.id, '投影魔术',
-      trace(archer, '1015101', 0)) }] },
-    { kind: 'call', label: '花火·不可靠叙事者', steps: sparkleOpening(sparkle) },
-    { kind: 'call', label: '刻律德菈·入场装备与行迹', steps: [cerydraOpening(cerydra, sparkle, archer.id)] },
-    { kind: 'call', label: '风堇·天气正好，万物可爱！', steps: hyacineOpening(hyacine, hyacineTechnique) },
-    { kind: 'call', label: 'Archer·千里眼', steps: archerOpening(archer) },
-    { kind: 'call', label: '刻律德菈·先手优势', steps: [
-      { kind: 'compute', run: view => train(view, cerydra, archer.id, false) },
-    ] },
-  ];
-}
+export const profileRegistry = new ProfileRegistry([
+  { avatarId: 1015, form: 0, maxSupportedEidolon: 1, profiles: data => [archerProfile(data)],
+    passive: archerPassive, technique: archerOpening },
+  { avatarId: 1306, form: 1, maxSupportedEidolon: 0, profiles: data => [sparkleProfile(data)],
+    passive: sparklePassive, technique: sparkleOpening },
+  { avatarId: 1412, form: 0, maxSupportedEidolon: 0, profiles: data => [cerydraProfile(data)],
+    passive: data => [cerydraPassive(data)],
+    technique(data, _servant, target) {
+      if (!target) throw new Error('先手优势需要场景指定合法目标');
+      return [cerydraOpening(data, target)];
+    } },
+  { avatarId: 1409, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => hyacineProfiles(data, requireServant(servant, data.id)),
+    passive: hyacinePassive, technique: hyacineOpening },
+  { avatarId: 1407, form: 0, maxSupportedEidolon: 0, profiles: (data, servant) => castoriceProfiles(data, requireServant(servant, data.id)),
+    enter: (data, servant) => castoriceEntry(data, requireServant(servant, data.id), false),
+    technique: castoriceTechnique, attack: (data, servant) => castoriceEntry(data, requireServant(servant, data.id), true) },
+  { avatarId: 1413, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => evernightProfiles(data, requireServant(servant, data.id)),
+    passive: (data, servant) => evernightPassive(data, requireServant(servant, data.id)), technique: evernightTechnique },
+  { avatarId: 1415, form: 0, maxSupportedEidolon: 0, profiles: (data, servant) => cyreneProfiles(data, requireServant(servant, data.id)),
+    passive: (data, servant) => cyrenePassive(data, requireServant(servant, data.id)), technique: cyreneTechnique },
+]);

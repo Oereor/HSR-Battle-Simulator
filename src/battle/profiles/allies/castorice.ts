@@ -1,0 +1,433 @@
+import type { EntityStatSeed } from '../../../stat/types.js';
+import { formationNeighbors, formationOccupants, formationPosition } from '../../formation.js';
+import type { PlayerData, ServantData, SkillData } from '../../scene-types.js';
+import type { BattleView, Effect, EntityProfile, Fact, Hit, Listener, Step } from '../../types.js';
+import { activeTrace, basic, buff, counter, duration, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from './shared.js';
+
+const newbud = 'newbud';
+const overflow = 'newbud-overflow';
+const healingCredit = 'newbud-healing-credit';
+const techniqueReady = 'castorice-technique';
+const generations = 'netherwing-generations';
+const breaths = 'netherwing-breaths';
+const lifespan = 'netherwing-lifespan';
+const field = 'netherworld';
+const exploding = 'netherwing-exploding';
+const summonOverflow = 'netherwing-summon-overflow';
+const explosionBonus = 'netherwing-explosion-bonus';
+const poemKey = 'cyrene/castorice-poem';
+
+function servantSkill(servant: ServantData, id: string): SkillData {
+  const row = servant.skills[id];
+  if (!row) throw new Error(`Missing Netherwing skill ${id}`);
+  return row;
+}
+
+function dragon(view: BattleView, owner: string, servant: ServantData) {
+  return living(view, 'ally').find(({ definition }) => definition.summoner === owner && definition.profile === servant.id);
+}
+
+function newbudLimit(view: BattleView, worldLevel?: number): number | undefined {
+  const highest = Math.max(0, ...living(view, 'ally')
+    .filter(({ definition }) => definition.summoner === undefined)
+    .map(({ definition }) => definition.level));
+  if (worldLevel === undefined && highest < 80) return undefined;
+  const level = worldLevel !== undefined && worldLevel < 5 ? highest : 80;
+  return Math.max(2_000, Math.floor(level * level * 5.3125));
+}
+
+function gainNewbud(view: BattleView, owner: string, amount: number, limit: number, source: string): Effect[] {
+  const poem = view.modifiers.find(modifier => modifier.holder === owner && modifier.key === poemKey)?.values;
+  const maxOverflow = Math.max(0, (poem?.capRatio ?? 1) - 1) * limit;
+  const excess = Math.max(0, Math.min(maxOverflow - counter(view, owner, overflow), counter(view, owner, newbud) + amount - limit));
+  return [
+    { kind: 'counter', entity: owner, key: newbud, amount, max: limit, resource: { source } },
+    ...(excess > 0 ? [{ kind: 'counter' as const, entity: owner, key: overflow, amount: excess, resource: { source } }] : []),
+  ];
+}
+
+function poemExplosionBonus(view: BattleView, owner: string): number {
+  const poem = view.modifiers.find(modifier => modifier.holder === owner && modifier.key === poemKey)?.values;
+  const percent = counter(view, owner, summonOverflow);
+  if (!poem || percent === 0) return 0;
+  const sparse = options(view, 'enemy').length <= (poem.sparseThreshold ?? 0);
+  return percent * ((poem.multiplierPerPercent ?? 0) + (sparse ? poem.sparseMultiplierPerPercent ?? 0 : 0));
+}
+
+function hpLoss(data: PlayerData, servant: ServantData, ratio: number): Step {
+  return { kind: 'compute', run(view) {
+    const except = dragon(view, data.id, servant)?.definition.id;
+    return [{ kind: 'batch', effects: living(view, 'ally')
+      .filter(({ definition }) => definition.id !== except)
+      .map(({ definition, hp }) => ({
+        kind: 'loseHp', source: data.id, target: definition.id, amount: hp * ratio, floor: 1,
+      })) }];
+  } };
+}
+
+function hpCredit(data: PlayerData, servant: ServantData, view: BattleView, amount: number, source: string, worldLevel?: number): Effect[] {
+  if (amount <= 0) return [];
+  const spirit = dragon(view, data.id, servant);
+  if (spirit) return counter(view, spirit.definition.id, exploding) === 0
+    ? [{ kind: 'adjustHp', source, target: spirit.definition.id, amount }]
+    : [];
+  const limit = newbudLimit(view, worldLevel);
+  return limit === undefined ? [] : gainNewbud(view, data.id, amount, limit, source);
+}
+
+function resistance(view: BattleView, data: PlayerData, target: string, parent: string): Effect {
+  return buff(view, data.id, 'netherworld-resistance', '遗世冥域', target, [], {
+    parent, damageTaken: { resistanceReduction: param(skill(data, 'ultimate'), 3) },
+  });
+}
+
+function talentDamage(view: BattleView, data: PlayerData, holder: string, stacks: number): Effect {
+  const row = skill(data, 'talent');
+  return buff(view, data.id, 'desolation', '掌心淌过的荒芜', holder, [
+    { stat: 'all_dmg', amount: stacks * param(row, 1) },
+  ], { stacks, lifetime: duration(view, holder, param(row, 3)) });
+}
+
+function updateDragonSpeed(view: BattleView, data: PlayerData, holder: string, hp: number, maxHp: number): Effect[] {
+  if (!activeTrace(data, '1407102')) return [];
+  const effect = findModifier(view, data.id, 'netherwing-speed', holder);
+  if (hp >= maxHp * trace(data, '1407102', 0)) {
+    return effect ? [] : [buff(view, data.id, 'netherwing-speed', '倒转的火炬', holder, [
+      { stat: 'spd', amount: trace(data, '1407102', 1), operation: 'whiteRatio' },
+    ])];
+  }
+  return effect ? [{ kind: 'removeModifier', id: effect.id, reason: '死龙生命值低于行迹条件' }] : [];
+}
+
+function summon(data: PlayerData, servant: ServantData, initialHp: number, worldLevel?: number): Step {
+  return { kind: 'compute', run(view) {
+    const owner = entity(view, data.id);
+    if (!owner?.hp || dragon(view, data.id, servant)) return [];
+    const limit = newbudLimit(view, worldLevel);
+    if (limit === undefined) return [{ kind: 'unsupported', reason: '新蕊上限需要均衡等级' }];
+    const ultimate = skill(data, 'ultimate');
+    const hp = limit * param(ultimate, 2);
+    const id = `${servant.id}:${counter(view, data.id, generations) + 1}`;
+    const ownerPosition = formationPosition(owner.definition);
+    const right = formationOccupants(view.entities, 'ally').find(member => formationPosition(member.definition) > ownerPosition);
+    const position = right ? (ownerPosition + formationPosition(right.definition)) / 2 : ownerPosition + 1;
+    const zero = { mode: 'split', convertible: 0, converted: 0 } as const;
+    const speed = param(ultimate, 0);
+    const stats: EntityStatSeed['stats'] = {
+      ...owner.definition.stats,
+      hp: { ...zero, white: hp, convertible: hp, effectiveOverride: hp },
+      spd: { ...zero, white: speed, convertible: speed },
+      all_dmg: owner.definition.stats.all_dmg ?? zero,
+    };
+    const parent = modifierId(view, data.id, field, data.id);
+    const warCry = servantSkill(servant, '1140705');
+    const stacks = findModifier(view, data.id, 'desolation', data.id)?.stacks ?? 0;
+    const bonus = poemExplosionBonus(view, data.id);
+    return [{ kind: 'batch', effects: [
+      { kind: 'counter', entity: data.id, key: generations, amount: 1 },
+      buff(view, data.id, field, '遗世冥域', data.id, []),
+      ...living(view, 'enemy').map(({ definition }) => resistance(view, data, definition.id, parent)),
+      { kind: 'spawn', entity: {
+        id, profile: servant.id, team: 'ally', element: data.element, name: '死龙•玻吕刻斯', slot: owner.definition.slot,
+        level: owner.definition.level, position, summoner: data.id, occupiesAfterDeath: false, stats,
+        initialAgRatio: 0,
+      } },
+      ...(initialHp < 1 ? [{ kind: 'adjustHp' as const, source: data.id, target: id, amount: -hp * (1 - initialHp) }] : []),
+      { kind: 'counter', entity: id, key: lifespan, amount: param(ultimate, 1), set: true },
+      ...(bonus > 0 ? [
+        { kind: 'counter' as const, entity: id, key: explosionBonus, amount: bonus, set: true },
+        { kind: 'counter' as const, entity: data.id, key: summonOverflow, amount: 0, set: true },
+      ] : []),
+      ...(stacks > 0 ? [talentDamage(view, data, id, stacks)] : []),
+      ...updateDragonSpeed(view, data, id, hp * initialHp, hp),
+      ...[...living(view, 'ally').map(member => member.definition.id), id].map(holder =>
+        buff(view, id, 'netherwing-war-cry', warCry.name ?? '震彻寂壤的怒啸', holder,
+          [{ stat: 'all_dmg', amount: param(warCry, 0) }],
+          { lifetime: duration(view, holder, param(warCry, 1)) })),
+    ] }];
+  } };
+}
+
+function ownerListeners(data: PlayerData, servant: ServantData, worldLevel?: number): Listener[] {
+  const source = data.id;
+  return [
+    {
+      kind: 'hpChanged', run(event, view) {
+        const target = event.target ? entity(view, event.target) : undefined;
+        if (target?.definition.team !== 'ally' || event.hp?.kind === 'adjustment' || event.hp?.kind === 'maxHp'
+          || event.hp?.kind === 'summonerDeath' || event.reason === 'maxHpChanged' || (event.amount ?? 0) >= 0) return [];
+        const spirit = dragon(view, source, servant)?.definition.id;
+        const holders = spirit === undefined ? [source] : [source, spirit];
+        const stacks = holders.map(holder => talentDamage(view, data, holder, Math.min(param(skill(data, 'talent'), 2),
+          (findModifier(view, source, 'desolation', holder)?.stacks ?? 0) + 1)));
+        return target.definition.id === spirit ? stacks
+          : [...stacks, ...hpCredit(data, servant, view, -(event.amount ?? 0), target.definition.id, worldLevel)];
+      },
+    },
+    {
+      kind: 'healed', run(event, view) {
+        const target = event.target ? entity(view, event.target) : undefined;
+        if (!activeTrace(data, '1407101') || target?.definition.team !== 'ally'
+          || target.definition.id === dragon(view, source, servant)?.definition.id) return [];
+        const limit = newbudLimit(view, worldLevel);
+        if (limit === undefined) return [];
+        const amount = Math.min((event.nominalAmount ?? event.amount ?? 0) * trace(data, '1407101', 0),
+          limit * trace(data, '1407101', 1) - counter(view, source, healingCredit));
+        if (amount <= 0) return [];
+        return [{ kind: 'counter', entity: source, key: healingCredit, amount },
+          ...hpCredit(data, servant, view, amount, event.actor ?? target.definition.id, worldLevel)];
+      },
+    },
+    ...(['skillEnded', 'actionCompleted'] as const).map(kind => ({
+      kind, run: (_event: Fact, view: BattleView): Effect[] => counter(view, source, healingCredit) > 0
+        ? [{ kind: 'counter', entity: source, key: healingCredit, amount: 0, set: true }] : [],
+    })),
+    {
+      kind: 'entitySpawned', run(event, view) {
+        const target = event.target;
+        const parent = findModifier(view, source, field, source);
+        return parent && target && entity(view, target)?.definition.team === 'enemy'
+          ? [resistance(view, data, target, parent.id)] : [];
+      },
+    },
+    {
+      kind: 'entityDeparted', run(event, view) {
+        const target = event.target ? entity(view, event.target)?.definition : undefined;
+        const parent = findModifier(view, source, field, source);
+        return parent && target?.summoner === source && target.profile === servant.id
+          ? [{ kind: 'removeModifier', id: parent.id, reason: '死龙离场' }] : [];
+      },
+    },
+  ];
+}
+
+function dragonStrike(data: PlayerData, actor: string, row: SkillData, hits: readonly Hit[], defeated = false): Step {
+  return { kind: 'attack', attack: { actor, label: row.name ?? String(row.id), category: 'extra',
+    element: data.element, hits, ...(defeated ? { allowDefeatedSource: true } : {}) } };
+}
+
+function explosion(data: PlayerData, servant: ServantData, actor: string, active: boolean): Step[] {
+  const row = servantSkill(servant, active ? '1140712' : '1140706');
+  const label = row.name ?? '灼掠幽墟的晦翼';
+  return [{ kind: 'compute', run(view) {
+    const spirit = entity(view, actor);
+    if (!spirit || spirit.departed || counter(view, actor, exploding) > 0) return [];
+    const hits = Array.from({ length: param(row, 1) + (data.eidolon >= 6 ? rank(data, '140706', 1) : 0) },
+      (_, index): Hit => ({
+        targets: [],
+        randomTarget: { label: `${label}·弹射 ${index + 1}`, options: next => options(next, 'enemy') },
+        scaling: { entity: data.id, stat: 'hp', ratio: param(row, 0) + counter(view, actor, explosionBonus) },
+        toughness: row.toughness?.[0] ?? 0,
+      }));
+    return [
+      { kind: 'counter', entity: actor, key: exploding, amount: 1, set: true },
+      ...(active ? [{ kind: 'loseHp' as const, source: actor, target: actor, amount: spirit.hp - 1, floor: 1 }] : []),
+      dragonStrike(data, actor, row, hits, !active),
+      { kind: 'compute', run(next) {
+        const amount = next.stat(data.id, 'hp') * param(row, 2) + param(row, 3);
+        const outgoing = entity(next, actor)?.definition.stats.heal_rate ? next.stat(actor, 'heal_rate') : 0;
+        return living(next, 'ally').filter(({ definition }) => definition.id !== actor).map(({ definition }) => ({
+          kind: 'heal', source: actor, target: definition.id,
+          amount: amount * (1 + outgoing) * (1 + (definition.stats.heal_taken ? next.stat(definition.id, 'heal_taken') : 0)),
+        }));
+      } },
+      { kind: 'compute', run(next) {
+        const parent = findModifier(next, data.id, field, data.id);
+        return parent ? [{ kind: 'removeModifier', id: parent.id, reason: '死龙消散' }] : [];
+      } },
+      { kind: 'depart', entity: actor, reason: active ? '主动引爆' : '死龙消散' },
+    ];
+  } }];
+}
+
+function enqueueExplosion(data: PlayerData, servant: ServantData, actor: string): Effect {
+  return { kind: 'enqueue', request: {
+    kind: 'ability', actor, actorPolicy: 'present', priority: 'reaction', label: '死龙消散', exclusive: true,
+    steps: explosion(data, servant, actor, false),
+  } };
+}
+
+function dragonListeners(data: PlayerData, servant: ServantData, actor: string): Listener[] {
+  return [
+    {
+      kind: 'hpChanged', run(event, view) {
+        const current = event.target === actor ? entity(view, actor) : undefined;
+        return current?.hp ? updateDragonSpeed(view, data, actor, current.hp, current.maxHp) : [];
+      },
+    },
+    {
+      kind: 'turnStarted', run(event) {
+        return event.actor === actor ? [{ kind: 'counter', entity: actor, key: lifespan, amount: -1, min: 0 }] : [];
+      },
+    },
+    {
+      kind: 'turnEnded', run(event, view) {
+        return event.actor === actor && entity(view, actor)?.hp && counter(view, actor, lifespan) === 0
+          ? [enqueueExplosion(data, servant, actor)] : [];
+      },
+    },
+    {
+      kind: 'entityDied', run(event) {
+        return event.target === actor && event.reason !== 'summonerDied' ? [enqueueExplosion(data, servant, actor)] : [];
+      },
+    },
+  ];
+}
+
+function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
+  const row = servantSkill(servant, '1140702');
+  return [{ kind: 'compute', run(view) {
+    const spirit = entity(view, actor);
+    if (!spirit?.hp || options(view, 'enemy').length === 0) return [];
+    if (spirit.hp <= spirit.maxHp * param(row, 4)) return explosion(data, servant, actor, true);
+    const used = counter(view, actor, breaths);
+    const stacks = Math.min(trace(data, '1407103', 1),
+      (findModifier(view, data.id, 'netherwing-breath-damage', actor)?.stacks ?? 0) + 1);
+    return [
+      { kind: 'counter', entity: actor, key: breaths, amount: 1, max: 2 },
+      ...(stacks > 0 ? [buff(view, data.id, 'netherwing-breath-damage', '燃过后的重量', actor, [
+        { stat: 'all_dmg', amount: stacks * trace(data, '1407103', 0) },
+      ], { stacks, lifetime: { entity: actor, turns: 1, firstTurn: spirit.turns, boundary: 'end' } })] : []),
+      { kind: 'loseHp', source: actor, target: actor, amount: spirit.maxHp * param(row, 0), floor: 1 },
+      { kind: 'compute', run(next) {
+        const targets = options(next, 'enemy').map(entry => entry.id);
+        const hit: Hit = {
+          targets, scaling: { entity: data.id, stat: 'hp', ratio: param(row, 1 + used) / 10 },
+          toughness: (row.toughness?.[1] ?? 0) / 10,
+        };
+        return [dragonStrike(data, actor, row, Array<Hit>(10).fill(hit))];
+      } },
+      { kind: 'compute', run: next => living(next, 'enemy').length === 0 ? [{ kind: 'waveBoundary' }] : [] },
+      { kind: 'choose', label: '燎尽黯泽的焰息·继续或结束', input: 'player', ultimateWindow: 'interrupt',
+        options(next) {
+          const current = entity(next, actor);
+          if (!current?.hp || options(next, 'enemy').length === 0) return [];
+          const nextMove = current.hp <= current.maxHp * param(row, 4)
+            ? servantSkill(servant, '1140712') : row;
+          const continuation = { id: 'continue', label: nextMove.name ?? '继续' };
+          return counter(next, actor, lifespan) > 0 ? [continuation, { id: 'end', label: '结束焰息' }] : [continuation];
+        },
+        select: choice => choice === 'continue' ? [breathUse(data, servant, actor)] : [],
+        onEmpty: () => [],
+      },
+    ];
+  } }];
+}
+
+function breathUse(data: PlayerData, servant: ServantData, actor: string): Step {
+  return { kind: 'skillUse', use: {
+    actor, skill: 'skill', category: 'skill', execute: () => breath(data, servant, actor),
+  } };
+}
+
+function castoriceAttack(data: PlayerData, servant: ServantData, view: BattleView, target?: string): Step[] {
+  const spirit = dragon(view, data.id, servant);
+  const row = skill(data, spirit ? 'enhancedSkill' : 'skill');
+  const targets = options(view, 'enemy').map(entry => entry.id);
+  const damage = (ids: readonly string[], ratio: number, toughness: number): Hit => ({
+    targets: ids, scaling: { stat: 'hp', ratio }, toughness,
+  });
+  if (!spirit && target !== undefined) {
+    const adjacent = formationNeighbors(view.entities, 'enemy', target).map(({ definition }) => definition.id);
+    return [hpLoss(data, servant, param(row, 0)), { kind: 'attack', attack: {
+      actor: data.id, label: row.name ?? '缄默，幽蝶之轻抚', category: 'skill', element: data.element, followUpTarget: target,
+      hits: [damage([target], param(row, 1), row.toughness?.[0] ?? 0),
+        damage(adjacent, param(row, 2), row.toughness?.[2] ?? 0)],
+    } }];
+  }
+  if (!spirit) return [];
+  const toughness = (row.toughness?.[1] ?? 0) / 2;
+  return [
+    hpLoss(data, servant, param(row, 0)),
+    dragonStrike(data, spirit.definition.id, row, [{ targets,
+      scaling: { entity: data.id, stat: 'hp', ratio: param(row, 2) }, toughness }]),
+    { kind: 'attack', attack: { actor: data.id, label: row.name ?? '骸爪，冥龙之环拥', category: 'skill',
+      element: data.element, hits: [damage(targets, param(row, 1), toughness)] } },
+  ];
+}
+
+export function castoriceTechnique(data: PlayerData): Step[] {
+  return [{ kind: 'counter', entity: data.id, key: techniqueReady, amount: 1, set: true }];
+}
+
+export function castoriceEntry(data: PlayerData, servant: ServantData, openingAttack: boolean, worldLevel?: number): Step[] {
+  const technique = skill(data, 'technique');
+  return [{ kind: 'compute', run(view) {
+    const limit = newbudLimit(view, worldLevel);
+    if (limit === undefined) return [{ kind: 'unsupported', reason: '新蕊上限需要均衡等级' }];
+    if (!openingAttack || counter(view, data.id, techniqueReady) === 0)
+      return gainNewbud(view, data.id, limit * param(technique, 3), limit, data.id);
+    return [
+      { kind: 'counter', entity: data.id, key: techniqueReady, amount: 0, set: true },
+      summon(data, servant, param(technique, 1), worldLevel),
+      hpLoss(data, servant, param(technique, 0)),
+    ];
+  } }];
+}
+
+export function castoriceProfiles(data: PlayerData, servant: ServantData, worldLevel?: number): readonly EntityProfile[] {
+  const standard = skill(data, 'skill');
+  const enhanced = skill(data, 'enhancedSkill');
+  const ultimate = skill(data, 'ultimate');
+  const dragonBasic = servantSkill(servant, '1140701');
+  const dragonSkill = servantSkill(servant, '1140702');
+  const cost = (row: SkillData) => row.cost === undefined || row.cost < 0 ? 1 : row.cost;
+  function pay(row: SkillData): Step[] {
+    return [{ kind: 'points', actor: data.id, amount: -cost(row) }];
+  }
+  return [{
+    id: data.id,
+    listeners: () => ownerListeners(data, servant, worldLevel),
+    activateUltimate(view, owner, source) {
+      const limit = newbudLimit(view, worldLevel);
+      return limit === undefined ? [] : [
+        { kind: 'counter', entity: owner, key: newbud, amount: limit, set: true, resource: { source } },
+      ];
+    },
+    inspection(owner, subject, view) {
+      const max = owner === subject ? newbudLimit(view, worldLevel) : undefined;
+      return max === undefined ? {} : { resources: [
+        { id: newbud, name: '新蕊', holder: owner, value: counter(view, owner, newbud), max },
+      ] };
+    },
+    skills: [
+      basic(data, [0.2, 0.8], 'hp'),
+      { id: 'skill', name: standard.name ?? '缄默，幽蝶之轻抚', category: 'skill', copyable: true,
+        legal: view => view.points >= cost(standard) && !dragon(view, data.id, servant),
+        targets: view => options(view, 'enemy'), pay: () => pay(standard),
+        plan: (view, _actor, target) => castoriceAttack(data, servant, view, target) },
+      { id: 'enhancedSkill', name: enhanced.name ?? '骸爪，冥龙之环拥', category: 'skill', copyable: true,
+        legal: view => view.points >= cost(enhanced) && !!dragon(view, data.id, servant) && options(view, 'enemy').length > 0,
+        pay: () => pay(enhanced), plan: view => castoriceAttack(data, servant, view) },
+      { id: 'ultimate', name: ultimate.name ?? '亡喉怒哮，苏生之颂铃', category: 'ultimate',
+        legal(view) {
+          const limit = newbudLimit(view, worldLevel);
+          return limit !== undefined && counter(view, data.id, newbud) >= limit && !findModifier(view, data.id, field, data.id);
+        },
+        pay(view) {
+          const limit = newbudLimit(view, worldLevel);
+          const percent = limit === undefined ? 0 : Math.floor(counter(view, data.id, overflow) * 100 / limit + 0.0001);
+          return [
+            { kind: 'counter', entity: data.id, key: summonOverflow, amount: percent, set: true },
+            { kind: 'counter', entity: data.id, key: newbud, amount: 0, set: true, resource: { source: data.id } },
+            { kind: 'counter', entity: data.id, key: overflow, amount: 0, set: true, resource: { source: data.id } },
+          ];
+        },
+        plan: () => [summon(data, servant, 1, worldLevel)] },
+    ],
+  }, {
+    id: servant.id,
+    listeners: actor => dragonListeners(data, servant, actor),
+    skills: [
+      { id: 'basic', name: dragonBasic.name ?? '擘裂冥茫的爪痕', category: 'basic',
+        legal: view => options(view, 'enemy').length > 0,
+        plan: (view, actor) => [dragonStrike(data, actor, dragonBasic, [{
+          targets: options(view, 'enemy').map(entry => entry.id),
+          scaling: { entity: data.id, stat: 'hp', ratio: param(dragonBasic, 0) },
+          toughness: dragonBasic.toughness?.[1] ?? 0,
+        }])] },
+      { id: 'skill', name: dragonSkill.name ?? '燎尽黯泽的焰息', category: 'skill', managesUses: true,
+        legal: view => options(view, 'enemy').length > 0, plan: (_view, actor) => [breathUse(data, servant, actor)] },
+    ],
+  }];
+}

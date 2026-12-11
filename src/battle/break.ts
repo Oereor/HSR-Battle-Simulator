@@ -98,15 +98,16 @@ export function resolveBreak(
   const damageContext = { actor, target, element, kind: delayed?.kind ?? 'direct' } as const;
   const targetTerms = targetDamageTerms(view, target, element);
   const adjustments = view.entities.flatMap(({ definition, hp }) => {
-    const read = profiles.get(definition.profile)?.breakDamage;
-    return hp > 0 && read ? [read(damageContext, view, definition.id)] : [];
+    const profile = hp > 0 ? profiles.get(definition.profile) : undefined;
+    return profile ? [profile, ...(profile.behaviors ?? [])].flatMap(({ breakDamage }) =>
+      breakDamage ? [breakDamage(damageContext, view, definition.id)] : []) : [];
   });
   const common = {
     attackerLevel, maxToughness, breakEffect, defense: getDefense(defense),
     resistance: {
       base: defender.definition.resistances?.[element] ?? 0,
       boosts: damageTerms(...targetTerms.map((term) => term.resistanceBoost)),
-      reductions: damageTerms(...targetTerms.map((term) => term.resistanceReduction)),
+      reductions: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.resistanceReduction)),
     },
     vulnerabilities: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.vulnerabilities)),
     reductions: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.reductions)),

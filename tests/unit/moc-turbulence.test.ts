@@ -1,0 +1,63 @@
+import { expect, it } from 'vitest';
+import remembrance from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
+import { mocTurbulence, mocTurbulenceProfiles, punchline, turbulenceOpening } from '../../src/battle/profiles/moc-turbulence.js';
+import { BattleRuntime } from '../../src/battle/runtime.js';
+import type { BattleDefinition, DamageTrace, EntityDefinition, Fact } from '../../src/battle/types.js';
+
+const aha = remembrance.turbulence.aha;
+
+function actor(id: string, team: 'ally' | 'enemy', position: number): EntityDefinition {
+  const split = (white: number) => ({ mode: 'split' as const, white, convertible: white, converted: 0 });
+  return {
+    id, name: id, profile: id, team, slot: position, level: 95, natural: team === 'ally',
+    ...(team === 'ally' ? { energyMax: 100 } : {}),
+    stats: {
+      hp: split(100_000), def: split(1149.9999), spd: split(50),
+      sp_rate: { mode: 'total', effective: 0.25 },
+    },
+  };
+}
+
+it('轮次奖金以 20 笑点发起阿哈的十段弹射并保留场地笑点', () => {
+  const ally = actor('ally', 'ally', 1);
+  const first = actor('first', 'enemy', 1);
+  const second = { ...actor('second', 'enemy', 2), toughness: 60 };
+  const definition: BattleDefinition = {
+    id: 'turbulence-test', version: '1', entities: [ally, first, second], points: 3, pointLimit: 5,
+    fieldListeners: mocTurbulence(5),
+    opening: [...turbulenceOpening(aha), { kind: 'fieldResource', key: punchline, amount: 25 }],
+    profiles: [...mocTurbulenceProfiles(aha, 20), { id: ally.id, skills: [
+      { id: 'basic', name: '普攻', category: 'basic', plan: () => [] },
+    ] }, { id: first.id, skills: [] }, { id: second.id, skills: [] }],
+  };
+  const battle = new BattleRuntime(definition, { mode: 'observed' });
+  function choose(label: string, selected: string) {
+    const snapshot = battle.advance();
+    expect(snapshot.av).toBe(150);
+    expect(snapshot.status, snapshot.diagnostic).toBe('waiting');
+    const { window } = snapshot;
+    expect(window).toMatchObject({ kind: 'decision', label });
+    if (!window) throw new Error('Missing Aha test input');
+    battle.submit(window.id, selected);
+  }
+  choose('要有笑声·弹射 1·阵营', 'no');
+  choose('要有笑声·弹射 1·敌方目标', first.id);
+  choose('要有笑声·弹射 2·阵营', 'no');
+  choose('要有笑声·弹射 2·敌方目标', second.id);
+  for (let i = 3; i <= 10; i++) choose(`要有笑声·弹射 ${i}·阵营`, 'yes');
+
+  const snapshot = battle.advance();
+  expect(snapshot.fieldResources?.[punchline]).toBe(25);
+  expect(snapshot.entities.find(({ definition: { id } }) => id === ally.id)).toMatchObject({ hp: 99_992, energy: 20 });
+  const history = battle.history();
+  const hits = history.filter(({ kind, label }) => kind === 'damage' && label === '要有笑声')
+    .map(({ detail }) => detail as DamageTrace);
+  expect(hits.map(({ target }) => target)).toEqual([first.id, second.id, ...Array<string>(8).fill(ally.id)]);
+  expect(hits.slice(0, 2).map(hit => Math.trunc(hit.result.damage))).toEqual([25375, 22838]);
+  expect(Math.trunc(hits.slice(0, 2).reduce((total, hit) => total + hit.result.damage, 0))).toBe(48214);
+  const targetDecisions = history.filter(({ kind, label }) => kind === 'decision' && label.startsWith('要有笑声·弹射'));
+  expect(targetDecisions).toHaveLength(20);
+  expect(targetDecisions.filter(({ label }) => label.endsWith('·阵营'))).toHaveLength(10);
+  expect(history.some(({ kind, label, detail }) =>
+    kind === 'event' && label === 'attackEnded' && (detail as Fact).actor === 'aha')).toBe(false);
+});

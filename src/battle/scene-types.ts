@@ -21,16 +21,43 @@ export interface PlayerData {
   readonly eidolon: number;
   readonly form: number;
   readonly element: Element;
-  readonly energyMax: number;
+  readonly energyMax?: number;
+  readonly path: string;
+  readonly promotion: number;
   readonly properties: readonly PropertyContribution[];
   readonly stats: Readonly<Record<string, number>>;
-  readonly lightCone: { readonly id: number; readonly rank: number; readonly level: number; readonly params: readonly number[] };
+  readonly lightCone?: LightConeData;
+  readonly relics: readonly RelicInstance[];
   readonly relicSets: readonly { readonly id: number; readonly count: number;
-    readonly bonuses: readonly { readonly required: number; readonly params: readonly number[] }[] }[];
+    readonly bonuses: readonly { readonly required: number; readonly ability?: string; readonly params: readonly number[] }[] }[];
   readonly skills: Readonly<Record<string, SkillData>>;
-  readonly traces: unknown;
+  readonly traces: readonly { readonly pointId: string; readonly rawLevel: number }[];
   readonly ranks: Readonly<Record<string, readonly number[]>>;
   readonly traceParameters: Readonly<Record<string, readonly number[]>>;
+}
+
+export interface LightConeData {
+  readonly id: number;
+  readonly rank: number;
+  readonly level: number;
+  readonly path?: string;
+  readonly params: readonly number[];
+}
+
+export interface RelicInstance {
+  readonly tid: string;
+  readonly type: number;
+  readonly level: number;
+  readonly mainAffixId: number;
+  readonly subAffixes: readonly { readonly affixId: number; readonly cnt: number; readonly step: number }[];
+}
+
+export interface ServantData {
+  readonly id: string;
+  readonly servantId: number;
+  readonly hpInherit?: unknown;
+  readonly speedInherit?: unknown;
+  readonly skills: Readonly<Record<string, SkillData>>;
 }
 
 export interface EnemyData {
@@ -57,6 +84,5 @@ export interface WaveOneData {
   readonly players: readonly PlayerData[];
   readonly enemies: readonly EnemyData[];
   readonly summon: EnemyData;
-  readonly servant: { readonly id: string; readonly servantId: number; readonly hpInherit?: unknown;
-    readonly speedInherit?: unknown; readonly skills: Readonly<Record<string, SkillData>> };
+  readonly servant: ServantData;
 }

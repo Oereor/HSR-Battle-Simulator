@@ -1,12 +1,13 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
-import { BattleRuntime, createWaveOneDefinition } from '../dist/headless/index.js';
+import { BattleRuntime, createScenarioDefinition, createWaveOneDefinition } from '../dist/headless/index.js';
 import { formatBattleNumber as format, formatBattleToughness as displayToughness, summarizeAttackDamage } from '../dist/headless/battle/presentation.js';
 
 const { values } = parseArgs({
   options: {
     auto: { type: 'boolean' },
+    scenario: { type: 'string' },
     observed: { type: 'boolean' },
     seed: { type: 'string', default: '1' },
     load: { type: 'string' },
@@ -15,7 +16,8 @@ const { values } = parseArgs({
   },
 });
 if (values.help) {
-  console.log('用法：node examples/wave-one.mjs [--auto | --observed] [--seed 1] [--load replay.json] [--out replay.json]');
+  console.log('用法：node examples/wave-one.mjs [--scenario archer-moc|remembrance-moc] [--auto | --observed]');
+  console.log('选项：--seed 1 --load replay.json --out replay.json');
   console.log('交互命令：:step 单步，:next 推进，:ult 终结技，:q 退出。');
 } else {
   await main();
@@ -23,7 +25,7 @@ if (values.help) {
 
 async function main() {
   if (values.auto && values.observed) throw new Error('观测模式需使用交互输入');
-  const definition = createWaveOneDefinition();
+  const definition = values.scenario ? createScenarioDefinition(values.scenario) : createWaveOneDefinition();
   const load = values.load && JSON.parse(await readFile(values.load, 'utf8'));
   const battle = load
     ? BattleRuntime.replay(definition, load.battle ?? load)
@@ -48,7 +50,7 @@ async function main() {
       const snapshot = battle.snapshot();
       displayAttacks(battle.history(), snapshot);
       display(snapshot);
-      if (battle.snapshot().status !== 'waveCleared') process.exitCode = 1;
+      if (!['waveCleared', 'scenarioCompleted', 'victory'].includes(snapshot.status)) process.exitCode = 1;
     } else {
       const snapshot = battle.snapshot();
       displayAttacks(initialHistory, snapshot);
@@ -114,13 +116,14 @@ function displayAttacks(history, snapshot, after = 0) {
   }
 }
 
-function display({ status, av, cycle, points, pointLimit, entities, window, diagnostic, requests }) {
-  console.log(`\n${status} · 轮次 ${format(cycle)} · AV ${format(av)} · 战技点 ${format(points)}/${format(pointLimit)}`);
+function display({ status, av, cycle, wave, phase, points, pointLimit, entities, window, diagnostic, requests }) {
+  console.log(`\n${status} · 第 ${wave ?? 1} 波${phase ? ` · 阶段 ${phase}` : ''} · 轮次 ${format(cycle)} · AV ${format(av)} · 战技点 ${format(points)}/${format(pointLimit)}`);
   for (const entity of entities) {
     const { name, energyMax, team, toughness } = entity.definition;
     const energy = energyMax ? ` · 能量 ${format(entity.energy)}/${format(energyMax)}` : '';
     const stance = toughness ? ` · 韧性 ${displayToughness(entity.toughness)}/${displayToughness(toughness)}` : '';
-    console.log(`${team === 'ally' ? '我方' : '敌方'} ${name} · HP ${format(entity.hp)}/${format(entity.maxHp)}${energy}${stance}`);
+    const side = { ally: '我方', enemy: '敌方', neutral: '场地' }[team];
+    console.log(`${side} ${name} · HP ${format(entity.hp)}/${format(entity.maxHp)}${energy}${stance}`);
   }
   for (const request of requests) console.log(`${request.label} · ${request.stage} · ${request.id}`);
   if (diagnostic) console.log(diagnostic);
@@ -142,6 +145,9 @@ function choose(battle, snapshot) {
     if (window.actor === 'archer' && points >= 2 && available.has('skill')) return 'skill';
     if (window.actor === 'sparkle' && points >= 3 && available.has('skill')) return 'skill';
     if (window.actor === 'cerydra' && points >= 4 && available.has('skill')) return 'skill';
+    if (window.actor === 'castorice' && available.has('enhancedSkill')) return 'enhancedSkill';
+    if (['castorice', 'evernight', 'cyrene'].includes(window.actor) && points >= 2 && available.has('skill')) return 'skill';
+    if (window.actor?.startsWith('netherwing:') && available.has('skill')) return 'skill';
     if (available.has('basic')) return 'basic';
   }
   if (window.kind === 'target') {

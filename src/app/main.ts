@@ -1,4 +1,5 @@
 import example from '../../examples/basic-damage.json' with { type: 'json' };
+import { battleScenarios, createScenarioDefinition } from '../battle/scene.js';
 import { assertDamageRequest, calculateDamage } from '../index.js';
 import type { DamageRequest, DamageResult } from '../index.js';
 import { button, element, labeled, numberField, textField } from './controls.js';
@@ -202,7 +203,7 @@ function mountViews(host: HTMLElement): void {
     if (isBattle && !loading && !loaded) {
       loading = true;
       void import('./battle.js').then(({ mountBattleInspector }) => {
-        mountBattleInspector(inspector);
+        mountBattleInspector(inspector, { scenarios: battleScenarios, createDefinition: createScenarioDefinition });
         loaded = true;
       }).catch((error: unknown) => {
         const message = element('p', error instanceof Error ? error.message : String(error), 'error');

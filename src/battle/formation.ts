@@ -16,6 +16,7 @@ export function isFormationTarget(entity: EntityState): boolean {
 
 export function isFormationOccupant(entity: EntityState): boolean {
   const { definition, departed } = entity;
+  if (definition.occupiesFormation === false) return false;
   return isPresent(entity) || (definition.team === 'ally' && !departed && definition.occupiesAfterDeath !== false);
 }
 

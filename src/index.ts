@@ -16,7 +16,15 @@ export type {
   StatSeed, StatSeedSource, StatSnapshot, StatTarget, StatView, TotalStatSeed, WhiteStatKey,
 } from './stat/types.js';
 export { BattleRuntime } from './battle/runtime.js';
-export { createWaveOneDefinition, waveOneProvenance } from './battle/scene.js';
+export { battleScenarios, createScenarioDefinition, createWaveOneDefinition, waveOneProvenance } from './battle/scene.js';
+export { composeBuild, composeScenario, ProfileRegistry } from './battle/composition.js';
+export { profileRegistry } from './battle/profiles/allies.js';
+export type { CharacterDefinition, OpeningChoice, PartyMember } from './battle/composition.js';
+export type { LightConeData, PlayerData, RelicInstance, ServantData } from './battle/scene-types.js';
+export type { BattleCheckpointSummary, EntityInspection, InspectedAttribute, InspectionContribution, InspectionEffect,
+  InspectionResource } from './battle/inspection.js';
+export { compareObservations, projectSimulationPoints } from './battle/verification.js';
+export type { GameObservation, SemanticAnchor, SimulationPoint, VerificationReport } from './battle/verification.js';
 export type { BattleOptions, BattleReplay, ReplayInput } from './battle/runtime.js';
 export type {
   ActionHistoryRow, ActionKind, ActionOrderProjection, ActionOrderRelation, BattleCheckpoint, NaturalActionGroup, TimelineAdjustment, UltimateOption,

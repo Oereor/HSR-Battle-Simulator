@@ -3,8 +3,8 @@ import type { LiveContribution, StatKey } from '../../../stat/types.js';
 import { formationOccupants, formationPosition } from '../../formation.js';
 import type { PlayerData, SkillData, WaveOneData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Listener, Step } from '../../types.js';
-import { cleanDebuffs, meritUse } from './cerydra.js';
-import { basic, buff, cone, counter, duration, entity, findModifier, grantEnergy, living, modifierId, options, param, rank, set, skill, trace } from './shared.js';
+import { cleanDebuffs } from './shared.js';
+import { activeTrace, basic, buff, counter, duration, energyMax, entity, findModifier, grantEnergy, living, modifierId, options, param, rank, skill, trace } from './shared.js';
 
 type Servant = WaveOneData['servant'];
 
@@ -49,18 +49,13 @@ function healingBuffs(view: BattleView, data: PlayerData, holder: string): Effec
   const speed = { entity: owner, stat: 'spd', view: 'convertible' } as const;
   const storm = 'storm-lull';
   return [
-    buff(view, owner, storm, '暴风停歇', holder, [], { live: [
+    ...(activeTrace(data, '1409103') ? [buff(view, owner, storm, '暴风停歇', holder, [], { live: [
       live(storm, 'hp', 0, [speed, { entity: holder, stat: 'hp', view: 'white' }],
         ([spd, white]) => spd! > threshold ? white! * trace(data, '1409103', 1) : 0),
       live(storm, 'heal_rate', 1, [speed], ([spd]) =>
         Math.min(trace(data, '1409103', 4), Math.floor(Math.max(0, spd! - threshold) / trace(data, '1409103', 2)))
         * trace(data, '1409103', 3)),
-    ] }),
-    buff(view, owner, 'giant-tree', '渊思寂虑的巨树', holder, [], { visible: false, live: [
-      live('giant-tree', 'heal_rate', 0, [{ ...speed, view: 'effective' }], ([spd]) =>
-        spd! >= set(data, 320, 2, 2) ? set(data, 320, 2, 4)
-          : spd! >= set(data, 320, 2, 1) ? set(data, 320, 2, 3) : 0, 'afterConversion'),
-    ] }),
+    ] })] : []),
   ];
 }
 
@@ -69,24 +64,30 @@ function smile(view: BattleView, data: PlayerData, holder: string): Effect {
     [{ stat: 'crit_rate', amount: trace(data, '1409101', 0) }], { visible: false });
 }
 
-export function hyacineOpening(data: PlayerData, useTechnique = true): Step[] {
-  const technique = skill(data, 'technique');
+export function hyacinePassive(data: PlayerData): Step[] {
   return [
     { kind: 'compute', run: view => [
-      buff(view, data.id, 'soft-thunder', '雷雨轻柔', data.id,
-        [{ stat: 'effect_res', amount: trace(data, '1409102', 0) }]),
-      smile(view, data, data.id),
+      ...(activeTrace(data, '1409102') ? [buff(view, data.id, 'soft-thunder', '雷雨轻柔', data.id,
+        [{ stat: 'effect_res', amount: trace(data, '1409102', 0) }])] : []),
+      ...(activeTrace(data, '1409101') ? [smile(view, data, data.id)] : []),
       ...healingBuffs(view, data, data.id),
     ] },
-    ...(useTechnique ? [{
-      kind: 'compute' as const, run: (view: BattleView) => living(view, 'ally').map(member =>
+  ];
+}
+
+export function hyacineOpening(data: PlayerData): Step[] {
+  const technique = skill(data, 'technique');
+  return [
+    {
+      kind: 'compute', run: view => living(view, 'ally').map(member =>
         healTarget(data, data.id, member.definition.id, param(technique, 0), param(technique, 1))),
-    }, {
-      kind: 'compute' as const, run: (view: BattleView) => living(view, 'ally').map(member =>
+    },
+    {
+      kind: 'compute', run: view => living(view, 'ally').map(member =>
         buff(view, data.id, 'sunny-day', '天气正好，万物可爱！', member.definition.id,
           [{ stat: 'hp', amount: param(technique, 2), operation: 'whiteRatio' }],
           { lifetime: duration(view, member.definition.id, param(technique, 3)) })),
-    }] : []),
+    },
   ];
 }
 
@@ -119,9 +120,9 @@ function summon(data: PlayerData, servant: Servant): Step {
       { kind: 'batch', effects: [
         { kind: 'counter', entity: data.id, key: 'ica-generations', amount: 1 },
         { kind: 'spawn', entity: {
-          id, profile: 'ica', team: 'ally', name: '小伊卡', slot: 5, level: data.level,
+          id, profile: servant.id, team: 'ally', name: '小伊卡', slot: 5, level: data.level, element: data.element,
           stats, summoner: data.id, position, occupiesAfterDeath: false, natural: false, immuneToDebuffs: true,
-          panelEnergyMax: data.energyMax, hitEnergyToSummoner: true,
+          panelEnergyMax: energyMax(data), hitEnergyToSummoner: true,
         } },
         ...(reserve > 0 ? [
           { kind: 'counter' as const, entity: id, key: 'ica-healing', amount: reserve, set: true },
@@ -151,25 +152,10 @@ function afterRain(data: PlayerData, row: SkillData): Step {
   } };
 }
 
-function lightConeUse(data: PlayerData): Step {
-  return { kind: 'compute', run: view => {
-    const ratio = cone(data, 1);
-    let consumed = 0;
-    const effects: Effect[] = living(view, 'ally').map(member => {
-      const amount = Math.max(0, Math.min(member.hp - 1, member.hp * ratio));
-      consumed += amount;
-      return { kind: 'loseHp', source: data.id, target: member.definition.id, amount, floor: 1 };
-    });
-    effects.push({ kind: 'counter', entity: data.id, key: 'cone-hp', amount: consumed });
-    return [{ kind: 'batch', effects }];
-  } };
-}
-
 function healingSkill(data: PlayerData, servant: Servant, ultimate: boolean): Step[] {
   const row = skill(data, ultimate ? 'ultimate' : 'skill');
   return [
-    ...(ultimate ? [] : [{ kind: 'points' as const, actor: data.id, amount: -(row.cost ?? 0) }]),
-    lightConeUse(data), summon(data, servant),
+    summon(data, servant),
     { kind: 'compute', run: view => living(view, 'ally').flatMap(member =>
       cleanDebuffs(view, member.definition.id, 'debuff', trace(data, '1409102', 1))) },
     { kind: 'compute', run: view => living(view, 'ally').map(({ definition }) => {
@@ -194,17 +180,9 @@ function clearBuffTurns(view: BattleView, id: string): Effect[] {
 function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
   const row = servantSkill(servant, '1140901');
   return [
-    { kind: 'compute', run: view => [
-      ...living(view, 'enemy').map(target => buff(view, data.id, 'cone-vulnerability', '愿虹光永驻天空',
-        target.definition.id, [], {
-          lifetime: duration(view, target.definition.id, cone(data, 4)),
-          damageTaken: { vulnerabilities: cone(data, 3) },
-        })),
-    ] },
-    { kind: 'compute', run: view => {
+    { kind: 'skillUse', use: { actor, skill: 'servant-skill', category: 'extra', execute: view => {
       if (!entity(view, actor)?.hp) return [];
       const cumulative = counter(view, data.id, 'ica-healing') + counter(view, actor, 'ica-healing');
-      const lost = counter(view, data.id, 'cone-hp');
       const targets = options(view, 'enemy').map(target => target.id);
       return [
         { kind: 'batch', effects: [
@@ -215,15 +193,9 @@ function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
           element: 'wind', killEnergy: { recipient: data.id, baseAmount: 10 },
           hits: [{ targets, flat: cumulative * param(row, 0), toughness: row.toughness?.[1] ?? 0 }] } },
         ...grantEnergy(data.id, row, actor),
-        ...(lost > 0 ? [{ kind: 'compute' as const, run: (next: BattleView): Step[] => [
-          { kind: 'attack', attack: { actor, label: '愿虹光永驻天空·附加伤害', category: 'extra', element: 'wind',
-            damageKind: 'additional', hits: [{ targets: targets.filter(id => (entity(next, id)?.hp ?? 0) > 0),
-              flat: lost * cone(data, 5) }] } },
-          { kind: 'counter', entity: data.id, key: 'cone-hp', amount: 0, set: true },
-        ] }] : []),
-        { kind: 'compute', run: next => clearBuffTurns(next, actor) },
       ];
-    } },
+    } } },
+    { kind: 'compute', run: next => clearBuffTurns(next, actor) },
   ];
 }
 
@@ -257,11 +229,6 @@ function pointSpeed(view: BattleView, data: PlayerData, id: string): Effect {
     { lifetime: duration(view, id, rank(data, '140902', 1)) });
 }
 
-function rainfallCrit(view: BattleView, data: PlayerData, target: string, parent: string): Effect {
-  return buff(view, data.id, 'rainfall-crit', '烈阳惊雷的女武神', target,
-    [{ stat: 'crit_dmg', amount: set(data, 125, 4, 1) }], { parent });
-}
-
 function healingListener(data: PlayerData, event: Fact, view: BattleView): Effect[] {
   if (!event.actor || !event.target || event.nominalAmount === undefined) return [];
   const source = entity(view, event.actor);
@@ -277,18 +244,6 @@ function healingListener(data: PlayerData, event: Fact, view: BattleView): Effec
       [{ stat: 'all_dmg', amount: stacks * param(talent, 2) }], {
         stacks, lifetime: duration(view, holder, param(talent, 3)),
       }));
-  }
-  const last = entity(view, data.id)?.turns ?? 0;
-  if (event.target !== data.id && event.target !== spirit?.definition.id &&
-      counter(view, data.id, 'rainfall-turn') !== last + 1) {
-    const parent = modifierId(view, data.id, 'rainfall', data.id);
-    effects.push(
-      { kind: 'counter', entity: data.id, key: 'rainfall-turn', amount: last + 1, set: true },
-      buff(view, data.id, 'rainfall', '甘霖', data.id,
-        [{ stat: 'spd', amount: set(data, 125, 4, 0), operation: 'whiteRatio' }],
-        { lifetime: duration(view, data.id, set(data, 125, 4, 2)) }),
-      ...living(view, 'ally').map(member => rainfallCrit(view, data, member.definition.id, parent)),
-    );
   }
   return effects;
 }
@@ -310,11 +265,12 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
         const target = event.target;
         const spawned = target ? entity(view, target)?.definition : undefined;
         if (!target || spawned?.team !== 'ally') return [];
-        const rainfall = findModifier(view, data.id, 'rainfall', data.id);
-        const effects = rainfall ? [rainfallCrit(view, data, target, rainfall.id)] : [];
-        if (spawned.profile !== 'ica' || spawned.summoner !== data.id) return effects;
+        if (spawned.profile !== servant.id || spawned.summoner !== data.id) return [];
         const rain = findModifier(view, data.id, 'after-rain', data.id);
-        effects.push(smile(view, data, target), ...healingBuffs(view, data, target));
+        const effects = [
+          ...(activeTrace(data, '1409101') ? [smile(view, data, target)] : []),
+          ...healingBuffs(view, data, target),
+        ];
         if (rain) effects.push(afterRainHp(view, data, skill(data, 'ultimate'), target, rain.id));
         return effects;
       },
@@ -384,18 +340,25 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
   ];
 }
 
-export function hyacineProfiles(data: PlayerData, servant: Servant, cerydra: PlayerData): EntityProfile[] {
-  const basicMove = basic(data, undefined, 'hp', 0, (view, actor) => meritUse(view, cerydra, actor));
+export function hyacineProfiles(data: PlayerData, servant: Servant): EntityProfile[] {
+  const basicMove = basic(data, undefined, 'hp');
   return [{
     id: data.id,
     listeners: () => listeners(data, servant),
     skills: [
-      { ...basicMove, plan: (...args) => [lightConeUse(data), ...basicMove.plan(...args)] },
+      basicMove,
       { id: 'skill', name: skill(data, 'skill').name ?? '爱在虹光洒落时', category: 'skill',
         legal: view => view.points >= (skill(data, 'skill').cost ?? 0),
+        pay: (_view, actor) => [{ kind: 'points', actor, amount: -(skill(data, 'skill').cost ?? 0) }],
         plan: () => healingSkill(data, servant, false) },
       { id: 'ultimate', name: skill(data, 'ultimate').name ?? '飞入晨昏的我们', category: 'ultimate',
-        energyCost: data.energyMax, plan: () => healingSkill(data, servant, true) },
+        energyCost: energyMax(data), plan: () => healingSkill(data, servant, true) },
     ],
-  }, { id: 'ica', skills: [] }];
+  }, { id: servant.id, skills: [], inspection: (owner, subject, view) => owner === subject ? {
+    resources: [{
+      id: 'cumulative-healing', name: '累计治疗', holder: owner,
+      value: counter(view, data.id, 'ica-healing') + counter(view, owner, 'ica-healing'),
+      display: 'integer',
+    }],
+  } : {} }];
 }

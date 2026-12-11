@@ -1,6 +1,6 @@
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Listener, Step } from '../../types.js';
-import { attack, basic, buff, cone, counter, duration, entity, findModifier, grantEnergy, living, modifierId, options, param, priest, set, skill, trace } from './shared.js';
+import { activeTrace, attack, basic, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier, grantEnergy, living, modifierId, options, param, skill, trace } from './shared.js';
 
 export function meritTarget(view: BattleView, source: string): string | undefined {
   const target = view.modifiers.find(entry => entry.source === source && entry.key === 'military-merit')?.holder;
@@ -33,10 +33,6 @@ function title(view: BattleView, cerydra: PlayerData, target: string): Effect {
   return buff(view, cerydra.id, 'peerage', '爵位', target, [], { parent });
 }
 
-export function cleanDebuffs(view: BattleView, target: string, key: 'control' | 'debuff', count: number): Effect[] {
-  return view.modifiers.filter(modifier => modifier.holder === target && modifier.values?.[key] === 1)
-    .slice(0, count).map(modifier => ({ kind: 'removeModifier', id: modifier.id, reason: 'dispelled' }));
-}
 
 function promotion(view: BattleView, cerydra: PlayerData): Effect[] {
   const target = meritTarget(view, cerydra.id);
@@ -49,7 +45,7 @@ function promote(cerydra: PlayerData): Step {
   return { kind: 'compute', run: view => promotion(view, cerydra) };
 }
 
-export function finishRaid(view: BattleView, cerydra: PlayerData, target: string): Step[] {
+function finishRaid(view: BattleView, cerydra: PlayerData, target: string): Step[] {
   const militaryTitle = findModifier(view, cerydra.id, 'peerage', target);
   if (!militaryTitle) return [];
   return [
@@ -62,15 +58,17 @@ export function finishRaid(view: BattleView, cerydra: PlayerData, target: string
   ];
 }
 
-export function meritUse(view: BattleView, cerydra: PlayerData, actor: string, copied = false): Effect[] {
+function meritUse(view: BattleView, cerydra: PlayerData, actor: string, copied = false): Effect[] {
   if (meritTarget(view, cerydra.id) !== actor || !(entity(view, cerydra.id)?.hp)) return [];
   return [
     ...(!copied && counter(view, cerydra.id, 'raid') === 0 ? [charge(cerydra, param(skill(cerydra, 'talent'), 0))] : []),
-    { kind: 'energy', entity: cerydra.id, amount: trace(cerydra, '1412103', 0) },
+    ...(activeTrace(cerydra, '1412103') ? [
+      { kind: 'energy' as const, entity: cerydra.id, amount: trace(cerydra, '1412103', 0) },
+    ] : []),
   ];
 }
 
-export function train(view: BattleView, cerydra: PlayerData, target: string, paid: boolean): Step[] {
+export function train(view: BattleView, cerydra: PlayerData, target: string, paid = false): Step[] {
   const row = skill(cerydra, 'skill');
   const prior = meritTarget(view, cerydra.id);
   const previous = view.modifiers.find(item => item.key === 'military-merit' && item.source === cerydra.id);
@@ -84,9 +82,9 @@ export function train(view: BattleView, cerydra: PlayerData, target: string, pai
         { kind: 'counter' as const, entity: cerydra.id, key: 'military-charge', amount: 0, set: true },
       ] : []),
       merit(view, cerydra, target),
-      ...[...new Set([cerydra.id, target])].map(holder => buff(view, cerydra.id, 'conqueror', '征服者', holder,
-        [{ stat: 'spd', amount: speed }], { lifetime: duration(view, holder, turns) })),
-      priest(view, cerydra, target),
+      ...(activeTrace(cerydra, '1412103') ? [...new Set([cerydra.id, target])].map(holder =>
+        buff(view, cerydra.id, 'conqueror', '征服者', holder,
+          [{ stat: 'spd', amount: speed }], { lifetime: duration(view, holder, turns) })) : []),
       charge(cerydra, param(row, 1)),
     ] },
     ...grantEnergy(cerydra.id, row),
@@ -131,7 +129,7 @@ function listeners(cerydra: PlayerData): readonly Listener[] {
     },
     {
       kind: 'skillStarted', run(event, view) {
-        if (event.category !== 'ultimate' || event.actor !== meritTarget(view, unit) ||
+        if (!activeTrace(cerydra, '1412102') || event.category !== 'ultimate' || event.actor !== meritTarget(view, unit) ||
             counter(view, unit, 'seer') !== 0 || counter(view, unit, 'military-charge') >= param(skill(cerydra, 'skill'), 2)) return [];
         return [charge(cerydra, trace(cerydra, '1412102', 0)),
           { kind: 'counter', entity: unit, key: 'seer', amount: 1, set: true }];
@@ -140,7 +138,7 @@ function listeners(cerydra: PlayerData): readonly Listener[] {
   ];
 }
 
-export function cerydraOpening(data: PlayerData, sparkle: PlayerData, first: string): Step {
+export function cerydraPassive(data: PlayerData): Step {
   return { kind: 'compute', run: view => {
     const [source, key] = [data.id, 'advent'];
     const id = modifierId(view, source, key, source);
@@ -149,18 +147,22 @@ export function cerydraOpening(data: PlayerData, sparkle: PlayerData, first: str
     const gain = trace(data, '1412101', 2);
     const maximum = trace(data, '1412101', 3);
     return [
-      buff(view, source, key, '来者', source, [], { live: [{
+      ...(activeTrace(data, '1412101') ? [buff(view, source, key, '来者', source, [], { live: [{
         id: `${id}/crit-dmg`, source: { entity: source, effectId: key, instanceId: id },
         target: { entity: source, stat: 'crit_dmg' }, stage: 'conversion',
         reads: [{ entity: source, stat: 'atk', view: 'convertible' }],
         evaluate: ([attack = threshold]) => Math.min(maximum, Math.floor(Math.max(0, attack - threshold) / interval) * gain),
-      }] }),
-      buff(view, source, 'seer', '见者', source, [{ stat: 'crit_rate', amount: 1 }]),
-      buff(view, source, 'lushaka', '沉陆海域露莎卡', first,
-        [{ stat: 'atk', amount: set(data, 317, 2, 1), operation: 'whiteRatio' }]),
-      ...[data.id, sparkle.id].map(holder => buff(view, source, 'bloom', '芳华待灼', holder,
-        [{ stat: 'crit_dmg', amount: cone(data, 1) }])),
+      }] })] : []),
+      ...(activeTrace(data, '1412102') ? [buff(view, source, 'seer', '见者', source,
+        [{ stat: 'crit_rate', amount: 1 }])] : []),
     ];
+  } };
+}
+
+export function cerydraOpening(data: PlayerData, target: string): Step {
+  return { kind: 'skillUse', use: {
+    actor: data.id, skill: 'skill', category: 'skill', target,
+    execute: (view, use) => use.target ? train(view, data, use.target) : [],
   } };
 }
 
@@ -168,13 +170,14 @@ export function cerydraProfile(cerydra: PlayerData): EntityProfile {
   const standard = skill(cerydra, 'skill');
   const ultimate = skill(cerydra, 'ultimate');
   return { id: cerydra.id, skills: [
-    basic(cerydra, undefined, 'atk', 0, (view, actor) => meritUse(view, cerydra, actor)),
+    basic(cerydra),
     { id: 'skill', name: standard.name ?? '升变，士皆可帅', category: 'skill',
       legal: view => view.points >= paramCost(standard.cost),
       targets: view => options(view, 'ally').filter(option => !entity(view, option.id)?.definition.summoner),
-      plan: (view, _actor, target) => target ? train(view, cerydra, target, true) : [],
+      pay: (_view, actor) => [{ kind: 'points', actor, amount: -paramCost(standard.cost) }],
+      plan: (view, _actor, target) => target ? train(view, cerydra, target) : [],
     },
-    { id: 'ultimate', name: ultimate.name ?? '世事如棋，四步堪杀', category: 'ultimate', energyCost: cerydra.energyMax,
+    { id: 'ultimate', name: ultimate.name ?? '世事如棋，四步堪杀', category: 'ultimate', energyCost: energyMax(cerydra),
       plan: (view, actor) => [
         { kind: 'counter', entity: actor, key: 'pursued', amount: 0, set: true },
         charge(cerydra, param(ultimate, 1)),
@@ -188,7 +191,19 @@ export function cerydraProfile(cerydra: PlayerData): EntityProfile {
         promote(cerydra),
       ],
     },
-  ], listeners: () => listeners(cerydra), hit: ({ attack: move }, view) => {
+  ], listeners: () => listeners(cerydra), skillUse: [{
+    id: 'cerydra/military-merit',
+    before: (view, use) => use.category === 'basic' || use.copyable || counter(view, cerydra.id, 'raid') > 0
+      ? meritUse(view, cerydra, use.actor, use.copied) : [],
+    copy(view, use) {
+      if (use.category !== 'skill' || counter(view, cerydra.id, 'raid') > 0 ||
+          !findModifier(view, cerydra.id, 'peerage', use.actor)) return undefined;
+      return {
+        label: '奇袭', begin: [{ kind: 'counter', entity: cerydra.id, key: 'raid', amount: 1, set: true }],
+        finish: next => finishRaid(next, cerydra, use.actor),
+      };
+    },
+  }], hit: ({ attack: move }, view) => {
     const titled = view.modifiers.find(row => row.source === cerydra.id && row.key === 'peerage' && row.holder === move.actor);
     if (!titled) return {};
     return {

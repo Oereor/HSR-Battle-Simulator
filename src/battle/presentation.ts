@@ -3,7 +3,8 @@ import type { ActionHistoryRow, ActionKind, BattleDamageTrace, ExecutionContext,
 const numbers = new Intl.NumberFormat('zh-CN', {
   maximumFractionDigits: 0, roundingMode: 'trunc', signDisplay: 'negative',
 });
-const resourceFacts = new Set<Fact['kind']>(['pointsSpent', 'pointsGained', 'energyChanged', 'hpChanged', 'toughnessChanged', 'timelineAdjusted']);
+const resourceFacts = new Set<Fact['kind']>(['pointsSpent', 'pointsGained', 'energyChanged', 'hpChanged', 'toughnessChanged',
+  'timelineAdjusted', 'resourceChanged']);
 const percentages = new Intl.NumberFormat('zh-CN', {
   style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1,
   roundingMode: 'trunc', signDisplay: 'negative',
@@ -76,7 +77,7 @@ export function projectActionHistory(history: readonly TraceEntry[], checkpoints
       row.context = event.context;
     }
     if (fact?.kind === 'battleStarted') row.label = '进战';
-    if (event.kind === 'waveCleared') row.label = '首波清除';
+    if (['waveCleared', 'waveStarted', 'phaseStarted'].includes(event.kind)) row.label = event.label;
     if (event.kind === 'defeat') row.label = '我方战败';
     if (event.kind === 'actionSuspended' || event.kind === 'actionResumed') {
       const detail = event.detail as { position: number; child?: string };

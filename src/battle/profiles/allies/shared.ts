@@ -19,20 +19,24 @@ export function param(row: SkillData, index: number): number {
 }
 
 export function trace(data: PlayerData, id: string, index: number): number {
-  return need(data.traceParameters[id]?.[index], `${data.id}/trace/${id}/${index}`);
+  return activeTrace(data, id) ? need(data.traceParameters[id]?.[index], `${data.id}/trace/${id}/${index}`) : 0;
+}
+
+export function activeTrace(data: PlayerData, id: string): boolean {
+  return data.traces.some(point => point.pointId === id && point.rawLevel > 0);
+}
+
+export function energyMax(data: PlayerData): number {
+  return need(data.energyMax, `${data.id}/energyMax`);
+}
+
+export function cleanDebuffs(view: BattleView, target: string, key: 'control' | 'debuff', count: number): Effect[] {
+  return view.modifiers.filter(modifier => modifier.holder === target && modifier.values?.[key] === 1)
+    .slice(0, count).map(modifier => ({ kind: 'removeModifier', id: modifier.id, reason: 'dispelled' }));
 }
 
 export function rank(data: PlayerData, id: string, index: number): number {
   return need(data.ranks[id]?.[index], `${data.id}/rank/${id}/${index}`);
-}
-
-export function cone(data: PlayerData, index: number): number {
-  return need(data.lightCone.params[index], `${data.id}/equipment/${data.lightCone.id}/${index}`);
-}
-
-export function set(data: PlayerData, id: number, pieces: number, index: number): number {
-  const row = data.relicSets.find(entry => entry.id === id && entry.count >= pieces);
-  return need(row?.bonuses.find(bonus => bonus.required === pieces)?.params[index], `${data.id}/relic/${id}/${pieces}/${index}`);
 }
 
 export function entity(view: BattleView, id: string) {
@@ -68,7 +72,7 @@ export interface Change {
 }
 
 export function buff(view: BattleView, source: string, key: string, name: string, holder: string, changes: readonly Change[],
-  extra: Pick<Modifier, 'lifetime' | 'stacks' | 'values' | 'live' | 'visible' | 'parent' | 'onRemove' | 'listeners' | 'damageTaken'> = {}): Effect {
+  extra: Pick<Modifier, 'lifetime' | 'stacks' | 'values' | 'live' | 'visible' | 'parent' | 'onRemove' | 'listeners' | 'damageTaken' | 'inspection'> = {}): Effect {
   const id = modifierId(view, source, key, holder);
   return { kind: 'modifier', modifier: {
     id, key, name, holder, source, ...extra,
@@ -82,14 +86,6 @@ export function buff(view: BattleView, source: string, key: string, name: string
 
 export function duration(view: BattleView, holder: string, turns: number): Lifetime {
   return { entity: holder, turns, firstTurn: (entity(view, holder)?.turns ?? 0) + 1 };
-}
-
-export function priest(view: BattleView, data: PlayerData, target: string): Effect {
-  const prior = findModifier(view, data.id, 'priest', target)?.stacks ?? 0;
-  const stacks = Math.min(prior + 1, set(data, 121, 4, 2));
-  return buff(view, data.id, 'priest', '重循苦旅的司铎', target,
-    [{ stat: 'crit_dmg', amount: stacks * set(data, 121, 4, 0) }],
-    { stacks, lifetime: duration(view, target, set(data, 121, 4, 1)) });
 }
 
 export function pointLimitAura(view: BattleView, holder: string, name: string, delta: number): Effect[] {

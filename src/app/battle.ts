@@ -2,13 +2,15 @@ import { isFormationOccupant } from '../battle/formation.js';
 import { createWaveOneDefinition } from '../battle/scene.js';
 import { BattleRuntime } from '../battle/runtime.js';
 import { formatBattleNumber as format, formatBattlePercent as percent, formatBattleToughness as toughness, summarizeAttackDamage } from '../battle/presentation.js';
+import type { InspectionEffect } from '../battle/inspection.js';
 import type { BattleReplay } from '../battle/runtime.js';
-import type { ActionHistoryRow, ActionKind, BattleDamageTrace, BattleDefinition, BattleSnapshot, EntityState, Mode, TraceEntry } from '../battle/types.js';
+import type { ActionHistoryRow, ActionKind, BattleCheckpoint, BattleDamageTrace, BattleDefinition, BattleSnapshot, Element as DamageElement, EntityState, Mode, TraceEntry } from '../battle/types.js';
 import type { StatBreakdown } from '../stat/types.js';
 import { button, element, labeled, selectField } from './controls.js';
 
 const states: Record<BattleSnapshot['status'], string> = {
-  running: '可推进', waiting: '等待输入', waveCleared: '第一波已清除', defeat: '我方战败', blocked: '结算中止',
+  running: '可推进', waiting: '等待输入', waveCleared: '当前波已清除', defeat: '我方战败', blocked: '结算中止',
+  victory: '战斗胜利', scenarioCompleted: '已到达场景验收终点',
 };
 const statNames: Readonly<Record<string, string>> = {
   hp: '生命上限', atk: '攻击力', def: '防御力', spd: '速度',
@@ -41,10 +43,23 @@ const actionNames: Record<ActionKind, string> = {
 const avFormat = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const formatAV = (value: number) => avFormat.format(value);
 const flatStats = new Set(['hp', 'atk', 'def', 'spd']);
+const elementalStats = new Set(['physical_dmg', 'fire_dmg', 'ice_dmg', 'thunder_dmg', 'wind_dmg', 'quantum_dmg', 'imaginary_dmg']);
+const elementNames: Record<DamageElement, string> = {
+  physical: '物理', fire: '火', ice: '冰', thunder: '雷', wind: '风', quantum: '量子', imaginary: '虚数',
+};
+const effectNames: Record<InspectionEffect['kind'], string> = { buff: '增益', debuff: '负面效果', other: '其他效果' };
+const checkpointNames: Record<BattleCheckpoint['boundary'], string> = {
+  opening: '进战后', turnEnd: '自然回合结束', cycle: '轮次变化', action: '行动完成', terminal: '战斗结算',
+  input: '输入窗口', wave: '波次变化', phase: '敌方阶段变化',
+};
 
 function formatStat(stat: string, value: number | undefined): string {
   if (value === undefined) return '—';
   return flatStats.has(stat) ? format(value) : percent(value);
+}
+
+function waveLabel({ wave, phase }: BattleSnapshot): string {
+  return `第 ${wave ?? 1} 波${phase === undefined ? '' : ` · 第 ${phase} 阶段`}`;
 }
 
 interface Observation {
@@ -129,6 +144,13 @@ function hpBar(entity: EntityState): HTMLProgressElement {
   return progress;
 }
 
+function targetLabel(entity: EntityState, entities: readonly EntityState[]): string {
+  const { definition } = entity;
+  const identify = definition.summoner || entities.some(({ definition: other }) =>
+    other.id !== definition.id && other.name === definition.name);
+  return definition.name + (identify ? ` · ${definition.id}` : '');
+}
+
 function statSources(stat: StatBreakdown): HTMLDetailsElement {
   const result = element('details');
   const source = stat.seed.sources ?? [];
@@ -206,15 +228,24 @@ function readExchange(text: string): { replay: BattleReplay; observations: Obser
   return { replay: input.battle as BattleReplay, observations };
 }
 
-export function mountBattleInspector(host: HTMLElement, definition: BattleDefinition = createWaveOneDefinition()): void {
+export interface BattleInspectorScenarios {
+  readonly scenarios: readonly { readonly id: string; readonly label: string; readonly location?: string }[];
+  readonly createDefinition: (scenarioId: string) => BattleDefinition;
+  readonly initialScenario?: string;
+}
+
+export function mountBattleInspector(host: HTMLElement, source: BattleDefinition | BattleInspectorScenarios = createWaveOneDefinition()): void {
+  const scenarios = 'createDefinition' in source ? source : undefined;
+  let definition = 'createDefinition' in source
+    ? source.createDefinition(source.initialScenario ?? source.scenarios[0]!.id) : source;
   const page = element('main', undefined, 'battle-page');
   const summary = element('header', undefined, 'battle-summary');
   const progress = element('dl', undefined, 'battle-progress');
+  const location = element('p', undefined, 'battle-location');
   const alert = element('p', undefined, 'error');
   alert.setAttribute('role', 'alert');
   alert.hidden = true;
-  summary.append(element('p', '混沌回忆 / 物竞天择 / 第十二层 · 节点二', 'battle-location'),
-    element('h1', '战斗检查器'), progress);
+  summary.append(location, element('h1', '战斗检查器'), progress);
 
   const overview = panel('战斗单位', 'battle-overview');
   const units = element('div', undefined, 'battle-units');
@@ -230,25 +261,37 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
   seed.max = '4294967295';
   seed.value = '1';
   const configuration = element('div', undefined, 'battle-config');
+  const scenario = scenarios ? selectField('场景', scenarios.scenarios.map(({ id, label }) => [id, label])) : undefined;
+  scenario?.input.addEventListener('change', () => act(() => {
+    try {
+      const nextDefinition = scenarios!.createDefinition(scenario.read());
+      const replacement = new BattleRuntime(nextDefinition, { mode: mode.read(), seed: seed.valueAsNumber });
+      definition = nextDefinition;
+      battle = replacement;
+      resetSelection();
+      observations = [];
+    } finally {
+      scenario.set(definition.id);
+    }
+  }));
   const next = button('下一个检查点', () => act(() => { battle.step(); }), 'subtle');
   const advance = button('推进到输入', () => act(() => { battle.advance(); }), 'primary');
   const restart = button('重新开战', () => act(() => {
     const value = seed.valueAsNumber;
     battle = new BattleRuntime(definition, { mode: mode.read(), seed: value });
-    selectedId = undefined;
-    selectedSequence = undefined;
-    selectedAction = undefined;
-    selectedAttack = '';
-    followingTrace = true;
+    resetSelection();
     observations = [];
   }), 'subtle');
+  if (scenario) configuration.append(scenario.element);
   configuration.append(mode.element, labeled('种子', seed), restart);
   actions.append(advance, next);
   control.append(configuration, actions, input);
 
   const stats = panel('单位明细', 'battle-inspect');
+  const targetPicker = element('select');
+  targetPicker.addEventListener('change', () => { selectedId = targetPicker.value; render(); });
   const info = element('div');
-  stats.append(info);
+  stats.append(labeled('检查目标', targetPicker), info);
 
   const timeline = panel('行动序列', 'battle-timeline');
   const order = element('div', undefined, 'battle-order');
@@ -314,15 +357,14 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     exchangeStatus.textContent = '已生成回放与独立观察记录';
   }), 'subtle'), button('读取回放', () => act(() => {
     const transfer = readExchange(json.value);
-    battle = BattleRuntime.replay(definition, transfer.replay);
+    const replayDefinition = scenarios && transfer.replay.scenario !== definition.id
+      ? scenarios.createDefinition(transfer.replay.scenario) : definition;
+    battle = BattleRuntime.replay(replayDefinition, transfer.replay);
+    definition = replayDefinition;
     mode.set(transfer.replay.mode);
     seed.value = String(transfer.replay.seed);
     observations = transfer.observations;
-    selectedId = undefined;
-    selectedSequence = undefined;
-    selectedAction = undefined;
-    selectedAttack = '';
-    followingTrace = true;
+    resetSelection();
     exchangeStatus.textContent = '已还原回放检查点';
   }), 'subtle'));
   exchange.append(element('summary', '回放导入与导出'), labeled('回放 JSON', json), exchangeActions, exchangeStatus);
@@ -345,13 +387,21 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
   }
   actorFilter.addEventListener('change', render);
   randomOnly.addEventListener('change', render);
+  const checkpointPicker = element('select');
+  checkpointPicker.addEventListener('change', () => {
+    selectedCheckpoint = checkpointPicker.value || undefined;
+    selectedAction = selectedCheckpoint ? battle.checkpoint(selectedCheckpoint)?.action : undefined;
+    refreshSelection();
+  });
   filters.append(labeled('行动单位', actorFilter), labeled('仅看含随机节点', randomOnly), types,
+    labeled('历史检查点', checkpointPicker),
     button('定位最新行动', () => {
+      selectedCheckpoint = undefined;
       selectedAction = battle.actionHistory().at(-1)?.id;
       refreshSelection();
       historyBody.querySelector('[aria-pressed="true"]')?.scrollIntoView?.({ block: 'nearest' });
     }, 'subtle'),
-    button('实时状态', () => { selectedAction = undefined; refreshSelection(); }, 'subtle'));
+    button('实时状态', () => { selectedAction = selectedCheckpoint = undefined; refreshSelection(); }, 'subtle'));
 
   const historyPane = element('section', undefined, 'battle-panel battle-history');
   historyPane.setAttribute('aria-label', '行动历史');
@@ -362,8 +412,7 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
   const detailHeading = element('header', undefined, 'battle-detail-heading');
   const actionDamage = panel('本步伤害与目标', 'battle-action-damage');
   const randomResults = panel('玩家选择与随机结果', 'battle-random');
-  const modifiersPane = panel('全员生效状态', 'battle-modifiers');
-  detailPane.append(detailHeading, actionDamage, attackDamage, randomResults, timeline, overview, modifiersPane, stats, evidence, records);
+  detailPane.append(detailHeading, actionDamage, attackDamage, randomResults, timeline, overview, stats, evidence, records);
   const grid = element('div', undefined, 'battle-grid');
   grid.append(historyPane, detailPane);
   page.append(summary, alert, control, filters, grid, exchange);
@@ -373,6 +422,7 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
   let selectedId: string | undefined;
   let selectedSequence: number | undefined;
   let selectedAction: string | undefined;
+  let selectedCheckpoint: string | undefined;
   let selectedAttack = '';
   let followingTrace = true;
   let observations: Observation[] = [];
@@ -400,9 +450,24 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     detailPane.scrollTop = 0;
   }
 
+  function resetSelection(): void {
+    selectedId = undefined;
+    selectedSequence = undefined;
+    selectedAction = undefined;
+    selectedCheckpoint = undefined;
+    selectedAttack = '';
+    followingTrace = true;
+    exchangeStatus.textContent = '';
+  }
+
+  function historyCheckpoint(row: ActionHistoryRow | undefined): BattleCheckpoint | undefined {
+    const id = selectedCheckpoint ?? row?.checkpoint;
+    return id ? battle.checkpoint(id) : undefined;
+  }
+
   function recordObservation(): void {
     const row = battle.actionHistory().find(({ id }) => id === selectedAction);
-    const checkpoint = row?.checkpoint ? battle.checkpoint(row.checkpoint) : undefined;
+    const checkpoint = historyCheckpoint(row);
     if (row && !checkpoint) throw new Error('此行动尚未生成历史检查点');
     const snapshot = checkpoint?.snapshot ?? battle.snapshot();
     const history = battle.history();
@@ -445,7 +510,7 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     units.replaceChildren(...(['ally', 'enemy'] as const).map((team) => {
       const group = element('section', undefined, `battle-unit-group ${team}`);
       const cards = occupants.filter((entity) => entity.definition.team === team).map((entity) => {
-        const { id, name, energyMax } = entity.definition;
+        const { id, energyMax } = entity.definition;
         const card = button('', () => { selectedId = id; render(); }, 'battle-unit');
         card.setAttribute('aria-pressed', String(id === selectedId));
         if (id === snapshot.active) card.setAttribute('data-active', '');
@@ -453,8 +518,9 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
         if (energyMax !== undefined && energyMax > 0) numberCells.push(`能量 ${format(entity.energy)} / ${format(energyMax)}`);
         if ((entity.definition.toughness ?? 0) > 0)
           numberCells.push(`韧性 ${toughness(entity.toughness)} / ${toughness(entity.definition.toughness ?? 0)}`);
-        const counters = Object.entries(entity.counters).map(([key, value]) => `${key} ${format(value)}`);
-        card.append(element('strong', name), hpBar(entity), element('span', [...numberCells, ...counters].join(' · ')));
+        const title = element('strong', entity.definition.name);
+        card.setAttribute('aria-label', targetLabel(entity, snapshot.entities));
+        card.append(title, hpBar(entity), element('span', numberCells.join(' · ')));
         return card;
       });
       group.append(element('h3', team === 'ally' ? '我方' : '敌方'), ...cards);
@@ -463,23 +529,40 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
   }
 
   function renderStats(snapshot: BattleSnapshot, checkpoint?: string): void {
-    const entity = snapshot.entities.find(({ definition }) => definition.id === selectedId);
-    if (!entity) {
+    targetPicker.replaceChildren(...snapshot.entities.map((entity) => {
+      const suffix = entity.departed ? ' · 已离场' : entity.hp <= 0 ? ' · 已战败' : '';
+      const option = element('option', targetLabel(entity, snapshot.entities) + suffix);
+      option.value = entity.definition.id;
+      return option;
+    }));
+    targetPicker.disabled = selectedId === undefined;
+    targetPicker.value = selectedId ?? '';
+    if (selectedId === undefined) {
       info.replaceChildren(element('p', '选择单位查看属性与效果。'));
       return;
     }
-    const attrs = battle.inspect(entity.definition.id, checkpoint);
+    const { entity, attributes, effects, resources } = battle.inspectEntity(selectedId, checkpoint);
     const { definition, counters } = entity;
-    const reading = [element('h3', `${definition.name} · Lv.${definition.level}`)];
-    if (definition.panelEnergyMax !== undefined) {
-      reading.push(element('p', `面板能量上限 ${format(definition.panelEnergyMax)}`));
+    const unitName = (id: string) => {
+      const match = snapshot.entities.find((unit) => unit.definition.id === id);
+      return match ? targetLabel(match, snapshot.entities) : id;
+    };
+    const title = element('h3', `${targetLabel(entity, snapshot.entities)} · Lv.${definition.level}`);
+    const readings = element('div', undefined, 'battle-target-readings');
+    readings.append(element('p', `生命值 ${format(entity.hp)} / ${format(entity.maxHp)}`));
+    if (definition.toughness) {
+      readings.append(element('p', `韧性 ${toughness(entity.toughness)} / ${toughness(definition.toughness)}`),
+        element('p', entity.toughnessLocked ? '韧性锁定' : entity.toughness === 0 ? '弱点击破' : '韧性未击破'));
     }
-    if (definition.profile === 'ica') {
-      const summoner = snapshot.entities.find(({ definition: owner }) => owner.id === definition.summoner);
-      const total = (counters['ica-healing'] ?? 0) + (summoner?.counters['ica-healing'] ?? 0);
-      reading.push(element('p', `乌云乌云快走开！ · 已累计治疗 ${format(Math.trunc(total))}`));
+    if (definition.weaknesses?.length)
+      readings.append(element('p', `弱点 ${definition.weaknesses.map((key) => elementNames[key]).join('、')}`));
+    for (const { name, value, max, holder, description, display } of resources) {
+      const reading = display === 'integer' ? format(Math.trunc(value)) : format(value);
+      const valueLabel = max === undefined ? reading : `${reading} / ${format(max)}`;
+      readings.append(element('p', `${name} ${valueLabel}${holder === selectedId ? '' : ` · ${unitName(holder)}`}`));
+      if (description) readings.append(element('p', description, 'battle-muted'));
     }
-    info.replaceChildren(...reading, table(
+    const attributeTable = (attrs: typeof attributes) => table(
       ['属性', '白值', '蓝字', '可转化', '转化所得', '有效值', '来源'],
       attrs.map((stat) => {
         const { ref, seed, value } = stat.effective;
@@ -492,7 +575,43 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
           formatStat(key, value) + (locked ? '（锁定）' : ''), statSources(stat.effective),
         ];
       }),
-    ));
+    );
+    const attrGroups = [
+      ['基础属性', attributes.filter(({ effective }) => flatStats.has(effective.ref.stat))],
+      ['进阶属性', attributes.filter(({ effective }) => !flatStats.has(effective.ref.stat) && !elementalStats.has(effective.ref.stat))],
+      ['各属性增伤', attributes.filter(({ effective }) => elementalStats.has(effective.ref.stat))],
+    ] as const;
+    const groups = element('div', undefined, 'battle-target-attributes');
+    for (const [label, attrs] of attrGroups) if (attrs.length) groups.append(element('h4', label), attributeTable(attrs));
+    if (definition.resistances && Object.keys(definition.resistances).length) {
+      groups.append(element('h4', '各属性基础抗性'), table(['属性', '抗性'],
+        (Object.entries(definition.resistances) as [DamageElement, number][]).map(([key, value]) => [elementNames[key], percent(value)])));
+    }
+    const diagnostics = details('单位诊断', { id: definition.id, counters, ag: entity.ag, turns: entity.turns });
+    if (definition.team === 'enemy' && groups.childElementCount) diagnostics.append(groups);
+    const statuses = element('section', undefined, 'battle-target-effects');
+    statuses.append(element('h4', '持续效果'));
+    const visible = effects.filter(({ visible }) => visible !== false);
+    for (const [kind, label] of Object.entries(effectNames)) {
+      const matching = visible.filter((effect) => effect.kind === kind);
+      if (matching.length) statuses.append(element('h5', label), table(['名称与数值', '来源', '层数', '剩余时间'],
+        matching.map((effect) => {
+          const effectDetail = element('details');
+          const terms = effect.values?.map(({ label, value, format: mode }) =>
+            `${statNames[label] ?? label} ${mode === 'percent' ? percent(value) : format(value)}`) ?? [];
+          effectDetail.append(element('summary', [effect.name, ...terms].join(' · ')));
+          if (effect.description) effectDetail.append(element('p', effect.description));
+          effectDetail.append(element('p', `持有者 ${unitName(effect.holder)} · 受益或作用目标 ${effect.recipients.map(unitName).join('、')}`));
+          if (effect.parent) effectDetail.append(element('p', `父状态 ${effects.find(({ id }) => id === effect.parent)?.name ?? effect.parent}`));
+          return [effectDetail, unitName(effect.source), effect.stacks === undefined ? '—' : format(effect.stacks), effect.lifetime
+            ? `${effect.lifetime.turns} 回合 · ${unitName(effect.lifetime.entity)}${effect.lifetime.boundary === 'start' ? '回合开始' : '回合结束'}`
+            : '未标注回合数'];
+        })));
+    }
+    if (!visible.length) statuses.append(element('p', '暂无可见效果。', 'battle-muted'));
+    const hidden = effects.filter(({ visible }) => visible === false);
+    if (hidden.length) diagnostics.append(details('内部持续效果', hidden));
+    info.replaceChildren(title, readings, statuses, ...(definition.team === 'ally' ? [groups] : []), diagnostics);
   }
 
   function renderHistory(rows: readonly ActionHistoryRow[], snapshot: BattleSnapshot): void {
@@ -510,7 +629,7 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
       (!actorFilter.value || row.context.actor === actorFilter.value));
     const names = new Map(snapshot.entities.map(({ definition }) => [definition.id, definition.name]));
     const list = table(['#', '行动值', '间隔', '类型', '执行者', '行动', '伤害'], visible.map((row) => {
-      const choose = () => { selectedAction = row.id; refreshSelection(); };
+      const choose = () => { selectedCheckpoint = undefined; selectedAction = row.id; refreshSelection(); };
       const select = button(row.label, choose, 'battle-row-action');
       select.setAttribute('aria-pressed', String(row.id === selectedAction));
       const actor = element('span', names.get(row.context.actor ?? '') ?? row.context.actor ?? '系统');
@@ -523,6 +642,7 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
       row.dataset.selected = String(action.id === selectedAction);
       row.addEventListener('click', (event) => {
         if (event.target instanceof Element && event.target.closest('button')) return;
+        selectedCheckpoint = undefined;
         selectedAction = action.id;
         refreshSelection();
       });
@@ -570,16 +690,29 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     const rows = battle.actionHistory();
     const allHistory = battle.history();
     const row = rows.find(({ id }) => id === selectedAction);
-    const checkpoint = row?.checkpoint ? battle.checkpoint(row.checkpoint) : undefined;
+    const checkpoint = historyCheckpoint(row);
     const snapshot = checkpoint?.snapshot ?? live;
     const traceIds = new Set(row?.trace);
-    const history = row ? allHistory.filter(({ sequence }) => traceIds.has(sequence)) : allHistory;
+    const history = allHistory.filter(({ sequence }) => (!row || traceIds.has(sequence)) &&
+      (!selectedCheckpoint || !checkpoint || sequence <= checkpoint.trace));
     const name = (id: string) => snapshot.entities.find(({ definition }) => definition.id === id)?.definition.name ??
       live.entities.find(({ definition }) => definition.id === id)?.definition.name ?? id;
     const occupants = snapshot.entities.filter(isFormationOccupant);
-    if (!occupants.some(({ definition }) => definition.id === selectedId)) selectedId = occupants[0]?.definition.id;
+    if (!snapshot.entities.some(({ definition }) => definition.id === selectedId))
+      selectedId = (occupants[0] ?? snapshot.entities[0])?.definition.id;
+    location.textContent = scenarios?.scenarios.find(({ id }) => id === definition.id)?.location ??
+      '混沌回忆 / 物竞天择 / 第十二层 · 节点二';
+    scenario?.set(definition.id);
+    const currentCheckpoint = element('option', '跟随所选行动');
+    currentCheckpoint.value = '';
+    checkpointPicker.replaceChildren(currentCheckpoint, ...battle.inspectionCheckpoints().toReversed().map((entry) => {
+      const option = element('option', `#${entry.trace} · ${entry.window?.label ?? checkpointNames[entry.boundary]} · AV ${formatAV(entry.av)}`);
+      option.value = entry.id;
+      return option;
+    }));
+    checkpointPicker.value = selectedCheckpoint ?? '';
     progress.replaceChildren(...[
-      ['实时状态', states[live.status]], ['波次 / 轮次', `1 / ${live.cycle}`], ['累计 AV', formatAV(live.av)],
+      ['实时状态', states[live.status]], ['波次 / 轮次', `${waveLabel(live)} / ${live.cycle}`], ['累计 AV', formatAV(live.av)],
       ['战技点', `${live.points} / ${live.pointLimit}`], ['自然回合', live.active ? name(live.active) : '—'],
       ['实际执行', live.actionOrder.current?.context.actor ? name(live.actionOrder.current.context.actor) : '—'],
     ].map(([label, value]) => {
@@ -612,17 +745,20 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     detailHeading.replaceChildren();
     if (row) detailHeading.append(badge(row.kind), element('h2', `第 ${row.number} 步 · ${name(row.context.actor ?? '系统')}`),
       element('code', row.id));
-    else detailHeading.append(element('h2', '实时状态'));
+    else detailHeading.append(element('h2', checkpoint?.snapshot.window?.label ?? (checkpoint ? checkpointNames[checkpoint.boundary] : '实时状态')));
     detailHeading.append(element('p', checkpoint ?
-      `历史检查点 · AV ${formatAV(snapshot.av)} · 第 ${snapshot.cycle} 轮 · 战技点 ${snapshot.points} · revision ${snapshot.revision}` :
+      `历史检查点 · ${waveLabel(snapshot)} · AV ${formatAV(snapshot.av)} · 第 ${snapshot.cycle} 轮 · 战技点 ${snapshot.points} · revision ${snapshot.revision}` :
       row ? '行动尚未完成 · 状态面板显示实时读数' : `实时 revision ${snapshot.revision}`, 'battle-muted'));
-    if (row) detailHeading.append(details('行动身份与因果', row.context));
-    if (row?.continuations.length) detailHeading.append(details('暂停与恢复位置', row.continuations));
-    if (row?.resourceChanges.length) detailHeading.append(details('本步资源与行动量变更', row.resourceChanges));
+    const context = checkpoint?.snapshot.window?.context ?? row?.context;
+    if (context) detailHeading.append(details('行动身份与因果', context));
+    if (checkpoint?.boundary !== 'input') {
+      if (row?.continuations.length) detailHeading.append(details('暂停与恢复位置', row.continuations));
+      if (row?.resourceChanges.length) detailHeading.append(details('本步资源与行动量变更', row.resourceChanges));
+    }
 
-    actionDamage.hidden = !row?.targets.length;
+    actionDamage.hidden = checkpoint?.boundary === 'input' || !row?.targets.length;
     actionDamage.replaceChildren(element('h2', '本步伤害与目标'));
-    if (row?.targets.length) actionDamage.append(table(['目标', '伤害'], [
+    if (!actionDamage.hidden && row?.targets.length) actionDamage.append(table(['目标', '伤害'], [
       ...row.targets.map(({ entity, damage }) => [name(entity), format(damage)]),
       ['总伤害', element('strong', format(row.damage))],
     ]));
@@ -676,14 +812,6 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     }
     renderTimeline(snapshot, name);
     renderStats(snapshot, checkpoint?.id);
-    const visibleModifiers = snapshot.modifiers.filter(modifier => modifier.visible !== false);
-    modifiersPane.hidden = visibleModifiers.length === 0;
-    modifiersPane.replaceChildren(element('h2', '全员生效状态'));
-    if (visibleModifiers.length) modifiersPane.append(table(['名称', '持有者', '来源', '层数', '持续时间'],
-      visibleModifiers.map((modifier) => [
-        details(modifier.name, modifier), name(modifier.holder), name(modifier.source), String(modifier.stacks ?? 1),
-        modifier.lifetime ? `${modifier.lifetime.turns} 回合 · ${name(modifier.lifetime.entity)}${modifier.lifetime.boundary === 'start' ? '回合开始' : '回合结束'}` : '不限回合',
-      ])));
     anchor.textContent = checkpoint ? `记录到历史检查点 ${checkpoint.id}` :
       row ? '行动完成后可登记该历史状态' : `记录到实时 revision ${live.revision}`;
     const visible = traceFilter.read() === 'all' ? history : history.filter(({ kind }) => kind === 'damage');
@@ -707,7 +835,9 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
         button(`#${record.sequence}`, () => {
           traceFilter.set('all');
           followingTrace = false;
-          selectedAction = record.checkpoint ? battle.checkpoint(record.checkpoint)?.action : undefined;
+          const anchor = record.checkpoint ? battle.checkpoint(record.checkpoint) : undefined;
+          selectedCheckpoint = anchor?.id;
+          selectedAction = anchor?.action;
           selectedSequence = record.sequence;
           records.open = true;
           render();

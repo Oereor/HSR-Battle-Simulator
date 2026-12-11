@@ -2,11 +2,15 @@ import { projectActionHistory } from './presentation.js';
 import { breakProbability, breakStatus, breakStatusName, captureBreak, resolveBreak } from './break.js';
 import type { BreakOrigin } from './break.js';
 import { criticalChance, resolveHit } from './hit.js';
-import { activeRequest, alive, applyEffect, BattleState, bounded, entityAt, putEntity, removeModifier, updateRequest } from './state.js';
+import { isFormationTarget } from './formation.js';
+import { inspectAttributes, projectEntityInspection } from './inspection.js';
+import type { BattleCheckpointSummary, EntityInspection } from './inspection.js';
+import { activeRequest, alive, applyEffect, BattleState, bounded, enterPhase, entityAt, nextPhaseHp, putEntity,
+  removeModifier, updateRequest } from './state.js';
 import type { Publish, RequestRecord, State } from './state.js';
 import type {
   ActionOrderProjection, Attack, BattleCheckpoint, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, DamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
-  Listener, Mode, Modifier, Option, RequestPriority, Skill, Step, TraceEntry, UltimateOption,
+  Listener, Mode, Modifier, Option, RequestPriority, Skill, SkillCopy, SkillUse, Step, TraceEntry, UltimateOption,
 } from './types.js';
 
 interface Intent { readonly actor: string; readonly skill: Skill; readonly target?: string }
@@ -49,6 +53,7 @@ interface AttackFrame {
   readonly entanglements: readonly string[];
   position: number;
   targetIndex: number;
+  selectedTarget?: string;
 }
 
 type Frame = AbilityFrame | AttackFrame;
@@ -136,7 +141,8 @@ export class BattleRuntime {
   private readonly checkpoints = new Map<string, HistoricalState>();
   private readonly checkpointsByAction = new Map<string, string>();
   private readonly suspendedActions = new Set<string>();
-  private checkpointDue: { boundary: BattleCheckpoint['boundary']; action: string } | undefined;
+  private checkpointDue: { boundary: BattleCheckpoint['boundary']; action: string;
+    terminal?: { wave: number; phase: number; entity: string } } | undefined;
   private readonly mode: Mode;
   private readonly seed: number;
   private readonly budget: number;
@@ -167,6 +173,12 @@ export class BattleRuntime {
       this.profiles.set(profile.id, profile);
     }
     for (const entity of definition.entities) this.profile(entity.profile);
+    for (const wave of definition.nextWaves ?? []) {
+      if (wave.entities.length === 0 || wave.entities.some(entity => entity.team !== 'enemy')) {
+        throw new Error('后续波次需要至少一名敌方实体');
+      }
+      for (const entity of wave.entities) this.profile(entity.profile);
+    }
     this.store = new BattleState(definition);
     this.push('进战', definition.opening, { action: 'system:opening', actionKind: 'system' });
     this.commit('battle', (draft, publish) => {
@@ -180,10 +192,12 @@ export class BattleRuntime {
   }
 
   private readSnapshot(view = this.store.view()): BattleSnapshot {
-    const { revision, av, cycle, entities, modifiers, points, pointLimit, enemyCapacity, active, requests } = view;
+    const { revision, av, cycle, wave, phase, fieldResources, entities, modifiers, points, pointLimit, enemyCapacity, active, requests } = view;
     const actionOrder = this.actionOrder();
     return {
       revision, av, cycle, entities, points, pointLimit, requests, ...(active === undefined ? {} : { active }),
+      ...(wave === undefined ? {} : { wave }), ...(phase === undefined ? {} : { phase }),
+      ...(fieldResources === undefined ? {} : { fieldResources }),
       ...(enemyCapacity === undefined ? {} : { enemyCapacity }),
       status: this.status, actionOrder,
       queue: actionOrder.natural.flatMap(({ remainingAV, actions }) => actions.map((action) => ({ ...action, remainingAV }))),
@@ -209,20 +223,30 @@ export class BattleRuntime {
     return structuredClone(this.checkpoints.get(id)?.checkpoint);
   }
 
+  inspectionCheckpoints(): readonly BattleCheckpointSummary[] {
+    return [...this.checkpoints.values()].map(({ checkpoint }) => {
+      const { id, action, boundary, trace, snapshot } = checkpoint;
+      const window = boundary === 'input' ? snapshot.window : undefined;
+      return { id, action, boundary, trace, av: snapshot.av, revision: snapshot.revision,
+        ...(window ? { window: { id: window.id, label: window.label, origin: window.origin } } : {}) };
+    });
+  }
+
   inspect(entity: string, checkpoint?: string) {
+    const { view, subject } = this.inspectionView(entity, checkpoint);
+    return structuredClone(inspectAttributes(view, subject));
+  }
+
+  inspectEntity(entity: string, checkpoint?: string): EntityInspection {
+    const { view, subject } = this.inspectionView(entity, checkpoint);
+    return structuredClone(projectEntityInspection(view, subject, this.profiles));
+  }
+
+  private inspectionView(entity: string, checkpoint?: string) {
     const view = checkpoint === undefined ? this.store.view() : this.checkpoints.get(checkpoint)?.view;
-    const definition = view?.entities.find(({ definition }) => definition.id === entity)?.definition;
-    if (!view || !definition) throw new Error('检查点或实体不存在');
-    return structuredClone(Object.keys(definition.stats).map((key) => {
-      const stat = key as keyof typeof definition.stats;
-      return {
-        effective: view.explain({ entity, stat, view: 'effective' }),
-        ...(definition.stats[stat]?.white === undefined ? {} : { white: view.stat(entity, stat, 'white') }),
-        ...(definition.stats[stat]?.mode === 'split' ? {
-          convertible: view.stat(entity, stat, 'convertible'), converted: view.stat(entity, stat, 'converted'),
-        } : {}),
-      };
-    }));
+    const subject = view?.entities.find(({ definition }) => definition.id === entity);
+    if (!view || !subject) throw new Error('检查点或实体不存在');
+    return { view, subject };
   }
 
   private saveCheckpoint(boundary: BattleCheckpoint['boundary'], action: string, context?: ExecutionContext): void {
@@ -345,9 +369,11 @@ export class BattleRuntime {
 
   private position(): ReplayPosition {
     const window = this.pending?.window;
+    const context = { ...(window?.context ?? this.execution()) };
+    delete context.rootAttack;
     return {
       tick: this.tick, revision: this.store.view().revision, trace: this.trace.length,
-      context: window?.context ?? this.execution(),
+      context,
       ...(window ? { window: { id: window.id, kind: window.kind, options: window.options.map(({ id }) => id) } } : {}),
       ultimates: this.ultimateOptions().map(({ actor, skill }) => ({ actor, skill })),
     };
@@ -361,7 +387,9 @@ export class BattleRuntime {
   private execution(): ExecutionContext {
     const frame = this.frames.at(-1);
     return frame ? { ...frame.context, frame: frame.id, position: frame.position,
-      ...(frame.kind === 'attack' ? { attack: frame.id, hit: frame.position + 1 } : {}) } :
+      ...(frame.kind === 'attack' ? { attack: frame.id, rootAttack: this.frames.findLast(item =>
+        item.kind === 'attack' && item.attack.damageKind !== 'additional' && item.attack.damageKind !== 'dot')?.id ?? frame.id,
+        hit: frame.position + 1 } : {}) } :
       this.completedBoundary ?? this.natural ?? {};
   }
 
@@ -446,7 +474,11 @@ export class BattleRuntime {
       ...(actor === undefined ? {} : { actor }) };
     this.pending = { window, select, ...(resume === undefined ? {} : { resume }) };
     this.status = 'waiting';
-    this.record('window', label, window.id, window, context);
+    const trace = this.record('window', label, window.id, window, context).sequence;
+    const id = `checkpoint:${window.id}`;
+    const view = this.store.view();
+    const checkpoint = { id, boundary: 'input' as const, action: context.action ?? window.id, trace, snapshot: this.readSnapshot(view) };
+    this.checkpoints.set(id, { checkpoint, view });
   }
 
   private random(label: string, options: readonly Option[], select: Selection, probability?: number): void {
@@ -485,7 +517,9 @@ export class BattleRuntime {
     const candidates: Subscription[] = [];
     for (const { definition, hp } of view.entities) {
       if (hp <= 0 && fact.target !== definition.id) continue;
-      const registered = this.listeners.get(definition.id) ?? this.profile(definition.profile).listeners?.(definition.id) ?? [];
+      const profile = this.profile(definition.profile);
+      const registered = this.listeners.get(definition.id) ?? [profile, ...(profile.behaviors ?? [])]
+        .flatMap(behavior => behavior.listeners?.(definition.id) ?? []);
       this.listeners.set(definition.id, registered);
       for (const listener of registered) if (listener.kind === fact.kind) candidates.push({
         listener, active: () => alive(this.store.current(), definition.id) || (fact.kind === 'entityDied' || fact.kind === 'entityDeparted') && fact.target === definition.id,
@@ -499,6 +533,9 @@ export class BattleRuntime {
     if (fact.kind === 'modifierRemoved' && fact.modifier?.onRemove) candidates.push({
       listener: { kind: fact.kind, run: fact.modifier.onRemove }, active: () => true,
     });
+    for (const listener of this.definition.fieldListeners ?? []) {
+      if (listener.kind === fact.kind) candidates.push({ listener, active: () => true });
+    }
     return candidates.toSorted((a, b) => (b.listener.priority ?? 0) - (a.listener.priority ?? 0));
   }
 
@@ -567,10 +604,15 @@ export class BattleRuntime {
       if (request) this.cancelRequest(request, '没有有效敌对目标');
       return;
     }
-    const available = this.profile(entity.definition.profile).skills
+    const profile = this.profile(entity.definition.profile);
+    const available = profile.skills
       .filter((skill) => (skill.category === 'basic' || skill.category === 'skill') && this.legal(actor, skill));
     if (available.length === 0) {
       if (request) this.cancelRequest(request, '没有合法技能');
+      return;
+    }
+    if (profile.autoSelectSkill && available.length === 1) {
+      this.push('准备技能', [{ kind: 'prepareSkill', actor, skill: available[0]! }]);
       return;
     }
     const select = (id: string) => this.push('准备技能', [{ kind: 'prepareSkill', actor, skill: available.find((skill) => skill.id === id)! }]);
@@ -581,6 +623,51 @@ export class BattleRuntime {
           ? { ultimate: 'interrupt', resume: { kind: 'selectSkill', actor, natural } }
           : { ultimate: 'queue' }),
       }, actor);
+  }
+
+  private executeSkillUse(use: SkillUse): readonly Step[] {
+    const view = this.store.view();
+    const hooks = view.entities.flatMap(({ hp, departed, definition }) => {
+      if (hp <= 0 || departed) return [];
+      const profile = this.profile(definition.profile);
+      return [profile, ...(profile.behaviors ?? [])]
+        .flatMap(behavior => (behavior.skillUse ?? []).map(hook => ({ hook, owner: definition.id, slot: definition.slot })));
+    }).sort((left, right) => left.slot - right.slot || (left.hook.id < right.hook.id ? -1 : Number(left.hook.id > right.hook.id)));
+    if (use.copyable && !use.copied) {
+      const repeat = hooks.reduce<SkillCopy | undefined>(
+        (selected, { hook, owner }) => selected ?? hook.copy?.(view, use, owner), undefined);
+      if (repeat) {
+        const original = (target?: string): Step => ({
+          kind: 'skillUse', use: { ...use, copyable: false, ...(target === undefined ? {} : { target }) },
+        });
+        const resume: Step = { kind: 'compute', run: next => {
+          if (use.target === undefined || next.entities.some(entry =>
+            entry.definition.id === use.target && isFormationTarget(entry))) return [original()];
+          const options = (current: BattleView) => current.entities.filter(entry =>
+            entry.definition.team === 'enemy' && isFormationTarget(entry))
+            .map(({ definition }) => ({ id: definition.id, label: definition.name }));
+          return options(next).length === 0 ? [] : [{
+            kind: 'choose', input: 'random', label: `${repeat.label}·原战技备用目标`,
+            options, select: target => [original(target)],
+          }];
+        } };
+        return [{ kind: 'call', label: repeat.label, exclusive: true, steps: [
+          ...repeat.begin,
+          { kind: 'skillUse', use: { ...use, copied: true } },
+          resume, { kind: 'compute', run: repeat.finish },
+        ] }];
+      }
+    }
+    const result: Step[] = [];
+    if (!use.copied && use.pay) result.push(...use.pay(view, use.actor));
+    for (const { hook, owner } of hooks) {
+      if (hook.before) result.push({ kind: 'compute', run: next => hook.before!(next, use, owner) });
+    }
+    result.push({ kind: 'compute', run: next => use.execute(next, use) });
+    for (const { hook, owner } of hooks) {
+      if (hook.after) result.push({ kind: 'compute', run: next => hook.after!(next, use, owner) });
+    }
+    return result;
   }
 
   private runInstruction(instruction: Instruction, frame: AbilityFrame): void {
@@ -631,9 +718,16 @@ export class BattleRuntime {
         if (root) root.context = { ...root.context, skill: skill.id };
         frame.context = { ...frame.context, skill: skill.id };
         this.beginRequest(request, cause, instruction.intent, context);
-        this.push(skill.name, [
-          { kind: 'compute', run: (view) => skill.plan(view, actor, target) }, { kind: 'finishSkill', intent: instruction.intent },
-        ]);
+        const subject = entityAt(this.store.current(), actor).definition;
+        const execute: Step = subject.team === 'ally' && !skill.managesUses ? {
+          kind: 'skillUse', use: {
+            actor, skill: skill.id, category: skill.category,
+            ...(target === undefined ? {} : { target }), ...(skill.pay ? { pay: skill.pay } : {}),
+            ...(skill.copyable ? { copyable: true } : {}),
+            execute: (view, use) => skill.plan(view, actor, use.target),
+          },
+        } : { kind: 'compute', run: view => skill.plan(view, actor, target) };
+        this.push(skill.name, [execute, { kind: 'finishSkill', intent: instruction.intent }]);
         return;
       }
       case 'finishSkill': {
@@ -641,6 +735,24 @@ export class BattleRuntime {
         this.commit(cause, (_draft, publish) => publish({
           kind: 'skillEnded', actor, category: skill.category, skill: skill.id, ...(target === undefined ? {} : { target }),
         }));
+        return;
+      }
+      case 'skillUse': {
+        this.push('技能结算', this.executeSkillUse(instruction.use));
+        return;
+      }
+      case 'waveBoundary':
+        this.advanceEncounter();
+        return;
+      case 'activateUltimates': {
+        const view = this.store.view();
+        const steps = view.entities.flatMap(({ hp, departed, definition }): readonly Step[] => {
+          const { id, team, energyMax, profile } = definition;
+          if (hp <= 0 || departed || team !== 'ally' || id === instruction.source) return [];
+          if (energyMax !== undefined) return [{ kind: 'energy', entity: id, amount: energyMax, source: instruction.source }];
+          return this.profile(profile).activateUltimate?.(view, id, instruction.source) ?? [];
+        });
+        if (steps.length > 0) this.push('激活终结技', steps);
         return;
       }
       case 'compute': {
@@ -710,7 +822,16 @@ export class BattleRuntime {
       }
       return;
     }
-    const target = hit.targets[frame.targetIndex++];
+    if (hit.randomTarget && frame.targetIndex === 0) {
+      frame.targetIndex++;
+      const candidates = hit.randomTarget.options(this.store.view()).filter(option => alive(this.store.current(), option.id));
+      if (candidates.length > 0) {
+        this.random(hit.randomTarget.label, candidates, (id) => { frame.selectedTarget = id; });
+        return;
+      }
+    }
+    const target = hit.randomTarget ? frame.selectedTarget : hit.targets[frame.targetIndex++];
+    delete frame.selectedTarget;
     if (target === undefined) {
       frame.position++;
       frame.targetIndex = 0;
@@ -736,7 +857,19 @@ export class BattleRuntime {
       }
       const after = hit.after;
       if (after) steps.push({ kind: 'compute', run: (view) => alive(this.store.current(), target) ? after(view, target) : [] });
-      if (steps.length > 0) this.push('命中后', steps, { ...frame.context, attack: frame.id, hit: number });
+      if (!frame.attack.trueDamage) {
+        const afterDamage = this.store.view().entities.flatMap(({ hp, departed, definition }) => {
+          if (hp <= 0 || departed) return [];
+          const profile = this.profile(definition.profile);
+          return [profile, ...(profile.behaviors ?? [])].flatMap(behavior => behavior.afterDamage
+            ? [behavior.afterDamage.bind(behavior, detail, frame.attack)] : []).map(run => ({ run, owner: definition.id }));
+        });
+        if (afterDamage.length > 0) steps.push({
+          kind: 'compute', run: view => alive(this.store.current(), target)
+            ? afterDamage.flatMap(({ run, owner }) => run(view, owner)) : [],
+        });
+      }
+      if (steps.length > 0) this.push('命中后', steps, { ...this.execution(), hit: number });
     });
   }
 
@@ -1025,7 +1158,13 @@ export class BattleRuntime {
     }
     const next = state.timeline.next(state.cycle);
     if (next.cycle) {
-      this.commit('cycle', (draft) => { draft.timeline.move(next.at); draft.cycle++; });
+      this.commit('cycle', (draft, publish) => {
+        draft.timeline.move(next.at);
+        draft.cycle++;
+        if (this.definition.fieldListeners?.some(listener => listener.kind === 'cycleStarted')) {
+          publish({ kind: 'cycleStarted', amount: draft.cycle });
+        }
+      });
       const action = `system:cycle:${state.cycle + 1}`;
       this.record('cycle', `第 ${state.cycle + 1} 轮`, 'cycle', undefined, { action, actionKind: 'system' });
       this.saveCheckpoint('cycle', action, { action, actionKind: 'system' });
@@ -1067,6 +1206,10 @@ export class BattleRuntime {
     if (context.action === 'system:opening' && this.frames.length === 0) {
       this.checkpointDue = { boundary: 'opening', action: context.action };
     }
+    if (context.action && /^system:wave:\d+$/.test(context.action) &&
+        this.frames.at(-1)?.context.action !== context.action) {
+      this.checkpointDue = { boundary: 'wave', action: context.action };
+    }
     if (frame.requestRoot) this.finishRequest(frame.requestRoot, context);
     const parent = this.frames.at(-1);
     if (frame.actionRoot && frame.started) {
@@ -1096,15 +1239,74 @@ export class BattleRuntime {
     return false;
   }
 
+  private terminal(status: BattleStatus, detail?: unknown): void {
+    this.status = status;
+    const action = `system:${status}`;
+    this.record(status, status, 'battle', detail, { action, actionKind: 'system' });
+    this.saveCheckpoint('terminal', action, { action, actionKind: 'system' });
+  }
+
+  private advanceEncounter(): boolean {
+    const state = this.store.current();
+    const wave = state.wave;
+    const boss = [...state.entities.values()].find(entity =>
+      entity.hp === 0 && !entity.departed && nextPhaseHp(entity) !== undefined);
+    if (boss) {
+      const entity = boss.definition.id;
+      const action = `system:wave:${wave}:phase:${entity}:${(boss.phase ?? 1) + 1}`;
+      const context: ExecutionContext = { action, actionKind: 'system' };
+      let phase = 0;
+      this.commit('phase', (draft, publish) => { phase = enterPhase(draft, entity, publish); }, context);
+      const detail = { wave, phase, entity };
+      this.record('phaseStarted', `第 ${phase} 阶段入场`, 'phase', detail, context);
+      const end = this.definition.stopAfterPhase;
+      this.checkpointDue = { boundary: 'phase', action,
+        ...(end?.wave === wave && end.entity === entity && end.phase === phase ? { terminal: detail } : {}),
+      };
+      return true;
+    }
+    const next = this.definition.nextWaves?.[wave - 1];
+    if (!next || this.livingEnemy()) return false;
+    const action = `system:wave:${wave + 1}`;
+    const context: ExecutionContext = { action, actionKind: 'system' };
+    this.record('waveCleared', `第 ${wave} 波清除`, 'battle', { wave }, { action: `system:waveCleared:${wave}`, actionKind: 'system' });
+    this.saveCheckpoint('wave', `system:waveCleared:${wave}`);
+    this.commit('waveTransition', (draft, publish) => {
+      for (const { definition, departed } of draft.entities.values()) {
+        if (definition.team === 'enemy' && !departed) {
+          applyEffect(draft, { kind: 'depart', entity: definition.id, reason: 'waveTransition' }, 'waveTransition', publish, context);
+        }
+      }
+      for (const request of draft.requests) {
+        if (activeRequest(request) && request.stage !== 'executing' &&
+            (!alive(draft, request.actor) || request.request.acrossWave === 'cancel')) {
+          applyEffect(draft, { kind: 'cancelRequest', id: request.id, reason: 'waveTransition' }, 'waveTransition', publish, context);
+        }
+      }
+      draft.wave++;
+      for (const entity of next.entities) applyEffect(draft, { kind: 'spawn', entity }, 'waveTransition', publish, context);
+      publish({ kind: 'waveStarted', amount: draft.wave });
+    }, context);
+    const phase = this.store.view().phase;
+    this.record('waveStarted', `第 ${wave + 1} 波入场`, 'waveTransition',
+      { wave: wave + 1, ...(phase === undefined ? {} : { phase }) }, context);
+    this.push('波次入场', next.opening ?? [], context);
+    return true;
+  }
+
   private advanceOne(): void {
     if (this.status !== 'running') return;
     try {
       if (++this.tick > this.budget) throw new Error(`超出战斗执行预算 ${this.budget}`);
       if (this.notify()) return;
       if (this.checkpointDue) {
-        const { boundary, action } = this.checkpointDue;
+        const { boundary, action, terminal } = this.checkpointDue;
         this.checkpointDue = undefined;
         this.saveCheckpoint(boundary, action, { action, actionKind: 'system' });
+        if (terminal) {
+          this.terminal('scenarioCompleted', terminal);
+          return;
+        }
       }
       if (this.actionBoundary()) return;
       const frame = this.frames.at(-1);
@@ -1114,6 +1316,7 @@ export class BattleRuntime {
         return;
       }
       const insertion = !frame ? { kind: 'idle' } as const : frame.kind === 'ability' ? frame.insertion : undefined;
+      if (!frame && this.store.current().active === undefined && this.advanceEncounter()) return;
       if (insertion && this.request(insertion)) return;
       if (frame?.context.action && this.suspendedActions.delete(frame.context.action)) {
         this.record('actionResumed', frame.label, frame.id, { position: frame.position });
@@ -1132,14 +1335,11 @@ export class BattleRuntime {
         }
         const aliveTeams = new Set(this.store.view().entities.filter(({ hp, departed }) => hp > 0 && !departed)
           .map(({ definition }) => definition.team));
-        if (!aliveTeams.has('enemy')) this.status = 'waveCleared';
-        else if (!aliveTeams.has('ally')) this.status = 'defeat';
+        if (!aliveTeams.has('enemy')) {
+          const wave = this.store.current().wave;
+          this.terminal(this.definition.nextWaves ? 'victory' : 'waveCleared', { wave });
+        } else if (!aliveTeams.has('ally')) this.terminal('defeat');
         else this.timeline();
-        if (this.status === 'waveCleared' || this.status === 'defeat') {
-          const action = 'system:' + this.status;
-          this.record(this.status, this.status, 'battle', undefined, { action, actionKind: 'system' });
-          this.saveCheckpoint('terminal', action, { action, actionKind: 'system' });
-        }
       }
     } catch (error) {
       this.stop(error);
