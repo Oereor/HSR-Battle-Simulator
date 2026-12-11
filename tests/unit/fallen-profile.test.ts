@@ -30,7 +30,7 @@ const definition: BattleDefinition = {
         element: 'quantum', elationDamage, hits: [{ targets: [fallen.id], flat: 1000, crit: false }] },
     })),
   }] }],
-  opening: fallenOpening(fallen, sprout),
+  opening: fallenOpening(fallen, sprout, wave.summonEvent.speed),
 };
 
 it('creates two distinct sprouts and an independent summon action without using an enemy slot', () => {
@@ -40,7 +40,9 @@ it('creates two distinct sprouts and an independent summon action without using 
   expect(snapshot.entities.filter(({ definition }) => definition.summoner === fallen.id).map(({ definition }) => definition.id))
     .toEqual(['sprout:1', 'sprout:2']);
   expect(countEnemyOccupants(snapshot.entities)).toBe(3);
-  expect(snapshot.queue.map(({ entity }) => entity)).toContain('fallen-spawn-event');
+  const summon = snapshot.queue.find(({ entity }) => entity === 'fallen-spawn-event');
+  expect(summon?.effectiveSpeed).toBe(132);
+  expect(summon?.remainingAV).toBeCloseTo(10_000 / 132);
   expect(snapshot.queue.map(({ entity }) => entity)).not.toContain(fallen.id);
 });
 

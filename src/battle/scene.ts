@@ -26,7 +26,7 @@ interface RemembranceData {
   readonly waves: readonly [
     { readonly wave: 1; readonly fixture: string },
     { readonly wave: 2; readonly enemies: readonly (EnemyData & { readonly phases: readonly { readonly hp: number }[] })[];
-      readonly summons: readonly EnemyData[] },
+      readonly summons: readonly EnemyData[]; readonly summonEvent: { readonly speed: number } },
   ];
 }
 
@@ -93,7 +93,7 @@ function remembranceScenario(): BattleDefinition {
   if (!boss || !sprout) throw new Error('场景缺少亚婆离或狂兽的胚芽');
   return composeScenario(profileRegistry, {
     id: remembrance.version,
-    version: ['remembrance-13', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
+    version: ['remembrance-14', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
       provenance.playerRuntimeSha256, provenance.waveOneSha256].join(':'),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     enemies: data.enemies.map((enemy, index) => enemyDefinition(enemy, index + 1)),
@@ -103,7 +103,7 @@ function remembranceScenario(): BattleDefinition {
     opening: [...initialization, ...techniqueCallbacks],
     nextWaves: [{ entities: [{
       ...enemyDefinition(boss, 1), phaseHp: boss.phases.slice(1).map(phase => phase.hp), natural: false,
-    }], opening: fallenOpening(boss, sprout) }],
+    }], opening: fallenOpening(boss, sprout, waves[1].summonEvent.speed) }],
     stopAfterPhase: { wave: 2, entity: boss.id, phase: 2 },
   });
 }

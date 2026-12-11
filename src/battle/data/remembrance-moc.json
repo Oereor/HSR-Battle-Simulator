@@ -4517,7 +4517,11 @@
             }
           }
         }
-      ]
+      ],
+      "summonEvent": {
+        "id": 20041,
+        "speed": 132
+      }
     }
   ],
   "turbulence": {

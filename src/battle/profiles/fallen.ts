@@ -49,7 +49,7 @@ function spawnSprouts(fallen: EnemyData, sprout: EnemyData): Step {
   } };
 }
 
-export function fallenOpening(fallen: EnemyData, sprout: EnemyData): readonly Step[] {
+export function fallenOpening(fallen: EnemyData, sprout: EnemyData, summonEventSpeed: number): readonly Step[] {
   const response = row(fallen, 503401005);
   return [
     { kind: 'compute', run: view => [
@@ -60,7 +60,7 @@ export function fallenOpening(fallen: EnemyData, sprout: EnemyData): readonly St
         inspection: { kind: 'other', recipients: [fallen.id], description: '仪式中受到攻击时使狂兽的胚芽行动提前。' } } },
     ] },
     { kind: 'call', label: '破胞分生', steps: [spawnSprouts(fallen, sprout)] },
-    { kind: 'spawn', entity: assist(summonEvent, '破胞分生', fallen, 100) },
+    { kind: 'spawn', entity: assist(summonEvent, '破胞分生', fallen, summonEventSpeed) },
   ];
 }
 

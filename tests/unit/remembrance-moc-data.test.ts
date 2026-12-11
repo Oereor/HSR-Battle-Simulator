@@ -31,6 +31,7 @@ describe('物竞天择忆灵队离线数据', () => {
     expect(remembrance.provenance.mocSha256).toBe(waveOne.provenance.mocSha256);
     expect(remembrance.waves[1]).toMatchObject({
       wave: 2,
+      summonEvent: { id: 20041, speed: 132 },
       enemies: [{
         monsterId: 5034010, level: 95, hp: 5106432.898125, spd: 237.6, toughness: 1080,
         phases: [{ phase: 1, hp: 5106432.898125 }, { phase: 2, hp: 10212865.79625 }],

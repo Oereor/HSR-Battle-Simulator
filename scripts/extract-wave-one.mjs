@@ -454,6 +454,10 @@ async function remembrancePayload() {
     toughnessStatus: marker.toughness.runtimeStatus,
   };
   const summon = stageSummon('sprout', marker, 503201002);
+  const summonEvent = requireOne(tables.BattleEventConfig, row => row.BattleEventID === 20041, 'Fallen summon event');
+  const summonSpeed = requireOne(summonEvent.OverrideProperty, row => row.PropertyType === 'BaseSpeed', 'Fallen summon event speed');
+  const eventSpeed = decimal(summonSpeed.Value, 'Fallen summon event base speed') *
+    (summonEvent.HardLevel ? decimal(hard.SpeedRatio, 'Stage difficulty speed ratio') : 1);
 
   const turbulenceId = requireEntry(encounter.memoryTurbulence?.buff.id, 'Memory Turbulence ID');
   const stageConfig = requireOne(tables.StageConfig, (row) => row.StageID === stageId, `Stage config ${stageId}`);
@@ -483,7 +487,7 @@ async function remembrancePayload() {
     ])),
     waves: [
       { wave: 1, fixture: waveOneVersion },
-      { wave: 2, enemies: [boss], summons: [summon] },
+      { wave: 2, enemies: [boss], summons: [summon], summonEvent: { id: summonEvent.BattleEventID, speed: eventSpeed } },
     ],
     turbulence: { id: turbulenceId, battleEventId, params: turbulenceParams, aha: ahaData(ahaAbilityFile) },
   };
