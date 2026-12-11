@@ -15,6 +15,7 @@ import type {
 
 interface Intent { readonly actor: string; readonly skill: Skill; readonly target?: string }
 type Instruction = Step
+  | { readonly kind: 'commitWaveBoundary' }
   | { readonly kind: 'selectSkill'; readonly actor: string; readonly natural?: boolean }
   | { readonly kind: 'settleTurnStart'; readonly actor: string }
   | { readonly kind: 'tickBreakStatus'; readonly modifier: string }
@@ -25,7 +26,7 @@ type Instruction = Step
   | { readonly kind: 'beginRequest'; readonly id: string }
   | { readonly kind: 'startSkill' | 'finishSkill'; readonly intent: Intent };
 
-type Insertion = { readonly kind: 'turnStart' | 'attackEnd' | 'actionEnd' | 'resumeInput' | 'exclusiveEnd' | 'idle';
+type Insertion = { readonly kind: 'turnStart' | 'attackEnd' | 'actionEnd' | 'waveEnd' | 'resumeInput' | 'exclusiveEnd' | 'idle';
   readonly attack?: string };
 
 interface AbilityFrame {
@@ -750,7 +751,18 @@ export class BattleRuntime {
         this.push('技能结算', this.executeSkillUse(instruction.use));
         return;
       }
-      case 'waveBoundary':
+      case 'waveBoundary': {
+        const { wave } = this.store.current();
+        if (!this.definition.nextWaves?.[wave - 1] || this.livingEnemy()) {
+          this.advanceEncounter();
+          return;
+        }
+        frame.resume = { kind: 'commitWaveBoundary' };
+        frame.insertion = { kind: 'waveEnd' };
+        this.commit(cause, (_draft, publish) => publish({ kind: 'waveClearing', amount: wave }));
+        return;
+      }
+      case 'commitWaveBoundary':
         this.advanceEncounter();
         return;
       case 'activateUltimates': {
@@ -1051,6 +1063,8 @@ export class BattleRuntime {
   private readyRequests(insertion: Insertion): readonly RequestRecord[] {
     const exclusive = this.frames.some((frame) => frame.kind === 'attack' || frame.exclusive);
     const waiters = this.store.current().requests.filter(({ stage }) => stage === 'queued');
+    if (insertion.kind === 'waveEnd') return waiters.filter(({ phase }) => phase === 'waveEnd')
+      .sort((a, b) => priorities[a.priority] - priorities[b.priority] || a.sequence - b.sequence);
     const attached = insertion.attack ? waiters.filter(({ phase }) => typeof phase === 'object' && phase.afterAttack === insertion.attack) : [];
     const ordinary = exclusive || insertion.kind === 'attackEnd' ? [] : waiters.filter(({ phase }) =>
       phase === 'open' || phase === 'actionEnd' && (insertion.kind === 'actionEnd' || insertion.kind === 'idle'));
@@ -1085,7 +1099,8 @@ export class BattleRuntime {
         const runnable = eligible && readyIds.has(request.id) && !window;
         const waiting = runnable ? undefined : request.stage !== 'queued' ? request.stage :
           !eligible ? '当前资格不足' : window ? '等待输入' : typeof request.phase === 'object' ?
-            `等待攻击 ${request.phase.afterAttack}` : request.phase === 'actionEnd' ? '等待行动结束' : '等待插入边界';
+            `等待攻击 ${request.phase.afterAttack}` : request.phase === 'actionEnd' ? '等待行动结束' :
+              request.phase === 'waveEnd' ? '等待波次清除' : '等待插入边界';
         return { ...request, runnable, ...(waiting === undefined ? {} : { waiting }) };
       });
     const suspended = [...new Map(this.frames.filter(({ context: parent }) =>
@@ -1312,6 +1327,9 @@ export class BattleRuntime {
           applyEffect(draft, { kind: 'cancelRequest', id: request.id, reason: 'waveTransition' }, 'waveTransition', publish, context);
         }
       }
+      const allies = new Set([...draft.entities.values()].filter(({ definition }) => definition.team === 'ally')
+        .map(({ definition }) => definition.id));
+      draft.timeline.resetForWave(allies);
       draft.wave++;
       for (const entity of next.entities) applyEffect(draft, { kind: 'spawn', entity }, 'waveTransition', publish, context);
       publish({ kind: 'waveStarted', amount: draft.wave });

@@ -10,7 +10,7 @@ export type SkillCategory = 'basic' | 'skill' | 'ultimate' | 'followUp' | 'extra
 export type InsertKind = 'followUp' | 'ultimate' | 'extra' | 'extraAction' | 'ability' | 'recast';
 export type RequestPriority = 'reaction' | 'chain' | 'standard' | 'afterUltimate';
 export type RequestStage = 'queued' | 'preparing' | 'targeting' | 'executing' | 'completed' | 'cancelled';
-export type RequestWindow = 'open' | 'actionEnd' | { readonly afterAttack: string };
+export type RequestWindow = 'open' | 'actionEnd' | 'waveEnd' | { readonly afterAttack: string };
 export type Mode = 'seeded' | 'observed';
 
 export interface EntityDefinition {
@@ -150,7 +150,7 @@ export interface Fact {
     'attackEnded' | 'damage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'hpChanged' | 'healed' |
     'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken' |
     'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded' | 'entityDeparted' | 'toughnessChanged' | 'agChanged' | 'timelineAdjusted' | 'actionStarted' | 'actionCompleted' | 'actionSkipped' | 'resourceChanged' |
-    'waveStarted' | 'phaseStarted' | 'phaseDepleted' | 'cycleStarted';
+    'waveClearing' | 'waveStarted' | 'phaseStarted' | 'phaseDepleted' | 'cycleStarted';
   readonly actor?: string;
   readonly target?: string;
   readonly targets?: readonly string[];

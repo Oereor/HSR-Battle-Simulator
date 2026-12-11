@@ -9,6 +9,7 @@ const overflow = 'newbud-overflow';
 const techniqueReady = 'castorice-technique';
 const generations = 'netherwing-generations';
 const breaths = 'netherwing-breaths';
+const breathDamage = 'netherwing-breath-damage';
 const lifespan = 'netherwing-lifespan';
 const field = 'netherworld';
 const exploding = 'netherwing-exploding';
@@ -259,6 +260,12 @@ function enqueueExplosion(data: PlayerData, servant: ServantData, actor: string)
 function dragonListeners(data: PlayerData, servant: ServantData, actor: string): Listener[] {
   return [
     {
+      kind: 'waveStarted', run(_event, view) {
+        const stacks = findModifier(view, data.id, breathDamage, actor);
+        return stacks ? [{ kind: 'removeModifier', id: stacks.id, reason: '波次切换' }] : [];
+      },
+    },
+    {
       kind: 'hpChanged', run(event, view) {
         const current = event.target === actor ? entity(view, actor) : undefined;
         return current ? updateTorchSpeed(view, data, actor, current.hp, current.maxHp) : [];
@@ -292,10 +299,10 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
     const armed = spirit.hp <= spirit.maxHp * param(row, 4);
     const used = counter(view, actor, breaths);
     const stacks = Math.min(trace(data, '1407103', 1),
-      (findModifier(view, data.id, 'netherwing-breath-damage', actor)?.stacks ?? 0) + 1);
+      (findModifier(view, data.id, breathDamage, actor)?.stacks ?? 0) + 1);
     return [
       { kind: 'counter', entity: actor, key: breaths, amount: 1, max: 2 },
-      ...(stacks > 0 ? [buff(view, data.id, 'netherwing-breath-damage', '燃过后的重量', actor, [
+      ...(stacks > 0 ? [buff(view, data.id, breathDamage, '燃过后的重量', actor, [
         { stat: 'all_dmg', amount: stacks * trace(data, '1407103', 0) },
       ], { stacks, lifetime: { entity: actor, turns: 1, firstTurn: spirit.turns, boundary: 'end' } })] : []),
       { kind: 'loseHp', source: actor, target: actor, amount: spirit.maxHp * param(row, 0), floor: 1 },
@@ -316,7 +323,10 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
           const continuation = { id: 'continue', label: row.name ?? '继续' };
           return counter(next, actor, lifespan) > 0 ? [continuation, { id: 'end', label: '结束焰息' }] : [continuation];
         },
-        select: choice => choice === 'continue' ? breath(data, servant, actor) : [],
+        select: (choice, next) => {
+          if (choice !== 'continue') return [];
+          return next.wave === view.wave ? breath(data, servant, actor) : [breathUse(data, servant, actor)];
+        },
         onEmpty: () => [],
       },
     ];

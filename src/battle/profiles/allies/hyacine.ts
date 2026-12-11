@@ -2,7 +2,7 @@ import { createStatSeedFromPropertyContributions } from '../../../stat/database-
 import type { LiveContribution, StatKey } from '../../../stat/types.js';
 import { formationOccupants, formationPosition } from '../../formation.js';
 import type { PlayerData, SkillData, WaveOneData } from '../../scene-types.js';
-import type { BattleView, Effect, EntityProfile, Fact, Listener, Step } from '../../types.js';
+import type { BattleView, Effect, EntityProfile, Fact, Listener, RequestWindow, Step } from '../../types.js';
 import { cleanDebuffs } from './shared.js';
 import { activeTrace, basic, buff, counter, duration, energyMax, entity, findModifier, grantEnergy, living, modifierId, options, param, rank, skill, trace } from './shared.js';
 
@@ -199,7 +199,7 @@ function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
   ];
 }
 
-function icaHealEvent(data: PlayerData, servant: Servant, view: BattleView): Effect[] {
+function icaHealEvent(data: PlayerData, servant: Servant, view: BattleView, phase?: RequestWindow): Effect[] {
   const spirit = ica(view, data);
   if (!spirit) return [];
   const marks = view.modifiers.filter(modifier => modifier.key === 'ica-wound' && modifier.source === data.id);
@@ -208,7 +208,8 @@ function icaHealEvent(data: PlayerData, servant: Servant, view: BattleView): Eff
   const id = spirit.definition.id;
   return [
     ...marks.map((mark): Effect => ({ kind: 'removeModifier', id: mark.id, reason: '治疗标记结算' })),
-    { kind: 'enqueue', request: { kind: 'ability', priority: 'reaction', actor: id, label: '牵起晴空的手', steps: [
+    { kind: 'enqueue', request: { kind: 'ability', priority: 'reaction', actor: id, label: '牵起晴空的手',
+      ...(phase === undefined ? {} : { phase }), steps: [
       { kind: 'compute', run: next => {
         const current = entity(next, id);
         if (!current || current.hp <= 0) return [];
@@ -300,6 +301,7 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
         return [...effects, ...icaHealEvent(data, servant, view)];
       },
     },
+    { kind: 'waveClearing', run: (_event, view) => icaHealEvent(data, servant, view, 'waveEnd') },
     {
       kind: 'skillEnded', run(event, view) {
         const effects = icaHealEvent(data, servant, view);

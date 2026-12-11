@@ -115,6 +115,16 @@ export class Timeline {
     if (slot && !slot.eligible) this.slots.set(entity, { ...slot, eligible: true });
   }
 
+  resetForWave(entities: ReadonlySet<string>): void {
+    const reset = new Set<string>();
+    for (const [entity, slot] of this.slots) {
+      if (!entities.has(entity)) continue;
+      this.slots.set(entity, { ...slot, due: add(this.clock, divide(full, slot.speed)) });
+      reset.add(slot.id);
+    }
+    this.relations = this.relations.filter(({ before, after }) => !reset.has(before) && !reset.has(after));
+  }
+
   private retainTies(): void {
     const byId = new Map([...this.slots.values()].map((slot) => [slot.id, slot]));
     this.relations = this.relations.filter(({ before, after }) => {
