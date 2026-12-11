@@ -844,7 +844,8 @@ export class BattleRuntime {
       frame.targetIndex = 0;
       return;
     }
-    if (!alive(this.store.current(), target)) return;
+    const defender = this.store.current().entities.get(target);
+    if (!defender || defender.departed || (defender.hp <= 0 && !frame.attack.allowDepletedTarget)) return;
     const number = (frame.hitOffset ?? 0) + frame.position + 1;
     const chance = criticalChance(this.store, frame.attack.actor, hit);
     this.chance(`${frame.label} · 第 ${number} 段 · ${target} · 暴击`, chance, (critical) => {
@@ -872,8 +873,7 @@ export class BattleRuntime {
             ? [behavior.afterDamage.bind(behavior, detail, frame.attack)] : []).map(run => ({ run, owner: definition.id }));
         });
         if (afterDamage.length > 0) steps.push({
-          kind: 'compute', run: view => alive(this.store.current(), target)
-            ? afterDamage.flatMap(({ run, owner }) => run(view, owner)) : [],
+          kind: 'compute', run: view => afterDamage.flatMap(({ run, owner }) => run(view, owner)),
         });
       }
       if (steps.length > 0) this.push('命中后', steps, { ...this.execution(), hit: number });

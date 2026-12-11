@@ -7,6 +7,7 @@ const future = 'cyrene/future';
 const realm = 'cyrene/field';
 const ripples = 'cyrene/ripples';
 const recollection = 'cyrene/recollection';
+const excessRecollection = 'cyrene/extra-recollection';
 const story = 'cyrene/story';
 const genericPoem = 'cyrene/gift';
 const teamAura = 'cyrene/team-aura';
@@ -51,11 +52,17 @@ function alliedDemiurge(view: BattleView, owner: string, servant: ServantData): 
   return living(view, 'ally').find(({ definition }) => definition.profile === servant.id && definition.summoner === owner);
 }
 
-function gain(view: BattleView, data: PlayerData, amount: number, source?: string): Effect {
+function gain(view: BattleView, data: PlayerData, amount: number, source?: string): Effect[] {
   const changed = findModifier(view, data.id, ripples, data.id);
   const talent = skill(data, 'talent');
-  return { kind: 'counter', entity: data.id, key: recollection, amount, max: param(talent, changed ? 2 : 3),
-    resource: { ...(source === undefined ? {} : { source }) } };
+  const max = param(talent, changed ? 2 : 3);
+  const excess = changed ? 0 : Math.max(0, counter(view, data.id, recollection) + amount - max);
+  const resource = { ...(source === undefined ? {} : { source }) };
+  return [
+    { kind: 'counter', entity: data.id, key: recollection, amount, max, resource },
+    ...(excess > 0 ? [{ kind: 'counter' as const, entity: data.id, key: excessRecollection, amount: excess,
+      max: param(talent, 2) - max, resource }] : []),
+  ];
 }
 
 function futureMark(view: BattleView, data: PlayerData, target: string): Effect {
@@ -92,7 +99,7 @@ export function cyrenePassive(data: PlayerData, servant: ServantData): Step[] {
     return [{ kind: 'batch', effects: [
       buff(view, data.id, teamAura, talent.name ?? '众愿啊，汇流如歌', data.id, [], { visible: false }),
       ...recipients.flatMap(({ definition }) => damageAuras(view, data, definition.id, parent)),
-    ] }, ...grantFuture(view, data, servant), ...(opening > 0 ? [gain(view, data, opening, data.id)] : [])];
+    ] }, ...grantFuture(view, data, servant), ...(opening > 0 ? gain(view, data, opening, data.id) : [])];
   } }];
 }
 
@@ -116,7 +123,13 @@ function summon(view: BattleView, data: PlayerData, servant: ServantData): Step[
   const split = (value: number) => ({ mode: 'split' as const, white: value, convertible: value, converted: 0 });
   const base = { ...owner.definition.stats, hp: split(hp), spd: { ...split(0), effectiveOverride: 0 } };
   const critUp = param(ultimate, 2);
+  const excess = counter(view, data.id, excessRecollection);
   return [
+    ...(excess > 0 ? [
+      { kind: 'counter' as const, entity: data.id, key: excessRecollection, amount: 0, set: true, resource: { source: data.id } },
+      { kind: 'counter' as const, entity: data.id, key: recollection, amount: excess,
+        max: param(skill(data, 'talent'), 2), resource: { source: data.id } },
+    ] : []),
     { kind: 'spawn', entity: { id, team: 'ally', profile: servant.id, name: '德谬歌', level: data.level, slot: 7,
       natural: false, selectable: false, occupiesFormation: false, occupiesAfterDeath: false,
       element: 'ice', summoner: data.id, stats: base } },
@@ -274,7 +287,10 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
       const penetration = subject === owner || (target?.definition.summoner === owner && target.definition.profile === servant.id);
       return {
         ...(subject === owner ? { resources: [{ id: recollection, name: '追忆', holder: subject,
-          value: counter(view, subject, recollection), max: param(skill(data, 'talent'), inRipples(view) ? 4 : 3) }] } : {}),
+          value: counter(view, subject, recollection), max: param(skill(data, 'talent'), inRipples(view) ? 4 : 3) },
+          ...(inRipples(view) ? [] : [{ id: excessRecollection, name: '溢出追忆', holder: subject,
+            value: counter(view, subject, excessRecollection), max: param(skill(data, 'talent'), 2) - param(skill(data, 'talent'), 3) }])]
+        } : {}),
         ...(active && triadStatus ? { effects: [{
           id: triadStatus.id, kind: 'buff' as const, name: '三相的因果', source: owner, holder: subject, recipients: [subject],
           values: [{ label: 'all_dmg', value: active.boosts, format: 'percent' as const },
@@ -298,7 +314,7 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
       const active = findModifier(view, data.id, realm, data.id);
       if (!active || entity(view, original.actor)?.definition.team !== 'ally' || detail.result.damage <= 0) return [];
       return [{ kind: 'attack', attack: { actor: data.id, category: 'extra', element: data.element,
-        label: '盛放吧，来世的乐土·真实伤害', damageKind: 'additional', trueDamage: true,
+        label: '盛放吧，来世的乐土·真实伤害', damageKind: 'additional', trueDamage: true, allowDepletedTarget: true,
         hits: [{ targets: [detail.target], flat: detail.result.damage * (active.values?.trueDamage ?? 0), crit: false }] } }];
     },
     skillUse: [{
@@ -311,7 +327,7 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
         const first = `cyrene/future-seen/${holder?.avatarId ?? holder?.profile ?? use.actor}`;
         return [
           ...(!retain ? [{ kind: 'removeModifier' as const, id: mark.id, reason: '未来消费' }] : []),
-          gain(view, data, param(skill(data, 'talent'), 0), use.actor),
+          ...gain(view, data, param(skill(data, 'talent'), 0), use.actor),
           ...(counter(view, data.id, first) === 0 ? [
             { kind: 'counter' as const, entity: data.id, key: first, amount: 1, set: true },
             { kind: 'counter' as const, entity: data.id, key: 'cyrene/future-actors', amount: 1 },
@@ -321,18 +337,18 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
     }],
     skills: [
       { ...regularBasic, legal: view => !inRipples(view), plan: (view, actor, target) => [
-        gain(view, data, param(skill(data, 'basic'), 1), actor), ...regularBasic.plan(view, actor, target),
+        ...gain(view, data, param(skill(data, 'basic'), 1), actor), ...regularBasic.plan(view, actor, target),
       ] },
       { id: 'skill', name: standard.name ?? '盛放吧，来世的乐土', category: 'skill',
         legal: view => !inRipples(view) && view.points >= (standard.cost ?? 0),
         pay: () => [{ kind: 'points', actor: data.id, amount: -(standard.cost ?? 0) }],
-        plan: view => [gain(view, data, param(standard, 2), data.id), field(data)] },
+        plan: view => [...gain(view, data, param(standard, 2), data.id), field(data)] },
       { id: 'enhancedBasic', name: enhanced.name ?? '向着爱与明天♪', category: 'basic',
         legal: inRipples, targets: view => options(view, 'enemy'),
         plan: (view, actor, target) => {
           if (!target) return [];
           const targets = options(view, 'enemy').map(option => option.id);
-          return [gain(view, data, param(enhanced, 1), actor), { kind: 'attack', attack: {
+          return [...gain(view, data, param(enhanced, 1), actor), { kind: 'attack', attack: {
             actor, label: enhanced.name ?? '向着爱与明天♪', category: 'basic', element: 'ice',
             hits: [
               { targets: [target], scaling: { stat: 'hp', ratio: param(enhanced, 2) }, toughness: 15 },
@@ -345,7 +361,7 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
         } },
       { id: 'ultimate', name: ultimate.name ?? '诗的「◦」誓约的「∞」', category: 'ultimate',
         legal: view => !inRipples(view) && counter(view, data.id, recollection) >= param(ultimate, 1),
-        pay: () => [{ kind: 'counter', entity: data.id, key: recollection, amount: -param(ultimate, 1),
+        pay: () => [{ kind: 'counter', entity: data.id, key: recollection, amount: -param(ultimate, 3),
           resource: { source: data.id } }],
         plan: view => summon(view, data, servant) },
       { id: 'enhancedUltimate', name: repeated.name ?? '一如初见的重逢', category: 'ultimate',

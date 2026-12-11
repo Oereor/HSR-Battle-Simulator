@@ -6,7 +6,6 @@ import { activeTrace, basic, buff, counter, duration, entity, findModifier, livi
 
 const newbud = 'newbud';
 const overflow = 'newbud-overflow';
-const healingCredit = 'newbud-healing-credit';
 const techniqueReady = 'castorice-technique';
 const generations = 'netherwing-generations';
 const breaths = 'netherwing-breaths';
@@ -150,6 +149,7 @@ function summon(data: PlayerData, servant: ServantData, initialHp: number, world
 
 function ownerListeners(data: PlayerData, servant: ServantData, worldLevel?: number): Listener[] {
   const source = data.id;
+  const healingCredit = `newbud-healing-credit/${source}`;
   return [
     {
       kind: 'hpChanged', run(event, view) {
@@ -177,16 +177,17 @@ function ownerListeners(data: PlayerData, servant: ServantData, worldLevel?: num
           || target.definition.id === dragon(view, source, servant)?.definition.id) return [];
         const limit = newbudLimit(view, worldLevel);
         if (limit === undefined) return [];
+        const holder = target.definition.id;
         const amount = Math.min((event.nominalAmount ?? event.amount ?? 0) * trace(data, '1407101', 0),
-          limit * trace(data, '1407101', 1) - counter(view, source, healingCredit));
+          limit * trace(data, '1407101', 1) - counter(view, holder, healingCredit));
         if (amount <= 0) return [];
-        return [{ kind: 'counter', entity: source, key: healingCredit, amount },
-          ...hpCredit(data, servant, view, amount, event.actor ?? target.definition.id, worldLevel)];
+        return [{ kind: 'counter', entity: holder, key: healingCredit, amount },
+          ...hpCredit(data, servant, view, amount, event.actor ?? holder, worldLevel)];
       },
     },
     ...(['skillEnded', 'actionCompleted'] as const).map(kind => ({
-      kind, run: (_event: Fact, view: BattleView): Effect[] => counter(view, source, healingCredit) > 0
-        ? [{ kind: 'counter', entity: source, key: healingCredit, amount: 0, set: true }] : [],
+      kind, run: (_event: Fact, view: BattleView): Effect[] => view.entities.flatMap(({ definition, counters }) =>
+        (counters[healingCredit] ?? 0) > 0 ? [{ kind: 'counter', entity: definition.id, key: healingCredit, amount: 0, set: true }] : []),
     })),
     {
       kind: 'entitySpawned', run(event, view) {

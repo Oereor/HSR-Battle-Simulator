@@ -265,14 +265,15 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
         const target = event.target;
         const spawned = target ? entity(view, target)?.definition : undefined;
         if (!target || spawned?.team !== 'ally') return [];
-        if (spawned.profile !== servant.id || spawned.summoner !== data.id) return [];
         const rain = findModifier(view, data.id, 'after-rain', data.id);
-        const effects = [
-          ...(activeTrace(data, '1409101') ? [smile(view, data, target)] : []),
-          ...healingBuffs(view, data, target),
+        const ownIca = spawned.profile === servant.id && spawned.summoner === data.id;
+        return [
+          ...(ownIca ? [
+            ...(activeTrace(data, '1409101') ? [smile(view, data, target)] : []),
+            ...healingBuffs(view, data, target),
+          ] : []),
+          ...(rain ? [afterRainHp(view, data, skill(data, 'ultimate'), target, rain.id)] : []),
         ];
-        if (rain) effects.push(afterRainHp(view, data, skill(data, 'ultimate'), target, rain.id));
-        return effects;
       },
     },
     {

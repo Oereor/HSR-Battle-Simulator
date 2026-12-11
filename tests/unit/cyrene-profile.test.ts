@@ -129,6 +129,39 @@ it('retains Future for servants and counts multiple generations as one contribut
   expect(battle.inspectEntity(second.id).effects.some(({ name }) => name === '未来')).toBe(true);
 });
 
+it('records the field’s true damage on the hit that depletes an enemy', () => {
+  const ally = unit('ally', 'ally', 2);
+  const fixture = scenario([
+    { kind: 'modifier', modifier: { id: 'field', key: 'cyrene/field', name: '盛放吧，来世的乐土',
+      source: player.id, holder: player.id, values: { trueDamage: 0.24 } } },
+    { kind: 'attack', attack: { actor: ally.id, category: 'skill', label: '测试伤害', element: 'ice',
+      hits: [{ targets: ['enemy'], flat: 200_000, crit: false }, { targets: ['enemy'], flat: 200_000, crit: false }] } },
+  ], [ally]);
+  const battle = new BattleRuntime(fixture);
+  battle.advance();
+  const hits = damages(battle);
+  expect(hits.map(({ actor }) => actor)).toEqual([ally.id, player.id]);
+  expect(hits[1]).toMatchObject({ hpBefore: 0, hpAfter: 0 });
+  expect(hits[1]?.result.damage).toBeCloseTo(hits[0]!.result.damage * 0.24);
+  expect(battle.history().filter(({ kind, label }) => kind === 'event' && label === 'entityDied')).toHaveLength(1);
+});
+
+it('requires 24 Recollection for the first ultimate, spends 12, and returns up to three stored points', () => {
+  const ally = unit('ally', 'ally', 2);
+  const spirit = { ...unit('spirit', 'ally', 3), summoner: ally.id };
+  const use: Step = { kind: 'skillUse', use: { actor: spirit.id, skill: 'test', category: 'skill', execute: () => [] } };
+  const battle = new BattleRuntime(scenario([
+    { kind: 'counter', entity: player.id, key: recollection, amount: 24, set: true }, use, use, use, use,
+  ], [ally, spirit]));
+  const { window } = battle.advance();
+  expect(resource(battle, player.id, recollection)).toBe(24);
+  expect(resource(battle, player.id, 'cyrene/extra-recollection')).toBe(3);
+  battle.queueUltimate(player.id, 'ultimate', window!.id);
+  battle.advance();
+  expect(resource(battle, player.id, recollection)).toBe(15);
+  expect(battle.ultimateOptions()).toContainEqual(expect.objectContaining({ actor: player.id, skill: 'enhancedUltimate' }));
+});
+
 it('applies the live 180-SPD team threshold and reserves ice penetration for Cyrene and Demiurge', () => {
   const ally = unit('ally', 'ally', 2);
   const spirit = { ...unit(demiurge, 'ally', 7), profile: servant.id, summoner: player.id };

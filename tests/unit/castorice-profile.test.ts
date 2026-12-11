@@ -94,17 +94,22 @@ describe('遐蝶与死龙', () => {
     expect(state(battle, data.id).hp).toBeCloseTo(state(battle, data.id).maxHp * 0.7, 9);
   });
 
-  it('在未召唤死龙时记录开场新蕊、实际扣血和单次治疗折算上限', () => {
-    const battle = new BattleRuntime(scenario([
+  it('在未召唤死龙时记录开场新蕊、实际扣血和各受疗目标的折算上限', () => {
+    const ally = { ...owner, id: 'ally', profile: 'ally', slot: 2, natural: false };
+    const fixture = scenario([
       ...castoriceEntry(data, servant, false),
       { kind: 'loseHp', target: data.id, source: data.id, amount: 7_000, floor: 1 },
       { kind: 'heal', target: data.id, source: data.id, amount: 6_000 },
-    ]));
+      { kind: 'heal', target: data.id, source: data.id, amount: 200 },
+      { kind: 'heal', target: ally.id, source: data.id, amount: 6_000 },
+    ]);
+    const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities, ally],
+      profiles: [...fixture.profiles, { id: ally.profile, skills: [] }] });
     const result = battle.advance();
     expect(result.status, result.diagnostic).toBe('waiting');
-    expect(state(battle, data.id).counters.newbud).toBe(10_200 + 7_000 + 4_080);
+    expect(state(battle, data.id).counters.newbud).toBe(10_200 + 7_000 + 4_080 + 4_080);
     expect(battle.history().filter(({ kind, label }) => kind === 'event' && label === 'resourceChanged')
-      .map(({ detail }) => (detail as Fact).amount)).toEqual([10_200, 7_000, 4_080]);
+      .map(({ detail }) => (detail as Fact).amount)).toEqual([10_200, 7_000, 4_080, 4_080]);
   });
 
   it('接受直接终结技补满新蕊，死龙在场时不把该补充转为生命', () => {

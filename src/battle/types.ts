@@ -255,6 +255,8 @@ export interface Attack {
   readonly followUpTarget?: string;
   readonly killEnergy?: { readonly recipient: string; readonly baseAmount: number };
   readonly allowDefeatedSource?: boolean;
+  /** Damage attached to a hit may finish resolving even if that hit depleted its target. */
+  readonly allowDepletedTarget?: boolean;
   /** Segments of one attack, whose after-attack effects run when their action finishes. */
   readonly completion?: 'action';
 }

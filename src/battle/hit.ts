@@ -126,7 +126,7 @@ export function resolveHit(
     const entity = entityAt(draft, target);
     if (entity.hp <= 0) {
       const kill = attack.killEnergy;
-      if (kill && entity.definition.team === 'enemy' && nextPhaseHp(entity) === undefined) applyEffect(draft, {
+      if (kill && defender.hp > 0 && entity.definition.team === 'enemy' && nextPhaseHp(entity) === undefined) applyEffect(draft, {
         kind: 'energy', entity: kill.recipient, source: attack.actor,
         amount: kill.baseAmount * (1 + readOptional(state, kill.recipient, 'sp_rate')),
       }, damageId, publish);
