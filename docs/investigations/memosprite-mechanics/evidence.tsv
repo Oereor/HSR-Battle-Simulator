@@ -1,0 +1,34 @@
+id	等级	来源	版本	路径	定位	支持结论	限制
+OBS-01	Observed	实机截图	随任务提供	图片 1–3	属性详情	HP/ATK/DEF 白蓝分列，SPD=0 锁定，七系各 +240%	游戏面板几项显示会分别格式化
+OBS-02	Observed	实机截图	随任务提供	图片 4	持续效果	六项增益，其他 1，负面 0，累计治疗 20526	未展示逐笔计算和时序
+OBS-03	Observed	HSR-Battle-Simulator	9442861	recap/recap-hyacine-ica.json	endPosition / 19 inputs	刻律德菈 turn:5 natural:3 window:301 revision 388	seeded；实机 observations 为空
+OBS-04	Observed	HSR-Battle-Simulator	9442861	scripts/inspect-ica-checkpoint.mjs	phases.cerydraBeforeAction	小伊卡现有四个 Modifier；风堇累计 20753.375038、能量 5.971970075	旧规则模拟值
+CFG-01	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	ExcelOutput/AvatarServantConfig.json	/3	ServantID=11409; HPInherit=#1; SpeedInherit=0	字段不能独自判定 HP 取样阶段
+CFG-02	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Avatar/Avatar_Hyacine_00_Ability.json	L418,L1128	技能／终结技分支 CreateServant，传入 _SummonerHealValueTotal	入口和动态参数可追踪；底层属性同步未知
+CFG-03	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Servant/Servant_HyacineServant_00_Ability.json	/GlobalModifiers/MServant_HyacineServant_00_Passive/_CallbackList/5/CallbackConfig/1–4	SetEntityActionState、HideEntityInActionBarByDelay、LockActionDelayChange、SpeedOverride=0	速度覆盖与行动资格是不同任务
+CFG-04	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Avatar/Avatar_Hyacine_00_Ability.json	L2249–2555；AvatarStatusConfig StatusID 10014094	Speed/SpeedConvert 读数、HPAddedRatio、HealRatioConvert、风堇与忆灵目标	转化层级需验证当前 Stat 系统映射
+CFG-05	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Avatar/Avatar_Hyacine_00_Ability.json	/GlobalModifiers/MAvatar_Hyacine_PointB1/_CallbackList/1	创建回调向自己的忆灵施加 +100% 暴率	暴率读数不能证明全量继承 current CR
+CFG-06	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Avatar/Avatar_Hyacine_00_Ability.json	/GlobalModifiers/MAvatar_Hyacine_PointB2/_CallbackList/0	雷雨轻柔向风堇施加 +50% 效果抵抗	小伊卡另有 ImmuneDebuff；显示效抗仍需区别
+CFG-07	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Avatar/Avatar_Hyacine_00_Ability.json	AvatarStatusConfig StatusID 10014091/10014092/10014095/10014096	雨过天晴父子、晨曦叠层、庭院 HP 下降触发	定位和事件时序见 buff-coverage.md
+CFG-08	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Sparkle_00_Ability.json	MAvatar_Advanced_Sparkle_Tree03 / OnListenCharacterCreate	夜想曲 45% AttackAddedRatio 对新忆灵独立施加	已证实特定配置；不能外推全部全队效果
+CFG-09	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Equip/Equip33.json	MRelic_125_Buff2；MEquip_23042_Sub	女武神 15% CD 子状态；光锥专用攻击前和攻击后回调	各自目标和计时独立
+CFG-10	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Equip/Equip31.json	MRelic_320_Sub / OnListenCharacterCreate	巨树按佩戴者速度给小伊卡对应治疗档	静态治疗衣与巨树战斗效果是独立贡献
+CFG-11	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	ExcelOutput/AvatarServantSkillConfig.json	/90；SkillID 1140901	SPBase=5；锁定等级解析亦为 5	原生默认倍率和回调归属仍需实机
+CFG-12	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Servant/Servant_HyacineServant_00_Ability.json	L90–160; _FirstTimeSummon	召唤时 AddValue 向 CasterSummoner 加 15；首召额外 30	初召战技能量会溢出，不能验证倍率
+CFG-13	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Servant/Servant_HyacineServant_00_Ability.json	/AbilityList/4/OnStart/4–12	先合并两池；保存读数；先消费、再 DamageByAttackProperty	E2 为 50%；原生 HealData 字段口径仍待证明
+CFG-14	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Avatar/Avatar_Huohuo_00_Ability.json	/AbilityList/6/OnStart/1	AllTeammateOnlyAddSPOnceForServant；FixedAddMaxSPRatio	具体群回作用域；双受击属于不同事件
+AUD-01	Derived	HSR-Battle-Engine-Audit	f94da7ee	07-case-studies/10-summons.md	景元／托帕／阿格莱雅	CreateBattleEvent 与 CreateServant 两种创建，衣匠兼有二者	普通召唤物资源与结算依各自配置
+EXT-01	External	KQM	3.2	https://hsr.keqingmains.com/misc/memosprite-mechanics/	Stats / Targeting / Energy	白值、静态继承、在场覆盖、独立计时与归属的社区基线	早于风堇，不可替代 4.7 配置或实测
+EXT-02	External	Honkai: Star Rail Wiki	版本未统一标注	https://honkai-star-rail.fandom.com/wiki/Energy	Regenerating Energy	忆灵与忆师双受击分别回能；忆灵技和击杀基础回能	本文档视为外部证据；特殊规则和倍率单列
+DRV-01	Derived	HSR-Battle-Simulator	4.7.0 锁定养成	docs/investigations/memosprite-mechanics/hyacine-ica-case-study.md	贡献重建	静态白、蓝分层加小伊卡自身 Buff 可拟合 HP/ATK/DEF	单次样本不能确定默认同步时点
+UNK-01	Unknown	调查	当前	docs/investigations/memosprite-mechanics/unresolved-questions.md	P0/P1	累计差额归因、默认属性同步时点、回能倍率和读取者	需要实机增量或可区分的单变量实验
+OBS-05	Observed	维护者实机补测	同锁定场景	对话追加读数	风堇首回合开始／战技召唤后／首次忆灵技后	能量依次显示 81、140、11；战技后小伊卡累计 23044	风堇终结技后的直接能量和累计未读取
+OBS-06	Observed	维护者实机确认	同锁定场景	对话追加确认	首次小伊卡忆灵技与附伤	该次行动没有击杀	可排除这次动作的击杀回能；不能外推其它动作
+CFG-15	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Avatar/Avatar_Hyacine_00_Ability.json	L2081–2122; StageAbility_Maze_Hyacine_00_Modifier	先 HealHP 再 AddModifier 生命上限	仅换模拟顺序的名义量减少约 926.783，无法单独解释偏差
+DRV-02	Derived	HSR-Battle-Simulator	9442861 + 追加实机数据	docs/investigations/memosprite-mechanics/hyacine-ica-case-study.md	战技后实机读数与差额传播	战技后差额 453.713 的一半为 226.857；代入预测末值 20526.518	沿用后续模拟治疗和一次 50% 保留；实机整数不可用来反推精确浮点
+DRV-03	Derived	HSR-Battle-Simulator	锁定倍率 + 追加实机数据	docs/investigations/memosprite-mechanics/energy-and-resources.md	EN-13	两笔 5 点都乘 1.194394015 得 11.943940，整数截断显示 11	实机中间能量未知；两方效率相同，读源待独立验证
+OBS-07	Observed	维护者实机补测	同锁定配装	对话追加读数	无秘技战技后／刻律德菈选技前	实机 6642、11839，能量变化与有秘技相同	狮鹫首击改选花火；已确认读取时点
+OBS-08	Confirmed	维护者实机确认	同锁定配装	对话追加确认	有秘技组锚点	23044 是终结技前；20526 是追击完成、刻律德菈回合开始后	一度口误称 23044 是回合开始后，已更正
+OBS-09	Observed	HSR-Battle-Simulator	9442861 + 内存诊断	scripts/inspect-ica-checkpoint.mjs	--without-hyacine-technique / --griffin-first-target sparkle	无秘技 6462.990001 与 11750.295403；女武神在首笔治疗后已启用	首击花火导致原窗口刻律德菈 127/130，诊断略过该次终结技；改变目标不改名义量
+CFG-16	Configured	TurnBasedGameData	957e082a26122ad5a9f41d7b7746a363c7fcef25	Config/ConfigAbility/Equip/Equip33.json	L782，MRelic_125_Sub.OnAfterDealHeal	治疗合格队友后增加佩戴者速度，排除自己与自己的忆灵	选择器与事件配置直接可读，批内取样顺序以实机验证
+DRV-04	Derived	HSR-Battle-Simulator	4.7.0 配置与两组实机	docs/investigations/memosprite-mechanics/hyacine-ica-case-study.md	同一次施法中重新读取速度的候选	秘技先治疗后加 HP，后续治疗实时读取速度可重建两组四个实机显示	候选沿用后续模拟名义量，不证明逐目标游戏读数

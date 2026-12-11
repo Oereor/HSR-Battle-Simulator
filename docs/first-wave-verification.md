@@ -59,9 +59,27 @@ pnpm dev
 
 游戏验收优先核对小伊卡的继承与再召唤时点、司铎等状态的刷新边界、部分同 AV 顺序、流星铁鹰配置中 `ActionDelay=12` 的单位和蓄力技施印时点。首次真实游戏核对由维护者进行。离线自动脚本到达 `waveCleared` 及其回放一致性作为工程验收记录。
 
-## 忆灵与召唤物后续专题
+## 风堇与小伊卡验收
 
-风堇战技接终结技的流程已有上述实机观察。风堇和小伊卡的相关数值仍需补证。专题将核对忆灵战斗中的属性维护、继承范围及读取层级、快照与实时继承、召唤者与忆灵间的 Buff 覆盖和重复计算、攻击及击杀回能的资源归属、能量恢复效率，以及忆灵和普通召唤物的行动、状态计时及生命周期差异。
+`wave-one-7` 将小伊卡的白值和静态贡献从风堇锁定养成分层构造，战斗增益由各自的效果施加。治疗逐目标结算，读取该笔结算前的风堇速度；忆灵和风堇分别记录名义治疗，含溢出。忆灵技取样后、命中前合并并扣减累计，离场遗留的小伊卡治疗在重召时移交。锁定场景中，忆灵技基础回能、明确路由的非致死受击回能和忆灵技直接击杀回能入风堇槽。 [研究索引](investigations/memosprite-mechanics/README.md)
+
+| 取样点 | 有秘技实机／v7 模拟 | 无秘技实机／v7 模拟 |
+| --- | --- | --- |
+| 第一次战技后累计 | 23,044／23,044.847751 | 6,642／6,642.025505 |
+| 刻律德菈自然回合开始、尚未选技 | 20,526／20,526.942299 | 11,839／11,839.813154 |
+| 首次无击杀忆灵技后的风堇能量 | 11／11.943940 | 11／11.943940 |
+
+小伊卡生命值、攻击力、防御力的白字与蓝字分列截断分别为 `1125+3136`、`864+887`、`1159+257`。速度锁为 0，仍持有庭院；该状态在模拟器的目标窗口显示 1 回合，游戏显示 2。维护者怀疑中间存在一次刷新，尚缺可定位的游戏事件。首召触顶无法验证召唤回能效率，处决附伤、击破和致死受击的能量边界仍在实验清单。 [小伊卡逐项对照](investigations/memosprite-mechanics/hyacine-ica-case-study.md) · [待测问题](investigations/memosprite-mechanics/unresolved-questions.md)
+
+原 v6 回放依旧由 v6 规则严格校验。用只读诊断将其操作重新应用到 v7，并按需要切换无秘技对照：
+
+```sh
+pnpm build:headless
+node scripts/inspect-ica-checkpoint.mjs --reapply-choices recap/recap-hyacine-ica.json
+node scripts/inspect-ica-checkpoint.mjs --without-hyacine-technique --griffin-first-target sparkle recap/recap-hyacine-ica.json
+```
+
+无秘技且狮鹫首击花火时，刻律德菈在 v7 的原终结技请求点为 127/130；诊断分别校验保留原目标与改变目标两种操作，略过不可排入的请求，并保留差异明细。两路径对风堇的累计治疗及能量对照结果相同。诊断脚本可以严格重放另行导出的同规则输入。
 
 ## 月夜天马的量子击破
 
@@ -71,13 +89,15 @@ pnpm dev
 
 ## 工程验收
 
-`wave-one-6` 沿用 schema 2。回放导入校验规则版本、上下文、合法选项和执行终点。`wave-one-5` 回放使用提交 `3f5bc44`，`wave-one-4` 回放使用提交 `1ee333c3`。 [18 项行动序列验收用例](design/action-order.md#验收用例)
+`wave-one-7` 沿用 schema 2。种子 1 的默认自动路径达到 `waveCleared`，90 笔输入、3742 条轨迹。全量 203 项测试、类型检查、Lint、Headless 与网页生产构建通过。 [首波回归](../tests/integration/wave-one.test.ts)
+
+### 旧版本验收记录
+
+`wave-one-6` 使用 `9442861`，沿用 schema 2。回放导入校验规则版本、上下文、合法选项和执行终点。`wave-one-5` 回放使用提交 `3f5bc44`，`wave-one-4` 回放使用提交 `1ee333c3`。 [18 项行动序列验收用例](design/action-order.md#验收用例)
 
 `wave-one-6` 的默认自动策略以种子 1 在累计 AV 294.890085 达到 `waveCleared`。最高同时在场敌方数为 5。导出包含 90 笔输入，重放得到 3583 条 Trace、97 个历史检查点。自动化逐项比较输入、Trace、历史检查点和终态，并核对各检查点的自然行动槽位。
 
 冻结锁文件安装、类型检查、ESLint、199 项 Vitest 测试、Headless 和网页生产构建，以及三个伤害 CLI 示例均通过。本地浏览器用「降示黎明」核对实时阵型和该行动的历史检查点，均显示两只精英、三只铁鹰及三个铁鹰自然行动槽位。切回「进战」检查点时显示两只精英。 [首波回归](../tests/integration/wave-one.test.ts) · [Inspector 集成测试](../tests/integration/battle-inspector.test.ts)
-
-### 旧版本验收记录
 
 锁定配装与种子 1 在 `wave-one-5` 的默认自动策略下于累计 AV 294.890085 达到 `waveCleared`。导出包含 90 笔输入，重放得出 3644 条 Trace、97 个历史检查点。全量 191 项 Vitest 测试、类型检查、ESLint、Headless 和网页生产构建、三个伤害 CLI 示例均通过。交互式 CLI 另核对了花火行动后入队、显式继续及 Archer 选技停点。
 
