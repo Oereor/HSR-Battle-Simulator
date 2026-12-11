@@ -33,6 +33,8 @@ export interface EntityDefinition {
   readonly weaknesses?: readonly Element[];
   readonly resistances?: Readonly<Partial<Record<Element, number>>>;
   readonly energyMax?: number;
+  readonly panelEnergyMax?: number;
+  readonly hitEnergyToSummoner?: boolean;
   readonly initialEnergy?: number;
   readonly natural?: boolean;
   readonly summoner?: string;
@@ -175,7 +177,7 @@ export type TimelineAdjustment =
 export type Effect =
   | { readonly kind: 'points'; readonly amount: number; readonly actor?: string }
   | { readonly kind: 'pointLimit'; readonly amount: number }
-  | { readonly kind: 'energy'; readonly entity: string; readonly amount: number }
+  | { readonly kind: 'energy'; readonly entity: string; readonly amount: number; readonly source?: string }
   | { readonly kind: 'counter'; readonly entity: string; readonly key: string; readonly amount: number;
       readonly set?: boolean; readonly min?: number; readonly max?: number }
   | { readonly kind: 'heal'; readonly source: string; readonly target: string; readonly amount: number }
@@ -214,6 +216,7 @@ export interface Attack {
   readonly hits: readonly Hit[];
   readonly damageKind?: DamageKind;
   readonly followUpTarget?: string;
+  readonly killEnergy?: { readonly recipient: string; readonly baseAmount: number };
   readonly allowDefeatedSource?: boolean;
 }
 

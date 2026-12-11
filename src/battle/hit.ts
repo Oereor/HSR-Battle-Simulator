@@ -1,7 +1,7 @@
 import { calculateDamage } from '../damage/calculate.js';
 import type { Adjustment, DamageRequest } from '../damage/types.js';
 import type { StatBreakdown, StatKey } from '../stat/types.js';
-import { bounded, changeHp, entityAt, putEntity } from './state.js';
+import { applyEffect, bounded, changeHp, entityAt, putEntity } from './state.js';
 import type { BattleState, FactInput } from './state.js';
 import type { Attack, BattleView, DamageAdjustment, DamageTrace, Element, EntityProfile, Hit, ToughnessTrace } from './types.js';
 
@@ -114,19 +114,25 @@ export function resolveHit(
     publish(event);
     changeHp(draft, target, -result.damage, attack.actor, publish);
     const entity = entityAt(draft, target);
-    if (entity.hp <= 0) return;
+    if (entity.hp <= 0) {
+      const kill = attack.killEnergy;
+      if (kill && entity.definition.team === 'enemy') applyEffect(draft, {
+        kind: 'energy', entity: kill.recipient, source: attack.actor,
+        amount: kill.baseAmount * (1 + readOptional(state, kill.recipient, 'sp_rate')),
+      }, damageId, publish);
+      return;
+    }
     if (toughness.applied > 0) {
       putEntity(draft, { ...entity, toughness: toughness.after });
       publish({ kind: 'toughnessChanged', actor: attack.actor, target, damageId, amount: -toughness.applied });
     }
-    if (hit.energyOnHit !== undefined && entity.definition.team === 'ally' && (entity.definition.energyMax ?? 0) > 0) {
-      const latest = entityAt(draft, target);
-      const energy = bounded(latest.energy + hit.energyOnHit * (1 + readOptional(state, target, 'sp_rate')), 0,
-        entity.definition.energyMax ?? 0);
-      if (energy !== latest.energy) {
-        putEntity(draft, { ...latest, energy });
-        publish({ kind: 'energyChanged', target, amount: energy - latest.energy });
-      }
+    if (hit.energyOnHit !== undefined && entity.definition.team === 'ally') {
+      const recipient = entity.definition.hitEnergyToSummoner ? entity.definition.summoner : target;
+      if (recipient && (entityAt(draft, recipient).definition.energyMax ?? 0) > 0) applyEffect(draft, {
+        kind: 'energy', entity: recipient,
+        ...(recipient === target ? {} : { source: target }),
+        amount: hit.energyOnHit * (1 + readOptional(state, recipient, 'sp_rate')),
+      }, damageId, publish);
     }
   });
   const updated = entityAt(state.current(), target);

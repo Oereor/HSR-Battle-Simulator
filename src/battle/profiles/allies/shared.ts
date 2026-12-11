@@ -102,11 +102,11 @@ export function pointLimitAura(view: BattleView, holder: string, name: string, d
   ];
 }
 
-export function grantEnergy(entityId: string, row: SkillData): Step[] {
+export function grantEnergy(entityId: string, row: SkillData, source?: string): Step[] {
   const amount = row.energy ?? 0;
   if (amount === 0) return [];
   return [{ kind: 'compute', run: view => [{
-    kind: 'energy', entity: entityId,
+    kind: 'energy', entity: entityId, ...(source === undefined ? {} : { source }),
     amount: amount * (1 + (entity(view, entityId)?.definition.stats.sp_rate ? view.stat(entityId, 'sp_rate') : 0)),
   }] }];
 }

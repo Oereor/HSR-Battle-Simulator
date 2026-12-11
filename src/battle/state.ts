@@ -278,7 +278,10 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       if (entity.hp <= 0) return;
       const energy = bounded(entity.energy + effect.amount, 0, entity.definition.energyMax ?? 0);
       putEntity(state, { ...entity, energy });
-      if (energy !== entity.energy) publish({ kind: 'energyChanged', target: effect.entity, amount: energy - entity.energy });
+      if (energy !== entity.energy) publish({
+        kind: 'energyChanged', target: effect.entity, amount: energy - entity.energy,
+        ...(effect.source === undefined ? {} : { actor: effect.source }),
+      });
       return;
     }
     case 'counter': {

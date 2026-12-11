@@ -121,13 +121,14 @@ function summon(data: PlayerData, servant: Servant): Step {
         { kind: 'spawn', entity: {
           id, profile: 'ica', team: 'ally', name: '小伊卡', slot: 5, level: data.level,
           stats, summoner: data.id, position, occupiesAfterDeath: false, natural: false, immuneToDebuffs: true,
+          panelEnergyMax: data.energyMax, hitEnergyToSummoner: true,
         } },
         ...(reserve > 0 ? [
           { kind: 'counter' as const, entity: id, key: 'ica-healing', amount: reserve, set: true },
           { kind: 'counter' as const, entity: data.id, key: 'ica-healing-reserve', amount: 0, set: true },
         ] : []),
       ] },
-      { kind: 'energy', entity: data.id, amount: param(origin, 0) + (generation === 1 ? param(origin, 1) : 0) },
+      { kind: 'energy', entity: data.id, source: id, amount: param(origin, 0) + (generation === 1 ? param(origin, 1) : 0) },
     ];
   } };
 }
@@ -211,7 +212,9 @@ function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
           { kind: 'counter', entity: actor, key: 'ica-healing', amount: cumulative * (1 - param(row, 1)), set: true },
         ] },
         { kind: 'attack', attack: { actor, label: row.name ?? '乌云乌云快走开！', category: 'extra',
-          element: 'wind', hits: [{ targets, flat: cumulative * param(row, 0), toughness: row.toughness?.[1] ?? 0 }] } },
+          element: 'wind', killEnergy: { recipient: data.id, baseAmount: 10 },
+          hits: [{ targets, flat: cumulative * param(row, 0), toughness: row.toughness?.[1] ?? 0 }] } },
+        ...grantEnergy(data.id, row, actor),
         ...(lost > 0 ? [{ kind: 'compute' as const, run: (next: BattleView): Step[] => [
           { kind: 'attack', attack: { actor, label: '愿虹光永驻天空·附加伤害', category: 'extra', element: 'wind',
             damageKind: 'additional', hits: [{ targets: targets.filter(id => (entity(next, id)?.hp ?? 0) > 0),
