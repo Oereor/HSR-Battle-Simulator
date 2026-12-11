@@ -131,7 +131,7 @@ describe('遐蝶与死龙', () => {
       for (const hit of hits) groups.set(hit.attack, (groups.get(hit.attack) ?? 0) + 1);
       return [...groups.values()];
     };
-    expect(attacks('燎尽黯泽的焰息')).toEqual([10, 10]);
+    expect(attacks('燎尽黯泽的焰息')).toEqual([10, 10, 10]);
     expect(attacks('灼掠幽墟的晦翼')).toEqual([6]);
     expect(events.some(({ kind, label, detail }) =>
       kind === 'event' && label === 'entityDied' && (detail as Fact).target === dragon)).toBe(false);

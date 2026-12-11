@@ -279,7 +279,8 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
   return [{ kind: 'compute', run(view) {
     const spirit = entity(view, actor);
     if (!spirit?.hp || options(view, 'enemy').length === 0) return [];
-    if (spirit.hp <= spirit.maxHp * param(row, 4)) return explosion(data, servant, actor, true);
+    // BPCost_3 still maps to a breath. Its Phase02 arms Skill23 before paying HP and dealing the ten hits.
+    const armed = spirit.hp <= spirit.maxHp * param(row, 4);
     const used = counter(view, actor, breaths);
     const stacks = Math.min(trace(data, '1407103', 1),
       (findModifier(view, data.id, 'netherwing-breath-damage', actor)?.stacks ?? 0) + 1);
@@ -298,16 +299,15 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
         return [dragonStrike(data, actor, row, Array<Hit>(10).fill(hit))];
       } },
       { kind: 'compute', run: next => living(next, 'enemy').length === 0 ? [{ kind: 'waveBoundary' }] : [] },
+      ...(armed ? explosion(data, servant, actor, true) : []),
       { kind: 'choose', label: '燎尽黯泽的焰息·继续或结束', input: 'player', ultimateWindow: 'interrupt',
         options(next) {
           const current = entity(next, actor);
           if (!current?.hp || options(next, 'enemy').length === 0) return [];
-          const nextMove = current.hp <= current.maxHp * param(row, 4)
-            ? servantSkill(servant, '1140712') : row;
-          const continuation = { id: 'continue', label: nextMove.name ?? '继续' };
+          const continuation = { id: 'continue', label: row.name ?? '继续' };
           return counter(next, actor, lifespan) > 0 ? [continuation, { id: 'end', label: '结束焰息' }] : [continuation];
         },
-        select: choice => choice === 'continue' ? [breathUse(data, servant, actor)] : [],
+        select: choice => choice === 'continue' ? breath(data, servant, actor) : [],
         onEmpty: () => [],
       },
     ];

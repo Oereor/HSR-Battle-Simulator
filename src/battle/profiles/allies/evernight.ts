@@ -167,6 +167,7 @@ function reserveTargets(view: BattleView, data: PlayerData, servant: string, row
     category: 'skill', target: selected, execute: (current: BattleView) => [
       attack(servant, row, 'skill', [selected], { stat: 'hp', split: [0.1, 0.1, 0.1, 0.1, 0.1, 0.5],
         ratio: param(row, 0) + param(row, 1) * Math.floor(counter(current, data.id, remembrance) / param(row, 2)) }),
+      ...grantEnergy(data.id, row, servant),
       { kind: 'compute', run: (next: BattleView) => gain(next, data, param(row, 3)) },
     ] } } as const);
   if (target && view.entities.some(unit => unit.definition.id === target && isFormationTarget(unit))) return [use(target)];
@@ -192,6 +193,7 @@ function enhancedAttack(data: PlayerData, servant: ServantData, actor: string, t
               toughness: row.toughness?.[1] ?? 0, boosts }] : []),
             { targets: [target], scaling: { stat: 'hp', ratio: param(row, 0) * before }, toughness: row.toughness?.[0] ?? 0, boosts },
           ] } },
+        ...grantEnergy(data.id, row, actor),
         { kind: 'compute', run: next => {
           const current = entity(next, actor);
           const threshold = findModifier(next, data.id, thresholdGuard, data.id);

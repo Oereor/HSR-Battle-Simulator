@@ -5,6 +5,7 @@ import { BattleRuntime } from '../../src/battle/runtime.js';
 import { createScenarioDefinition } from '../../src/battle/scene.js';
 import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
 import type { BattleDefinition, DamageTrace, EntityDefinition, Step } from '../../src/battle/types.js';
+import { projectSimulationPoints } from '../../src/battle/verification.js';
 
 const player = data.players.find(({ id }) => id === 'cyrene') as PlayerData;
 const servant = data.servants.cyrene as ServantData;
@@ -49,7 +50,7 @@ function nextChoice(battle: BattleRuntime) {
   return state;
 }
 
-it('reproduces Evey’s first normal and enhanced attacks and the pre-enhanced damage panel', () => {
+it('reproduces Evey’s first two attacks, Evey’s damage panel, and the first Netherwing chain', () => {
   const battle = new BattleRuntime(createScenarioDefinition('remembrance-moc'), { mode: 'observed' });
   const first = battle.advance();
   const evey = 'evernight:evey:1';
@@ -81,6 +82,33 @@ it('reproduces Evey’s first normal and enhanced attacks and the pre-enhanced d
   expect(resource(battle, player.id, recollection)).toBe(8);
   expect(resource(battle, 'evernight', 'memoria')).toBe(4);
   expect(battle.inspectEntity('evernight').effects.some(({ name }) => name === '孤独，浮游，漆黑')).toBe(false);
+  expect(battle.inspectEntity('evernight').entity.energy).toBe(238);
+
+  battle.submit(battle.snapshot().window!.id, 'skill');
+  for (const hp of [25_500, 17_000, 8_500]) {
+    const { window } = battle.advance();
+    expect(window).toMatchObject({ actor: 'netherwing:1', origin: 'chainTarget' });
+    expect(battle.inspectEntity('netherwing:1').entity.hp).toBe(hp);
+    expect(resource(battle, 'evernight', 'memoria')).toBe(7);
+    expect(battle.ultimateOptions()).toContainEqual(expect.objectContaining({ actor: 'evernight' }));
+    battle.submit(window!.id, 'continue');
+  }
+  for (const target of ['unicorn', 'unicorn', 'griffin', 'griffin', 'griffin', 'griffin']) {
+    const { window } = battle.advance();
+    expect(window).toMatchObject({ kind: 'decision', label: expect.stringContaining('灼掠幽墟的晦翼') });
+    battle.submit(window!.id, target);
+  }
+  const { window } = battle.advance();
+  expect(window).toMatchObject({ kind: 'postAction', actor: 'netherwing:1' });
+  battle.queueUltimate('evernight', 'ultimate', window!.id);
+  battle.submit(window!.id, 'continue');
+  battle.advance();
+
+  const totals = projectSimulationPoints(battle).filter(({ anchor }) => anchor.boundary === 'actionCompleted' &&
+    (anchor.actor === 'netherwing:1' || anchor.actor === 'evernight'))
+    .map(({ metrics }) => Math.trunc(Number(metrics.find(({ metric }) => metric === 'actionDamage')?.value)));
+  expect(totals).toEqual([864983, 196813]);
+  expect(resource(battle, 'evernight', 'memoria')).toBe(14);
 });
 
 it('retains Future for servants and counts multiple generations as one contributor', () => {

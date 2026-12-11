@@ -249,29 +249,32 @@ function night(owner: string, cone: LightConeData): EquipmentBehavior {
   const key = 'nightfall';
   const firstNight = (view: BattleView) => view.entities.find(member => member.hp > 0 &&
     findModifier(view, member.definition.id, key, member.definition.id))?.definition.id;
-  const removeNight = (event: Fact, view: BattleView): Effect[] => {
+  const damage = [{ stat: 'all_dmg', amount: read(2) }] as const;
+  const cover = (view: BattleView, spirit: string, parent: string) =>
+    buff(view, owner, 'nightfall-servant', '未眠', spirit, damage, { parent });
+  const restoreEnergy = (event: Fact, view: BattleView): Effect[] => {
     if (!event.target || entity(view, event.target)?.definition.summoner !== owner) return [];
-    const marker = findModifier(view, owner, key, owner);
-    return [
-      { kind: 'energy', entity: owner, source: event.target, amount: read(3) },
-      ...(marker ? [{ kind: 'removeModifier' as const, id: marker.id, reason: '忆灵离场' }] : []),
-    ];
+    // Ability23049 keeps the allied servants' DEF ignore when the user's servant leaves.
+    return [{ kind: 'energy', entity: owner, source: event.target, amount: read(3) }];
   };
   return {
     id,
     listeners: () => [
-      { kind: 'entityDied', run: removeNight },
-      { kind: 'entityDeparted', run: removeNight },
+      { kind: 'entityDied', run: restoreEnergy },
+      { kind: 'entityDeparted', run: restoreEnergy },
+      { kind: 'entitySpawned', run(event, view) {
+        const marker = findModifier(view, owner, key, owner);
+        return marker && event.target && entity(view, event.target)?.definition.summoner === owner
+          ? [cover(view, event.target, marker.id)] : [];
+      } },
     ],
     skillUse: [{ id, before(view, use) {
       if (use.skill !== 'servant-skill' || entity(view, use.actor)?.definition.summoner !== owner) return [];
-      const damage = [{ stat: 'all_dmg', amount: read(2) }] as const;
       const marker = findModifier(view, owner, key, owner);
       const parent = marker?.id ?? modifierId(view, owner, key, owner);
       return [
         ...(!marker ? [buff(view, owner, key, '未眠', owner, damage)] : []),
-        ...(!findModifier(view, owner, 'nightfall-servant', use.actor)
-          ? [buff(view, owner, 'nightfall-servant', '未眠', use.actor, damage, { parent })] : []),
+        ...(!findModifier(view, owner, 'nightfall-servant', use.actor) ? [cover(view, use.actor, parent)] : []),
       ];
     } }],
     hit: ({ attack }, view) => {
