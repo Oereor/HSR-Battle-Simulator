@@ -3,3 +3,5 @@ dist/
 coverage/
 .DS_Store
 .pnpm-store/
+/static/Enka.json
+/.video-evidence/
