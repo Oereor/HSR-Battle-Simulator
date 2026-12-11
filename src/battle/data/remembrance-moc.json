@@ -1,0 +1,4526 @@
+{
+  "version": "moc-1036-5512-2-remembrance",
+  "provenance": {
+    "databaseCommit": "7c14aacfafed74592ecb6cef682a8bbc35a8071c",
+    "upstreamCommit": "957e082a26122ad5a9f41d7b7746a363c7fcef25",
+    "gameVersion": "4.7.0",
+    "snapshotSha256": "7363a288361423b5c2f92d23da1457e66c460dbddbb19449b5262b4fe383fed4",
+    "playerRuntimeSha256": "56a22f8ac0589b8fd7cabf36b12b5cb4698a31b50ceefe8ab92409d133dca4ef",
+    "mocSha256": "bc25295616fdffd6be6e29de159a56ddda2a7669152ee9cd300842710dfc1251",
+    "mode": "moc",
+    "groupId": 1036,
+    "encounterId": 5512,
+    "stageId": 30126122,
+    "difficulty": 3,
+    "slot": 2,
+    "turbulenceId": 3030149,
+    "waveOneSha256": "c46a18ef817529b75fd59d0b42ceb19a94e8c9106f5a8b5f0aa3a6eba666a454",
+    "textMapSha256": "39e61342ac167ff16193e58192916e5ea2ff70660b5d324525b1822984551d26",
+    "tableSha256": {
+      "AvatarConfig": "b13a3ab9b69d3425a7b2a450a066d17e6b592adf97c1ddfeea694c6bd134d5b8",
+      "AvatarConfigLD": "b81535d25b5ba7101850bdd98dc218c8755a2f86a3e001983dc835ea249144ac",
+      "AvatarConfigEnhanced": "ebe176b436f0151c1926765d20d0b3cb136f168a404c7d96012d0b3f2f486e8b",
+      "AvatarSkillConfig": "e23f6474a1c3ec95348954989afe02192ba90dfa4a85f54c0574b1d62215dddd",
+      "AvatarSkillConfigLD": "9f3e7a2edb6ab529357ace06e35212b4afb08c617ad4fe7cc27501d6b0aa294d",
+      "AvatarSkillTreeConfig": "0546d867bef504982a8a48fc6c9b8604ee12b025eb078bc8eabf95e652517239",
+      "AvatarSkillTreeConfigLD": "a4a4077d51fdbcc0fb1a9d4a3c242adb57ecc3fd4b0573dd44be4a8f589df4f3",
+      "AvatarRankConfig": "83675e0a115dd9317ddf7949609ea03db9e4dd521047d383cee3e71b452cbf53",
+      "AvatarRankConfigLD": "e9227f311e803d0ad5d78d3adac49e3eb90ee24c9da1454abd318a3fb959e1da",
+      "EquipmentSkillConfig": "a4a64fd7d12d96ce2bccb761d3e730ed8ce0268e980c00da4bc428fa1eebcccd",
+      "RelicSetSkillConfig": "6ce7b2f56cfca0d56aeaae673bd71a018dfb009f6db9ed17d50587a074a26c0f",
+      "RelicSetBonusValue": "4cfb38bff7fe4660e73b856ee24465d1cd14e7512572ce198382b39b80784d1a",
+      "AvatarServantConfig": "23a7251d2fec8f6b80c16bc092b767287abf8e99b0c3ad218eb04b198367d1e7",
+      "AvatarServantSkillConfig": "d308866caa0492c17c0b55bad39b479f3a29d5ed18ee200663af54bbad72a35c",
+      "MonsterConfig": "171ef9a0d31163e47228816874e533cae779c44b11c20f111370c4f73765d096",
+      "MonsterTemplateConfig": "7051627bb4de546826a1d0d23a30f00050f7f718078dff22df45de42659d76c8",
+      "HardLevelGroup": "ca63ea617dcfdf3839fb67695dd85822dacd8b929e2bc0373525e09e6af3c21c",
+      "EliteGroup": "d3912d51ce013131d0ce386a000ae8bc0903dede36412883a9a94a4bcf3c1c49",
+      "MonsterSkillConfig": "2c7dc6934969346364b52e7d3fd44ba212557187d4393227d678921d0adad1dc",
+      "EquipmentConfig": "8c4cde095ce9d5a7c2087b72cd42f6dbc0db3cbea808fb3c17d4967ce937240f",
+      "BattleEventConfig": "bf4c81396d0bcb455c5f6975a3adf71953151f39965cfd08cf255a8fd6cfb63b",
+      "StageConfig": "3c31fdaaa0bc801fd0a7c6631fa07a23f670c09c51610569e58235b007058bfe"
+    }
+  },
+  "opening": [
+    {
+      "kind": "technique",
+      "actor": "cyrene",
+      "skillId": 141507,
+      "name": "西风尽头，宁谧永恒"
+    },
+    {
+      "kind": "technique",
+      "actor": "hyacine",
+      "skillId": 140907,
+      "name": "天气正好，万物可爱！"
+    },
+    {
+      "kind": "technique",
+      "actor": "evernight",
+      "skillId": 141307,
+      "name": "愿有冷雨落下"
+    },
+    {
+      "kind": "technique",
+      "actor": "castorice",
+      "skillId": 140707,
+      "name": "悲鸣，赐死之先声"
+    },
+    {
+      "kind": "attack",
+      "actor": "castorice",
+      "skillId": 140706,
+      "name": "攻击"
+    }
+  ],
+  "players": [
+    {
+      "id": "castorice",
+      "avatarId": 1407,
+      "name": "遐蝶",
+      "level": 80,
+      "promotion": 6,
+      "eidolon": 0,
+      "form": 0,
+      "element": "quantum",
+      "path": "Memory",
+      "slot": 1,
+      "properties": [
+        {
+          "propertyType": "BaseHP",
+          "value": 1629.936,
+          "source": "avatar",
+          "sourceId": "1407"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 523.908,
+          "source": "avatar",
+          "sourceId": "1407"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 485.1,
+          "source": "avatar",
+          "sourceId": "1407"
+        },
+        {
+          "propertyType": "BaseSpeed",
+          "value": 95,
+          "source": "avatar",
+          "sourceId": "1407"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05,
+          "source": "avatar",
+          "sourceId": "1407"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.5,
+          "source": "avatar",
+          "sourceId": "1407"
+        },
+        {
+          "propertyType": "BaseHP",
+          "value": 1270.08,
+          "source": "lightCone",
+          "sourceId": "23040"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 529.2,
+          "source": "lightCone",
+          "sourceId": "23040"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 396.9,
+          "source": "lightCone",
+          "sourceId": "23040"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.3,
+          "source": "lightConeAbility",
+          "sourceId": "23040"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 705.5999999999999,
+          "source": "relicMain",
+          "sourceId": "61241:1"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 21.168773,
+          "source": "relicSub",
+          "sourceId": "61241:3"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "61241:4"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.0388800023,
+          "source": "relicSub",
+          "sourceId": "61241:5"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.1134000006,
+          "source": "relicSub",
+          "sourceId": "61241:8"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 352.79999999999995,
+          "source": "relicMain",
+          "sourceId": "61242:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.1512000089,
+          "source": "relicSub",
+          "sourceId": "61242:4"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.0432,
+          "source": "relicSub",
+          "sourceId": "61242:6"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.09072000079999999,
+          "source": "relicSub",
+          "sourceId": "61242:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.0648000008,
+          "source": "relicSub",
+          "sourceId": "61242:9"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.648,
+          "source": "relicMain",
+          "sourceId": "61243:5"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 76.20759000000001,
+          "source": "relicSub",
+          "sourceId": "61243:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.10800000629999999,
+          "source": "relicSub",
+          "sourceId": "61243:4"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.0734400043,
+          "source": "relicSub",
+          "sourceId": "61243:5"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05184,
+          "source": "relicSub",
+          "sourceId": "61243:8"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "61244:1"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 35.986915,
+          "source": "relicSub",
+          "sourceId": "61244:3"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.11664000079999999,
+          "source": "relicSub",
+          "sourceId": "61244:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.058320000399999995,
+          "source": "relicSub",
+          "sourceId": "61244:9"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.05184,
+          "source": "relicSub",
+          "sourceId": "61244:12"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63195:1"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 80.44134500000001,
+          "source": "relicSub",
+          "sourceId": "63195:1"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.0648000008,
+          "source": "relicSub",
+          "sourceId": "63195:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.1749600012,
+          "source": "relicSub",
+          "sourceId": "63195:9"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.10368,
+          "source": "relicSub",
+          "sourceId": "63195:12"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63196:3"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 42.33755000000001,
+          "source": "relicSub",
+          "sourceId": "63196:1"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 33.870038,
+          "source": "relicSub",
+          "sourceId": "63196:3"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.0324000004,
+          "source": "relicSub",
+          "sourceId": "63196:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.23976000199999997,
+          "source": "relicSub",
+          "sourceId": "63196:9"
+        },
+        {
+          "propertyType": "QuantumAddedRatio",
+          "value": 0.1,
+          "source": "relicSet",
+          "sourceId": "124:2"
+        },
+        {
+          "propertyType": "SpeedAddedRatio",
+          "value": -0.08,
+          "source": "relicSet",
+          "sourceId": "124:4"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.12,
+          "source": "relicSet",
+          "sourceId": "319:2"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.026999999,
+          "source": "trace",
+          "sourceId": "1407201"
+        },
+        {
+          "propertyType": "QuantumAddedRatio",
+          "value": 0.032,
+          "source": "trace",
+          "sourceId": "1407202"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.026999999,
+          "source": "trace",
+          "sourceId": "1407203"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1407204"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1407205"
+        },
+        {
+          "propertyType": "QuantumAddedRatio",
+          "value": 0.048,
+          "source": "trace",
+          "sourceId": "1407206"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1407207"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1407208"
+        },
+        {
+          "propertyType": "QuantumAddedRatio",
+          "value": 0.064,
+          "source": "trace",
+          "sourceId": "1407209"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1407210"
+        }
+      ],
+      "white": {
+        "hp": 2900.0159999999996,
+        "atk": 1053.1080000000002,
+        "def": 882,
+        "spd": 95
+      },
+      "stats": {
+        "hp": 9758.219389780315,
+        "atk": 1524.193097510513,
+        "def": 1011.1281259999998,
+        "spd": 87.4,
+        "crit_rate": 0.7068000014000001,
+        "crit_dmg": 1.8188400044,
+        "break_dmg": 0.15552,
+        "quantum_dmg": 0.244
+      },
+      "skills": {
+        "basic": {
+          "id": 140701,
+          "name": "哀悼，死海之涟漪",
+          "description": "对指定敌方单体造成等同于遐蝶<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>生命上限的量子属性伤害。",
+          "level": 6,
+          "params": [
+            0.5
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "quantum"
+        },
+        "skill": {
+          "id": 140702,
+          "name": "缄默，幽蝶之轻抚",
+          "description": "消耗我方全体当前<unbreak>#1[i]%</unbreak>的生命值，对指定敌方单体造成等同于遐蝶<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>生命上限的量子属性伤害，并对其相邻目标造成等同于遐蝶<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>生命上限的量子属性伤害。\\n若当前生命值不足，最多使当前生命值降至1点。\\n若死龙在场，战技替换为【骸爪，冥龙之环拥】。",
+          "level": 10,
+          "params": [
+            0.3,
+            0.5,
+            0.3
+          ],
+          "toughness": [
+            60,
+            0,
+            30
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "BPSkill",
+          "element": "quantum"
+        },
+        "ultimate": {
+          "id": 140703,
+          "name": "亡喉怒哮，苏生之颂铃",
+          "description": "<u>召唤忆灵</u>死龙使其<u>行动提前</u><unbreak>100%</unbreak>，同时展开<u>境界</u>【遗世冥域】，使敌方全体全属性抗性降低<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>，若遐蝶持有天赋的造成伤害提高效果，使该效果扩散至死龙。死龙初始拥有<unbreak>#1[i]</unbreak>点速度以及等同于【新蕊】上限<unbreak>#3[i]%</unbreak>的固定生命上限。\\n死龙<unbreak>#2[i]</unbreak>个回合后或生命值为0时消失，同时解除<u>境界</u>【遗世冥域】。",
+          "level": 10,
+          "params": [
+            165,
+            3,
+            1,
+            0.2,
+            0
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "quantum"
+        },
+        "talent": {
+          "id": 140704,
+          "name": "掌心淌过的荒芜",
+          "description": "【新蕊】上限与场上全体角色等级有关，我方全体每损失1点生命值遐蝶获得1点【新蕊】，当【新蕊】达到上限时可激活终结技。我方损失生命值时，遐蝶与死龙造成的伤害提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>，该效果最多叠加<unbreak>#3[i]</unbreak>层，持续<unbreak>#4[i]</unbreak>回合。\\n死龙在场时无法通过天赋获得【新蕊】，除死龙以外我方全体每损失1点生命值会转化为死龙同等的生命值。",
+          "level": 10,
+          "params": [
+            0,
+            0.2,
+            3,
+            3
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "quantum"
+        },
+        "normalAttack": {
+          "id": 140706,
+          "name": "攻击",
+          "description": "攻击敌人，进入战斗后削弱敌方目标对应属性韧性。",
+          "level": 1,
+          "params": [],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "MazeNormal",
+          "element": "quantum"
+        },
+        "technique": {
+          "id": 140707,
+          "name": "悲鸣，赐死之先声",
+          "description": "使用秘技后进入持续<unbreak>#3[i]</unbreak>秒的【冥茫】状态。【冥茫】状态下敌人无法主动靠近遐蝶。\\n【冥茫】状态下主动攻击会使所有范围内的敌人进入战斗，同时<u>召唤忆灵</u>死龙使其<u>行动提前</u><unbreak>100%</unbreak>并展开<u>境界</u>【遗世冥域】，死龙拥有等同于【新蕊】上限<unbreak>#2[i]%</unbreak>的当前生命值。进入战斗后，消耗除死龙以外的我方全体<unbreak>#1[i]%</unbreak>当前生命值。\\n进入战斗后未召唤死龙则遐蝶获得等同于【新蕊】上限<unbreak>#4[i]%</unbreak>点数的【新蕊】。",
+          "level": 1,
+          "params": [
+            0.4,
+            0.5,
+            20,
+            0.3
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Maze",
+          "element": "quantum"
+        },
+        "enhancedSkill": {
+          "id": 140709,
+          "name": "骸爪，冥龙之环拥",
+          "description": "消耗除死龙以外的我方全体当前<unbreak>#1[i]%</unbreak>的生命值，遐蝶与死龙向目标发起<u>连携攻击</u>，对敌方全体造成等同于遐蝶<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>和<color=#f29e38ff><unbreak>#3[f1]%</unbreak></color>生命上限的量子属性伤害。\\n若当前生命值不足，最多使当前生命值降至1点。",
+          "level": 10,
+          "params": [
+            0.4,
+            0.3,
+            0.5
+          ],
+          "toughness": [
+            0,
+            60,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "BPSkill",
+          "element": "quantum"
+        }
+      },
+      "ranks": {},
+      "traceParameters": {
+        "1407001": [],
+        "1407002": [],
+        "1407003": [],
+        "1407004": [],
+        "1407007": [],
+        "1407101": [
+          1,
+          0.12
+        ],
+        "1407102": [
+          0.5,
+          0.4,
+          1
+        ],
+        "1407103": [
+          0.3,
+          6
+        ],
+        "1407201": [],
+        "1407202": [],
+        "1407203": [],
+        "1407204": [],
+        "1407205": [],
+        "1407206": [],
+        "1407207": [],
+        "1407208": [],
+        "1407209": [],
+        "1407210": [],
+        "1407301": [],
+        "1407302": []
+      },
+      "traces": [
+        {
+          "pointId": "1407001",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1407002",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1407003",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1407004",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1407007",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407101",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407102",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407103",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407201",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407202",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407203",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407204",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407205",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407206",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407207",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407208",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407209",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407210",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1407301",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1407302",
+          "rawLevel": 6
+        }
+      ],
+      "relics": [
+        {
+          "tid": "61241",
+          "type": 1,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 4,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 5,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 8,
+              "cnt": 4,
+              "step": 3
+            }
+          ]
+        },
+        {
+          "tid": "61242",
+          "type": 2,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 4,
+              "step": 3
+            },
+            {
+              "affixId": 6,
+              "cnt": 1
+            },
+            {
+              "affixId": 8,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 9,
+              "cnt": 1,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "61243",
+          "type": 3,
+          "level": 15,
+          "mainAffixId": 5,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 4,
+              "cnt": 3,
+              "step": 1
+            },
+            {
+              "affixId": 5,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 8,
+              "cnt": 2
+            }
+          ]
+        },
+        {
+          "tid": "61244",
+          "type": 4,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 8,
+              "cnt": 4,
+              "step": 4
+            },
+            {
+              "affixId": 9,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 12,
+              "cnt": 1
+            }
+          ]
+        },
+        {
+          "tid": "63195",
+          "type": 5,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 8,
+              "cnt": 2,
+              "step": 4
+            },
+            {
+              "affixId": 9,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 12,
+              "cnt": 2
+            }
+          ]
+        },
+        {
+          "tid": "63196",
+          "type": 6,
+          "level": 15,
+          "mainAffixId": 3,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 3,
+              "cnt": 2
+            },
+            {
+              "affixId": 8,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 9,
+              "cnt": 4,
+              "step": 5
+            }
+          ]
+        }
+      ],
+      "lightCone": {
+        "id": 23040,
+        "rank": 1,
+        "level": 80,
+        "promotion": 6,
+        "name": "让告别，更美一些",
+        "params": [
+          0.3,
+          0.3,
+          2,
+          0.12
+        ],
+        "path": "Memory",
+        "ability": "Ability23040"
+      },
+      "relicSets": [
+        {
+          "id": 124,
+          "count": 4,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "",
+              "params": [
+                0.1
+              ]
+            },
+            {
+              "required": 4,
+              "ability": "Ability51241",
+              "params": [
+                -0.08,
+                110,
+                95,
+                0.2,
+                0.32,
+                0.08
+              ]
+            }
+          ],
+          "thresholds": [
+            {
+              "property": "Speed",
+              "threshold": 95.01,
+              "value": -10
+            }
+          ]
+        },
+        {
+          "id": 319,
+          "count": 2,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "Ability53191",
+              "params": [
+                0.12,
+                5000,
+                0.28
+              ]
+            }
+          ],
+          "thresholds": [
+            {
+              "property": "MaxHP",
+              "threshold": 5000,
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evernight",
+      "avatarId": 1413,
+      "name": "长夜月",
+      "level": 80,
+      "promotion": 6,
+      "eidolon": 2,
+      "form": 0,
+      "energyMax": 240,
+      "element": "ice",
+      "path": "Memory",
+      "slot": 2,
+      "properties": [
+        {
+          "propertyType": "BaseHP",
+          "value": 1319.4720000000002,
+          "source": "avatar",
+          "sourceId": "1413"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 543.312,
+          "source": "avatar",
+          "sourceId": "1413"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 582.1199999999999,
+          "source": "avatar",
+          "sourceId": "1413"
+        },
+        {
+          "propertyType": "BaseSpeed",
+          "value": 99,
+          "source": "avatar",
+          "sourceId": "1413"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05,
+          "source": "avatar",
+          "sourceId": "1413"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.5,
+          "source": "avatar",
+          "sourceId": "1413"
+        },
+        {
+          "propertyType": "BaseHP",
+          "value": 1164.2399999999998,
+          "source": "lightCone",
+          "sourceId": "23049"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 529.2,
+          "source": "lightCone",
+          "sourceId": "23049"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 463.04999999999995,
+          "source": "lightCone",
+          "sourceId": "23049"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.3,
+          "source": "lightConeAbility",
+          "sourceId": "23049"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 705.5999999999999,
+          "source": "relicMain",
+          "sourceId": "61271:1"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 19.051896,
+          "source": "relicSub",
+          "sourceId": "61271:3"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4.6,
+          "source": "relicSub",
+          "sourceId": "61271:7"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.1749600012,
+          "source": "relicSub",
+          "sourceId": "61271:9"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.1101600004,
+          "source": "relicSub",
+          "sourceId": "61271:12"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 352.79999999999995,
+          "source": "relicMain",
+          "sourceId": "61272:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.1641600098,
+          "source": "relicSub",
+          "sourceId": "61272:4"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.043200002599999995,
+          "source": "relicSub",
+          "sourceId": "61272:5"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.0550800002,
+          "source": "relicSub",
+          "sourceId": "61272:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.05184,
+          "source": "relicSub",
+          "sourceId": "61272:9"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.648,
+          "source": "relicMain",
+          "sourceId": "61273:5"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 19.051896,
+          "source": "relicSub",
+          "sourceId": "61273:3"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.1598400095,
+          "source": "relicSub",
+          "sourceId": "61273:4"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.0615600006,
+          "source": "relicSub",
+          "sourceId": "61273:8"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.034560002,
+          "source": "relicSub",
+          "sourceId": "61273:10"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "61274:1"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.1123200066,
+          "source": "relicSub",
+          "sourceId": "61274:5"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.0874800006,
+          "source": "relicSub",
+          "sourceId": "61274:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.1101600004,
+          "source": "relicSub",
+          "sourceId": "61274:9"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.043200002599999995,
+          "source": "relicSub",
+          "sourceId": "61274:10"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63195:1"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.1134000006,
+          "source": "relicSub",
+          "sourceId": "63195:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.05184,
+          "source": "relicSub",
+          "sourceId": "63195:9"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.0734400043,
+          "source": "relicSub",
+          "sourceId": "63195:11"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.0648000008,
+          "source": "relicSub",
+          "sourceId": "63195:12"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63196:3"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.08640000519999999,
+          "source": "relicSub",
+          "sourceId": "63196:5"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.058320000399999995,
+          "source": "relicSub",
+          "sourceId": "63196:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.1684800008,
+          "source": "relicSub",
+          "sourceId": "63196:9"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.0734400043,
+          "source": "relicSub",
+          "sourceId": "63196:10"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.08,
+          "source": "relicSet",
+          "sourceId": "127:2"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.12,
+          "source": "relicSet",
+          "sourceId": "319:2"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.026999999,
+          "source": "trace",
+          "sourceId": "1413201"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1413202"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.026999999,
+          "source": "trace",
+          "sourceId": "1413203"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1413204"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1413205"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "1413206"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1413207"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1413208"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1413209"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1413210"
+        }
+      ],
+      "white": {
+        "hp": 2483.712,
+        "atk": 1072.5120000000002,
+        "def": 1045.1699999999998,
+        "spd": 99
+      },
+      "stats": {
+        "hp": 8703.15268793564,
+        "atk": 1684.774118484173,
+        "def": 1083.273792,
+        "spd": 103.6,
+        "crit_rate": 0.6928400004000003,
+        "crit_dmg": 1.8382800024000001,
+        "break_dmg": 0.1749600012,
+        "effect_hit": 0.1512000089,
+        "effect_res": 0.0734400043
+      },
+      "skills": {
+        "basic": {
+          "id": 141301,
+          "name": "从此岁月朦胧",
+          "description": "对指定敌方单体造成等同于长夜月<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>生命上限的冰属性伤害。",
+          "level": 6,
+          "params": [
+            0.5
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 20,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "ice"
+        },
+        "skill": {
+          "id": 141302,
+          "name": "白昼悄然离去",
+          "description": "消耗长夜月当前<unbreak>#6[i]%</unbreak>的生命值<u>召唤忆灵</u>「长夜」，并使我方全体忆灵的暴击伤害提高，提高数值等同于长夜月暴击伤害的<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，持续<unbreak>#2[i]</unbreak>回合，长夜月每回合开始时持续回合数减1。若忆灵「长夜」已在场，为其回复等同于其生命上限<unbreak>#4[i]%</unbreak>的生命值。施放时，获得<unbreak>#3[i]</unbreak>点【忆质】，若处于【至暗之谜】状态，额外获得<unbreak>#5[i]</unbreak>点【忆质】。",
+          "level": 10,
+          "params": [
+            0.24,
+            2,
+            2,
+            0.5,
+            12,
+            0.1
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 30,
+          "energyRatio": 0.5,
+          "cost": 0,
+          "attackType": "BPSkill",
+          "element": "ice"
+        },
+        "ultimate": {
+          "id": 141303,
+          "name": "晚安，全世界无眠",
+          "description": "<u>召唤忆灵</u>「长夜」，随后使忆灵「长夜」对敌方全体造成等同于「长夜」<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>生命上限的冰属性伤害，并使长夜月进入【至暗之谜】状态，期间敌方全体受到的伤害提高<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>，长夜月和忆灵「长夜」造成的伤害提高<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>，且免疫<u>控制类负面状态</u>。获得<unbreak>#2[i]</unbreak>点【至暗之谜】的充能，忆灵「长夜」施放【迷梦，流失，如露】后消耗1点。长夜月回合开始时，若无剩余充能，退出【至暗之谜】状态。",
+          "level": 10,
+          "params": [
+            2,
+            2,
+            0.6,
+            0.3
+          ],
+          "toughness": [
+            0,
+            90,
+            0
+          ],
+          "energy": 5,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "ice"
+        },
+        "talent": {
+          "id": 141304,
+          "name": "今夜与我同行",
+          "description": "进入战斗时<u>召唤忆灵</u>「长夜」。忆灵「长夜」初始拥有<unbreak>#4[i]</unbreak>点速度，生命上限为长夜月的<unbreak>#5[i]%</unbreak>。长夜月或忆灵「长夜」每次生命降低时，使自身和忆灵「长夜」的暴击伤害提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>，持续<unbreak>#3[i]</unbreak>回合，并获得<unbreak>#1[i]</unbreak>点【忆质】。该效果每个目标每次受到攻击最多触发1次。\\n长夜月持有的【忆质】大于等于<unbreak>#6[i]</unbreak>点时，解除并免疫<u>控制类负面状态</u>，若忆灵「长夜」在场，使其立即行动。立即行动效果在忆灵「长夜」施放【迷梦，流失，如露】后方可再次触发。",
+          "level": 10,
+          "params": [
+            2,
+            0.6,
+            2,
+            160,
+            0.5,
+            16,
+            0.05
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "ice"
+        },
+        "normalAttack": {
+          "id": 141306,
+          "name": "攻击",
+          "description": "攻击敌人，进入战斗后削弱敌方目标对应属性韧性。",
+          "level": 1,
+          "params": [],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "MazeNormal",
+          "element": "ice"
+        },
+        "technique": {
+          "id": 141307,
+          "name": "愿有冷雨落下",
+          "description": "使用秘技后，下一次战斗开始时，获得与战技相同的提高我方全体忆灵暴击伤害的效果，并获得<unbreak>#1[i]</unbreak>点【忆质】。",
+          "level": 1,
+          "params": [
+            1,
+            1
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Maze",
+          "element": "ice"
+        },
+        "enhancedSkill": {
+          "id": 141309,
+          "name": "白昼悄然离去",
+          "description": "",
+          "level": 10,
+          "params": [
+            0.4,
+            2,
+            2,
+            0.5,
+            12,
+            0.1
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 30,
+          "energyRatio": 0.5,
+          "cost": 0,
+          "attackType": "BPSkill",
+          "element": "ice"
+        }
+      },
+      "ranks": {
+        "141301": [
+          1.2,
+          1.25,
+          1.3,
+          1.5
+        ],
+        "141302": [
+          2,
+          2,
+          0.4
+        ]
+      },
+      "traceParameters": {
+        "1413001": [],
+        "1413002": [],
+        "1413003": [],
+        "1413004": [],
+        "1413007": [],
+        "1413101": [
+          0.35,
+          0.05,
+          0.15,
+          2
+        ],
+        "1413102": [
+          1,
+          70,
+          1,
+          5
+        ],
+        "1413103": [
+          0.05,
+          0.15,
+          0.5,
+          0.65
+        ],
+        "1413201": [],
+        "1413202": [],
+        "1413203": [],
+        "1413204": [],
+        "1413205": [],
+        "1413206": [],
+        "1413207": [],
+        "1413208": [],
+        "1413209": [],
+        "1413210": [],
+        "1413301": [],
+        "1413302": []
+      },
+      "traces": [
+        {
+          "pointId": "1413001",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1413002",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1413003",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1413004",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1413007",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413101",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413102",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413103",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413201",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413202",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413203",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413204",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413205",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413206",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413207",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413208",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413209",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413210",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1413301",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1413302",
+          "rawLevel": 6
+        }
+      ],
+      "relics": [
+        {
+          "tid": "61271",
+          "type": 1,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 9,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 12,
+              "cnt": 2,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tid": "61272",
+          "type": 2,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 4,
+              "step": 6
+            },
+            {
+              "affixId": 5,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 8,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 9,
+              "cnt": 1
+            }
+          ]
+        },
+        {
+          "tid": "61273",
+          "type": 3,
+          "level": 15,
+          "mainAffixId": 5,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 4,
+              "cnt": 4,
+              "step": 5
+            },
+            {
+              "affixId": 8,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 10,
+              "cnt": 1
+            }
+          ]
+        },
+        {
+          "tid": "61274",
+          "type": 4,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 5,
+              "cnt": 3,
+              "step": 2
+            },
+            {
+              "affixId": 8,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 9,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 10,
+              "cnt": 1,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "63195",
+          "type": 5,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 8,
+              "cnt": 4,
+              "step": 3
+            },
+            {
+              "affixId": 9,
+              "cnt": 1
+            },
+            {
+              "affixId": 11,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "63196",
+          "type": 6,
+          "level": 15,
+          "mainAffixId": 3,
+          "subAffixes": [
+            {
+              "affixId": 5,
+              "cnt": 2,
+              "step": 4
+            },
+            {
+              "affixId": 8,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 9,
+              "cnt": 3,
+              "step": 2
+            },
+            {
+              "affixId": 10,
+              "cnt": 2,
+              "step": 1
+            }
+          ]
+        }
+      ],
+      "lightCone": {
+        "id": 23049,
+        "rank": 1,
+        "level": 80,
+        "promotion": 6,
+        "name": "致长夜的星光",
+        "params": [
+          0.3,
+          0.2,
+          0.3,
+          8
+        ],
+        "path": "Memory",
+        "ability": "Ability23049"
+      },
+      "relicSets": [
+        {
+          "id": 127,
+          "count": 4,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "",
+              "params": [
+                0.08
+              ]
+            },
+            {
+              "required": 4,
+              "ability": "Ability51271",
+              "params": [
+                0.24,
+                0.15
+              ]
+            }
+          ],
+          "thresholds": []
+        },
+        {
+          "id": 319,
+          "count": 2,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "Ability53191",
+              "params": [
+                0.12,
+                5000,
+                0.28
+              ]
+            }
+          ],
+          "thresholds": [
+            {
+              "property": "MaxHP",
+              "threshold": 5000,
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hyacine",
+      "avatarId": 1409,
+      "name": "风堇",
+      "level": 80,
+      "promotion": 6,
+      "eidolon": 2,
+      "form": 0,
+      "energyMax": 140,
+      "element": "wind",
+      "path": "Memory",
+      "slot": 3,
+      "properties": [
+        {
+          "propertyType": "BaseHP",
+          "value": 1086.624,
+          "source": "avatar",
+          "sourceId": "1409"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 388.08000000000004,
+          "source": "avatar",
+          "sourceId": "1409"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 630.6300000000001,
+          "source": "avatar",
+          "sourceId": "1409"
+        },
+        {
+          "propertyType": "BaseSpeed",
+          "value": 110,
+          "source": "avatar",
+          "sourceId": "1409"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05,
+          "source": "avatar",
+          "sourceId": "1409"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.5,
+          "source": "avatar",
+          "sourceId": "1409"
+        },
+        {
+          "propertyType": "BaseHP",
+          "value": 1164.2399999999998,
+          "source": "lightCone",
+          "sourceId": "23042"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 476.28,
+          "source": "lightCone",
+          "sourceId": "23042"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 529.2,
+          "source": "lightCone",
+          "sourceId": "23042"
+        },
+        {
+          "propertyType": "SpeedAddedRatio",
+          "value": 0.18,
+          "source": "lightConeAbility",
+          "sourceId": "23042"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 705.5999999999999,
+          "source": "relicMain",
+          "sourceId": "61251:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "61251:4"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 6.3,
+          "source": "relicSub",
+          "sourceId": "61251:7"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.1166400069,
+          "source": "relicSub",
+          "sourceId": "61251:11"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.0648000008,
+          "source": "relicSub",
+          "sourceId": "61251:12"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 352.79999999999995,
+          "source": "relicMain",
+          "sourceId": "61252:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "61252:4"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.048600000000000004,
+          "source": "relicSub",
+          "sourceId": "61252:6"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 5.2,
+          "source": "relicSub",
+          "sourceId": "61252:7"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.1166400069,
+          "source": "relicSub",
+          "sourceId": "61252:11"
+        },
+        {
+          "propertyType": "HealRatioBase",
+          "value": 0.345606,
+          "source": "relicMain",
+          "sourceId": "61253:6"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.1209600072,
+          "source": "relicSub",
+          "sourceId": "61253:4"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.0734400043,
+          "source": "relicSub",
+          "sourceId": "61253:5"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.0432,
+          "source": "relicSub",
+          "sourceId": "61253:6"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 5.2,
+          "source": "relicSub",
+          "sourceId": "61253:7"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 25.032,
+          "source": "relicMain",
+          "sourceId": "61254:4"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 33.87004,
+          "source": "relicSub",
+          "sourceId": "61254:1"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 82.558215,
+          "source": "relicSub",
+          "sourceId": "61254:2"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 16.935019,
+          "source": "relicSub",
+          "sourceId": "61254:3"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.08640000519999999,
+          "source": "relicSub",
+          "sourceId": "61254:4"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63205:1"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 21.168773,
+          "source": "relicSub",
+          "sourceId": "63205:3"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 11.8,
+          "source": "relicSub",
+          "sourceId": "63205:7"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.043200002599999995,
+          "source": "relicSub",
+          "sourceId": "63205:11"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.058320000399999995,
+          "source": "relicSub",
+          "sourceId": "63205:12"
+        },
+        {
+          "propertyType": "SPRatioBase",
+          "value": 0.19439401499999998,
+          "source": "relicMain",
+          "sourceId": "63206:2"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 67.74008,
+          "source": "relicSub",
+          "sourceId": "63206:1"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.09720000000000001,
+          "source": "relicSub",
+          "sourceId": "63206:6"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 6.9,
+          "source": "relicSub",
+          "sourceId": "63206:7"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.0648000008,
+          "source": "relicSub",
+          "sourceId": "63206:12"
+        },
+        {
+          "propertyType": "SpeedAddedRatio",
+          "value": 0.06,
+          "source": "relicSet",
+          "sourceId": "125:2"
+        },
+        {
+          "propertyType": "SpeedAddedRatio",
+          "value": 0.06,
+          "source": "relicSet",
+          "sourceId": "320:2"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2,
+          "source": "trace",
+          "sourceId": "1409201"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1409202"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2,
+          "source": "trace",
+          "sourceId": "1409203"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1409204"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 3,
+          "source": "trace",
+          "sourceId": "1409205"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "1409206"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 3,
+          "source": "trace",
+          "sourceId": "1409207"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "1409208"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1409209"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4,
+          "source": "trace",
+          "sourceId": "1409210"
+        }
+      ],
+      "white": {
+        "hp": 2250.8639999999996,
+        "atk": 864.36,
+        "def": 1159.8300000000002,
+        "spd": 110
+      },
+      "stats": {
+        "hp": 5072.327344938662,
+        "atk": 1363.1968171167482,
+        "def": 1417.1416620000005,
+        "spd": 217.432,
+        "crit_rate": 0.05,
+        "crit_dmg": 0.5,
+        "effect_res": 0.45648001639999997,
+        "break_dmg": 0.18792000199999997,
+        "heal_rate": 0.345606,
+        "sp_rate": 0.19439401499999998
+      },
+      "skills": {
+        "basic": {
+          "id": 140901,
+          "name": "当微风轻吻云沫",
+          "description": "对指定敌方单体造成等同于风堇<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>生命上限的风属性伤害。",
+          "level": 6,
+          "params": [
+            0.5
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 20,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "wind"
+        },
+        "skill": {
+          "id": 140902,
+          "name": "爱在虹光洒落时",
+          "description": "<u>召唤忆灵</u>小伊卡，为除小伊卡以外的我方全体目标回复等同于风堇<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>生命上限+<color=#f29e38ff><unbreak>#2[i]</unbreak></color>的生命值。为小伊卡回复等同于风堇<color=#f29e38ff><unbreak>#3[f1]%</unbreak></color>生命上限+<color=#f29e38ff><unbreak>#4[i]</unbreak></color>的生命值。",
+          "level": 10,
+          "params": [
+            0.08,
+            160,
+            0.1,
+            200
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 30,
+          "energyRatio": 0.5,
+          "cost": 1,
+          "attackType": "BPSkill",
+          "element": "wind"
+        },
+        "ultimate": {
+          "id": 140903,
+          "name": "飞入晨昏的我们",
+          "description": "<u>召唤忆灵</u>小伊卡，为除小伊卡以外的我方全体目标回复等同于风堇<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>生命上限+<color=#f29e38ff><unbreak>#2[i]</unbreak></color>的生命值，为小伊卡回复等同于风堇<color=#f29e38ff><unbreak>#6[f1]%</unbreak></color>生命上限+<color=#f29e38ff><unbreak>#7[i]</unbreak></color>的生命值。风堇进入【雨过天晴】状态，持续<unbreak>#5[i]</unbreak>回合，风堇每回合开始时持续回合数减1。处于【雨过天晴】状态时，我方全体目标生命上限提高<color=#f29e38ff><unbreak>#3[f1]%</unbreak></color>+<color=#f29e38ff><unbreak>#4[i]</unbreak></color>点。",
+          "level": 10,
+          "params": [
+            0.1,
+            200,
+            0.3,
+            600,
+            3,
+            0.12,
+            240
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 5,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "wind"
+        },
+        "talent": {
+          "id": 140904,
+          "name": "疗愈世间的晨曦",
+          "description": "忆灵小伊卡初始拥有等同于风堇<unbreak>#1[i]%</unbreak>生命上限的生命上限。风堇或小伊卡提供治疗时，小伊卡造成的伤害提高<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>，持续<unbreak>#4[i]</unbreak>回合，最多可叠加<unbreak>#5[i]</unbreak>层。",
+          "level": 10,
+          "params": [
+            0.5,
+            1,
+            0.8,
+            2,
+            3
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "wind"
+        },
+        "normalAttack": {
+          "id": 140906,
+          "name": "攻击",
+          "description": "攻击敌人，进入战斗后削弱敌方目标对应属性韧性。",
+          "level": 1,
+          "params": [],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "MazeNormal",
+          "element": "wind"
+        },
+        "technique": {
+          "id": 140907,
+          "name": "天气正好，万物可爱！",
+          "description": "下一次战斗开始时，为我方全体回复等同于风堇<unbreak>#1[i]%</unbreak>生命上限+<unbreak>#2[i]</unbreak>的生命值并使生命上限提高<unbreak>#3[i]%</unbreak>，持续<unbreak>#4[i]</unbreak>回合。",
+          "level": 1,
+          "params": [
+            0.3,
+            600,
+            0.2,
+            2
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Maze",
+          "element": "wind"
+        }
+      },
+      "ranks": {
+        "140901": [
+          0.5,
+          0.08
+        ],
+        "140902": [
+          0.3,
+          2
+        ]
+      },
+      "traceParameters": {
+        "1409001": [],
+        "1409002": [],
+        "1409003": [],
+        "1409004": [],
+        "1409007": [],
+        "1409101": [
+          1,
+          0.5,
+          0.25
+        ],
+        "1409102": [
+          0.5,
+          1
+        ],
+        "1409103": [
+          200,
+          0.2,
+          1,
+          0.01,
+          200
+        ],
+        "1409201": [],
+        "1409202": [],
+        "1409203": [],
+        "1409204": [],
+        "1409205": [],
+        "1409206": [],
+        "1409207": [],
+        "1409208": [],
+        "1409209": [],
+        "1409210": [],
+        "1409301": [],
+        "1409302": []
+      },
+      "traces": [
+        {
+          "pointId": "1409001",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1409002",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1409003",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1409004",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1409007",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409101",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409102",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409103",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409201",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409202",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409203",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409204",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409205",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409206",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409207",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409208",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409209",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409210",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1409301",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1409302",
+          "rawLevel": 6
+        }
+      ],
+      "relics": [
+        {
+          "tid": "61251",
+          "type": 1,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 1
+            },
+            {
+              "affixId": 11,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "61252",
+          "type": 2,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 6,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 2,
+              "step": 4
+            },
+            {
+              "affixId": 11,
+              "cnt": 3,
+              "step": 3
+            }
+          ]
+        },
+        {
+          "tid": "61253",
+          "type": 3,
+          "level": 15,
+          "mainAffixId": 6,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 5,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 6,
+              "cnt": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 2,
+              "step": 4
+            }
+          ]
+        },
+        {
+          "tid": "61254",
+          "type": 4,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 1
+            },
+            {
+              "affixId": 2,
+              "cnt": 4,
+              "step": 7
+            },
+            {
+              "affixId": 3,
+              "cnt": 1
+            },
+            {
+              "affixId": 4,
+              "cnt": 2,
+              "step": 4
+            }
+          ]
+        },
+        {
+          "tid": "63205",
+          "type": 5,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 7,
+              "cnt": 5,
+              "step": 6
+            },
+            {
+              "affixId": 11,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tid": "63206",
+          "type": 6,
+          "level": 15,
+          "mainAffixId": 2,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 2
+            },
+            {
+              "affixId": 6,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 2
+            }
+          ]
+        }
+      ],
+      "lightCone": {
+        "id": 23042,
+        "rank": 1,
+        "level": 80,
+        "promotion": 6,
+        "name": "愿虹光永驻天空",
+        "params": [
+          0.18,
+          0.01,
+          0,
+          0.18,
+          2,
+          2.5
+        ],
+        "path": "Memory",
+        "ability": "Ability23042"
+      },
+      "relicSets": [
+        {
+          "id": 125,
+          "count": 4,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "",
+              "params": [
+                0.06
+              ]
+            },
+            {
+              "required": 4,
+              "ability": "Ability51251",
+              "params": [
+                0.06,
+                0.15,
+                2
+              ]
+            }
+          ],
+          "thresholds": []
+        },
+        {
+          "id": 320,
+          "count": 2,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "Ability53201",
+              "params": [
+                0.06,
+                135,
+                180,
+                0.12,
+                0.2
+              ]
+            }
+          ],
+          "thresholds": [
+            {
+              "property": "CriticalChance",
+              "threshold": 0.7,
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyrene",
+      "avatarId": 1415,
+      "name": "昔涟",
+      "level": 80,
+      "promotion": 6,
+      "eidolon": 0,
+      "form": 0,
+      "configuredSpNeed": 24,
+      "element": "ice",
+      "path": "Memory",
+      "slot": 4,
+      "properties": [
+        {
+          "propertyType": "BaseHP",
+          "value": 1397.088,
+          "source": "avatar",
+          "sourceId": "1415"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 446.29200000000003,
+          "source": "avatar",
+          "sourceId": "1415"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 582.1199999999999,
+          "source": "avatar",
+          "sourceId": "1415"
+        },
+        {
+          "propertyType": "BaseSpeed",
+          "value": 101,
+          "source": "avatar",
+          "sourceId": "1415"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05,
+          "source": "avatar",
+          "sourceId": "1415"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.5,
+          "source": "avatar",
+          "sourceId": "1415"
+        },
+        {
+          "propertyType": "BaseHP",
+          "value": 1058.4,
+          "source": "lightCone",
+          "sourceId": "24005"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 529.2,
+          "source": "lightCone",
+          "sourceId": "24005"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 396.9,
+          "source": "lightCone",
+          "sourceId": "24005"
+        },
+        {
+          "propertyType": "SpeedAddedRatio",
+          "value": 0.12,
+          "source": "lightConeAbility",
+          "sourceId": "24005"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 705.5999999999999,
+          "source": "relicMain",
+          "sourceId": "61271:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.0388800023,
+          "source": "relicSub",
+          "sourceId": "61271:4"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 6.6,
+          "source": "relicSub",
+          "sourceId": "61271:7"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05184,
+          "source": "relicSub",
+          "sourceId": "61271:8"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.1296000016,
+          "source": "relicSub",
+          "sourceId": "61271:12"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 352.79999999999995,
+          "source": "relicMain",
+          "sourceId": "61272:1"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 19.051896,
+          "source": "relicSub",
+          "sourceId": "61272:3"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.10800000629999999,
+          "source": "relicSub",
+          "sourceId": "61272:4"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 7.8,
+          "source": "relicSub",
+          "sourceId": "61272:7"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.05184,
+          "source": "relicSub",
+          "sourceId": "61272:9"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.648,
+          "source": "relicMain",
+          "sourceId": "61273:5"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 67.74008,
+          "source": "relicSub",
+          "sourceId": "61273:1"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.08640000519999999,
+          "source": "relicSub",
+          "sourceId": "61273:5"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4.3,
+          "source": "relicSub",
+          "sourceId": "61273:7"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.11664000079999999,
+          "source": "relicSub",
+          "sourceId": "61273:12"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 25.032,
+          "source": "relicMain",
+          "sourceId": "61274:4"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.12528000749999998,
+          "source": "relicSub",
+          "sourceId": "61274:4"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.0432,
+          "source": "relicSub",
+          "sourceId": "61274:6"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.10368,
+          "source": "relicSub",
+          "sourceId": "61274:9"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.069120004,
+          "source": "relicSub",
+          "sourceId": "61274:11"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63235:1"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 57.155688000000005,
+          "source": "relicSub",
+          "sourceId": "63235:2"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.09720000000000001,
+          "source": "relicSub",
+          "sourceId": "63235:6"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4.9,
+          "source": "relicSub",
+          "sourceId": "63235:7"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.0648000008,
+          "source": "relicSub",
+          "sourceId": "63235:9"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63236:3"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 16.935019,
+          "source": "relicSub",
+          "sourceId": "63236:3"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 11.2,
+          "source": "relicSub",
+          "sourceId": "63236:7"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.0648000008,
+          "source": "relicSub",
+          "sourceId": "63236:9"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.0648000008,
+          "source": "relicSub",
+          "sourceId": "63236:12"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.08,
+          "source": "relicSet",
+          "sourceId": "127:2"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.08,
+          "source": "relicSet",
+          "sourceId": "323:2"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1415201"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2,
+          "source": "trace",
+          "sourceId": "1415202"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1415203"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1415204"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1415205"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 3,
+          "source": "trace",
+          "sourceId": "1415206"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1415207"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "1415208"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4,
+          "source": "trace",
+          "sourceId": "1415209"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.107,
+          "source": "trace",
+          "sourceId": "1415210"
+        }
+      ],
+      "white": {
+        "hp": 2455.4880000000003,
+        "atk": 975.4920000000001,
+        "def": 979.0199999999999,
+        "spd": 101
+      },
+      "stats": {
+        "hp": 6264.204165613358,
+        "atk": 1469.7302018725586,
+        "def": 1152.461323,
+        "spd": 181.952,
+        "crit_rate": 0.26184,
+        "crit_dmg": 1.8061200016,
+        "break_dmg": 0.31104000319999997,
+        "effect_res": 0.069120004
+      },
+      "skills": {
+        "basic": {
+          "id": 141501,
+          "name": "看，希望的起始！",
+          "description": "获得<unbreak>#2[i]</unbreak>点【追忆】并对指定敌方单体造成等同于昔涟<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>生命上限的冰属性伤害。",
+          "level": 6,
+          "params": [
+            0.5,
+            1
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "ice"
+        },
+        "skill": {
+          "id": 141502,
+          "name": "盛放吧，来世的乐土",
+          "description": "获得<unbreak>#3[i]</unbreak>点【追忆】并展开结界，持续<unbreak>#2[i]</unbreak>回合，昔涟每回合开始时结界持续回合数减1。结界持续期间，我方全体目标每造成1次伤害，都会再额外造成1次等同于原伤害<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>的<u>真实伤害</u>。当昔涟陷入<u>无法战斗状态</u>时，结界也会被解除。",
+          "level": 10,
+          "params": [
+            0.24,
+            2,
+            3
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": 1,
+          "attackType": "BPSkill",
+          "element": "ice"
+        },
+        "ultimate": {
+          "id": 141503,
+          "name": "诗的「◦」誓约的「∞」",
+          "description": "<u>召唤忆灵</u>德谬歌，使其立即获得1个<u>额外回合</u>并激活全体队友的终结技，随后进入【往昔的涟漪】状态，普攻强化为【向着爱与明天♪】且仅能使用该普攻，昔涟和德谬歌的暴击率提高<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>，展开战技的结界并使战技的结界没有持续时间。\\n单场战斗中只能施放1次。德谬歌初始拥有等同于昔涟<unbreak>#1[i]%</unbreak>生命上限的生命上限。",
+          "level": 10,
+          "params": [
+            1,
+            24,
+            0.5,
+            12
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "ice"
+        },
+        "talent": {
+          "id": 141504,
+          "name": "众愿啊，汇流如歌",
+          "description": "战斗开始时或昔涟行动后，我方任意状态的其他角色及其忆灵获得【未来】，持有【未来】的我方目标行动时消耗【未来】使昔涟获得<unbreak>#1[i]</unbreak>点【追忆】。昔涟在【追忆】达到<unbreak>#4[i]</unbreak>点时可激活终结技并解除自身所有<u>负面效果</u>，处于【往昔的涟漪】状态时在【追忆】达到<unbreak>#5[i]</unbreak>点时可激活终结技，达到上限后还可最多溢出至<unbreak>#3[i]</unbreak>点。昔涟在场时，我方全体目标造成的伤害提高<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>。",
+          "level": 10,
+          "params": [
+            1,
+            0.2,
+            27,
+            24,
+            12
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "ice"
+        },
+        "normalAttack": {
+          "id": 141519,
+          "name": "攻击",
+          "description": "攻击敌人，进入战斗后削弱敌方目标对应属性韧性。",
+          "level": 1,
+          "params": [],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "MazeNormal",
+          "element": "ice"
+        },
+        "technique": {
+          "id": 141507,
+          "name": "西风尽头，宁谧永恒",
+          "description": "使用秘技后，在自身周围制造1片持续<unbreak>#1[i]</unbreak>秒的特殊领域，处于特殊领域内的敌人陷入【此刻永驻】状态，【此刻永驻】状态下的敌人会停止所有行动。处于特殊领域内的我方角色移动速度提高<unbreak>#2[i]%</unbreak>。持续时间内进入战斗后，展开战技的结界。我方制造的领域效果最多存在1个。",
+          "level": 1,
+          "params": [
+            30,
+            0.5
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Maze",
+          "element": "ice"
+        },
+        "enhancedBasic": {
+          "id": 141508,
+          "name": "向着爱与明天♪",
+          "description": "获得<unbreak>#2[i]</unbreak>点【追忆】并对指定敌方单体造成等同于昔涟<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>生命上限的冰属性伤害，随后对敌方全体造成等同于昔涟<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>生命上限的冰属性伤害。\\n【向着爱与明天♪】无法恢复战技点。",
+          "level": 6,
+          "params": [
+            0.3,
+            3,
+            0.3
+          ],
+          "toughness": [
+            30,
+            15,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "ice"
+        },
+        "enhancedUltimate": {
+          "id": 141514,
+          "name": "一如初见的重逢",
+          "description": "使德谬歌立即获得1个<u>额外回合</u>。",
+          "level": 10,
+          "params": [
+            12
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "ice"
+        }
+      },
+      "ranks": {},
+      "traceParameters": {
+        "1415001": [],
+        "1415002": [],
+        "1415003": [],
+        "1415004": [],
+        "1415007": [],
+        "1415101": [],
+        "1415102": [
+          2,
+          3,
+          6
+        ],
+        "1415103": [
+          180,
+          0.02,
+          60,
+          0.2
+        ],
+        "1415201": [],
+        "1415202": [],
+        "1415203": [],
+        "1415204": [],
+        "1415205": [],
+        "1415206": [],
+        "1415207": [],
+        "1415208": [],
+        "1415209": [],
+        "1415210": [],
+        "1415301": [],
+        "1415302": []
+      },
+      "traces": [
+        {
+          "pointId": "1415001",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1415002",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1415003",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1415004",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1415007",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415101",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415102",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415103",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415201",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415202",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415203",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415204",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415205",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415206",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415207",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415208",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415209",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415210",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1415301",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1415302",
+          "rawLevel": 6
+        }
+      ],
+      "relics": [
+        {
+          "tid": "61271",
+          "type": 1,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 2
+            },
+            {
+              "affixId": 8,
+              "cnt": 2
+            },
+            {
+              "affixId": 12,
+              "cnt": 2,
+              "step": 4
+            }
+          ]
+        },
+        {
+          "tid": "61272",
+          "type": 2,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 4,
+              "cnt": 3,
+              "step": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 6
+            },
+            {
+              "affixId": 9,
+              "cnt": 1
+            }
+          ]
+        },
+        {
+          "tid": "61273",
+          "type": 3,
+          "level": 15,
+          "mainAffixId": 5,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 2
+            },
+            {
+              "affixId": 5,
+              "cnt": 2,
+              "step": 4
+            },
+            {
+              "affixId": 7,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 12,
+              "cnt": 2,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "61274",
+          "type": 4,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 3,
+              "step": 5
+            },
+            {
+              "affixId": 6,
+              "cnt": 1
+            },
+            {
+              "affixId": 9,
+              "cnt": 2
+            },
+            {
+              "affixId": 11,
+              "cnt": 2
+            }
+          ]
+        },
+        {
+          "tid": "63235",
+          "type": 5,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 2,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 6,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 7,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 9,
+              "cnt": 1,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "63236",
+          "type": 6,
+          "level": 15,
+          "mainAffixId": 3,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 5,
+              "step": 4
+            },
+            {
+              "affixId": 9,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 2
+            }
+          ]
+        }
+      ],
+      "lightCone": {
+        "id": 24005,
+        "rank": 5,
+        "level": 80,
+        "promotion": 6,
+        "name": "记忆永不落幕",
+        "params": [
+          0.12,
+          0.16,
+          3
+        ],
+        "path": "Memory",
+        "ability": "Ability24005"
+      },
+      "relicSets": [
+        {
+          "id": 127,
+          "count": 4,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "",
+              "params": [
+                0.08
+              ]
+            },
+            {
+              "required": 4,
+              "ability": "Ability51271",
+              "params": [
+                0.24,
+                0.15
+              ]
+            }
+          ],
+          "thresholds": []
+        },
+        {
+          "id": 323,
+          "count": 2,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "Ability53231",
+              "params": [
+                0.08,
+                0.08
+              ]
+            }
+          ],
+          "thresholds": []
+        }
+      ]
+    }
+  ],
+  "servants": {
+    "castorice": {
+      "id": "netherwing",
+      "servantId": 11407,
+      "name": "死龙•玻吕刻斯",
+      "level": 80,
+      "hpInherit": "0",
+      "speedInherit": "0",
+      "hpBase": "0",
+      "speedBase": "#1",
+      "speedSkill": 140703,
+      "skills": {
+        "1140701": {
+          "id": 1140701,
+          "name": "擘裂冥茫的爪痕",
+          "description": "对敌方全体造成等同于遐蝶<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>生命上限的量子属性伤害。",
+          "level": 6,
+          "params": [
+            0.4
+          ],
+          "toughness": [
+            0,
+            30,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "quantum"
+        },
+        "1140702": {
+          "id": 1140702,
+          "name": "燎尽黯泽的焰息",
+          "description": "发动【燎尽黯泽的焰息】会消耗等同于死龙生命上限<unbreak>#1[i]%</unbreak>的生命值，对敌方全体造成等同于遐蝶<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>生命上限的量子属性伤害。\\n一次攻击中可重复发动【燎尽黯泽的焰息】，重复发动时，伤害倍率依次提高至<color=#f29e38ff><unbreak>#3[f1]%</unbreak></color>/<color=#f29e38ff><unbreak>#4[f1]%</unbreak></color>，达到<color=#f29e38ff><unbreak>#4[f1]%</unbreak></color>后不再提高，伤害倍率提高效果在死龙消失前不会降低。\\n死龙当前生命值小于等于自身生命上限<unbreak>#5[i]%</unbreak>时，发动该技能会主动将生命值降至1点后触发等同于天赋【灼掠幽墟的晦翼】的技能效果。",
+          "level": 6,
+          "params": [
+            0.25,
+            0.24,
+            0.28,
+            0.34,
+            0.25
+          ],
+          "toughness": [
+            0,
+            30,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "quantum"
+        },
+        "1140703": {
+          "id": 1140703,
+          "name": "月茧荫蔽的身躯",
+          "description": "死龙在场时为我方<u>后援</u>，我方受到伤害或消耗生命值时，当前生命值最多降至1点，此后由死龙承担，但死龙会消耗等同于原数值<unbreak>#1[i]%</unbreak>的生命值，持续至死龙消失。",
+          "level": 6,
+          "params": [
+            5
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "quantum"
+        },
+        "1140705": {
+          "id": 1140705,
+          "name": "震彻寂壤的怒啸",
+          "description": "死龙被召唤时，我方全体造成的伤害提高<unbreak>#1[i]%</unbreak>，持续<unbreak>#2[i]</unbreak>回合。",
+          "level": 6,
+          "params": [
+            0.1,
+            3
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "quantum"
+        },
+        "1140706": {
+          "id": 1140706,
+          "name": "灼掠幽墟的晦翼",
+          "description": "死龙消失时，造成<unbreak>#2[i]</unbreak>次伤害，每次伤害对敌方随机单体造成等同于遐蝶<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>生命上限的量子属性伤害，同时为我方全体回复等同于遐蝶<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>生命上限+<color=#f29e38ff><unbreak>#4[i]</unbreak></color>点的生命值。",
+          "level": 6,
+          "params": [
+            0.4,
+            6,
+            0.06,
+            800
+          ],
+          "toughness": [
+            15,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "quantum"
+        },
+        "1140710": {
+          "id": 1140710,
+          "name": "燎尽黯泽的焰息",
+          "description": "",
+          "level": 6,
+          "params": [
+            0.25
+          ],
+          "toughness": [
+            0,
+            30,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "quantum"
+        },
+        "1140711": {
+          "id": 1140711,
+          "name": "燎尽黯泽的焰息",
+          "description": "",
+          "level": 6,
+          "params": [
+            0.25
+          ],
+          "toughness": [
+            0,
+            30,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "quantum"
+        },
+        "1140712": {
+          "id": 1140712,
+          "name": "灼掠幽墟的晦翼",
+          "description": "消耗全部生命，造成<unbreak>#2[i]</unbreak>次伤害，每次伤害对敌方随机单体造成等同于遐蝶<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>生命上限的量子属性伤害，同时为我方全体回复等同于遐蝶<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>生命上限+<color=#f29e38ff><unbreak>#4[i]</unbreak></color>点的生命值。",
+          "level": 6,
+          "params": [
+            0.4,
+            6,
+            0.06,
+            800
+          ],
+          "toughness": [
+            15,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "quantum"
+        }
+      }
+    },
+    "evernight": {
+      "id": "evey",
+      "servantId": 11413,
+      "name": "长夜",
+      "level": 80,
+      "hpInherit": "#5",
+      "speedInherit": "0",
+      "hpBase": "0",
+      "speedBase": "#4",
+      "hpSkill": 141304,
+      "speedSkill": 141304,
+      "skills": {
+        "1141301": {
+          "id": 1141301,
+          "name": "追忆，蹁跹，如雨",
+          "description": "该技能自动选择目标施放，优先攻击长夜月上次攻击的敌方目标。对敌方单体造成等同于「长夜」<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>生命上限的冰属性伤害，长夜月当前每有<unbreak>#3[i]</unbreak>点【忆质】，则额外造成等同于「长夜」<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>生命上限的冰属性伤害。施放后获得<unbreak>#4[i]</unbreak>点【忆质】。",
+          "level": 6,
+          "params": [
+            0.5,
+            0.1,
+            4,
+            1
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 20,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141303": {
+          "id": 1141303,
+          "name": "孤独，浮游，漆黑",
+          "description": "「长夜」免疫<u>控制类负面状态</u>，被攻击的概率提高。「长夜」在场时，长夜月和「长夜」造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+          "level": 6,
+          "params": [
+            0.5,
+            3
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "ice"
+        },
+        "1141305": {
+          "id": 1141305,
+          "name": "与夜，形影，不离",
+          "description": "被召唤时，使自身立即行动。",
+          "level": 6,
+          "params": [],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "ice"
+        },
+        "1141306": {
+          "id": 1141306,
+          "name": "与你，再见，无期",
+          "description": "消失时，使长夜月的速度提高<unbreak>#1[i]%</unbreak>，若因施放【迷梦，流失，如露】消失，本次攻击每消耗了1点【忆质】额外使长夜月的速度提高<unbreak>#2[i]%</unbreak>，最多计算<unbreak>#3[i]</unbreak>点【忆质】。加速效果无法叠加，长夜月下个回合开始时移除。",
+          "level": 6,
+          "params": [
+            0.1,
+            0.01,
+            40
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "ice"
+        },
+        "1141307": {
+          "id": 1141307,
+          "name": "迷梦，流失，如露",
+          "description": "长夜月的【忆质】大于等于<unbreak>#3[i]</unbreak>点，且长夜月不处于控制状态时施放，当前每持有1点【忆质】对主目标造成等同于「长夜」<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>生命上限的冰属性伤害，对其他敌方目标造成等同于「长夜」<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>生命上限的冰属性伤害，施放后，消耗全部【忆质】和生命值，并使「长夜」消失。",
+          "level": 6,
+          "params": [
+            0.12,
+            0.06,
+            16
+          ],
+          "toughness": [
+            90,
+            60,
+            0
+          ],
+          "energy": 10,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        }
+      }
+    },
+    "hyacine": {
+      "id": "ica",
+      "servantId": 11409,
+      "name": "小伊卡",
+      "level": 80,
+      "hpInherit": "#1",
+      "speedInherit": "0",
+      "hpBase": "0",
+      "speedBase": "0",
+      "hpSkill": 140904,
+      "speedSkill": 140904,
+      "skills": {
+        "1140901": {
+          "id": 1140901,
+          "name": "乌云乌云快走开！",
+          "description": "对敌方全体造成等同于本场战斗风堇与小伊卡累计治疗数值<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>的风属性伤害并清空累计治疗数值的<unbreak>#2[i]%</unbreak>。",
+          "level": 6,
+          "params": [
+            0.2,
+            0.5
+          ],
+          "toughness": [
+            0,
+            30,
+            0
+          ],
+          "energy": 5,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "wind"
+        },
+        "1140903": {
+          "id": 1140903,
+          "name": "牵起晴空的手",
+          "description": "小伊卡的速度保持为0，免疫<u>负面效果</u>，并且不会出现在行动序列上。\\n若除小伊卡外的我方目标生命值降低，小伊卡会在任意目标回合开始时或行动后，消耗自身<unbreak>#1[i]%</unbreak>生命上限的生命值，并为我方生命值降低的目标回复等同于风堇<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>生命上限+<color=#f29e38ff><unbreak>#3[i]</unbreak></color>的生命值。\\n风堇处于【雨过天晴】状态时，小伊卡会在风堇施放技能后立即获得1个<u>额外回合</u>并自动施放【乌云乌云快走开！】，并且小伊卡触发天赋的治疗效果时，额外为我方全体目标回复等同于风堇<color=#f29e38ff><unbreak>#4[f1]%</unbreak></color>生命上限+<color=#f29e38ff><unbreak>#5[i]</unbreak></color>的生命值，小伊卡施放技能后使自身所有<u>持续效果</u>持续回合数减1。",
+          "level": 6,
+          "params": [
+            0.04,
+            0.02,
+            20,
+            0.02,
+            20
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "wind"
+        },
+        "1140905": {
+          "id": 1140905,
+          "name": "展翼，奔向日辉",
+          "description": "被召唤时，为风堇恢复<unbreak>#1[i]</unbreak>点能量，首次被召唤时，额外恢复<unbreak>#2[i]</unbreak>点能量。",
+          "level": 6,
+          "params": [
+            15,
+            30
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "wind"
+        },
+        "1140906": {
+          "id": 1140906,
+          "name": "坠落，然后飞翔",
+          "description": "消失时，使风堇<u>行动提前</u><unbreak>#1[i]%</unbreak>。",
+          "level": 6,
+          "params": [
+            0.3
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "wind"
+        }
+      }
+    },
+    "cyrene": {
+      "id": "demiurge",
+      "servantId": 11415,
+      "name": "德谬歌",
+      "level": 80,
+      "hpInherit": "#1",
+      "speedInherit": "0",
+      "hpBase": "0",
+      "speedBase": "0",
+      "hpSkill": 141503,
+      "skills": {
+        "1141501": {
+          "id": 1141501,
+          "name": "花与箭的舞曲",
+          "description": "对敌方全体造成等同于德谬歌<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>生命上限的冰属性伤害。",
+          "level": 6,
+          "params": [
+            0.6,
+            12
+          ],
+          "toughness": [
+            5,
+            30,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141502": {
+          "id": 1141502,
+          "name": "此诗，献予一切生命",
+          "description": "对指定我方单体角色施加<u>增益效果</u>。当该角色为<u>黄金裔</u>时，使其获得<color=#f9b0f0><u><unbreak><icon SpriteName=AvatarCyrene id=0 width=1 height=1>特</unbreak>殊效果</u></color>。当该角色不是<u>黄金裔</u>时，使其造成的伤害提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>，持续<unbreak>#3[i]</unbreak>回合，该效果对其忆灵也生效。",
+          "level": 6,
+          "params": [
+            12,
+            0.4,
+            2
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141503": {
+          "id": 1141503,
+          "name": "等待，在所有的过去",
+          "description": "德谬歌的速度保持为0，并且不会出现在行动序列上，在场时为<u>界外</u>。昔涟的生命值百分比变化时，德谬歌的生命值百分比也会相应变化。德谬歌在场时，昔涟与德谬歌的生命上限提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。德谬歌施放技能后使自身所有<u>持续效果</u>持续回合数减1。",
+          "level": 6,
+          "params": [
+            0.24,
+            0
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "ice"
+        },
+        "1141505": {
+          "id": 1141505,
+          "name": "「你好，世界♪」",
+          "description": "德谬歌被召唤时，解除我方全体<u>控制类负面状态</u>。",
+          "level": 6,
+          "params": [],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "ice"
+        },
+        "1141513": {
+          "id": 1141513,
+          "name": "献予「创世」之诗",
+          "description": "<color=#f29e38ff>整场生效</color>，对开拓者•记忆施放时，使开拓者•记忆的攻击力提高，提高数值等同于德谬歌生命上限的<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，同时使开拓者•记忆的暴击率提高，提高数值等同于德谬歌暴击率的<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。该效果对迷迷也生效。本场战斗中，开拓者•记忆施放强化普攻后，德谬歌立即获得1个<u>额外回合</u>并自动施放【花与箭的舞曲】，若施放前目标被消灭则对新入场的敌方目标施放。",
+          "level": 6,
+          "params": [
+            0.16,
+            0.72,
+            1
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141514": {
+          "id": 1141514,
+          "name": "献予「浪漫」之诗",
+          "description": "<color=#f29e38ff>单次生效</color>，对阿格莱雅施放时，使阿格莱雅获得【浪漫】并使衣匠忆灵天赋的速度提高效果层数立即叠加至上限。阿格莱雅或衣匠攻击后，消耗【浪漫】为自身恢复<unbreak>#1[i]</unbreak>点能量。阿格莱雅与衣匠造成的伤害提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>并无视目标<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的防御，持续至阿格莱雅退出【至高之姿】状态。",
+          "level": 6,
+          "params": [
+            70,
+            0.72,
+            0.36
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141515": {
+          "id": 1141515,
+          "name": "献予「门径」之诗",
+          "description": "<color=#f29e38ff>整场生效</color>，对缇宝施放时，使缇宝造成的伤害无视敌方目标<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>的防御力。缇宝施放追加攻击触发缇宝的结界的<u>附加伤害</u>时，会额外造成<unbreak>#1[i]</unbreak>次附加伤害。",
+          "level": 6,
+          "params": [
+            1,
+            0.12,
+            3
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141516": {
+          "id": 1141516,
+          "name": "献予「纷争」之诗",
+          "description": "<color=#f29e38ff>单次生效</color>，对万敌施放时解除万敌陷入的所有<u>控制类负面状态</u>，若万敌处于【血仇】状态，则使其自动施放1次不消耗充能的【弑神登神】，本次攻击中万敌的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，若施放前目标被消灭则对新入场的敌方目标施放。若万敌不处于【血仇】状态，则使万敌<u>行动提前</u><unbreak>#2[i]%</unbreak>。",
+          "level": 6,
+          "params": [
+            2,
+            1
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141517": {
+          "id": 1141517,
+          "name": "献予「生死」之诗",
+          "description": "<color=#f29e38ff>整场生效</color>，对遐蝶施放时，【新蕊】可以溢出至<unbreak>#3[i]%</unbreak>。召唤死龙时会消耗所有溢出【新蕊】，每消耗1%溢出值，使本次召唤的死龙触发天赋【灼掠幽墟的晦翼】的技能效果时，造成的伤害倍率提高<color=#f29e38ff><unbreak>#2[f2]%</unbreak></color>，召唤时若场上敌方目标小于等于<unbreak>#6[i]</unbreak>名，伤害倍率额外提高<color=#f29e38ff><unbreak>#5[f2]%</unbreak></color>。",
+          "level": 6,
+          "params": [
+            0,
+            0.0024,
+            2,
+            0,
+            0.0048,
+            2
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141518": {
+          "id": 1141518,
+          "name": "献予「理性」之诗",
+          "description": "<color=#f29e38ff>单次生效</color>，对那刻夏施放时，为我方恢复<unbreak>#4[i]</unbreak>个战技点并使那刻夏立即行动，使其战技的伤害次数增加<unbreak>#1[i]</unbreak>次，持续1回合。那刻夏在下一次施放普攻、战技时获得【真知】：所有「智识」命途角色攻击力提高<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>、造成的战技伤害提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>，持续至下一个那刻夏回合开始时。",
+          "level": 6,
+          "params": [
+            3,
+            0.4,
+            0.6,
+            1
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141519": {
+          "id": 1141519,
+          "name": "献予「天空」之诗",
+          "description": "德谬歌施放忆灵技时，使风堇获得2层【献予「天空」之诗】。对风堇施放时，为风堇恢复<color=#f29e38ff><unbreak>#2[i]</unbreak></color>点能量。当风堇持有【献予「天空」之诗】并提供治疗时，计入小伊卡忆灵技的治疗数值额外提高，提高数值等同于本次治疗数值的<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。风堇施放战技/终结技后，消耗1层【献予「天空」之诗】。",
+          "level": 6,
+          "params": [
+            0.72,
+            24
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141520": {
+          "id": 1141520,
+          "name": "献予「诡计」之诗",
+          "description": "<color=#f29e38ff>整场生效</color>，对赛飞儿施放时，使赛飞儿造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，并使【老主顾】的防御力降低<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>，【老主顾】以外的敌方目标的防御力降低<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>。",
+          "level": 6,
+          "params": [
+            0.36,
+            0.2,
+            0.12
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141521": {
+          "id": 1141521,
+          "name": "献予「负世」之诗",
+          "description": "<color=#f29e38ff>整场生效</color>，对白厄施放后，使白厄获得<unbreak>#8[i]</unbreak>点【火种】，且在变身时获得【永续的燃烧】，变身时若【火种】大于<unbreak>#5[i]</unbreak>点，每超出1点，卡厄斯兰那的暴击伤害提高<color=#f29e38ff><unbreak>#6[i]%</unbreak></color>，最多可提高<color=#f29e38ff><unbreak>#7[i]%</unbreak></color>。持有【永续的燃烧】时，卡厄斯兰那的暴击率提高<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>，在<u>卡厄斯兰那的额外回合</u>耗尽后不会结束变身、刷新全部<u>卡厄斯兰那的额外回合</u>并获得<unbreak>#9[i]</unbreak>点<u>【毁伤】</u>。<u>额外回合</u>开始时，卡厄斯兰那消耗等同于当前生命值<unbreak>#2[i]%</unbreak>的生命值。施放攻击后，造成<unbreak>#3[i]</unbreak>次<u>附加伤害</u>，每次伤害对敌方随机单体造成等同于卡厄斯兰那<color=#f29e38ff><unbreak>#4[f1]%</unbreak></color>攻击力的火属性<u>附加伤害</u>。",
+          "level": 6,
+          "params": [
+            0.16,
+            0.15,
+            5,
+            0.1,
+            12,
+            0.12,
+            0.72,
+            6,
+            4
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141522": {
+          "id": 1141522,
+          "name": "献予「海洋」之诗",
+          "description": "<color=#f29e38ff>单次生效</color>，对海瑟音施放时，使海瑟音获得【暖流】。海瑟音施放攻击后消耗【暖流】为自身恢复<unbreak>#4[i]</unbreak>点能量。本场战斗中，海瑟音造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，施放普攻/战技攻击敌方目标后，使受到攻击的敌方目标当前承受的所有持续伤害立即产生相当于原伤害<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>/<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的伤害。",
+          "level": 6,
+          "params": [
+            1.2,
+            0.6,
+            0.8,
+            60
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141523": {
+          "id": 1141523,
+          "name": "献予「律法」之诗",
+          "description": "<color=#f29e38ff>整场生效</color>，对刻律德菈施放后，持有【军功】的角色暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，<u>奇袭</u>结束后，使刻律德菈获得<unbreak>#2[i]</unbreak>点充能。",
+          "level": 6,
+          "params": [
+            0.3,
+            1
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141524": {
+          "id": 1141524,
+          "name": "献予「岁月」之诗",
+          "description": "<color=#f29e38ff>整场生效</color>，对长夜月施放后，「长夜」施放忆灵技【迷梦，流失，如露】时造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，长夜月施放战技/终结技后，额外获得<unbreak>#2[i]</unbreak>点【忆质】。长夜月战技的暴击伤害提高效果额外提高，提高数值等同于长夜月暴击伤害的<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>。",
+          "level": 6,
+          "params": [
+            0.18,
+            1,
+            0.12
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141525": {
+          "id": 1141525,
+          "name": "献予「大地」之诗",
+          "description": "德谬歌施放忆灵技时，使丹恒•腾荒获得【献予「大地」之诗】，并使【龙灵】的下<unbreak>#3[i]</unbreak>次攻击造成等同于【同袍】护盾量<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的相应属性<u>附加伤害</u>。当丹恒•腾荒持有【献予「大地」之诗】时，【同袍】造成的伤害提高<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>。对丹恒•腾荒施放时，使龙灵行动提前<unbreak>100%</unbreak>，并使龙灵下一次行动时获得丹恒•腾荒终结技的强化效果、提供的护盾量为原护盾量的<unbreak>#5[i]%</unbreak>，不消耗丹恒•腾荒终结技的强化次数。",
+          "level": 6,
+          "params": [
+            0.24,
+            2,
+            3,
+            0.8,
+            1.5
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        },
+        "1141526": {
+          "id": 1141526,
+          "name": "献予「真我」之诗",
+          "description": "昔涟每从1个除德谬歌以外不同的队友处获得【追忆】后，德谬歌施放【花与箭的舞曲】时额外对敌方随机单体造成1次等同于德谬歌<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>生命上限的冰属性伤害。昔涟施放终结技后或德谬歌被召唤时，使德谬歌获得1点【故事】，当【故事】达到<unbreak>#2[i]</unbreak>点时，德谬歌消耗全部【故事】立即获得1个<u>额外回合</u>自动施放【花与箭的舞曲】。",
+          "level": 6,
+          "params": [
+            0.6,
+            3
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Servant",
+          "element": "ice"
+        }
+      }
+    }
+  },
+  "waves": [
+    {
+      "wave": 1,
+      "fixture": "moc-1036-5512-2-wave-1"
+    },
+    {
+      "wave": 2,
+      "enemies": [
+        {
+          "id": "fallen",
+          "monsterId": 5034010,
+          "templateId": 5034010,
+          "name": "堕神之血•亚婆离",
+          "rank": "LittleBoss",
+          "level": 95,
+          "hp": 5106432.898125,
+          "spd": 237.6,
+          "toughness": 1080,
+          "eliteId": 164,
+          "difficulty": 3,
+          "atk": 625.5117,
+          "def": 1149.9999,
+          "effectRes": 0.4,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0.2,
+            "fire": 0.2,
+            "ice": 0,
+            "thunder": 0.2,
+            "wind": 0.2,
+            "quantum": 0,
+            "imaginary": 0
+          },
+          "weaknesses": [
+            "ice",
+            "quantum",
+            "imaginary"
+          ],
+          "debuffRes": {
+            "STAT_CTRL": 1
+          },
+          "skills": {
+            "503401001": {
+              "id": 503401001,
+              "name": "猎食标记",
+              "description": "对指定我方单体角色造成少量量子属性伤害，并使其陷入1层<u>【堕神衰腐】</u>状态。",
+              "level": 1,
+              "params": [
+                5
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            },
+            "503401002": {
+              "id": 503401002,
+              "name": "饥饿的鸣响",
+              "description": "对我方全体造成量子属性伤害。",
+              "level": 1,
+              "params": [
+                1.8
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            },
+            "503401003": {
+              "id": 503401003,
+              "name": "宏观生态系统",
+              "description": "吞噬【狂兽的胚芽】，使自身造成的伤害提高，并回复生命值。",
+              "level": 1,
+              "params": [
+                0.1,
+                2,
+                0.04,
+                5
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            },
+            "503401004": {
+              "id": 503401004,
+              "name": "万物于我之中",
+              "description": "对我方全体目标造成大量量子属性伤害，并大概率使我方全体陷入<u>【源质吞噬】</u>状态。",
+              "level": 1,
+              "params": [
+                5,
+                0.1
+              ],
+              "toughness": [],
+              "energy": 20,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            },
+            "503401005": {
+              "id": 503401005,
+              "name": "集群连带应激",
+              "description": "仪式中受到攻击会使【狂兽的胚芽】行动提前，且【堕神之血】不受行动提前效果的影响。",
+              "level": 1,
+              "params": [
+                0.08,
+                0.7,
+                0.65,
+                0.75,
+                0.35,
+                2,
+                0.3,
+                0.1,
+                0.05,
+                66
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            },
+            "503401006": {
+              "id": 503401006,
+              "name": "兽瞳百相",
+              "description": "每次行动后增加1个「贪饕之眼」，回合结束时「贪饕之眼」达到一定数量则立刻施放【万物于我之中】。获得【血脑屏障】时速度大幅提高。",
+              "level": 1,
+              "params": [
+                0.7,
+                0.65,
+                0.75,
+                0.35,
+                1,
+                0.5,
+                0.3,
+                0.05,
+                0.025,
+                40
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            },
+            "503401007": {
+              "id": 503401007,
+              "name": "胎儿之梦",
+              "description": "在行动序列上添加【破胞分生】，每次【破胞分生】行动时召唤【狂兽的胚芽】。【堕神之血】在场时，【狂兽的胚芽】的攻击会额外附加<u>【堕神衰腐】</u>和<u>【源质吞噬】</u>，【狂兽的胚芽】被击杀后会使【堕神之血】的生命值降低。受到攻击后会使【狂兽的胚芽】锁定发起攻击的角色。当我方全体角色陷入【幻身】状态时，战斗失败。",
+              "level": 1,
+              "params": [
+                3,
+                2,
+                3,
+                0.02
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            },
+            "503401008": {
+              "id": 503401008,
+              "name": "血脑屏障",
+              "description": "当生命值降低到一定值时使自身获得【血脑屏障】，韧性无法被削减，并使自身受到所有伤害大幅降低，欢愉伤害破除【血脑屏障】的效率大幅提高。获得【血脑屏障】时，在行动序列上添加【稳态失衡】，击杀【狂兽的胚芽】可以增加【稳态失衡】的充能值，【稳态失衡】行动时根据获得的充能值对【血脑屏障】造成伤害。【血脑屏障】解除时自身受到大量伤害。",
+              "level": 1,
+              "params": [
+                0.3,
+                0.2,
+                0.98,
+                1
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            }
+          },
+          "phases": [
+            {
+              "phase": 1,
+              "hp": 5106432.898125
+            },
+            {
+              "phase": 2,
+              "hp": 10212865.79625
+            }
+          ],
+          "toughnessStatus": "runtime-unclear"
+        }
+      ],
+      "summons": [
+        {
+          "id": "sprout",
+          "monsterId": 503201002,
+          "templateId": 5032010,
+          "name": "狂兽的胚芽",
+          "rank": "MinionLv2",
+          "level": 95,
+          "hp": 1361715.4395,
+          "spd": 190.08,
+          "toughness": 120,
+          "eliteId": 164,
+          "difficulty": 3,
+          "atk": 625.5117,
+          "def": 1149.9999,
+          "effectRes": 0.2,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0.2,
+            "fire": 0,
+            "ice": 0.2,
+            "thunder": 0.2,
+            "wind": 0,
+            "quantum": 0.2,
+            "imaginary": 0
+          },
+          "weaknesses": [
+            "fire",
+            "wind",
+            "imaginary"
+          ],
+          "debuffRes": {},
+          "skills": {
+            "503201001": {
+              "id": 503201001,
+              "name": "拔芽击仔",
+              "description": "对指定我方单体角色造成少量量子属性伤害，并使其陷入1层<u>【衰腐】</u>状态。",
+              "level": 1,
+              "params": [
+                2,
+                3,
+                2,
+                3,
+                0.1,
+                0.1,
+                3,
+                5
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            },
+            "503201002": {
+              "id": 503201002,
+              "name": "前馈控制操纵",
+              "description": "使指定敌方单体回复生命值，且造成的伤害提高。",
+              "level": 1,
+              "params": [
+                0.02,
+                0.1,
+                2,
+                5
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "turbulence": {
+    "id": 3030149,
+    "battleEventId": 30149,
+    "params": [
+      5,
+      20
+    ]
+  }
+}

@@ -5,26 +5,51 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { registerHooks } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 
-// Run with Node 24: node --experimental-transform-types scripts/extract-wave-one.mjs.
+// Run with Node 24. Use --scenario remembrance for the two-wave fixture.
 // Normal builds and replays read only the generated JSON.
 const simulatorRoot = fileURLToPath(new URL('../', import.meta.url));
 const databaseRoot = resolve(simulatorRoot, '../HSR-Database');
 const upstreamRoot = resolve(simulatorRoot, '../TurnBasedGameData');
-const snapshotPath = join(simulatorRoot, 'static/Archer-Sparkle-Cerydra-Hyacine.json');
-const outputPath = join(simulatorRoot, 'src/battle/data/wave-one.json');
+const { values: args } = parseArgs({
+  options: {
+    scenario: { type: 'string', default: 'archer' },
+    input: { type: 'string' },
+    check: { type: 'boolean' },
+  },
+});
+assert(['archer', 'remembrance'].includes(args.scenario), 'Expected --scenario archer or remembrance');
+const remembrance = args.scenario === 'remembrance';
+const snapshotPath = args.input ? resolve(args.input) : join(simulatorRoot, 'static/Enka.json');
+const dataRoot = join(simulatorRoot, 'src/battle/data');
+const waveOnePath = join(dataRoot, 'wave-one.json');
+const outputPath = remembrance ? join(dataRoot, 'remembrance-moc.json') : waveOnePath;
 const generatedRoot = join(databaseRoot, 'src/lib/generated');
 const groupId = 1036;
 const encounterId = 5512;
 const stageId = 30126122;
 const difficulty = 3;
 const wave = 1;
-const team = [
+const archerTeam = [
   { id: 'archer', avatarId: 1015, name: 'Archer', coneId: 23046 },
   { id: 'sparkle', avatarId: 1306, name: '花火', coneId: 21018 },
   { id: 'cerydra', avatarId: 1412, name: '刻律德菈', coneId: 21046 },
   { id: 'hyacine', avatarId: 1409, name: '风堇', coneId: 23042 },
 ];
+const remembranceTeam = [
+  {
+    id: 'castorice', avatarId: 1407, name: '遐蝶', coneId: 23040, slot: 1,
+    servantId: 11407, servant: 'netherwing', specialUltimate: true,
+  },
+  { id: 'evernight', avatarId: 1413, name: '长夜月', coneId: 23049, slot: 2, servantId: 11413, servant: 'evey' },
+  { id: 'hyacine', avatarId: 1409, name: '风堇', coneId: 23042, slot: 3, servantId: 11409, servant: 'ica' },
+  {
+    id: 'cyrene', avatarId: 1415, name: '昔涟', coneId: 24005, slot: 4,
+    servantId: 11415, servant: 'demiurge', specialUltimate: true,
+  },
+];
+const team = remembrance ? remembranceTeam : archerTeam;
 const enemyIds = [
   ['unicorn', 402302001], ['griffin', 402301001],
 ];
@@ -51,8 +76,8 @@ registerHooks({
 
 const importSource = (root, path) => import(pathToFileURL(join(root, path)).href);
 const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'));
-const readTable = async (name) => JSON.parse(
-  await readFile(join(upstreamRoot, 'ExcelOutput', `${name}.json`), 'utf8'),
+const parseTable = (contents) => JSON.parse(
+  contents.toString('utf8'),
   (key, value, context) => typeof value === 'number' &&
     (key === 'Hash' || key === 'Value' || !Number.isSafeInteger(value)) ? context.source : value,
 );
@@ -84,7 +109,7 @@ const localized = (map, value) => {
 const [
   { decodeEnkaResponse }, { adaptEnkaProfile },
   { collectPropertyContributions, synthesizePlayerCharacter },
-  { assertPlayerRuntimeData }, { resolveEnemyVariantStats },
+  { assertPlayerRuntimeData }, { resolveEnemyVariantStats }, { effectiveSkillParams },
   { createStatSeedFromPropertyContributions }, { evaluateStats },
 ] = await Promise.all([
   importSource(databaseRoot, 'api/_player/enka/decode.ts'),
@@ -92,17 +117,19 @@ const [
   importSource(databaseRoot, 'src/lib/player/stat-synthesis.ts'),
   importSource(databaseRoot, 'src/lib/player/runtime-data.ts'),
   importSource(databaseRoot, 'scripts/data/enemy-detail.ts'),
+  importSource(databaseRoot, 'scripts/data/enemy-skill-params.ts'),
   importSource(simulatorRoot, 'src/stat/database-seed.ts'),
   importSource(simulatorRoot, 'src/stat/evaluate.ts'),
 ]);
 const runtimePath = join(generatedRoot, 'runtime/player.json');
 const mocPath = join(generatedRoot, 'views/zh-CN/endgame/moc.json');
-const [snapshot, runtimeFile, mocFile, manifest, lock, textMap] = await Promise.all([
+const [snapshot, runtimeFile, mocFile, manifest, lock, textMapFile] = await Promise.all([
   readFile(snapshotPath), readFile(runtimePath), readFile(mocPath),
   readJson(join(generatedRoot, 'manifest.json')),
   readJson(join(databaseRoot, 'upstream.lock.json')),
-  readJson(join(upstreamRoot, 'TextMap/TextMapCHS.json')),
+  readFile(join(upstreamRoot, 'TextMap/TextMapCHS.json')),
 ]);
+const textMap = JSON.parse(textMapFile.toString('utf8'));
 const runtime = JSON.parse(runtimeFile.toString('utf8'));
 assertPlayerRuntimeData(runtime);
 const upstreamCommit = revision(upstreamRoot);
@@ -111,21 +138,27 @@ assert.equal(upstreamCommit, manifest.sourceCommit, 'Generated data must match t
 const playerRuntimeSha256 = sha256(runtimeFile);
 assert.equal(playerRuntimeSha256, manifest.artifacts['runtime/player.json'].sha256,
   'Generated Player Runtime must match the Database manifest');
+const mocSha256 = sha256(mocFile);
+assert.equal(mocSha256, manifest.artifacts['views/zh-CN/endgame/moc.json'].sha256,
+  'Generated Memory of Chaos data must match the Database manifest');
 
-const tables = Object.fromEntries(await Promise.all([
+const tableFiles = await Promise.all([
   'AvatarConfig', 'AvatarConfigLD', 'AvatarConfigEnhanced', 'AvatarSkillConfig',
   'AvatarSkillConfigLD', 'AvatarSkillTreeConfig', 'AvatarSkillTreeConfigLD',
   'AvatarRankConfig', 'AvatarRankConfigLD', 'EquipmentSkillConfig', 'RelicSetSkillConfig',
   'RelicSetBonusValue', 'AvatarServantConfig', 'AvatarServantSkillConfig', 'MonsterConfig',
   'MonsterTemplateConfig', 'HardLevelGroup', 'EliteGroup', 'MonsterSkillConfig',
-].map(async (name) => [name, await readTable(name)])));
+  ...(remembrance ? ['EquipmentConfig', 'BattleEventConfig', 'StageConfig'] : []),
+].map(async (name) => [name, await readFile(join(upstreamRoot, 'ExcelOutput', `${name}.json`))]));
+const tables = Object.fromEntries(tableFiles.map(([name, file]) => [name, parseTable(file)]));
 const avatars = [...tables.AvatarConfig, ...tables.AvatarConfigLD];
 const avatarSkills = [...tables.AvatarSkillConfig, ...tables.AvatarSkillConfigLD];
 const traceRows = [...tables.AvatarSkillTreeConfig, ...tables.AvatarSkillTreeConfigLD];
 const rankRows = [...tables.AvatarRankConfig, ...tables.AvatarRankConfigLD];
 const playableSkillKeys = {
   Skill01: 'basic', Skill02: 'skill', Skill03: 'ultimate',
-  SkillP01: 'talent', SkillMaze: 'technique', Skill21: 'end',
+  SkillP01: 'talent', SkillMaze: 'technique', Skill21: remembrance ? 'enhancedSkill' : 'end',
+  Skill11: 'enhancedBasic', Skill31: 'enhancedUltimate',
 };
 
 function effectLevel(build, trace, skillId) {
@@ -149,14 +182,14 @@ function skillRow(build, skillTable, skillId) {
     `Missing skill ${skillId} at level ${level}`);
 }
 
-function skillData(row, element) {
+function skillData(row, element, params = row.ParamList) {
   const attackType = row.AttackType ?? '';
   return {
     id: row.SkillID,
     name: localized(textMap, row.SkillName),
     description: localized(textMap, row.SkillDesc),
     level: row.Level ?? 1,
-    params: numberList(row.ParamList),
+    params: numberList(params),
     toughness: numberList(row.ShowStanceList),
     energy: decimal(row.SPBase ?? row.SPHitBase ?? 0, 'Skill energy'),
     energyRatio: decimal(row.SPMultipleRatio ?? 0, 'Skill energy multiplier'),
@@ -183,11 +216,19 @@ function setData(setId, count) {
   };
 }
 
-const profile = adaptEnkaProfile(decodeEnkaResponse(JSON.parse(snapshot.toString('utf8'))));
+let rawSnapshot;
+try {
+  rawSnapshot = JSON.parse(snapshot.toString('utf8'));
+} catch {
+  throw new Error('The local Enka snapshot is not valid JSON.');
+}
+const { characters } = adaptEnkaProfile(decodeEnkaResponse(rawSnapshot));
+const selectedBuilds = new Map();
 const players = team.map((identity) => {
   const { id, avatarId, name, coneId } = identity;
-  const build = requireOne(profile.characters, (entry) => Number(entry.avatarId) === avatarId,
+  const build = requireOne(characters, (entry) => Number(entry.avatarId) === avatarId,
     `Missing or ambiguous build ${avatarId}`);
+  selectedBuilds.set(id, build);
   const avatar = requireOne(avatars, (row) => row.AvatarID === avatarId, `Avatar ${avatarId}`);
   const form = build.enhancedId ?? 0;
   const active = form ? requireOne(tables.AvatarConfigEnhanced,
@@ -199,6 +240,8 @@ const players = team.map((identity) => {
   const coneSkill = requireOne(tables.EquipmentSkillConfig,
     (row) => row.SkillID === coneId && row.Level === lightCone.superimposition,
     `Light Cone ${coneId} rank ${lightCone.superimposition}`);
+  const coneConfig = remembrance ? requireOne(tables.EquipmentConfig,
+    (row) => row.EquipmentID === coneId, `Light Cone ${coneId}`) : undefined;
   const sets = new Map();
   for (const relic of build.relics) {
     const set = requireEntry(runtime.relics[relic.tid], `Unknown relic ${relic.tid}`).setId;
@@ -236,15 +279,20 @@ const players = team.map((identity) => {
   const ranks = Object.fromEntries(active.RankIDList.slice(0, build.eidolon).map((rankId) => [
     String(rankId), numberList(requireOne(rankRows, (entry) => rankId === entry.RankID, `Rank ${rankId}`).Param),
   ]));
+  const energy = identity.specialUltimate
+    ? { configuredSpNeed: active.SPNeed === undefined ? undefined : decimal(active.SPNeed, 'Configured SPNeed') }
+    : { energyMax: decimal(active.SPNeed, 'Ultimate energy') };
   return {
     id, avatarId, name, level: build.level, promotion: build.promotion, eidolon: build.eidolon,
-    form, energyMax: decimal(active.SPNeed, 'Ultimate energy'), element: avatar.DamageType.toLowerCase(),
+    form, ...energy, element: avatar.DamageType.toLowerCase(),
     path: avatar.AvatarBaseType,
+    ...(identity.slot === undefined ? {} : { slot: identity.slot }),
     properties: contributions, white, stats: result.values, skills, ranks, traceParameters,
     traces: build.traces, relics: build.relics,
     lightCone: {
       id: coneId, rank: lightCone.superimposition, level: lightCone.level, promotion: lightCone.promotion,
-      name: localized(textMap, coneSkill.SkillName), params: numberList(coneSkill.ParamList),
+      name: localized(textMap, coneConfig?.EquipmentName ?? coneSkill.SkillName), params: numberList(coneSkill.ParamList),
+      ...(coneConfig ? { path: coneConfig.AvatarBaseType, ability: coneSkill.AbilityName } : {}),
     },
     relicSets: [...sets].map(([setId, count]) => setData(setId, count)),
   };
@@ -259,7 +307,7 @@ const stage = requireOne(
   requireOne(encounter.battles, (entry) => entry.slot === 2, 'Battle slot 2').stages,
   (entry) => entry.stageId === stageId && entry.hardLevelGroup === difficulty, `Stage ${stageId}`,
 );
-const occurrence = requireOne(stage.waveModel.waves, (entry) => entry.wave === wave, `Wave ${wave}`);
+const waveOccurrence = (number) => requireOne(stage.waveModel.waves, (entry) => entry.wave === number, `Wave ${number}`);
 const hard = requireOne(tables.HardLevelGroup,
   (entry) => entry.HardLevelGroup === difficulty && entry.Level === stage.level, 'Stage difficulty');
 const exact = (field, context) => {
@@ -280,7 +328,6 @@ function enemyData(id, marker, eliteId, hp) {
   assert.equal(exact(stats.hp, 'Resolved HP'), exactHp);
   assert.equal(exact(stats.speed, 'Resolved SPD'), spd);
   assert.equal(exact(stats.toughness, 'Resolved displayed toughness') * 3, toughness);
-  assert.equal(config.OverrideSkillParams?.length ?? 0, 0, 'Apply variant skill overrides before generating');
   const resistances = Object.fromEntries(elements.map((element) => [
     element, decimal(config.DamageTypeResistance?.find((entry) => entry.DamageType.toLowerCase() === element)?.Value ?? 0,
       'Configured resistance'),
@@ -294,45 +341,129 @@ function enemyData(id, marker, eliteId, hp) {
     debuffRes: Object.fromEntries((config.DebuffResist ?? []).map((entry) => [entry.Key, decimal(entry.Value, 'Status resist')])),
     skills: Object.fromEntries(config.SkillList.map((skillId) => {
       const row = requireOne(tables.MonsterSkillConfig, (entry) => entry.SkillID === skillId, `Enemy skill ${skillId}`);
-      return [String(skillId), skillData(row, '')];
+      const params = effectiveSkillParams(row, config);
+      assert(params.length >= (row.ParamList?.length ?? 0), `Invalid variant parameter override for ${skillId}`);
+      return [String(skillId), skillData(row, '', [...params])];
     })),
   };
 }
 
-const enemies = enemyIds.map(([id, monsterId], index) => {
-  const marker = requireEntry(occurrence.enemies[index], `Enemy slot ${index + 1}`);
+function stageEnemy(id, marker, monsterId) {
   assert.equal(marker.monsterId, monsterId, 'Stage enemy order changed');
   assert.equal(marker.hp.final.status, 'resolved');
   return enemyData(id, marker, marker.hp.eliteGroupId, marker.hp.final.maxHpPerBar);
-});
-const griffin = occurrence.enemies[1];
-const summonMarker = requireOne(griffin.summonTargets, (entry) => entry.monsterId === 402201001, 'Griffin summon');
-const [eliteCandidate] = summonMarker.context.eliteCandidates;
-assert.equal(summonMarker.context.eliteCandidates.length, 1, 'Expected fixed summon elite context');
-assert.equal(summonMarker.context.level, stage.level);
-assert.equal(summonMarker.context.hardLevelGroup, difficulty);
-assert.equal(summonMarker.hp.status, 'configured');
-const summon = enemyData('eagle', summonMarker, eliteCandidate.id, summonMarker.hp.phases[0].maxHp);
+}
 
-const servantRow = requireOne(tables.AvatarServantConfig, (row) => row.ServantID === 11409, 'Little Ica');
-const hyacine = requireOne(profile.characters, (row) => row.avatarId === '1409', 'Hyacine build');
-const servant = {
-  id: 'ica', servantId: servantRow.ServantID, name: localized(textMap, servantRow.ServantName),
-  level: hyacine.level, hpInherit: servantRow.HPInherit, speedInherit: servantRow.SpeedInherit,
-  skills: Object.fromEntries(servantRow.SkillIDList.map((skillId) => [
-    String(skillId), skillData(skillRow(hyacine, tables.AvatarServantSkillConfig, skillId), 'wind'),
-  ])),
+function stageSummon(id, owner, monsterId) {
+  const marker = requireOne(owner.summonTargets, (entry) => entry.monsterId === monsterId, `Summon ${monsterId}`);
+  const [eliteCandidate] = marker.context.eliteCandidates;
+  assert.equal(marker.context.eliteCandidates.length, 1, 'Expected fixed summon elite context');
+  assert.equal(marker.context.level, stage.level);
+  assert.equal(marker.context.hardLevelGroup, difficulty);
+  assert.equal(marker.hp.status, 'configured');
+  return enemyData(id, marker, eliteCandidate.id, marker.hp.phases[0].maxHp);
+}
+
+function servantData(player, id, servantId) {
+  const build = requireEntry(selectedBuilds.get(player.id), `Build ${player.id}`);
+  const row = requireOne(tables.AvatarServantConfig, (entry) => entry.ServantID === servantId, `Servant ${servantId}`);
+  return {
+    id, servantId, name: localized(textMap, row.ServantName),
+    level: build.level, hpInherit: row.HPInherit, speedInherit: row.SpeedInherit,
+    ...(remembrance ? {
+      hpBase: row.HPBase,
+      speedBase: row.SpeedBase,
+      hpSkill: row.HPSkill,
+      speedSkill: row.SpeedSkill,
+    } : {}),
+    skills: Object.fromEntries(row.SkillIDList.map((skillId) => [
+      String(skillId), skillData(skillRow(build, tables.AvatarServantSkillConfig, skillId), player.element),
+    ])),
+  };
+}
+
+const provenance = {
+  databaseCommit: revision(databaseRoot), upstreamCommit, gameVersion: manifest.gameVersionFull,
+  snapshotSha256: sha256(snapshot), playerRuntimeSha256, mocSha256,
+  mode: 'moc', groupId, encounterId, stageId, difficulty, slot: 2,
 };
-const payload = {
-  version: 'moc-1036-5512-2-wave-1',
-  provenance: {
-    databaseCommit: revision(databaseRoot), upstreamCommit, gameVersion: manifest.gameVersionFull,
-    snapshotSha256: sha256(snapshot), playerRuntimeSha256, mocSha256: sha256(mocFile),
-    mode: 'moc', groupId, encounterId, stageId, difficulty, slot: 2, wave,
-    turbulenceId: encounter.memoryTurbulence?.buff.id,
-  },
-  players, enemies, summon, servant,
-};
-await mkdir(dirname(outputPath), { recursive: true });
-await writeFile(outputPath, `${JSON.stringify(payload, null, 2)}\n`);
-console.log('Extracted four builds, two stage enemies, the griffin summon and Little Ica.');
+const waveOneVersion = 'moc-1036-5512-2-wave-1';
+
+function archerPayload() {
+  const { enemies: markers } = waveOccurrence(wave);
+  const enemies = enemyIds.map(([id, monsterId], index) =>
+    stageEnemy(id, requireEntry(markers[index], `Enemy slot ${index + 1}`), monsterId));
+  const summon = stageSummon('eagle', markers[1], 402201001);
+  const servant = servantData(players.find((player) => player.id === 'hyacine'), 'ica', 11409);
+  return {
+    version: waveOneVersion,
+    provenance: { ...provenance, wave, turbulenceId: encounter.memoryTurbulence?.buff.id },
+    players, enemies, summon, servant,
+  };
+}
+
+function openingInput(actor, key, kind = key) {
+  const player = requireEntry(players.find((entry) => entry.id === actor), `Opening actor ${actor}`);
+  const skill = requireEntry(player.skills[key], `Opening skill ${actor}:${key}`);
+  return { kind, actor, skillId: skill.id, name: skill.name };
+}
+
+async function remembrancePayload() {
+  const waveOneFile = await readFile(waveOnePath);
+  const waveOneFixture = JSON.parse(waveOneFile.toString('utf8'));
+  assert.equal(waveOneFixture.version, waveOneVersion, 'Expected the locked first-wave fixture');
+  assert.equal(waveOneFixture.provenance.mocSha256, mocSha256, 'Both waves must come from the same encounter data');
+
+  const { enemies: markers } = waveOccurrence(2);
+  assert.equal(markers.length, 1, 'Expected one starting enemy in wave 2');
+  const [marker] = markers;
+  const boss = {
+    ...stageEnemy('fallen', marker, 5034010),
+    phases: marker.hp.phases.map(({ phase, maxHp }) => ({ phase, hp: decimal(maxHp, `Phase ${phase} HP`) })),
+    toughnessStatus: marker.toughness.runtimeStatus,
+  };
+  const summon = stageSummon('sprout', marker, 503201002);
+
+  const turbulenceId = requireEntry(encounter.memoryTurbulence?.buff.id, 'Memory Turbulence ID');
+  const stageConfig = requireOne(tables.StageConfig, (row) => row.StageID === stageId, `Stage config ${stageId}`);
+  const eventBinding = requireOne(stageConfig.StageConfigData, (row) => row.BFLIFKBEOPJ === '_CreateBattleEvent',
+    'Memory Turbulence Battle Event binding');
+  const battleEventId = decimal(eventBinding.MNDFOPKBHKP, 'Memory Turbulence Battle Event ID');
+  const battleEvent = requireOne(tables.BattleEventConfig, (row) => row.BattleEventID === battleEventId,
+    `Memory Turbulence Battle Event ${battleEventId}`);
+  const turbulenceParams = numberList(battleEvent.ParamList);
+  assert.deepEqual(turbulenceParams, numberList(encounter.memoryTurbulence.buff.params), 'Memory Turbulence parameters differ');
+
+  return {
+    version: 'moc-1036-5512-2-remembrance',
+    provenance: {
+      ...provenance, turbulenceId, waveOneSha256: sha256(waveOneFile), textMapSha256: sha256(textMapFile),
+      tableSha256: Object.fromEntries(tableFiles.map(([name, file]) => [name, sha256(file)])),
+    },
+    opening: [
+      openingInput('cyrene', 'technique'), openingInput('hyacine', 'technique'),
+      openingInput('evernight', 'technique'), openingInput('castorice', 'technique'),
+      openingInput('castorice', 'normalAttack', 'attack'),
+    ],
+    players,
+    servants: Object.fromEntries(team.map((identity, index) => [
+      identity.id, servantData(players[index], identity.servant, identity.servantId),
+    ])),
+    waves: [
+      { wave: 1, fixture: waveOneVersion },
+      { wave: 2, enemies: [boss], summons: [summon] },
+    ],
+    turbulence: { id: turbulenceId, battleEventId, params: turbulenceParams },
+  };
+}
+
+const payload = remembrance ? await remembrancePayload() : archerPayload();
+const output = `${JSON.stringify(payload, null, 2)}\n`;
+if (args.check) {
+  const existing = await readFile(outputPath, 'utf8');
+  assert(existing === output, `Generated ${args.scenario} fixture differs from the locked data`);
+} else {
+  await mkdir(dirname(outputPath), { recursive: true });
+  await writeFile(outputPath, output);
+}
+console.log(`${args.check ? 'Verified' : 'Extracted'} ${args.scenario} scenario fixture.`);
