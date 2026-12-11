@@ -25,14 +25,14 @@ export function createAllyProfiles(data: WaveOneData): readonly EntityProfile[] 
   ];
 }
 
-export function createOpening(data: WaveOneData): readonly Step[] {
+export function createOpening(data: WaveOneData, hyacineTechnique = true): readonly Step[] {
   const { archer, sparkle, cerydra, hyacine } = lineUp(data);
   return [
     { kind: 'compute', run: view => [{ kind: 'batch', effects: pointLimitAura(view, archer.id, '投影魔术',
       trace(archer, '1015101', 0)) }] },
     { kind: 'call', label: '花火·不可靠叙事者', steps: sparkleOpening(sparkle) },
     { kind: 'call', label: '刻律德菈·入场装备与行迹', steps: [cerydraOpening(cerydra, sparkle, archer.id)] },
-    { kind: 'call', label: '风堇·天气正好，万物可爱！', steps: hyacineOpening(hyacine) },
+    { kind: 'call', label: '风堇·天气正好，万物可爱！', steps: hyacineOpening(hyacine, hyacineTechnique) },
     { kind: 'call', label: 'Archer·千里眼', steps: archerOpening(archer) },
     { kind: 'call', label: '刻律德菈·先手优势', steps: [
       { kind: 'compute', run: view => train(view, cerydra, archer.id, false) },

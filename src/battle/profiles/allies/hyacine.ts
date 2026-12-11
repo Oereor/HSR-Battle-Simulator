@@ -31,6 +31,10 @@ function healing(view: BattleView, data: PlayerData, source: string, target: str
     amount: (view.stat(data.id, 'hp') * ratio + flat) * (1 + outgoing) * (1 + stat(view, target, 'heal_taken')) }];
 }
 
+function healTarget(data: PlayerData, source: string, target: string, ratio: number, flat: number): Step {
+  return { kind: 'compute', run: view => healing(view, data, source, target, ratio, flat) };
+}
+
 function healingBuffs(view: BattleView, data: PlayerData, holder: string): Effect[] {
   const owner = data.id;
   const threshold = trace(data, '1409103', 0);
@@ -65,7 +69,7 @@ function smile(view: BattleView, data: PlayerData, holder: string): Effect {
     [{ stat: 'crit_rate', amount: trace(data, '1409101', 0) }]);
 }
 
-export function hyacineOpening(data: PlayerData): Step[] {
+export function hyacineOpening(data: PlayerData, useTechnique = true): Step[] {
   const technique = skill(data, 'technique');
   return [
     { kind: 'compute', run: view => [
@@ -73,12 +77,16 @@ export function hyacineOpening(data: PlayerData): Step[] {
         [{ stat: 'effect_res', amount: trace(data, '1409102', 0) }]),
       smile(view, data, data.id),
       ...healingBuffs(view, data, data.id),
-      ...living(view, 'ally').map(member => buff(view, data.id, 'sunny-day', '天气正好，万物可爱！',
-        member.definition.id, [{ stat: 'hp', amount: param(technique, 2), operation: 'whiteRatio' }],
-        { lifetime: duration(view, member.definition.id, param(technique, 3)) })),
     ] },
-    { kind: 'compute', run: view => living(view, 'ally').flatMap(member =>
-      healing(view, data, data.id, member.definition.id, param(technique, 0), param(technique, 1))) },
+    ...(useTechnique ? [{
+      kind: 'compute' as const, run: (view: BattleView) => living(view, 'ally').map(member =>
+        healTarget(data, data.id, member.definition.id, param(technique, 0), param(technique, 1))),
+    }, {
+      kind: 'compute' as const, run: (view: BattleView) => living(view, 'ally').map(member =>
+        buff(view, data.id, 'sunny-day', '天气正好，万物可爱！', member.definition.id,
+          [{ stat: 'hp', amount: param(technique, 2), operation: 'whiteRatio' }],
+          { lifetime: duration(view, member.definition.id, param(technique, 3)) })),
+    }] : []),
   ];
 }
 
@@ -106,12 +114,19 @@ function summon(data: PlayerData, servant: Servant): Step {
       all_dmg: inherited.all_dmg ?? zero,
     };
     const origin = servantSkill(servant, '1140905');
+    const reserve = counter(view, data.id, 'ica-healing-reserve');
     return [
-      { kind: 'counter', entity: data.id, key: 'ica-generations', amount: 1 },
-      { kind: 'spawn', entity: {
-        id, profile: 'ica', team: 'ally', name: '小伊卡', slot: 5, level: data.level,
-        stats, summoner: data.id, position, occupiesAfterDeath: false, natural: false, immuneToDebuffs: true,
-      } },
+      { kind: 'batch', effects: [
+        { kind: 'counter', entity: data.id, key: 'ica-generations', amount: 1 },
+        { kind: 'spawn', entity: {
+          id, profile: 'ica', team: 'ally', name: '小伊卡', slot: 5, level: data.level,
+          stats, summoner: data.id, position, occupiesAfterDeath: false, natural: false, immuneToDebuffs: true,
+        } },
+        ...(reserve > 0 ? [
+          { kind: 'counter' as const, entity: id, key: 'ica-healing', amount: reserve, set: true },
+          { kind: 'counter' as const, entity: data.id, key: 'ica-healing-reserve', amount: 0, set: true },
+        ] : []),
+      ] },
       { kind: 'energy', entity: data.id, amount: param(origin, 0) + (generation === 1 ? param(origin, 1) : 0) },
     ];
   } };
@@ -156,10 +171,9 @@ function healingSkill(data: PlayerData, servant: Servant, ultimate: boolean): St
     lightConeUse(data), summon(data, servant),
     { kind: 'compute', run: view => living(view, 'ally').flatMap(member =>
       cleanDebuffs(view, member.definition.id, 'debuff', trace(data, '1409102', 1))) },
-    { kind: 'compute', run: view => living(view, 'ally').flatMap(member => {
-      const isIca = member.definition.profile === 'ica';
-      const index = isIca ? (ultimate ? 5 : 2) : 0;
-      return healing(view, data, data.id, member.definition.id, param(row, index), param(row, index + 1));
+    { kind: 'compute', run: view => living(view, 'ally').map(({ definition }) => {
+      const index = definition.profile === 'ica' ? (ultimate ? 5 : 2) : 0;
+      return healTarget(data, data.id, definition.id, param(row, index), param(row, index + 1));
     }) },
     ...(ultimate ? [afterRain(data, row)] : []),
     ...grantEnergy(data.id, row),
@@ -188,13 +202,16 @@ function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
     ] },
     { kind: 'compute', run: view => {
       if (!entity(view, actor)?.hp) return [];
-      const cumulative = counter(view, data.id, 'ica-healing');
+      const cumulative = counter(view, data.id, 'ica-healing') + counter(view, actor, 'ica-healing');
       const lost = counter(view, data.id, 'cone-hp');
       const targets = options(view, 'enemy').map(target => target.id);
       return [
+        { kind: 'batch', effects: [
+          { kind: 'counter', entity: data.id, key: 'ica-healing', amount: 0, set: true },
+          { kind: 'counter', entity: actor, key: 'ica-healing', amount: cumulative * (1 - param(row, 1)), set: true },
+        ] },
         { kind: 'attack', attack: { actor, label: row.name ?? '乌云乌云快走开！', category: 'extra',
           element: 'wind', hits: [{ targets, flat: cumulative * param(row, 0), toughness: row.toughness?.[1] ?? 0 }] } },
-        { kind: 'counter', entity: data.id, key: 'ica-healing', amount: -(cumulative * param(row, 1)), min: 0 },
         ...(lost > 0 ? [{ kind: 'compute' as const, run: (next: BattleView): Step[] => [
           { kind: 'attack', attack: { actor, label: '愿虹光永驻天空·附加伤害', category: 'extra', element: 'wind',
             damageKind: 'additional', hits: [{ targets: targets.filter(id => (entity(next, id)?.hp ?? 0) > 0),
@@ -223,9 +240,9 @@ function icaHealEvent(data: PlayerData, servant: Servant, view: BattleView): Eff
         return [{ kind: 'loseHp', source: id, target: id, amount: current.maxHp * param(row, 0) }];
       } },
       { kind: 'compute', run: next => [
-        ...marks.flatMap(mark => healing(next, data, id, mark.holder, param(row, 1), param(row, 2))),
-        ...(findModifier(next, data.id, 'after-rain', data.id) ? living(next, 'ally').flatMap(member =>
-          healing(next, data, id, member.definition.id, param(row, 3), param(row, 4))) : []),
+        ...marks.map(mark => healTarget(data, id, mark.holder, param(row, 1), param(row, 2))),
+        ...(findModifier(next, data.id, 'after-rain', data.id) ? living(next, 'ally').map(member =>
+          healTarget(data, id, member.definition.id, param(row, 3), param(row, 4))) : []),
       ] },
     ] } },
   ];
@@ -245,8 +262,8 @@ function rainfallCrit(view: BattleView, data: PlayerData, target: string, parent
 function healingListener(data: PlayerData, event: Fact, view: BattleView): Effect[] {
   if (!event.actor || !event.target || event.nominalAmount === undefined) return [];
   const source = entity(view, event.actor);
-  if (event.actor !== data.id && source?.definition.summoner !== data.id) return [];
-  const effects: Effect[] = [{ kind: 'counter', entity: data.id, key: 'ica-healing', amount: event.nominalAmount }];
+  if (event.actor !== data.id && !(source?.definition.profile === 'ica' && source.definition.summoner === data.id)) return [];
+  const effects: Effect[] = [{ kind: 'counter', entity: event.actor, key: 'ica-healing', amount: event.nominalAmount }];
   const spirit = ica(view, data);
   if (spirit) {
     const talent = skill(data, 'talent');
@@ -271,6 +288,15 @@ function healingListener(data: PlayerData, event: Fact, view: BattleView): Effec
     );
   }
   return effects;
+}
+
+function saveIcaHealing(view: BattleView, data: PlayerData, target: string): Effect[] {
+  const carried = counter(view, target, 'ica-healing');
+  if (carried === 0) return [];
+  return [
+    { kind: 'counter', entity: data.id, key: 'ica-healing-reserve', amount: carried, set: true },
+    { kind: 'counter', entity: target, key: 'ica-healing', amount: 0, set: true },
+  ];
 }
 
 function listeners(data: PlayerData, servant: Servant): Listener[] {
@@ -337,8 +363,19 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
     },
     {
       kind: 'entityDied', run(event, view) {
-        return event.target && entity(view, event.target)?.definition.summoner === data.id
-          ? [{ kind: 'advanceBatch', targets: [{ entity: data.id, ratio: param(servantSkill(servant, '1140906'), 0) }] }] : [];
+        const target = event.target;
+        const definition = target ? entity(view, target)?.definition : undefined;
+        if (!target || definition?.profile !== 'ica' || definition.summoner !== data.id) return [];
+        return [...saveIcaHealing(view, data, target),
+          { kind: 'advanceBatch', targets: [{ entity: data.id, ratio: param(servantSkill(servant, '1140906'), 0) }] }];
+      },
+    },
+    {
+      kind: 'entityDeparted', run(event, view) {
+        const target = event.target;
+        const definition = target ? entity(view, target)?.definition : undefined;
+        return target && definition?.profile === 'ica' && definition.summoner === data.id
+          ? saveIcaHealing(view, data, target) : [];
       },
     },
   ];

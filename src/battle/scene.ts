@@ -8,7 +8,7 @@ import type { BattleDefinition, EntityDefinition, Step } from './types.js';
 const data = waveOne as WaveOneData;
 const playerOrder = [1015, 1306, 1412, 1409] as const;
 
-export function createWaveOneDefinition(): BattleDefinition {
+export function createWaveOneDefinition({ hyacineTechnique = true } = {}): BattleDefinition {
   const players = playerOrder.map((avatarId, slot): EntityDefinition => {
     const player = data.players.find((record) => record.avatarId === avatarId);
     if (!player) throw new Error(`首波配装缺少 AvatarID ${avatarId}`);
@@ -19,8 +19,8 @@ export function createWaveOneDefinition(): BattleDefinition {
     };
   });
   const enemies = data.enemies.map((enemy, position) => enemyDefinition(enemy, position + 1));
-  const opening: readonly Step[] = createOpening(data);
-  const version = ['wave-one-6', data.provenance.upstreamCommit, data.provenance.snapshotSha256,
+  const opening: readonly Step[] = createOpening(data, hyacineTechnique);
+  const version = ['wave-one-7', ...(hyacineTechnique ? [] : ['no-hyacine-technique']), data.provenance.upstreamCommit, data.provenance.snapshotSha256,
     data.provenance.mocSha256, data.provenance.playerRuntimeSha256].join(':');
   return {
     id: data.version, version, entities: [...players, ...enemies], opening,
