@@ -3,8 +3,10 @@
 import argparse
 import bisect
 from fractions import Fraction
+from io import BytesIO
 import json
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -55,7 +57,7 @@ def mp4_timeline(path):
             if file.read(4) != b"vide":
                 continue
             if b"edts" in track:
-                raise ValueError("This MP4 uses an edit list. Install ffprobe to resolve the presentation timeline.")
+                raise ValueError("This MP4 uses an edit list. Provide --ffprobe to resolve the presentation timeline.")
             time_scale, duration = clock(file, media[b"mdhd"])
             sample_table = children(file, children(file, media[b"minf"])[b"stbl"])
             timestamps = []
@@ -72,8 +74,8 @@ def mp4_timeline(path):
     raise ValueError("No video track found in the MP4")
 
 
-def timeline(path):
-    ffprobe = shutil.which("ffprobe")
+def timeline(path, ffprobe):
+    ffprobe = ffprobe or shutil.which("ffprobe")
     if ffprobe is None:
         return mp4_timeline(path)
     process = subprocess.run(
@@ -93,6 +95,8 @@ def parse_arguments():
     parser = argparse.ArgumentParser()
     parser.add_argument("input", type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--ffprobe", type=Path, help="Explicit ffprobe executable path for the source timeline")
+    parser.add_argument("--ffmpeg", type=Path, help="Explicit ffmpeg executable path for frame decoding")
     selector = parser.add_mutually_exclusive_group()
     selector.add_argument("--at", help="Comma-separated seconds from the first presentation frame")
     selector.add_argument("--pts", help="Comma-separated exact source PTS integers")
@@ -145,10 +149,31 @@ def contact_sheet(images, output):
     sheet.save(output)
 
 
+def decode_ffmpeg(options, pts, time_base, seconds):
+    from PIL import Image
+
+    # Seek slightly earlier so FFmpeg's microsecond seek cannot skip the required source PTS.
+    process = subprocess.run(
+        [str(options.ffmpeg), "-hide_banner", "-nostdin", "-loglevel", "info", "-copyts",
+         "-ss", f"{max(0, seconds - 0.05):.6f}", "-noautorotate", "-i", str(options.input),
+         "-map", "0:v:0", "-vf", rf"select=gte(pts\,{pts}),showinfo", "-frames:v", "1",
+         "-c:v", "png", "-threads", "1", "-f", "image2pipe", "pipe:1"],
+        capture_output=True, check=True,
+    )
+    log = process.stderr.decode("utf-8", errors="replace")
+    decoded_clock = re.search(r"config in time_base:\s*(\d+/\d+)", log)
+    decoded_pts = re.search(r"\bn:\s*0\s+pts:\s*(-?\d+)", log)
+    if (not decoded_clock or not decoded_pts or Fraction(decoded_clock.group(1)) != time_base
+            or int(decoded_pts.group(1)) != pts or not process.stdout):
+        raise ValueError(f"FFmpeg seek could not be verified for source PTS {pts}")
+    with Image.open(BytesIO(process.stdout)) as image:
+        return image.convert("RGB")
+
+
 def decode(options):
     import cv2
 
-    time_base, duration, timestamps = timeline(options.input)
+    time_base, duration, timestamps = timeline(options.input, options.ffprobe)
     if not timestamps or any(a >= b for a, b in zip(timestamps, timestamps[1:])):
         raise ValueError("The video track has missing or non-unique frame PTS")
     video = cv2.VideoCapture(str(options.input), cv2.CAP_FFMPEG)
@@ -168,7 +193,7 @@ def decode(options):
     }
     if options.out is None:
         return result
-    from PIL import Image
+    from PIL import Image, ImageDraw
 
     crop = None if options.crop is None else tuple(int(value) for value in options.crop.split(","))
     if crop is not None:
@@ -177,10 +202,12 @@ def decode(options):
             raise ValueError("Crop lies outside the source image")
     if options.width is not None and options.width < 1:
         raise ValueError("--width must be positive")
-    ok, _ = video.read()
-    if not ok:
-        raise ValueError("Could not decode the first source frame")
-    initial_offset_ms = video.get(cv2.CAP_PROP_POS_MSEC)
+    initial_offset_ms = 0
+    if options.ffmpeg is None:
+        ok, _ = video.read()
+        if not ok:
+            raise ValueError("Could not decode the first source frame")
+        initial_offset_ms = video.get(cv2.CAP_PROP_POS_MSEC)
     indices = select_frames(options, timestamps, time_base)
     options.out.mkdir(parents=True, exist_ok=True)
     evidence = []
@@ -188,19 +215,24 @@ def decode(options):
     sheet_size = 30
     sheet_count = (len(indices) + sheet_size - 1) // sheet_size
     for index in indices:
-        video.set(cv2.CAP_PROP_POS_FRAMES, index)
-        ok, frame = video.read()
         pts = timestamps[index]
         seconds = float((pts - timestamps[0]) * time_base)
-        decoded_ms = video.get(cv2.CAP_PROP_POS_MSEC) - initial_offset_ms
-        if not ok or int(video.get(cv2.CAP_PROP_POS_FRAMES)) - 1 != index or abs(decoded_ms - seconds * 1000) > 1000 * float(time_base):
-            raise ValueError(f"Decoder seek could not be verified for source PTS {pts}")
+        if options.ffmpeg is not None:
+            image = decode_ffmpeg(options, pts, time_base, seconds)
+            if image.size != (width, height):
+                raise ValueError("FFmpeg output dimensions do not agree with the indexed track")
+        else:
+            video.set(cv2.CAP_PROP_POS_FRAMES, index)
+            ok, frame = video.read()
+            decoded_ms = video.get(cv2.CAP_PROP_POS_MSEC) - initial_offset_ms
+            if not ok or int(video.get(cv2.CAP_PROP_POS_FRAMES)) - 1 != index or abs(decoded_ms - seconds * 1000) > 1000 * float(time_base):
+                raise ValueError(f"Decoder seek could not be verified for source PTS {pts}")
+            image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
         # The supplied game recordings render the account identifier against the bottom edge.
-        frame[int(height * 0.96):, :] = 0
+        ImageDraw.Draw(image).rectangle((0, int(height * 0.96), width - 1, height - 1), fill="black")
         if crop is not None:
             x, y, w, h = crop
-            frame = frame[y:y+h, x:x+w]
-        image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+            image = image.crop((x, y, x + w, y + h))
         if options.width is not None:
             image = image.resize((options.width, round(image.height * options.width / image.width)), Image.Resampling.LANCZOS)
         filename = f"frame-{index:06d}-pts-{pts}.png"
