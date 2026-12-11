@@ -413,7 +413,9 @@ function ahaData(abilityFile) {
   assert.equal(event.HardLevel, true, 'Aha event level must follow the stage');
   const level = requireOne(tables.ElationBasicLevelDamage, row => row.Level === stage.level, 'Aha base damage');
   const skill = requireOne(tables.BattleEventSkillConfig, row => row.SkillID === 7000103, 'Aha fallback skill');
+  const passive = requireOne(tables.BattleEventSkillConfig, row => row.SkillID === 7000102, 'Aha passive skill');
   assert.equal(skill.SkillTriggerKey, 'Skill41');
+  assert.equal(passive.SkillTriggerKey, 'SkillP01');
   const ability = requireOne(parseTable(abilityFile).AbilityList, row => row.Name === 'BattleEventAbility_Elation_00_Skill41_Phase2',
     'Aha fallback ability');
   const loop = requireOne(ability.OnStart, task => task.$type === 'RPG.GameCore.LoopExecuteTaskListWithInterval', 'Aha bounce loop');
@@ -426,6 +428,7 @@ function ahaData(abilityFile) {
   return {
     eventId: event.BattleEventID, skillId: skill.SkillID, level: level.Level,
     hp: decimal(hp.Value, 'Aha HP'),
+    baseSpeed: numberList(passive.ParamList)[0],
     baseDamage: decimal(level.ElationBasicLevelDamage, 'Aha base damage'),
     damageRatio, allyWeight, enemyWeight, allyEnergy,
     allyDamage: decimal(hit.AttackProperty.DamageValue.FixedValue, 'Aha ally damage'),

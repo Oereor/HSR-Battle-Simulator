@@ -26,6 +26,7 @@ export interface BreakOrigin {
   readonly attackerLevel: number;
   readonly breakEffect: number;
   readonly maxToughness: number;
+  readonly attackerModifiers?: readonly Pick<Modifier, 'key' | 'source'>[];
 }
 
 export function captureBreak(view: BattleView, input: Pick<BreakOrigin, 'actor' | 'target' | 'element' | 'attack' | 'hit' | 'cause'>,
@@ -33,6 +34,8 @@ export function captureBreak(view: BattleView, input: Pick<BreakOrigin, 'actor' 
   return {
     ...input, attackerLevel: attacker.definition.level, maxToughness: target.definition.toughness ?? 0,
     breakEffect: attacker.definition.stats.break_dmg ? view.stat(input.actor, 'break_dmg') : 0,
+    ...(input.element === 'wind' ? { attackerModifiers: view.modifiers.filter(({ holder }) => holder === input.actor)
+      .map(({ key, source }) => ({ key, source })) } : {}),
   };
 }
 
@@ -66,7 +69,7 @@ export function breakStatus(view: BattleView, cause: BreakOrigin, target: Entity
   const modifier: Modifier = {
     id, key, name: rule.label, holder, source: actor, blocksAction: rule.control,
     lifetime: { entity: holder, turns: rule.turns, firstTurn: target.turns + 1, boundary: 'start' },
-    stacks: element === 'wind' && target.definition.elite ? 3 : 1,
+    stacks: element === 'wind' ? Math.min(5, (previous?.stacks ?? 0) + (target.definition.elite ? 3 : 1)) : 1,
     values: { debuff: 1, control: Number(rule.control) },
     breakEffect: cause,
     ...(element === 'imaginary' ? { resolved: [{
@@ -95,7 +98,8 @@ export function resolveBreak(
   const defender = entityAt(state.current(), target);
   const delayed = modifier && element !== 'imaginary' ? delayedRequest(defender, element, modifier.stacks ?? 1) : undefined;
   const defense = view.explain({ entity: target, stat: 'def', view: 'effective' });
-  const damageContext = { actor, target, element, kind: delayed?.kind ?? 'direct' } as const;
+  const damageContext = { actor, target, element, kind: delayed?.kind ?? 'direct',
+    ...(modifier && origin.attackerModifiers ? { attackerModifiers: origin.attackerModifiers } : {}) } as const;
   const targetTerms = targetDamageTerms(view, actor, target, element);
   const adjustments = view.entities.flatMap(({ definition, hp }) => {
     const profile = hp > 0 ? profiles.get(definition.profile) : undefined;

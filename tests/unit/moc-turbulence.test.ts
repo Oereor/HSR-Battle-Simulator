@@ -24,8 +24,8 @@ it('轮次奖金以 20 笑点发起阿哈的十段弹射并保留场地笑点', 
   const second = { ...actor('second', 'enemy', 2), toughness: 60 };
   const definition: BattleDefinition = {
     id: 'turbulence-test', version: '1', entities: [ally, first, second], points: 3, pointLimit: 5,
-    fieldListeners: mocTurbulence(5),
-    opening: [...turbulenceOpening(aha), { kind: 'fieldResource', key: punchline, amount: 25 },
+    fieldListeners: [...mocTurbulence(5), { kind: 'cycleStarted', run: () => [{ kind: 'fieldResource', key: punchline, amount: 25 }] }],
+    opening: [...turbulenceOpening(aha),
       ...[first, second].map(({ id }) => ({ kind: 'modifier' as const, modifier: {
         id: `${id}-cone-vulnerability`, key: 'cone-vulnerability', name: '愿虹光永驻天空', source: ally.id, holder: id,
         damageTaken: { vulnerabilities: 0.18, attackerTeam: 'ally' as const },
@@ -65,4 +65,32 @@ it('轮次奖金以 20 笑点发起阿哈的十段弹射并保留场地笑点', 
   expect(targetDecisions.filter(({ label }) => label.endsWith('·阵营'))).toHaveLength(10);
   expect(history.some(({ kind, label, detail }) =>
     kind === 'event' && label === 'attackEnded' && (detail as Fact).actor === 'aha')).toBe(false);
+});
+
+it('阿哈自然行动在入账后按 80 速度排队，结算每次受击回能，然后消耗笑点', () => {
+  const ally = actor('ally', 'ally', 1);
+  const broken = actor('broken', 'enemy', 1);
+  const intact = { ...actor('intact', 'enemy', 2), toughness: 60 };
+  const battle = new BattleRuntime({
+    id: 'aha-natural', version: 'test', entities: [ally, broken, intact], points: 3, pointLimit: 5,
+    opening: [...turbulenceOpening(aha), { kind: 'fieldResource', key: punchline, amount: 30 }],
+    profiles: [...mocTurbulenceProfiles(aha, 20), { id: ally.id, skills: [
+      { id: 'basic', name: '普攻', category: 'basic', plan: () => [] },
+    ] }, { id: broken.id, skills: [] }, { id: intact.id, skills: [] }],
+  }, { mode: 'observed' });
+  for (let i = 0; i < 10; i++) {
+    const snapshot = battle.advance();
+    expect(snapshot).toMatchObject({ av: 125, fieldResources: { [punchline]: 30 }, window: { kind: 'decision' } });
+    battle.submit(snapshot.window!.id, i < 4 ? 'no' : 'yes');
+    if (i >= 4) continue;
+    const target = battle.advance().window!;
+    battle.submit(target.id, i === 0 ? broken.id : intact.id);
+  }
+  const snapshot = battle.advance();
+  expect(snapshot.fieldResources?.[punchline]).toBe(0);
+  expect(snapshot.queue.some(({ entity }) => entity === 'aha')).toBe(false);
+  expect(snapshot.entities.find(({ definition }) => definition.id === ally.id)?.energy).toBe(15);
+  const damage = battle.history().filter(({ kind, context }) => kind === 'damage' && context.actor === 'aha')
+    .map(({ detail }) => detail as DamageTrace).filter(({ target }) => target !== ally.id);
+  expect(Math.trunc(damage.reduce((total, hit) => total + hit.result.damage, 0))).toBe(105482);
 });

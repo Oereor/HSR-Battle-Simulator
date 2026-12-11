@@ -290,11 +290,14 @@ export class BattleState {
     const speeds = new Map<string, number>();
     for (const [id, entity] of state.entities) {
       if (!alive(state, id) || entity.definition.natural === false) continue;
+      const required = entity.definition.naturalActionResource;
+      if (required !== undefined && (state.fieldResources.get(required) ?? 0) <= 0) continue;
       const speed = frame.read({ entity: id, stat: 'spd', view: 'effective' });
       if (!Number.isFinite(speed) || speed <= 0) throw new Error(`Invalid speed for ${id}`);
       speeds.set(id, speed);
       const ratio = state.timelineSeeds.get(id);
       if (ratio !== undefined) state.timeline.add(id, ratio, speed);
+      else if (required !== undefined && state.timeline.gauge(id) === undefined) state.timeline.add(id, 1, speed);
     }
     state.timelineSeeds.clear();
     state.timeline.reconcile(speeds);

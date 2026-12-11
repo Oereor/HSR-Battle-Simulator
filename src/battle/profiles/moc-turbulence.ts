@@ -8,6 +8,7 @@ export interface MocAhaData {
   readonly skillId: number;
   readonly level: number;
   readonly hp: number;
+  readonly baseSpeed: number;
   readonly baseDamage: number;
   readonly damageRatio: number;
   readonly allyWeight: number;
@@ -20,14 +21,15 @@ export interface MocAhaData {
 const ahaId = 'aha';
 const label = '要有笑声';
 const fallbackSkill = 'fallback';
+const naturalSkill = 'natural-fallback';
 
 export function turbulenceOpening(aha: MocAhaData): readonly Step[] {
   return [
     { kind: 'fieldResource', key: punchline, amount: 0 },
     { kind: 'spawn', entity: {
       id: ahaId, profile: ahaId, name: '阿哈', slot: 1, level: aha.level, element: 'quantum',
-      team: 'neutral', natural: false, selectable: false, occupiesAfterDeath: false,
-      stats: { hp: { mode: 'total', effective: aha.hp } },
+      team: 'neutral', naturalActionResource: punchline, selectable: false, occupiesAfterDeath: false,
+      stats: { hp: { mode: 'total', effective: aha.hp }, spd: { mode: 'total', effective: aha.baseSpeed } },
     } },
   ];
 }
@@ -63,7 +65,7 @@ function grantHitEnergy(view: BattleView, target: string, amount: number): reado
   return [{ kind: 'energy', entity: recipient, source: ahaId, amount: amount * (1 + rate) }];
 }
 
-function sideHit(aha: MocAhaData, bounce: number, ally: boolean, enemyDamage: number): Step {
+function sideHit(aha: MocAhaData, bounce: string, ally: boolean, enemyDamage: number): Step {
   return {
     kind: 'attack', attack: {
       actor: ahaId, label, element: 'quantum', category: 'extra', damageKind: 'additional',
@@ -71,7 +73,7 @@ function sideHit(aha: MocAhaData, bounce: number, ally: boolean, enemyDamage: nu
       hits: [{
         targets: [],
         randomTarget: {
-          label: `${label}·弹射 ${bounce + 1}·${ally ? '我方' : '敌方'}目标`,
+          label: `${bounce}·${ally ? '我方' : '敌方'}目标`,
           options: view => options(view, ally ? 'ally' : 'enemy'),
         },
         flat: ally ? aha.allyDamage : enemyDamage, crit: false,
@@ -84,17 +86,29 @@ function sideHit(aha: MocAhaData, bounce: number, ally: boolean, enemyDamage: nu
 export function mocTurbulenceProfiles(aha: MocAhaData, fixedPunchline: number): readonly EntityProfile[] {
   if (fixedPunchline !== 20) throw new Error('记忆紊流仅有固定计入 20 笑点的伤害系数已验证');
   // The observed 20-point fallback factor is pinned for this turbulence.
-  const enemyDamage = aha.baseDamage * aha.damageRatio * 1.8;
   const allyChance = aha.allyWeight / (aha.allyWeight + aha.enemyWeight);
+  function bounce(supply: number, title: string): Step[] {
+    // The 30-point value is calibrated from MoC-Archer. Use the verified 20-point factor as the provisional fallback.
+    const enemyDamage = aha.baseDamage * aha.damageRatio * (supply === 30 ? 2.02222 : 1.8);
+    return Array.from({ length: aha.bounces }, (_, index): Step => {
+      const bounceLabel = `${title}·弹射 ${index + 1}`;
+      return {
+        kind: 'chance', label: `${bounceLabel}·阵营`, probability: () => allyChance,
+        success: () => [sideHit(aha, bounceLabel, true, enemyDamage)],
+        failure: () => [sideHit(aha, bounceLabel, false, enemyDamage)],
+      };
+    });
+  }
   return [{
-    id: ahaId, skills: [{
+    id: ahaId, autoSelectSkill: true, skills: [{
       id: fallbackSkill, name: label, category: 'extra',
-      plan: () => Array.from({ length: aha.bounces }, (_, index): Step => ({
-        kind: 'chance', label: `${label}·弹射 ${index + 1}·阵营`,
-        probability: () => allyChance,
-        success: () => [sideHit(aha, index, true, enemyDamage)],
-        failure: () => [sideHit(aha, index, false, enemyDamage)],
-      })),
+      plan: () => bounce(fixedPunchline, label),
+    }, {
+      id: naturalSkill, name: label, category: 'skill',
+      plan(view) {
+        const balance = view.fieldResources?.[punchline] ?? 0;
+        return [...bounce(balance, '阿哈自然行动'), { kind: 'fieldResource', key: punchline, amount: -balance, source: ahaId }];
+      },
     }],
   }];
 }

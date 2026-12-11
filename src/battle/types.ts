@@ -44,6 +44,7 @@ export interface EntityDefinition {
   readonly hitEnergyToSummoner?: boolean;
   readonly initialEnergy?: number;
   readonly natural?: boolean;
+  readonly naturalActionResource?: string;
   readonly summoner?: string;
   readonly initialAgRatio?: number;
 }
@@ -347,6 +348,7 @@ export interface BreakDamageHookContext {
   readonly target: string;
   readonly element: Element;
   readonly kind: BreakDamageResult['kind'];
+  readonly attackerModifiers?: readonly Pick<Modifier, 'key' | 'source'>[];
 }
 
 export type BreakDamageHook = (context: BreakDamageHookContext, view: BattleView, owner: string) =>

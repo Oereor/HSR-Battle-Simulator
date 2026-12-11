@@ -4532,6 +4532,7 @@
       "skillId": 7000103,
       "level": 95,
       "hp": 10000,
+      "baseSpeed": 80,
       "baseDamage": 9398.516,
       "damageRatio": 3,
       "allyWeight": 0.5,

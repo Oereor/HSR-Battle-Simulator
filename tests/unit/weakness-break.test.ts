@@ -74,6 +74,30 @@ describe('Ordinary weakness break', () => {
     expect(damage(battle).filter(({ kind }) => kind === 'break')).toHaveLength(2);
   });
 
+  it('adds a Wind Shear layer on re-break and keeps the break-time attacker modifiers', () => {
+    const attacker = entity('ally', 'ally', { stats: { ...entity('ally', 'ally').stats, spd: { mode: 'total', effective: 60 } } });
+    const defender = entity('target', 'enemy', { toughness: 30, weaknesses: ['wind'] });
+    const opening = scenario([strike('wind', [{ toughness: 30 }])], defender, attacker);
+    const battle = new BattleRuntime({ ...opening, profiles: [{
+      id: attacker.id,
+      skills: [{ id: 'strike', name: 'Strike', category: 'skill', plan: () => [
+        strike('wind', [{ toughness: 30 }]),
+        { kind: 'modifier', modifier: { id: 'late', key: 'late', name: 'Late', source: attacker.id, holder: attacker.id } },
+      ] }],
+      breakDamage: ({ attackerModifiers }) => ({ vulnerabilities: attackerModifiers?.some(({ key }) => key === 'late') ? 1 : 0 }),
+    }, opening.profiles[1]!] });
+    const firstTick = battle.advance().window!;
+    expect(firstTick.actor).toBe(defender.id);
+    battle.submit(firstTick.id, 'wait');
+    const rebreak = battle.advance().window!;
+    expect(rebreak.actor).toBe(attacker.id);
+    battle.submit(rebreak.id, 'strike');
+    expect(battle.advance().window?.actor).toBe(defender.id);
+    const ticks = damage(battle).filter(({ kind, result }) => kind === 'break' && result.kind === 'dot');
+    expect(ticks.map(({ result }) => 'elementMultiplier' in result ? result.elementMultiplier : undefined)).toEqual([1, 2]);
+    expect(ticks[1]!.result.damage).toBeCloseTo(ticks[0]!.result.damage * 2);
+  });
+
   it('ends the target on lethal direct damage and records lethal independent break without status', () => {
     const defender = entity('target', 'enemy', {
       toughness: 30, weaknesses: ['quantum'],

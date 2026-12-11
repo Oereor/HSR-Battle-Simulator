@@ -1,5 +1,5 @@
 import type { PlayerData } from '../../scene-types.js';
-import type { BattleView, Effect, EntityProfile, Listener, Step } from '../../types.js';
+import type { BattleView, BreakDamageHookContext, Effect, EntityProfile, Listener, Step } from '../../types.js';
 import { activeTrace, basic, buff, counter, duration, energyMax, entity, findModifier, grantEnergy, living, modifierId, options, param, pointLimitAura, skill, trace } from './shared.js';
 
 function attackAura(data: PlayerData, view: BattleView, target: string): Effect {
@@ -82,9 +82,11 @@ export function sparkleProfile(data: PlayerData): EntityProfile {
     const stacks = aura?.stacks ?? 0;
     return { aura, base: stacks * param(talent, 1), cipherBonus: stacks * param(ultimate, 2) };
   };
-  const vulnerabilityAgainst = (view: BattleView, actor: string): number => {
+  const vulnerabilityAgainst = (view: BattleView, actor: string, snapshot?: BreakDamageHookContext['attackerModifiers']): number => {
     const { base, cipherBonus } = vulnerability(view);
-    return base + (findModifier(view, data.id, 'cipher', actor) ? cipherBonus : 0);
+    const hasCipher = snapshot?.some(({ key, source }) => key === 'cipher' && source === data.id)
+      ?? (findModifier(view, data.id, 'cipher', actor) !== undefined);
+    return base + (hasCipher ? cipherBonus : 0);
   };
   const affects = (view: BattleView, actor: string, target: string): boolean =>
     entity(view, actor)?.definition.team === 'ally' && entity(view, target)?.definition.team === 'enemy';
@@ -137,8 +139,8 @@ export function sparkleProfile(data: PlayerData): EntityProfile {
         penetration: dreamfishPenetration(view, attack.actor),
       };
     },
-    breakDamage: ({ actor, target, kind }, view) => affects(view, actor, target) ? {
-      vulnerabilities: vulnerabilityAgainst(view, actor),
+    breakDamage: ({ actor, target, kind, attackerModifiers }, view) => affects(view, actor, target) ? {
+      vulnerabilities: vulnerabilityAgainst(view, actor, attackerModifiers),
       ...(kind === 'direct' ? { penetration: dreamfishPenetration(view, actor) } : {}),
     } : {},
     inspection: (_owner, subject, view) => {
