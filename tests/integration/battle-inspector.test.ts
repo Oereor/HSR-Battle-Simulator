@@ -84,8 +84,8 @@ it('shows per-target and total damage for each attack, truncating only after sum
   });
   const readRow = (selector: string, name: string) =>
     [...host.querySelectorAll(`${selector} tbody tr`)].find((row) => row.firstElementChild?.textContent === name);
-  expect(readRow('.battle-inspect', '暴击率')?.children[4]?.textContent).toBe('29.9%');
-  expect(readRow('.battle-inspect', '速度')?.children[4]?.textContent).toBe('120');
+  expect(readRow('.battle-inspect', '暴击率')?.children[5]?.textContent).toBe('29.9%');
+  expect(readRow('.battle-inspect', '速度')?.children[5]?.textContent).toBe('120');
   buttonByText(host, '推进到输入').click();
   expect(readRow('.battle-attack-damage', '总伤害')?.lastElementChild?.textContent).toBe('0');
 

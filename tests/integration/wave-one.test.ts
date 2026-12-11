@@ -70,10 +70,11 @@ function selectWindow(battle: BattleRuntime, kind: InputWindow['kind'], actor: s
   battle.submit(window!.id, selected);
 }
 
-function atSparkleBoundary() {
-  const battle = new BattleRuntime(createWaveOneDefinition(), { mode: 'seeded', seed: 1 });
+function atSparkleBoundary(hyacineTechnique = true, griffinTarget = 'sparkle') {
+  const definition = createWaveOneDefinition({ hyacineTechnique });
+  const battle = new BattleRuntime(definition, { mode: 'seeded', seed: 1 });
   selectWindow(battle, 'enemy', 'griffin', '402301001');
-  selectWindow(battle, 'target', 'griffin', 'sparkle');
+  selectWindow(battle, 'target', 'griffin', griffinTarget);
   selectWindow(battle, 'enemy', 'griffin', '402301002');
   selectWindow(battle, 'skill', 'sparkle', 'skill');
   selectWindow(battle, 'target', 'sparkle', 'archer');
@@ -81,8 +82,8 @@ function atSparkleBoundary() {
   expect(snapshot.window).toMatchObject({ kind: 'postAction', actor: 'sparkle' });
   expect(snapshot.av).toBeCloseTo(37.401820475823655, 10);
   expect(snapshot.queue.find(({ entity }) => entity === 'archer')?.remainingAV).toBe(0);
-  expect(snapshot.queue.find(({ entity }) => entity === 'hyacine')?.remainingAV).toBeCloseTo(5.56, 2);
-  return { battle, snapshot, window: snapshot.window! };
+  if (hyacineTechnique) expect(snapshot.queue.find(({ entity }) => entity === 'hyacine')?.remainingAV).toBeCloseTo(5.56, 2);
+  return { battle, definition, snapshot, window: snapshot.window! };
 }
 
 it.each([['early', 2], ['late', 3]] as const)('keeps distinct same-AV Sparkle %s input and Cipher lifetime', (timing, duration) => {
@@ -159,3 +160,62 @@ it('matches the observed Archer quantum break against Moonlit Pegasus', () => {
   expect(battle.snapshot().entities.find(({ definition }) => definition.id === 'cerydra')?.energy).toBe(130);
   expect(BattleRuntime.replay(createWaveOneDefinition(), battle.exportReplay()).history()).toEqual(battle.history());
 });
+
+it.each([
+  { technique: true, griffinTarget: 'cerydra', first: 23044, checkpoint: 20526 },
+  { technique: false, griffinTarget: 'sparkle', first: 6642, checkpoint: 11839 },
+])('matches the observed Ica healing and energy with technique=$technique',
+  ({ technique, griffinTarget, first, checkpoint }) => {
+    const { battle, definition, window } = atSparkleBoundary(technique, griffinTarget);
+    battle.submit(window.id, 'continue');
+    const archer = battle.advance().window!;
+    expect(archer).toMatchObject({ kind: 'skill', actor: 'archer' });
+    battle.queueUltimate('sparkle', 'ultimate', archer.id);
+    selectWindow(battle, 'skill', 'archer', 'skill');
+    selectWindow(battle, 'target', 'archer', 'unicorn', 'ordinaryTarget');
+    for (let shot = 0; shot < 3; shot++) selectWindow(battle, 'target', 'archer', 'unicorn', 'chainTarget');
+    battle.queueUltimate('archer', 'ultimate', battle.advance().window!.id);
+    if (technique) battle.queueUltimate('cerydra', 'ultimate');
+    selectWindow(battle, 'target', 'archer', 'unicorn', 'ultimateTarget');
+    selectWindow(battle, 'target', 'archer', 'unicorn', 'chainTarget');
+
+    const before = continuePostActions(battle);
+    expect(before.window).toMatchObject({ kind: 'skill', actor: 'hyacine' });
+    expect(Math.trunc(before.entities.find(({ definition }) => definition.id === 'hyacine')!.energy)).toBe(81);
+    battle.submit(before.window!.id, 'skill');
+    const afterSkill = battle.advance();
+    expect(afterSkill.window).toMatchObject({ kind: 'postAction', actor: 'hyacine' });
+    const hyacine = afterSkill.entities.find(({ definition }) => definition.id === 'hyacine')!;
+    expect(hyacine.energy).toBe(140);
+    expect(Math.trunc(hyacine.counters['ica-healing']!)).toBe(first);
+
+    battle.queueUltimate('hyacine', 'ultimate', afterSkill.window!.id);
+    const final = continuePostActions(battle);
+    expect(final.window).toMatchObject({ kind: 'skill', actor: 'cerydra', origin: 'naturalSkill' });
+    const owner = final.entities.find(({ definition }) => definition.id === 'hyacine')!;
+    const ica = final.entities.find(({ definition }) => definition.profile === 'ica')!;
+    expect(ica.definition.panelEnergyMax).toBe(140);
+    expect(ica.definition.energyMax).toBeUndefined();
+    expect(ica.energy).toBe(0);
+    expect(Math.trunc(owner.counters['ica-healing']! + ica.counters['ica-healing']!)).toBe(checkpoint);
+    expect(owner.energy).toBeCloseTo(11.94394015, 8);
+    const gains = battle.history().filter(({ label }) => label === 'energyChanged').map(({ detail }) => detail as Fact);
+    expect(gains.filter(({ actor, target }) => actor === ica.definition.id && target === owner.definition.id)
+      .map(({ amount }) => Math.round(amount! * 1e6))).toEqual([45_000_000, 5_971_970]);
+
+    const stats = Object.fromEntries(battle.inspect(ica.definition.id).map((stat) => [stat.effective.ref.stat, stat]));
+    expect(['hp', 'atk', 'def'].map((key) => {
+      const stat = stats[key]!;
+      return [Math.trunc(stat.white!), Math.trunc(stat.effective.value - stat.white!)];
+    })).toEqual([[1125, 3136], [864, 887], [1159, 257]]);
+    expect(stats.spd?.effective.value).toBe(0);
+    expect(stats.heal_rate?.effective.value).toBeCloseTo(1.115606, 8);
+    expect(stats.effect_res?.effective.value).toBeCloseTo(0.4564800164, 8);
+    expect(stats.break_dmg?.effective.value).toBeCloseTo(0.187920002, 8);
+    expect(stats.all_dmg?.effective.value).toBeCloseTo(2.4, 8);
+    expect(final.modifiers.filter(({ holder, visible }) => holder === ica.definition.id && visible !== false)
+      .map(({ key }) => key).sort()).toEqual([
+      'after-rain-hp', 'dawn-healing', 'garden', 'nocturne', 'rainfall-crit', 'storm-lull',
+    ]);
+    expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(final);
+  });

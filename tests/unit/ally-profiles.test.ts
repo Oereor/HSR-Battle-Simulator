@@ -6,6 +6,8 @@ import { train } from '../../src/battle/profiles/allies/cerydra.js';
 import type { WaveOneData } from '../../src/battle/scene-types.js';
 import type { DamageTrace, Fact, Step } from '../../src/battle/types.js';
 import { enemyDefinition } from '../../src/battle/profiles/enemies.js';
+import { resolveHit } from '../../src/battle/hit.js';
+import { BattleState } from '../../src/battle/state.js';
 
 const data = waveOne as WaveOneData;
 
@@ -211,6 +213,64 @@ describe('第一波我方 Profile', () => {
     expect(next.entities.find(({ definition }) => definition.id === ica.id)?.hp).toBe(0);
     const advances = battle.history().filter(({ label, detail }) => label === 'timelineAdjusted' && (detail as Fact).target === 'hyacine');
     expect(advances.map(({ detail }) => (detail as Fact).amount)).toEqual(afterAction ? [-3000] : []);
+  });
+
+  it('保留小伊卡上一代的名义治疗，在重新召唤时仅移交一次', () => {
+    const definition = createWaveOneDefinition({ hyacineTechnique: false });
+    const owner = definition.entities.find(({ id }) => id === 'hyacine')!;
+    const prior = 'test:ica';
+    const battle = new BattleRuntime({
+      ...definition,
+      entities: definition.entities.map((entity) => ({
+        ...entity, natural: entity.id === owner.id, initialAgRatio: 0,
+      })),
+      opening: [
+        ...definition.opening.slice(3, 4),
+        { kind: 'spawn', entity: { ...owner, id: prior, profile: 'ica', summoner: owner.id, natural: false,
+          stats: { ...owner.stats, all_dmg: { mode: 'split', convertible: 0, converted: 0 } } } },
+        { kind: 'heal', source: prior, target: owner.id, amount: 1234 },
+        { kind: 'loseHp', source: 'griffin', target: prior, amount: 1e6 },
+        { kind: 'depart', entity: prior, reason: '测试已阵亡的忆灵离场' },
+      ],
+    });
+    const first = battle.advance();
+    expect(first.window, first.diagnostic).toMatchObject({ actor: owner.id, kind: 'skill' });
+    expect(first.entities.find(({ definition }) => definition.id === owner.id)?.counters['ica-healing-reserve']).toBe(1234);
+    battle.submit(first.window!.id, 'skill');
+    const afterSpawn = battle.advance();
+    expect(afterSpawn.entities.find(({ definition }) => definition.id === 'ica:1')?.counters['ica-healing']).toBe(1234);
+    expect(afterSpawn.entities.find(({ definition }) => definition.id === owner.id)?.counters['ica-healing-reserve']).toBe(0);
+    expect(afterSpawn.entities.find(({ definition }) => definition.id === prior)?.counters['ica-healing']).toBe(0);
+  });
+
+  it('风堇与忆灵分别受击时各回一份能量，忆灵直接击杀另行入账', () => {
+    const definition = createWaveOneDefinition();
+    const hyacine = definition.entities.find(({ id }) => id === 'hyacine')!;
+    const griffin = definition.entities.find(({ id }) => id === 'griffin')!;
+    const state = new BattleState({
+      ...definition,
+      entities: [
+        { ...hyacine, initialEnergy: 0 },
+        { id: 'ica', name: '小伊卡', profile: 'ica', slot: 5, team: 'ally', level: hyacine.level,
+          summoner: hyacine.id, hitEnergyToSummoner: true, natural: false,
+          stats: { ...hyacine.stats, sp_rate: { mode: 'split', convertible: 0.3, converted: 0 } } },
+        { ...griffin, stats: { ...griffin.stats, hp: { mode: 'split', white: 1000, convertible: 1000, converted: 0 } } },
+      ],
+    });
+    const profiles = new Map(definition.profiles.map((profile) => [profile.id, profile]));
+    const hit = { targets: ['hyacine', 'ica'], flat: 100, crit: false, energyOnHit: 10 } as const;
+    const attack = { actor: griffin.id, label: '测试双目标受击', category: 'skill', element: 'fire', hits: [hit] } as const;
+    resolveHit(state, profiles, attack, hit, 'hyacine', 'attack:1', 1, false, 'damage:1');
+    const routed = resolveHit(state, profiles, attack, hit, 'ica', 'attack:1', 2, false, 'damage:2');
+    expect(routed.facts).toContainEqual(expect.objectContaining({ kind: 'energyChanged', actor: 'ica', target: 'hyacine' }));
+    expect(state.current().entities.get('hyacine')?.energy).toBeCloseTo(23.8878803, 8);
+    expect(state.current().entities.get('ica')?.energy).toBe(0);
+    const lethal = { targets: [griffin.id], flat: 10_000, crit: false } as const;
+    const memosprite = { actor: 'ica', label: '忆灵技', category: 'extra', element: 'wind', hits: [lethal],
+      killEnergy: { recipient: hyacine.id, baseAmount: 10 } } as const;
+    resolveHit(state, profiles, memosprite, lethal, griffin.id, 'attack:2', 1, false, 'damage:3');
+    expect(state.current().entities.get(griffin.id)?.hp).toBe(0);
+    expect(state.current().entities.get('hyacine')?.energy).toBeCloseTo(35.83182045, 8);
   });
 
   it('复制击杀召唤者后，原攻击重选时排除同时死亡的召唤物', () => {
