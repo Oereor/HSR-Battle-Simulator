@@ -58,7 +58,7 @@ function hpLoss(data: PlayerData, servant: ServantData, ratio: number): Step {
   return { kind: 'compute', run(view) {
     const except = dragon(view, data.id, servant)?.definition.id;
     return [{ kind: 'batch', effects: living(view, 'ally')
-      .filter(({ definition }) => definition.id !== except)
+      .filter(member => member.definition.id !== except && isFormationTarget(member))
       .map(({ definition, hp }) => ({
         kind: 'loseHp', source: data.id, target: definition.id, amount: hp * ratio, floor: 1,
       })) }];
@@ -140,7 +140,7 @@ function summon(data: PlayerData, servant: ServantData, initialHp: number, world
       ] : []),
       ...(stacks > 0 ? [talentDamage(view, data, id, stacks)] : []),
       ...updateTorchSpeed(view, data, id, hp * initialHp, hp),
-      ...[...living(view, 'ally').map(member => member.definition.id), id].map(holder =>
+      ...[...living(view, 'ally').filter(isFormationTarget).map(member => member.definition.id), id].map(holder =>
         buff(view, data.id, 'netherwing-war-cry', warCry.name ?? '震彻寂壤的怒啸', holder,
           [{ stat: 'all_dmg', amount: param(warCry, 0) }],
           { lifetime: duration(view, holder, param(warCry, 1)) })),

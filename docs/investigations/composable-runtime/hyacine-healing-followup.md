@@ -2,9 +2,13 @@
 
 ## 治疗目标
 
-维护者确认，风堇战技和终结技能治疗在场的死龙，德谬歌无法被选中或受疗。锁定配置对风堇的队友治疗使用 `AllTeamMember - Caster.GetServant`，小伊卡的天赋和【雨过天晴】治疗使用 `AllLightTeam`。死龙引爆后使用 `AllTeamMember - Caster` 治疗队友。【雨过天晴】的生命上限光环另有包括不可选中单位的选择器。 [风堇战技](../../../../TurnBasedGameData/Config/ConfigAbility/Avatar/Avatar_Hyacine_00_Ability.json#L639) · [风堇终结技](../../../../TurnBasedGameData/Config/ConfigAbility/Avatar/Avatar_Hyacine_00_Ability.json#L1262) · [小伊卡天赋](../../../../TurnBasedGameData/Config/ConfigAbility/Servant/Servant_HyacineServant_00_Ability.json#L930) · [死龙引爆](../../../../TurnBasedGameData/Config/ConfigAbility/Servant/Servant_CastoriceServant_00_Ability.json#L3810)
+维护者确认，风堇战技和终结技能治疗在场的死龙，德谬歌不进入这两种治疗的目标列表。锁定配置对风堇的队友治疗使用 `AllTeamMember - Caster.GetServant`，小伊卡的天赋和【雨过天晴】治疗使用 `AllLightTeam`。死龙引爆后使用 `AllTeamMember - Caster` 治疗队友。【雨过天晴】的生命上限光环另有包括不可选中单位的选择器。 [风堇战技](../../../../TurnBasedGameData/Config/ConfigAbility/Avatar/Avatar_Hyacine_00_Ability.json#L639) · [风堇终结技](../../../../TurnBasedGameData/Config/ConfigAbility/Avatar/Avatar_Hyacine_00_Ability.json#L1262) · [小伊卡天赋](../../../../TurnBasedGameData/Config/ConfigAbility/Servant/Servant_HyacineServant_00_Ability.json#L930) · [死龙引爆](../../../../TurnBasedGameData/Config/ConfigAbility/Servant/Servant_CastoriceServant_00_Ability.json#L3810)
 
 `remembrance-18` 曾给德谬歌派发治疗事件。例如第二波第一次风堇终结技记入名义治疗 `2178.742`，随后战技再记入 `1742.993`。即使实际治疗为零，名义治疗仍进入小伊卡和遐蝶的账本。`remembrance-19` 按治疗目标资格在入口过滤这类事件。相同改动用于小伊卡结算待治疗标记，避免不可选目标单独触发一批治疗。 [风堇 Profile](../../../src/battle/profiles/allies/hyacine.ts) · [遐蝶 Profile](../../../src/battle/profiles/allies/castorice.ts) · [战技和终结技回归](../../../tests/unit/ally-profiles.test.ts)
+
+维护者进一步确认，风堇 E1 在德谬歌攻击后直接向它治疗，德谬歌的生命变化也贡献新蕊。配置的 E1 治疗目标为 `ParamEntity`。`remembrance-20` 在该回调按攻击者结算，将昔涟到德谬歌的生命比例同步作为单独的生命变化记录。配置在德谬歌生成和昔涟生命改变时均调用 `HPSync`。遐蝶群体耗血按 `AllTeamMember - CasterServant` 选取，德谬歌由昔涟的当次生命变化同步扣血。 [风堇 E1](../../../../TurnBasedGameData/Config/ConfigAbility/Avatar/Avatar_Hyacine_00_Ability.json#L3172) · [德谬歌同步回调](../../../../TurnBasedGameData/Config/ConfigAbility/Servant/Servant_CyreneServant_00_Ability.json#L3264) · [遐蝶战技](../../../../TurnBasedGameData/Config/ConfigAbility/Avatar/Avatar_Castorice_00_Ability.json#L404)
+
+维护者确认【雨过天晴】附加全队治疗允许溢出。运行时的 `healed` 事实同时记录实回、名义治疗与溢出量，满血时仍发布该事件。小伊卡和新蕊都读取这里的名义量。专项测试同时核对满血目标的实回为零且溢出量等于名义量，以及两个账本的入账。 [治疗事实](../../../src/battle/state.ts#L369) · [溢出及同步回归](../../../tests/unit/castorice-profile.test.ts)
 
 ## 第一波第二次群攻
 
@@ -19,14 +23,22 @@
 
 一次小伊卡天赋在该时段向普通队友提供 `396.606909` 名义治疗。四笔合计 `1586.427634`，代入得总伤 `268182.36`。这个量级可用来继续查触发次数或名单。`90.9–99.5 s` 的掉血、天马命中与风堇战技画面无法完整区分每个名义治疗跳字，当前证据无法指认具体缺失的治疗事件。录像未打开该时点的小伊卡面板。
 
+`01:37.384`（PTS `8764533`）结束风堇的第二次战技后，遐蝶显示 75% 新蕊，Trace `4823` 为 `25529.04`。`01:37.867`（PTS `8808018`）小伊卡天赋后显示 86%，Trace `4893` 为 `29268.96`。模拟在该批发布四笔单体与五笔全队治疗，八笔完全溢出，另含小伊卡自身的部分溢出。录像与模拟随后均显示 90% 新蕊。第一波 01:03、01:20 与 01:24 的队伍生命读数也与相应结算接近到整数显示精度，无法用这些画面确定额外的名义治疗来自哪次回调。 [录像观测](../../../scenarios/remembrance-moc/observations.json)
+
 ## 第二波的连带差异
 
-| 时间 | 录像总伤 | `remembrance-18` | `remembrance-19` |
-| --- | ---: | ---: | ---: |
-| `03:07.000`，第一次风堇终结技后小伊卡 | 754408 | 757731.67 | 685229.01 |
-| `03:12.751`，接下来的风堇战技后小伊卡 | 634837 | 680591.31 | 610492.28 |
-| `04:57.001`，第二次风堇终结技前小伊卡 | 825764 | 616678.85 | 504260.18 |
+| 时间 | 录像总伤 | `remembrance-18` | `remembrance-19` | `remembrance-20` |
+| --- | ---: | ---: | ---: | ---: |
+| `03:07.000`，第一次风堇终结技后小伊卡 | 754408 | 757731.67 | 685229.01 | 696369.48 |
+| `03:12.751`，接下来的风堇战技后小伊卡 | 634837 | 680591.31 | 610492.28 | 610920.18 |
+| `04:57.001`，第二次风堇终结技前小伊卡 | 825764 | 616678.85 | 504260.18 | 540024.42 |
 
 修正治疗目标后，第五代死龙的观察候选用三次弹射清除两只胚芽。第八代死龙召唤前，`05:05.750`（PTS `27517535`）录像显示 `141%` 新蕊，模拟在该次小伊卡群攻结算时为 `(34000 + 13585.18) / 34000`，约 `139.96%`。第七代长夜的攻击演出中，`05:47.000`（PTS `31230024`）录像已显示 `102%`。`05:48.250`（PTS `31342537`）可插入遐蝶终结技，而新版候选在长夜行动结束的 Trace `14933` 只累计 `31363.77 / 34000` 新蕊，距开启窗口少 `2636.23`。
 
-对应的历史回放在 Trace `14475`、`14554` 把德谬歌两次行动触发的风堇 E1 名义治疗计入新蕊，每次 `1391.70`，实际治疗均为零。旧回放的这两笔已经足以填补新版的施放门槛缺口，因此旧回放的终结技时点不能用来证明新蕊账本正确。两个已读到新蕊的帧上，遐蝶个人当前生命均显示 `11410`，而相应新版结算点为 `12678.23`。该生命差异和这段实际受疗及扣血仍待对照。新版种子回放仍到达第二阶段入场。 [录像操作与随机候选](../../../scenarios/remembrance-moc/operations.json)
+对应的历史回放在 Trace `14475`、`14554` 把德谬歌两次行动触发的风堇 E1 名义治疗计入新蕊，每次 `1391.70`，实际治疗均为零。`remembrance-20` 恢复这两次直接回调，新蕊从 `1391.70` 增至 `4175.09`，与录像的 `4% → 12%` 相符。第七代长夜攻击后现可再次插入遐蝶终结技。模拟此时超额新蕊 `431.78`，对应录像 102% 的区间为 `680–1020`。两个已读到新蕊的帧上，遐蝶个人当前生命均显示 `11410`，而 `remembrance-19` 的相应模拟结算点为 `12678.23`。该生命差异和这段实际受疗及扣血仍待对照。 [录像操作与随机候选](../../../scenarios/remembrance-moc/operations.json)
+
+## 德谬歌生命白值与屏障伤害
+
+德谬歌使用 `HPInherit` 继承昔涟的养成生命。旧版把召唤时已受【雨过天晴】加成的 `8828.59` 用作生命白值，之后又据此计算昔涟天赋、【雨过天晴】和遗器 `127` 的生命提高，得到 `20729.20`。`remembrance-20` 保留 `2455.488` 白值及配装的静态生命贡献，动态效果分别应用，两个后期攻击的生命上限为 `10007.23`。死龙召唤增伤在配置中使用 `AllTeamMember`，德谬歌的增伤乘区也从 `1.8` 调整到 `1.7`。 [忆灵生命继承](../../../../TurnBasedGameData/ExcelOutput/AvatarServantConfig.json#L169) · [死龙怒啸目标](../../../../TurnBasedGameData/Config/ConfigAbility/Servant/Servant_CastoriceServant_00_Ability.json#L6318)
+
+`05:27.8` 和 `05:30.8` 首段分别显示暴击 `23119` 与非暴击 `4779`，模拟为 `23119.05` 和 `4779.92`。七段分别取六次和五次暴击，实算总伤 `143494.23` 和 `125155.10`，与两段录像的显示值相符。录像只确定首段是否暴击和两次总伤，其余六段的相容次序记为候选输入。 [伤害观测](../../../scenarios/remembrance-moc/observations.json)

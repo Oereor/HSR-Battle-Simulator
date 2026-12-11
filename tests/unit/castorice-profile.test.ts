@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import remembrance from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
 import { castoriceEntry, castoriceProfiles, castoriceTechnique } from '../../src/battle/profiles/allies/castorice.js';
+import { cyreneProfiles } from '../../src/battle/profiles/allies/cyrene.js';
 import { hyacineProfiles } from '../../src/battle/profiles/allies/hyacine.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
@@ -112,6 +113,65 @@ describe('遐蝶与死龙', () => {
     expect(state(battle, data.id).counters.newbud).toBe(10_200 + 7_000 + 4_080 + 4_080);
     expect(battle.history().filter(({ kind, label }) => kind === 'event' && label === 'resourceChanged')
       .map(({ detail }) => (detail as Fact).amount)).toEqual([10_200, 7_000, 4_080, 4_080]);
+  });
+
+  it('雨过天晴对满血队友的溢出治疗计入小伊卡和新蕊的账本', () => {
+    const hyacine = remembrance.players[2] as PlayerData;
+    const ica = remembrance.servants.hyacine as ServantData;
+    const healer = { ...owner, id: hyacine.id, profile: hyacine.id, slot: 2, natural: false };
+    const spirit = { ...healer, id: 'ica:1', profile: ica.id, summoner: healer.id, slot: 3,
+      stats: { ...healer.stats, heal_rate: { mode: 'split' as const, convertible: 0, converted: 0 } } };
+    const fixture = scenario([
+      ...castoriceEntry(data, servant, false),
+      { kind: 'spawn', entity: spirit },
+      { kind: 'modifier', modifier: { id: 'test-rain', key: 'after-rain', name: '雨过天晴',
+        source: healer.id, holder: healer.id, stacks: 2 } },
+      { kind: 'loseHp', source: healer.id, target: healer.id, amount: 10 },
+    ]);
+    const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities, healer],
+      profiles: [...fixture.profiles, ...hyacineProfiles(hyacine, ica)] });
+    const snapshot = battle.advance();
+    expect(snapshot.status, snapshot.diagnostic).toBe('waiting');
+    const heals = battle.history().filter(({ kind, label }) => kind === 'event' && label === 'healed')
+      .map(({ detail }) => detail as Fact);
+    expect(heals.map(({ target }) => target)).toEqual([healer.id, owner.id, healer.id, spirit.id]);
+    const fullHpHeal = heals.find(({ target }) => target === owner.id)!;
+    expect(fullHpHeal).toMatchObject({ actor: spirit.id, amount: 0, hp: { overflow: fullHpHeal.nominalAmount } });
+    expect(fullHpHeal.nominalAmount).toBeGreaterThan(0);
+    expect(state(battle, spirit.id).counters['ica-healing'])
+      .toBeCloseTo(heals.reduce((total, { nominalAmount }) => total + nominalAmount!, 0));
+    expect(state(battle, owner.id).counters.newbud)
+      .toBeCloseTo(10_200 + 10 + state(battle, spirit.id).maxHp * 0.04 + state(battle, spirit.id).counters['ica-healing']!);
+  });
+
+  it('德谬歌的单向生命同步与风堇星魂直接治疗分别补充新蕊', () => {
+    const hyacine = remembrance.players[2] as PlayerData;
+    const cyrene = remembrance.players[3] as PlayerData;
+    const healer = { ...owner, id: hyacine.id, profile: hyacine.id, slot: 2, natural: false };
+    const summoner = { ...owner, id: cyrene.id, profile: cyrene.id, slot: 3, natural: false };
+    const spirit = { ...summoner, id: 'demiurge:1', profile: 'demiurge', summoner: summoner.id, slot: 4, selectable: false };
+    const fixture = scenario([
+      ...castoriceEntry(data, servant, false),
+      { kind: 'modifier', modifier: { id: 'test-rain', key: 'after-rain', name: '雨过天晴',
+        source: healer.id, holder: healer.id, stacks: 2 } },
+      { kind: 'loseHp', source: summoner.id, target: summoner.id, amount: 200 },
+      { kind: 'attack', attack: { actor: spirit.id, label: '德谬歌测试攻击', category: 'basic',
+        element: 'ice', hits: [{ targets: ['target'], flat: 100, crit: false }] } },
+    ]);
+    const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities, healer, summoner, spirit],
+      profiles: [...fixture.profiles, ...hyacineProfiles(hyacine, remembrance.servants.hyacine as ServantData),
+        ...cyreneProfiles(cyrene, remembrance.servants.cyrene as ServantData)] });
+    const snapshot = battle.advance();
+    expect(snapshot.status, snapshot.diagnostic).toBe('waiting');
+    const facts = battle.history().filter(({ kind }) => kind === 'event').map(({ detail }) => detail as Fact);
+    const synchronized = facts.find(({ target, hp }) => target === spirit.id && hp?.kind === 'synchronization');
+    expect(synchronized?.amount).toBeCloseTo(-200);
+    const restored = facts.find(({ kind, actor, target }) => kind === 'healed' && actor === healer.id && target === spirit.id);
+    expect(restored?.amount).toBeCloseTo(200);
+    expect(restored?.nominalAmount).toBeGreaterThan(200);
+    expect(state(battle, spirit.id).hp).toBeCloseTo(state(battle, spirit.id).maxHp);
+    expect(state(battle, summoner.id).hp).toBeCloseTo(state(battle, summoner.id).maxHp - 200);
+    expect(state(battle, owner.id).counters.newbud).toBeCloseTo(10_200 + 400 + restored!.nominalAmount!);
   });
 
   it('接受直接终结技补满新蕊，死龙在场时不把该补充转为生命', () => {

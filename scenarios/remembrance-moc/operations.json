@@ -282,8 +282,8 @@
     {
       "label": "花与箭的舞曲 · 第 1 段 · unicorn · 暴击",
       "actor": "demiurge:1",
-      "selections": ["no", "yes", "unicorn", "yes", "unicorn", "yes", "unicorn", "no", "unicorn", "no", "unicorn", "yes", "no"],
-      "note": "用于继续核查换波的候选。天马阵亡、狮鹫留场，死龙以三次焰息清波。德谬歌模拟总伤高于录像，保留为差异。",
+      "selections": ["yes", "yes", "unicorn", "yes", "unicorn", "yes", "unicorn", "yes", "unicorn", "yes", "griffin", "yes", "griffin", "yes"],
+      "note": "录像首批两段均为暴击。此候选让死龙三次焰息清波，但天马在死龙焰息内才阵亡，首批天马跳字和德谬歌总伤仍保留为差异。",
       "afterChoices": [
         { "id": "b-close-demiurge-story", "pts": 14367020, "kind": "choice", "window": { "kind": "postAction", "actor": "demiurge:1" }, "selected": "continue" },
         { "id": "b-dragon-4-before-evey-4", "pts": 14469021, "kind": "choice", "window": { "kind": "avTie" }, "selectedActor": "netherwing:4" },
@@ -382,8 +382,8 @@
       "label": "花与箭的舞曲 · 第 1 段 · fallen · 暴击",
       "actor": "demiurge:1",
       "occurrence": 2,
-      "selections": ["no", "no", "no", "sprout:3", "no", "sprout:4", "yes", "fallen", "no", "sprout:3", "yes", "sprout:4", "yes", "fallen", "no"],
-      "note": "覆盖第二次手动攻击及场上三目标。暴击与弹射次序仍待确认。",
+      "selections": ["no", "yes", "yes", "sprout:3", "no", "sprout:4", "yes", "fallen", "no", "sprout:3", "yes", "sprout:4", "yes", "fallen", "no"],
+      "note": "覆盖第二次手动攻击及场上三目标。此候选保留后来风堇终结技前小伊卡的胚芽击杀回能。",
       "afterChoices": [
         { "id": "b-wave-two-castorice-second-natural-skill", "pts": 24007558, "kind": "choice", "window": { "kind": "skill", "actor": "castorice" }, "selected": "skill" },
         { "id": "b-wave-two-castorice-second-natural-target", "pts": 24007558, "kind": "choice", "window": { "kind": "target", "actor": "castorice" }, "selected": "fallen" },
@@ -437,14 +437,14 @@
       "label": "花与箭的舞曲 · 第 1 段 · fallen · 暴击",
       "actor": "demiurge:1",
       "occurrence": 3,
-      "selections": ["no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no"],
-      "note": "同一终结技后的手动攻击和故事额外攻击各七段，单目标暴击为候选。"
+      "selections": ["yes", "yes", "yes", "yes", "yes", "yes", "no", "no", "yes", "yes", "yes", "yes", "yes", "no"],
+      "note": "录像的首段显示手动攻击暴击与【故事】攻击非暴击。七段总伤分别相容六次和五次暴击，其余暴击次序为候选。"
     },
     {
       "label": "要有笑声·弹射 1·阵营",
       "actor": "aha",
-      "selections": ["no", "no", "no", "no", "no", "no", "no", "yes", "evernight", "yes", "evernight", "yes", "evernight"],
-      "note": "固定轮次演出中可辨认亚婆离受到七次命中。三次我方命中的目标仍是候选。",
+      "selections": ["no", "no", "no", "no", "no", "no", "no", "yes", "castorice", "yes", "evernight", "yes", "evernight"],
+      "note": "演出中可辨认亚婆离受七次命中，遐蝶的生命由 11410 降至 11409。保留一次遐蝶命中，其他我方目标与弹射次序为候选。",
       "afterChoices": [
         { "id": "b-close-aha-fixed-wave-two", "pts": 30015025, "kind": "choice", "window": { "kind": "postAction", "actor": "aha" }, "selected": "continue" },
         { "id": "b-close-ica-healing-after-aha-fixed-wave-two", "pts": 30015025, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },

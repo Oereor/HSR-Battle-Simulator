@@ -386,6 +386,14 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       changeHp(state, effect.target, effect.amount, effect.source, publish, 'adjustment');
       return;
     }
+    case 'syncHp': {
+      if (!alive(state, effect.source) || !alive(state, effect.target)) return;
+      const source = entityAt(state, effect.source);
+      const target = entityAt(state, effect.target);
+      const hp = target.maxHp * (source.hp / source.maxHp);
+      if (hp !== target.hp) changeHp(state, effect.target, hp - target.hp, effect.source, publish, 'synchronization');
+      return;
+    }
     case 'modifier': {
       const modifier = effect.modifier;
       if (!alive(state, modifier.holder)) throw new Error(`Inactive modifier holder ${modifier.holder}`);

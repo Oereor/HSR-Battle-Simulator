@@ -1,3 +1,4 @@
+import type { SplitStatSeed } from '../../../stat/types.js';
 import type { PlayerData, ServantData, SkillData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, EntityState, Listener, Modifier, Step } from '../../types.js';
 import { activeTrace, basic, buff, cleanDebuffs, counter, duration, entity, findModifier, living,
@@ -116,12 +117,20 @@ function summon(view: BattleView, data: PlayerData, servant: ServantData): Step[
   const owner = entity(view, data.id);
   if (!owner || alliedDemiurge(view, data.id, servant)) return [];
   const ultimate = skill(data, 'ultimate');
-  const hp = owner.maxHp * param(ultimate, 0);
+  const hp = owner.definition.stats.hp;
+  if (!hp) throw new Error('Missing Cyrene HP seed');
+  const hpRatio = param(ultimate, 0);
   const talent = servantRow(servant, '1141503');
   const passiveHp = param(talent, 0);
   const id = `${servant.id}:1`;
   const split = (value: number) => ({ mode: 'split' as const, white: value, convertible: value, converted: 0 });
-  const base = { ...owner.definition.stats, hp: split(hp), spd: { ...split(0), effectiveOverride: 0 } };
+  const staticHp: SplitStatSeed = hp.mode === 'split' ? hp : { ...hp, ...split(hp.effective), white: hp.white ?? hp.effective };
+  const base = { ...owner.definition.stats, hp: {
+    ...staticHp, white: (staticHp.white ?? 0) * hpRatio, convertible: staticHp.convertible * hpRatio,
+    converted: staticHp.converted * hpRatio,
+    ...(staticHp.effectiveOverride === undefined ? {} : { effectiveOverride: staticHp.effectiveOverride * hpRatio }),
+    sources: staticHp.sources?.map(source => source.bucket === 'ratio' ? source : { ...source, value: source.value * hpRatio }) ?? [],
+  }, spd: { ...split(0), effectiveOverride: 0 } };
   const critUp = param(ultimate, 2);
   const excess = counter(view, data.id, excessRecollection);
   return [
@@ -133,6 +142,7 @@ function summon(view: BattleView, data: PlayerData, servant: ServantData): Step[
     { kind: 'spawn', entity: { id, team: 'ally', profile: servant.id, name: '德谬歌', level: data.level, slot: 7,
       natural: false, selectable: false, occupiesFormation: false, occupiesAfterDeath: false,
       element: 'ice', summoner: data.id, stats: base } },
+    { kind: 'syncHp', source: data.id, target: id },
     { kind: 'compute', run: next => [{ kind: 'batch', effects: [data.id, id].map(target =>
       buff(next, data.id, 'cyrene/demiurge-hp', talent.name ?? '等待，在所有的过去', target,
         [{ stat: 'hp', amount: passiveHp, operation: 'whiteRatio' }, { stat: 'crit_rate', amount: critUp }])) }] },
@@ -187,12 +197,9 @@ function listeners(data: PlayerData, servant: ServantData): readonly Listener[] 
         : [{ kind: 'modifier', modifier: { ...active, stacks: active.stacks - 1 } }];
     } },
     { kind: 'hpChanged', run(event, view) {
-      if (event.target !== data.id) return [];
-      const owner = entity(view, data.id);
+      if (event.target !== data.id || event.hp?.kind === 'maxHp') return [];
       const demiurge = alliedDemiurge(view, data.id, servant);
-      if (!owner || !demiurge) return [];
-      const amount = demiurge.maxHp * owner.hp / owner.maxHp - demiurge.hp;
-      return amount === 0 ? [] : [{ kind: 'adjustHp', source: data.id, target: demiurge.definition.id, amount }];
+      return demiurge && entity(view, data.id)?.hp ? [{ kind: 'syncHp', source: data.id, target: demiurge.definition.id }] : [];
     } },
     { kind: 'healed', run(event, view) {
       if (!event.actor || event.nominalAmount === undefined ||

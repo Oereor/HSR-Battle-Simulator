@@ -733,6 +733,20 @@
     ]
   },
   {
+    "id": "b-automatic-demiurge-opening-hit-unicorn",
+    "evidence": { "video": "remembrance-moc", "pts": 14220024 },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "demiurge:1", "label": "花与箭的舞曲", "target": "unicorn", "occurrence": 1 },
+    "observations": [ { "metric": "hitDamage", "entity": "unicorn", "comparison": { "kind": "display", "format": "integerTruncated", "value": 76412 } } ],
+    "note": "首批跳字同时可见两个 76412，含两段结界真伤的累计总伤为 189502。"
+  },
+  {
+    "id": "b-automatic-demiurge-opening-hit-griffin",
+    "evidence": { "video": "remembrance-moc", "pts": 14220024 },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "demiurge:1", "label": "花与箭的舞曲", "target": "griffin", "occurrence": 1 },
+    "observations": [ { "metric": "hitDamage", "entity": "griffin", "comparison": { "kind": "display", "format": "integerTruncated", "value": 76412 } } ],
+    "note": "与天马同批显示。"
+  },
+  {
     "id": "b-automatic-demiurge-attack",
     "evidence": { "video": "remembrance-moc", "pts": 14332581 },
     "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "demiurge:1", "skill": "story", "occurrence": 1 },
@@ -1028,6 +1042,42 @@
     ]
   },
   {
+    "id": "b-newbud-after-cyrene-third-basic",
+    "evidence": { "video": "remembrance-moc", "pts": 28975537 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "cyrene", "skill": "enhancedBasic", "occurrence": 3 },
+    "observations": [
+      { "metric": "counter:newbud", "entity": "castorice", "comparison": { "kind": "range", "min": 1360, "max": 1699.9999 } }
+    ],
+    "note": "第八代死龙离场后，昔涟本次强化普攻从 0% 推到 4%。"
+  },
+  {
+    "id": "b-demiurge-third-manual-shield-total",
+    "evidence": { "video": "remembrance-moc", "pts": 29583013 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "demiurge:1", "skill": "basic", "occurrence": 3 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 143494 } }
+    ],
+    "note": "先显示首段 23119，随后屏障内总伤显示 143494。"
+  },
+  {
+    "id": "b-demiurge-story-shield-total",
+    "evidence": { "video": "remembrance-moc", "pts": 29853022 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "demiurge:1", "skill": "story", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 125155 } }
+    ],
+    "note": "首段显示 4779，随后屏障内总伤显示 125155。"
+  },
+  {
+    "id": "b-newbud-after-demiurge-story-before-aha",
+    "evidence": { "video": "remembrance-moc", "pts": 29920515 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "inputOpened", "actor": "aha", "skill": "fallback", "windowKind": "decision", "occurrence": 1 },
+    "observations": [
+      { "metric": "counter:newbud", "entity": "castorice", "comparison": { "kind": "range", "min": 4080, "max": 4419.9999 } }
+    ],
+    "note": "德谬歌的手动攻击与【故事】攻击已结束。阿哈演出开始，尚未命中时显示 12%。"
+  },
+  {
     "id": "b-wave-two-aha-2-total",
     "evidence": {
       "video": "remembrance-moc",
@@ -1060,6 +1110,16 @@
       }
     ],
     "note": "阿哈卡片见 PTS 29899477。亚婆离跳字 26000。PTS 30015025 中自然阿哈仍排队，显示 45 笑点和剩余 13 AV。"
+  },
+  {
+    "id": "b-newbud-after-evey-seven",
+    "evidence": { "video": "remembrance-moc", "pts": 31230024 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "evernight:evey:7", "skill": "servant-skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "counter:newbud", "entity": "castorice", "comparison": { "kind": "exact", "value": 34000 } },
+      { "metric": "counter:newbud-overflow", "entity": "castorice", "comparison": { "kind": "range", "min": 680, "max": 1019.9999 } }
+    ],
+    "note": "长夜的攻击演出末尾显示 102%，随后玩家插入遐蝶终结技。按献予『生死』之诗的基准上限 34000 还原显示区间。"
   },
   {
     "id": "b-dragon-9-shield-before-breath",

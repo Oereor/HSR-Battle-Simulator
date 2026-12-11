@@ -24,7 +24,7 @@ function stat(view: BattleView, id: string, key: StatKey): number {
 
 function healing(view: BattleView, data: PlayerData, source: string, target: string, ratio: number, flat: number): Effect[] {
   const defender = entity(view, target);
-  if (!defender || !isFormationTarget(defender) || !entity(view, source)?.hp) return [];
+  if (!defender?.hp || defender.departed || !entity(view, source)?.hp) return [];
   const criticalHp = defender.hp <= defender.maxHp * trace(data, '1409101', 1) ? trace(data, '1409101', 2) : 0;
   const outgoing = stat(view, source, 'heal_rate') + criticalHp;
   return [{ kind: 'heal', source, target,
@@ -32,7 +32,10 @@ function healing(view: BattleView, data: PlayerData, source: string, target: str
 }
 
 function healTarget(data: PlayerData, source: string, target: string, ratio: number, flat: number): Step {
-  return { kind: 'compute', run: view => healing(view, data, source, target, ratio, flat) };
+  return { kind: 'compute', run: view => {
+    const defender = entity(view, target);
+    return defender && isFormationTarget(defender) ? healing(view, data, source, target, ratio, flat) : [];
+  } };
 }
 
 function healingBuffs(view: BattleView, data: PlayerData, holder: string): Effect[] {

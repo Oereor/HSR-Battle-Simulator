@@ -174,7 +174,7 @@ export interface Fact {
 }
 
 export interface HpChange {
-  readonly kind: 'damage' | 'cost' | 'healing' | 'maxHp' | 'adjustment' | 'summonerDeath';
+  readonly kind: 'damage' | 'cost' | 'healing' | 'maxHp' | 'adjustment' | 'synchronization' | 'summonerDeath';
   readonly before: number;
   readonly after: number;
   readonly requested: number;
@@ -214,6 +214,7 @@ export type Effect =
       readonly set?: boolean; readonly min?: number; readonly max?: number; readonly resource?: { readonly source?: string } }
   | { readonly kind: 'heal'; readonly source: string; readonly target: string; readonly amount: number }
   | { readonly kind: 'adjustHp'; readonly source: string; readonly target: string; readonly amount: number }
+  | { readonly kind: 'syncHp'; readonly source: string; readonly target: string }
   | { readonly kind: 'loseHp'; readonly source: string; readonly target: string; readonly amount: number;
     readonly floor?: number; readonly consumeShield?: boolean }
   | { readonly kind: 'modifier'; readonly modifier: Modifier }

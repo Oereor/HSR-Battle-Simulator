@@ -207,7 +207,13 @@ it('applies the live 180-SPD team threshold and reserves ice penetration for Cyr
 it('opens the gift for other main-team roles and automatically spends Story at three', () => {
   const ally = unit('ally', 'ally', 2);
   const spirit = { ...unit('spirit', 'ally', 3), summoner: ally.id };
-  const fixture = scenario([{ kind: 'counter', entity: player.id, key: recollection, amount: 24 }], [ally, spirit]);
+  const fixture = scenario([
+    { kind: 'counter', entity: player.id, key: recollection, amount: 24 },
+    { kind: 'modifier', modifier: { id: 'owner-hp', key: 'owner-hp', name: '测试生命光环',
+      holder: player.id, source: player.id, resolved: [{ id: 'owner-hp', source: { instanceId: 'owner-hp', effectId: 'owner-hp' },
+        target: { entity: player.id, stat: 'hp' }, value: 50_000, layer: 'convertible', operation: 'add' }] } },
+    { kind: 'loseHp', target: player.id, source: player.id, amount: 15_000 },
+  ], [ally, spirit]);
   const battle = new BattleRuntime({
     ...fixture,
     fieldListeners: [{
@@ -221,6 +227,9 @@ it('opens the gift for other main-team roles and automatically spends Story at t
   for (const expectedStory of [2, 0]) {
     state = nextChoice(battle);
     expect(state.window).toMatchObject({ kind: 'skill', actor: demiurge });
+    const summon = state.entities.find(({ definition }) => definition.id === demiurge)!;
+    expect(summon.maxHp).toBeCloseTo(124_000);
+    expect(summon.hp).toBeCloseTo(111_600);
     expect(state.window!.options.map(({ id }) => id)).toEqual(['basic', 'skill']);
     battle.submit(state.window!.id, 'skill');
     state = nextChoice(battle);
