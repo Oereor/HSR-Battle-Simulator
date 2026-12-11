@@ -129,13 +129,17 @@ function pointLocation(point: SimulationPoint) {
 
 /** Alternative traces must be independently executed legal branches from the same scenario and input prefix. */
 export function compareObservations(observations: readonly GameObservation[], points: readonly SimulationPoint[],
-  alternatives: readonly (readonly SimulationPoint[])[] = [], { sharedPrefixThrough = -1 } = {}): VerificationReport {
+  alternatives: readonly (readonly SimulationPoint[])[] = [], {
+    sharedPrefixThrough = -1, interruptionPts = Infinity, alternativeInterruptionPts = [],
+  }: { sharedPrefixThrough?: number; interruptionPts?: number; alternativeInterruptionPts?: readonly (number | undefined)[] } = {}): VerificationReport {
   const results: ObservationResult[] = [];
   const counts = Object.fromEntries(outcomes.map(outcome => [outcome, 0])) as Record<ObservationOutcome, number>;
   let survivingBranches = alternatives.map((_, index) => index);
   for (const observation of observations.toSorted((left, right) => left.evidence.pts - right.evidence.pts)) {
-    const point = findPoint(observation.anchor, points);
-    const alternativePoints = alternatives.map(branch => findPoint(observation.anchor, branch));
+    const { pts } = observation.evidence;
+    const point = pts < interruptionPts ? findPoint(observation.anchor, points) : undefined;
+    const alternativePoints = alternatives.map((branch, index) => pts < (alternativeInterruptionPts[index] ?? Infinity)
+      ? findPoint(observation.anchor, branch) : undefined);
     for (const metric of observation.observations) {
       const { comparison } = metric;
       const base = { id: observation.id, evidence: observation.evidence, anchor: observation.anchor, ...metric };
@@ -222,6 +226,7 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
   const actionRows = new Map(battle.actionHistory().map(row => [row.id, row]));
   const attackDamage = new Map<string, { total: number; last: number; hits: number }>();
   const actionDamageToDate = new Map<string, number>();
+  const waveActionDamage = new Map<string, number>();
   const damageSinceInput = new Map<string, number>();
   let wave = 1;
   let phase: number | undefined;
@@ -249,6 +254,7 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
             .map(({ definition }) => definition.id));
           const enemyDamage = row.targets.reduce((total, { entity, damage }) => total + (enemies.has(entity) ? damage : 0), 0);
           metrics.push({ metric: 'actionDamage', value: row.damage }, { metric: 'enemyActionDamage', value: enemyDamage });
+          if (action !== undefined) metrics.push({ metric: 'waveActionDamage', value: waveActionDamage.get(action) ?? 0 });
         }
       }
     } else if (event.kind === 'window') {
@@ -262,6 +268,7 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
       } else if (live.window?.id === event.cause && live.revision === event.revision) snapshot = live;
       if (action !== undefined) {
         metrics.push({ metric: 'actionDamageToDate', value: actionDamageToDate.get(action) ?? 0 });
+        metrics.push({ metric: 'waveActionDamage', value: waveActionDamage.get(action) ?? 0 });
         if (windowKind !== 'decision') {
           metrics.push({ metric: 'damageSinceActionInput', value: damageSinceInput.get(action) ?? 0 });
           damageSinceInput.delete(action);
@@ -277,6 +284,7 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
         { metric: 'hp', entity: target, value: damage.hpAfter }, { metric: 'toughness', entity: target, value: damage.toughnessAfter });
       if (action !== undefined) {
         actionDamageToDate.set(action, (actionDamageToDate.get(action) ?? 0) + damage.result.damage);
+        waveActionDamage.set(action, (waveActionDamage.get(action) ?? 0) + damage.result.damage);
         damageSinceInput.set(action, (damageSinceInput.get(action) ?? 0) + damage.result.damage);
       }
       if (damage.kind === 'regular') {
@@ -294,6 +302,7 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
       attackDamage.delete(attack);
     } else if (encounterBoundaries.has(event.kind)) {
       boundary = event.kind as VerificationBoundary;
+      if (boundary === 'waveStarted') waveActionDamage.clear();
       const position = encounterPosition(event.detail);
       wave = position.wave ?? wave;
       phase = position.phase ?? (boundary === 'waveStarted' ? undefined : phase);

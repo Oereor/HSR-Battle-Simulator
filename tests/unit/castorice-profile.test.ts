@@ -5,6 +5,7 @@ import { hyacineProfiles } from '../../src/battle/profiles/allies/hyacine.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
 import type { BattleDefinition, DamageTrace, EntityDefinition, Fact, Step } from '../../src/battle/types.js';
+import { projectSimulationPoints } from '../../src/battle/verification.js';
 import { createStatSeedFromPropertyContributions } from '../../src/stat/database-seed.js';
 
 const data = remembrance.players[0] as PlayerData;
@@ -122,6 +123,19 @@ describe('遐蝶与死龙', () => {
     expect(result.window?.options.map(({ id }) => id)).not.toContain('ultimate');
   });
 
+  it('再次召唤死龙时刷新队友的怒啸增伤', () => {
+    const battle = new BattleRuntime(scenario([...techniqueOpening(),
+      { kind: 'depart', entity: dragon, reason: 'test' }, { kind: 'activateUltimates', source: 'support' },
+    ]));
+    const opening = battle.advance();
+    battle.queueUltimate(data.id, 'ultimate', opening.window?.id);
+    const afterSummon = battle.advance();
+    expect(afterSummon.entities.find(({ definition }) => definition.id === 'netherwing:2')?.hp).toBeGreaterThan(0);
+    const warCries = afterSummon.modifiers.filter(({ key, holder }) => key === 'netherwing-war-cry' && holder === data.id);
+    expect(warCries).toHaveLength(1);
+    expect(warCries[0]?.lifetime?.turns).toBe(3);
+  });
+
   it('将昔涟诗篇许可的溢出新蕊按召唤时敌人数转入新一代死龙', () => {
     const battle = new BattleRuntime(scenario([
       ...castoriceEntry(data, servant, false),
@@ -195,6 +209,15 @@ describe('遐蝶与死龙', () => {
     expect(resumed.modifiers.find(({ key }) => key === 'netherwing-breath-damage')?.stacks).toBe(1);
     expect(state(battle, dragon).counters['netherwing-breaths']).toBe(2);
     expect(state(battle, dragon).counters['test-uses']).toBe(2);
+    const [beforeBreath, afterBreath] = projectSimulationPoints(battle).filter(({ anchor }) =>
+      anchor.wave === 2 && anchor.actor === dragon && anchor.windowOrigin === 'chainTarget');
+    expect(beforeBreath?.metrics.find(metric => metric.metric === 'waveActionDamage')?.value).toBe(0);
+    const firstWaveDamage = Number(beforeBreath?.metrics.find(metric => metric.metric === 'actionDamageToDate')?.value);
+    const secondWaveDamage = Number(afterBreath?.metrics.find(metric => metric.metric === 'waveActionDamage')?.value);
+    expect(firstWaveDamage).toBeGreaterThan(0);
+    expect(secondWaveDamage).toBeGreaterThan(0);
+    expect(afterBreath?.metrics.find(metric => metric.metric === 'actionDamageToDate')?.value)
+      .toBeCloseTo(firstWaveDamage + secondWaveDamage);
   });
 
   it('清波续喷先结算小伊卡的天赋，再保留原回合进入下一波', () => {

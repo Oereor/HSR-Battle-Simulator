@@ -146,6 +146,23 @@ it('records the field’s true damage on the hit that depletes an enemy', () => 
   expect(battle.history().filter(({ kind, label }) => kind === 'event' && label === 'entityDied')).toHaveLength(1);
 });
 
+it('triggers realm damage only when the hit reduces the enemy HP through its shield', () => {
+  const ally = unit('ally', 'ally', 2);
+  const battle = new BattleRuntime(scenario([
+    { kind: 'modifier', modifier: { id: 'field', key: 'cyrene/field', name: '盛放吧，来世的乐土',
+      source: player.id, holder: player.id, values: { trueDamage: 0.24 } } },
+    { kind: 'modifier', modifier: { id: 'shield', key: 'shield', name: '护盾', source: 'enemy', holder: 'enemy', hpShield: 700 } },
+    { kind: 'attack', attack: { actor: ally.id, category: 'skill', label: '测试伤害', element: 'ice',
+      hits: [{ targets: ['enemy'], flat: 1000, crit: false }, { targets: ['enemy'], flat: 1000, crit: false }] } },
+  ], [ally]));
+  battle.advance();
+  const hits = damages(battle);
+  expect(hits.map(({ actor }) => actor)).toEqual([ally.id, ally.id, player.id]);
+  expect(hits[0]?.hpAfter).toBe(hits[0]?.hpBefore);
+  expect(hits[1]!.hpAfter).toBeLessThan(hits[1]!.hpBefore);
+  expect(hits[2]!.result.damage).toBeCloseTo(hits[1]!.result.damage * 0.24);
+});
+
 it('requires 24 Recollection for the first ultimate, spends 12, and returns up to three stored points', () => {
   const ally = unit('ally', 'ally', 2);
   const spirit = { ...unit('spirit', 'ally', 3), summoner: ally.id };

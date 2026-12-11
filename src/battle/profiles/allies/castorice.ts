@@ -141,7 +141,7 @@ function summon(data: PlayerData, servant: ServantData, initialHp: number, world
       ...(stacks > 0 ? [talentDamage(view, data, id, stacks)] : []),
       ...updateTorchSpeed(view, data, id, hp * initialHp, hp),
       ...[...living(view, 'ally').map(member => member.definition.id), id].map(holder =>
-        buff(view, id, 'netherwing-war-cry', warCry.name ?? '震彻寂壤的怒啸', holder,
+        buff(view, data.id, 'netherwing-war-cry', warCry.name ?? '震彻寂壤的怒啸', holder,
           [{ stat: 'all_dmg', amount: param(warCry, 0) }],
           { lifetime: duration(view, holder, param(warCry, 1)) })),
     ] }];

@@ -13,16 +13,17 @@ function verifyOperations(battle, operations, mode) {
   for (const operation of operations) {
     if (mode === 'seeded' && operation.source === 'observedRandom') continue;
     const { window } = snapshot;
+    const { id, pts } = operation;
     const match = window && Object.entries(operation.window).every(([key, value]) => window[key] === value);
     if (!match) {
       return {
-        snapshot, steered, id: operation.id, reason: '观察到的操作与当前输入窗口无法对齐',
+        snapshot, steered, id, pts, reason: '观察到的操作与当前输入窗口无法对齐',
         expected: operation.window, actual: window,
       };
     }
     if (operation.kind === 'ultimate') {
       if (!battle.ultimateOptions().some(option => option.actor === operation.actor && option.skill === operation.skill)) {
-        return { snapshot, steered, id: operation.id, reason: '观察到的终结技当前无法排入', actual: window };
+        return { snapshot, steered, id, pts, reason: '观察到的终结技当前无法排入', actual: window };
       }
       battle.queueUltimate(operation.actor, operation.skill, window.id);
     } else {
@@ -31,7 +32,7 @@ function verifyOperations(battle, operations, mode) {
       if (!window.options.some(({ id }) => id === selected)) {
         const observed = operation.selectedActor ?? operation.selected;
         return {
-          snapshot, steered, id: operation.id, reason: `观察到的选择 ${observed} 不是当前合法选项`,
+          snapshot, steered, id, pts, reason: `观察到的选择 ${observed} 不是当前合法选项`,
           expected: { ...operation.window, selected: observed }, actual: window,
         };
       }
@@ -48,14 +49,17 @@ function verifyOperations(battle, operations, mode) {
 function probeBranches(engine, definition, battle, budget, followingOperations, examples) {
   const queue = [];
   const traces = [];
+  const interruptionPts = [];
   const steered = new Map();
   const interruptions = new Map();
   let explored = 0;
   let blocked = 0;
   let completed = 0;
   let incompatibleOperations = 0;
-  const exampleAt = window => examples.find(({ label, actor }) => window?.label === label &&
-    (actor === undefined || window.context.actor === actor));
+  const exampleAt = (candidate, window) => examples.find(({ label, actor, occurrence }) => window?.label === label &&
+    (actor === undefined || window.context.actor === actor) && (occurrence === undefined ||
+      candidate.history().filter(event => event.kind === 'window' && event.label === label &&
+        (actor === undefined || event.context.actor === actor)).length === occurrence));
   const applyExample = (origin, example) => {
     const { selections } = example;
     if (selections.length > budget - explored) return undefined;
@@ -79,19 +83,21 @@ function probeBranches(engine, definition, battle, budget, followingOperations, 
       for (const entry of continuation.steered) steered.set(entry.id, entry);
       if (continuation.id) {
         incompatibleOperations++;
-        const { id, reason, expected, actual } = continuation;
-        interruptions.set(id, { id, reason, expected, actual });
+        const { id, pts, reason, expected, actual, snapshot } = continuation;
+        interruptions.set(id, { id, pts, reason, expected, actual, status: snapshot.status });
         traces.push(engine.projectSimulationPoints(candidate));
+        interruptionPts.push(pts);
         return;
       }
       if (continuation.snapshot.status === 'blocked') {
         blocked++;
         return;
       }
-      const example = exampleAt(continuation.snapshot.window);
+      const example = exampleAt(candidate, continuation.snapshot.window);
       const next = example && applyExample(candidate, example);
       if (!next) {
         traces.push(engine.projectSimulationPoints(candidate));
+        interruptionPts.push(undefined);
         completed++;
         return;
       }
@@ -104,7 +110,7 @@ function probeBranches(engine, definition, battle, budget, followingOperations, 
     for (const { id } of window.options.toReversed()) queue.push({ replay, selected: id });
   };
   const initial = battle.snapshot().window;
-  const initialExample = exampleAt(initial);
+  const initialExample = exampleAt(battle, initial);
   if (initialExample) {
     const candidate = applyExample(battle, initialExample);
     if (candidate) finish(candidate);
@@ -120,7 +126,7 @@ function probeBranches(engine, definition, battle, budget, followingOperations, 
     else if (next.window?.kind === 'decision') enqueue(candidate, next.window);
     else finish(candidate);
   }
-  return { traces, summary: { budget, explored, blocked, incompatibleOperations, completed, pending: queue.length,
+  return { traces, interruptionPts, summary: { budget, explored, blocked, incompatibleOperations, completed, pending: queue.length,
     steered: [...steered.values()], interruptions: [...interruptions.values()],
   } };
 }
@@ -169,8 +175,9 @@ async function main() {
   }
   const followingOperations = operations.afterRandomChoices ?? [];
   const candidateExamples = operations.candidateRandomChoices ?? [];
-  if (!Array.isArray(candidateExamples) || candidateExamples.some(({ label, actor, selections, afterChoices }) =>
+  if (!Array.isArray(candidateExamples) || candidateExamples.some(({ label, actor, occurrence, selections, afterChoices }) =>
     typeof label !== 'string' || (actor !== undefined && typeof actor !== 'string') ||
+    (occurrence !== undefined && (!Number.isSafeInteger(occurrence) || occurrence < 1)) ||
     !Array.isArray(selections) || selections.length === 0 ||
     selections.some(selected => typeof selected !== 'string') || (afterChoices !== undefined && !Array.isArray(afterChoices)))) {
     throw new Error('随机候选需要起点窗口名称及有序的候选选项');
@@ -207,7 +214,8 @@ async function main() {
     battle = new engine.BattleRuntime(definition, { mode: values.mode });
     const progress = verifyOperations(battle, operations.choices, values.mode);
     steered = progress.steered;
-    if (progress.id) interruption = { id: progress.id, reason: progress.reason, expected: progress.expected, actual: progress.actual };
+    if (progress.id) interruption = { id: progress.id, pts: progress.pts, reason: progress.reason,
+      expected: progress.expected, actual: progress.actual, status: progress.snapshot.status };
   }
   const snapshot = battle.snapshot();
   const { status, diagnostic, window } = snapshot;
@@ -217,7 +225,8 @@ async function main() {
     ? probeBranches(engine, definition, battle, branchBudget, branchOperations, branchExamples)
     : undefined;
   const primary = engine.projectSimulationPoints(battle);
-  const report = engine.compareObservations(observations, primary, branches?.traces, { sharedPrefixThrough: primary.at(-1)?.trace });
+  const report = engine.compareObservations(observations, primary, branches?.traces, { sharedPrefixThrough: primary.at(-1)?.trace,
+    interruptionPts: interruption?.pts, alternativeInterruptionPts: branches?.interruptionPts });
   const outReplay = values['out-replay'];
   if (outReplay && !interruption && status !== 'blocked') {
     await writeFile(outReplay, JSON.stringify(battle.exportReplay(), null, 2) + '\n', { encoding: 'utf8', flag: 'wx' });

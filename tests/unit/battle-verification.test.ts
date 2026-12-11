@@ -85,6 +85,9 @@ describe('video observation comparison', () => {
       outcome: 'mismatched', trace: 80, actual: 1990,
     });
     expect(compareObservations([fixture], [opening], [[opening, different], [opening]]).counts.unaligned).toBe(1);
+    expect(compareObservations([fixture], [opening], [[opening, phaseStart]], {
+      alternativeInterruptionPts: [900],
+    }).counts.unaligned).toBe(1);
   });
 
   it('preserves local random compatibility after reporting a shared-prefix difference', () => {

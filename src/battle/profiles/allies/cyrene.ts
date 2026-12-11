@@ -312,7 +312,8 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
     },
     afterDamage(detail, original, view) {
       const active = findModifier(view, data.id, realm, data.id);
-      if (!active || entity(view, original.actor)?.definition.team !== 'ally' || detail.result.damage <= 0) return [];
+      if (!active || detail.hpBefore <= detail.hpAfter || entity(view, original.actor)?.definition.team !== 'ally' ||
+          entity(view, detail.target)?.definition.team !== 'enemy') return [];
       return [{ kind: 'attack', attack: { actor: data.id, category: 'extra', element: data.element,
         label: '盛放吧，来世的乐土·真实伤害', damageKind: 'additional', trueDamage: true, allowDepletedTarget: true,
         hits: [{ targets: [detail.target], flat: detail.result.damage * (active.values?.trueDamage ?? 0), crit: false }] } }];
