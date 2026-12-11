@@ -243,6 +243,29 @@ describe('第一波我方 Profile', () => {
     expect(afterSpawn.entities.find(({ definition }) => definition.id === prior)?.counters['ica-healing']).toBe(0);
   });
 
+  it.each(['skill', 'ultimate'])('风堇的 %s 治疗可选忆灵并跳过不可选的德谬歌', (skill) => {
+    const definition = createWaveOneDefinition();
+    const owner = definition.entities.find(({ id }) => id === 'hyacine')!;
+    const enemy = definition.entities.find(({ id }) => id === 'griffin')!;
+    const dragon = { id: 'netherwing:1', name: '死龙', profile: 'test-servant', team: 'ally' as const,
+      slot: 2, level: owner.level, stats: owner.stats, natural: false };
+    const demiurge = { ...dragon, id: 'demiurge:1', name: '德谬歌', slot: 3, selectable: false, occupiesFormation: false };
+    const battle = new BattleRuntime({ ...definition,
+      entities: [{ ...owner, initialAgRatio: 0, initialEnergy: owner.energyMax! }, dragon, demiurge, { ...enemy, natural: false }],
+      profiles: [...definition.profiles, { id: dragon.profile, skills: [] }],
+      opening: [dragon, demiurge].map(({ id }) => ({ kind: 'loseHp', source: id, target: id, amount: 2000 })),
+    });
+    const input = battle.advance().window!;
+    if (skill === 'ultimate') battle.queueUltimate(owner.id, skill, input.id);
+    else battle.submit(input.id, skill);
+    const snapshot = battle.advance();
+    expect(snapshot.status, snapshot.diagnostic).toBe('waiting');
+    const heals = battle.history().filter(({ kind, label, context }) => kind === 'event' && label === 'healed' &&
+      context.actor === owner.id && context.skill === skill).map(({ detail }) => detail as Fact);
+    expect(heals.find(({ target }) => target === dragon.id)?.amount).toBeGreaterThan(0);
+    expect(heals.map(({ target }) => target)).toEqual([owner.id, dragon.id, 'ica:1']);
+  });
+
   it('风堇与忆灵分别受击时各回一份能量，忆灵直接击杀另行入账', () => {
     const definition = createWaveOneDefinition();
     const hyacine = definition.entities.find(({ id }) => id === 'hyacine')!;

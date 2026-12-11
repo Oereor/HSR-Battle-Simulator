@@ -1,6 +1,6 @@
 import { createStatSeedFromPropertyContributions } from '../../../stat/database-seed.js';
 import type { LiveContribution, StatKey } from '../../../stat/types.js';
-import { formationOccupants, formationPosition } from '../../formation.js';
+import { formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
 import type { PlayerData, SkillData, WaveOneData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Listener, RequestWindow, Step } from '../../types.js';
 import { cleanDebuffs } from './shared.js';
@@ -24,7 +24,7 @@ function stat(view: BattleView, id: string, key: StatKey): number {
 
 function healing(view: BattleView, data: PlayerData, source: string, target: string, ratio: number, flat: number): Effect[] {
   const defender = entity(view, target);
-  if (!defender || defender.hp <= 0 || !entity(view, source)?.hp) return [];
+  if (!defender || !isFormationTarget(defender) || !entity(view, source)?.hp) return [];
   const criticalHp = defender.hp <= defender.maxHp * trace(data, '1409101', 1) ? trace(data, '1409101', 2) : 0;
   const outgoing = stat(view, source, 'heal_rate') + criticalHp;
   return [{ kind: 'heal', source, target,
@@ -280,13 +280,14 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
     {
       kind: 'hpChanged', run(event, view) {
         const id = event.target;
+        const target = id === undefined ? undefined : entity(view, id);
         if (!id || event.reason === 'maxHpChanged' || (event.amount ?? 0) >= 0 ||
-            entity(view, id)?.definition.team !== 'ally' || !(entity(view, id)?.hp)) return [];
+            target?.definition.team !== 'ally' || !target.hp) return [];
         const spirit = ica(view, data);
         const grantSpeed = data.eidolon >= 2;
         return [
           ...(grantSpeed ? [pointSpeed(view, data, id)] : []),
-          ...(spirit && id !== spirit.definition.id && !findModifier(view, data.id, 'ica-wound', id)
+          ...(spirit && id !== spirit.definition.id && isFormationTarget(target) && !findModifier(view, data.id, 'ica-wound', id)
             ? [buff(view, data.id, 'ica-wound', '小伊卡·待治疗', id, [])] : []),
         ];
       },

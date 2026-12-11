@@ -324,8 +324,8 @@
     {
       "label": "灼掠幽墟的晦翼·弹射 1",
       "actor": "netherwing:5",
-      "selections": ["sprout:1", "sprout:2"],
-      "note": "两只胚芽均在爆炸中离场，亚婆离随后展开屏障。此处选取两个胚芽先中弹，余下仅亚婆离可选。",
+      "selections": ["sprout:1", "sprout:2", "sprout:2"],
+      "note": "两只胚芽均在爆炸中离场，亚婆离随后展开屏障。此候选先击中第一只胚芽，再连击第二只胚芽，余下仅亚婆离可选。",
       "afterChoices": [
         { "id": "b-cyrene-third-ultimate", "pts": 18765057, "kind": "ultimate", "window": { "kind": "postAction", "actor": "netherwing:5" }, "actor": "cyrene", "skill": "enhancedUltimate" },
         { "id": "b-close-dragon-5", "pts": 18765057, "kind": "choice", "window": { "kind": "postAction", "actor": "netherwing:5" }, "selected": "continue" },
@@ -407,7 +407,6 @@
         { "id": "b-sprout-wave-two-bite", "pts": 26032519, "kind": "choice", "window": { "kind": "enemy", "actor": "sprout:3" }, "selected": "bite", "source": "enemy" },
         { "id": "b-sprout-wave-two-heal", "pts": 26194525, "kind": "choice", "window": { "kind": "enemy", "actor": "sprout:4" }, "selected": "heal", "source": "enemy" },
         { "id": "b-wave-two-third-hyacine-skill", "pts": 26392563, "kind": "choice", "window": { "kind": "skill", "actor": "hyacine" }, "selected": "skill" },
-        { "id": "b-close-ica-healing-after-third-hyacine-skill", "pts": 26617543, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
         { "id": "b-wave-two-second-hyacine-ultimate", "pts": 26842547, "kind": "ultimate", "window": { "kind": "postAction", "actor": "ica:1" }, "actor": "hyacine", "skill": "ultimate" },
         { "id": "b-close-ica-attack-after-third-hyacine-skill", "pts": 26842547, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
         { "id": "b-close-wave-two-second-hyacine-ultimate", "pts": 27292518, "kind": "choice", "window": { "kind": "postAction", "actor": "hyacine" }, "selected": "continue" },

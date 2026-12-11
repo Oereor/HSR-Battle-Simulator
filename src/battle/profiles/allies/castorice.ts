@@ -1,5 +1,5 @@
 import type { EntityStatSeed } from '../../../stat/types.js';
-import { formationNeighbors, formationOccupants, formationPosition } from '../../formation.js';
+import { formationNeighbors, formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
 import type { PlayerData, ServantData, SkillData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Hit, Listener, Step } from '../../types.js';
 import { activeTrace, basic, buff, counter, duration, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from './shared.js';
@@ -236,7 +236,7 @@ function explosion(data: PlayerData, servant: ServantData, actor: string, active
       { kind: 'compute', run(next) {
         const amount = next.stat(data.id, 'hp') * param(row, 2) + param(row, 3);
         const outgoing = entity(next, actor)?.definition.stats.heal_rate ? next.stat(actor, 'heal_rate') : 0;
-        return living(next, 'ally').filter(({ definition }) => definition.id !== actor).map(({ definition }) => ({
+        return living(next, 'ally').filter(member => member.definition.id !== actor && isFormationTarget(member)).map(({ definition }) => ({
           kind: 'heal', source: actor, target: definition.id,
           amount: amount * (1 + outgoing) * (1 + (definition.stats.heal_taken ? next.stat(definition.id, 'heal_taken') : 0)),
         }));
