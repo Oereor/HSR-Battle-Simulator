@@ -68,6 +68,7 @@ export interface Modifier {
   readonly holder: string;
   readonly source: string;
   readonly parent?: string;
+  readonly visible?: false;
   readonly lifetime?: Lifetime;
   readonly stacks?: number;
   readonly blocksAction?: boolean;

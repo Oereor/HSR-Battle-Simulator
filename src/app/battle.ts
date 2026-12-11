@@ -469,13 +469,27 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
       return;
     }
     const attrs = battle.inspect(entity.definition.id, checkpoint);
-    info.replaceChildren(element('h3', `${entity.definition.name} · Lv.${entity.definition.level}`), table(
-      ['属性', '白值', '可转化', '转化所得', '有效值', '来源'],
+    const { definition, counters } = entity;
+    const reading = [element('h3', `${definition.name} · Lv.${definition.level}`)];
+    if (definition.panelEnergyMax !== undefined) {
+      reading.push(element('p', `面板能量上限 ${format(definition.panelEnergyMax)}`));
+    }
+    if (definition.profile === 'ica') {
+      const summoner = snapshot.entities.find(({ definition: owner }) => owner.id === definition.summoner);
+      const total = (counters['ica-healing'] ?? 0) + (summoner?.counters['ica-healing'] ?? 0);
+      reading.push(element('p', `乌云乌云快走开！ · 已累计治疗 ${format(Math.trunc(total))}`));
+    }
+    info.replaceChildren(...reading, table(
+      ['属性', '白值', '蓝字', '可转化', '转化所得', '有效值', '来源'],
       attrs.map((stat) => {
-        const key = stat.effective.ref.stat;
+        const { ref, seed, value } = stat.effective;
+        const key = ref.stat;
+        const locked = seed.mode === 'split' && seed.effectiveOverride !== undefined;
         return [
-          statNames[key] ?? key, formatStat(key, stat.white), formatStat(key, stat.convertible),
-          formatStat(key, stat.converted), formatStat(key, stat.effective.value), statSources(stat.effective),
+          statNames[key] ?? key, formatStat(key, stat.white),
+          formatStat(key, stat.white === undefined ? undefined : value - stat.white),
+          formatStat(key, stat.convertible), formatStat(key, stat.converted),
+          formatStat(key, value) + (locked ? '（锁定）' : ''), statSources(stat.effective),
         ];
       }),
     ));
@@ -662,10 +676,11 @@ export function mountBattleInspector(host: HTMLElement, definition: BattleDefini
     }
     renderTimeline(snapshot, name);
     renderStats(snapshot, checkpoint?.id);
-    modifiersPane.hidden = snapshot.modifiers.length === 0;
+    const visibleModifiers = snapshot.modifiers.filter(modifier => modifier.visible !== false);
+    modifiersPane.hidden = visibleModifiers.length === 0;
     modifiersPane.replaceChildren(element('h2', '全员生效状态'));
-    if (snapshot.modifiers.length) modifiersPane.append(table(['名称', '持有者', '来源', '层数', '持续时间'],
-      snapshot.modifiers.map((modifier) => [
+    if (visibleModifiers.length) modifiersPane.append(table(['名称', '持有者', '来源', '层数', '持续时间'],
+      visibleModifiers.map((modifier) => [
         details(modifier.name, modifier), name(modifier.holder), name(modifier.source), String(modifier.stacks ?? 1),
         modifier.lifetime ? `${modifier.lifetime.turns} 回合 · ${name(modifier.lifetime.entity)}${modifier.lifetime.boundary === 'start' ? '回合开始' : '回合结束'}` : '不限回合',
       ])));

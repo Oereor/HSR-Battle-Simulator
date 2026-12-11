@@ -56,7 +56,7 @@ function healingBuffs(view: BattleView, data: PlayerData, holder: string): Effec
         Math.min(trace(data, '1409103', 4), Math.floor(Math.max(0, spd! - threshold) / trace(data, '1409103', 2)))
         * trace(data, '1409103', 3)),
     ] }),
-    buff(view, owner, 'giant-tree', '渊思寂虑的巨树', holder, [], { live: [
+    buff(view, owner, 'giant-tree', '渊思寂虑的巨树', holder, [], { visible: false, live: [
       live('giant-tree', 'heal_rate', 0, [{ ...speed, view: 'effective' }], ([spd]) =>
         spd! >= set(data, 320, 2, 2) ? set(data, 320, 2, 4)
           : spd! >= set(data, 320, 2, 1) ? set(data, 320, 2, 3) : 0, 'afterConversion'),
@@ -66,7 +66,7 @@ function healingBuffs(view: BattleView, data: PlayerData, holder: string): Effec
 
 function smile(view: BattleView, data: PlayerData, holder: string): Effect {
   return buff(view, data.id, 'smile', '阴云莞尔', holder,
-    [{ stat: 'crit_rate', amount: trace(data, '1409101', 0) }]);
+    [{ stat: 'crit_rate', amount: trace(data, '1409101', 0) }], { visible: false });
 }
 
 export function hyacineOpening(data: PlayerData, useTechnique = true): Step[] {
