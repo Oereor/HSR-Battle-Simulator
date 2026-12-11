@@ -67,7 +67,22 @@ describe('遐蝶与死龙', () => {
     expect(result.modifiers).toContainEqual(expect.objectContaining({
       holder: 'target', key: 'netherworld-resistance', damageTaken: { resistanceReduction: 0.2 },
     }));
+    expect(result.modifiers.filter(({ key }) => key === 'castorice-torch-speed').map(({ holder }) => holder))
+      .toEqual([data.id, dragon]);
     expect(battle.history().filter(({ label }) => label === 'healed')).toHaveLength(0);
+  });
+
+  it('按遐蝶自身生命变化移除并重新应用倒转的火炬', () => {
+    const battle = new BattleRuntime(scenario([
+      ...castoriceEntry(data, servant, false),
+      { kind: 'loseHp', target: data.id, source: data.id, amount: 12_000, floor: 1 },
+      { kind: 'heal', target: data.id, source: data.id, amount: 12_000 },
+    ]));
+    const { modifiers, av } = battle.advance();
+    expect(modifiers.filter(({ key }) => key === 'castorice-torch-speed')).toHaveLength(1);
+    expect(battle.history().some(({ kind, label, detail }) => kind === 'event' && label === 'modifierRemoved' &&
+      (detail as { reason?: string }).reason === '生命值低于行迹条件')).toBe(true);
+    expect(av).toBeCloseTo(10_000 / (95 * (1 - 0.08 + 0.4)));
   });
 
   it('在未召唤死龙时记录开场新蕊、实际扣血和单次治疗折算上限', () => {
@@ -112,11 +127,12 @@ describe('遐蝶与死龙', () => {
     expect(state(battle, dragon).counters['netherwing-explosion-bonus']).toBeCloseTo(14 * (0.0024 + 0.0048), 10);
   });
 
-  it('将每次焰息的十段伤害和主动引爆的六次弹射保留在各自攻击中', () => {
+  it('保持每阶段逐段结算，并在整次攻击结束时发布一次攻击完成', () => {
     const battle = new BattleRuntime(scenario(techniqueOpening()), { seed: 1 });
     select(battle, 'skill');
     const continuation = battle.advance();
     expect(continuation.status, continuation.diagnostic).toBe('waiting');
+    expect(battle.history().some(({ label }) => label === 'attackEnded')).toBe(false);
     expect(state(battle, dragon).hp).toBeCloseTo(17_000 + state(battle, data.id).maxHp * 0.4 - 8_500, 9);
     const first = select(battle, 'continue');
     const second = select(battle, 'continue');
@@ -131,8 +147,9 @@ describe('遐蝶与死龙', () => {
       for (const hit of hits) groups.set(hit.attack, (groups.get(hit.attack) ?? 0) + 1);
       return [...groups.values()];
     };
-    expect(attacks('燎尽黯泽的焰息')).toEqual([10, 10, 10]);
+    expect(attacks('燎尽黯泽的焰息')).toEqual([30]);
     expect(attacks('灼掠幽墟的晦翼')).toEqual([6]);
+    expect(events.filter(({ kind, label }) => kind === 'event' && label === 'attackEnded')).toHaveLength(1);
     expect(events.some(({ kind, label, detail }) =>
       kind === 'event' && label === 'entityDied' && (detail as Fact).target === dragon)).toBe(false);
   });

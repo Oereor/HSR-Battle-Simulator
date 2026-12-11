@@ -88,15 +88,15 @@ function talentDamage(view: BattleView, data: PlayerData, holder: string, stacks
   ], { stacks, lifetime: duration(view, holder, param(row, 3)) });
 }
 
-function updateDragonSpeed(view: BattleView, data: PlayerData, holder: string, hp: number, maxHp: number): Effect[] {
+function updateTorchSpeed(view: BattleView, data: PlayerData, holder: string, hp: number, maxHp: number): Effect[] {
   if (!activeTrace(data, '1407102')) return [];
-  const effect = findModifier(view, data.id, 'netherwing-speed', holder);
+  const effect = findModifier(view, data.id, 'castorice-torch-speed', holder);
   if (hp >= maxHp * trace(data, '1407102', 0)) {
-    return effect ? [] : [buff(view, data.id, 'netherwing-speed', '倒转的火炬', holder, [
+    return effect ? [] : [buff(view, data.id, 'castorice-torch-speed', '倒转的火炬', holder, [
       { stat: 'spd', amount: trace(data, '1407102', 1), operation: 'whiteRatio' },
     ])];
   }
-  return effect ? [{ kind: 'removeModifier', id: effect.id, reason: '死龙生命值低于行迹条件' }] : [];
+  return effect ? [{ kind: 'removeModifier', id: effect.id, reason: '生命值低于行迹条件' }] : [];
 }
 
 function summon(data: PlayerData, servant: ServantData, initialHp: number, worldLevel?: number): Step {
@@ -139,7 +139,7 @@ function summon(data: PlayerData, servant: ServantData, initialHp: number, world
         { kind: 'counter' as const, entity: data.id, key: summonOverflow, amount: 0, set: true },
       ] : []),
       ...(stacks > 0 ? [talentDamage(view, data, id, stacks)] : []),
-      ...updateDragonSpeed(view, data, id, hp * initialHp, hp),
+      ...updateTorchSpeed(view, data, id, hp * initialHp, hp),
       ...[...living(view, 'ally').map(member => member.definition.id), id].map(holder =>
         buff(view, id, 'netherwing-war-cry', warCry.name ?? '震彻寂壤的怒啸', holder,
           [{ stat: 'all_dmg', amount: param(warCry, 0) }],
@@ -151,6 +151,12 @@ function summon(data: PlayerData, servant: ServantData, initialHp: number, world
 function ownerListeners(data: PlayerData, servant: ServantData, worldLevel?: number): Listener[] {
   const source = data.id;
   return [
+    {
+      kind: 'hpChanged', run(event, view) {
+        const owner = event.target === source ? entity(view, source) : undefined;
+        return owner ? updateTorchSpeed(view, data, source, owner.hp, owner.maxHp) : [];
+      },
+    },
     {
       kind: 'hpChanged', run(event, view) {
         const target = event.target ? entity(view, event.target) : undefined;
@@ -201,9 +207,11 @@ function ownerListeners(data: PlayerData, servant: ServantData, worldLevel?: num
   ];
 }
 
-function dragonStrike(data: PlayerData, actor: string, row: SkillData, hits: readonly Hit[], defeated = false): Step {
+function dragonStrike(data: PlayerData, actor: string, row: SkillData, hits: readonly Hit[],
+  timing?: 'deferred' | 'afterDefeat'): Step {
   return { kind: 'attack', attack: { actor, label: row.name ?? String(row.id), category: 'extra',
-    element: data.element, hits, ...(defeated ? { allowDefeatedSource: true } : {}) } };
+    element: data.element, hits, ...(timing === 'deferred' ? { completion: 'action' } : {}),
+    ...(timing === 'afterDefeat' ? { allowDefeatedSource: true } : {}) } };
 }
 
 function explosion(data: PlayerData, servant: ServantData, actor: string, active: boolean): Step[] {
@@ -222,7 +230,7 @@ function explosion(data: PlayerData, servant: ServantData, actor: string, active
     return [
       { kind: 'counter', entity: actor, key: exploding, amount: 1, set: true },
       ...(active ? [{ kind: 'loseHp' as const, source: actor, target: actor, amount: spirit.hp - 1, floor: 1 }] : []),
-      dragonStrike(data, actor, row, hits, !active),
+      dragonStrike(data, actor, row, hits, active ? 'deferred' : 'afterDefeat'),
       { kind: 'compute', run(next) {
         const amount = next.stat(data.id, 'hp') * param(row, 2) + param(row, 3);
         const outgoing = entity(next, actor)?.definition.stats.heal_rate ? next.stat(actor, 'heal_rate') : 0;
@@ -252,7 +260,7 @@ function dragonListeners(data: PlayerData, servant: ServantData, actor: string):
     {
       kind: 'hpChanged', run(event, view) {
         const current = event.target === actor ? entity(view, actor) : undefined;
-        return current?.hp ? updateDragonSpeed(view, data, actor, current.hp, current.maxHp) : [];
+        return current ? updateTorchSpeed(view, data, actor, current.hp, current.maxHp) : [];
       },
     },
     {
@@ -296,7 +304,7 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
           targets, scaling: { entity: data.id, stat: 'hp', ratio: param(row, 1 + used) / 10 },
           toughness: (row.toughness?.[1] ?? 0) / 10,
         };
-        return [dragonStrike(data, actor, row, Array<Hit>(10).fill(hit))];
+        return [dragonStrike(data, actor, row, Array<Hit>(10).fill(hit), 'deferred')];
       } },
       { kind: 'compute', run: next => living(next, 'enemy').length === 0 ? [{ kind: 'waveBoundary' }] : [] },
       ...(armed ? explosion(data, servant, actor, true) : []),
@@ -355,9 +363,12 @@ export function castoriceEntry(data: PlayerData, servant: ServantData, openingAt
   return [{ kind: 'compute', run(view) {
     const limit = newbudLimit(view, worldLevel);
     if (limit === undefined) return [{ kind: 'unsupported', reason: '新蕊上限需要均衡等级' }];
+    const owner = entity(view, data.id);
+    const speed = owner ? updateTorchSpeed(view, data, data.id, owner.hp, owner.maxHp) : [];
     if (!openingAttack || counter(view, data.id, techniqueReady) === 0)
-      return gainNewbud(view, data.id, limit * param(technique, 3), limit, data.id);
+      return [...speed, ...gainNewbud(view, data.id, limit * param(technique, 3), limit, data.id)];
     return [
+      ...speed,
       { kind: 'counter', entity: data.id, key: techniqueReady, amount: 0, set: true },
       summon(data, servant, param(technique, 1), worldLevel),
       hpLoss(data, servant, param(technique, 0)),

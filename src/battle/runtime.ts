@@ -41,6 +41,7 @@ interface AbilityFrame {
   requestRoot?: string;
   actionRoot?: 'natural' | 'inserted';
   started?: boolean;
+  deferredAttack?: AttackFrame;
 }
 
 interface AttackFrame {
@@ -51,6 +52,7 @@ interface AttackFrame {
   readonly attack: Attack;
   readonly targets: Set<string>;
   readonly entanglements: readonly string[];
+  readonly hitOffset?: number;
   position: number;
   targetIndex: number;
   selectedTarget?: string;
@@ -390,7 +392,7 @@ export class BattleRuntime {
     return frame ? { ...frame.context, frame: frame.id, position: frame.position,
       ...(frame.kind === 'attack' ? { attack: frame.id, rootAttack: this.frames.findLast(item =>
         item.kind === 'attack' && item.attack.damageKind !== 'additional' && item.attack.damageKind !== 'dot')?.id ?? frame.id,
-        hit: frame.position + 1 } : {}) } :
+        hit: (frame.hitOffset ?? 0) + frame.position + 1 } : {}) } :
       this.completedBoundary ?? this.natural ?? {};
   }
 
@@ -794,14 +796,25 @@ export class BattleRuntime {
           if (procedure) this.push(instruction.label, procedure(this.store.view()));
         });
         return;
-      case 'attack':
-        if (alive(this.store.current(), instruction.attack.actor) || instruction.attack.allowDefeatedSource) this.frames.push({
-          kind: 'attack', id: `attack:${++this.id}`, label: instruction.attack.label, attack: instruction.attack,
-          position: 0, targetIndex: 0, targets: new Set(), context: frame.context,
-          entanglements: this.store.view().modifiers.filter(({ breakEffect }) => breakEffect?.element === 'quantum')
-            .map(({ id }) => id),
-        });
+      case 'attack': {
+        const { attack } = instruction;
+        if (!alive(this.store.current(), attack.actor) && !attack.allowDefeatedSource) return;
+        const root = attack.completion === 'action' ? this.frames.findLast((entry): entry is AbilityFrame =>
+          entry.kind === 'ability' && entry.actionRoot !== undefined && entry.context.action === frame.context.action) : undefined;
+        if (attack.completion === 'action' && !root) throw new Error('分段攻击缺少所属行动');
+        const previous = root?.deferredAttack;
+        if (previous && previous.attack.actor !== attack.actor) throw new Error('分段攻击的行动者不一致');
+        const current: AttackFrame = {
+          kind: 'attack', id: previous?.id ?? `attack:${++this.id}`, label: attack.label, attack,
+          position: 0, targetIndex: 0, targets: previous?.targets ?? new Set(), context: frame.context,
+          entanglements: previous?.entanglements ?? this.store.view().modifiers
+            .filter(({ breakEffect }) => breakEffect?.element === 'quantum').map(({ id }) => id),
+          ...(previous ? { hitOffset: (previous.hitOffset ?? 0) + previous.attack.hits.length } : {}),
+        };
+        if (root) root.deferredAttack = current;
+        this.frames.push(current);
         return;
+      }
       default:
         this.apply(cause, [instruction]);
     }
@@ -812,21 +825,8 @@ export class BattleRuntime {
     if (!hit) {
       const context = this.execution();
       this.frames.pop();
-      if (frame.attack.damageKind !== 'additional' && frame.attack.damageKind !== 'dot') {
-        this.commit(frame.id, (draft, publish) => {
-          for (const id of frame.entanglements) {
-            const modifier = draft.modifiers.get(id);
-            if (!modifier || !frame.targets.has(modifier.holder) || (modifier.stacks ?? 1) >= 5) continue;
-            applyEffect(draft, { kind: 'modifier', modifier: { ...modifier, stacks: (modifier.stacks ?? 1) + 1 } }, frame.id, publish);
-          }
-          publish({
-            kind: 'attackEnded', actor: frame.attack.actor, attack: frame.id, category: frame.attack.category, targets: [...frame.targets],
-            ...(frame.attack.followUpTarget === undefined ? {} : { target: frame.attack.followUpTarget }),
-          });
-        }, context);
-        const parent = this.frames.at(-1);
-        if (parent?.kind === 'ability') parent.insertion = { kind: 'attackEnd', attack: frame.id };
-      }
+      const parent = this.frames.at(-1);
+      if (frame.attack.completion !== 'action') this.finishAttack(frame, context, parent?.kind === 'ability' ? parent : undefined);
       return;
     }
     if (hit.randomTarget && frame.targetIndex === 0) {
@@ -845,7 +845,7 @@ export class BattleRuntime {
       return;
     }
     if (!alive(this.store.current(), target)) return;
-    const number = frame.position + 1;
+    const number = (frame.hitOffset ?? 0) + frame.position + 1;
     const chance = criticalChance(this.store, frame.attack.actor, hit);
     this.chance(`${frame.label} · 第 ${number} 段 · ${target} · 暴击`, chance, (critical) => {
       const id = 'damage:' + ++this.id;
@@ -878,6 +878,22 @@ export class BattleRuntime {
       }
       if (steps.length > 0) this.push('命中后', steps, { ...this.execution(), hit: number });
     });
+  }
+
+  private finishAttack(frame: AttackFrame, context: ExecutionContext, parent?: AbilityFrame): void {
+    if (frame.attack.damageKind === 'additional' || frame.attack.damageKind === 'dot') return;
+    this.commit(frame.id, (draft, publish) => {
+      for (const id of frame.entanglements) {
+        const modifier = draft.modifiers.get(id);
+        if (!modifier || !frame.targets.has(modifier.holder) || (modifier.stacks ?? 1) >= 5) continue;
+        applyEffect(draft, { kind: 'modifier', modifier: { ...modifier, stacks: (modifier.stacks ?? 1) + 1 } }, frame.id, publish);
+      }
+      publish({
+        kind: 'attackEnded', actor: frame.attack.actor, attack: frame.id, category: frame.attack.category, targets: [...frame.targets],
+        ...(frame.attack.followUpTarget === undefined ? {} : { target: frame.attack.followUpTarget }),
+      });
+    }, context);
+    if (parent) parent.insertion = { kind: 'attackEnd', attack: frame.id };
   }
 
   private applyBreakDamage(origin: BreakOrigin, modifier?: Modifier): string | undefined {
@@ -1209,6 +1225,12 @@ export class BattleRuntime {
 
   private finishFrame(frame: AbilityFrame): void {
     const context = this.execution();
+    if (frame.deferredAttack) {
+      const attack = frame.deferredAttack;
+      delete frame.deferredAttack;
+      this.finishAttack(attack, { ...context, attack: attack.id, rootAttack: attack.id }, frame);
+      return;
+    }
     this.frames.pop();
     if (context.action === 'system:opening' && this.frames.length === 0) {
       this.checkpointDue = { boundary: 'opening', action: context.action };
