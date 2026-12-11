@@ -1,0 +1,186 @@
+{
+  "scenario": "remembrance-moc",
+  "coverage": "partial",
+  "party": [
+    "castorice",
+    "evernight",
+    "hyacine",
+    "cyrene"
+  ],
+  "techniquePointsAtStart": 5,
+  "techniques": [
+    {
+      "actor": "cyrene",
+      "name": "西风尽头，宁谧永恒",
+      "pts": 193688,
+      "remainingPoints": 4
+    },
+    {
+      "actor": "hyacine",
+      "name": "天气正好，万物可爱！",
+      "pts": 360059,
+      "remainingPoints": 3
+    },
+    {
+      "actor": "evernight",
+      "name": "愿有冷雨落下",
+      "pts": 540021,
+      "remainingPoints": 2
+    },
+    {
+      "actor": "castorice",
+      "name": "悲鸣，赐死之先声",
+      "pts": 729104
+    }
+  ],
+  "entry": {
+    "actor": "castorice",
+    "kind": "fieldBasic",
+    "configuredSkillId": 140706,
+    "pts": 783075,
+    "note": "秘技 140707 先施加冥茫。此帧场景攻击正在触发进战。"
+  },
+  "choices": [
+    {
+      "id": "b-open-evey-first",
+      "pts": 1246611,
+      "kind": "choice",
+      "window": {
+        "kind": "avTie",
+        "origin": "avTie"
+      },
+      "selectedActor": "evernight:evey:1",
+      "note": "两位忆灵同刻可动。录像先呈现长夜的「追忆，蹁跹，如雨」演出。"
+    },
+    {
+      "id": "b-evey-first-normal-target",
+      "pts": 1267554,
+      "kind": "choice",
+      "window": {
+        "kind": "decision",
+        "origin": "observation"
+      },
+      "selected": "griffin",
+      "source": "observedRandom",
+      "note": "冰伤从首段起在正阳狮鹫的位置跳字。右上查看对象仍保持月夜天马。"
+    },
+    {
+      "id": "b-evey-first-enhanced-primary-target",
+      "pts": 1641032,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "evernight:evey:1",
+        "origin": "ordinaryTarget"
+      },
+      "selected": "unicorn",
+      "note": "月夜天马的真伤 33895 等于正阳狮鹫 16947 的两倍，前者是该次爆发主目标。"
+    },
+    {
+      "id": "b-dragon-first-breath",
+      "pts": 1755092,
+      "kind": "choice",
+      "window": {
+        "kind": "skill",
+        "actor": "netherwing:1",
+        "origin": "naturalSkill"
+      },
+      "selected": "skill"
+    },
+    {
+      "id": "b-dragon-first-continue",
+      "pts": 1800102,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "netherwing:1",
+        "origin": "chainTarget"
+      },
+      "selected": "continue"
+    },
+    {
+      "id": "b-dragon-second-continue",
+      "pts": 1890023,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "netherwing:1",
+        "origin": "chainTarget"
+      },
+      "selected": "continue"
+    },
+    {
+      "id": "b-dragon-third-continue",
+      "pts": 1980075,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "netherwing:1",
+        "origin": "chainTarget"
+      },
+      "selected": "continue"
+    }
+  ],
+  "afterRandomChoices": [
+    {
+      "id": "b-evernight-ultimate-after-first-dragon",
+      "pts": 2443599,
+      "kind": "ultimate",
+      "window": { "kind": "postAction", "actor": "netherwing:1" },
+      "actor": "evernight",
+      "skill": "ultimate"
+    },
+    {
+      "id": "b-close-first-dragon-post-action",
+      "pts": 2443599,
+      "kind": "choice",
+      "window": { "kind": "postAction", "actor": "netherwing:1" },
+      "selected": "continue",
+      "note": "推进模拟器的行动后窗口，使已登记的终结技开始执行。"
+    }
+  ],
+  "visibleActions": [
+    {
+      "pts": 1246611,
+      "wave": 1,
+      "name": "追忆，蹁跹，如雨",
+      "note": "此动画已经在「战斗开始 1/2」横幅期间执行。"
+    },
+    {
+      "pts": 1471595,
+      "wave": 1,
+      "name": "迷梦，流失，如露"
+    },
+    {
+      "pts": 1746103,
+      "wave": 1,
+      "actor": "死龙",
+      "note": "群攻按钮显示 100%。"
+    },
+    {
+      "pts": 15075068,
+      "wave": 1,
+      "actor": "死龙",
+      "name": "燎尽黯泽的焰息"
+    },
+    {
+      "pts": 15345078,
+      "wave": 2,
+      "actor": "死龙",
+      "note": "跨波开场召唤后可再次选择群攻，按钮显示 39%。"
+    },
+    {
+      "pts": 33210012,
+      "wave": 2,
+      "phase": 1,
+      "name": "迷梦，流失，如露",
+      "note": "持续到阶段一 HP 显示 0%。"
+    }
+  ],
+  "unconfirmed": [
+    {
+      "pts": 2025105,
+      "note": "死龙进入 1% 生命并切换为弹射按钮。首轮自爆的单次随机弹射目标叠在两侧伤害读数中，序位尚待确认。"
+    }
+  ]
+}

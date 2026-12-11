@@ -1,0 +1,213 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { parseArgs } from 'node:util';
+
+const scenarios = new Set(['archer-moc', 'remembrance-moc']);
+
+async function readJson(path) {
+  return JSON.parse(await readFile(path, 'utf8'));
+}
+
+function verifyOperations(battle, operations, mode) {
+  let snapshot = battle.advance();
+  for (const operation of operations) {
+    if (mode === 'seeded' && operation.source === 'observedRandom') continue;
+    const { window } = snapshot;
+    const match = window && Object.entries(operation.window).every(([key, value]) => window[key] === value);
+    if (!match) {
+      return {
+        snapshot, id: operation.id, reason: '观察到的操作与当前输入窗口无法对齐',
+        expected: operation.window, actual: window,
+      };
+    }
+    if (operation.kind === 'ultimate') {
+      if (!battle.ultimateOptions().some(option => option.actor === operation.actor && option.skill === operation.skill)) {
+        return { snapshot, id: operation.id, reason: '观察到的终结技当前无法排入', actual: window };
+      }
+      battle.queueUltimate(operation.actor, operation.skill, window.id);
+    } else {
+      const selected = window.kind === 'avTie' && operation.selectedActor !== undefined
+        ? snapshot.queue.find(item => item.entity === operation.selectedActor)?.id : operation.selected;
+      if (!window.options.some(({ id }) => id === selected)) {
+        const observed = operation.selectedActor ?? operation.selected;
+        return {
+          snapshot, id: operation.id, reason: `观察到的选择 ${observed} 不是当前合法选项`,
+          expected: { ...operation.window, selected: observed }, actual: window,
+        };
+      }
+      battle.submit(window.id, selected);
+    }
+    snapshot = battle.advance();
+  }
+  return { snapshot };
+}
+
+function probeBranches(engine, definition, battle, budget, followingOperations) {
+  const queue = [];
+  const traces = [];
+  let explored = 0;
+  let blocked = 0;
+  let incompatibleOperations = 0;
+  const enqueue = (candidate, window) => {
+    const replay = candidate.exportReplay();
+    for (const { id } of window.options.toReversed()) queue.push({ replay, selected: id });
+  };
+  const initial = battle.snapshot().window;
+  if (initial?.kind === 'decision') enqueue(battle, initial);
+  while (queue.length && explored < budget) {
+    const { replay, selected } = queue.pop();
+    const candidate = engine.BattleRuntime.replay(definition, replay);
+    candidate.submit(candidate.snapshot().window.id, selected);
+    explored++;
+    const next = candidate.advance();
+    if (next.status === 'blocked') blocked++;
+    else if (next.window?.kind === 'decision') enqueue(candidate, next.window);
+    else {
+      const continuation = verifyOperations(candidate, followingOperations, 'observed');
+      if (continuation.id) incompatibleOperations++;
+      else if (continuation.snapshot.status === 'blocked') blocked++;
+      else traces.push(engine.projectSimulationPoints(candidate));
+    }
+  }
+  return { traces, summary: { budget, explored, blocked, incompatibleOperations, completed: traces.length, pending: queue.length } };
+}
+
+async function main() {
+  const { values, positionals } = parseArgs({
+    options: {
+      help: { type: 'boolean' }, replay: { type: 'string' }, json: { type: 'boolean' },
+      strict: { type: 'boolean' }, mode: { type: 'string', default: 'observed' },
+      'out-replay': { type: 'string' },
+      branches: { type: 'string' },
+    },
+    allowPositionals: true,
+  });
+  if (values.help) {
+    console.log('node scripts/verify-scenario.mjs <archer-moc|remembrance-moc> [--replay file] [--out-replay file] [--mode observed|seeded] [--branches N] [--strict] [--json]');
+    return;
+  }
+  const [scenario] = positionals;
+  if (positionals.length !== 1 || !scenarios.has(scenario)) throw new Error('请选择 archer-moc 或 remembrance-moc');
+  if (values.mode !== 'observed' && values.mode !== 'seeded') throw new Error('--mode 需要 observed 或 seeded');
+  const branchBudget = values.branches === undefined ? 0 : Number(values.branches);
+  if (!Number.isSafeInteger(branchBudget) || branchBudget < 0 || branchBudget > 256) {
+    throw new Error('--branches 需要 0 至 256 的整数预算');
+  }
+  const location = (file) => new URL(`../scenarios/${scenario}/${file}`, import.meta.url);
+  const [engine, observations, operations, video] = await Promise.all([
+    import('../dist/headless/index.js'),
+    readJson(location('observations.json')),
+    readJson(location('operations.json')),
+    readJson(location('video-evidence.json')),
+  ]);
+  if (!engine.compareObservations || !engine.projectSimulationPoints) throw new Error('请先构建包含录像验证模块的 Headless 入口');
+  if (!Array.isArray(observations) || !Array.isArray(operations.choices) || !Array.isArray(operations.party) ||
+    operations.scenario !== scenario || video.id !== scenario) {
+    throw new Error('录像验收文件结构或场景标识不一致');
+  }
+  const anchorIds = new Set();
+  for (const observation of observations) {
+    if (anchorIds.has(observation.id) || observation.evidence.video !== video.id ||
+        !Number.isSafeInteger(observation.evidence.pts) || observation.evidence.pts < video.firstPts ||
+        observation.evidence.pts > video.lastPts) {
+      throw new Error(`录像观测标识或 PTS 无效：${observation.id}`);
+    }
+    anchorIds.add(observation.id);
+  }
+  const followingOperations = operations.afterRandomChoices ?? [];
+  for (const operation of [...operations.choices, ...followingOperations]) {
+    if ((operation.kind !== 'choice' && operation.kind !== 'ultimate') || !operation.window?.kind ||
+      !Number.isSafeInteger(operation.pts) || operation.pts < video.firstPts || operation.pts > video.lastPts) {
+      throw new Error(`录像操作或 PTS 无效：${operation.id}`);
+    }
+  }
+  let definition;
+  try {
+    if (engine.createScenarioDefinition) definition = engine.createScenarioDefinition(scenario);
+    else if (scenario === 'archer-moc') definition = engine.createWaveOneDefinition();
+  } catch (error) {
+    if (!(error instanceof Error) || scenario !== 'remembrance-moc' || error.message !== `未知战斗场景 ${scenario}`) throw error;
+    return reportUnavailable(scenario, video, observations, error.message, values);
+  }
+  if (!definition) return reportUnavailable(scenario, video, observations, 'Headless 场景定义尚未提供', values);
+  const party = definition.entities.filter(({ team, summoner }) => team === 'ally' && summoner === undefined)
+    .toSorted((left, right) => left.slot - right.slot).map(({ id }) => id);
+  if (JSON.stringify(party) !== JSON.stringify(operations.party)) {
+    throw new Error('录像操作记录的站位与锁定场景定义不一致');
+  }
+  let battle;
+  let mode = values.mode;
+  let interruption;
+  if (values.replay) {
+    const replay = await readJson(values.replay);
+    battle = engine.BattleRuntime.replay(definition, replay);
+    mode = replay.mode;
+  } else {
+    battle = new engine.BattleRuntime(definition, { mode: values.mode });
+    const progress = verifyOperations(battle, operations.choices, values.mode);
+    if (progress.id) interruption = { id: progress.id, reason: progress.reason, expected: progress.expected, actual: progress.actual };
+  }
+  const snapshot = battle.snapshot();
+  const { status, diagnostic, window } = snapshot;
+  const branches = branchBudget > 0
+    ? probeBranches(engine, definition, battle, branchBudget, values.replay || interruption ? [] : followingOperations)
+    : undefined;
+  const report = engine.compareObservations(observations, engine.projectSimulationPoints(battle), branches?.traces);
+  const outReplay = values['out-replay'];
+  if (outReplay && !interruption && status !== 'blocked') {
+    await writeFile(outReplay, JSON.stringify(battle.exportReplay(), null, 2) + '\n', { encoding: 'utf8', flag: 'wx' });
+  }
+  printReport({
+    scenario, ruleVersion: definition.version, sources: video, status, diagnostic, nextWindow: window, mode,
+    inputCoverage: values.replay ? 'replay' : operations.coverage, interruption, branches: branches?.summary, ...report,
+  }, values);
+}
+
+function reportUnavailable(scenario, sources, observations, diagnostic, values) {
+  const known = observations.flatMap(item => item.observations).filter(metric => metric.comparison.kind !== 'unknown').length;
+  const total = observations.reduce((count, item) => count + item.observations.length, 0);
+  return printReport({
+    scenario, sources, status: 'unavailable', diagnostic,
+    counts: { matched: 0, mismatched: 0, compatibleRandomBranch: 0, insufficientEvidence: total - known, unsupportedMetric: known, unaligned: 0 },
+    results: observations.flatMap(item => item.observations.map(metric => ({
+      id: item.id, evidence: item.evidence, anchor: item.anchor, ...metric,
+      outcome: metric.comparison.kind === 'unknown' ? 'insufficientEvidence' : 'unsupportedMetric',
+      reason: metric.comparison.kind === 'unknown' ? metric.comparison.reason : diagnostic,
+    }))),
+  }, values);
+}
+
+function printReport(report, { json, strict }) {
+  if (json) console.log(JSON.stringify(report, null, 2));
+  else {
+    const { counts, diagnostic, firstDivergence, interruption, nextWindow, sources } = report;
+    const [numerator, denominator] = sources.timeBase;
+    console.log(`${report.scenario} · ${report.status}${report.mode ? ` · ${report.mode}` : ''}${report.ruleVersion ? ` · ${report.ruleVersion}` : ''}`);
+    if (diagnostic) console.log(diagnostic);
+    console.log(`一致 ${counts.matched} · 不一致 ${counts.mismatched} · 相容分支 ${counts.compatibleRandomBranch} · 证据不足 ${counts.insufficientEvidence} · 未支持 ${counts.unsupportedMetric} · 无法对齐 ${counts.unaligned}`);
+    for (const result of report.results) {
+      const { id, evidence, metric, entity, outcome, trace, actual, reason } = result;
+      const time = ((evidence.pts - sources.firstPts) * numerator / denominator).toFixed(5);
+      const subject = entity === undefined ? metric : `${metric}/${entity}`;
+      const location = trace === undefined ? '' : ` · trace ${trace}`;
+      const details = actual === undefined ? reason ?? '' : `实算 ${JSON.stringify(actual)}`;
+      console.log(`${id} · ${time} s · ${subject} · ${outcome}${location} · ${details}`);
+    }
+    if (firstDivergence) {
+      console.log(`首个已对齐差异 ${firstDivergence.id} · ${firstDivergence.metric} · trace ${firstDivergence.trace} · PTS ${firstDivergence.evidence.pts}`);
+    }
+    if (interruption) console.log(`操作推进暂停于 ${interruption.id} · ${interruption.reason}`);
+    if (report.branches) {
+      const { explored, completed, pending, blocked, incompatibleOperations } = report.branches;
+      console.log(`随机分支 · 执行选择 ${explored} · 完成 ${completed} · 待查 ${pending} · 阻塞 ${blocked} · 后续操作不相容 ${incompatibleOperations}`);
+    }
+    if (nextWindow) console.log(`下一输入窗口 ${nextWindow.kind} · ${nextWindow.label}`);
+  }
+  if (report.counts.mismatched > 0 || report.interruption || report.status === 'blocked') process.exitCode = 1;
+  else if (strict && (report.status === 'unavailable' || report.counts.insufficientEvidence ||
+    report.counts.unsupportedMetric || report.counts.unaligned)) process.exitCode = 2;
+}
+
+main().catch(error => {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
+});

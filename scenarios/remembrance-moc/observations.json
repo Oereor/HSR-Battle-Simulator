@@ -1,0 +1,717 @@
+[
+  {
+    "id": "b-opening-hp",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1183535
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "openingComplete"
+    },
+    "observations": [
+      {
+        "metric": "hp",
+        "entity": "castorice",
+        "comparison": {
+          "kind": "display",
+          "value": 10338,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "evernight",
+        "comparison": {
+          "kind": "display",
+          "value": 9199,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "hyacine",
+        "comparison": {
+          "kind": "display",
+          "value": 5972,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "cyrene",
+        "comparison": {
+          "kind": "display",
+          "value": 6755,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "counter:memoria",
+        "entity": "evernight",
+        "comparison": {
+          "kind": "exact",
+          "value": 14
+        }
+      },
+      {
+        "metric": "counter:cyrene/recollection",
+        "entity": "cyrene",
+        "comparison": {
+          "kind": "exact",
+          "value": 6
+        }
+      },
+      {
+        "metric": "present",
+        "entity": "evernight:evey:1",
+        "comparison": {
+          "kind": "presence",
+          "value": true
+        }
+      },
+      {
+        "metric": "present",
+        "entity": "netherwing:1",
+        "comparison": {
+          "kind": "presence",
+          "value": true
+        }
+      }
+    ],
+    "note": "四组 HP 在进战动画及第一个玩家可控窗口一致。"
+  },
+  {
+    "id": "b-evey-first-normal-hit",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1267554
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "evernight:evey:1",
+      "skill": "servant-normal",
+      "target": "griffin",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "griffin",
+        "comparison": {
+          "kind": "display",
+          "value": 3796,
+          "format": "integerTruncated"
+        }
+      }
+    ],
+    "note": "首次「追忆，蹁跹，如雨」的冰伤在正阳狮鹫身上显示 3796。"
+  },
+  {
+    "id": "b-evey-first-normal-total",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1305022
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "actionCompleted",
+      "actor": "evernight:evey:1",
+      "skill": "servant-normal",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "actionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 47076,
+          "format": "integerTruncated"
+        }
+      }
+    ],
+    "note": "长夜第一动结束的总伤害。包括其冰伤和昔涟真实伤害。"
+  },
+  {
+    "id": "b-opening-resource-transition",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1309607
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "occurrence": 1,
+      "actor": "evernight:evey:1",
+      "windowKind": "target",
+      "label": "迷梦，流失，如露"
+    },
+    "observations": [
+      {
+        "metric": "counter:memoria",
+        "entity": "evernight",
+        "comparison": {
+          "kind": "exact",
+          "value": 24
+        }
+      },
+      {
+        "metric": "counter:cyrene/recollection",
+        "entity": "cyrene",
+        "comparison": {
+          "kind": "exact",
+          "value": 7
+        }
+      }
+    ],
+    "note": "首个可控窗口之前，长夜月计数从 14/16 经 21/16 到 24/16，昔涟头像旁编号从 6 到 7。"
+  },
+  {
+    "id": "b-first-command-sp",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1350094
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "occurrence": 1,
+      "actor": "evernight:evey:1",
+      "windowKind": "target",
+      "label": "迷梦，流失，如露"
+    },
+    "observations": [
+      {
+        "metric": "skillPoints",
+        "comparison": {
+          "kind": "exact",
+          "value": 3
+        }
+      },
+      {
+        "metric": "energy",
+        "comparison": {
+          "kind": "unknown",
+          "reason": "初次可控窗口能量只有图标填充，没有可解析的逐角色数值。"
+        }
+      }
+    ],
+    "note": "首个群攻选技界面显示 3 战技点。"
+  },
+  {
+    "id": "b-first-evey-enhanced-main-true-hit",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1641032
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "cyrene",
+      "skill": "servant-skill",
+      "target": "unicorn",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "unicorn",
+        "comparison": {
+          "kind": "display",
+          "value": 33895,
+          "format": "integerTruncated"
+        }
+      }
+    ],
+    "note": "真伤跳字位于月夜天马处。正阳狮鹫一侧相应数值为 16947。"
+  },
+  {
+    "id": "b-first-evey-enhanced-total",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1665105
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "actionCompleted",
+      "actor": "evernight:evey:1",
+      "skill": "servant-skill",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "actionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 262686,
+          "format": "integerTruncated"
+        }
+      }
+    ],
+    "note": "增强技总伤包含两个目标的冰伤和附带真伤。"
+  },
+  {
+    "id": "b-first-dragon-input",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1755092
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "netherwing:1",
+      "windowKind": "skill",
+      "windowOrigin": "naturalSkill",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hpRatio",
+        "entity": "netherwing:1",
+        "comparison": {
+          "kind": "display",
+          "value": 100,
+          "format": "percentTruncated"
+        }
+      },
+      {
+        "metric": "counter:memoria",
+        "entity": "evernight",
+        "comparison": {
+          "kind": "exact",
+          "value": 4
+        }
+      },
+      {
+        "metric": "counter:cyrene/recollection",
+        "entity": "cyrene",
+        "comparison": {
+          "kind": "exact",
+          "value": 8
+        }
+      },
+      {
+        "metric": "skillPoints",
+        "comparison": {
+          "kind": "exact",
+          "value": 4
+        }
+      },
+      {
+        "metric": "present",
+        "entity": "evernight:evey:1",
+        "comparison": {
+          "kind": "presence",
+          "value": false
+        }
+      }
+    ],
+    "note": "长夜增强技和离场完成。死龙的群攻技能按钮显示 100%。"
+  },
+  {
+    "id": "b-first-dragon-breath-1",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1800102
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "netherwing:1",
+      "skill": "skill",
+      "windowOrigin": "chainTarget",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hpRatio",
+        "entity": "netherwing:1",
+        "comparison": {
+          "kind": "display",
+          "value": 75,
+          "format": "percentTruncated"
+        }
+      }
+    ]
+  },
+  {
+    "id": "b-first-dragon-breath-1-total",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1830071
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "netherwing:1",
+      "skill": "skill",
+      "windowOrigin": "chainTarget",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "actionDamageToDate",
+        "comparison": {
+          "kind": "display",
+          "value": 68442,
+          "format": "integerTruncated"
+        }
+      }
+    ],
+    "note": "连续吐息的伤害计数在这一段结束后保持，下一段继续累加。"
+  },
+  {
+    "id": "b-first-dragon-breath-2",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1890023
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "netherwing:1",
+      "skill": "skill",
+      "windowOrigin": "chainTarget",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "hpRatio",
+        "entity": "netherwing:1",
+        "comparison": {
+          "kind": "display",
+          "value": 50,
+          "format": "percentTruncated"
+        }
+      }
+    ]
+  },
+  {
+    "id": "b-first-dragon-breath-2-total",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1912592
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "netherwing:1",
+      "skill": "skill",
+      "windowOrigin": "chainTarget",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "actionDamageToDate",
+        "comparison": {
+          "kind": "display",
+          "value": 157352,
+          "format": "integerTruncated"
+        }
+      }
+    ],
+    "note": "连续吐息的伤害计数在这一段结束后保持，下一段继续累加。"
+  },
+  {
+    "id": "b-first-dragon-breath-3",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 1980075
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "netherwing:1",
+      "skill": "skill",
+      "windowOrigin": "chainTarget",
+      "occurrence": 3
+    },
+    "observations": [
+      {
+        "metric": "hpRatio",
+        "entity": "netherwing:1",
+        "comparison": {
+          "kind": "display",
+          "value": 25,
+          "format": "percentTruncated"
+        }
+      }
+    ]
+  },
+  {
+    "id": "b-first-dragon-breath-3-total",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 2005555
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "netherwing:1",
+      "skill": "skill",
+      "windowOrigin": "chainTarget",
+      "occurrence": 3
+    },
+    "observations": [
+      {
+        "metric": "actionDamageToDate",
+        "comparison": {
+          "kind": "display",
+          "value": 276316,
+          "format": "integerTruncated"
+        }
+      }
+    ],
+    "note": "连续吐息的伤害计数在这一段结束后保持，下一段继续累加。"
+  },
+  {
+    "id": "b-first-dragon-before-explosion-damage",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 2110589
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "windowKind": "decision",
+      "label": "灼掠幽墟的晦翼·弹射 1",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "actionDamageToDate",
+        "comparison": {
+          "kind": "display",
+          "value": 406281,
+          "format": "integerTruncated"
+        }
+      }
+    ],
+    "note": "录像中计数器累计到 406281。第四次群攻之后，该数字在弹射自爆造成伤害之前保持。"
+  },
+  {
+    "id": "b-netherwing-first-breath-charges-evernight",
+    "evidence": { "video": "remembrance-moc", "pts": 1841981 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "netherwing:1", "windowOrigin": "chainTarget", "occurrence": 1 },
+    "observations": [
+      { "metric": "counter:memoria", "entity": "evernight", "comparison": { "kind": "exact", "value": 7 } },
+      { "metric": "counter:cyrene/recollection", "entity": "cyrene", "comparison": { "kind": "exact", "value": 9 } }
+    ],
+    "note": "长夜月终结技图标点亮。忆质从 4 变为 7，昔涟追忆从 8 变为 9。"
+  },
+  {
+    "id": "b-netherwing-before-explosion-resources",
+    "evidence": { "video": "remembrance-moc", "pts": 2110589 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "netherwing:1", "label": "灼掠幽墟的晦翼·弹射 1" },
+    "observations": [
+      { "metric": "counter:memoria", "entity": "evernight", "comparison": { "kind": "exact", "value": 7 } },
+      { "metric": "counter:cyrene/recollection", "entity": "cyrene", "comparison": { "kind": "exact", "value": 9 } }
+    ]
+  },
+  {
+    "id": "b-netherwing-first-explosion-total",
+    "evidence": { "video": "remembrance-moc", "pts": 2385102 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "netherwing:1", "skill": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "value": 864983, "format": "integerTruncated" } }
+    ],
+    "note": "死龙本轮喷吐与自爆共用总伤害计数。"
+  },
+  {
+    "id": "b-netherwing-first-explosion-enemy-hp",
+    "evidence": { "video": "remembrance-moc", "pts": 2491560 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "netherwing:1", "skill": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "hpRatio", "entity": "unicorn", "comparison": { "kind": "range", "min": 0.847, "max": 0.865 } },
+      { "metric": "hpRatio", "entity": "griffin", "comparison": { "kind": "range", "min": 0.835, "max": 0.853 } }
+    ],
+    "note": "在长夜月终结技造成伤害前量取 HUD 红条，区间包含边缘和光晕像素误差。只能约束弹射总分配，画面中跳字重叠。"
+  },
+  {
+    "id": "b-evernight-first-ultimate",
+    "evidence": { "video": "remembrance-moc", "pts": 2794555 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "evernight", "skill": "ultimate", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "value": 196813, "format": "integerTruncated" } },
+      { "metric": "counter:memoria", "entity": "evernight", "comparison": { "kind": "exact", "value": 14 } },
+      { "metric": "counter:cyrene/recollection", "entity": "cyrene", "comparison": { "kind": "exact", "value": 10 } },
+      { "metric": "present", "entity": "evernight:evey:2", "comparison": { "kind": "presence", "value": true } }
+    ],
+    "note": "天马与狮鹫各出现 79360 冰伤和 19046 真伤。长夜第二代已经入场。"
+  },
+  {
+    "id": "b-wave-two-start",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 15165036
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "waveStarted"
+    },
+    "observations": [
+      {
+        "metric": "wave",
+        "comparison": {
+          "kind": "exact",
+          "value": 2
+        }
+      },
+      {
+        "metric": "hpRatio",
+        "entity": "fallen",
+        "comparison": {
+          "kind": "display",
+          "value": 100,
+          "format": "percentTruncated"
+        }
+      }
+    ],
+    "note": "「战斗开始 2/2」，堕神之血·亚婆离显示 100%。"
+  },
+  {
+    "id": "b-dragon-continues",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 15345078
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "inputOpened",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "summonGeneration",
+        "comparison": {
+          "kind": "unknown",
+          "reason": "死龙在首波结束前后均显示 39%。需以实例生命周期与当前行动标识核对跨波延续。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "b-wave-two-aha-1-total",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 16128049
+    },
+    "anchor": {
+      "wave": 2,
+      "phase": 1,
+      "boundary": "actionCompleted",
+      "actor": "aha",
+      "occurrence": 1,
+      "requestKind": "ability",
+      "skill": "fallback"
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "format": "integerTruncated",
+          "value": 192277
+        }
+      },
+      {
+        "metric": "fieldResource:moc/30149/punchline",
+        "comparison": {
+          "kind": "exact",
+          "value": 40
+        }
+      }
+    ],
+    "note": "阿哈卡片见 PTS 16038068，弹射见 PTS 16092065。胚芽跳字 22620、亚婆离跳字 28276。笑点仍为 40。"
+  },
+  {
+    "id": "b-wave-two-aha-2-total",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 29988020
+    },
+    "anchor": {
+      "wave": 2,
+      "phase": 1,
+      "boundary": "actionCompleted",
+      "actor": "aha",
+      "occurrence": 2,
+      "requestKind": "ability",
+      "skill": "fallback"
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "format": "integerTruncated",
+          "value": 182004
+        }
+      },
+      {
+        "metric": "fieldResource:moc/30149/punchline",
+        "comparison": {
+          "kind": "exact",
+          "value": 45
+        }
+      }
+    ],
+    "note": "阿哈卡片见 PTS 29899477。亚婆离跳字 26000。笑点仍为 45。"
+  },
+  {
+    "id": "b-first-phase-depleted",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 33390067
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "hit",
+      "phase": 1,
+      "label": "迷梦，流失，如露",
+      "target": "fallen",
+      "targetHpDepleted": true
+    },
+    "observations": [
+      {
+        "metric": "hp",
+        "entity": "fallen",
+        "comparison": {
+          "kind": "exact",
+          "value": 0
+        }
+      }
+    ],
+    "note": "同一首领第一阶段显示 0% HP。后续画面明确进入第二阶段。"
+  },
+  {
+    "id": "b-second-phase-entered",
+    "evidence": {
+      "video": "remembrance-moc",
+      "pts": 33570033
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "phaseStarted",
+      "phase": 2
+    },
+    "observations": [
+      {
+        "metric": "wave",
+        "comparison": {
+          "kind": "exact",
+          "value": 2
+        }
+      },
+      {
+        "metric": "phase",
+        "comparison": {
+          "kind": "exact",
+          "value": 2
+        }
+      }
+    ],
+    "note": "画面出现「第二阶段」横幅。后续技能仅索引原片位置。"
+  }
+]

@@ -177,6 +177,7 @@ function snapshotMetrics(snapshot: BattleSnapshot): SimulationPoint['metrics'] {
     { metric: 'skillPoints', value: snapshot.points },
     { metric: 'cumulativeAV', value: snapshot.av },
     { metric: 'actionOrder', value: snapshot.queue.map(({ entity }) => entity) },
+    ...Object.entries(snapshot.fieldResources ?? {}).map(([key, value]) => ({ metric: `fieldResource:${key}`, value })),
     ...snapshot.queue.map(({ entity, remainingAV }) => ({ metric: 'remainingAV', entity, value: remainingAV })),
     ...snapshot.entities.flatMap(({ definition: { id: entity }, hp, maxHp, energy, toughness, counters }) => [
       { metric: 'hp', entity, value: hp },
@@ -213,6 +214,7 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
   const live = battle.snapshot();
   const actionRows = new Map(battle.actionHistory().map(row => [row.id, row]));
   const attackDamage = new Map<string, { total: number; last: number; hits: number }>();
+  const actionDamageToDate = new Map<string, number>();
   const damageSinceInput = new Map<string, number>();
   let wave = 1;
   let phase: number | undefined;
@@ -235,7 +237,12 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
         snapshot = recorded.snapshot;
         checkpoint = recorded.id;
         const row = actionRows.get(recorded.action);
-        if (row) metrics.push({ metric: 'actionDamage', value: row.damage });
+        if (row) {
+          const enemies = new Set(snapshot.entities.filter(({ definition }) => definition.team === 'enemy')
+            .map(({ definition }) => definition.id));
+          const enemyDamage = row.targets.reduce((total, { entity, damage }) => total + (enemies.has(entity) ? damage : 0), 0);
+          metrics.push({ metric: 'actionDamage', value: row.damage }, { metric: 'enemyActionDamage', value: enemyDamage });
+        }
       }
     } else if (event.kind === 'window') {
       boundary = 'inputOpened';
@@ -246,9 +253,12 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
         snapshot = recorded.snapshot;
         checkpoint = recorded.id;
       } else if (live.window?.id === event.cause && live.revision === event.revision) snapshot = live;
-      if (action !== undefined && windowKind !== 'decision') {
-        metrics.push({ metric: 'damageSinceActionInput', value: damageSinceInput.get(action) ?? 0 });
-        damageSinceInput.delete(action);
+      if (action !== undefined) {
+        metrics.push({ metric: 'actionDamageToDate', value: actionDamageToDate.get(action) ?? 0 });
+        if (windowKind !== 'decision') {
+          metrics.push({ metric: 'damageSinceActionInput', value: damageSinceInput.get(action) ?? 0 });
+          damageSinceInput.delete(action);
+        }
       }
     } else if (event.kind === 'damage') {
       boundary = 'hit';
@@ -258,7 +268,10 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
       targetHpDepleted = damage.hpBefore > 0 && damage.hpAfter === 0;
       metrics.push({ metric: 'hitDamage', entity: target, value: damage.result.damage },
         { metric: 'hp', entity: target, value: damage.hpAfter }, { metric: 'toughness', entity: target, value: damage.toughnessAfter });
-      if (action !== undefined) damageSinceInput.set(action, (damageSinceInput.get(action) ?? 0) + damage.result.damage);
+      if (action !== undefined) {
+        actionDamageToDate.set(action, (actionDamageToDate.get(action) ?? 0) + damage.result.damage);
+        damageSinceInput.set(action, (damageSinceInput.get(action) ?? 0) + damage.result.damage);
+      }
       if (damage.kind === 'regular') {
         const previous = attackDamage.get(damage.attack);
         const last = damage.result.damage;

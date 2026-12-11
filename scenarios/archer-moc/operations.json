@@ -1,0 +1,738 @@
+{
+  "scenario": "archer-moc",
+  "coverage": "partial",
+  "party": [
+    "archer",
+    "sparkle",
+    "cerydra",
+    "hyacine"
+  ],
+  "techniquePointsAtStart": 5,
+  "techniques": [
+    {
+      "actor": "hyacine",
+      "name": "天气正好，万物可爱！",
+      "pts": 405146,
+      "remainingPoints": 4
+    },
+    {
+      "actor": "cerydra",
+      "name": "先手优势",
+      "pts": 553636,
+      "remainingPoints": 3
+    },
+    {
+      "actor": "sparkle",
+      "name": "不可靠叙事者",
+      "pts": 720099,
+      "remainingPoints": 2
+    },
+    {
+      "actor": "archer",
+      "name": "千里眼",
+      "pts": 927150,
+      "remainingPoints": 1
+    }
+  ],
+  "entry": {
+    "actor": "archer",
+    "technique": "千里眼",
+    "pts": 927150
+  },
+  "choices": [
+    {
+      "id": "griffin-first-skill",
+      "pts": 1512106,
+      "kind": "choice",
+      "window": {
+        "kind": "enemy",
+        "actor": "griffin",
+        "origin": "naturalSkill"
+      },
+      "selected": "402301001",
+      "source": "enemy"
+    },
+    {
+      "id": "griffin-first-target",
+      "pts": 1575167,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "griffin",
+        "origin": "ordinaryTarget"
+      },
+      "selected": "hyacine",
+      "source": "enemy"
+    },
+    {
+      "id": "griffin-second-skill",
+      "pts": 1701147,
+      "kind": "choice",
+      "window": {
+        "kind": "enemy",
+        "actor": "griffin",
+        "origin": "insertSkill"
+      },
+      "selected": "402301002",
+      "source": "enemy"
+    },
+    {
+      "id": "sparkle-first-skill",
+      "pts": 2070091,
+      "kind": "choice",
+      "window": {
+        "kind": "skill",
+        "actor": "sparkle",
+        "origin": "naturalSkill"
+      },
+      "selected": "skill"
+    },
+    {
+      "id": "sparkle-first-target",
+      "pts": 2070091,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "sparkle",
+        "origin": "ordinaryTarget"
+      },
+      "selected": "archer"
+    },
+    {
+      "id": "wait-for-archer-turn",
+      "pts": 2250124,
+      "kind": "choice",
+      "window": {
+        "kind": "postAction",
+        "actor": "sparkle",
+        "origin": "postAction"
+      },
+      "selected": "continue",
+      "note": "Archer 自然回合选技界面出现后，花火的终结技才入场。继续是从这个可见顺序重建的引擎输入。"
+    },
+    {
+      "id": "sparkle-first-ultimate",
+      "pts": 2430096,
+      "kind": "ultimate",
+      "window": {
+        "kind": "skill",
+        "actor": "archer",
+        "origin": "naturalSkill"
+      },
+      "actor": "sparkle",
+      "skill": "ultimate"
+    },
+    {
+      "id": "archer-first-skill",
+      "pts": 3105112,
+      "kind": "choice",
+      "window": {
+        "kind": "skill",
+        "actor": "archer",
+        "origin": "naturalSkill"
+      },
+      "selected": "skill"
+    },
+    {
+      "id": "archer-first-shot-target",
+      "pts": 3231127,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "ordinaryTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "archer-second-shot-target",
+      "pts": 3247561,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "chainTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "archer-third-shot-target",
+      "pts": 3465152,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "chainTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "archer-fourth-shot-target",
+      "pts": 3697612,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "chainTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "archer-first-ultimate",
+      "pts": 4005079,
+      "kind": "ultimate",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "chainTarget"
+      },
+      "actor": "archer",
+      "skill": "ultimate"
+    },
+    {
+      "id": "archer-first-ultimate-target",
+      "pts": 4050098,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "ultimateTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "archer-fifth-shot-target",
+      "pts": 4545148,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "chainTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "cerydra-first-ultimate",
+      "pts": 4995137,
+      "kind": "ultimate",
+      "window": {
+        "kind": "postAction",
+        "actor": "archer",
+        "origin": "postAction"
+      },
+      "actor": "cerydra",
+      "skill": "ultimate",
+      "note": "录像在 Archer 连发结束后立即显示刻律德菈的群攻终结技，风堇的首个选技画面出现在该终结技和追击之后。"
+    },
+    {
+      "id": "resolve-cerydra-ultimate",
+      "pts": 4995137,
+      "kind": "choice",
+      "window": {
+        "kind": "postAction",
+        "actor": "archer",
+        "origin": "postAction"
+      },
+      "selected": "continue",
+      "note": "继续是重建终结技执行位置的引擎输入。"
+    },
+    {
+      "id": "first-follow-up-target",
+      "pts": 5454104,
+      "kind": "choice",
+      "window": {
+        "kind": "decision",
+        "origin": "observation"
+      },
+      "selected": "unicorn",
+      "source": "observedRandom",
+      "note": "「心眼（真）」动画正面命中破韧中的月夜天马。"
+    },
+    {
+      "id": "hyacine-first-skill",
+      "pts": 5805083,
+      "kind": "choice",
+      "window": {
+        "kind": "skill",
+        "actor": "hyacine",
+        "origin": "naturalSkill"
+      },
+      "selected": "skill"
+    },
+    {
+      "id": "hyacine-first-ultimate",
+      "pts": 5895157,
+      "kind": "ultimate",
+      "window": {
+        "kind": "postAction",
+        "actor": "hyacine",
+        "origin": "postAction"
+      },
+      "actor": "hyacine",
+      "skill": "ultimate"
+    },
+    {
+      "id": "resolve-hyacine-ultimate",
+      "pts": 5895157,
+      "kind": "choice",
+      "window": {
+        "kind": "postAction",
+        "actor": "hyacine",
+        "origin": "postAction"
+      },
+      "selected": "continue",
+      "note": "录像先显示已完成的治疗，然后进入风堇终结技。"
+    },
+    {
+      "id": "follow-up-after-ica-target",
+      "pts": 6520605,
+      "kind": "choice",
+      "window": {
+        "kind": "decision",
+        "origin": "observation"
+      },
+      "selected": "griffin",
+      "source": "observedRandom",
+      "note": "实际受击者是金色日冕的正阳狮鹫。右上「月夜天马」仅指当前查看的敌人。"
+    },
+    {
+      "id": "cerydra-first-basic",
+      "pts": 7110121,
+      "kind": "choice",
+      "window": {
+        "kind": "skill",
+        "actor": "cerydra",
+        "origin": "naturalSkill"
+      },
+      "selected": "basic"
+    },
+    {
+      "id": "cerydra-first-basic-target",
+      "pts": 7110121,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "cerydra",
+        "origin": "ordinaryTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "hyacine-second-turn-basic",
+      "pts": 7452158,
+      "kind": "choice",
+      "window": {
+        "kind": "skill",
+        "actor": "hyacine",
+        "origin": "naturalSkill"
+      },
+      "selected": "basic"
+    },
+    {
+      "id": "hyacine-second-turn-basic-target",
+      "pts": 7452158,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "hyacine",
+        "origin": "ordinaryTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "sparkle-second-turn-skill",
+      "pts": 8010086,
+      "kind": "choice",
+      "window": {
+        "kind": "skill",
+        "actor": "sparkle",
+        "origin": "naturalSkill"
+      },
+      "selected": "skill"
+    },
+    {
+      "id": "sparkle-second-turn-target",
+      "pts": 8010086,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "sparkle",
+        "origin": "ordinaryTarget"
+      },
+      "selected": "archer"
+    },
+    {
+      "id": "archer-second-turn-skill",
+      "pts": 8190112,
+      "kind": "choice",
+      "window": {
+        "kind": "skill",
+        "actor": "archer",
+        "origin": "naturalSkill"
+      },
+      "selected": "skill"
+    },
+    {
+      "id": "archer-second-turn-first-target",
+      "pts": 8190112,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "ordinaryTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "archer-second-turn-second-target",
+      "pts": 8370135,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "chainTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "archer-second-turn-third-target",
+      "pts": 8550089,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "chainTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "archer-second-turn-fourth-target",
+      "pts": 8707622,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "chainTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "archer-second-turn-fifth-target",
+      "pts": 9045157,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "chainTarget"
+      },
+      "selected": "unicorn"
+    },
+    {
+      "id": "archer-second-ultimate-intent",
+      "pts": 9270105,
+      "kind": "ultimate",
+      "window": {
+        "kind": "decision",
+        "origin": "observation",
+        "label": "奇袭·原战技备用目标"
+      },
+      "actor": "archer",
+      "skill": "ultimate",
+      "note": "奇袭杀死月夜天马之后、原战技动画之前，左侧当前行动旁出现 Archer 终结技请求头像。"
+    },
+    {
+      "id": "archer-second-turn-original-fallback",
+      "pts": 9448614,
+      "kind": "choice",
+      "window": {
+        "kind": "decision",
+        "origin": "observation"
+      },
+      "selected": "griffin",
+      "source": "observedRandom",
+      "note": "奇袭击败月夜天马后，原战技伤害直接显示在仍在场的正阳狮鹫身上。"
+    },
+    {
+      "id": "a-unicorn-defeat-clears-mark-on-sparkle",
+      "pts": 9216180,
+      "kind": "choice",
+      "window": {
+        "kind": "decision",
+        "origin": "observation",
+        "label": "解除艾格勒印记"
+      },
+      "selected": "sparkle",
+      "source": "observedRandom",
+      "note": "PTS 9139632 时花火、刻律德菈和风堇均有印记。PTS 9216180 时花火图标消失，另两人仍有。"
+    },
+    {
+      "id": "archer-second-ultimate-target",
+      "pts": 9540143,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "actor": "archer",
+        "origin": "ultimateTarget"
+      },
+      "selected": "griffin"
+    },
+    {
+      "id": "a-first-eagle-offense",
+      "pts": 10107091,
+      "kind": "choice",
+      "window": {
+        "kind": "enemy",
+        "origin": "naturalSkill",
+        "actor": "griffin:eagle:1:1"
+      },
+      "selected": "402201001",
+      "source": "enemy"
+    },
+    {
+      "id": "a-first-eagle-hits-ica",
+      "pts": 10170152,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "origin": "ordinaryTarget",
+        "actor": "griffin:eagle:1:1"
+      },
+      "selected": "ica:1",
+      "source": "enemy"
+    },
+    {
+      "id": "a-griffin-next-first-offense",
+      "pts": 10233102,
+      "kind": "choice",
+      "window": {
+        "kind": "enemy",
+        "origin": "naturalSkill",
+        "actor": "griffin"
+      },
+      "selected": "402301001",
+      "source": "enemy"
+    },
+    {
+      "id": "a-griffin-next-first-target",
+      "pts": 10296132,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "origin": "ordinaryTarget",
+        "actor": "griffin"
+      },
+      "selected": "hyacine",
+      "source": "enemy"
+    },
+    {
+      "id": "a-griffin-charge",
+      "pts": 10413148,
+      "kind": "choice",
+      "window": {
+        "kind": "enemy",
+        "origin": "insertSkill",
+        "actor": "griffin"
+      },
+      "selected": "402301003",
+      "source": "enemy"
+    },
+    {
+      "id": "a-griffin-charge-target",
+      "pts": 10476087,
+      "kind": "choice",
+      "window": {
+        "kind": "decision",
+        "origin": "observation"
+      },
+      "selected": "cerydra",
+      "source": "observedRandom",
+      "note": "角色特写可见锁定刻律德菈。其后的 HUD 上准星显示在刻律德菈上方。"
+    },
+    {
+      "id": "a-second-eagle-wind-support",
+      "pts": 10696609,
+      "kind": "choice",
+      "window": {
+        "kind": "enemy",
+        "origin": "naturalSkill",
+        "actor": "griffin:eagle:1:2"
+      },
+      "selected": "402201002",
+      "source": "enemy"
+    },
+    {
+      "id": "a-second-eagle-support-target",
+      "pts": 10732616,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "origin": "ordinaryTarget",
+        "actor": "griffin:eagle:1:2"
+      },
+      "selected": "griffin:eagle:1:1",
+      "source": "enemy",
+      "note": "狮鹫近左的铁鹰获得风行。"
+    },
+    {
+      "id": "a-hyacine-third-turn-basic",
+      "pts": 11259107,
+      "kind": "choice",
+      "window": {
+        "kind": "skill",
+        "origin": "naturalSkill",
+        "actor": "hyacine"
+      },
+      "selected": "basic"
+    },
+    {
+      "id": "a-hyacine-third-turn-target",
+      "pts": 11187093,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "origin": "ordinaryTarget",
+        "actor": "hyacine"
+      },
+      "selected": "griffin:eagle:1:1",
+      "note": "风行铁鹰位于狮鹫近左，目标准星与随后的伤害位置一致。"
+    },
+    {
+      "id": "a-archer-followup-far-left-eagle",
+      "pts": 11673134,
+      "kind": "choice",
+      "window": {
+        "kind": "decision",
+        "origin": "observation"
+      },
+      "selected": "griffin:eagle:1:3",
+      "source": "observedRandom",
+      "note": "伤害前的特写可见目标已击破且 HP 条约为 82%。近左已击破的铁鹰从小伊卡行动前起已低于该比例。镜头回到全场后，两个已击破铁鹰的 HP 条都约为 68%。"
+    },
+    {
+      "id": "a-cerydra-basic-after-hyacine",
+      "pts": 11880148,
+      "kind": "choice",
+      "window": {
+        "kind": "skill",
+        "origin": "naturalSkill",
+        "actor": "cerydra"
+      },
+      "selected": "basic"
+    },
+    {
+      "id": "a-cerydra-basic-after-hyacine-target",
+      "pts": 11880148,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "origin": "ordinaryTarget",
+        "actor": "cerydra"
+      },
+      "selected": "griffin"
+    },
+    {
+      "id": "a-third-eagle-offense",
+      "pts": 12060113,
+      "kind": "choice",
+      "window": {
+        "kind": "enemy",
+        "origin": "naturalSkill",
+        "actor": "griffin:eagle:1:3"
+      },
+      "selected": "402201001",
+      "source": "enemy",
+      "note": "远左铁鹰受 2706 风化伤害后恢复弱点击破，随后画面显示「划破夜空」。"
+    },
+    {
+      "id": "a-third-eagle-offense-target",
+      "pts": 12168089,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "origin": "ordinaryTarget",
+        "actor": "griffin:eagle:1:3"
+      },
+      "selected": "hyacine",
+      "source": "enemy"
+    },
+    {
+      "id": "a-sparkle-basic-before-aha",
+      "pts": 12690180,
+      "kind": "choice",
+      "window": {
+        "kind": "skill",
+        "origin": "naturalSkill",
+        "actor": "sparkle"
+      },
+      "selected": "basic"
+    },
+    {
+      "id": "a-sparkle-basic-before-aha-target",
+      "pts": 12690180,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "origin": "ordinaryTarget",
+        "actor": "sparkle"
+      },
+      "selected": "griffin"
+    },
+    {
+      "id": "a-archer-basic-before-aha",
+      "pts": 12870083,
+      "kind": "choice",
+      "window": {
+        "kind": "skill",
+        "origin": "naturalSkill",
+        "actor": "archer"
+      },
+      "selected": "basic"
+    },
+    {
+      "id": "a-archer-basic-before-aha-target",
+      "pts": 12870083,
+      "kind": "choice",
+      "window": {
+        "kind": "target",
+        "origin": "ordinaryTarget",
+        "actor": "archer"
+      },
+      "selected": "griffin"
+    }
+  ],
+  "unconfirmed": [
+    {
+      "pts": 12915107,
+      "note": "阿哈第一轮逐段弹射顺序及后续选技仍待确认。"
+    },
+    {
+      "pts": 20925153,
+      "note": "尚未形成可严格重放的全首波输入。"
+    }
+  ],
+  "visibleActions": [
+    {
+      "pts": 7236130,
+      "wave": 1,
+      "actor": "Archer",
+      "note": "由刻律德菈普攻带出的同目标追击，命中月夜天马。引擎已由单目标技能确定该攻击目标。"
+    },
+    {
+      "pts": 12915107,
+      "wave": 1,
+      "actor": "阿哈",
+      "note": "首次出现阿哈演出。"
+    },
+    {
+      "pts": 13005157,
+      "wave": 1,
+      "actor": "阿哈",
+      "note": "敌方伤害显示 25375、22838，队友出现 1 点跳字，总伤害 48214。"
+    },
+    {
+      "pts": 13095076,
+      "wave": 1,
+      "note": "风堇选技画面恢复，右下笑点 25。"
+    }
+  ]
+}

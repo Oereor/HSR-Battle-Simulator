@@ -1,0 +1,96 @@
+{
+  "id": "remembrance-moc",
+  "filename": "MoC-Castorice.mp4",
+  "sha256": "f3071aa933b7d5001f58105fe3fde1d44865d288fae5df6575f888c4b76150c0",
+  "codec": "h264",
+  "width": 2560,
+  "height": 1440,
+  "frameCount": 23265,
+  "averageFps": 59.99996733292129,
+  "timeBase": [
+    1,
+    90000
+  ],
+  "firstPts": 0,
+  "lastPts": 34895987,
+  "duration": 387.7508555555556,
+  "variableFrameIntervals": true,
+  "acceptance": {
+    "startAnchor": {
+      "pts": 0,
+      "boundary": "preCombat"
+    },
+    "endAnchor": {
+      "pts": 33570033,
+      "boundary": "phaseStarted",
+      "wave": 2,
+      "phase": 2,
+      "note": "第二阶段横幅和「万物于我之中」同时可见。"
+    }
+  },
+  "outOfScope": [
+    {
+      "pts": 34289983,
+      "note": "第二阶段 HP 100%，显示「再次行动」。"
+    },
+    {
+      "pts": 34895987,
+      "note": "录像最后一帧，死龙再次进入选技，首领仍显示 100% HP。"
+    }
+  ],
+  "buildSnapshot": {
+    "sourceSha256": "7363a288361423b5c2f92d23da1457e66c460dbddbb19449b5262b4fe383fed4",
+    "gameDataCommit": "957e082a26122ad5a9f41d7b7746a363c7fcef25",
+    "gameVersion": "4.7.0"
+  },
+  "waveTwoReadings": [
+    {
+      "pts": 18634577,
+      "hpPercent": 50,
+      "shieldPercent": 100
+    },
+    {
+      "pts": 19714559,
+      "hpPercent": 50,
+      "shieldPercent": 96
+    },
+    {
+      "pts": 26194525,
+      "hpPercent": 52,
+      "shieldPercent": 54,
+      "label": "前馈控制操纵"
+    },
+    {
+      "pts": 29164516,
+      "hpPercent": 52,
+      "shieldPercent": 30
+    },
+    {
+      "pts": 32405968,
+      "hpPercent": 8,
+      "label": "血脑屏障失效"
+    }
+  ],
+  "ahaActions": [
+    {
+      "wave": 2,
+      "phase": 1,
+      "cutInPts": 16038068,
+      "damagePts": 16128049,
+      "nextInputPts": 16164039,
+      "displayedTotalDamage": 192277,
+      "punchlineAfter": 40,
+      "unresolved": "弹射逐段目标顺序"
+    },
+    {
+      "wave": 2,
+      "phase": 1,
+      "cutInPts": 29899477,
+      "damagePts": 29988020,
+      "nextInputPts": 30024006,
+      "displayedTotalDamage": 182004,
+      "punchlineAfter": 45,
+      "unresolved": "弹射逐段目标顺序"
+    }
+  ]
+}

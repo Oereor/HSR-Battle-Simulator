@@ -1,0 +1,117 @@
+{
+  "id": "archer-moc",
+  "filename": "MoC-Archer.mp4",
+  "sha256": "d25bd89943f3cdc6ce6d76013dddb8073ae20983f3ef8dcffb654a4b88f1eb0e",
+  "codec": "h264",
+  "width": 2560,
+  "height": 1440,
+  "frameCount": 14370,
+  "averageFps": 59.99941823806951,
+  "timeBase": [
+    1,
+    90000
+  ],
+  "firstPts": 0,
+  "lastPts": 21553603,
+  "duration": 239.5027888888889,
+  "variableFrameIntervals": true,
+  "acceptance": {
+    "startAnchor": {
+      "pts": 0,
+      "boundary": "preCombat"
+    },
+    "endAnchor": {
+      "pts": 20925153,
+      "boundary": "waveCleared",
+      "wave": 1,
+      "note": "此帧中首波余下三只召唤物已离场。"
+    }
+  },
+  "outOfScope": [
+    {
+      "pts": 20970097,
+      "note": "战斗开始 2/2。"
+    },
+    {
+      "pts": 21553603,
+      "note": "录像最后一帧，风堇对第二波堕神之血·亚婆离的选技画面。"
+    }
+  ],
+  "buildSnapshot": {
+    "sourceSha256": "7363a288361423b5c2f92d23da1457e66c460dbddbb19449b5262b4fe383fed4",
+    "gameDataCommit": "957e082a26122ad5a9f41d7b7746a363c7fcef25",
+    "gameVersion": "4.7.0"
+  },
+  "targetEvidence": [
+    {
+      "operation": "a-archer-followup-far-left-eagle",
+      "frames": [
+        { "pts": 11493148, "detail": "小伊卡命中前，远左铁鹰的生命条长于近左铁鹰。" },
+        { "pts": 11641594, "detail": "追击命中前，被击破的特写目标生命条约为 82%。" },
+        { "pts": 11673134, "detail": "追击跳字 82567，总伤害 95867。" },
+        { "pts": 11736140, "detail": "回到全场后，两只被击破铁鹰的生命条都约为 68%。" }
+      ]
+    },
+    {
+      "operation": "a-third-eagle-offense",
+      "frames": [
+        { "pts": 11970080, "detail": "最左的铁鹰受到 2706 风化伤害。" },
+        { "pts": 12015085, "detail": "最左的铁鹰显示弱点击破恢复。" },
+        { "pts": 12060113, "detail": "技能名显示「划破夜空」。" },
+        { "pts": 12168089, "detail": "风堇受到 560 伤害。" }
+      ]
+    }
+  ],
+  "ahaActions": [
+    {
+      "wave": 1,
+      "cutInPts": 12915107,
+      "damagePts": 13005157,
+      "nextInputPts": 13095076,
+      "displayedTotalDamage": 48214,
+      "punchlineAfter": 25,
+      "firstReadableFrames": [
+        {
+          "pts": 12957075,
+          "entity": "sparkle",
+          "hpBefore": 6739,
+          "hpAfter": 6738
+        },
+        {
+          "pts": 12963065,
+          "entity": "enemy",
+          "displayedHit": 25375
+        },
+        {
+          "pts": 12970564,
+          "entity": "enemy",
+          "displayedCumulativeDamage": 48214
+        },
+        {
+          "pts": 12973605,
+          "entity": "hyacine",
+          "hpBefore": 7923,
+          "hpAfter": 7922
+        },
+        {
+          "pts": 12973605,
+          "entity": "enemy",
+          "displayedHit": 22838
+        },
+        {
+          "pts": 12981037,
+          "entity": "archer",
+          "hpBefore": 5434,
+          "hpAfter": 5433
+        },
+        {
+          "pts": 12984085,
+          "entity": "cerydra",
+          "hpBefore": 6441,
+          "hpAfter": 6440
+        }
+      ],
+      "unresolved": "逐段弹射顺序。HP 数字和伤害跳字的可读帧有不同显示延迟。"
+    }
+  ]
+}

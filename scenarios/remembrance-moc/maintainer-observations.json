@@ -1,0 +1,51 @@
+[
+  {
+    "id": "b-evey-second-action-attributes",
+    "source": {
+      "kind": "maintainerScreenshot",
+      "confirmedBoundary": "长夜进入第二动，尚未释放迷梦，流失，如露",
+      "relationToVideo": "对应录像首个迷梦，流失，如露选目标窗口。数值由维护者提供的属性面板读取。"
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "evernight:evey:1",
+      "windowKind": "target",
+      "label": "迷梦，流失，如露",
+      "occurrence": 1
+    },
+    "reads": [
+      { "metric": "hpWhite", "value": 1241 },
+      { "metric": "hpBonus", "value": 3358 },
+      { "metric": "critRatePercent", "value": 104.2 },
+      { "metric": "critDamagePercent", "value": 488.8 },
+      { "metric": "damageBonusPercent", "value": 130 },
+      { "metric": "damageBonusEffectPercent", "effect": "三相的因果", "value": 20 }
+    ]
+  },
+  {
+    "id": "b-netherwing-before-fourth-breath",
+    "source": {
+      "kind": "maintainerScreenshot",
+      "confirmedBoundary": "死龙第三次喷吐已经结算，第四次群攻尚未按下",
+      "relationToVideo": "对应录像 B 约 22 秒的 25% 继续窗口。面板生命值为整数显示。"
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "netherwing:1",
+      "windowOrigin": "chainTarget",
+      "occurrence": 3
+    },
+    "reads": [
+      { "metric": "hp", "value": 8499 },
+      { "metric": "maxHp", "value": 34000 },
+      { "metric": "atk", "value": 1524 },
+      { "metric": "def", "value": 1011 },
+      { "metric": "critRatePercent", "value": 102.6 },
+      { "metric": "critDamagePercent", "value": 371.9 },
+      { "metric": "spd", "value": 214 },
+      { "metric": "availableSkill", "value": "群攻" }
+    ]
+  }
+]
