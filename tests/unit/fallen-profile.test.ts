@@ -116,3 +116,28 @@ it('finishes the triggering attack before entering the shield ritual, which redu
   expect(regular).toBeCloseTo(elation! * 0.25, 6);
   expect(before - barrier()).toBeCloseTo(regular! + elation!, 6);
 });
+
+it('passes shield overflow into HP and applies the 35% loss before the next hit', () => {
+  const runtime = new BattleRuntime({ ...definition, profiles: definition.profiles.map(profile => profile.id !== 'test' ? profile : {
+    ...profile, skills: [{ id: 'probe', name: '破盾测试', category: 'basic', plan: view => {
+      const shield = view.modifiers.find(({ key }) => key === 'fallen-shield');
+      const amounts = shield ? [shield.hpShield! + 1000, 1] : [fallen.hp * 0.31];
+      return [{ kind: 'attack', attack: { actor: 'test', label: '破盾测试', category: 'basic', element: 'ice', trueDamage: true,
+        hits: amounts.map(flat => ({ targets: [fallen.id], flat })) } }];
+    } }],
+  }) });
+  const first = runtime.advance().window!;
+  runtime.submit(first.id, 'probe');
+  const next = runtime.advance().window!;
+  expect(next.actor).toBe('test');
+  expect(runtime.inspectEntity(fallen.id).resources.find(({ id }) => id === 'fallen-shield')?.value).toBeGreaterThan(0);
+  runtime.submit(next.id, 'probe');
+  runtime.advance();
+
+  const hits = runtime.history().filter(({ kind, label }) => kind === 'damage' && label === '破盾测试')
+    .map(({ detail }) => detail as DamageTrace);
+  const [, rupture, followUp] = hits;
+  expect(rupture!.hpBefore - rupture!.hpAfter).toBeCloseTo(1000);
+  expect(rupture!.hpAfter - followUp!.hpBefore).toBeCloseTo(fallen.hp * 0.35);
+  expect(followUp!.hpBefore - followUp!.hpAfter).toBeCloseTo(1);
+});
