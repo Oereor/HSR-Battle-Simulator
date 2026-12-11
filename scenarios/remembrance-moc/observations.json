@@ -819,6 +819,49 @@
     "note": "第一波清场时累计总伤 383810。画面中第四代死龙以 39% 进入第二波的焰息继续窗口，区间覆盖百分比取整误差。"
   },
   {
+    "id": "b-dragon-wave-two-breath-one",
+    "evidence": { "video": "remembrance-moc", "pts": 15592570 },
+    "anchor": { "wave": 2, "boundary": "inputOpened", "actor": "netherwing:4", "windowOrigin": "chainTarget", "occurrence": 2 },
+    "observations": [
+      { "metric": "waveActionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 238038 } },
+      { "metric": "hpRatio", "entity": "netherwing:4", "comparison": { "kind": "range", "min": 0.13, "max": 0.15 } },
+      { "metric": "counter:cyrene/recollection", "entity": "cyrene", "comparison": { "kind": "exact", "value": 7 } },
+      { "metric": "counter:memoria", "entity": "evernight", "comparison": { "kind": "exact", "value": 36 } }
+    ],
+    "note": "伤害计数在第二波重置。第一次喷吐后显示 238038、生命 14%。"
+  },
+  {
+    "id": "b-dragon-wave-two-before-explosion",
+    "evidence": { "video": "remembrance-moc", "pts": 15712475 },
+    "anchor": { "wave": 2, "boundary": "inputOpened", "actor": "netherwing:4", "label": "灼掠幽墟的晦翼·弹射 1", "occurrence": 1 },
+    "observations": [
+      { "metric": "waveActionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 501634 } }
+    ]
+  },
+  {
+    "id": "b-dragon-wave-two-explosion-total",
+    "evidence": { "video": "remembrance-moc", "pts": 15952528 },
+    "anchor": { "wave": 2, "boundary": "actionCompleted", "actor": "netherwing:4", "skill": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "waveActionDamage", "comparison": { "kind": "range", "min": 1289402, "max": 1315450 } },
+      { "metric": "present", "entity": "netherwing:4", "comparison": { "kind": "presence", "value": false } },
+      { "metric": "present", "entity": "fallen", "comparison": { "kind": "presence", "value": true } },
+      { "metric": "present", "entity": "sprout:1", "comparison": { "kind": "presence", "value": true } },
+      { "metric": "present", "entity": "sprout:2", "comparison": { "kind": "presence", "value": true } }
+    ],
+    "note": "录像总伤 1302426。弹射及暴击按总伤 1% 比较，另检查在场单位。"
+  },
+  {
+    "id": "b-aha-early-in-wave-two-order",
+    "evidence": { "video": "remembrance-moc", "pts": 15975006 },
+    "anchor": { "wave": 2, "boundary": "actionCompleted", "actor": "netherwing:4", "skill": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "remainingAV", "entity": "aha", "comparison": { "kind": "display", "format": "integerCeiling", "value": 5 } },
+      { "metric": "actionOrder", "comparison": { "kind": "partialOrder", "value": ["aha", "hyacine", "evernight:evey:4"] } }
+    ],
+    "note": "死龙引爆结束时阿哈卡片显示剩余 5 AV，随后先于风堇及长夜行动。"
+  },
+  {
     "id": "b-wave-two-aha-1-total",
     "evidence": {
       "video": "remembrance-moc",
@@ -830,8 +873,7 @@
       "boundary": "actionCompleted",
       "actor": "aha",
       "occurrence": 1,
-      "requestKind": "ability",
-      "skill": "fallback"
+      "skill": "natural-fallback"
     },
     "observations": [
       {
@@ -846,11 +888,144 @@
         "metric": "fieldResource:moc/30149/punchline",
         "comparison": {
           "kind": "exact",
-          "value": 40
+          "value": 0
         }
       }
     ],
-    "note": "阿哈卡片见 PTS 16038068，弹射见 PTS 16092065。胚芽跳字 22620、亚婆离跳字 28276。笑点仍为 40。"
+    "note": "阿哈卡片见 PTS 16038068，弹射见 PTS 16092065。胚芽跳字 22620、亚婆离跳字 28276。演出中仍显示 40，风堇等待选技时阿哈图标和笑点栏已消失。"
+  },
+  {
+    "id": "b-wave-two-hyacine-ultimate-ica-total",
+    "evidence": { "video": "remembrance-moc", "pts": 16830036 },
+    "anchor": { "wave": 2, "boundary": "actionCompleted", "actor": "ica:1", "requestKind": "extra", "occurrence": 1 },
+    "observations": [ { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 754408 } } ]
+  },
+  {
+    "id": "b-wave-two-hyacine-skill-ica-total",
+    "evidence": { "video": "remembrance-moc", "pts": 17347559 },
+    "anchor": { "wave": 2, "boundary": "actionCompleted", "actor": "ica:1", "requestKind": "extra", "occurrence": 2 },
+    "observations": [ { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 634837 } } ]
+  },
+  {
+    "id": "b-dragon-5-three-breaths",
+    "evidence": { "video": "remembrance-moc", "pts": 18112552 },
+    "anchor": { "wave": 2, "boundary": "inputOpened", "actor": "netherwing:5", "windowOrigin": "chainTarget", "occurrence": 3 },
+    "observations": [
+      { "metric": "waveActionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 767621 } },
+      { "metric": "counter:cyrene/recollection", "entity": "cyrene", "comparison": { "kind": "exact", "value": 12 } }
+    ]
+  },
+  {
+    "id": "b-dragon-5-explosion-total",
+    "evidence": { "video": "remembrance-moc", "pts": 18517536 },
+    "anchor": { "wave": 2, "boundary": "actionCompleted", "actor": "netherwing:5", "skill": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "range", "min": 2436876, "max": 2486106 } },
+      { "metric": "present", "entity": "sprout:1", "comparison": { "kind": "presence", "value": false } },
+      { "metric": "present", "entity": "sprout:2", "comparison": { "kind": "presence", "value": false } }
+    ],
+    "note": "引爆后总伤 2461491，两个胚芽同时段离场。遮挡的弹射目标以 1% 区间及在场性比较。"
+  },
+  {
+    "id": "b-demiurge-manual-attack-first-shield",
+    "evidence": { "video": "remembrance-moc", "pts": 19350047 },
+    "anchor": { "wave": 2, "boundary": "actionCompleted", "actor": "demiurge:1", "skill": "basic", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "range", "min": 106319, "max": 108465 } }
+    ],
+    "note": "录像总伤 107392，暴击候选按 1% 总伤范围检查。"
+  },
+  {
+    "id": "b-castorice-skill-with-first-shield",
+    "evidence": { "video": "remembrance-moc", "pts": 20234963 },
+    "anchor": { "wave": 2, "boundary": "actionCompleted", "actor": "castorice", "skill": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 11141 } }
+    ]
+  },
+  {
+    "id": "b-evey-4-first-wave-two-enhanced-total",
+    "evidence": { "video": "remembrance-moc", "pts": 20655067 },
+    "anchor": { "wave": 2, "boundary": "actionCompleted", "actor": "evernight:evey:4", "skill": "servant-skill", "occurrence": 1 },
+    "observations": [ { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 344407 } } ]
+  },
+  {
+    "id": "b-dragon-6-shield-explosion-total",
+    "evidence": { "video": "remembrance-moc", "pts": 22365045 },
+    "anchor": { "wave": 2, "boundary": "actionCompleted", "actor": "netherwing:6", "skill": "skill", "occurrence": 1 },
+    "observations": [ { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 351012 } } ]
+  },
+  {
+    "id": "b-wave-two-hyacine-after-dragon-6",
+    "evidence": { "video": "remembrance-moc", "pts": 22545029 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "inputOpened", "actor": "hyacine", "windowKind": "skill", "skill": "skill", "occurrence": 3 },
+    "observations": [
+      { "metric": "skillPoints", "comparison": { "kind": "exact", "value": 3 } },
+      { "metric": "actionOrder", "comparison": { "kind": "partialOrder", "value": ["fallen-spawn-event", "cyrene"] } },
+      { "metric": "remainingAV", "entity": "fallen-spawn-event", "comparison": { "kind": "display", "format": "integerCeiling", "value": 1 } },
+      { "metric": "remainingAV", "entity": "cyrene", "comparison": { "kind": "display", "format": "integerCeiling", "value": 16 } }
+    ],
+    "note": "第六代死龙引爆后，风堇选技。录像的行动条随后显示【破胞分生】剩 1 AV、昔涟剩 16 AV。"
+  },
+  {
+    "id": "b-wave-two-cyrene-after-second-spawn",
+    "evidence": { "video": "remembrance-moc", "pts": 23109010 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "inputOpened", "actor": "cyrene", "windowKind": "skill", "skill": "enhancedBasic", "occurrence": 2 },
+    "observations": [
+      { "metric": "present", "entity": "sprout:3", "comparison": { "kind": "presence", "value": true } },
+      { "metric": "present", "entity": "sprout:4", "comparison": { "kind": "presence", "value": true } }
+    ],
+    "note": "昔涟在第二批胚芽入场后选技。"
+  },
+  {
+    "id": "b-dragon-7-explosion-total",
+    "evidence": { "video": "remembrance-moc", "pts": 25357529 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "netherwing:7", "skill": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "range", "min": 1264630, "max": 1290178 } },
+      { "metric": "present", "entity": "sprout:3", "comparison": { "kind": "presence", "value": true } },
+      { "metric": "present", "entity": "sprout:4", "comparison": { "kind": "presence", "value": true } }
+    ],
+    "note": "引爆后显示总伤 1277404，两只胚芽仍在场。总伤按 1% 区间检查。"
+  },
+  {
+    "id": "b-wave-two-ica-before-hyacine-second-ultimate",
+    "evidence": { "video": "remembrance-moc", "pts": 26730048 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "ica:1", "requestKind": "extra", "occurrence": 4 },
+    "observations": [{ "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 825764 } }]
+  },
+  {
+    "id": "b-dragon-8-no-sprouts",
+    "evidence": { "video": "remembrance-moc", "pts": 27855023 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "inputOpened", "actor": "netherwing:8", "windowKind": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "present", "entity": "sprout:3", "comparison": { "kind": "presence", "value": false } },
+      { "metric": "present", "entity": "sprout:4", "comparison": { "kind": "presence", "value": false } }
+    ]
+  },
+  {
+    "id": "b-dragon-8-first-breath-total",
+    "evidence": { "video": "remembrance-moc", "pts": 27967500 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "inputOpened", "actor": "netherwing:8", "windowOrigin": "chainTarget", "occurrence": 1 },
+    "observations": [{ "metric": "waveActionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 17486 } }],
+    "note": "亚婆离为唯一目标，首喷可读普通单段跳字 1748，十段结算后总伤显示 17486。"
+  },
+  {
+    "id": "b-dragon-8-explosion-total",
+    "evidence": { "video": "remembrance-moc", "pts": 28755030 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "netherwing:8", "skill": "skill", "occurrence": 1 },
+    "observations": [{ "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 498968 } }]
+  },
+  {
+    "id": "b-wave-two-cyrene-before-cycle",
+    "evidence": { "video": "remembrance-moc", "pts": 28755030 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "inputOpened", "actor": "cyrene", "windowKind": "skill", "skill": "enhancedBasic", "occurrence": 3 },
+    "observations": [
+      { "metric": "remainingAV", "entity": "castorice", "comparison": { "kind": "display", "format": "integerCeiling", "value": 15 } },
+      { "metric": "remainingAV", "entity": "hyacine", "comparison": { "kind": "display", "format": "integerCeiling", "value": 15 } },
+      { "metric": "remainingAV", "entity": "fallen-spawn-event", "comparison": { "kind": "display", "format": "integerCeiling", "value": 16 } },
+      { "metric": "remainingAV", "entity": "aha", "comparison": { "kind": "display", "format": "integerCeiling", "value": 27 } }
+    ]
   },
   {
     "id": "b-wave-two-aha-2-total",
@@ -863,7 +1038,7 @@
       "phase": 1,
       "boundary": "actionCompleted",
       "actor": "aha",
-      "occurrence": 2,
+      "occurrence": 1,
       "requestKind": "ability",
       "skill": "fallback"
     },
@@ -884,7 +1059,26 @@
         }
       }
     ],
-    "note": "阿哈卡片见 PTS 29899477。亚婆离跳字 26000。笑点仍为 45。"
+    "note": "阿哈卡片见 PTS 29899477。亚婆离跳字 26000。PTS 30015025 中自然阿哈仍排队，显示 45 笑点和剩余 13 AV。"
+  },
+  {
+    "id": "b-dragon-9-shield-before-breath",
+    "evidence": { "video": "remembrance-moc", "pts": 31567540 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "inputOpened", "actor": "netherwing:9", "windowKind": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "hpShield:fallen-shield", "entity": "fallen", "comparison": { "kind": "range", "min": 199150, "max": 265535 } }
+    ],
+    "note": "首喷时屏障显示 7%。以初始屏障 3319181.38378 为基数，区间覆盖相邻显示值。"
+  },
+  {
+    "id": "b-dragon-9-shield-break",
+    "evidence": { "video": "remembrance-moc", "pts": 32405968 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "netherwing:9", "skill": "skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "hpRatio", "entity": "fallen", "comparison": { "kind": "display", "format": "percentTruncated", "value": 8 } },
+      { "metric": "present", "entity": "fallen-break-event", "comparison": { "kind": "presence", "value": false } }
+    ],
+    "note": "第九代死龙引爆后，屏障消失，第一阶段首领仍显示 8% HP。"
   },
   {
     "id": "b-first-phase-depleted",
@@ -911,6 +1105,15 @@
       }
     ],
     "note": "同一首领第一阶段显示 0% HP。后续画面明确进入第二阶段。"
+  },
+  {
+    "id": "b-wave-two-final-evey-total",
+    "evidence": { "video": "remembrance-moc", "pts": 33481445 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "evernight:evey:8", "skill": "servant-skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 1509437 } },
+      { "metric": "hp", "entity": "fallen", "comparison": { "kind": "exact", "value": 0 } }
+    ]
   },
   {
     "id": "b-second-phase-entered",

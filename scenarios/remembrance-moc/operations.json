@@ -289,7 +289,183 @@
         { "id": "b-dragon-4-before-evey-4", "pts": 14469021, "kind": "choice", "window": { "kind": "avTie" }, "selectedActor": "netherwing:4" },
         { "id": "b-dragon-4-first-breath", "pts": 14503558, "kind": "choice", "window": { "kind": "skill", "actor": "netherwing:4" }, "selected": "skill" },
         { "id": "b-dragon-4-second-breath", "pts": 14742073, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:4", "origin": "chainTarget" }, "selected": "continue" },
-        { "id": "b-dragon-4-third-breath", "pts": 14913060, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:4", "origin": "chainTarget" }, "selected": "continue" }
+        { "id": "b-dragon-4-third-breath", "pts": 14913060, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:4", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-4-first-wave-two-breath", "pts": 15345078, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:4", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-4-second-wave-two-breath", "pts": 15592570, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:4", "origin": "chainTarget" }, "selected": "continue" }
+      ]
+    },
+    {
+      "label": "灼掠幽墟的晦翼·弹射 1",
+      "actor": "netherwing:4",
+      "selections": ["fallen", "sprout:1", "sprout:2", "fallen", "sprout:1", "fallen"],
+      "note": "跨波引爆候选。录像逐发目标被遮挡，按出伤合计与三只敌人均在场核对。",
+      "afterChoices": [
+        { "id": "b-close-dragon-4", "pts": 15997523, "kind": "choice", "window": { "kind": "postAction", "actor": "netherwing:4" }, "selected": "continue" }
+      ]
+    },
+    {
+      "label": "阿哈自然行动·弹射 1·阵营",
+      "actor": "aha",
+      "selections": ["no", "fallen", "no", "sprout:1", "no", "sprout:2", "yes", "hyacine", "no", "sprout:1", "no", "sprout:2", "no", "fallen", "no", "sprout:1", "no", "sprout:2", "yes", "evernight:evey:4"],
+      "note": "录像总伤与跳字约束六次胚芽、两次亚婆离命中。末次候选命中长夜，保留录像中长夜在后续行动条上先于长夜月的顺序。",
+      "afterChoices": [
+        { "id": "b-close-wave-two-first-aha", "pts": 16164039, "kind": "choice", "window": { "kind": "postAction", "actor": "aha" }, "selected": "continue" },
+        { "id": "b-close-ica-after-wave-two-aha", "pts": 16164039, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "b-wave-two-first-hyacine-ultimate", "pts": 16290080, "kind": "ultimate", "window": { "kind": "skill", "actor": "hyacine" }, "actor": "hyacine", "skill": "ultimate" },
+        { "id": "b-wave-two-first-hyacine-skill", "pts": 16972521, "kind": "choice", "window": { "kind": "skill", "actor": "hyacine" }, "selected": "skill" },
+        { "id": "b-wave-two-first-castorice-ultimate", "pts": 17347559, "kind": "ultimate", "window": { "kind": "postAction", "actor": "hyacine" }, "actor": "castorice", "skill": "ultimate" },
+        { "id": "b-close-wave-two-first-hyacine-skill", "pts": 17347559, "kind": "choice", "window": { "kind": "postAction", "actor": "hyacine" }, "selected": "continue" },
+        { "id": "b-dragon-5-first-breath", "pts": 17572541, "kind": "choice", "window": { "kind": "skill", "actor": "netherwing:5" }, "selected": "skill" },
+        { "id": "b-dragon-5-second-breath", "pts": 17775047, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:5", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-5-third-breath", "pts": 17910064, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:5", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-5-fourth-breath", "pts": 18112552, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:5", "origin": "chainTarget" }, "selected": "continue" }
+      ]
+    },
+    {
+      "label": "灼掠幽墟的晦翼·弹射 1",
+      "actor": "netherwing:5",
+      "selections": ["sprout:1", "sprout:2"],
+      "note": "两只胚芽均在爆炸中离场，亚婆离随后展开屏障。此处选取两个胚芽先中弹，余下仅亚婆离可选。",
+      "afterChoices": [
+        { "id": "b-cyrene-third-ultimate", "pts": 18765057, "kind": "ultimate", "window": { "kind": "postAction", "actor": "netherwing:5" }, "actor": "cyrene", "skill": "enhancedUltimate" },
+        { "id": "b-close-dragon-5", "pts": 18765057, "kind": "choice", "window": { "kind": "postAction", "actor": "netherwing:5" }, "selected": "continue" },
+        { "id": "b-demiurge-first-manual-attack", "pts": 19065048, "kind": "choice", "window": { "kind": "skill", "actor": "demiurge:1" }, "selected": "basic" }
+      ]
+    },
+    {
+      "label": "花与箭的舞曲 · 第 1 段 · fallen · 暴击",
+      "actor": "demiurge:1",
+      "occurrence": 1,
+      "selections": ["yes", "no", "no", "no", "no", "no", "no"],
+      "note": "首领单目标七段的暴击候选，用于继续核查屏障时段。各段暴击尚未辨认。",
+      "afterChoices": [
+        { "id": "b-wave-two-cyrene-first-basic", "pts": 19582480, "kind": "choice", "window": { "kind": "skill", "actor": "cyrene" }, "selected": "enhancedBasic" },
+        { "id": "b-wave-two-cyrene-first-basic-target", "pts": 19582480, "kind": "choice", "window": { "kind": "target", "actor": "cyrene" }, "selected": "fallen" }
+      ]
+    },
+    {
+      "label": "向着爱与明天♪ · 第 1 段 · fallen · 暴击",
+      "actor": "cyrene",
+      "occurrence": 1,
+      "selections": ["no", "no", "no"],
+      "note": "按屏障时段的单目标分段保存候选。",
+      "afterChoices": [
+        { "id": "b-wave-two-castorice-first-natural-skill", "pts": 20189985, "kind": "choice", "window": { "kind": "skill", "actor": "castorice" }, "selected": "skill" },
+        { "id": "b-wave-two-castorice-first-natural-skill-target", "pts": 20189985, "kind": "choice", "window": { "kind": "target", "actor": "castorice" }, "selected": "fallen" },
+        { "id": "b-wave-two-evey-4-before-evernight", "pts": 20279999, "kind": "choice", "window": { "kind": "target", "actor": "evernight:evey:4" }, "selected": "fallen" },
+        { "id": "b-close-evey-4", "pts": 20655067, "kind": "choice", "window": { "kind": "postAction", "actor": "evernight:evey:4" }, "selected": "continue" },
+        { "id": "b-wave-two-second-castorice-ultimate", "pts": 20655067, "kind": "ultimate", "window": { "kind": "skill", "actor": "evernight" }, "actor": "castorice", "skill": "ultimate" },
+        { "id": "b-wave-two-evernight-first-natural-skill", "pts": 20997053, "kind": "choice", "window": { "kind": "skill", "actor": "evernight" }, "selected": "skill" },
+        { "id": "b-wave-two-evey-5-enhanced-target", "pts": 21330027, "kind": "choice", "window": { "kind": "target", "actor": "evernight:evey:5" }, "selected": "fallen" },
+        { "id": "b-dragon-6-first-breath", "pts": 21532560, "kind": "choice", "window": { "kind": "skill", "actor": "netherwing:6" }, "selected": "skill" },
+        { "id": "b-dragon-6-second-breath", "pts": 21645042, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:6", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-6-third-breath", "pts": 21825060, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:6", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-6-fourth-breath", "pts": 21960057, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:6", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-wave-two-next-hyacine-skill", "pts": 22545029, "kind": "choice", "window": { "kind": "skill", "actor": "hyacine" }, "selected": "skill" },
+        { "id": "b-wave-two-cyrene-second-basic", "pts": 23109010, "kind": "choice", "window": { "kind": "skill", "actor": "cyrene" }, "selected": "enhancedBasic" },
+        { "id": "b-wave-two-cyrene-second-basic-target", "pts": 23109010, "kind": "choice", "window": { "kind": "target", "actor": "cyrene" }, "selected": "fallen" }
+      ]
+    },
+    {
+      "label": "向着爱与明天♪ · 第 1 段 · fallen · 暴击",
+      "actor": "cyrene",
+      "occurrence": 2,
+      "selections": ["no", "no", "no", "no", "no", "no", "no"],
+      "note": "第二批胚芽在此攻击前入场。七次分段暴击采用候选。",
+      "afterChoices": [
+        { "id": "b-cyrene-fourth-ultimate", "pts": 23557532, "kind": "ultimate", "window": { "kind": "postAction", "actor": "cyrene" }, "actor": "cyrene", "skill": "enhancedUltimate" },
+        { "id": "b-close-cyrene-second-basic", "pts": 23557532, "kind": "choice", "window": { "kind": "postAction", "actor": "cyrene" }, "selected": "continue" },
+        { "id": "b-demiurge-second-manual-attack", "pts": 23671477, "kind": "choice", "window": { "kind": "skill", "actor": "demiurge:1" }, "selected": "basic" }
+      ]
+    },
+    {
+      "label": "花与箭的舞曲 · 第 1 段 · fallen · 暴击",
+      "actor": "demiurge:1",
+      "occurrence": 2,
+      "selections": ["no", "no", "no", "sprout:3", "no", "sprout:4", "yes", "fallen", "no", "sprout:3", "yes", "sprout:4", "yes", "fallen", "no"],
+      "note": "覆盖第二次手动攻击及场上三目标。暴击与弹射次序仍待确认。",
+      "afterChoices": [
+        { "id": "b-wave-two-castorice-second-natural-skill", "pts": 24007558, "kind": "choice", "window": { "kind": "skill", "actor": "castorice" }, "selected": "skill" },
+        { "id": "b-wave-two-castorice-second-natural-target", "pts": 24007558, "kind": "choice", "window": { "kind": "target", "actor": "castorice" }, "selected": "fallen" },
+        { "id": "b-wave-two-third-castorice-ultimate", "pts": 24255032, "kind": "ultimate", "window": { "kind": "postAction", "actor": "castorice" }, "actor": "castorice", "skill": "ultimate" },
+        { "id": "b-close-castorice-second-natural-skill", "pts": 24255032, "kind": "choice", "window": { "kind": "postAction", "actor": "castorice" }, "selected": "continue" },
+        { "id": "b-dragon-7-first-breath", "pts": 24457540, "kind": "choice", "window": { "kind": "skill", "actor": "netherwing:7" }, "selected": "skill" },
+        { "id": "b-dragon-7-second-breath", "pts": 24570042, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:7", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-7-third-breath", "pts": 24682548, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:7", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-7-fourth-breath", "pts": 24907533, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:7", "origin": "chainTarget" }, "selected": "continue" }
+      ]
+    },
+    {
+      "label": "灼掠幽墟的晦翼·弹射 1",
+      "actor": "netherwing:7",
+      "selections": ["sprout:3", "sprout:4", "sprout:3", "sprout:4", "fallen", "fallen"],
+      "note": "此弹射候选保留两只胚芽的攻击与治疗、小伊卡击杀回能，以及第九代死龙引爆后首领仍存活的顺序。总伤与剩余生命依独立观测报告差异。",
+      "afterChoices": [
+        { "id": "b-wave-two-evernight-second-natural-skill", "pts": 25357529, "kind": "choice", "window": { "kind": "skill", "actor": "evernight" }, "selected": "skill" },
+        { "id": "b-wave-two-evey-6-enhanced-target", "pts": 25695029, "kind": "choice", "window": { "kind": "target", "actor": "evernight:evey:6" }, "selected": "fallen" },
+        { "id": "b-sprout-wave-two-tie", "pts": 26032519, "kind": "choice", "window": { "kind": "avTie" }, "selectedActor": "sprout:3", "source": "candidateRandom" },
+        { "id": "b-sprout-wave-two-bite", "pts": 26032519, "kind": "choice", "window": { "kind": "enemy", "actor": "sprout:3" }, "selected": "bite", "source": "enemy" },
+        { "id": "b-sprout-wave-two-heal", "pts": 26194525, "kind": "choice", "window": { "kind": "enemy", "actor": "sprout:4" }, "selected": "heal", "source": "enemy" },
+        { "id": "b-wave-two-third-hyacine-skill", "pts": 26392563, "kind": "choice", "window": { "kind": "skill", "actor": "hyacine" }, "selected": "skill" },
+        { "id": "b-close-ica-healing-after-third-hyacine-skill", "pts": 26617543, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "b-wave-two-second-hyacine-ultimate", "pts": 26842547, "kind": "ultimate", "window": { "kind": "postAction", "actor": "ica:1" }, "actor": "hyacine", "skill": "ultimate" },
+        { "id": "b-close-ica-attack-after-third-hyacine-skill", "pts": 26842547, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "b-close-wave-two-second-hyacine-ultimate", "pts": 27292518, "kind": "choice", "window": { "kind": "postAction", "actor": "hyacine" }, "selected": "continue" },
+        { "id": "b-close-ica-healing-after-second-hyacine-ultimate", "pts": 27405003, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "b-wave-two-fourth-castorice-ultimate", "pts": 27630059, "kind": "ultimate", "window": { "kind": "postAction", "actor": "ica:1" }, "actor": "castorice", "skill": "ultimate" },
+        { "id": "b-close-ica-attack-after-second-hyacine-ultimate", "pts": 27630059, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "b-dragon-8-first-breath", "pts": 27855023, "kind": "choice", "window": { "kind": "skill", "actor": "netherwing:8" }, "selected": "skill" },
+        { "id": "b-dragon-8-second-breath", "pts": 27967500, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:8", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-8-third-breath", "pts": 28192530, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:8", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-8-fourth-breath", "pts": 28305023, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:8", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-wave-two-cyrene-third-basic", "pts": 28755030, "kind": "choice", "window": { "kind": "skill", "actor": "cyrene" }, "selected": "enhancedBasic" },
+        { "id": "b-wave-two-cyrene-third-basic-target", "pts": 28755030, "kind": "choice", "window": { "kind": "target", "actor": "cyrene" }, "selected": "fallen" }
+      ]
+    },
+    {
+      "label": "向着爱与明天♪ · 第 1 段 · fallen · 暴击",
+      "actor": "cyrene",
+      "occurrence": 3,
+      "selections": ["no", "no", "no"],
+      "note": "单首领三段暴击候选。",
+      "afterChoices": [
+        { "id": "b-cyrene-fifth-ultimate", "pts": 29206506, "kind": "ultimate", "window": { "kind": "postAction", "actor": "cyrene" }, "actor": "cyrene", "skill": "enhancedUltimate" },
+        { "id": "b-close-cyrene-third-basic", "pts": 29206506, "kind": "choice", "window": { "kind": "postAction", "actor": "cyrene" }, "selected": "continue" },
+        { "id": "b-demiurge-third-manual-attack", "pts": 29317539, "kind": "choice", "window": { "kind": "skill", "actor": "demiurge:1" }, "selected": "basic" }
+      ]
+    },
+    {
+      "label": "花与箭的舞曲 · 第 1 段 · fallen · 暴击",
+      "actor": "demiurge:1",
+      "occurrence": 3,
+      "selections": ["no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no"],
+      "note": "同一终结技后的手动攻击和故事额外攻击各七段，单目标暴击为候选。"
+    },
+    {
+      "label": "要有笑声·弹射 1·阵营",
+      "actor": "aha",
+      "selections": ["no", "no", "no", "no", "no", "no", "no", "yes", "evernight", "yes", "evernight", "yes", "evernight"],
+      "note": "固定轮次演出中可辨认亚婆离受到七次命中。三次我方命中的目标仍是候选。",
+      "afterChoices": [
+        { "id": "b-close-aha-fixed-wave-two", "pts": 30015025, "kind": "choice", "window": { "kind": "postAction", "actor": "aha" }, "selected": "continue" },
+        { "id": "b-close-ica-healing-after-aha-fixed-wave-two", "pts": 30015025, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "b-wave-two-fourth-hyacine-skill", "pts": 30105022, "kind": "choice", "window": { "kind": "skill", "actor": "hyacine" }, "selected": "skill" },
+        { "id": "b-close-wave-two-fourth-hyacine-skill", "pts": 30330020, "kind": "choice", "window": { "kind": "postAction", "actor": "hyacine" }, "selected": "continue" },
+        { "id": "b-close-ica-healing-after-fourth-hyacine-skill", "pts": 30330020, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "b-wave-two-evernight-ultimate", "pts": 30555008, "kind": "ultimate", "window": { "kind": "postAction", "actor": "ica:1" }, "actor": "evernight", "skill": "ultimate" },
+        { "id": "b-close-ica-attack-after-fourth-hyacine-skill", "pts": 30555008, "kind": "choice", "window": { "kind": "postAction", "actor": "ica:1" }, "selected": "continue" },
+        { "id": "b-wave-two-evey-7-enhanced-target", "pts": 31005010, "kind": "choice", "window": { "kind": "target", "actor": "evernight:evey:7" }, "selected": "fallen" },
+        { "id": "b-wave-two-fifth-castorice-ultimate", "pts": 31342537, "kind": "ultimate", "window": { "kind": "postAction", "actor": "evernight:evey:7" }, "actor": "castorice", "skill": "ultimate" },
+        { "id": "b-close-wave-two-evey-7-enhanced", "pts": 31342537, "kind": "choice", "window": { "kind": "postAction", "actor": "evernight:evey:7" }, "selected": "continue" },
+        { "id": "b-dragon-9-first-breath", "pts": 31567540, "kind": "choice", "window": { "kind": "skill", "actor": "netherwing:9" }, "selected": "skill" },
+        { "id": "b-dragon-9-second-breath", "pts": 31680036, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:9", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-9-third-breath", "pts": 31792510, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:9", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-9-fourth-breath", "pts": 31905012, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:9", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-wave-two-castorice-after-shield-break", "pts": 32580032, "kind": "choice", "window": { "kind": "skill", "actor": "castorice" }, "selected": "skill" },
+        { "id": "b-wave-two-castorice-after-shield-break-target", "pts": 32580032, "kind": "choice", "window": { "kind": "target", "actor": "castorice" }, "selected": "fallen" },
+        { "id": "b-wave-two-evernight-after-shield-break", "pts": 32917509, "kind": "choice", "window": { "kind": "skill", "actor": "evernight" }, "selected": "skill" },
+        { "id": "b-wave-two-evey-8-final-target", "pts": 33142536, "kind": "choice", "window": { "kind": "target", "actor": "evernight:evey:8" }, "selected": "fallen" },
+        { "id": "b-close-wave-two-evey-8-final-attack", "pts": 33481445, "kind": "choice", "window": { "kind": "postAction", "actor": "evernight:evey:8" }, "selected": "continue" }
       ]
     }
   ],

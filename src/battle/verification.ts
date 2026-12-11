@@ -198,8 +198,10 @@ function snapshotMetrics(snapshot: BattleSnapshot): SimulationPoint['metrics'] {
       { metric: 'toughness', entity, value: toughness },
       ...Object.entries(counters).map(([key, value]) => ({ metric: `counter:${key}`, entity, value })),
     ]),
-    ...snapshot.modifiers.filter(({ visible }) => visible !== false)
-      .map(({ key, holder, stacks }) => ({ metric: `effect:${key}`, entity: holder, value: stacks ?? 1 })),
+    ...snapshot.modifiers.filter(({ visible }) => visible !== false).flatMap(({ key, holder, stacks, hpShield }) => [
+      { metric: `effect:${key}`, entity: holder, value: stacks ?? 1 },
+      ...(hpShield === undefined ? [] : [{ metric: `hpShield:${key}`, entity: holder, value: hpShield }]),
+    ]),
   ];
 }
 

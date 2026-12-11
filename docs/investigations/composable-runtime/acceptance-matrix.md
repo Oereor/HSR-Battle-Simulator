@@ -12,9 +12,9 @@
 | 5 | 抽帧、证据索引、语义差分和限额随机分支检查已实现。一段部分录像可以独立于完整回放保存。 |
 | 6 | 新角色、装备、第二波与场地的证据和边界登记在本目录。 |
 | 7 | 实现录像用的核心角色、独立忆灵、多段攻击、特殊资源及主动离场。具体上限和证据缺口见下表。 |
-| 8 | 可从第一波推进至第二波第二阶段入场。死龙有受保护攻击后的跨波继续窗口。亚婆离的锁血、胚芽、召唤行动及血脑屏障分别结算。 |
-| 9 | A 的候选推进到第一波清除，保留一项显示差异。B 的候选推进到第二波第一处焰息继续窗口，跨波生命仍有差异。 |
-| 10 | 两套种子路径均到达裁定终点并严格重放。录像 B 的阶段二入场仍待对齐。 |
+| 8 | 可从第一波推进至第二波第二阶段入场。死龙在换波治疗后续喷，普通单位与轮次倒计时重置行动值。每波首轮 150 AV，后续轮次 100 AV。亚婆离的锁血、胚芽、召唤行动及血脑屏障分别结算。 |
+| 9 | 两套录像输入均有候选路径到达裁定终点。A 保留一项整数显示差异。B 按录像完成破盾后的行动并由第八代长夜触发第二阶段入场，保留伤害与生命差异。 |
+| 10 | 两套种子路径和 B 的全程观察候选均到达裁定终点，且导出、导入后字节一致。 |
 
 ## 已实现范围与限制
 
@@ -40,14 +40,17 @@
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A 默认敌方策略 | 86 | 1 | 0 | 0 | 0 | 30 |
 | A 按录像指定敌方技能，随机预算 40 | 90 | 1 | 26 | 0 | 0 | 0 |
-| B 随机预算 160 | 31 | 4 | 59 | 1 | 0 | 9 |
+| B 按录像指定敌方技能，随机预算 256 | 31 | 19 | 99 | 1 | 0 | 0 |
+| B 全程候选严格回放 | 130 | 19 | 0 | 1 | 0 | 0 |
 
 - A 最早数值差异在 `70.90080 s`，PTS `6381072`，Trace `969`。小伊卡首个群攻总伤显示 `129094`，模拟 `129093.247812`。指定远左铁鹰的实机技能 `402201001` 后，两次阿哈总伤 `48214`、`105482`，最后的无限剑制 `412836`、刻律德菈终结技 `200279` 和 Archer 最后一击 `339516` 均有相容读数。首波清除在 PTS `20925153`、Trace `4242`。随机受击影响的两次小伊卡伤害按 0.5% 区间核对。第二波画面见原片索引。 [录像观测](../../../scenarios/archer-moc/observations.json)
-- B 最早数值差异在 `99.45022 s`，PTS `8950520`，Trace `4966`。小伊卡总伤显示 `268173`，模拟 `260724.250436`。该行动结束的新蕊显示 90%，模拟为 `30686.14 / 34000`。第二次长夜月终结技显示 `376312`，模拟 `340430.105762`。第四代死龙三次焰息累计 `95646`、`219214`、`383810` 对齐，清波的诊断分支中德谬歌总伤 `896271.196063` 超出录像 `816318` 的 1% 范围。第二波首次继续窗口是 Trace `6963`，同一只死龙显示生命 39%，模拟为 25%；生命差异改变下一次焰息是否自动引爆。仍缺亚婆离第一阶段至入场终点的录像输入重放。 [录像观测](../../../scenarios/remembrance-moc/observations.json)
+- B 最早数值差异在 `99.45022 s`，PTS `8950520`，Trace `4964`。小伊卡总伤显示 `268173`，模拟 `260724.250436`。第四代死龙换波续喷时显示生命 39%，模拟约 36.14%。两边均再喷两次并主动引爆。 [录像观测](../../../scenarios/remembrance-moc/observations.json)
+- B 的 PTS `22545029` 对应 Trace `11053`。第六代死龙引爆后风堇选技，【破胞分生】和昔涟分别显示 1、16 AV，模拟实算 0.522、15.537 AV。保留【衰腐】的减速后，第二波固定阿哈在累计 AV `244.69697` 触发，距换波恰好 150 AV。自然阿哈的 45 笑点保留。录像固定演出总伤 `182004`，模拟敌方总伤约 `159868.76`。 [录像观测](../../../scenarios/remembrance-moc/observations.json)
+- 第八代死龙首喷显示 `17486`，模拟 `17486.87767`，见 PTS `27967500`、Trace `14082`。第九代死龙首喷时屏障显示 7%，全程候选实算约 7.53%。引爆后录像本体显示 8% HP，模拟约 5.50%（Trace `15692`），随后均由第八代长夜耗尽第一阶段生命。阶段二入场对应 PTS `33570033`、Trace `16200`，场景终点为 Trace `16202`。 [录像观测](../../../scenarios/remembrance-moc/observations.json)
 
-两套种子回放均通过 Schema 2 的导出、导入与字节一致性复核。A（`wave-one-10`）提交第一波清除，78 个输入、3621 条 Trace。B（`remembrance-11`）提交第二波第二阶段入场，106 个输入、15426 条 Trace。录像差分覆盖状况见上表。
+种子回放 A（`wave-one-10`）提交第一波清除，78 个输入、3621 条 Trace。种子回放 B（`remembrance-18`）提交第二波第二阶段入场，121 个输入、15055 条 Trace。B 的全程观察候选选定各处未知随机输入，282 个输入、16202 条 Trace。三条回放都以 Schema 2 严格重放并通过字节一致性校验。
 
-冻结安装、类型检查、Lint、253 项测试、Headless 和网页构建、两套配装的再生成校验、三个伤害 CLI 示例均通过。本地浏览器验证了场景切换、游戏观察输入和历史死龙面板。实机截帧经 OpenCV 解码与源 PTS 对照。 [录像工具说明](video-verification.md)
+冻结安装、类型检查、Lint、259 项测试、Headless 和网页构建、两套配装的再生成校验、三个伤害 CLI 示例均通过。此前本地浏览器验证了场景切换、游戏观察输入和历史死龙面板。实机截帧经 OpenCV 解码与源 PTS 对照。 [录像工具说明](video-verification.md)
 
 ## 复现入口
 
@@ -55,4 +58,4 @@
 - `node --experimental-transform-types scripts/extract-wave-one.mjs --scenario archer --check`，记忆队以 `--scenario remembrance` 执行同一检查。
 - `pnpm damage examples/basic-damage.json`、`pnpm damage examples/additional-damage.json`、`pnpm damage examples/bleed.json`。
 - `node examples/wave-one.mjs --scenario archer-moc --auto` 及 `--scenario remembrance-moc --auto`。用 `--out` 导出种子回放，用相同场景的 `--auto --load` 严格重放并再次导出。
-- `node scripts/verify-scenario.mjs archer-moc`，`node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40`，`node scripts/verify-scenario.mjs remembrance-moc --branches 160`。 [验证工具](video-verification.md)
+- `node scripts/verify-scenario.mjs archer-moc`，`node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40`，`node scripts/verify-scenario.mjs remembrance-moc --steer-enemies --branches 256`。 [验证工具](video-verification.md)
