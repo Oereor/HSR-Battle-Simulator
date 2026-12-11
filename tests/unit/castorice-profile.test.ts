@@ -85,6 +85,15 @@ describe('遐蝶与死龙', () => {
     expect(av).toBeCloseTo(10_000 / (95 * (1 - 0.08 + 0.4)));
   });
 
+  it('战技消耗生命，在没有战技点时仍可施放', () => {
+    const opening = castoriceEntry(data, servant, false);
+    const battle = new BattleRuntime({ ...scenario(opening), points: 0 });
+    select(battle, 'skill', data.id);
+    select(battle, 'target', data.id);
+    expect(battle.advance().points).toBe(0);
+    expect(state(battle, data.id).hp).toBeCloseTo(state(battle, data.id).maxHp * 0.7, 9);
+  });
+
   it('在未召唤死龙时记录开场新蕊、实际扣血和单次治疗折算上限', () => {
     const battle = new BattleRuntime(scenario([
       ...castoriceEntry(data, servant, false),

@@ -382,9 +382,10 @@ export function castoriceProfiles(data: PlayerData, servant: ServantData, worldL
   const ultimate = skill(data, 'ultimate');
   const dragonBasic = servantSkill(servant, '1140701');
   const dragonSkill = servantSkill(servant, '1140702');
-  const cost = (row: SkillData) => row.cost === undefined || row.cost < 0 ? 1 : row.cost;
+  const cost = (row: SkillData) => Math.max(0, row.cost ?? 0);
   function pay(row: SkillData): Step[] {
-    return [{ kind: 'points', actor: data.id, amount: -cost(row) }];
+    const points = cost(row);
+    return points > 0 ? [{ kind: 'points', actor: data.id, amount: -points }] : [];
   }
   return [{
     id: data.id,
