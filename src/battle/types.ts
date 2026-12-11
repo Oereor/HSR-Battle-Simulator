@@ -83,6 +83,7 @@ export interface Modifier {
   readonly stacks?: number;
   readonly blocksAction?: boolean;
   readonly immuneToControl?: boolean;
+  readonly dispellable?: false;
   readonly breakEffect?: BreakOrigin;
   readonly hpFloorRatio?: number;
   readonly hpShield?: number;

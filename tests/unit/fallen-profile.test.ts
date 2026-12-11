@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { countEnemyOccupants } from '../../src/battle/formation.js';
 import { fallenOpening, fallenProfiles } from '../../src/battle/profiles/fallen.js';
 import { enemyDefinition } from '../../src/battle/profiles/enemies.js';
+import { cleanDebuffs } from '../../src/battle/profiles/allies/shared.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import stage from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
 import type { EnemyData } from '../../src/battle/scene-types.js';
@@ -10,6 +11,7 @@ import type { BattleDefinition, DamageTrace } from '../../src/battle/types.js';
 const wave = stage.waves[1]!;
 const fallen = wave.enemies![0] as EnemyData;
 const sprout = wave.summons![0] as EnemyData;
+const summonEvent = wave.summonEvent!;
 const definition: BattleDefinition = {
   id: 'fallen-phase-one', version: 'test', points: 3, pointLimit: 5, enemyCapacity: 5,
   entities: [
@@ -30,7 +32,7 @@ const definition: BattleDefinition = {
         element: 'quantum', elationDamage, hits: [{ targets: [fallen.id], flat: 1000, crit: false }] },
     })),
   }] }],
-  opening: fallenOpening(fallen, sprout, wave.summonEvent.speed),
+  opening: fallenOpening(fallen, sprout, summonEvent.speed),
 };
 
 it('creates two distinct sprouts and an independent summon action without using an enemy slot', () => {
@@ -49,7 +51,10 @@ it('creates two distinct sprouts and an independent summon action without using 
 it('can steer a sprout to attack instead of healing when both skills have valid targets', () => {
   const [ally, ...enemies] = definition.entities;
   const battle = new BattleRuntime({ ...definition, enemySteering: true,
-    entities: [{ ...ally!, initialAgRatio: 1, stats: { ...ally!.stats, spd: { mode: 'total', effective: 100 } } }, ...enemies],
+    entities: [{ ...ally!, initialAgRatio: 1, stats: { ...ally!.stats,
+      spd: { mode: 'split', white: 100, convertible: 100, converted: 0 } } }, ...enemies],
+    profiles: definition.profiles.map(profile => profile.id === ally!.profile ? { ...profile,
+      skills: [{ id: 'wait', name: '等待', category: 'basic', plan: () => [] }] } : profile),
   });
   const tied = battle.advance();
   expect(tied.window?.kind).toBe('avTie');
@@ -58,8 +63,26 @@ it('can steer a sprout to attack instead of healing when both skills have valid 
   expect(choice.window).toMatchObject({ kind: 'enemy', actor: 'sprout:1', aiOptions: ['heal'] });
   expect(choice.window?.options.map(({ id }) => id)).toEqual(['heal', 'bite']);
   battle.submit(choice.window!.id, 'bite');
-  battle.advance();
+  const attacked = battle.advance();
+  expect(attacked.status, attacked.diagnostic).toBe('waiting');
   expect(battle.history().some(({ context, label }) => context.actor === 'sprout:1' && label === '拔芽击仔')).toBe(true);
+  const slow = attacked.modifiers.find(({ key, holder }) => key === 'sprout-slow' && holder === ally!.id);
+  expect(slow).toMatchObject({ dispellable: false, lifetime: { turns: 3 } });
+  expect(cleanDebuffs(attacked, ally!.id, 'debuff', 1).map(step => step.kind === 'removeModifier' && step.id))
+    .toEqual([expect.stringContaining('fallen-corrosion')]);
+  let snapshot = attacked;
+  for (const remaining of [2, 1, 0]) {
+    for (let steps = 0; snapshot.window?.actor !== ally!.id && steps < 20; steps++) {
+      const { window } = snapshot;
+      if (!window) throw new Error(snapshot.diagnostic ?? snapshot.status);
+      battle.submit(window.id, window.kind === 'enemy' ? 'heal' : window.options[0]!.id);
+      snapshot = battle.advance();
+    }
+    expect(snapshot.window).toMatchObject({ kind: 'skill', actor: ally!.id });
+    battle.submit(snapshot.window!.id, 'wait');
+    snapshot = battle.advance();
+    expect(snapshot.modifiers.find(({ id }) => id === slow?.id)?.lifetime?.turns ?? 0).toBe(remaining);
+  }
 });
 
 it('finishes the triggering attack before entering the shield ritual, which reduces ordinary hits only', () => {

@@ -142,7 +142,7 @@ function sproutSkills(boss: EnemyData, sprout: EnemyData): readonly Skill[] {
           const stacks = Math.min((slow?.stacks ?? 0) + 1, param(bite, 7));
           return [buff(latest, actor, 'sprout-slow', '衰腐', target,
             [{ stat: 'spd', amount: -stacks * param(bite, 4), operation: 'whiteRatio' }],
-            { stacks, lifetime: duration(latest, target, param(bite, 6)), values: { debuff: 1 } }),
+            { stacks, lifetime: duration(latest, target, param(bite, 6)), values: { debuff: 1 }, dispellable: false }),
           ...(entity(latest, boss.id)?.hp ? [corrosion(latest, boss, bite, target)] : [])];
         } },
       ];

@@ -30,8 +30,8 @@ export function energyMax(data: PlayerData): number {
   return need(data.energyMax, `${data.id}/energyMax`);
 }
 
-export function cleanDebuffs(view: BattleView, target: string, key: 'control' | 'debuff', count: number): Effect[] {
-  return view.modifiers.filter(modifier => modifier.holder === target && modifier.values?.[key] === 1)
+export function cleanDebuffs(view: Pick<BattleView, 'modifiers'>, target: string, key: 'control' | 'debuff', count: number): Effect[] {
+  return view.modifiers.filter(modifier => modifier.holder === target && modifier.dispellable !== false && modifier.values?.[key] === 1)
     .slice(0, count).map(modifier => ({ kind: 'removeModifier', id: modifier.id, reason: 'dispelled' }));
 }
 
@@ -72,7 +72,8 @@ export interface Change {
 }
 
 export function buff(view: BattleView, source: string, key: string, name: string, holder: string, changes: readonly Change[],
-  extra: Pick<Modifier, 'lifetime' | 'stacks' | 'values' | 'live' | 'visible' | 'parent' | 'onRemove' | 'listeners' | 'damageTaken' | 'inspection'> = {}): Effect {
+  extra: Pick<Modifier, 'lifetime' | 'stacks' | 'values' | 'live' | 'visible' | 'parent' | 'onRemove' | 'listeners' |
+    'damageTaken' | 'inspection' | 'dispellable'> = {}): Effect {
   const id = modifierId(view, source, key, holder);
   return { kind: 'modifier', modifier: {
     id, key, name, holder, source, ...extra,
