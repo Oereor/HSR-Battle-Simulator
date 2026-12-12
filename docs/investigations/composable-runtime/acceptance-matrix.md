@@ -1,5 +1,13 @@
 # 组合式运行时验收
 
+## 维护者验收结论
+
+2026-12-12，维护者确认两支队伍的模拟通过本轮验收。A（`wave-one-11`）验收到第一波清除，第二波入场仅收入录像索引。B（`remembrance-25`）验收到第二波「堕神之血·亚婆离」第二阶段入场状态提交，之后的行动仅收入录像索引。验收使用的运行时代码为 `aed4384`，Replay Schema 为 2。
+
+B 的入场资源按维护者说明核对。遐蝶新蕊和昔涟追忆初始均为 `0`，长夜月和风堇以各自能量上限的 50% 入场，分别为 `120/240`、`70/140`。长夜月行迹 `1413102` 回复 `70`，开场检查点 Trace `202` 和长夜首攻选目标时的 Trace `210` 均为 `190/240`。长夜首攻结算后为 `215/240`（Trace `300`），首次可控窗口 Trace `310` 仍为该值。录像该窗口只有能量图标填充，差分继续将其精确能量读数记为证据不足。 [长夜月配装与行迹](../../../src/battle/data/remembrance-moc.json#L1449) · [录像观测](../../../scenarios/remembrance-moc/observations.json)
+
+维护者说明实机秘技按队伍站位结算，即遐蝶、长夜月、风堇、昔涟。当前模拟依次提交昔涟结界、长夜月秘技、遐蝶召龙及扣血、风堇秘技。已核对的开场读数与录像一致，验收保留这处执行顺序差异。 [模拟开场](../../../src/battle/scene.ts#L78) · [开场配置核对](configuration-castorice.md)
+
 ## 阶段记录
 
 | Phase | 实施及验收状态 |
@@ -66,3 +74,4 @@
 - `pnpm damage examples/basic-damage.json`、`pnpm damage examples/additional-damage.json`、`pnpm damage examples/bleed.json`。
 - `node examples/wave-one.mjs --scenario archer-moc --auto` 及 `--scenario remembrance-moc --auto`。用 `--out` 导出种子回放，用相同场景的 `--auto --load` 严格重放并再次导出。
 - `node scripts/verify-scenario.mjs archer-moc`，`node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40`，`node scripts/verify-scenario.mjs remembrance-moc --steer-enemies --branches 256`。 [验证工具](video-verification.md)
+- `node scripts/verify-scenario.mjs remembrance-moc --steer-enemies --replay .video-evidence/remembrance-v25-candidate.json --strict` 使用本地全程观察候选。
