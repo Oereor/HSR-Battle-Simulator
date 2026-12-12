@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import data from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
 import { cyrenePassive, cyreneProfiles } from '../../src/battle/profiles/allies/cyrene.js';
+import { hyacineProfiles } from '../../src/battle/profiles/allies/hyacine.js';
 import { composeEquipment } from '../../src/battle/profiles/equipment.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { createScenarioDefinition } from '../../src/battle/scene.js';
@@ -147,6 +148,32 @@ it('retains Future for servants and counts multiple generations as one contribut
   expect(battle.inspectEntity(player.id).entity.counters['cyrene/future-actors']).toBe(2);
   expect(battle.inspectEntity(ally.id).effects.some(({ name }) => name === '未来')).toBe(false);
   expect(battle.inspectEntity(second.id).effects.some(({ name }) => name === '未来')).toBe(true);
+});
+
+it('adds Sky Poem stacks across Demiurge uses and spends one after Hyacine heals with a skill', () => {
+  const build = data.players[2] as PlayerData;
+  const ally = unit(build.id, 'ally', 2);
+  const healer = { ...ally, avatarId: build.avatarId, natural: true, stats: { ...ally.stats, spd: whiteSeed(1000) } };
+  const spirit = { ...unit(demiurge, 'ally', 7), profile: servant.id, summoner: player.id };
+  const use: Step = { kind: 'skillUse', use: {
+    actor: spirit.id, skill: 'servant-skill', category: 'extra', execute: () => [],
+  } };
+  const heal: Step = { kind: 'heal', source: healer.id, target: player.id, amount: 100 };
+  const fixture = scenario([use, use, use], [healer, spirit]);
+  const [profile] = hyacineProfiles(build, data.servants.hyacine as ServantData);
+  const battle = new BattleRuntime({ ...fixture, profiles: fixture.profiles.map(entry => entry.id === healer.profile ? {
+    ...profile!, skills: [{ id: 'test', name: '治疗测试', category: 'skill', plan: () => [heal] }],
+  } : entry) });
+  for (const stacks of [6, 5, 4]) {
+    const state = nextChoice(battle);
+    expect(state.diagnostic).toBeUndefined();
+    expect(state.window?.actor).toBe(healer.id);
+    expect(battle.inspectEntity(healer.id).effects).toContainEqual(expect.objectContaining({
+      name: '献予「天空」之诗', stacks,
+    }));
+    expect(battle.inspectEntity(healer.id).entity.counters['ica-healing'] ?? 0).toBeCloseTo((6 - stacks) * 172);
+    if (stacks > 4) battle.submit(state.window!.id, 'test');
+  }
 });
 
 it('records the field’s true damage on the hit that depletes an enemy', () => {

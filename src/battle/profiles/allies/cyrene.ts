@@ -398,8 +398,11 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
           return modifier.lifetime.turns === 1 ? [{ kind: 'removeModifier', id: modifier.id, reason: '忆灵技结算' }]
             : [{ kind: 'modifier', modifier: { ...modifier, lifetime: { ...modifier.lifetime, turns: modifier.lifetime.turns - 1 } } }];
         });
-        return [...spentTime, ...living(view, 'ally').filter(member => member.definition.avatarId === 1409).map(member =>
-          buff(view, data.id, 'cyrene/sky-poem', '献予「天空」之诗', member.definition.id, [], { stacks: 2 }))];
+        return [...spentTime, ...living(view, 'ally').filter(member => member.definition.avatarId === 1409).map(member => {
+          const target = member.definition.id;
+          const stacks = (findModifier(view, data.id, 'cyrene/sky-poem', target)?.stacks ?? 0) + 2;
+          return buff(view, data.id, 'cyrene/sky-poem', '献予「天空」之诗', target, [], { stacks });
+        })];
       },
     }],
     skills: [

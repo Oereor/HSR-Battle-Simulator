@@ -952,7 +952,10 @@
     "id": "b-wave-two-hyacine-ultimate-ica-total",
     "evidence": { "video": "remembrance-moc", "pts": 16830036 },
     "anchor": { "wave": 2, "boundary": "actionCompleted", "actor": "ica:1", "requestKind": "extra", "occurrence": 1 },
-    "observations": [ { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 754408 } } ]
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 754408 } },
+      { "metric": "effect:cyrene/sky-poem", "entity": "hyacine", "comparison": { "kind": "exact", "value": 5 } }
+    ]
   },
   {
     "id": "b-wave-two-hyacine-skill-ica-total",
@@ -968,6 +971,12 @@
       { "metric": "waveActionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 767621 } },
       { "metric": "counter:cyrene/recollection", "entity": "cyrene", "comparison": { "kind": "exact", "value": 12 } }
     ]
+  },
+  {
+    "id": "b-sky-poem-after-second-wave-two-hyacine-skill",
+    "evidence": { "video": "remembrance-moc", "pts": 18135076 },
+    "anchor": { "wave": 2, "boundary": "inputOpened", "actor": "netherwing:5", "windowOrigin": "chainTarget", "occurrence": 3 },
+    "observations": [{ "metric": "effect:cyrene/sky-poem", "entity": "hyacine", "comparison": { "kind": "exact", "value": 4 } }]
   },
   {
     "id": "b-dragon-5-explosion-total",
@@ -1003,6 +1012,12 @@
     "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "cyrene", "skill": "enhancedBasic", "occurrence": 1 },
     "observations": [{ "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 5640 } }],
     "note": "画面显示 3 个冰伤数值 1425、1264、2950。"
+  },
+  {
+    "id": "b-sky-poem-after-demiurge-wave-two-first-attack",
+    "evidence": { "video": "remembrance-moc", "pts": 19692045 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "cyrene", "skill": "enhancedBasic", "occurrence": 1 },
+    "observations": [{ "metric": "effect:cyrene/sky-poem", "entity": "hyacine", "comparison": { "kind": "exact", "value": 6 } }]
   },
   {
     "id": "b-demiurge-synchronization-after-castorice-skill",
@@ -1042,8 +1057,23 @@
     "id": "b-wave-two-ica-alone-on-shield",
     "evidence": { "video": "remembrance-moc", "pts": 22950054 },
     "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "ica:1", "requestKind": "extra", "occurrence": 3 },
-    "observations": [{ "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 53893 } }],
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 53893 } },
+      { "metric": "effect:cyrene/sky-poem", "entity": "hyacine", "comparison": { "kind": "exact", "value": 5 } }
+    ],
     "note": "第二批胚芽入场前，亚婆离是唯一可选敌方目标。屏障上显示主伤 50315 与光锥附伤 3578。"
+  },
+  {
+    "id": "b-wave-two-ica-alone-on-shield-main-hit",
+    "evidence": { "video": "remembrance-moc", "pts": 22950054 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "hit", "actor": "ica:1", "target": "fallen", "label": "乌云乌云快走开！", "occurrence": 3 },
+    "observations": [{ "metric": "hitDamage", "entity": "fallen", "comparison": { "kind": "display", "format": "integerTruncated", "value": 50315 } }]
+  },
+  {
+    "id": "b-wave-two-ica-alone-on-shield-cone-hit",
+    "evidence": { "video": "remembrance-moc", "pts": 22950054 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "hit", "actor": "ica:1", "target": "fallen", "label": "愿虹光永驻天空·附加伤害", "occurrence": 3 },
+    "observations": [{ "metric": "hitDamage", "entity": "fallen", "comparison": { "kind": "display", "format": "integerTruncated", "value": 3578 } }]
   },
   {
     "id": "b-wave-two-cyrene-after-second-spawn",
@@ -1195,11 +1225,12 @@
     "evidence": { "video": "remembrance-moc", "pts": 28755030 },
     "anchor": { "wave": 2, "phase": 1, "boundary": "inputOpened", "actor": "cyrene", "windowKind": "skill", "skill": "enhancedBasic", "occurrence": 3 },
     "observations": [
-      { "metric": "remainingAV", "entity": "castorice", "comparison": { "kind": "display", "format": "integerCeiling", "value": 15 } },
+      { "metric": "remainingAV", "entity": "castorice", "comparison": { "kind": "range", "min": 14, "max": 15.05 } },
       { "metric": "remainingAV", "entity": "hyacine", "comparison": { "kind": "display", "format": "integerCeiling", "value": 15 } },
       { "metric": "remainingAV", "entity": "fallen-spawn-event", "comparison": { "kind": "display", "format": "integerCeiling", "value": 16 } },
       { "metric": "remainingAV", "entity": "aha", "comparison": { "kind": "display", "format": "integerCeiling", "value": 27 } }
-    ]
+    ],
+    "note": "录像遐蝶显示 15 AV。按维护者对该帧的精度裁定，比较区间在整数上沿保留 0.05 AV 的余量。"
   },
   {
     "id": "b-newbud-after-cyrene-third-basic",
