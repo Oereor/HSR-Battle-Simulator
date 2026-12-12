@@ -20,6 +20,13 @@ export function additiveMultiplier(terms: readonly Adjustment[] = [], path: stri
   return { terms: copyTerms(terms), sum: total, multiplier: finite(1 + total, path) };
 }
 
+export function originalMultiplier(terms: readonly Adjustment[] = []): DamageResult['original'] {
+  return {
+    terms: copyTerms(terms),
+    multiplier: finite(terms.reduce((product, term) => product * term.value, 1), 'result.original.multiplier'),
+  };
+}
+
 function calculateBase(base: BaseDamage): BaseDamageResult {
   if (base.mode === 'evaluated') {
     return { mode: base.mode, damage: base.value, ...(base.name === undefined ? {} : { name: base.name }) };
@@ -81,11 +88,7 @@ export function ordinaryEnemyBaseDefense(level: number): number {
 export function calculateDamage(request: DamageRequest): DamageResult {
   assertDamageRequest(request);
   const base = calculateBase(request.base);
-  const originalTerms = copyTerms(request.original);
-  const original = {
-    terms: originalTerms,
-    multiplier: finite(originalTerms.reduce((product, term) => product * term.value, 1), 'result.original.multiplier'),
-  };
+  const original = originalMultiplier(request.original);
   const rule = request.critical;
   const rate = rule.mode === 'disabled' ? undefined : rule.critRate;
   const probability = rate === undefined ? null : Math.min(1, Math.max(0, rate));

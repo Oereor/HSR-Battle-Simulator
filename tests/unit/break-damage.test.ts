@@ -88,6 +88,18 @@ describe('Weakness Break damage', () => {
     expect(result.damage).toBeCloseTo(6271.37044818, 7);
   });
 
+  it('uses Netherwing’s direct break factors from the third chain against the griffin', () => {
+    const result = calculateBreakDamage({ ...direct, breakEffect: 0.15552,
+      defense: { base: 1149.9999, ignores: [{ value: 0.3 }, { value: 0.2 }] },
+      resistance: { base: 0, reductions: [{ value: 0.2 }] },
+      vulnerabilities: [{ value: 0.18 }, { value: 0.3 }],
+      original: [{ value: 1.3 }],
+    });
+    expect(result.defense.ignore).toBe(0.5);
+    expect(result.original?.multiplier).toBe(1.3);
+    expect(result.damage).toBeCloseTo(12923.12936561713, 7);
+  });
+
   it('shares the defense, resistance and combined mitigation bounds', () => {
     const result = calculateBreakDamage({ ...direct, defense: { base: 100, reductions: [{ value: 2 }] },
       resistance: { base: -2 }, reductions: [{ value: 0.989 }],

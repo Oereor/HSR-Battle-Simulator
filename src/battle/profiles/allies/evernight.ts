@@ -275,6 +275,13 @@ function listeners(data: PlayerData, servant: ServantData): readonly Listener[] 
   ];
 }
 
+function servantDamageRatio(data: PlayerData, view: BattleView, actor: string) {
+  const source = entity(view, actor)?.definition;
+  if (data.eidolon < 1 || source?.team !== 'ally' || !source.summoner) return {};
+  const count = Math.min(4, Math.max(1, options(view, 'enemy').length));
+  return { original: [rank(data, '141301', 4 - count)] };
+}
+
 export function evernightProfiles(data: PlayerData, servant: ServantData): readonly EntityProfile[] {
   const owner = data.id;
   const standard = skill(data, 'skill');
@@ -343,15 +350,14 @@ export function evernightProfiles(data: PlayerData, servant: ServantData): reado
       const actor = entity(view, hit.actor)?.definition;
       const own = hit.actor === owner || actor?.summoner === owner;
       const dark = findModifier(view, owner, mode, owner) !== undefined;
-      const rankOne = data.eidolon >= 1 && actor?.team === 'ally' && actor.summoner;
-      const count = Math.min(4, Math.max(1, options(view, 'enemy').length));
       return { boosts: own && dark ? param(ultimate, 2) : 0,
         vulnerabilities: enemyVulnerability(view, hit.actor, target),
-        ...(rankOne ? { original: [rank(data, '141301', 4 - count)] } : {}),
+        ...servantDamageRatio(data, view, hit.actor),
         ...(data.eidolon >= 6 && actor?.team === 'ally' ? { penetration: rank(data, '141306', 1) } : {}),
       };
     },
-    breakDamage: ({ actor, target }, view) => ({ vulnerabilities: enemyVulnerability(view, actor, target),
+    breakDamage: ({ actor, target, kind }, view) => ({ vulnerabilities: enemyVulnerability(view, actor, target),
+      ...(kind === 'direct' ? servantDamageRatio(data, view, actor) : {}),
       ...(data.eidolon >= 6 && entity(view, actor)?.definition.team === 'ally' ? { penetration: rank(data, '141306', 1) } : {}) }),
     inspection: (source, subject, view) => {
       if (source === subject) return { resources: [

@@ -260,6 +260,8 @@ export interface Attack {
   readonly allowDefeatedSource?: boolean;
   /** Damage attached to a hit may finish resolving even if that hit depleted its target. */
   readonly allowDepletedTarget?: boolean;
+  /** Settle the defeat of targets after this segment's hits and their damage callbacks. */
+  readonly deferDefeat?: boolean;
   /** Segments share an attack until the action finishes or a chainEnd segment lands. */
   readonly completion?: 'action' | 'chainEnd';
 }
@@ -359,7 +361,8 @@ export interface BreakDamageHookContext {
 }
 
 export type BreakDamageHook = (context: BreakDamageHookContext, view: BattleView, owner: string) =>
-  Pick<DamageAdjustment, 'vulnerabilities' | 'reductions' | 'defenseIgnore' | 'penetration' | 'resistanceReduction'> & { readonly breakBoost?: number };
+  Pick<DamageAdjustment, 'original' | 'vulnerabilities' | 'reductions' | 'defenseIgnore' | 'penetration' | 'resistanceReduction'> &
+  { readonly breakBoost?: number };
 
 export type DamageHook = (context: DamageHookContext, view: BattleView, owner: string) => DamageAdjustment;
 
@@ -370,7 +373,7 @@ export interface ProfileBehavior {
   readonly breakDamage?: BreakDamageHook;
   readonly skillUse?: readonly SkillUseHook[];
   readonly activateUltimate?: (view: BattleView, owner: string, source: string) => readonly Step[];
-  readonly afterDamage?: (detail: DamageTrace, attack: Attack, view: BattleView, owner: string) => readonly Step[];
+  readonly afterDamage?: (detail: BattleDamageTrace, attack: Attack, view: BattleView, owner: string) => readonly Step[];
 }
 
 export interface EntityProfile extends ProfileBehavior {
@@ -471,6 +474,7 @@ export interface DamageTrace extends DamageIdentity {
   readonly hit: number;
   readonly result: DamageResult;
   readonly toughness: ToughnessTrace;
+  readonly targetPendingDefeat?: boolean;
 }
 
 export interface BreakDamageTrace extends DamageIdentity {

@@ -6,16 +6,15 @@ import { isFormationTarget } from './formation.js';
 import { inspectAttributes, projectEntityInspection } from './inspection.js';
 import type { BattleCheckpointSummary, EntityInspection } from './inspection.js';
 import { activeRequest, alive, applyEffect, BattleState, bounded, enterPhase, entityAt, nextPhaseHp, putEntity,
-  removeModifier, updateRequest } from './state.js';
+  removeModifier, settleDefeat, updateRequest } from './state.js';
 import type { Publish, RequestRecord, State } from './state.js';
 import type {
-  ActionOrderProjection, Attack, BattleCheckpoint, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, DamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
+  ActionOrderProjection, Attack, BattleCheckpoint, BattleDamageTrace, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, BreakDamageTrace, DamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
   Listener, Mode, Modifier, Option, RequestPriority, Skill, SkillCopy, SkillUse, Step, TraceEntry, UltimateOption,
 } from './types.js';
 
 interface Intent { readonly actor: string; readonly skill: Skill; readonly target?: string }
 type Instruction = Step
-  | { readonly kind: 'commitWaveBoundary' }
   | { readonly kind: 'selectSkill'; readonly actor: string; readonly natural?: boolean }
   | { readonly kind: 'settleTurnStart'; readonly actor: string }
   | { readonly kind: 'tickBreakStatus'; readonly modifier: string }
@@ -54,6 +53,7 @@ interface AttackFrame {
   readonly targets: Set<string>;
   readonly entanglements: readonly string[];
   readonly hitOffset?: number;
+  readonly pendingDefeats?: Map<string, string>;
   position: number;
   targetIndex: number;
   selectedTarget?: string;
@@ -753,18 +753,22 @@ export class BattleRuntime {
       }
       case 'waveBoundary': {
         const { wave } = this.store.current();
-        if (!this.definition.nextWaves?.[wave - 1] || this.livingEnemy()) {
-          this.advanceEncounter();
+        if (this.livingEnemy()) return;
+        const root = this.frames.findLast((entry): entry is AbilityFrame =>
+          entry.kind === 'ability' && entry.context.action === frame.context.action && entry.deferredAttack !== undefined);
+        if (root?.deferredAttack) {
+          const attack = root.deferredAttack;
+          delete root.deferredAttack;
+          frame.resume = instruction;
+          this.finishAttack(attack, { ...this.execution(), attack: attack.id, rootAttack: attack.id }, frame);
           return;
         }
-        frame.resume = { kind: 'commitWaveBoundary' };
-        frame.insertion = { kind: 'waveEnd' };
-        this.commit(cause, (_draft, publish) => publish({ kind: 'waveClearing', amount: wave }));
+        if (this.definition.nextWaves?.[wave - 1]) {
+          frame.insertion = { kind: 'waveEnd' };
+          this.commit(cause, (_draft, publish) => publish({ kind: 'waveClearing', amount: wave }));
+        }
         return;
       }
-      case 'commitWaveBoundary':
-        this.advanceEncounter();
-        return;
       case 'activateUltimates': {
         const view = this.store.view();
         const steps = view.entities.flatMap(({ hp, departed, definition }): readonly Step[] => {
@@ -822,6 +826,7 @@ export class BattleRuntime {
           entanglements: previous?.entanglements ?? this.store.view().modifiers
             .filter(({ breakEffect }) => breakEffect?.element === 'quantum').map(({ id }) => id),
           ...(previous ? { hitOffset: (previous.hitOffset ?? 0) + previous.attack.hits.length } : {}),
+          ...(attack.deferDefeat ? { pendingDefeats: new Map() } : {}),
         };
         if (root) {
           if (attack.completion === 'chainEnd') delete root.deferredAttack;
@@ -839,6 +844,10 @@ export class BattleRuntime {
     const hit = frame.attack.hits[frame.position];
     if (!hit) {
       const context = this.execution();
+      const defeats = frame.pendingDefeats;
+      if (defeats?.size) this.commit(frame.id, (draft, publish) => {
+        for (const [target, source] of defeats) settleDefeat(draft, target, source, publish);
+      }, { ...context, hit: (frame.hitOffset ?? 0) + frame.attack.hits.length });
       this.frames.pop();
       const parent = this.frames.at(-1);
       if (frame.attack.completion !== 'action') this.finishAttack(frame, context, parent?.kind === 'ability' ? parent : undefined);
@@ -860,23 +869,33 @@ export class BattleRuntime {
       return;
     }
     const defender = this.store.current().entities.get(target);
-    if (!defender || defender.departed || (defender.hp <= 0 && !frame.attack.allowDepletedTarget)) return;
+    const batching = this.frames.findLast((entry): entry is AttackFrame => entry.kind === 'attack' && !!entry.pendingDefeats);
+    const defeats = batching?.pendingDefeats;
+    const pendingDefeat = defeats?.has(target) === true;
+    if (!defender || defender.departed || (defender.hp <= 0 && !frame.attack.allowDepletedTarget && !(batching === frame && pendingDefeat))) return;
+    const settlement = pendingDefeat ? 'pendingDefeat' : defeats ? 'deferred' : 'immediate';
     const number = (frame.hitOffset ?? 0) + frame.position + 1;
     const chance = criticalChance(this.store, frame.attack.actor, hit);
     this.chance(`${frame.label} · 第 ${number} 段 · ${target} · 暴击`, chance, (critical) => {
       const id = 'damage:' + ++this.id;
-      const { detail, facts, broke } = resolveHit(this.store, this.profiles, frame.attack, hit, target, frame.id, number, critical, id);
+      const { detail, facts, broke } = resolveHit(this.store, this.profiles, frame.attack, hit, target, frame.id, number, critical, id, settlement);
       frame.targets.add(target);
+      if (detail.hpBefore > 0 && detail.hpAfter === 0) defeats?.set(target, detail.actor);
       this.publish(facts);
       this.record('damage', frame.label, frame.id, detail satisfies DamageTrace);
       const steps: Instruction[] = [];
+      const damageResults: BattleDamageTrace[] = [detail];
       if (broke) {
         const state = this.store.current();
         const { actor, element, category } = frame.attack;
         const origin = captureBreak(this.store.view(),
           { actor, target, element, attack: frame.id, hit: number, cause: id }, entityAt(state, actor), entityAt(state, target));
-        const damage = this.applyBreakDamage(origin);
-        if (damage) steps.push({ kind: 'finishBreakHit', origin, category, damage });
+        const damage = this.applyBreakDamage(origin, undefined, defeats !== undefined);
+        if (damage) {
+          if (damage.hpBefore > 0 && damage.hpAfter === 0) defeats?.set(target, damage.actor);
+          steps.push({ kind: 'finishBreakHit', origin, category, damage: damage.id });
+          damageResults.push(damage);
+        }
       }
       const after = hit.after;
       if (after) steps.push({ kind: 'compute', run: (view) => alive(this.store.current(), target) ? after(view, target) : [] });
@@ -885,10 +904,11 @@ export class BattleRuntime {
           if (hp <= 0 || departed) return [];
           const profile = this.profile(definition.profile);
           return [profile, ...(profile.behaviors ?? [])].flatMap(behavior => behavior.afterDamage
-            ? [behavior.afterDamage.bind(behavior, detail, frame.attack)] : []).map(run => ({ run, owner: definition.id }));
+            ? [behavior.afterDamage.bind(behavior)] : []).map(run => ({ run, owner: definition.id }));
         });
         if (afterDamage.length > 0) steps.push({
-          kind: 'compute', run: view => afterDamage.flatMap(({ run, owner }) => run(view, owner)),
+          kind: 'compute', run: view => damageResults.flatMap(result =>
+            afterDamage.flatMap(({ run, owner }) => run(result, frame.attack, view, owner))),
         });
       }
       if (steps.length > 0) this.push('命中后', steps, { ...this.execution(), hit: number });
@@ -911,14 +931,14 @@ export class BattleRuntime {
     if (parent) parent.insertion = { kind: 'attackEnd', attack: frame.id };
   }
 
-  private applyBreakDamage(origin: BreakOrigin, modifier?: Modifier): string | undefined {
+  private applyBreakDamage(origin: BreakOrigin, modifier?: Modifier, deferDefeat = false): BreakDamageTrace | undefined {
     const id = 'damage:' + ++this.id;
-    const resolved = resolveBreak(this.store, this.profiles, origin, id, modifier);
+    const resolved = resolveBreak(this.store, this.profiles, origin, id, modifier, deferDefeat);
     if (!resolved) return;
     this.publish(resolved.facts);
     const label = modifier ? '弱点击破 · ' + modifier.name : breakElements[origin.element] + '击破';
     this.record('damage', label, modifier?.id ?? origin.cause, resolved.detail);
-    return id;
+    return resolved.detail;
   }
 
   private finishBreakHit(origin: BreakOrigin, category: Attack['category'], damage: string): void {

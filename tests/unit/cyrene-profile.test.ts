@@ -4,7 +4,7 @@ import { cyrenePassive, cyreneProfiles } from '../../src/battle/profiles/allies/
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { createScenarioDefinition } from '../../src/battle/scene.js';
 import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
-import type { BattleDefinition, DamageTrace, EntityDefinition, Step } from '../../src/battle/types.js';
+import type { BattleDamageTrace, BattleDefinition, DamageTrace, EntityDefinition, Step } from '../../src/battle/types.js';
 import { projectSimulationPoints } from '../../src/battle/verification.js';
 
 const player = data.players.find(({ id }) => id === 'cyrene') as PlayerData;
@@ -161,6 +161,51 @@ it('triggers realm damage only when the hit reduces the enemy HP through its shi
   expect(hits[0]?.hpAfter).toBe(hits[0]?.hpBefore);
   expect(hits[1]!.hpAfter).toBeLessThan(hits[1]!.hpBefore);
   expect(hits[2]!.result.damage).toBeCloseTo(hits[1]!.result.damage * 0.24);
+});
+
+it('triggers realm damage for the direct break and the attack hit that caused it', () => {
+  const ally = unit('ally', 'ally', 2);
+  const fixture = scenario([
+    { kind: 'modifier', modifier: { id: 'field', key: 'cyrene/field', name: '盛放吧，来世的乐土',
+      source: player.id, holder: player.id, values: { trueDamage: 0.24 } } },
+    { kind: 'attack', attack: { actor: ally.id, category: 'skill', label: '测试量子击破', element: 'quantum',
+      hits: [{ targets: ['enemy'], flat: 1000, toughness: 30, crit: false }] } },
+  ], [ally]);
+  const battle = new BattleRuntime({ ...fixture, entities: fixture.entities.map(definition => definition.id === 'enemy'
+    ? { ...definition, toughness: 30, weaknesses: ['quantum'] } : definition) }, { mode: 'seeded', seed: 1 });
+  battle.advance();
+  const hits = battle.history().filter(({ kind }) => kind === 'damage').map(({ detail }) => detail as BattleDamageTrace);
+  expect(hits.map(({ actor, kind }) => [actor, kind])).toEqual([
+    [ally.id, 'regular'], [ally.id, 'break'], [player.id, 'regular'], [player.id, 'regular'],
+  ]);
+  expect(hits[2]?.result.damage).toBeCloseTo(hits[0]!.result.damage * 0.24);
+  expect(hits[3]?.result.damage).toBeCloseTo(hits[1]!.result.damage * 0.24);
+});
+
+it('keeps the damage and realm callbacks for all hits in a segment that defers defeat', () => {
+  const ally = unit('ally', 'ally', 2);
+  const battle = new BattleRuntime(scenario([
+    { kind: 'modifier', modifier: { id: 'field', key: 'cyrene/field', name: '结界',
+      source: player.id, holder: player.id, values: { trueDamage: 0.24 } } },
+    { kind: 'modifier', modifier: { id: 'vulnerability', key: 'vulnerability', name: '易伤',
+      source: player.id, holder: 'enemy', damageTaken: { vulnerabilities: 0.5 } } },
+    { kind: 'attack', attack: { actor: ally.id, category: 'skill', label: '测试分段', element: 'ice',
+      deferDefeat: true, hits: Array.from({ length: 10 }, () => ({ targets: ['enemy'], flat: 90_000, crit: false })) } },
+  ], [ally]));
+  battle.advance();
+  const hits = damages(battle);
+  expect(hits[1]).toMatchObject({ actor: player.id, hpAfter: 0 });
+  expect(hits[1]!.hpBefore).toBeGreaterThan(0);
+  expect(hits).toHaveLength(20);
+  const total = hits[0]!.result.damage;
+  for (const [index, hit] of hits.entries()) {
+    expect(hit.result.damage).toBeCloseTo(index % 2 === 0 ? total : total * 0.24);
+  }
+  const trace = battle.history();
+  const deaths = trace.filter(({ label }) => label === 'entityDied');
+  expect(deaths).toHaveLength(1);
+  expect(deaths[0]?.detail).toMatchObject({ actor: player.id, target: 'enemy' });
+  expect(deaths[0]!.sequence).toBeGreaterThan(trace.findLast(({ kind }) => kind === 'damage')!.sequence);
 });
 
 it('requires 24 Recollection for the first ultimate, spends 12, and returns up to three stored points', () => {

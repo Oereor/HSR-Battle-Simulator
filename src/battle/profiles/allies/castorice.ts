@@ -92,7 +92,7 @@ function updateTorchSpeed(view: BattleView, data: PlayerData, holder: string, hp
   if (!activeTrace(data, '1407102')) return [];
   const effect = findModifier(view, data.id, 'castorice-torch-speed', holder);
   if (hp >= maxHp * trace(data, '1407102', 0)) {
-    return effect ? [] : [buff(view, data.id, 'castorice-torch-speed', '倒转的火炬', holder, [
+    return effect ? [] : [buff(view, data.id, 'castorice-torch-speed', '倒置的火炬', holder, [
       { stat: 'spd', amount: trace(data, '1407102', 1), operation: 'whiteRatio' },
     ])];
   }
@@ -139,7 +139,6 @@ function summon(data: PlayerData, servant: ServantData, initialHp: number, world
         { kind: 'counter' as const, entity: data.id, key: summonOverflow, amount: 0, set: true },
       ] : []),
       ...(stacks > 0 ? [talentDamage(view, data, id, stacks)] : []),
-      ...updateTorchSpeed(view, data, id, hp * initialHp, hp),
       ...[...living(view, 'ally').filter(isFormationTarget).map(member => member.definition.id), id].map(holder =>
         buff(view, data.id, 'netherwing-war-cry', warCry.name ?? '震彻寂壤的怒啸', holder,
           [{ stat: 'all_dmg', amount: param(warCry, 0) }],
@@ -212,7 +211,7 @@ function ownerListeners(data: PlayerData, servant: ServantData, worldLevel?: num
 function dragonStrike(data: PlayerData, actor: string, row: SkillData, hits: readonly Hit[],
   timing?: 'deferred' | 'chainEnd' | 'afterDefeat'): Step {
   return { kind: 'attack', attack: { actor, label: row.name ?? String(row.id), category: 'extra',
-    element: data.element, hits, ...(timing === 'deferred' ? { completion: 'action' } : {}),
+    element: data.element, hits, ...(timing === 'deferred' ? { completion: 'action', deferDefeat: true } : {}),
     ...(timing === 'chainEnd' ? { completion: 'chainEnd' } : {}),
     ...(timing === 'afterDefeat' ? { allowDefeatedSource: true } : {}) } };
 }
@@ -261,18 +260,6 @@ function enqueueExplosion(data: PlayerData, servant: ServantData, actor: string)
 function dragonListeners(data: PlayerData, servant: ServantData, actor: string): Listener[] {
   return [
     {
-      kind: 'waveStarted', run(_event, view) {
-        const stacks = findModifier(view, data.id, breathDamage, actor);
-        return stacks ? [{ kind: 'removeModifier', id: stacks.id, reason: '波次切换' }] : [];
-      },
-    },
-    {
-      kind: 'hpChanged', run(event, view) {
-        const current = event.target === actor ? entity(view, actor) : undefined;
-        return current ? updateTorchSpeed(view, data, actor, current.hp, current.maxHp) : [];
-      },
-    },
-    {
       kind: 'turnStarted', run(event) {
         return event.actor === actor ? [{ kind: 'counter', entity: actor, key: lifespan, amount: -1, min: 0 }] : [];
       },
@@ -315,20 +302,25 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
         };
         return [dragonStrike(data, actor, row, Array<Hit>(10).fill(hit), 'deferred')];
       } },
-      { kind: 'compute', run: next => living(next, 'enemy').length === 0 ? [{ kind: 'waveBoundary' }] : [] },
-      ...(armed ? explosion(data, servant, actor, true) : []),
-      { kind: 'choose', label: '燎尽黯泽的焰息·继续或结束', input: 'player', ultimateWindow: 'interrupt',
-        options(next) {
-          const current = entity(next, actor);
-          if (!current?.hp || options(next, 'enemy').length === 0) return [];
-          const continuation = { id: 'continue', label: row.name ?? '继续' };
-          return counter(next, actor, lifespan) > 0 ? [continuation, { id: 'end', label: '结束焰息' }] : [continuation];
-        },
-        select: (choice, next) => {
-          if (choice !== 'continue') return [];
-          return next.wave === view.wave ? breath(data, servant, actor) : [breathUse(data, servant, actor)];
-        },
-        onEmpty: () => [],
+      { kind: 'compute', run: next => {
+        if (living(next, 'enemy').length === 0) return [
+          ...(activeTrace(data, '1407102') ? [buff(next, data.id, 'netherwing-torch-speed', '倒置的火炬', actor,
+            [{ stat: 'spd', amount: trace(data, '1407102', 2), operation: 'whiteRatio' }],
+            { lifetime: duration(next, actor, 1) })] : []),
+          { kind: 'waveBoundary' },
+        ];
+        if (armed) return explosion(data, servant, actor, true);
+        return [{ kind: 'choose', label: '燎尽黯泽的焰息·继续或结束', input: 'player', ultimateWindow: 'interrupt',
+          options(latest) {
+            const current = entity(latest, actor);
+            if (!current?.hp || options(latest, 'enemy').length === 0) return [];
+            const continuation = { id: 'continue', label: row.name ?? '继续' };
+            return counter(latest, actor, lifespan) > 0 ? [continuation, { id: 'end', label: '结束焰息' }] : [continuation];
+          },
+          select: choice => choice === 'continue' ? breath(data, servant, actor) : [],
+          onEmpty: () => [],
+        }];
+      },
       },
     ];
   } }];

@@ -122,7 +122,8 @@ export function removeModifier(state: State, id: string, reason: string, publish
 }
 
 export function changeHp(state: State, id: string, amount: number, source: string, publish: Publish,
-  kind: HpChange['kind'] = 'damage', requested = amount, consumeShield = kind === 'damage' || kind === 'fixedDamage'): number {
+  kind: HpChange['kind'] = 'damage', requested = amount, consumeShield = kind === 'damage' || kind === 'fixedDamage',
+  deferDefeat = false): number {
   const entity = entityAt(state, id);
   if (entity.hp <= 0) return 0;
   let absorbed = 0;
@@ -153,22 +154,26 @@ export function changeHp(state: State, id: string, amount: number, source: strin
     publish({ kind: 'fixedDamage', actor: source, target: id, amount: absorbed - change, hp: hpDetail });
   }
   if (change !== 0) publish({ kind: 'hpChanged', actor: source, target: id, amount: change, hp: hpDetail });
-  if (hp === 0) {
-    if (nextPhaseHp(entity) !== undefined) {
-      publish({ kind: 'phaseDepleted', actor: source, target: id });
-      return hp - entity.hp;
-    }
-    publish({ kind: 'entityDied', actor: source, target: id, ...(kind === 'summonerDeath' ? { reason: 'summonerDied' } : {}) });
-    for (const modifier of state.modifiers.values()) {
-      if (modifier.holder === id) removeModifier(state, modifier.id, 'holderDied', publish);
-    }
-    for (const child of state.entities.values()) {
-      if (child.definition.summoner === id && child.hp > 0) {
-        changeHp(state, child.definition.id, -child.hp, child.definition.id, publish, 'summonerDeath');
-      }
+  if (hp === 0 && !deferDefeat) settleDefeat(state, id, source, publish, kind === 'summonerDeath');
+  return change;
+}
+
+export function settleDefeat(state: State, id: string, source: string, publish: Publish, summonerDied = false): void {
+  const entity = entityAt(state, id);
+  if (entity.hp > 0 || entity.departed) return;
+  if (nextPhaseHp(entity) !== undefined) {
+    publish({ kind: 'phaseDepleted', actor: source, target: id });
+    return;
+  }
+  publish({ kind: 'entityDied', actor: source, target: id, ...(summonerDied ? { reason: 'summonerDied' } : {}) });
+  for (const modifier of state.modifiers.values()) {
+    if (modifier.holder === id) removeModifier(state, modifier.id, 'holderDied', publish);
+  }
+  for (const child of state.entities.values()) {
+    if (child.definition.summoner === id && child.hp > 0) {
+      changeHp(state, child.definition.id, -child.hp, child.definition.id, publish, 'summonerDeath');
     }
   }
-  return hp - entity.hp;
 }
 
 export function nextPhaseHp(entity: EntityState): number | undefined {

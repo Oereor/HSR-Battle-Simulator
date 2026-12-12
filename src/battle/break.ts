@@ -91,6 +91,7 @@ export function resolveBreak(
   origin: BreakOrigin,
   id: string,
   modifier?: Modifier,
+  deferDefeat = false,
 ): { readonly detail: BreakDamageTrace; readonly facts: ReturnType<BattleState['commit']> } | undefined {
   const { actor, target, element, attackerLevel, maxToughness, breakEffect } = origin;
   if (!alive(state.current(), target) || (modifier && element === 'imaginary')) return;
@@ -119,6 +120,7 @@ export function resolveBreak(
   };
   const request: BreakDamageRequest = delayed ? { ...common, ...delayed } : {
     ...common, kind: 'direct', element,
+    original: damageTerms(...adjustments.flatMap((term) => term.original ?? [])),
     defense: { ...common.defense, ignores: damageTerms(...adjustments.map((term) => term.defenseIgnore)) },
     resistance: { ...common.resistance, penetrations: damageTerms(...adjustments.map((term) => term.penetration)) },
   };
@@ -126,7 +128,7 @@ export function resolveBreak(
   const facts = state.commit(id, (draft, publish) => {
     publish({ kind: 'damage', actor, target, damageId: id, amount: result.damage,
       ...(modifier ? {} : { attack: origin.attack }) });
-    changeHp(draft, target, -result.damage, actor, publish);
+    changeHp(draft, target, -result.damage, actor, publish, 'damage', -result.damage, true, deferDefeat);
   });
   return {
     detail: {

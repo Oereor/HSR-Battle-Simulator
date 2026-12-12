@@ -656,9 +656,13 @@
     "observations": [
       { "metric": "actionDamage", "comparison": { "kind": "range", "min": 2699817, "max": 2754359 } },
       { "metric": "present", "entity": "netherwing:2", "comparison": { "kind": "presence", "value": false } },
-      { "metric": "skillPoints", "comparison": { "kind": "exact", "value": 3 } }
+      { "metric": "skillPoints", "comparison": { "kind": "exact", "value": 3 } },
+      { "metric": "hpRatio", "entity": "unicorn", "comparison": { "kind": "range", "min": 0.55, "max": 0.57 } },
+      { "metric": "hpRatio", "entity": "griffin", "comparison": { "kind": "range", "min": 0.61, "max": 0.635 } },
+      { "metric": "toughness", "entity": "unicorn", "comparison": { "kind": "range", "min": 144, "max": 156 } },
+      { "metric": "toughness", "entity": "griffin", "comparison": { "kind": "range", "min": 99, "max": 111 } }
     ],
-    "note": "录像总伤 2727088，弹射命中互相遮挡，误差限 1%。"
+    "note": "录像总伤 2727088，弹射命中互相遮挡，误差限 1%。死亡演出后 PTS 7260017 的两条红血条与白韧性条按像素区间核对。"
   },
   {
     "id": "b-third-evey-enhanced-input-resources",
@@ -702,6 +706,36 @@
     "evidence": { "video": "remembrance-moc", "pts": 9625590 },
     "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "griffin", "skill": "402301003", "occurrence": 1 },
     "observations": [ { "metric": "counter:newbud", "entity": "castorice", "comparison": { "kind": "exact", "value": 34000 } } ]
+  },
+  {
+    "id": "b-dragon-3-breath-one",
+    "evidence": { "video": "remembrance-moc", "pts": 10215076 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "netherwing:3", "windowOrigin": "chainTarget", "occurrence": 1 },
+    "observations": [{ "metric": "actionDamageToDate", "comparison": { "kind": "display", "format": "integerTruncated", "value": 137275 } }]
+  },
+  {
+    "id": "b-dragon-3-breath-two",
+    "evidence": { "video": "remembrance-moc", "pts": 10458099 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "netherwing:3", "windowOrigin": "chainTarget", "occurrence": 2 },
+    "observations": [{ "metric": "actionDamageToDate", "comparison": { "kind": "display", "format": "integerTruncated", "value": 314627 } }]
+  },
+  {
+    "id": "b-dragon-3-breath-three",
+    "evidence": { "video": "remembrance-moc", "pts": 10701109 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "netherwing:3", "windowOrigin": "chainTarget", "occurrence": 3 },
+    "observations": [{ "metric": "actionDamageToDate", "comparison": { "kind": "display", "format": "integerTruncated", "value": 550864 } }]
+  },
+  {
+    "id": "b-dragon-3-griffin-quantum-break",
+    "evidence": { "video": "remembrance-moc", "pts": 10764008 },
+    "anchor": { "wave": 1, "boundary": "hit", "actor": "netherwing:3", "target": "griffin", "label": "量子击破", "occurrence": 1 },
+    "observations": [{ "metric": "hitDamage", "entity": "griffin", "comparison": { "kind": "display", "format": "integerTruncated", "value": 12923 } }]
+  },
+  {
+    "id": "b-dragon-3-breath-four",
+    "evidence": { "video": "remembrance-moc", "pts": 10822556 },
+    "anchor": { "wave": 1, "boundary": "inputOpened", "actor": "netherwing:3", "windowKind": "decision", "label": "灼掠幽墟的晦翼·弹射 1", "occurrence": 1 },
+    "observations": [{ "metric": "actionDamageToDate", "comparison": { "kind": "display", "format": "integerTruncated", "value": 831148 } }]
   },
   {
     "id": "b-dragon-3-explosion-total",
@@ -813,6 +847,12 @@
     "note": "「战斗开始 2/2」，堕神之血·亚婆离显示 100%。"
   },
   {
+    "id": "b-dragon-4-first-wave-total",
+    "evidence": { "video": "remembrance-moc", "pts": 15026958 },
+    "anchor": { "wave": 1, "boundary": "actionCompleted", "actor": "netherwing:4", "skill": "skill", "occurrence": 1 },
+    "observations": [{ "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 383810 } }]
+  },
+  {
     "id": "b-dragon-continues",
     "evidence": {
       "video": "remembrance-moc",
@@ -822,20 +862,20 @@
       "wave": 2,
       "boundary": "inputOpened",
       "actor": "netherwing:4",
-      "windowOrigin": "chainTarget",
+      "windowKind": "skill",
+      "windowOrigin": "naturalSkill",
       "occurrence": 1
     },
     "observations": [
       { "metric": "present", "entity": "netherwing:4", "comparison": { "kind": "presence", "value": true } },
-      { "metric": "actionDamageToDate", "comparison": { "kind": "display", "format": "integerTruncated", "value": 383810 } },
       { "metric": "hpRatio", "entity": "netherwing:4", "comparison": { "kind": "range", "min": 0.38, "max": 0.40 } }
     ],
-    "note": "第一波清场时累计总伤 383810。画面中第四代死龙以 39% 进入第二波的焰息继续窗口，区间覆盖百分比取整误差。"
+    "note": "画面中第四代死龙以 39% 进入第二波的新回合。遐蝶头像上的寿命圆点减少。"
   },
   {
     "id": "b-dragon-wave-two-breath-one",
     "evidence": { "video": "remembrance-moc", "pts": 15592570 },
-    "anchor": { "wave": 2, "boundary": "inputOpened", "actor": "netherwing:4", "windowOrigin": "chainTarget", "occurrence": 2 },
+    "anchor": { "wave": 2, "boundary": "inputOpened", "actor": "netherwing:4", "windowOrigin": "chainTarget", "occurrence": 1 },
     "observations": [
       { "metric": "waveActionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 238038 } },
       { "metric": "hpRatio", "entity": "netherwing:4", "comparison": { "kind": "range", "min": 0.13, "max": 0.15 } },

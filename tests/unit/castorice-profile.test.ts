@@ -3,6 +3,7 @@ import remembrance from '../../src/battle/data/remembrance-moc.json' with { type
 import { castoriceEntry, castoriceProfiles, castoriceTechnique } from '../../src/battle/profiles/allies/castorice.js';
 import { cyreneProfiles } from '../../src/battle/profiles/allies/cyrene.js';
 import { hyacineProfiles } from '../../src/battle/profiles/allies/hyacine.js';
+import { composeEquipment } from '../../src/battle/profiles/equipment.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
 import type { BattleDefinition, DamageTrace, EntityDefinition, Fact, Step } from '../../src/battle/types.js';
@@ -71,11 +72,11 @@ describe('遐蝶与死龙', () => {
       holder: 'target', key: 'netherworld-resistance', damageTaken: { resistanceReduction: 0.2 },
     }));
     expect(result.modifiers.filter(({ key }) => key === 'castorice-torch-speed').map(({ holder }) => holder))
-      .toEqual([data.id, dragon]);
+      .toEqual([data.id]);
     expect(battle.history().filter(({ label }) => label === 'healed')).toHaveLength(0);
   });
 
-  it('按遐蝶自身生命变化移除并重新应用倒转的火炬', () => {
+  it('按遐蝶自身生命变化移除并重新应用倒置的火炬', () => {
     const battle = new BattleRuntime(scenario([
       ...castoriceEntry(data, servant, false),
       { kind: 'loseHp', target: data.id, source: data.id, amount: 12_000, floor: 1 },
@@ -174,6 +175,28 @@ describe('遐蝶与死龙', () => {
     expect(state(battle, owner.id).counters.newbud).toBeCloseTo(10_200 + 400 + restored!.nominalAmount!);
   });
 
+  it('风堇光锥只消耗可选中的队友和忆灵的生命', () => {
+    const hyacine = remembrance.players[2] as PlayerData;
+    const healer = { ...owner, id: hyacine.id, profile: hyacine.id, slot: 2, natural: false };
+    const demiurge = { ...healer, id: 'demiurge:1', profile: 'demiurge', slot: 3, selectable: false, summoner: owner.id };
+    const fixture = scenario([
+      ...techniqueOpening(),
+      { kind: 'skillUse', use: { actor: healer.id, skill: 'skill', category: 'skill', execute: () => [] } },
+    ]);
+    const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities, healer, demiurge], profiles: [
+      ...fixture.profiles, { id: healer.profile, skills: [], behaviors: composeEquipment(hyacine) },
+      { id: demiurge.profile, skills: [] },
+    ] });
+    const result = battle.advance();
+    expect(result.window?.actor).toBe(dragon);
+    const changes = battle.history().filter(({ label }) => label === 'hpChanged')
+      .map(({ detail }) => detail as Fact).filter(({ actor, hp }) => actor === healer.id && hp?.kind === 'cost');
+    expect(changes.map(({ target }) => target)).toEqual(expect.arrayContaining([owner.id, healer.id, dragon]));
+    expect(changes).toHaveLength(3);
+    expect(state(battle, demiurge.id).hp).toBe(state(battle, demiurge.id).maxHp);
+    expect(state(battle, healer.id).counters['cone-hp']).toBeCloseTo(changes.reduce((sum, { amount }) => sum - amount!, 0));
+  });
+
   it('接受直接终结技补满新蕊，死龙在场时不把该补充转为生命', () => {
     const battle = new BattleRuntime(scenario([...techniqueOpening(), { kind: 'activateUltimates', source: 'support' }]));
     const result = battle.advance();
@@ -259,7 +282,7 @@ describe('遐蝶与死龙', () => {
       kind === 'event' && label === 'entityDied' && (detail as Fact).target === dragon)).toBe(false);
   });
 
-  it('在清空首波的焰息后将死龙的连发输入与生命值保留到下一波', () => {
+  it('在清空首波的焰息后让同一代死龙带着剩余生命进入下一波的新回合', () => {
     const fixture = scenario([...techniqueOpening(), { kind: 'advanceBatch', targets: [{ entity: owner.id, ratio: 0.5 }] }], enemy('first', 1));
     const definition: BattleDefinition = {
       ...fixture,
@@ -273,37 +296,50 @@ describe('遐蝶与死龙', () => {
     const opening = select(battle, 'skill');
     const next = battle.advance();
     expect(next.status, next.diagnostic).toBe('waiting');
-    expect(next).toMatchObject({ wave: 2, window: { actor: dragon, origin: 'chainTarget', context: { turn: opening.context.turn } } });
+    expect(next).toMatchObject({ wave: 2, window: { actor: dragon, origin: 'naturalSkill' } });
+    expect(next.window?.context.turn).not.toBe(opening.context.turn);
+    const trace = battle.history();
+    const hits = trace.filter(entry => entry.kind === 'damage' && (entry.detail as DamageTrace).target === 'first');
+    expect(hits).toHaveLength(10);
+    expect(hits[0]?.detail).toMatchObject({ hpBefore: 1, hpAfter: 0 });
+    expect(trace.find(entry => entry.label === 'entityDied' && (entry.detail as Fact).target === 'first')?.sequence)
+      .toBeGreaterThan(hits.at(-1)!.sequence);
     expect(state(battle, dragon).counters['netherwing-breaths']).toBe(1);
     expect(state(battle, dragon).hp).toBeCloseTo(8_500 + state(battle, data.id).maxHp * 0.4, 9);
     expect(next.modifiers.some(({ key }) => key === 'netherwing-breath-damage')).toBe(false);
+    expect(next.modifiers.some(({ key }) => key === 'netherwing-torch-speed')).toBe(true);
+    const wave = trace.find(entry => entry.kind === 'waveStarted')!;
+    expect(next.av - wave.av).toBeCloseTo(10_000 / (165 * 2), 9);
     const ownerAction = next.queue.find(item => item.entity === owner.id)!;
-    expect(ownerAction.remainingAV).toBeCloseTo(10_000 / ownerAction.effectiveSpeed, 9);
+    expect(ownerAction.remainingAV + next.av - wave.av).toBeCloseTo(10_000 / ownerAction.effectiveSpeed, 9);
     expect(state(battle, dragon).counters['test-uses']).toBe(1);
-    battle.submit(next.window!.id, 'continue');
+    battle.submit(next.window!.id, 'skill');
     const resumed = battle.advance();
     expect(resumed.modifiers.find(({ key }) => key === 'netherwing-breath-damage')?.stacks).toBe(1);
     expect(state(battle, dragon).counters['netherwing-breaths']).toBe(2);
     expect(state(battle, dragon).counters['test-uses']).toBe(2);
-    const [beforeBreath, afterBreath] = projectSimulationPoints(battle).filter(({ anchor }) =>
-      anchor.wave === 2 && anchor.actor === dragon && anchor.windowOrigin === 'chainTarget');
-    expect(beforeBreath?.metrics.find(metric => metric.metric === 'waveActionDamage')?.value).toBe(0);
-    const firstWaveDamage = Number(beforeBreath?.metrics.find(metric => metric.metric === 'actionDamageToDate')?.value);
+    const points = projectSimulationPoints(battle);
+    const firstWaveDamage = Number(points.find(({ anchor }) => anchor.wave === 1 && anchor.actor === dragon &&
+      anchor.boundary === 'actionCompleted')?.metrics.find(metric => metric.metric === 'actionDamage')?.value);
+    const afterBreath = points.find(({ anchor }) => anchor.wave === 2 && anchor.actor === dragon && anchor.windowOrigin === 'chainTarget');
     const secondWaveDamage = Number(afterBreath?.metrics.find(metric => metric.metric === 'waveActionDamage')?.value);
     expect(firstWaveDamage).toBeGreaterThan(0);
     expect(secondWaveDamage).toBeGreaterThan(0);
     expect(afterBreath?.metrics.find(metric => metric.metric === 'actionDamageToDate')?.value)
-      .toBeCloseTo(firstWaveDamage + secondWaveDamage);
+      .toBeCloseTo(secondWaveDamage);
   });
 
-  it('清波续喷先结算小伊卡的天赋，再保留原回合进入下一波', () => {
+  it('清波在原回合结束前结算风堇 E1 和小伊卡天赋', () => {
     const hyacine = remembrance.players[2] as PlayerData;
     const ica = remembrance.servants.hyacine as ServantData;
     const healer = { ...owner, id: hyacine.id, profile: hyacine.id, slot: 2, natural: false };
     const spirit = { ...healer, id: 'ica:1', profile: ica.id, summoner: healer.id, slot: 3,
       stats: { ...healer.stats, heal_rate: { mode: 'split' as const, convertible: 0, converted: 0 } } };
     // Ica joins after the opening HP sacrifice so only the breath marks an ally for healing.
-    const fixture = scenario([...techniqueOpening(), { kind: 'spawn', entity: spirit }], enemy('first', 1));
+    const fixture = scenario([...techniqueOpening(), { kind: 'spawn', entity: spirit },
+      { kind: 'modifier', modifier: { id: 'test-rain', key: 'after-rain', name: '雨过天晴',
+        source: healer.id, holder: healer.id, stacks: 2 } },
+    ], enemy('first', 1));
     const definition: BattleDefinition = { ...fixture, entities: [...fixture.entities, healer],
       profiles: [...fixture.profiles, ...hyacineProfiles(hyacine, ica)], nextWaves: [{ entities: [enemy('second')] }] };
     const battle = new BattleRuntime(definition);
@@ -313,17 +349,22 @@ describe('遐蝶与死龙', () => {
     const hp = state(battle, dragon).hp;
     battle.submit(before.window!.id, 'skill');
     const next = battle.advance();
-    expect(next).toMatchObject({ wave: 2, window: { actor: dragon, origin: 'chainTarget',
-      context: { turn: before.window!.context.turn } } });
+    expect(next).toMatchObject({ wave: 2, window: { actor: dragon, origin: 'naturalSkill' } });
+    expect(next.window?.context.turn).not.toBe(before.window!.context.turn);
     const trace = battle.history();
     const heals = trace.filter(({ label }) => label === 'healed').map(({ sequence, detail }) => ({ sequence, fact: detail as Fact }));
-    expect(heals).toHaveLength(1);
-    expect(heals[0]?.fact).toMatchObject({ actor: spirit.id, target: dragon, hp: { kind: 'healing' } });
+    const dragonHeals = heals.filter(({ fact }) => fact.target === dragon);
+    expect(dragonHeals.map(({ fact }) => fact.actor)).toEqual([healer.id, spirit.id, spirit.id]);
     const wave = trace.find(entry => entry.kind === 'waveCleared')!;
-    expect(heals[0]!.sequence).toBeLessThan(wave.sequence);
-    expect(trace.some(({ label }) => label === 'attackEnded')).toBe(false);
+    const attackEnd = trace.find(({ label }) => label === 'attackEnded')!;
+    const turnEnd = trace.find(({ kind, label }) => kind === 'event' && label === 'turnEnded')!;
+    expect(attackEnd.sequence).toBeLessThan(dragonHeals[0]!.sequence);
+    expect(dragonHeals.at(-1)!.sequence).toBeLessThan(turnEnd.sequence);
+    expect(turnEnd.sequence).toBeLessThan(wave.sequence);
     const hpCost = state(battle, spirit.id).maxHp * 0.04;
-    expect(state(battle, dragon).hp).toBeCloseTo(hp - 8500 + hpCost + heals[0]!.fact.amount!, 9);
+    const recovery = heals.reduce((total, { fact }) => total +
+      (fact.target === dragon ? fact.amount! : fact.nominalAmount!), 0);
+    expect(state(battle, dragon).hp).toBeCloseTo(hp - 8500 + hpCost + recovery, 9);
     expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(next);
   });
 });

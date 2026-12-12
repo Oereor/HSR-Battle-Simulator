@@ -226,8 +226,8 @@
     {
       "label": "灼掠幽墟的晦翼·弹射 1",
       "actor": "netherwing:2",
-      "selections": ["unicorn", "griffin", "griffin:eagle:1:1", "griffin:eagle:1:2", "griffin:eagle:1:3", "griffin:eagle:1:3"],
-      "note": "第二轮弹射候选。对照弹射结束总伤和下一位角色行动时的敌方阵容。",
+      "selections": ["unicorn", "griffin", "unicorn", "griffin:eagle:1:2", "griffin:eagle:1:3", "griffin:eagle:1:3"],
+      "note": "第二轮弹射候选。根据 PTS 7260017 的精英血条与韧性、唯一剩余铁鹰的血条约束目标分配。逐次顺序仍为候选。",
       "afterChoices": [
         { "id": "b-mark-removal-after-second-dragon", "pts": 7260017, "kind": "choice", "window": { "kind": "decision", "label": "解除艾格勒印记" }, "selected": "evernight", "source": "candidateRandom" },
         { "id": "b-evernight-first-natural-skill", "pts": 7362010, "kind": "choice", "window": { "kind": "skill", "actor": "evernight" }, "selected": "skill" },
@@ -258,8 +258,8 @@
     {
       "label": "灼掠幽墟的晦翼·弹射 1",
       "actor": "netherwing:3",
-      "selections": ["unicorn", "griffin", "griffin", "griffin", "griffin", "griffin"],
-      "note": "第三轮弹射候选。两只精英的血条均未见清空；总伤以可辨认的累计读数比较。",
+      "selections": ["unicorn", "unicorn", "griffin", "griffin", "griffin", "griffin"],
+      "note": "相容分支在弹射内击破天马。总伤、两只精英存活及第二次长夜月终结技共同约束目标分配。",
       "afterChoices": [
         { "id": "b-cyrene-first-ultimate", "pts": 11146553, "kind": "ultimate", "window": { "kind": "postAction", "actor": "netherwing:3" }, "actor": "cyrene", "skill": "ultimate" },
         { "id": "b-close-dragon-3", "pts": 11146553, "kind": "choice", "window": { "kind": "postAction", "actor": "netherwing:3" }, "selected": "continue" },
@@ -282,23 +282,23 @@
     {
       "label": "花与箭的舞曲 · 第 1 段 · unicorn · 暴击",
       "actor": "demiurge:1",
-      "selections": ["yes", "yes", "unicorn", "yes", "unicorn", "yes", "unicorn", "yes", "unicorn", "yes", "griffin", "yes", "griffin", "yes"],
-      "note": "录像首批两段均为暴击。此候选让死龙三次焰息清波，但天马在死龙焰息内才阵亡，首批天马跳字和德谬歌总伤仍保留为差异。",
+      "selections": ["yes", "yes", "unicorn", "yes", "unicorn", "yes", "yes", "yes", "yes", "yes"],
+      "note": "首批两段均为暴击。相容分支前两次弹射选天马，其余弹射自动命中狮鹫，符合总伤 816318 和天马阵亡。",
       "afterChoices": [
         { "id": "b-close-demiurge-story", "pts": 14367020, "kind": "choice", "window": { "kind": "postAction", "actor": "demiurge:1" }, "selected": "continue" },
         { "id": "b-dragon-4-before-evey-4", "pts": 14469021, "kind": "choice", "window": { "kind": "avTie" }, "selectedActor": "netherwing:4" },
         { "id": "b-dragon-4-first-breath", "pts": 14503558, "kind": "choice", "window": { "kind": "skill", "actor": "netherwing:4" }, "selected": "skill" },
         { "id": "b-dragon-4-second-breath", "pts": 14742073, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:4", "origin": "chainTarget" }, "selected": "continue" },
         { "id": "b-dragon-4-third-breath", "pts": 14913060, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:4", "origin": "chainTarget" }, "selected": "continue" },
-        { "id": "b-dragon-4-first-wave-two-breath", "pts": 15345078, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:4", "origin": "chainTarget" }, "selected": "continue" },
+        { "id": "b-dragon-4-first-wave-two-breath", "pts": 15345078, "kind": "choice", "window": { "kind": "skill", "actor": "netherwing:4", "origin": "naturalSkill" }, "selected": "skill" },
         { "id": "b-dragon-4-second-wave-two-breath", "pts": 15592570, "kind": "choice", "window": { "kind": "target", "actor": "netherwing:4", "origin": "chainTarget" }, "selected": "continue" }
       ]
     },
     {
       "label": "灼掠幽墟的晦翼·弹射 1",
       "actor": "netherwing:4",
-      "selections": ["fallen", "sprout:1", "sprout:2", "fallen", "sprout:1", "fallen"],
-      "note": "跨波引爆候选。录像逐发目标被遮挡，按出伤合计与三只敌人均在场核对。",
+      "selections": ["fallen", "sprout:1", "sprout:1", "fallen", "sprout:1", "fallen"],
+      "note": "三次命中同一胚芽的相容候选。第四代引爆累计与三只敌人在场条件均对齐，且能重现第五代第四喷中途的敌人数倍率变化。",
       "afterChoices": [
         { "id": "b-close-dragon-4", "pts": 15997523, "kind": "choice", "window": { "kind": "postAction", "actor": "netherwing:4" }, "selected": "continue" }
       ]
@@ -324,8 +324,8 @@
     {
       "label": "灼掠幽墟的晦翼·弹射 1",
       "actor": "netherwing:5",
-      "selections": ["sprout:1", "sprout:2", "sprout:2"],
-      "note": "两只胚芽均在爆炸中离场，亚婆离随后展开屏障。此候选先击中第一只胚芽，再连击第二只胚芽，余下仅亚婆离可选。",
+      "selections": ["sprout:2", "fallen", "sprout:2"],
+      "note": "第四喷耗尽第一只胚芽的生命。剩余两只敌人中，候选以两次弹射击杀第二只胚芽，其中夹一次首领命中，其余三次自动命中首领。",
       "afterChoices": [
         { "id": "b-cyrene-third-ultimate", "pts": 18765057, "kind": "ultimate", "window": { "kind": "postAction", "actor": "netherwing:5" }, "actor": "cyrene", "skill": "enhancedUltimate" },
         { "id": "b-close-dragon-5", "pts": 18765057, "kind": "choice", "window": { "kind": "postAction", "actor": "netherwing:5" }, "selected": "continue" },
@@ -496,7 +496,7 @@
       "pts": 15345078,
       "wave": 2,
       "actor": "死龙",
-      "note": "跨波开场召唤后可再次选择群攻，按钮显示 39%。"
+      "note": "换波后同一代死龙进入新回合，可选择群攻，按钮显示 39%。"
     },
     {
       "pts": 33210012,

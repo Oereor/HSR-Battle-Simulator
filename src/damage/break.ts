@@ -1,4 +1,4 @@
-import { additiveMultiplier, calculateDefense, calculateMitigation, calculateResistance, finite } from './calculate.js';
+import { additiveMultiplier, calculateDefense, calculateMitigation, calculateResistance, finite, originalMultiplier } from './calculate.js';
 import { breakLevelBase } from './break-levels.js';
 import type { Adjustment, DamageRequest, DamageResult, ToughnessState } from './types.js';
 import { adjustments, assertLevel, DamageError, fields, number, option, validateDefense, validateResistance } from './validation.js';
@@ -28,7 +28,7 @@ type BreakDamageSource =
   | { readonly kind: 'entanglement'; readonly element: 'quantum'; readonly stacks: number };
 
 export type BreakDamageRequest = BreakDamageParameters & (
-  | (Extract<BreakDamageSource, { readonly kind: 'direct' }> & Pick<DamageRequest, 'defense' | 'resistance'>)
+  | (Extract<BreakDamageSource, { readonly kind: 'direct' }> & Pick<DamageRequest, 'defense' | 'resistance' | 'original'>)
   | (Exclude<BreakDamageSource, { readonly kind: 'direct' }> & {
     readonly toughness: ToughnessState;
     readonly defense: Omit<DamageRequest['defense'], 'ignores'>;
@@ -46,6 +46,7 @@ export interface BreakDamageResult {
   readonly baseDamage: number;
   readonly breakEffect: number;
   readonly breakEffectMultiplier: number;
+  readonly original?: DamageResult['original'];
   readonly breakBoost: DamageResult['boost'];
   readonly defense: DamageResult['defense'];
   readonly resistance: DamageResult['resistance'];
@@ -64,11 +65,11 @@ function assertBreakDamageRequest(input: unknown): asserts input is BreakDamageR
   const path = 'request';
   const common = ['kind', 'element', 'attackerLevel', 'maxToughness', 'breakEffect', 'defense',
     'resistance', 'vulnerabilities', 'reductions', 'breakBoosts'];
-  const candidate = fields(input, path, [...common, 'toughness', 'targetMaxHp', 'elite', 'stacks']);
+  const candidate = fields(input, path, [...common, 'original', 'toughness', 'targetMaxHp', 'elite', 'stacks']);
   const kind = option(candidate.kind, `${path}.kind`, ['direct', 'dot', 'frozen', 'entanglement']);
   const allowedElements = { direct: elements, dot: dotElements, frozen: ['ice'], entanglement: ['quantum'] } as const;
   const element = option(candidate.element, `${path}.element`, allowedElements[kind]);
-  const allowed = kind === 'direct' ? common : [...common, 'toughness'];
+  const allowed = [...common, kind === 'direct' ? 'original' : 'toughness'];
   if (kind === 'dot' && element === 'physical') allowed.push('targetMaxHp', 'elite');
   if (kind === 'entanglement' || kind === 'dot' && element === 'wind') allowed.push('stacks');
   const request = fields(candidate, path, allowed);
@@ -87,6 +88,7 @@ function assertBreakDamageRequest(input: unknown): asserts input is BreakDamageR
   validateResistance(request.resistance, `${path}.resistance`, kind === 'direct');
   adjustments(request, 'vulnerabilities', path);
   adjustments(request, 'breakBoosts', path);
+  adjustments(request, 'original', path);
   adjustments(request, 'reductions', path, 'unit');
 }
 
@@ -127,13 +129,15 @@ export function calculateBreakDamage(request: BreakDamageRequest): BreakDamageRe
   const maxToughnessMultiplier = 0.5 + request.maxToughness / 120;
   const { elementMultiplier, baseDamage } = baseFor(request, levelBase, maxToughnessMultiplier);
   const breakEffectMultiplier = 1 + breakEffect;
+  const original = kind === 'direct' && request.original?.length ? originalMultiplier(request.original) : undefined;
   const breakBoost = additiveMultiplier(request.breakBoosts, 'result.breakBoost');
   const defense = calculateDefense(request.defense, attackerLevel);
   const resistance = calculateResistance(request.resistance);
   const vulnerability = additiveMultiplier(request.vulnerabilities, 'result.vulnerability');
   const mitigation = calculateMitigation(request.reductions, kind === 'direct' ? 'unbroken' : request.toughness);
   const damage = [breakBoost, defense, resistance, vulnerability, mitigation]
-    .reduce((total, zone) => finite(total * zone.multiplier, 'result.damage'), baseDamage * breakEffectMultiplier);
+    .reduce((total, zone) => finite(total * zone.multiplier, 'result.damage'),
+      baseDamage * breakEffectMultiplier * (original?.multiplier ?? 1));
   return { kind, element, levelBase, elementMultiplier, maxToughnessMultiplier, baseDamage, breakEffect,
-    breakEffectMultiplier, breakBoost, defense, resistance, vulnerability, mitigation, damage };
+    breakEffectMultiplier, ...(original ? { original } : {}), breakBoost, defense, resistance, vulnerability, mitigation, damage };
 }

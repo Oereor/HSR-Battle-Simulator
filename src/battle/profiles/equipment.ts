@@ -1,3 +1,4 @@
+import { isFormationTarget } from '../formation.js';
 import type { LightConeData, PlayerData } from '../scene-types.js';
 import type { BattleView, Effect, Fact, ProfileBehavior, SkillUse, Step } from '../types.js';
 import { buff, counter, duration, entity, findModifier, living, modifierId, need, options } from './allies/shared.js';
@@ -82,7 +83,7 @@ function healingCone(owner: string, cone: LightConeData): EquipmentBehavior {
       }
       if (use.actor !== owner || !['basic', 'skill', 'ultimate'].includes(use.category)) return [];
       let consumed = 0;
-      const effects: Effect[] = living(view, 'ally').map(member => {
+      const effects: Effect[] = living(view, 'ally').filter(isFormationTarget).map(member => {
         const amount = Math.max(0, Math.min(member.hp - 1, member.hp * read(1)));
         consumed += amount;
         return { kind: 'loseHp', source: owner, target: member.definition.id, amount, floor: 1 };
@@ -218,6 +219,8 @@ function farewell(owner: string, cone: LightConeData): EquipmentBehavior {
   const flower = 'netherbloom';
   const covered = (view: BattleView, id: string | undefined) => id !== undefined &&
     (id === owner || entity(view, id)?.definition.summoner === owner);
+  const defenseIgnore = (view: BattleView, actor: string) =>
+    covered(view, actor) && findModifier(view, owner, flower, owner) ? { defenseIgnore: read(1) } : {};
   return {
     id,
     listeners: () => [{
@@ -238,8 +241,8 @@ function farewell(owner: string, cone: LightConeData): EquipmentBehavior {
         ];
       },
     }))],
-    hit: ({ attack }, view) => covered(view, attack.actor) && findModifier(view, owner, flower, owner)
-      ? { defenseIgnore: read(1) } : {},
+    hit: ({ attack }, view) => defenseIgnore(view, attack.actor),
+    breakDamage: ({ actor, kind }, view) => kind === 'direct' ? defenseIgnore(view, actor) : {},
   };
 }
 
@@ -256,6 +259,10 @@ function night(owner: string, cone: LightConeData): EquipmentBehavior {
     if (!event.target || entity(view, event.target)?.definition.summoner !== owner) return [];
     // Ability23049 keeps the allied servants' DEF ignore when the user's servant leaves.
     return [{ kind: 'energy', entity: owner, source: event.target, amount: read(3) }];
+  };
+  const defenseIgnore = (view: BattleView, actor: string) => {
+    const source = entity(view, actor)?.definition;
+    return source?.team === 'ally' && source.summoner && firstNight(view) === owner ? { defenseIgnore: read(1) } : {};
   };
   return {
     id,
@@ -277,11 +284,8 @@ function night(owner: string, cone: LightConeData): EquipmentBehavior {
         ...(!findModifier(view, owner, 'nightfall-servant', use.actor) ? [cover(view, use.actor, parent)] : []),
       ];
     } }],
-    hit: ({ attack }, view) => {
-      const actor = entity(view, attack.actor)?.definition;
-      return actor?.team === 'ally' && actor.summoner && firstNight(view) === owner
-        ? { defenseIgnore: read(1) } : {};
-    },
+    hit: ({ attack }, view) => defenseIgnore(view, attack.actor),
+    breakDamage: ({ actor, kind }, view) => kind === 'direct' ? defenseIgnore(view, actor) : {},
   };
 }
 

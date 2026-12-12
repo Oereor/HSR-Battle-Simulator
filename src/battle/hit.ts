@@ -64,6 +64,7 @@ export function resolveHit(
   hitNumber: number,
   didCrit: boolean,
   damageId: string,
+  settlement: 'immediate' | 'deferred' | 'pendingDefeat' = 'immediate',
 ): { readonly detail: DamageTrace; readonly facts: ReturnType<BattleState['commit']>; readonly broke: boolean } {
   const view = state.view();
   const attacker = entityAt(state.current(), attack.actor);
@@ -122,7 +123,7 @@ export function resolveHit(
       kind: 'damage', actor: attack.actor, target, category: attack.category, amount: result.damage, damageId, attack: attackId,
     };
     publish(event);
-    changeHp(draft, target, -result.damage, attack.actor, publish);
+    changeHp(draft, target, -result.damage, attack.actor, publish, 'damage', -result.damage, true, settlement === 'deferred');
     const entity = entityAt(draft, target);
     if (entity.hp <= 0) {
       const kill = attack.killEnergy;
@@ -149,6 +150,7 @@ export function resolveHit(
   return {
     facts, broke: toughness.before > 0 && updated.toughness === 0, detail: {
       id: damageId, kind: 'regular', attack: attackId, hit: hitNumber, actor: attack.actor, target, reads, result,
+      ...(settlement === 'pendingDefeat' ? { targetPendingDefeat: true } : {}),
       hpBefore: defender.hp, hpAfter: updated.hp,
       toughnessBefore: toughness.before, toughnessAfter: updated.toughness,
       toughness: { ...toughness, after: updated.toughness, applied: toughness.before - updated.toughness },
