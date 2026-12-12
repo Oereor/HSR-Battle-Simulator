@@ -83,6 +83,7 @@ function activateShield(data: EnemyData): Step {
           if (event.reason !== 'shieldDepleted' || !target?.hp) return [];
           const adjustment = Math.min(1, counter(latest, owner, excessCharge));
           return [{ kind: 'lockToughness', entity: owner, locked: false },
+            { kind: 'depleteToughness', entity: owner, source: owner },
             { kind: 'loseHp', source: owner, target: owner, amount: target.maxHp * param(response, 4) * (1 - adjustment), floor: 1 },
             { kind: 'depart', entity: brokenEvent, reason: 'shieldDepleted' }];
         },
@@ -143,12 +144,21 @@ function sproutSkills(boss: EnemyData, sprout: EnemyData): readonly Skill[] {
           return [buff(latest, actor, 'sprout-slow', '衰腐', target,
             [{ stat: 'spd', amount: -stacks * param(bite, 4), operation: 'whiteRatio' }],
             { stacks, lifetime: duration(latest, target, param(bite, 6)), values: { debuff: 1 }, dispellable: false }),
-          ...(entity(latest, boss.id)?.hp ? [corrosion(latest, boss, bite, target)] : [])];
+          ...(entity(latest, boss.id)?.hp ? [corrosion(latest, boss, bite, target), blackBlood(latest, boss.id, bite, target)] : [])];
         } },
       ];
       return marked ? use(marked.id) : [{ kind: 'choose', label: '狂兽的胚芽·攻击目标', input: 'random', options: victims, select: use }];
     } },
   ];
+}
+
+function blackBlood(view: BattleView, source: string, bite: SkillData, target: string): Effect {
+  const key = 'fallen-black-blood';
+  const stacks = Math.min((findModifier(view, source, key, target)?.stacks ?? 0) + 1, 5);
+  return buff(view, source, key, '源质吞噬', target, [], {
+    stacks, hpRecoveryBlockedRatio: stacks * param(bite, 5), values: { debuff: 1 }, dispellable: false,
+    inspection: { kind: 'debuff', recipients: [target], description: '降低目标可回复的生命上限。' },
+  });
 }
 
 function corrosion(view: BattleView, boss: EnemyData, row: SkillData, target: string): Effect {

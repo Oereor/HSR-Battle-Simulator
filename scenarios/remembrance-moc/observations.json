@@ -998,6 +998,23 @@
     ]
   },
   {
+    "id": "b-wave-two-cyrene-first-basic-total",
+    "evidence": { "video": "remembrance-moc", "pts": 19672528 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "cyrene", "skill": "enhancedBasic", "occurrence": 1 },
+    "observations": [{ "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 5640 } }],
+    "note": "画面显示 3 个冰伤数值 1425、1264、2950。"
+  },
+  {
+    "id": "b-demiurge-synchronization-after-castorice-skill",
+    "evidence": { "video": "remembrance-moc", "pts": 20272526 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "ica:1", "requestKind": "ability", "occurrence": 4 },
+    "observations": [
+      { "metric": "hp", "entity": "cyrene", "comparison": { "kind": "display", "format": "integerTruncated", "value": 7788 } },
+      { "metric": "counter:newbud", "entity": "castorice", "comparison": { "kind": "range", "min": 27880, "max": 28219.9999 } }
+    ],
+    "note": "昔涟受到两次约 391 的治疗，遐蝶的新蕊显示 82%。只记录画面可直接读取的角色面板。"
+  },
+  {
     "id": "b-evey-4-first-wave-two-enhanced-total",
     "evidence": { "video": "remembrance-moc", "pts": 20655067 },
     "anchor": { "wave": 2, "boundary": "actionCompleted", "actor": "evernight:evey:4", "skill": "servant-skill", "occurrence": 1 },
@@ -1022,6 +1039,13 @@
     "note": "第六代死龙引爆后，风堇选技。录像的行动条随后显示【破胞分生】剩 1 AV、昔涟剩 16 AV。"
   },
   {
+    "id": "b-wave-two-ica-alone-on-shield",
+    "evidence": { "video": "remembrance-moc", "pts": 22950054 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "ica:1", "requestKind": "extra", "occurrence": 3 },
+    "observations": [{ "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 53893 } }],
+    "note": "第二批胚芽入场前，亚婆离是唯一可选敌方目标。屏障上显示主伤 50315 与光锥附伤 3578。"
+  },
+  {
     "id": "b-wave-two-cyrene-after-second-spawn",
     "evidence": { "video": "remembrance-moc", "pts": 23109010 },
     "anchor": { "wave": 2, "phase": 1, "boundary": "inputOpened", "actor": "cyrene", "windowKind": "skill", "skill": "enhancedBasic", "occurrence": 2 },
@@ -1030,6 +1054,13 @@
       { "metric": "present", "entity": "sprout:4", "comparison": { "kind": "presence", "value": true } }
     ],
     "note": "昔涟在第二批胚芽入场后选技。"
+  },
+  {
+    "id": "b-wave-two-cyrene-second-basic-total",
+    "evidence": { "video": "remembrance-moc", "pts": 23319063 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "cyrene", "skill": "enhancedBasic", "occurrence": 2 },
+    "observations": [{ "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 22924 } }],
+    "note": "亚婆离及第二批胚芽都被命中，前两段累计见 PTS 23292068，显示 12881。"
   },
   {
     "id": "b-demiurge-manual-attack-second-shield",
@@ -1098,6 +1129,16 @@
     "note": "首领本体出现绿色回复数字，血脑屏障仍显示 54%。"
   },
   {
+    "id": "b-castorice-recoverable-hp-before-hyacine-skill",
+    "evidence": { "video": "remembrance-moc", "pts": 26392563 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "inputOpened", "actor": "hyacine", "windowKind": "skill", "occurrence": 4 },
+    "observations": [
+      { "metric": "hp", "entity": "castorice", "comparison": { "kind": "display", "format": "integerTruncated", "value": 11410 } },
+      { "metric": "counter:newbud", "entity": "castorice", "comparison": { "kind": "range", "min": 15980, "max": 16319.9999 } }
+    ],
+    "note": "上一只胚芽命中后遐蝶受【源质吞噬】影响。风堇选技时显示生命 11410、新蕊 47%。"
+  },
+  {
     "id": "b-wave-two-ica-sprout-3-death",
     "evidence": { "video": "remembrance-moc", "pts": 26716560 },
     "anchor": { "wave": 2, "phase": 1, "boundary": "fixedDamage", "actor": "sprout:3", "target": "fallen", "occurrence": 1 },
@@ -1119,6 +1160,13 @@
       { "metric": "present", "entity": "sprout:4", "comparison": { "kind": "presence", "value": false } }
     ],
     "note": "群攻同次击杀两只胚芽，屏障从 54% 变为 46%。"
+  },
+  {
+    "id": "b-newbud-before-dragon-8",
+    "evidence": { "video": "remembrance-moc", "pts": 27517535 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "ica:1", "requestKind": "extra", "occurrence": 5 },
+    "observations": [{ "metric": "counter:newbud-overflow", "entity": "castorice", "comparison": { "kind": "range", "min": 13940, "max": 14279.9999 } }],
+    "note": "第八代死龙召唤前，新蕊面板显示 141%。"
   },
   {
     "id": "b-dragon-8-no-sprouts",

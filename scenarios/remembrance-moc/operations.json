@@ -347,8 +347,8 @@
       "label": "向着爱与明天♪ · 第 1 段 · fallen · 暴击",
       "actor": "cyrene",
       "occurrence": 1,
-      "selections": ["no", "no", "no"],
-      "note": "按屏障时段的单目标分段保存候选。",
+      "selections": ["no", "yes", "yes"],
+      "note": "录像可辨出 1425、1264、2950 三段，合计显示 5640。首段未暴击，后两段暴击。",
       "afterChoices": [
         { "id": "b-wave-two-castorice-first-natural-skill", "pts": 20189985, "kind": "choice", "window": { "kind": "skill", "actor": "castorice" }, "selected": "skill" },
         { "id": "b-wave-two-castorice-first-natural-skill-target", "pts": 20189985, "kind": "choice", "window": { "kind": "target", "actor": "castorice" }, "selected": "fallen" },
@@ -370,8 +370,8 @@
       "label": "向着爱与明天♪ · 第 1 段 · fallen · 暴击",
       "actor": "cyrene",
       "occurrence": 2,
-      "selections": ["no", "no", "no", "no", "no", "no", "no"],
-      "note": "第二批胚芽在此攻击前入场。七次分段暴击采用候选。",
+      "selections": ["yes", "no", "yes", "no", "no", "no", "no"],
+      "note": "第二批胚芽在场。首领第一段与靠画面左侧胚芽的第一笔群攻击中暴击，两段累计显示 12881，最终显示 22924。",
       "afterChoices": [
         { "id": "b-cyrene-fourth-ultimate", "pts": 23557532, "kind": "ultimate", "window": { "kind": "postAction", "actor": "cyrene" }, "actor": "cyrene", "skill": "enhancedUltimate" },
         { "id": "b-close-cyrene-second-basic", "pts": 23557532, "kind": "choice", "window": { "kind": "postAction", "actor": "cyrene" }, "selected": "continue" },
@@ -463,8 +463,7 @@
         { "id": "b-wave-two-castorice-after-shield-break", "pts": 32580032, "kind": "choice", "window": { "kind": "skill", "actor": "castorice" }, "selected": "skill" },
         { "id": "b-wave-two-castorice-after-shield-break-target", "pts": 32580032, "kind": "choice", "window": { "kind": "target", "actor": "castorice" }, "selected": "fallen" },
         { "id": "b-wave-two-evernight-after-shield-break", "pts": 32917509, "kind": "choice", "window": { "kind": "skill", "actor": "evernight" }, "selected": "skill" },
-        { "id": "b-wave-two-evey-8-final-target", "pts": 33142536, "kind": "choice", "window": { "kind": "target", "actor": "evernight:evey:8" }, "selected": "fallen" },
-        { "id": "b-close-wave-two-evey-8-final-attack", "pts": 33481445, "kind": "choice", "window": { "kind": "postAction", "actor": "evernight:evey:8" }, "selected": "continue" }
+        { "id": "b-wave-two-evey-8-final-target", "pts": 33142536, "kind": "choice", "window": { "kind": "target", "actor": "evernight:evey:8" }, "selected": "fallen" }
       ]
     }
   ],

@@ -172,7 +172,7 @@ function healingSkill(data: PlayerData, servant: Servant, ultimate: boolean): St
 
 function clearBuffTurns(view: BattleView, id: string): Effect[] {
   return view.modifiers.flatMap((modifier): Effect[] => {
-    if (modifier.holder !== id || !modifier.lifetime) return [];
+    if (modifier.holder !== id || modifier.lifetime?.entity !== id) return [];
     if (modifier.lifetime.turns === 1) return [{ kind: 'removeModifier', id: modifier.id, reason: '忆灵技结算' }];
     return [{ kind: 'modifier', modifier: { ...modifier, lifetime: {
       ...modifier.lifetime, turns: modifier.lifetime.turns - 1,
@@ -193,7 +193,7 @@ function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
           { kind: 'counter', entity: actor, key: 'ica-healing', amount: cumulative * (1 - param(row, 1)), set: true },
         ] },
         { kind: 'attack', attack: { actor, label: row.name ?? '乌云乌云快走开！', category: 'extra',
-          element: 'wind', killEnergy: { recipient: data.id, baseAmount: 10 },
+          element: 'wind', deferDefeat: true, killEnergy: { recipient: data.id, baseAmount: 10 },
           hits: [{ targets, flat: cumulative * param(row, 0), toughness: row.toughness?.[1] ?? 0 }] } },
         ...grantEnergy(data.id, row, actor),
       ];

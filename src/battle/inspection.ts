@@ -89,6 +89,9 @@ function inspectModifier(modifier: Modifier, attributes: readonly InspectedAttri
   if (damage?.reductions !== undefined) values.push({ label: '免伤', value: damage.reductions, format: 'percent' });
   if (damage?.resistanceBoost !== undefined) values.push({ label: '抗性提高', value: damage.resistanceBoost, format: 'percent' });
   if (damage?.resistanceReduction !== undefined) values.push({ label: '抗性降低', value: damage.resistanceReduction, format: 'percent' });
+  if (modifier.hpRecoveryBlockedRatio !== undefined) {
+    values.push({ label: '可回复生命上限降低', value: modifier.hpRecoveryBlockedRatio, format: 'percent' });
+  }
   const kind = modifier.inspection?.kind ?? (modifier.breakEffect || modifier.blocksAction || modifier.values?.debuff ||
     damage?.vulnerabilities || damage?.resistanceReduction ? 'debuff' :
     damage?.reductions || damage?.resistanceBoost || statTerms.some(({ amount }) => amount > 0) ? 'buff' : 'other');

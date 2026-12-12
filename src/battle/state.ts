@@ -121,6 +121,14 @@ export function removeModifier(state: State, id: string, reason: string, publish
   }
 }
 
+function recoverableHp(state: State, entity: EntityState): number {
+  let blocked = 0;
+  for (const modifier of state.modifiers.values()) {
+    if (modifier.holder === entity.definition.id) blocked += modifier.hpRecoveryBlockedRatio ?? 0;
+  }
+  return Math.min(entity.maxHp, Math.max(1, entity.maxHp * (1 - blocked)));
+}
+
 export function changeHp(state: State, id: string, amount: number, source: string, publish: Publish,
   kind: HpChange['kind'] = 'damage', requested = amount, consumeShield = kind === 'damage' || kind === 'fixedDamage',
   deferDefeat = false): number {
@@ -144,7 +152,8 @@ export function changeHp(state: State, id: string, amount: number, source: strin
       }
     }
   }
-  const hp = bounded(entity.hp + amount + absorbed, Math.min(entity.hp, floor), entity.maxHp);
+  const ceiling = amount > 0 ? recoverableHp(state, entity) : entity.maxHp;
+  const hp = bounded(entity.hp + amount + absorbed, Math.min(entity.hp, floor), ceiling);
   putEntity(state, { ...entity, hp });
   const change = hp - entity.hp;
   const hpDetail: HpChange = { kind, before: entity.hp, after: hp, requested,
@@ -413,6 +422,10 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       if (modifier.hpFloorRatio !== undefined && (!Number.isFinite(modifier.hpFloorRatio) || modifier.hpFloorRatio < 0 || modifier.hpFloorRatio > 1)) {
         throw new Error(`Invalid HP floor for ${modifier.id}`);
       }
+      const blocked = modifier.hpRecoveryBlockedRatio;
+      if (blocked !== undefined && (!Number.isFinite(blocked) || blocked < 0 || blocked > 1)) {
+        throw new Error(`Invalid HP recovery limit for ${modifier.id}`);
+      }
       if (modifier.hpShield !== undefined && (!Number.isFinite(modifier.hpShield) || modifier.hpShield <= 0)) {
         throw new Error(`Invalid HP shield for ${modifier.id}`);
       }
@@ -437,6 +450,11 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       }
       state.modifiers.set(modifier.id, record);
       publish({ kind: previous ? 'modifierChanged' : 'modifierAdded', actor: modifier.source, target: modifier.holder, modifier: record });
+      if (blocked !== undefined) {
+        const holder = entityAt(state, modifier.holder);
+        const cap = recoverableHp(state, holder);
+        if (holder.hp > cap) changeHp(state, modifier.holder, cap - holder.hp, modifier.source, publish, 'recoveryLimit');
+      }
       return;
     }
     case 'removeModifier':
@@ -467,6 +485,15 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     case 'lockToughness': {
       const entity = entityAt(state, effect.entity);
       if (entity.hp > 0) putEntity(state, { ...entity, toughnessLocked: effect.locked });
+      return;
+    }
+    case 'depleteToughness': {
+      const entity = entityAt(state, effect.entity);
+      if (entity.hp > 0 && entity.toughness > 0) {
+        putEntity(state, { ...entity, toughness: 0 });
+        publish({ kind: 'toughnessChanged', actor: effect.source, target: effect.entity,
+          amount: -entity.toughness, reason: 'forcedDepletion' });
+      }
       return;
     }
     case 'spawn':

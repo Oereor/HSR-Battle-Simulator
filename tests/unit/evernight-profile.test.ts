@@ -45,6 +45,23 @@ it('summons an independent fast servant and applies E1 to its six actual hits', 
     Array.from({ length: 6 }, (_, index) => [index + 1, 1.5]));
 });
 
+it('refreshes the E1 enemy count between targets of the same group hit', () => {
+  const fixture = scenario(build, [{ kind: 'attack', attack: {
+    actor: evey, label: '群攻击杀顺序', category: 'extra', element: 'ice',
+    hits: [{ targets: ['first', 'second', 'enemy'], flat: 1_000, crit: false }],
+  } }]);
+  const target = fixture.entities.find(({ id }) => id === 'enemy')!;
+  const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities,
+    ...['first', 'second'].map((id, index) => ({ ...target, id, slot: index + 2,
+      stats: { ...target.stats, hp: { mode: 'total' as const, effective: 1 } } })),
+  ] });
+  expect(battle.advance().diagnostic).toBeUndefined();
+  const hits = battle.history().filter(({ label, kind }) => label === '群攻击杀顺序' && kind === 'damage')
+    .map(({ detail }) => detail as DamageTrace);
+  expect(hits.map(({ target: id, hpAfter, result }) => [id, hpAfter === 0, result.original.multiplier]))
+    .toEqual([['first', true, 1.25], ['second', true, 1.3], ['enemy', false, 1.5]]);
+});
+
 it('counts HP loss once for each attacked target and excludes maximum-HP remapping', () => {
   const runtime = new BattleRuntime(scenario(build, [{ kind: 'attack', attack: {
     actor: 'enemy', category: 'skill', label: '测试多段攻击', element: 'ice', hits: [

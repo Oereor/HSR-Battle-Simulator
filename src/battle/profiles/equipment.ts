@@ -1,7 +1,7 @@
 import { isFormationTarget } from '../formation.js';
 import type { LightConeData, PlayerData } from '../scene-types.js';
 import type { BattleView, Effect, Fact, ProfileBehavior, SkillUse, Step } from '../types.js';
-import { buff, counter, duration, entity, findModifier, living, modifierId, need, options } from './allies/shared.js';
+import { buff, counter, duration, entity, findModifier, living, modifierId, need } from './allies/shared.js';
 
 export interface EquipmentBehavior extends ProfileBehavior {
   readonly id: string;
@@ -91,19 +91,18 @@ function healingCone(owner: string, cone: LightConeData): EquipmentBehavior {
       effects.push({ kind: 'counter', entity: owner, key: 'cone-hp', amount: consumed });
       return [{ kind: 'batch', effects }];
     },
-    after(view, use) {
-      if (!servantUses(view, use)) return [];
-      const lost = counter(view, owner, 'cone-hp');
-      if (lost <= 0) return [];
-      const targets = options(view, 'enemy').map(option => option.id);
-      const element = coneHitElement(view, use.actor);
-      return [
-        { kind: 'attack', attack: { actor: use.actor, label: '愿虹光永驻天空·附加伤害', category: 'extra',
-          element, damageKind: 'additional', hits: [{ targets, flat: lost * read(5) }] } },
-        { kind: 'counter', entity: owner, key: 'cone-hp', amount: 0, set: true },
-      ];
-    },
-  }] };
+  }], afterAttack(view, attack, targets) {
+    const source = entity(view, attack.actor)?.definition;
+    if (source?.summoner !== owner || source.profile !== 'ica') return [];
+    const lost = counter(view, owner, 'cone-hp');
+    if (lost <= 0) return [];
+    const element = coneHitElement(view, attack.actor);
+    return [
+      { kind: 'attack', attack: { actor: attack.actor, label: '愿虹光永驻天空·附加伤害', category: 'extra',
+        element, damageKind: 'additional', allowDepletedTarget: true, hits: [{ targets, flat: lost * read(5) }] } },
+      { kind: 'counter', entity: owner, key: 'cone-hp', amount: 0, set: true },
+    ];
+  } };
 }
 
 function coneHitElement(view: BattleView, actor: string) {
@@ -293,8 +292,9 @@ function memory(owner: string, cone: LightConeData): EquipmentBehavior {
   const id = 'cone/24005';
   const read = params(cone.params, id);
   return { id, skillUse: [{ id, after: (view, use) => use.actor === owner && use.category === 'skill'
-    ? living(view, 'ally').map(member => buff(view, owner, 'memory', '记忆永不落幕', member.definition.id,
-      [{ stat: 'all_dmg', amount: read(1) }], { lifetime: duration(view, owner, read(2)) }))
+    ? living(view, 'ally').filter(isFormationTarget).map(({ definition }) =>
+      buff(view, owner, 'memory', '记忆永不落幕', definition.id,
+        [{ stat: 'all_dmg', amount: read(1) }], { lifetime: duration(view, definition.id, read(2)) }))
     : [] }] };
 }
 

@@ -86,6 +86,7 @@ export interface Modifier {
   readonly dispellable?: false;
   readonly breakEffect?: BreakOrigin;
   readonly hpFloorRatio?: number;
+  readonly hpRecoveryBlockedRatio?: number;
   readonly hpShield?: number;
   readonly damageTaken?: TargetDamageAdjustment;
   readonly values?: Readonly<Record<string, number>>;
@@ -174,7 +175,7 @@ export interface Fact {
 }
 
 export interface HpChange {
-  readonly kind: 'damage' | 'fixedDamage' | 'cost' | 'healing' | 'maxHp' | 'adjustment' | 'synchronization' | 'summonerDeath';
+  readonly kind: 'damage' | 'fixedDamage' | 'cost' | 'healing' | 'maxHp' | 'recoveryLimit' | 'adjustment' | 'synchronization' | 'summonerDeath';
   readonly before: number;
   readonly after: number;
   readonly requested: number;
@@ -223,6 +224,7 @@ export type Effect =
   | TimelineAdjustment
   | { readonly kind: 'depart'; readonly entity: string; readonly reason: string }
   | { readonly kind: 'lockToughness'; readonly entity: string; readonly locked: boolean }
+  | { readonly kind: 'depleteToughness'; readonly entity: string; readonly source: string }
   | { readonly kind: 'spawn'; readonly entity: EntityDefinition; readonly ratio?: number }
   | { readonly kind: 'enqueue'; readonly request: Request }
   | { readonly kind: 'cancelRequest'; readonly id: string; readonly reason: string }
@@ -260,7 +262,7 @@ export interface Attack {
   readonly allowDefeatedSource?: boolean;
   /** Damage attached to a hit may finish resolving even if that hit depleted its target. */
   readonly allowDepletedTarget?: boolean;
-  /** Settle the defeat of targets after this segment's hits and their damage callbacks. */
+  /** Settle defeats after the segment's hits and any attached damage callbacks. */
   readonly deferDefeat?: boolean;
   /** Segments share an attack until the action finishes or a chainEnd segment lands. */
   readonly completion?: 'action' | 'chainEnd';
@@ -374,6 +376,8 @@ export interface ProfileBehavior {
   readonly skillUse?: readonly SkillUseHook[];
   readonly activateUltimate?: (view: BattleView, owner: string, source: string) => readonly Step[];
   readonly afterDamage?: (detail: BattleDamageTrace, attack: Attack, view: BattleView, owner: string) => readonly Step[];
+  /** Runs on standalone attacks and final chain segments before deferred defeats are committed. */
+  readonly afterAttack?: (view: BattleView, attack: Attack, targets: readonly string[], owner: string) => readonly Step[];
 }
 
 export interface EntityProfile extends ProfileBehavior {

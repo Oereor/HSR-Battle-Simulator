@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import data from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
 import { cyrenePassive, cyreneProfiles } from '../../src/battle/profiles/allies/cyrene.js';
+import { composeEquipment } from '../../src/battle/profiles/equipment.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { createScenarioDefinition } from '../../src/battle/scene.js';
 import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
@@ -49,6 +50,25 @@ function nextChoice(battle: BattleRuntime) {
   }
   return state;
 }
+
+it('tracks Memory’s Curtain Never Falls on each selectable recipient’s own turn', () => {
+  const ally = unit('ally', 'ally', 2);
+  const fixture = scenario([{ kind: 'skillUse', use: {
+    actor: player.id, skill: 'skill', category: 'skill', execute: () => [],
+  } }], [ally, { ...unit('unselectable', 'ally', 3), selectable: false }]);
+  const battle = new BattleRuntime({ ...fixture, profiles: fixture.profiles.map(profile => profile.id === player.id
+    ? { ...profile, behaviors: composeEquipment(player).filter(({ id }) => id === 'cone/24005') } : profile) });
+  const first = battle.advance();
+  const memory = (snapshot: typeof first) => snapshot.modifiers.filter(({ key }) => key === 'memory');
+  expect(memory(first).map(({ holder, lifetime }) => [holder, lifetime?.entity, lifetime?.turns]))
+    .toEqual([[player.id, player.id, 3], [ally.id, ally.id, 3]]);
+  battle.submit(first.window!.id, 'basic');
+  const target = battle.advance().window!;
+  battle.submit(target.id, 'enemy');
+  const next = nextChoice(battle);
+  expect(next.window?.actor).toBe(player.id);
+  expect(memory(next).map(({ holder, lifetime }) => [holder, lifetime?.turns])).toEqual([[player.id, 2], [ally.id, 3]]);
+});
 
 it('reproduces Evey’s first two attacks, Evey’s damage panel, and the first Netherwing chain', () => {
   const battle = new BattleRuntime(createScenarioDefinition('remembrance-moc'), { mode: 'observed' });

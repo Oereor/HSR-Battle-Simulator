@@ -57,6 +57,7 @@ interface AttackFrame {
   position: number;
   targetIndex: number;
   selectedTarget?: string;
+  finishing?: boolean;
 }
 
 type Frame = AbilityFrame | AttackFrame;
@@ -844,13 +845,17 @@ export class BattleRuntime {
     const hit = frame.attack.hits[frame.position];
     if (!hit) {
       const context = this.execution();
+      if (!frame.finishing && frame.attack.completion !== 'action' && this.attackCallbacks(frame, context)) return;
       const defeats = frame.pendingDefeats;
       if (defeats?.size) this.commit(frame.id, (draft, publish) => {
         for (const [target, source] of defeats) settleDefeat(draft, target, source, publish);
       }, { ...context, hit: (frame.hitOffset ?? 0) + frame.attack.hits.length });
       this.frames.pop();
       const parent = this.frames.at(-1);
-      if (frame.attack.completion !== 'action') this.finishAttack(frame, context, parent?.kind === 'ability' ? parent : undefined);
+      const ability = parent?.kind === 'ability' ? parent : undefined;
+      if (frame.finishing) {
+        if (ability) ability.insertion = { kind: 'attackEnd', attack: frame.id };
+      } else if (frame.attack.completion !== 'action') this.finishAttack(frame, context, ability);
       return;
     }
     if (hit.randomTarget && frame.targetIndex === 0) {
@@ -913,6 +918,23 @@ export class BattleRuntime {
       }
       if (steps.length > 0) this.push('命中后', steps, { ...this.execution(), hit: number });
     });
+  }
+
+  private attackCallbacks(frame: AttackFrame, context: ExecutionContext): boolean {
+    if (frame.attack.damageKind === 'additional' || frame.attack.damageKind === 'dot') return false;
+    const view = this.store.view();
+    const targets = [...frame.targets];
+    const callbacks = view.entities.flatMap(({ hp, departed, definition }) => {
+      if (hp <= 0 || departed) return [];
+      const profile = this.profile(definition.profile);
+      return [profile, ...(profile.behaviors ?? [])].flatMap(behavior =>
+        behavior.afterAttack?.(view, frame.attack, targets, definition.id) ?? []);
+    });
+    if (callbacks.length === 0) return false;
+    frame.finishing = true;
+    this.finishAttack(frame, context);
+    this.push('攻击结束', callbacks, context);
+    return true;
   }
 
   private finishAttack(frame: AttackFrame, context: ExecutionContext, parent?: AbilityFrame): void {

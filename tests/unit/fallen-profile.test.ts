@@ -3,11 +3,12 @@ import { countEnemyOccupants } from '../../src/battle/formation.js';
 import { fallenOpening, fallenProfiles } from '../../src/battle/profiles/fallen.js';
 import { enemyDefinition } from '../../src/battle/profiles/enemies.js';
 import { cleanDebuffs } from '../../src/battle/profiles/allies/shared.js';
+import { composeEquipment } from '../../src/battle/profiles/equipment.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { projectSimulationPoints } from '../../src/battle/verification.js';
 import stage from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
-import type { EnemyData } from '../../src/battle/scene-types.js';
-import type { BattleDefinition, DamageTrace } from '../../src/battle/types.js';
+import type { EnemyData, PlayerData } from '../../src/battle/scene-types.js';
+import type { BattleDefinition, DamageTrace, Fact } from '../../src/battle/types.js';
 
 const wave = stage.waves[1]!;
 const fallen = wave.enemies![0] as EnemyData;
@@ -49,13 +50,41 @@ it('creates two distinct sprouts and an independent summon action without using 
   expect(snapshot.queue.map(({ entity }) => entity)).not.toContain(fallen.id);
 });
 
+it('resolves Ica’s cone damage on the original targets before settling sprout deaths', () => {
+  const hyacine = stage.players[2] as PlayerData;
+  const owner = { ...definition.entities[0]!, id: hyacine.id, profile: hyacine.id, slot: 2, natural: false };
+  const ica = { ...owner, id: 'ica:1', profile: 'ica', slot: 3, summoner: owner.id, element: 'wind' as const };
+  const targets = ['sprout:1', 'sprout:2'];
+  const battle = new BattleRuntime({ ...definition, entities: [...definition.entities, owner, ica], profiles: [
+    ...definition.profiles, { id: owner.profile, skills: [], behaviors: composeEquipment(hyacine)
+      .filter(({ id }) => id === 'cone/23042') },
+    { id: ica.profile, skills: [] },
+  ], opening: [...definition.opening, { kind: 'skillUse', use: {
+    actor: owner.id, skill: 'skill', category: 'skill', execute: () => [{ kind: 'attack', attack: {
+      actor: ica.id, label: '群攻', category: 'extra', element: 'wind', deferDefeat: true,
+      hits: [{ targets, flat: sprout.hp * 5, crit: false }],
+    } }],
+  } }] });
+  expect(battle.advance().diagnostic).toBeUndefined();
+  const history = battle.history();
+  const cone = history.filter(({ kind, label }) => kind === 'damage' && label === '愿虹光永驻天空·附加伤害');
+  expect(cone.map(({ detail }) => detail)).toEqual(targets.map(target => expect.objectContaining({
+    target, targetPendingDefeat: true, hpBefore: 0, hpAfter: 0,
+  })));
+  const deaths = history.filter(({ kind, label }) => kind === 'event' && label === 'entityDied');
+  expect(deaths.map(({ detail }) => (detail as Fact).target)).toEqual(targets);
+  expect(deaths[0]!.sequence).toBeGreaterThan(cone.at(-1)!.sequence);
+});
+
 it('can steer a sprout to attack instead of healing when both skills have valid targets', () => {
   const [ally, ...enemies] = definition.entities;
   const battle = new BattleRuntime({ ...definition, enemySteering: true,
     entities: [{ ...ally!, initialAgRatio: 1, stats: { ...ally!.stats,
       spd: { mode: 'split', white: 100, convertible: 100, converted: 0 } } }, ...enemies],
     profiles: definition.profiles.map(profile => profile.id === ally!.profile ? { ...profile,
-      skills: [{ id: 'wait', name: '等待', category: 'basic', plan: () => [] }] } : profile),
+      skills: [{ id: 'wait', name: '等待', category: 'basic', plan: () => [
+        { kind: 'heal', source: ally!.id, target: ally!.id, amount: 50_000 },
+      ] }] } : profile),
   });
   const tied = battle.advance();
   expect(tied.window?.kind).toBe('avTie');
@@ -69,6 +98,13 @@ it('can steer a sprout to attack instead of healing when both skills have valid 
   expect(battle.history().some(({ context, label }) => context.actor === 'sprout:1' && label === '拔芽击仔')).toBe(true);
   const slow = attacked.modifiers.find(({ key, holder }) => key === 'sprout-slow' && holder === ally!.id);
   expect(slow).toMatchObject({ dispellable: false, lifetime: { turns: 3 } });
+  expect(battle.inspectEntity(ally!.id).entity).toMatchObject({ hp: 45_000, maxHp: 50_000 });
+  expect(battle.inspectEntity(ally!.id).effects).toContainEqual(expect.objectContaining({
+    name: '源质吞噬', stacks: 1, values: [{ label: '可回复生命上限降低', value: 0.1, format: 'percent' }],
+  }));
+  const clipped = battle.history().find(({ kind, label, detail }) => kind === 'event' && label === 'hpChanged' &&
+    (detail as Fact).hp?.kind === 'recoveryLimit');
+  expect((clipped?.detail as Fact).hp).toMatchObject({ after: 45_000 });
   expect(cleanDebuffs(attacked, ally!.id, 'debuff', 1).map(step => step.kind === 'removeModifier' && step.id))
     .toEqual([expect.stringContaining('fallen-corrosion')]);
   let snapshot = attacked;
@@ -83,6 +119,7 @@ it('can steer a sprout to attack instead of healing when both skills have valid 
     battle.submit(snapshot.window!.id, 'wait');
     snapshot = battle.advance();
     expect(snapshot.modifiers.find(({ id }) => id === slow?.id)?.lifetime?.turns ?? 0).toBe(remaining);
+    expect(battle.inspectEntity(ally!.id).entity.hp).toBe(45_000);
   }
 });
 
@@ -196,4 +233,7 @@ it('passes shield overflow into HP and applies the 35% loss before the next hit'
   expect(rupture!.hpBefore - rupture!.hpAfter).toBeCloseTo(1000);
   expect(rupture!.hpAfter - followUp!.hpBefore).toBeCloseTo(fallen.hp * 0.35);
   expect(followUp!.hpBefore - followUp!.hpAfter).toBeCloseTo(1);
+  expect(rupture!.toughnessAfter).toBeGreaterThan(0);
+  expect(followUp!.toughnessBefore).toBe(0);
+  expect(runtime.history().filter(({ label }) => label === 'toughnessBroken')).toHaveLength(0);
 });

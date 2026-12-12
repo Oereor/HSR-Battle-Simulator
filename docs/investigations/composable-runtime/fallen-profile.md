@@ -29,3 +29,21 @@
 【前馈控制操纵】的 `HealByTargetMaxHP` 读取目标上限，首参为 2%。【胎儿之梦】的 2% 对应胚芽 `OnBeforeDying` 中的 `LoseHPByRatio`，目标是亚婆离，类型为量子，`RatioType: MaxHP`、`ConsumeShield: true`。该回调还更新【稳态失衡】充能。屏障减伤在亚婆离自身的 `OnBeforeBeingHitAll`，长夜对两个胚芽的命中只读普通韧性减伤。新版将两笔胚芽阵亡损失归入击杀行动总伤，与普通攻击命中分别保留 Trace。录像首次显示总伤时两笔阵亡已结算，逐帧没有可单独读取的计入前小计。 [治疗回调](../../../../TurnBasedGameData/Config/ConfigAbility/Monster/Monster_W5_Witch_00_Ability.json#L653) · [阵亡回调](../../../../TurnBasedGameData/Config/ConfigAbility/Monster/Monster_W5_Witch_00_Ability.json#L1641) · [屏障减伤](../../../../TurnBasedGameData/Config/ConfigAbility/Monster/Monster_W5_Fallen_00_Ability.json#L7285)
 
 群攻总伤还比录像少 `54416.82`。录像两笔结界真伤 `52499`、`50479` 的比值与长夜月 E1 在场敌人数变化的 `1.30 / 1.25` 一致。按这两个倍率和结界的 24% 反推，两个胚芽的共同伤害基准约 `168265`，模拟为 `164371`。若其余乘区均已对齐，录像对应的累计治疗约 `81783`，模拟为 `79891`。风堇光锥的 `OnAfterAttack` 指向 `AttackTargetList`，而模拟的追加伤害只有首领一笔 `4256.70`。仍需验证目标何时离开该列表，以及附伤与胚芽阵亡回调的结算顺序。 [光锥回调](../../../../TurnBasedGameData/Config/ConfigAbility/Equip/Equip33.json#L232)
+
+## 小伊卡第三、四次群攻复核
+
+`remembrance-23` 最早的数值差异发生在 `04:15.001`（PTS `22950054`，Trace `11226`），第二批胚芽尚未入场。唯一可选目标亚婆离承受两笔风伤。主伤显示 `50315`，模拟 `46543.08`。光锥附伤显示 `3578`，模拟 `3446.81`。两笔总伤显示 `53893`，模拟 `49989.89`。风堇选技前四名角色的生命读数 `12678 / 10069 / 7923 / 9741` 均与模拟显示一致。小伊卡累计治疗为 `75405.92`；若保留当前的主伤乘区，需 `81516.92` 才能得到实机主伤。附伤也有独立偏差，故该治疗读数仍需交叉验证。 [录像索引](../../../scenarios/remembrance-moc/video-evidence.json) · [光锥扣血配置](../../../../TurnBasedGameData/Config/ConfigAbility/Equip/Equip33.json#L107)
+
+`04:57` 的小伊卡群攻按目标结算。当前候选先处理亚婆离，再以 `1.25` 原伤倍率命中 `sprout:3`（Trace `13389`），随后昔涟真伤使其生命归零（Trace `13395`）。`sprout:4` 以 `1.30` 原伤倍率承受下一笔主伤（Trace `13405`）。两笔主伤实算 `206320.64`、`214573.47`，对应真伤 `49516.95`、`51497.63`。录像真伤 `50479`、`52499` 的比值约 `1.0400`，与模拟的阶段切换相符，绝对读数仍较高。暂停帧的跳字重叠，实际两只胚芽的受击身份以及附伤读取的在场状态仍待核对。 [逐目标 E1 回归](../../../tests/unit/evernight-profile.test.ts) · [E1 原伤配置](../../../../TurnBasedGameData/Config/ConfigAbility/Avatar/Avatar_Evernight_00_Ability.json#L4253)
+
+`remembrance-24` 将【记忆永不落幕】按各受益者回合计时。小伊卡在 04:15 仍有该光锥的 16% 增伤，风堇光锥附伤实算 `3578.12`，与录像一致。主伤从 `46543.08` 升到 `48316.15`，录像显示 `50315`。若剩余乘区相同，累计治疗需求为 `78525.47`–`78527.04`，比模拟的 `75405.92` 多约 `3120`。维护者确认死龙自己的治疗不进入小伊卡的账本。 [昔涟光锥配置](../../../../TurnBasedGameData/Config/ConfigAbility/Equip/Equip31.json#L43) · [风堇光锥配置](../../../../TurnBasedGameData/Config/ConfigAbility/Equip/Equip33.json#L232)
+
+维护者在 03:44–03:45 观察到德谬歌的血条恢复。PTS `20218547` 的昔涟显示 `7005`，PTS `20272526` 显示 `7788`，对应两次约 `391.84` 的直接治疗。Trace `10232` 同一位置的德谬歌也因两次百分比同步从 `7005.06` 升至 `7788.73`，遐蝶新蕊达 `82.002%`。按当前其他治疗量，若另给德谬歌记一次同额独立治疗，新蕊应达约 `83.15%`，而画面显示 `82%`。上游监听不可选中队友的掉血，实际天赋受疗名单读取 `AllLightTeam`。保持当前这段回血的同步归因，保留累计治疗的独立差异。 [掉血监听](../../../../TurnBasedGameData/Config/ConfigAbility/Servant/Servant_HyacineServant_00_Ability.json#L1370) · [天赋治疗目标](../../../../TurnBasedGameData/Config/ConfigAbility/Servant/Servant_HyacineServant_00_Ability.json#L930)
+
+小伊卡本次群攻的风堇光锥附伤按实际命中名单，在阵亡提交前计算。维护者从录像辨认出击杀窗口内的附伤，胚芽是否由主伤单独击杀仍无法逐只辨认。当前候选中 `sprout:3` 由主伤和昔涟真伤共同降至 0，`sprout:4` 由主伤降至 0，均保留至光锥结算后。包含两笔扣盾的总伤实算 `812813.03`（Trace `13458`），录像 `823764`。 [逐目标回归](../../../tests/unit/fallen-profile.test.ts) · [光锥命中名单配置](../../../../TurnBasedGameData/Config/ConfigAbility/Equip/Equip33.json#L278)
+
+## 源质吞噬与血脑屏障耗尽
+
+PTS `26050514` 的【拔芽击仔】先把遐蝶从 `12678` 打到 `12012`。随后【源质吞噬】加载 `Skill01[5] = 0.1`，把当前生命压到可回复上限 `11410.41`，生命上限仍为 `12678.23`。按实际损失计入新蕊，风堇选技时对齐 `11410` 生命和 `47%` 新蕊，第八代死龙召唤前对齐 `141%`。该代引爆总伤实算 `498968.33`，录像显示 `498968`。 [胚芽施加配置](../../../../TurnBasedGameData/Config/ConfigAbility/Monster/Monster_W5_Witch_00_Ability.json#L357) · [可回复上限配置](../../../../TurnBasedGameData/Config/ConfigAbility/Monster/Monster_W5_Fallen_00_Ability.json#L8602)
+
+屏障耗尽时的 `TriggerStanceCountDown` 设置 `IgnoreMuteBreak: true`。PTS `32386519` 可见白色韧性条和弱点同时熄灭。模拟在击穿那一段之后清空韧性并立即扣除 35% 生命上限。剩余弹射读取已清空的韧性，首领本体最终为 `8.245%`（Trace `15421`），录像显示 `8%`。末次长夜对两只胚芽各造成 `235799.30` 主伤，对首领造成 `745690.09`，加上三笔真伤后实算 `1509437.98`（Trace `15893`），录像显示 `1509437`。 [韧性清空配置](../../../../TurnBasedGameData/Config/ConfigAbility/Monster/Monster_W5_Fallen_00_Ability.json#L7073) · [破盾回归](../../../tests/unit/fallen-profile.test.ts)
