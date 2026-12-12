@@ -217,12 +217,20 @@ describe('遐蝶与死龙', () => {
   });
 
   it('保持每阶段逐段结算，并在整次攻击结束时发布一次攻击完成', () => {
-    const battle = new BattleRuntime(scenario(techniqueOpening()), { seed: 1 });
+    const hyacine = remembrance.players[2] as PlayerData;
+    const healer = { ...owner, id: hyacine.id, profile: hyacine.id, slot: 2, natural: false };
+    const fixture = scenario([...techniqueOpening(), { kind: 'modifier', modifier: {
+      id: 'test-rain', key: 'after-rain', name: '雨过天晴', source: healer.id, holder: healer.id, stacks: 2,
+    } }]);
+    const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities, healer],
+      profiles: [...fixture.profiles, ...hyacineProfiles(hyacine, remembrance.servants.hyacine as ServantData)] }, { seed: 1 });
+    battle.advance();
+    const initialHp = state(battle, dragon).hp;
     select(battle, 'skill');
     const continuation = battle.advance();
     expect(continuation.status, continuation.diagnostic).toBe('waiting');
     expect(battle.history().some(({ label }) => label === 'attackEnded')).toBe(false);
-    expect(state(battle, dragon).hp).toBeCloseTo(17_000 + state(battle, data.id).maxHp * 0.4 - 8_500, 9);
+    expect(state(battle, dragon).hp).toBeCloseTo(initialHp - 8_500, 9);
     const first = select(battle, 'continue');
     const second = select(battle, 'continue');
     expect(first.context.turn).toBe(second.context.turn);
@@ -234,11 +242,19 @@ describe('遐蝶与死龙', () => {
         .map(({ detail }) => detail as DamageTrace);
       const groups = new Map<string, number>();
       for (const hit of hits) groups.set(hit.attack, (groups.get(hit.attack) ?? 0) + 1);
-      return [...groups.values()];
+      return [...groups];
     };
-    expect(attacks('燎尽黯泽的焰息')).toEqual([30]);
-    expect(attacks('灼掠幽墟的晦翼')).toEqual([6]);
+    const breaths = attacks('燎尽黯泽的焰息');
+    expect(breaths.map(([, count]) => count)).toEqual([30]);
+    expect(attacks('灼掠幽墟的晦翼')).toEqual([[breaths[0]![0], 6]]);
     expect(events.filter(({ kind, label }) => kind === 'event' && label === 'attackEnded')).toHaveLength(1);
+    const heal = events.find(({ kind, label, detail }) => kind === 'event' && label === 'healed' &&
+      (detail as Fact).actor === healer.id && (detail as Fact).target === dragon)!;
+    const departure = events.find(({ kind, label, detail }) => kind === 'event' && label === 'entityDeparted' &&
+      (detail as Fact).target === dragon)!;
+    expect((heal.detail as Fact).amount).toBeGreaterThan(0);
+    expect(heal.sequence).toBeGreaterThan(events.findLast(event => event.kind === 'damage' && event.label === '灼掠幽墟的晦翼')!.sequence);
+    expect(heal.sequence).toBeLessThan(departure.sequence);
     expect(events.some(({ kind, label, detail }) =>
       kind === 'event' && label === 'entityDied' && (detail as Fact).target === dragon)).toBe(false);
   });

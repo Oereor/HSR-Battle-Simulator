@@ -3,8 +3,10 @@ import { BattleRuntime } from '../../src/battle/runtime.js';
 import { createStatSeedFromPropertyContributions } from '../../src/stat/database-seed.js';
 import data from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
 import { evernightPassive, evernightProfiles, evernightTechnique } from '../../src/battle/profiles/allies/evernight.js';
+import { hyacineProfiles } from '../../src/battle/profiles/allies/hyacine.js';
+import { composeEquipment } from '../../src/battle/profiles/equipment.js';
 import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
-import type { BattleDefinition, DamageTrace, Step } from '../../src/battle/types.js';
+import type { BattleDefinition, DamageTrace, Fact, Step } from '../../src/battle/types.js';
 
 const build = data.players.find(({ id }) => id === 'evernight') as PlayerData;
 const servant = data.servants.evernight as ServantData;
@@ -57,8 +59,15 @@ it('counts HP loss once for each attacked target and excludes maximum-HP remappi
   expect(runtime.inspectEntity('evernight', opening.id).resources.find(({ id }) => id === 'memoria')?.value).toBe(14);
 });
 
-it('consumes the enhanced skill balance before crediting Evey’s lethal sacrifice', () => {
-  const runtime = new BattleRuntime(scenario());
+it('credits Hyacine E1 after Evey’s hit and consumes Memoria before the lethal sacrifice', () => {
+  const hyacine = data.players.find(({ id }) => id === 'hyacine') as PlayerData;
+  const fixture = scenario(build, [{ kind: 'modifier', modifier: {
+    id: 'test-rain', key: 'after-rain', name: '雨过天晴', source: hyacine.id, holder: hyacine.id,
+  } }]);
+  const runtime = new BattleRuntime({ ...fixture, entities: [...fixture.entities, {
+    id: hyacine.id, profile: hyacine.id, name: hyacine.name, level: hyacine.level, slot: 2,
+    team: 'ally', natural: false, stats: createStatSeedFromPropertyContributions(hyacine.id, hyacine.properties).stats,
+  }], profiles: [...fixture.profiles, ...hyacineProfiles(hyacine, data.servants.hyacine as ServantData)] });
   let snapshot = runtime.advance();
   for (let input = 0; input < 8 && snapshot.window?.actor === evey; input++) {
     runtime.submit(snapshot.window.id, snapshot.window.options[0]!.id);
@@ -67,4 +76,32 @@ it('consumes the enhanced skill balance before crediting Evey’s lethal sacrifi
   expect(snapshot.diagnostic).toBeUndefined();
   expect(snapshot.entities.find(({ definition }) => definition.id === evey)?.hp).toBe(0);
   expect(runtime.inspectEntity('evernight').resources.find(({ id }) => id === 'memoria')?.value).toBe(4);
+  const events = runtime.history().filter(({ kind, context }) => kind === 'event' && context.skill === 'servant-skill');
+  const heal = events.find(({ label, detail }) => label === 'healed' &&
+    (detail as Fact).actor === hyacine.id && (detail as Fact).target === evey)!;
+  const sacrifice = events.find(({ label, detail }) => label === 'hpChanged' &&
+    (detail as Fact).target === evey && (detail as Fact).hp?.after === 0)!;
+  expect((heal.detail as Fact).amount).toBeGreaterThan(0);
+  expect(heal.sequence).toBeGreaterThan(events.findLast(({ label }) => label === 'attackEnded')!.sequence);
+  expect(heal.sequence).toBeLessThan(sacrifice.sequence);
+});
+
+it('applies the active Deliverer HP halo to the replacement Evey', () => {
+  const nextEvey = 'evernight:evey:2';
+  const fixture = scenario(build, [
+    { kind: 'skillUse', use: { actor: build.id, skill: 'skill', category: 'skill', execute: () => [] } },
+    { kind: 'depart', entity: evey, reason: '测试忆灵离场' },
+    { kind: 'compute', run: view => [{ kind: 'spawn', entity: {
+      ...view.entities.find(({ definition }) => definition.id === evey)!.definition, id: nextEvey,
+    } }] },
+  ]);
+  const equipment = composeEquipment(build).filter(({ id }) => id === 'set/127/4');
+  const runtime = new BattleRuntime({ ...fixture, profiles: fixture.profiles.map(profile =>
+    profile.id === build.id ? { ...profile, behaviors: equipment } : profile) });
+  expect(runtime.advance().diagnostic).toBeUndefined();
+  const opening = runtime.checkpoint('checkpoint:system:opening')!;
+  const hp = runtime.inspectEntity(nextEvey, opening.id).attributes.find(({ effective }) => effective.ref.stat === 'hp')!.effective;
+  const boost = hp.contributions.filter(({ source }) => source.effectId === 'deliverer-hp');
+  expect(boost).toHaveLength(1);
+  expect(boost[0]!.amount).toBeCloseTo(hp.seed!.white! * 0.24);
 });

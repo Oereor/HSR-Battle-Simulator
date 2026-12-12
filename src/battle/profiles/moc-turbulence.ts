@@ -84,12 +84,12 @@ function sideHit(aha: MocAhaData, bounce: string, ally: boolean, enemyDamage: nu
 }
 
 export function mocTurbulenceProfiles(aha: MocAhaData, fixedPunchline: number,
-  naturalFactors: Readonly<Record<number, number>> = { 30: 2.02222 }): readonly EntityProfile[] {
+  naturalFactors: Readonly<Record<number, number>> = { 30: 2.02222 }, fixedFactor = 1.8): readonly EntityProfile[] {
   if (fixedPunchline !== 20) throw new Error('记忆紊流仅有固定计入 20 笑点的伤害系数已验证');
   // The observed 20-point fallback factor is pinned for this turbulence.
   const allyChance = aha.allyWeight / (aha.allyWeight + aha.enemyWeight);
-  function bounce(supply: number, title: string): Step[] {
-    const enemyDamage = aha.baseDamage * aha.damageRatio * (naturalFactors[supply] ?? 1.8);
+  function bounce(factor: number, title: string): Step[] {
+    const enemyDamage = aha.baseDamage * aha.damageRatio * factor;
     return Array.from({ length: aha.bounces }, (_, index): Step => {
       const bounceLabel = `${title}·弹射 ${index + 1}`;
       return {
@@ -102,12 +102,13 @@ export function mocTurbulenceProfiles(aha: MocAhaData, fixedPunchline: number,
   return [{
     id: ahaId, autoSelectSkill: true, skills: [{
       id: fallbackSkill, name: label, category: 'extra',
-      plan: () => bounce(fixedPunchline, label),
+      plan: () => bounce(fixedFactor, label),
     }, {
       id: naturalSkill, name: label, category: 'skill',
       plan(view) {
         const balance = view.fieldResources?.[punchline] ?? 0;
-        return [...bounce(balance, '阿哈自然行动'), { kind: 'fieldResource', key: punchline, amount: -balance, source: ahaId }];
+        return [...bounce(naturalFactors[balance] ?? 1.8, '阿哈自然行动'),
+          { kind: 'fieldResource', key: punchline, amount: -balance, source: ahaId }];
       },
     }],
   }];

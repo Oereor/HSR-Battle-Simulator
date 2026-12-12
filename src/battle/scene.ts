@@ -93,12 +93,12 @@ function remembranceScenario(): BattleDefinition {
   if (!boss || !sprout) throw new Error('场景缺少亚婆离或狂兽的胚芽');
   return composeScenario(profileRegistry, {
     id: remembrance.version,
-    version: ['remembrance-20', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
+    version: ['remembrance-21', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
       provenance.playerRuntimeSha256, provenance.waveOneSha256].join(':'),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     enemies: data.enemies.map((enemy, index) => enemyDefinition(enemy, index + 1)),
     enemyProfiles: [...createEnemyProfiles(data), ...fallenProfiles(boss, sprout),
-      ...mocTurbulenceProfiles(turbulence.aha, turbulence.params[1], { 30: 2.02222, 40: 2.22857 })],
+      ...mocTurbulenceProfiles(turbulence.aha, turbulence.params[1], { 30: 2.02222, 40: 2.22857 }, 2.0492)],
     fieldListeners: mocTurbulence(turbulence.params[0]), fieldOpening: turbulenceOpening(turbulence.aha),
     opening: [...initialization, ...techniqueCallbacks],
     nextWaves: [{ entities: [{

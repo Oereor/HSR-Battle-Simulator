@@ -210,9 +210,10 @@ function ownerListeners(data: PlayerData, servant: ServantData, worldLevel?: num
 }
 
 function dragonStrike(data: PlayerData, actor: string, row: SkillData, hits: readonly Hit[],
-  timing?: 'deferred' | 'afterDefeat'): Step {
+  timing?: 'deferred' | 'chainEnd' | 'afterDefeat'): Step {
   return { kind: 'attack', attack: { actor, label: row.name ?? String(row.id), category: 'extra',
     element: data.element, hits, ...(timing === 'deferred' ? { completion: 'action' } : {}),
+    ...(timing === 'chainEnd' ? { completion: 'chainEnd' } : {}),
     ...(timing === 'afterDefeat' ? { allowDefeatedSource: true } : {}) } };
 }
 
@@ -232,7 +233,7 @@ function explosion(data: PlayerData, servant: ServantData, actor: string, active
     return [
       { kind: 'counter', entity: actor, key: exploding, amount: 1, set: true },
       ...(active ? [{ kind: 'loseHp' as const, source: actor, target: actor, amount: spirit.hp - 1, floor: 1 }] : []),
-      dragonStrike(data, actor, row, hits, active ? 'deferred' : 'afterDefeat'),
+      dragonStrike(data, actor, row, hits, active ? 'chainEnd' : 'afterDefeat'),
       { kind: 'compute', run(next) {
         const amount = next.stat(data.id, 'hp') * param(row, 2) + param(row, 3);
         const outgoing = entity(next, actor)?.definition.stats.heal_rate ? next.stat(actor, 'heal_rate') : 0;

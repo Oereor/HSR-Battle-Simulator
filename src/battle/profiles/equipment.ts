@@ -338,6 +338,7 @@ function deliverer(owner: string, values: readonly number[]): EquipmentBehavior 
   const id = 'set/127/4';
   const read = params(values, id);
   const key = 'deliverer';
+  const health = [{ stat: 'hp', amount: read(0), operation: 'whiteRatio' }] as const;
   const cover = (view: BattleView, target: string, primary: string) =>
     buff(view, owner, 'deliverer-damage', '再创天地的救世主', target,
       [{ stat: 'all_dmg', amount: read(1) }], { parent: primary });
@@ -347,7 +348,6 @@ function deliverer(owner: string, values: readonly number[]): EquipmentBehavior 
     const prior = findModifier(view, owner, key, owner);
     if (!spirit) return prior ? [{ kind: 'removeModifier', id: prior.id, reason: '无在场忆灵' }] : [];
     const root = modifierId(view, owner, key, owner);
-    const health = [{ stat: 'hp', amount: read(0), operation: 'whiteRatio' }] as const;
     return [{ kind: 'batch', effects: [
       buff(view, owner, key, '再创天地的救世主', owner, health),
       buff(view, owner, 'deliverer-hp', '再创天地的救世主', spirit.definition.id, health, { parent: root }),
@@ -355,8 +355,10 @@ function deliverer(owner: string, values: readonly number[]): EquipmentBehavior 
     ] }];
   } }], listeners: () => [{ kind: 'entitySpawned', run(event, view) {
     const root = findModifier(view, owner, key, owner);
-    return root && event.target && entity(view, event.target)?.definition.team === 'ally'
-      ? [cover(view, event.target, root.id)] : [];
+    const target = event.target ? entity(view, event.target)?.definition : undefined;
+    if (!root || target?.team !== 'ally') return [];
+    return [cover(view, target.id, root.id), ...(target.summoner === owner
+      ? [buff(view, owner, 'deliverer-hp', '再创天地的救世主', target.id, health, { parent: root.id })] : [])];
   } }] };
 }
 

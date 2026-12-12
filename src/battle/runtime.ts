@@ -811,9 +811,9 @@ export class BattleRuntime {
       case 'attack': {
         const { attack } = instruction;
         if (!alive(this.store.current(), attack.actor) && !attack.allowDefeatedSource) return;
-        const root = attack.completion === 'action' ? this.frames.findLast((entry): entry is AbilityFrame =>
+        const root = attack.completion !== undefined ? this.frames.findLast((entry): entry is AbilityFrame =>
           entry.kind === 'ability' && entry.actionRoot !== undefined && entry.context.action === frame.context.action) : undefined;
-        if (attack.completion === 'action' && !root) throw new Error('分段攻击缺少所属行动');
+        if (attack.completion !== undefined && !root) throw new Error('分段攻击缺少所属行动');
         const previous = root?.deferredAttack;
         if (previous && previous.attack.actor !== attack.actor) throw new Error('分段攻击的行动者不一致');
         const current: AttackFrame = {
@@ -823,7 +823,10 @@ export class BattleRuntime {
             .filter(({ breakEffect }) => breakEffect?.element === 'quantum').map(({ id }) => id),
           ...(previous ? { hitOffset: (previous.hitOffset ?? 0) + previous.attack.hits.length } : {}),
         };
-        if (root) root.deferredAttack = current;
+        if (root) {
+          if (attack.completion === 'chainEnd') delete root.deferredAttack;
+          else root.deferredAttack = current;
+        }
         this.frames.push(current);
         return;
       }

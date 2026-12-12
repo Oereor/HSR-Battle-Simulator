@@ -689,7 +689,7 @@
       { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 268173 } },
       { "metric": "counter:newbud", "entity": "castorice", "comparison": { "kind": "range", "min": 30600, "max": 30939.9999 } }
     ],
-    "note": "录像同时显示遐蝶 90% 新蕊。纳入技能结束前最后一帧可读的伤害总计。"
+    "note": "录像同时显示遐蝶 90% 新蕊。纳入技能结束前最后一帧可读的伤害总计。第二代死龙主动引爆后的独立治疗跳字 +1584 见 PTS 7209014。"
   },
   {
     "id": "b-griffin-second-normal-hit",
@@ -1094,7 +1094,7 @@
     },
     "observations": [
       {
-        "metric": "enemyActionDamage",
+        "metric": "actionDamage",
         "comparison": {
           "kind": "display",
           "format": "integerTruncated",
@@ -1109,7 +1109,7 @@
         }
       }
     ],
-    "note": "阿哈卡片见 PTS 29899477。亚婆离跳字 26000。PTS 30015025 中自然阿哈仍排队，显示 45 笑点和剩余 13 AV。"
+    "note": "阿哈卡片见 PTS 29899477。总伤含七次对亚婆离的 26000 与三次我方受击。PTS 30015025 中自然阿哈仍排队，显示 45 笑点和剩余 13 AV。"
   },
   {
     "id": "b-newbud-after-evey-seven",
