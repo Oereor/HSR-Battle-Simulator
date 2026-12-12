@@ -217,7 +217,7 @@ export function fallenProfiles(fallen: EnemyData, sprout: EnemyData): readonly E
         if (!boss?.hp || killed?.definition.summoner !== owner || killed.definition.profile !== sprout.id) return [];
         return [
           ...(findModifier(view, owner, shield, owner) ? [{ kind: 'counter' as const, entity: owner, key: shieldCharge, amount: 1 }] : []),
-          { kind: 'loseHp', source: killed.definition.id, target: owner, amount: boss.maxHp * param(teamwork, 3), consumeShield: true },
+          { kind: 'fixedDamage', source: killed.definition.id, target: owner, amount: boss.maxHp * param(teamwork, 3) },
         ];
       } },
       { kind: 'phaseStarted', run(event, view) {

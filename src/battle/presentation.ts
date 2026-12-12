@@ -15,6 +15,18 @@ const toughnessNumbers = new Intl.NumberFormat('zh-CN', { maximumFractionDigits:
 export const formatBattleToughness = (raw: number): string => toughnessNumbers.format(raw / 3);
 export const formatBattlePercent = (value: number): string => percentages.format(value);
 
+export function actionDamageEntry(event: TraceEntry): { target: string; amount: number } | undefined {
+  if (event.kind === 'damage') {
+    const { target, result } = event.detail as BattleDamageTrace;
+    return { target, amount: result.damage };
+  }
+  if (event.kind === 'event' && event.label === 'fixedDamage') {
+    const { target, amount } = event.detail as Fact;
+    if (target !== undefined && amount !== undefined) return { target, amount };
+  }
+  return undefined;
+}
+
 export function summarizeAttackDamage(history: readonly TraceEntry[]) {
   const attacks = new Map<string, {
     id: string;
@@ -88,10 +100,10 @@ export function projectActionHistory(history: readonly TraceEntry[], checkpoints
       row.context = fact.context;
     }
     if (fact && resourceFacts.has(fact.kind)) row.resourceChanges.push({ trace: event.sequence, fact });
-    if (event.kind === 'damage') {
-      const { target, result } = event.detail as BattleDamageTrace;
-      row.damage += result.damage;
-      row.targets.set(target, (row.targets.get(target) ?? 0) + result.damage);
+    const damage = actionDamageEntry(event);
+    if (damage) {
+      row.damage += damage.amount;
+      row.targets.set(damage.target, (row.targets.get(damage.target) ?? 0) + damage.amount);
     }
   }
   let av = 0;

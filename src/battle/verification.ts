@@ -1,8 +1,9 @@
 import type { BattleRuntime } from './runtime.js';
-import type { BattleDamageTrace, BattleSnapshot, ExecutionContext, InputWindow } from './types.js';
+import { actionDamageEntry } from './presentation.js';
+import type { BattleDamageTrace, BattleSnapshot, ExecutionContext, Fact, InputWindow } from './types.js';
 
 export type VerificationBoundary = 'openingComplete' | 'inputOpened' | 'actionCompleted' | 'turnEnded' |
-  'attackCompleted' | 'hit' | 'waveStarted' | 'waveCleared' | 'phaseStarted' | 'scenarioCompleted';
+  'attackCompleted' | 'hit' | 'fixedDamage' | 'heal' | 'waveStarted' | 'waveCleared' | 'phaseStarted' | 'scenarioCompleted';
 
 export interface SemanticAnchor {
   readonly wave: number;
@@ -244,6 +245,12 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
     let targetHpDepleted: boolean | undefined;
     const { actor, skill, requestKind, action, attack } = event.context;
     const metrics: SimulationPoint['metrics'][number][] = [];
+    const actionDamage = actionDamageEntry(event);
+    if (action !== undefined && actionDamage) {
+      for (const totals of [actionDamageToDate, waveActionDamage, damageSinceInput]) {
+        totals.set(action, (totals.get(action) ?? 0) + actionDamage.amount);
+      }
+    }
     if (event.kind === 'checkpoint') {
       const recorded = battle.checkpoint(event.cause);
       if (recorded !== undefined) {
@@ -284,15 +291,24 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
       targetHpDepleted = damage.hpBefore > 0 && damage.hpAfter === 0;
       metrics.push({ metric: 'hitDamage', entity: target, value: damage.result.damage },
         { metric: 'hp', entity: target, value: damage.hpAfter }, { metric: 'toughness', entity: target, value: damage.toughnessAfter });
-      if (action !== undefined) {
-        actionDamageToDate.set(action, (actionDamageToDate.get(action) ?? 0) + damage.result.damage);
-        waveActionDamage.set(action, (waveActionDamage.get(action) ?? 0) + damage.result.damage);
-        damageSinceInput.set(action, (damageSinceInput.get(action) ?? 0) + damage.result.damage);
-      }
       if (damage.kind === 'regular') {
         const previous = attackDamage.get(damage.attack);
         const last = damage.result.damage;
         attackDamage.set(damage.attack, { total: (previous?.total ?? 0) + last, last, hits: (previous?.hits ?? 0) + 1 });
+      }
+    } else if (event.kind === 'event' && (event.label === 'fixedDamage' || event.label === 'healed')) {
+      const fact = event.detail as Fact;
+      if (fact.hp && fact.target !== undefined && fact.amount !== undefined) {
+        boundary = event.label === 'fixedDamage' ? 'fixedDamage' : 'heal';
+        target = fact.target;
+        damageActor = fact.actor;
+        metrics.push({ metric: 'hp', entity: target, value: fact.hp.after });
+        if (boundary === 'heal') {
+          metrics.push({ metric: 'healing', entity: target, value: fact.amount });
+        } else {
+          metrics.push({ metric: 'hitDamage', entity: target, value: fact.amount },
+            { metric: 'shieldAbsorbed', entity: target, value: fact.hp.absorbed ?? 0 });
+        }
       }
     } else if (event.kind === 'event' && attack !== undefined && (event.detail as { kind?: string }).kind === 'attackEnded') {
       boundary = 'attackCompleted';

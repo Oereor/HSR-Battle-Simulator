@@ -122,7 +122,7 @@ export function removeModifier(state: State, id: string, reason: string, publish
 }
 
 export function changeHp(state: State, id: string, amount: number, source: string, publish: Publish,
-  kind: HpChange['kind'] = 'damage', requested = amount, consumeShield = kind === 'damage'): number {
+  kind: HpChange['kind'] = 'damage', requested = amount, consumeShield = kind === 'damage' || kind === 'fixedDamage'): number {
   const entity = entityAt(state, id);
   if (entity.hp <= 0) return 0;
   let absorbed = 0;
@@ -145,10 +145,14 @@ export function changeHp(state: State, id: string, amount: number, source: strin
   }
   const hp = bounded(entity.hp + amount + absorbed, Math.min(entity.hp, floor), entity.maxHp);
   putEntity(state, { ...entity, hp });
-  if (hp !== entity.hp) publish({ kind: 'hpChanged', actor: source, target: id, amount: hp - entity.hp,
-    hp: { kind, before: entity.hp, after: hp, requested,
-      ...(absorbed > 0 ? { absorbed } : {}),
-      ...(kind === 'healing' ? { overflow: requested - (hp - entity.hp) } : {}) } });
+  const change = hp - entity.hp;
+  const hpDetail: HpChange = { kind, before: entity.hp, after: hp, requested,
+    ...(absorbed > 0 ? { absorbed } : {}),
+    ...(kind === 'healing' ? { overflow: requested - change } : {}) };
+  if (kind === 'fixedDamage' && absorbed - change > 0) {
+    publish({ kind: 'fixedDamage', actor: source, target: id, amount: absorbed - change, hp: hpDetail });
+  }
+  if (change !== 0) publish({ kind: 'hpChanged', actor: source, target: id, amount: change, hp: hpDetail });
   if (hp === 0) {
     if (nextPhaseHp(entity) !== undefined) {
       publish({ kind: 'phaseDepleted', actor: source, target: id });
@@ -382,6 +386,10 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       changeHp(state, effect.target, -loss, effect.source, publish, 'cost', -effect.amount, effect.consumeShield);
       return;
     }
+    case 'fixedDamage':
+      if (!Number.isFinite(effect.amount) || effect.amount < 0) throw new Error('Invalid fixed damage');
+      changeHp(state, effect.target, -effect.amount, effect.source, publish, 'fixedDamage');
+      return;
     case 'adjustHp': {
       changeHp(state, effect.target, effect.amount, effect.source, publish, 'adjustment');
       return;

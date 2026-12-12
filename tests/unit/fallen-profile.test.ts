@@ -4,6 +4,7 @@ import { fallenOpening, fallenProfiles } from '../../src/battle/profiles/fallen.
 import { enemyDefinition } from '../../src/battle/profiles/enemies.js';
 import { cleanDebuffs } from '../../src/battle/profiles/allies/shared.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
+import { projectSimulationPoints } from '../../src/battle/verification.js';
 import stage from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
 import type { EnemyData } from '../../src/battle/scene-types.js';
 import type { BattleDefinition, DamageTrace } from '../../src/battle/types.js';
@@ -115,6 +116,61 @@ it('finishes the triggering attack before entering the shield ritual, which redu
     .map(({ detail }) => (detail as DamageTrace).result.damage);
   expect(regular).toBeCloseTo(elation! * 0.25, 6);
   expect(before - barrier()).toBeCloseTo(regular! + elation!, 6);
+});
+
+it('heals boss HP and counts both sprouts’ fixed damage against the shield in the killing action', () => {
+  const [ally, ...enemies] = definition.entities;
+  const definitionWithSweep: BattleDefinition = {
+    ...definition,
+    entities: [{ ...ally!, stats: { ...ally!.stats, spd: { mode: 'total', effective: 110 } } }, ...enemies],
+    profiles: definition.profiles.map(profile => profile.id !== 'test' ? profile : {
+      ...profile, skills: [{ id: 'sweep', name: '双胚芽测试', category: 'basic', plan: view => {
+        const targets = view.modifiers.some(({ key }) => key === 'fallen-shield')
+          ? ['sprout:1', 'sprout:2'] : [fallen.id];
+        return [{ kind: 'attack', attack: { actor: 'test', label: '双胚芽测试', category: 'basic', element: 'ice',
+          trueDamage: true, hits: [{ targets, flat: fallen.hp * 0.31 }] } }];
+      } }],
+    }),
+  };
+  const runtime = new BattleRuntime(definitionWithSweep, { mode: 'seeded', seed: 1 });
+  const first = runtime.advance().window!;
+  runtime.submit(first.id, 'sweep');
+  let second = runtime.advance().window!;
+  if (second.kind === 'avTie') {
+    runtime.submit(second.id, second.options[0]!.id);
+    second = runtime.advance().window!;
+  }
+  expect(second.actor).toBe('test');
+  const before = runtime.inspectEntity(fallen.id);
+  const healPoints = projectSimulationPoints(runtime).filter(({ anchor }) => anchor.boundary === 'heal' && anchor.target === fallen.id);
+  expect(healPoints.length).toBeGreaterThan(0);
+  for (const { metrics } of healPoints) {
+    expect(metrics.find(({ metric }) => metric === 'healing')?.value).toBeCloseTo(fallen.hp * 0.02);
+  }
+  const shield = (inspected: typeof before) => inspected.resources.find(({ id }) => id === 'fallen-shield')!.value;
+  expect(shield(before)).toBeCloseTo(fallen.hp * 0.65);
+
+  runtime.submit(second.id, 'sweep');
+  runtime.advance();
+  const after = runtime.inspectEntity(fallen.id);
+  const fixedDamage = fallen.hp * 0.02;
+  expect(after.entity.hp).toBe(before.entity.hp);
+  expect(shield(before) - shield(after)).toBeCloseTo(2 * fixedDamage);
+
+  const points = projectSimulationPoints(runtime);
+  const losses = points.filter(({ anchor }) => anchor.boundary === 'fixedDamage');
+  expect(losses.map(({ anchor }) => anchor.actor)).toEqual(['sprout:1', 'sprout:2']);
+  for (const { metrics } of losses) {
+    expect(metrics.find(({ metric }) => metric === 'shieldAbsorbed')?.value).toBeCloseTo(fixedDamage);
+  }
+  const action = runtime.actionHistory().findLast(row => row.label === '双胚芽测试')!;
+  const end = runtime.checkpoint(action.checkpoint!)!.snapshot;
+  expect(end.entities.filter(({ definition }) => ['sprout:1', 'sprout:2'].includes(definition.id)).map(({ hp }) => hp))
+    .toEqual([0, 0]);
+  expect(action.targets.find(({ entity }) => entity === fallen.id)?.damage).toBeCloseTo(2 * fixedDamage);
+  expect(action.damage).toBeCloseTo(2 * fallen.hp * 0.31 + 2 * fixedDamage);
+  expect(points.find(({ checkpoint }) => checkpoint === action.checkpoint)?.metrics.find(({ metric }) => metric === 'actionDamage')?.value)
+    .toBeCloseTo(action.damage);
 });
 
 it('passes shield overflow into HP and applies the 35% loss before the next hit', () => {

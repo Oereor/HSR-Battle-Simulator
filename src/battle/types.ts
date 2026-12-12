@@ -148,7 +148,7 @@ export interface Fact {
   readonly revision: number;
   readonly cause: string;
   readonly kind: 'battleStarted' | 'turnStarted' | 'turnEnded' | 'skillStarted' | 'skillEnded' |
-    'attackEnded' | 'damage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'hpChanged' | 'healed' |
+    'attackEnded' | 'damage' | 'fixedDamage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'hpChanged' | 'healed' |
     'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken' |
     'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded' | 'entityDeparted' | 'toughnessChanged' | 'agChanged' | 'timelineAdjusted' | 'actionStarted' | 'actionCompleted' | 'actionSkipped' | 'resourceChanged' |
     'waveClearing' | 'waveStarted' | 'phaseStarted' | 'phaseDepleted' | 'cycleStarted';
@@ -174,7 +174,7 @@ export interface Fact {
 }
 
 export interface HpChange {
-  readonly kind: 'damage' | 'cost' | 'healing' | 'maxHp' | 'adjustment' | 'synchronization' | 'summonerDeath';
+  readonly kind: 'damage' | 'fixedDamage' | 'cost' | 'healing' | 'maxHp' | 'adjustment' | 'synchronization' | 'summonerDeath';
   readonly before: number;
   readonly after: number;
   readonly requested: number;
@@ -217,6 +217,7 @@ export type Effect =
   | { readonly kind: 'syncHp'; readonly source: string; readonly target: string }
   | { readonly kind: 'loseHp'; readonly source: string; readonly target: string; readonly amount: number;
     readonly floor?: number; readonly consumeShield?: boolean }
+  | { readonly kind: 'fixedDamage'; readonly source: string; readonly target: string; readonly amount: number }
   | { readonly kind: 'modifier'; readonly modifier: Modifier }
   | { readonly kind: 'removeModifier'; readonly id: string; readonly reason: string }
   | TimelineAdjustment

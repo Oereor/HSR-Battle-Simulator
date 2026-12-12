@@ -945,9 +945,9 @@
     "evidence": { "video": "remembrance-moc", "pts": 19350047 },
     "anchor": { "wave": 2, "boundary": "actionCompleted", "actor": "demiurge:1", "skill": "basic", "occurrence": 1 },
     "observations": [
-      { "metric": "actionDamage", "comparison": { "kind": "range", "min": 106319, "max": 108465 } }
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 107392 } }
     ],
-    "note": "录像总伤 107392，暴击候选按 1% 总伤范围检查。"
+    "note": "PTS 19287023 显示首击 19837。最终总伤 107392，由首击暴击与总伤约束相容分支。"
   },
   {
     "id": "b-castorice-skill-with-first-shield",
@@ -992,6 +992,13 @@
     "note": "昔涟在第二批胚芽入场后选技。"
   },
   {
+    "id": "b-demiurge-manual-attack-second-shield",
+    "evidence": { "video": "remembrance-moc", "pts": 23850035 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "demiurge:1", "skill": "basic", "occurrence": 2 },
+    "observations": [{ "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 419550 } }],
+    "note": "PTS 23788501 先显示群攻合计 168486，弹射后总伤显示 419550。"
+  },
+  {
     "id": "b-dragon-7-explosion-total",
     "evidence": { "video": "remembrance-moc", "pts": 25357529 },
     "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "netherwing:7", "skill": "skill", "occurrence": 1 },
@@ -1003,10 +1010,75 @@
     "note": "引爆后显示总伤 1277404，两只胚芽仍在场。总伤按 1% 区间检查。"
   },
   {
+    "id": "b-wave-two-evey-6-hit-boss",
+    "evidence": { "video": "remembrance-moc", "pts": 25981508 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "hit", "actor": "evernight:evey:6", "target": "fallen", "label": "迷梦，流失，如露", "occurrence": 1 },
+    "observations": [{ "metric": "hitDamage", "entity": "fallen", "comparison": { "kind": "display", "format": "integerTruncated", "value": 211403 } }]
+  },
+  {
+    "id": "b-wave-two-evey-6-hit-sprout-3",
+    "evidence": { "video": "remembrance-moc", "pts": 25981508 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "hit", "actor": "evernight:evey:6", "target": "sprout:3", "label": "迷梦，流失，如露", "occurrence": 1 },
+    "observations": [{ "metric": "hitDamage", "entity": "sprout:3", "comparison": { "kind": "display", "format": "integerTruncated", "value": 297107 } }]
+  },
+  {
+    "id": "b-wave-two-evey-6-hit-sprout-4",
+    "evidence": { "video": "remembrance-moc", "pts": 25981508 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "hit", "actor": "evernight:evey:6", "target": "sprout:4", "label": "迷梦，流失，如露", "occurrence": 1 },
+    "observations": [{ "metric": "hitDamage", "entity": "sprout:4", "comparison": { "kind": "display", "format": "integerTruncated", "value": 297107 } }]
+  },
+  {
+    "id": "b-wave-two-evey-6-sprout-3-true-damage",
+    "evidence": { "video": "remembrance-moc", "pts": 25981508 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "hit", "actor": "cyrene", "skill": "servant-skill", "target": "sprout:3", "label": "盛放吧，来世的乐土·真实伤害", "occurrence": 1 },
+    "observations": [{ "metric": "hitDamage", "entity": "sprout:3", "comparison": { "kind": "display", "format": "integerTruncated", "value": 71305 } }]
+  },
+  {
+    "id": "b-wave-two-evey-6-sprout-4-true-damage",
+    "evidence": { "video": "remembrance-moc", "pts": 25981508 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "hit", "actor": "cyrene", "skill": "servant-skill", "target": "sprout:4", "label": "盛放吧，来世的乐土·真实伤害", "occurrence": 1 },
+    "observations": [{ "metric": "hitDamage", "entity": "sprout:4", "comparison": { "kind": "display", "format": "integerTruncated", "value": 71305 } }]
+  },
+  {
+    "id": "b-wave-two-evey-6-explosion",
+    "evidence": { "video": "remembrance-moc", "pts": 25981508 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "evernight:evey:6", "skill": "servant-skill", "occurrence": 1 },
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 948228 } },
+      { "metric": "present", "entity": "sprout:3", "comparison": { "kind": "presence", "value": true } },
+      { "metric": "present", "entity": "sprout:4", "comparison": { "kind": "presence", "value": true } }
+    ],
+    "note": "画面在自爆开始前 PTS 25924569 显示 60% 屏障，结算后显示 54%。"
+  },
+  {
+    "id": "b-wave-two-sprout-heals-boss",
+    "evidence": { "video": "remembrance-moc", "pts": 26227461 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "heal", "actor": "sprout:4", "target": "fallen", "skill": "heal", "occurrence": 1 },
+    "observations": [{ "metric": "healing", "entity": "fallen", "comparison": { "kind": "display", "format": "integerTruncated", "value": 102128 } }],
+    "note": "首领本体出现绿色回复数字，血脑屏障仍显示 54%。"
+  },
+  {
+    "id": "b-wave-two-ica-sprout-3-death",
+    "evidence": { "video": "remembrance-moc", "pts": 26716560 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "fixedDamage", "actor": "sprout:3", "target": "fallen", "occurrence": 1 },
+    "observations": [{ "metric": "shieldAbsorbed", "entity": "fallen", "comparison": { "kind": "display", "format": "integerTruncated", "value": 102128 } }]
+  },
+  {
+    "id": "b-wave-two-ica-sprout-4-death",
+    "evidence": { "video": "remembrance-moc", "pts": 26716560 },
+    "anchor": { "wave": 2, "phase": 1, "boundary": "fixedDamage", "actor": "sprout:4", "target": "fallen", "occurrence": 1 },
+    "observations": [{ "metric": "shieldAbsorbed", "entity": "fallen", "comparison": { "kind": "display", "format": "integerTruncated", "value": 102128 } }]
+  },
+  {
     "id": "b-wave-two-ica-before-hyacine-second-ultimate",
     "evidence": { "video": "remembrance-moc", "pts": 26730048 },
     "anchor": { "wave": 2, "phase": 1, "boundary": "actionCompleted", "actor": "ica:1", "requestKind": "extra", "occurrence": 4 },
-    "observations": [{ "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 825764 } }]
+    "observations": [
+      { "metric": "actionDamage", "comparison": { "kind": "display", "format": "integerTruncated", "value": 823764 } },
+      { "metric": "present", "entity": "sprout:3", "comparison": { "kind": "presence", "value": false } },
+      { "metric": "present", "entity": "sprout:4", "comparison": { "kind": "presence", "value": false } }
+    ],
+    "note": "群攻同次击杀两只胚芽，屏障从 54% 变为 46%。"
   },
   {
     "id": "b-dragon-8-no-sprouts",

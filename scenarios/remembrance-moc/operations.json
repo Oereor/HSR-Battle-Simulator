@@ -336,8 +336,8 @@
       "label": "花与箭的舞曲 · 第 1 段 · fallen · 暴击",
       "actor": "demiurge:1",
       "occurrence": 1,
-      "selections": ["yes", "no", "no", "no", "no", "no", "no"],
-      "note": "首领单目标七段的暴击候选，用于继续核查屏障时段。各段暴击尚未辨认。",
+      "selections": ["yes", "yes", "yes", "yes", "yes", "no", "no"],
+      "note": "首击暴击显示 19837。七段总伤 107392 对应五次暴击，其余六段的暴击顺序为相容候选。",
       "afterChoices": [
         { "id": "b-wave-two-cyrene-first-basic", "pts": 19582480, "kind": "choice", "window": { "kind": "skill", "actor": "cyrene" }, "selected": "enhancedBasic" },
         { "id": "b-wave-two-cyrene-first-basic-target", "pts": 19582480, "kind": "choice", "window": { "kind": "target", "actor": "cyrene" }, "selected": "fallen" }
@@ -382,8 +382,8 @@
       "label": "花与箭的舞曲 · 第 1 段 · fallen · 暴击",
       "actor": "demiurge:1",
       "occurrence": 2,
-      "selections": ["no", "yes", "yes", "sprout:3", "no", "sprout:4", "yes", "fallen", "no", "sprout:3", "yes", "sprout:4", "yes", "fallen", "no"],
-      "note": "覆盖第二次手动攻击及场上三目标。此候选保留后来风堇终结技前小伊卡的胚芽击杀回能。",
+      "selections": ["yes", "yes", "yes", "fallen", "yes", "sprout:4", "yes", "fallen", "no", "sprout:3", "yes", "sprout:4", "yes", "fallen", "no"],
+      "note": "首段群攻总伤 168486，全部结算后为 419550。保留两只胚芽至小伊卡群攻的相容弹射顺序。",
       "afterChoices": [
         { "id": "b-wave-two-castorice-second-natural-skill", "pts": 24007558, "kind": "choice", "window": { "kind": "skill", "actor": "castorice" }, "selected": "skill" },
         { "id": "b-wave-two-castorice-second-natural-target", "pts": 24007558, "kind": "choice", "window": { "kind": "target", "actor": "castorice" }, "selected": "fallen" },
