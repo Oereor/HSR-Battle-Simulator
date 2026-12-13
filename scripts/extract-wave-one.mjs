@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { mkdtempDisposableSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { registerHooks } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -10,11 +11,10 @@ import { parseArgs } from 'node:util';
 // Run with Node 24. Use --scenario remembrance for the two-wave fixture.
 // Normal builds and replays read only the generated JSON.
 const simulatorRoot = fileURLToPath(new URL('../', import.meta.url));
-const databaseRoot = resolve(simulatorRoot, '../HSR-Database');
-const upstreamRoot = resolve(simulatorRoot, '../TurnBasedGameData');
 const { values: args } = parseArgs({
   options: {
     scenario: { type: 'string', default: 'archer' },
+    database: { type: 'string' }, upstream: { type: 'string' },
     input: { type: 'string' },
     check: { type: 'boolean' },
   },
@@ -25,7 +25,18 @@ const snapshotPath = args.input ? resolve(args.input) : join(simulatorRoot, 'sta
 const dataRoot = join(simulatorRoot, 'src/battle/data');
 const waveOnePath = join(dataRoot, 'wave-one.json');
 const outputPath = remembrance ? join(dataRoot, 'remembrance-moc.json') : waveOnePath;
-const generatedRoot = join(databaseRoot, 'src/lib/generated');
+const database = resolve(args.database ?? join(simulatorRoot, '../HSR-Database'));
+const upstreamRoot = resolve(args.upstream ?? join(simulatorRoot, '../TurnBasedGameData'));
+const generatedRoot = join(database, 'src/lib/generated');
+const pinned = JSON.parse(await readFile(join(simulatorRoot, 'scripts/scenario.lock.json'), 'utf8'));
+// Extract tracked source only. Generated artifacts are checked separately below.
+await mkdir(join(simulatorRoot, 'dist'), { recursive: true });
+const sources = mkdtempDisposableSync(join(simulatorRoot, 'dist/database-'));
+process.once('exit', () => sources.remove());
+const databaseRoot = sources.path;
+const archive = execFileSync('git', ['-C', database, 'archive', '--format=tar', pinned.databaseCommit,
+  'api/_player', 'src/lib', 'scripts/data', 'package.json', 'upstream.lock.json'], { maxBuffer: 64 * 1024 * 1024 });
+execFileSync('tar', ['-xf', '-'], { cwd: databaseRoot, input: archive });
 const groupId = 1036;
 const encounterId = 5512;
 const stageId = 30126122;
@@ -60,8 +71,13 @@ const elements = ['physical', 'fire', 'ice', 'thunder', 'wind', 'quantum', 'imag
 const sourceRoots = [databaseRoot, simulatorRoot].map(
   (path) => pathToFileURL(path.replace(/[\\/]?$/, '/')).href,
 );
+const dependency = JSON.parse(await readFile(join(database, 'node_modules/lossless-json/package.json'), 'utf8'));
+assert.equal(dependency.version, pinned.losslessJson, 'node_modules/lossless-json/version');
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === 'lossless-json' && context.parentURL?.startsWith(sourceRoots[0])) {
+      return nextResolve(specifier, { ...context, parentURL: pathToFileURL(join(database, 'package.json')).href });
+    }
     try {
       return nextResolve(specifier, context);
     } catch (error) {
@@ -83,6 +99,10 @@ const parseTable = (contents) => JSON.parse(
 );
 const sha256 = (contents) => createHash('sha256').update(contents).digest('hex');
 const revision = (root) => execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+for (const [file, expected] of Object.entries(pinned.composition)) {
+  const source = await readFile(join(simulatorRoot, file), 'utf8');
+  assert.equal(sha256(source.replaceAll('\r\n', '\n')), expected, file);
+}
 const requireEntry = (value, description) => {
   assert.notEqual(value, undefined, description);
   assert.notEqual(value, null, description);
@@ -383,7 +403,7 @@ function servantData(player, id, servantId) {
 }
 
 const provenance = {
-  databaseCommit: revision(databaseRoot), upstreamCommit, gameVersion: manifest.gameVersionFull,
+  databaseCommit: pinned.databaseCommit, upstreamCommit, gameVersion: manifest.gameVersionFull,
   snapshotSha256: sha256(snapshot), playerRuntimeSha256, mocSha256,
   mode: 'moc', groupId, encounterId, stageId, difficulty, slot: 2,
 };
@@ -494,10 +514,23 @@ async function remembrancePayload() {
 }
 
 const payload = remembrance ? await remembrancePayload() : archerPayload();
+for (const [key, expected] of Object.entries(pinned)) {
+  if (key === 'composition' || key === 'losslessJson' || (key === 'snapshotSha256' && args.input)) continue;
+  assert.equal(payload.provenance[key], expected, `/provenance/${key} differs from scripts/scenario.lock.json`);
+}
 const output = `${JSON.stringify(payload, null, 2)}\n`;
 if (args.check) {
   const existing = await readFile(outputPath, 'utf8');
-  assert(existing === output, `Generated ${args.scenario} fixture differs from the locked data`);
+  if (existing !== output) {
+    function differences(a, b, path = '') {
+      if (a === b) return [];
+      if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return [path];
+      return [...new Set([...Object.keys(a), ...Object.keys(b)])]
+        .flatMap(key => differences(a[key], b[key], path + '/' + key));
+    }
+    const paths = differences(JSON.parse(existing), JSON.parse(output));
+    assert.fail(`Generated ${args.scenario} differs at ${paths.slice(0, 30).join(', ') || 'byte formatting'}`);
+  }
 } else {
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, output);

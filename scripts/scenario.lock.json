@@ -1,0 +1,13 @@
+{
+  "databaseCommit": "7c14aacfafed74592ecb6cef682a8bbc35a8071c",
+  "upstreamCommit": "957e082a26122ad5a9f41d7b7746a363c7fcef25",
+  "gameVersion": "4.7.0",
+  "snapshotSha256": "7363a288361423b5c2f92d23da1457e66c460dbddbb19449b5262b4fe383fed4",
+  "playerRuntimeSha256": "56a22f8ac0589b8fd7cabf36b12b5cb4698a31b50ceefe8ab92409d133dca4ef",
+  "mocSha256": "bc25295616fdffd6be6e29de159a56ddda2a7669152ee9cd300842710dfc1251",
+  "losslessJson": "4.3.1",
+  "composition": {
+    "src/stat/database-seed.ts": "5fd1bac93ff55b368a7db83b913d4ea1b3d820c67044104127e6ec41f380f47f",
+    "src/stat/evaluate.ts": "dfc4c51350c024b96828e8db2dcd6a125fadda6357def4cc50e0dc6c553d2d03"
+  }
+}

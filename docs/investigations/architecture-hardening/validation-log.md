@@ -8,3 +8,6 @@
 
 ## P1
 pnpm test 在起点通过 28 文件 273 项。node scripts/audit/verify.mjs 与新增双路径测试复现旧版误判（期望 1 项冲突，实际 0）。联合候选按全部已知约束求交，未投影不作为见证。共同候选编号 0 为主轨。空交集后的局部读数只用于定位。
+
+## BUILD-001
+Node 24 下分别运行 node --experimental-transform-types scripts/extract-wave-one.mjs --scenario archer --check 及 remembrance，两者 Verified。相邻 HEAD a577af44。通过 git archive 从 scripts/scenario.lock.json 锁定的 7c14aacf 提取源码到一次性 dist 目录，生成物仍取自 --database 指定的本地仓库。首次隔离缺 lossless-json，按锁定 pnpm-lock 核验并解析 4.3.1 后复跑通过。--upstream 指定配置仓库。依赖 Git、tar 和本地生成产物。核心属性合成源码以 LF 归一后计算 SHA256。
