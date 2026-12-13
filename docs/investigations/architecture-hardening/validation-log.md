@@ -20,3 +20,9 @@ node scripts/verify-scenario.mjs remembrance-moc --steer-enemies --replay .video
 
 ## 联合判定口径
 matched 为主路径直接读数，compatibleRandomBranch 为仍有共同前缀的备选读数，localRandomMatch 为交集清空后的单项备选读数。只有 joint 为 primary / alternative 且 witnesses 非空才说明存在满足全部已知观测的候选。incomplete 表示预算未尽探或执行阻塞，unresolved 包含缺失投影或无已知约束，incompatible 只针对已提供的候选集。
+
+## M1 综合验证
+pnpm install --frozen-lockfile、typecheck、lint、test（28 文件 281 项）、build（headless 和 UI）及 pnpm damage 三个 CI 样例通过。bebd465 后复跑验证单测 9/9 和 build:headless。
+两个场景 node examples/wave-one.mjs --scenario <id> --seed 1 或 2 --auto --out 新文件，--auto --load 再导出，四组 SHA256 分别相同。
+node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40：wave-one-11，90 直接、26 仅单项随机相容、1 差异，首处 a-ica-first-skill-total 70.90080 s trace 969 计算 129093.24781212742。待查 2，无全段见证，不能断言随机空间无解。未改观测。
+同命令 remembrance-moc --branches 256：remembrance-26，31 直接、163 前缀相容、1 证据不足，0 差异，共同候选 1，完成 13、待查 3、后续操作不相容 4。两场景均 0 未支持和未对齐。
