@@ -280,7 +280,6 @@ export interface Option {
 }
 
 export type Step = Effect
-  | { readonly kind: 'waveBoundary' }
   | { readonly kind: 'activateUltimates'; readonly source: string }
   | { readonly kind: 'skillUse'; readonly use: SkillUse }
   | { readonly kind: 'compute'; readonly run: (view: BattleView) => readonly Step[] }

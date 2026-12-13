@@ -310,7 +310,6 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
           ...(activeTrace(data, '1407102') ? [buff(next, data.id, 'netherwing-torch-speed', '倒置的火炬', actor,
             [{ stat: 'spd', amount: trace(data, '1407102', 2), operation: 'whiteRatio' }],
             { lifetime: duration(next, actor, 1) })] : []),
-          { kind: 'waveBoundary' },
         ];
         if (armed) return explosion(data, servant, actor, true);
         return [{ kind: 'choose', label: '燎尽黯泽的焰息·继续或结束', input: 'player', ultimateWindow: 'interrupt',

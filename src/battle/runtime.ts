@@ -157,6 +157,7 @@ export class BattleRuntime {
   private pending: PendingInput | undefined;
   private natural: ExecutionContext | undefined;
   private completedBoundary: ExecutionContext | undefined;
+  private clearingWave = 0;
   private blockedTurn = false;
   private frozenTurn = false;
   private skippedNatural = false;
@@ -768,6 +769,18 @@ export class BattleRuntime {
         return;
       }
       case 'finishSkill': {
+        // If a chain clears the wave, close it before skill-end reactions can consume its marks.
+        if (!this.livingEnemy()) {
+          const root = this.frames.findLast((entry): entry is AbilityFrame =>
+            entry.kind === 'ability' && entry.context.action === frame.context.action && !!entry.deferredAttack);
+          if (root?.deferredAttack) {
+            const attack = root.deferredAttack;
+            delete root.deferredAttack;
+            frame.resume = instruction;
+            this.closeDeferredAttack(attack, this.execution(), frame);
+            return;
+          }
+        }
         const { actor, skill, target } = instruction.intent;
         this.commit(cause, (_draft, publish) => publish({
           kind: 'skillEnded', actor, category: skill.category, skill: skill.id, ...(target === undefined ? {} : { target }),
@@ -776,24 +789,6 @@ export class BattleRuntime {
       }
       case 'skillUse': {
         this.push('技能结算', this.executeSkillUse(instruction.use));
-        return;
-      }
-      case 'waveBoundary': {
-        const { wave } = this.store.current();
-        if (this.livingEnemy()) return;
-        const root = this.frames.findLast((entry): entry is AbilityFrame =>
-          entry.kind === 'ability' && entry.context.action === frame.context.action && entry.deferredAttack !== undefined);
-        if (root?.deferredAttack) {
-          const attack = root.deferredAttack;
-          delete root.deferredAttack;
-          frame.resume = instruction;
-          this.closeDeferredAttack(attack, this.execution(), frame);
-          return;
-        }
-        if (this.definition.nextWaves?.[wave - 1]) {
-          frame.insertion = { kind: 'waveEnd' };
-          this.commit(cause, (_draft, publish) => publish({ kind: 'waveClearing', amount: wave }));
-        }
         return;
       }
       case 'activateUltimates': {
@@ -1133,8 +1128,10 @@ export class BattleRuntime {
     if (insertion.kind === 'waveEnd') return waiters.filter(({ phase }) => phase === 'waveEnd')
       .sort((a, b) => priorities[a.priority] - priorities[b.priority] || a.sequence - b.sequence);
     const attached = insertion.attack ? waiters.filter(({ phase }) => typeof phase === 'object' && phase.afterAttack === insertion.attack) : [];
-    const ordinary = exclusive || insertion.kind === 'attackEnd' ? [] : waiters.filter(({ phase }) =>
-      phase === 'open' || phase === 'actionEnd' && (insertion.kind === 'actionEnd' || insertion.kind === 'idle'));
+    const clearing = this.clearingWave === this.store.current().wave;
+    const ordinary = exclusive || insertion.kind === 'attackEnd' ? [] : waiters.filter(({ phase, request }) =>
+      !(clearing && request.acrossWave === 'retain') &&
+      (phase === 'open' || phase === 'actionEnd' && (insertion.kind === 'actionEnd' || insertion.kind === 'idle')));
     return [...attached, ...ordinary.toSorted((a, b) => priorities[a.priority] - priorities[b.priority] || a.sequence - b.sequence)];
   }
 
@@ -1357,6 +1354,25 @@ export class BattleRuntime {
     this.saveCheckpoint('terminal', action, { action, actionKind: 'system' });
   }
 
+  private drainWaveEnd(): boolean {
+    const state = this.store.current();
+    if (this.livingEnemy() || [...state.entities.values()].some(entity =>
+      entity.hp === 0 && !entity.departed && nextPhaseHp(entity) !== undefined)) return false;
+    if (this.clearingWave !== state.wave) {
+      this.clearingWave = state.wave;
+      this.commit('waveEnd', (_draft, publish) => publish({ kind: 'waveClearing', amount: state.wave }));
+      return true;
+    }
+    if (this.request({ kind: 'waveEnd' })) return true;
+    const hasNext = !!this.definition.nextWaves?.[state.wave - 1];
+    const stale = state.requests.find(entry => entry.stage === 'queued' &&
+      (typeof entry.phase === 'object' || entry.request.acrossWave === 'cancel' ||
+       (!hasNext && (entry.request.acrossWave === 'retain' || entry.kind === 'ultimate' || entry.kind === 'followUp'))));
+    if (!stale) return false;
+    this.cancelRequest(stale, '波次清除后请求已失效');
+    return true;
+  }
+
   private advanceEncounter(): boolean {
     const state = this.store.current();
     const wave = state.wave;
@@ -1430,6 +1446,7 @@ export class BattleRuntime {
         return;
       }
       const insertion = !frame ? { kind: 'idle' } as const : frame.kind === 'ability' ? frame.insertion : undefined;
+      if (!frame && this.drainWaveEnd()) return;
       if (!frame && this.store.current().active === undefined && this.advanceEncounter()) return;
       if (insertion && this.request(insertion)) return;
       if (frame?.context.action && this.suspendedActions.delete(frame.context.action)) {

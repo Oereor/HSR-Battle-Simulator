@@ -124,3 +124,6 @@ Listener 可通过 oncePerAttack 声明来源实例、效果及可选目标实�
 SkillUse.skill 保留操作 ID，category 记录行动分类。gameplayType 表示配置技能类型，普通技能缺省沿用 category，忆灵技显式声明 servant。来源归属从 actor 实例与 summoner 读取，回合和行动身份沿用 ExecutionContext。实际攻击由攻击帧产生，不能从施技或 copyable 推断。复制由 copyable 和钩子决定，复制执行携带 copied 并跳过支付。
 
 AvatarServantSkillConfig 1140701、1140702 均为 Servant。Equip33 330–346 按类型触发，Equip36 的 MEquip_23049_Listen 挂载于所属忆灵，OnBeforeSkillUse 触发，当前仅覆盖显式声明的忆灵施技。不会由召唤、被动伤害或共同攻击自动创建施技事件。
+
+## 清波生命周期
+活敌归零时先完成当前攻击及必要反应。延后收束的攻击在清波时于技能结束通知前关闭。行动完成、反应和检查点派发完成且执行帧耗尽后，排除待转阶段的首领，每波只发布一次 waveClearing。再次检查 waveEnd 请求资格，处理到队列排空，然后结束当前自然回合并进行波次转换。末波也提供该窗口。明确跨波保留的请求等待下一波，失效附着请求与明确取消的请求不跨波。已移除仅靠手写 waveBoundary 的入口。

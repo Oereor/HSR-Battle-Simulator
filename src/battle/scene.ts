@@ -52,7 +52,7 @@ function archerScenario(hyacineTechnique: boolean, recorded: boolean): BattleDef
     : [technique('sparkle'), ...(hyacineTechnique ? [technique('hyacine')] : []),
       technique('archer'), technique('cerydra', 'archer')];
   const version = [
-    'wave-one-13', ...(recorded ? ['recorded-opening'] : []),
+    'wave-one-14', ...(recorded ? ['recorded-opening'] : []),
     ...(hyacineTechnique ? [] : ['no-hyacine-technique']),
     data.provenance.upstreamCommit, data.provenance.snapshotSha256, data.provenance.mocSha256, data.provenance.playerRuntimeSha256,
   ].join(':');
@@ -90,7 +90,7 @@ function remembranceScenario(): BattleDefinition {
   if (!boss || !sprout) throw new Error('场景缺少亚婆离或狂兽的胚芽');
   return composeScenario(profileRegistry, {
     id: remembrance.version,
-    version: ['remembrance-28', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
+    version: ['remembrance-29', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
       provenance.playerRuntimeSha256, provenance.waveOneSha256].join(':'),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     enemies: data.enemies.map((enemy, index) => enemyDefinition(enemy, index + 1)),

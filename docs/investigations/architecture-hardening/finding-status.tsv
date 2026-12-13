@@ -9,7 +9,7 @@ VERIFY-002	回放信任调用方版本	Pending	9	-	runtime.ts	B初始点3改2保
 BUILD-002	预计算贡献可能过期	Pending	9	-	composition.ts	75级白值2310.84对2232.24	未运行	-	无
 RUNTIME-001	外部引用污染历史	Pending	9	-	state.ts	n从1改9，重读9	未运行	-	无
 RUNTIME-002	德谬歌无差别扣时	Verified	6	3	profiles/allies/cyrene.ts	外部时钟firstTurn99仍2变1	连续施技与 Inspector 22/22	6401d04	新增和刷新按施技后 firstTurn 资格处理，待实测
-RUNTIME-004	普通清波不开放waveEnd	Pending	8	6/7	runtime.ts	预排回2能量，跨波仍queued	未运行	-	无
+RUNTIME-004	普通清波不开放waveEnd	Implemented	8	6/7	runtime.ts	预排回2能量，跨波仍queued	未运行	-	无
 SCOPE-002	场景承担进战回调顺序	Implemented	7	2	scene.ts	倒序两方案遐蝶10338对6202	未运行	-	无
 SCOPE-003	阿哈外推无精度标识	Pending	10	-	profiles/moc-turbulence.ts	自然25走1.8	未运行	-	无
 ARCH-001	专属诗歌跨模块字符串协议	Pending	10	-	profiles/allies/cyrene.ts	核查天空之诗写入ica-healing	未运行	-	无

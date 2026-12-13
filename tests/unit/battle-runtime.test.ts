@@ -251,3 +251,47 @@ describe('Headless battle runtime', () => {
     expect(order.map(({ kind }) => kind)).toEqual(['damage', 'damage', 'requestStarted']);
   });
 });
+
+describe('wave settlement', () => {
+  const reward: Step = { kind: 'enqueue', request: { actor: 'ally', label: 'reward', kind: 'ability',
+    phase: 'waveEnd', steps: [{ kind: 'energy', entity: 'ally', amount: 2 }] } };
+  const nextWaves = [{ entities: [actor('next', 'enemy', { profile: 'target' })] }];
+  const kill: Step = { kind: 'fixedDamage', source: 'ally', target: 'target', amount: 1000 };
+
+  it.each([true, false])('drains waveEnd after a system action with next wave %s', next => {
+    const definition = { ...scenario([reward, kill]), ...(next ? { nextWaves } : {}) };
+    const battle = new BattleRuntime(definition);
+    const state = battle.advance();
+    expect(state.status).toBe(next ? 'waiting' : 'waveCleared');
+    expect(state.entities[0]!.energy).toBe(2);
+    expect(state.requests).toEqual([]);
+    expect(battle.history().filter(e => e.label === 'waveClearing')).toHaveLength(1);
+    expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(state);
+  });
+
+  it.each(['basic', 'skill', 'followUp', 'additional'] as const)('settles %s before wave change', kind => {
+    const strike: Step = { kind: 'attack', attack: { actor: 'ally', label: kind, element: 'ice',
+      category: kind === 'additional' ? 'extra' : kind,
+      ...(kind === 'additional' ? { damageKind: 'additional' as const } : {}),
+      hits: [1, 2].map(() => ({ targets: ['target'], flat: 1000000, crit: false })) } };
+    const base = scenario([reward, { kind: 'enqueue', request: { actor: 'ally', kind: 'followUp',
+      phase: 'waveEnd', label: 'invalid', eligible: () => false, steps: [{ kind: 'energy', entity: 'ally', amount: 30 }] } }]);
+    const action: Step = kind === 'followUp' ? { kind: 'enqueue', request: {
+      actor: 'ally', kind: 'followUp', label: 'follow', steps: [strike] } } : strike;
+    const battle = new BattleRuntime({ ...base, nextWaves, profiles: [
+      { id: 'ally', skills: [{ id: 'move', category: kind === 'skill' ? 'skill' : 'basic', name: 'move', plan: () => [action] }] },
+      base.profiles[1]!,
+    ] });
+    battle.submit(battle.advance().window!.id, 'move');
+    const state = battle.advance();
+    expect(state.wave, state.diagnostic).toBe(2);
+    expect(state.entities[0]!.energy).toBe(2);
+    expect(state.requests).toEqual([]);
+    const events = battle.history();
+    expect(events.filter(e => e.label === 'waveClearing')).toHaveLength(1);
+    expect(events.find(e => e.kind === 'requestCancelled' && e.label === 'invalid')).toBeDefined();
+    const rewardAt = events.find(e => e.label === 'energyChanged')!.sequence;
+    expect(events.find(e => e.label === 'actionCompleted')!.sequence).toBeLessThan(rewardAt);
+    expect(rewardAt).toBeLessThan(events.find(e => e.kind === 'turnEnded')!.sequence);
+  });
+});

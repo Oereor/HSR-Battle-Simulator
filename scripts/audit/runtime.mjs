@@ -94,13 +94,15 @@ for (const floor of [1, 3000]) {
   console.log('Griffin', griffin.id, floor, state.status, state.diagnostic,
     state.entities.find(e => e.definition.id === target).hp, battle.history().slice(-1)[0].sequence);
 }
-for (const explicit of [false, true]) {
+for (const next of [false, true]) {
   const trigger = extra('owner');
   trigger.request.phase = 'waveEnd';
-  const { snapshot: s } = run(scene([trigger,
-    { kind: 'fixedDamage', source: 'owner', target: 'target', amount: 1000 },
-    ...(explicit ? [{ kind: 'waveBoundary' }] : [])], { nextWaves: [{ entities: [unit('next', 'enemy')] }] }));
-  console.log('waveBoundary', explicit, 'wave', s.wave, 'energy', s.entities[0].energy, 'queued', s.requests.length);
+  const definition = scene([trigger, { kind: 'fixedDamage', source: 'owner', target: 'target', amount: 1000 }],
+    next ? { nextWaves: [{ entities: [unit('next', 'enemy')] }] } : {});
+  const s = new BattleRuntime(definition).advance();
+  assert.equal(s.entities[0].energy, 2);
+  assert.equal(s.requests.length, 0);
+  console.log('waveEnd', next, 'wave', s.wave, 'energy', s.entities[0].energy, 'queued', s.requests.length);
 }
 const cast = recorded.entities.find(e => e.id === 'castorice');
 for (const source of ['owner', 'different']) {

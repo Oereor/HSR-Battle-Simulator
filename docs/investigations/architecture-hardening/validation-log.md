@@ -48,3 +48,6 @@ M2 B 256 分支为 31 直接、163 前缀相容、1 证据不足，有 1 共同�
 
 ## P7
 P7 类型检查通过。composition.test.ts 14/14，另三文件 42/42。24 种站位的 HP、能量、资源（风堇累计治疗另列）、持续效果及行动顺序一致；移除风堇秘技不再自动补回。v28 首次行动由 Timeline 决定，原 278 项输入中首项改为检查已发生的长夜自然行动，余下 277 次逐窗核对选项、提交并重新导出，strict 194/0/1，退出 2。
+
+## P8 清波
+初版系统/普攻/战技/追击/附伤/末波六项测试全红。改动后 battle-runtime 与 castorice-profile 36/36，typecheck、build:headless 通过。audit/runtime 两种清波均 2 能量、0 queued。A wave-one-14 指定敌技 40 为 90/26 单项/1，首差异 trace 968。B remembrance-29 由 v28 逐窗口重新输入 277 次，重放相同，strict 194/0/1。
