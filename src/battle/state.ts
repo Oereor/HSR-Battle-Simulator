@@ -267,8 +267,8 @@ export class BattleState {
       ...(state.active === undefined ? {} : { active: state.active }),
       entities: [...state.entities.values()], modifiers: [...state.modifiers.values()],
       requests: state.requests.filter(activeRequest)
-        .map(({ id, kind, actor, label, cause, sequence, stage, phase, priority, context }) =>
-          ({ id, kind, actor, label, cause, sequence, stage, phase, priority, ...(context ? { context } : {}) })),
+        .map(({ id, kind, actor, label, cause, sequence, stage, phase, priority, context, request }) =>
+          ({ id, kind, actor, label, cause, sequence, stage, phase, priority, ...(request.skill ? { skill: request.skill } : {}), ...(context ? { context } : {}) })),
       stat: (entity, stat, view = 'effective') => frame.read({ entity, stat, view }),
       explain: (ref) => frame.explain(ref),
     };

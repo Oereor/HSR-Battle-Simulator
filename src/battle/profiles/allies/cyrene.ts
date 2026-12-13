@@ -161,7 +161,7 @@ function nextStory(view: BattleView, actor: string, data: PlayerData, servant: S
   const max = param(servantRow(servant, '1141526'), 1);
   const effects: Effect[] = amount ? [{ kind: 'counter', entity: actor, key: story, amount, resource: { source: data.id } }] : [];
   if (counter(view, actor, story) + amount >= max && options(view, 'enemy').length &&
-    !view.requests.some(request => request.actor === actor && request.label === '德谬歌·故事')) {
+    !view.requests.some(request => request.actor === actor && request.kind === 'extra' && request.skill === 'story')) {
     effects.push({ kind: 'enqueue', request: { actor, kind: 'extra', priority: 'chain', label: '德谬歌·故事',
       skill: 'story', acrossWave: 'retain' } });
   }

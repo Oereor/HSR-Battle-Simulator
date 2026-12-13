@@ -371,3 +371,16 @@ it.each(['demiurge', 'ica', 'ordinary'])('advances only eligible clocks for %s',
   expect(remaining).not.toHaveProperty('expires');
   expect(snapshot.entities.find(e => e.definition.id === demiurge)?.turns).toBe(0);
 });
+
+it('recognizes a queued story by skill even when the display label changes', () => {
+  const spirit = { ...unit(demiurge, 'ally', 7), profile: servant.id, summoner: player.id };
+  const battle = new BattleRuntime(scenario([
+    { kind: 'counter', entity: demiurge, key: story, amount: 3 },
+    { kind: 'enqueue', request: { actor: demiurge, kind: 'extra', label: '改名', skill: 'story', phase: 'waveEnd' } },
+    { kind: 'spawn', entity: { ...unit('second', 'enemy', 2), profile: 'enemy' } },
+  ], [spirit]));
+  const state = battle.advance();
+  expect(state.status, state.diagnostic).toBe('waiting');
+  expect(state.requests.filter(r => r.actor === demiurge && r.skill === 'story')).toHaveLength(1);
+  expect(battle.history().filter(e => e.label === '德谬歌·故事' && e.kind === 'requestStarted')).toHaveLength(0);
+});

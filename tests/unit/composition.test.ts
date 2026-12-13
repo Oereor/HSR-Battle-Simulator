@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BattleRuntime, composeBuild, composeScenario, profileRegistry } from '../../src/index.js';
+import skillPoints from '../../src/battle/data/archer-skill-points.json' with { type: 'json' };
 import variants from '../../src/battle/data/progression.json' with { type: 'json' };
 import level75 from '../../src/battle/data/castorice-75.json' with { type: 'json' };
 import remembrance from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
@@ -265,4 +266,14 @@ it('binds captured skill coefficients and opening choices to otherwise identical
   expect(() => BattleRuntime.replay(altered, replay)).toThrow(/版本/);
   expect(() => BattleRuntime.replay(scene(build, true), replay)).toThrow(/版本/);
   expect(BattleRuntime.replay(scene(build, false), replay).exportReplay()).toEqual(replay);
+});
+
+it('does not trust mutations of the imported skill point index', () => {
+  const build = getBuild('archer');
+  const saved = skillPoints[1015].splice(0);
+  try {
+    expect(() => composeBuild(profileRegistry, { slot: 1, build: { ...build, traces: [] } })).toThrow(/快照/);
+  } finally {
+    skillPoints[1015].push(...saved);
+  }
 });

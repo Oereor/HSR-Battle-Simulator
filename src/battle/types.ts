@@ -119,6 +119,7 @@ export interface Request {
 }
 
 export interface PendingRequest {
+  readonly skill?: string;
   readonly id: string;
   readonly kind: InsertKind;
   readonly actor: string;

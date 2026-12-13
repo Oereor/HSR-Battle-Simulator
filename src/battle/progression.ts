@@ -15,7 +15,7 @@ const servants = structuredClone(Object.entries(memory.servants).map(([id, data]
   avatarId: originals.find(p => p.id === id)!.avatarId, data: data as ServantData,
 })));
 servants.push({ avatarId: originals.find(p => p.id === 'hyacine')!.avatarId, data: structuredClone(wave.servant) as ServantData });
-const points: Record<number, string[]> = { ...wavePoints, ...memoryPoints };
+const points: Record<number, string[]> = structuredClone({ ...wavePoints, ...memoryPoints });
 const owner = originals.find(p => p.avatarId === variants.avatarId)!;
 const dragon = originals.find(p => p.id === 'castorice')!;
 const catalogue = structuredClone([...originals,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { inputFingerprint } from '../../src/battle/replay-identity.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { BattleDefinition, Effect, EntityDefinition, Modifier, Step } from '../../src/battle/types.js';
 
@@ -358,4 +359,14 @@ it('binds replay identity before the first action, including future waves, witho
   }
   const display = { ...base, entities: [{ ...ally!, name: '显示' }, enemy!], tolerance: 123, observations: [] };
   expect(BattleRuntime.replay(display, replay).exportReplay()).toEqual(replay);
+});
+
+it('retains numeric modifier parameters even when named like presentation fields', () => {
+  expect(inputFingerprint({ id: 123, name: 'display', params: [1] })).toBe(inputFingerprint({ id: 123, params: [1] }));
+  const make = (label: number) => scenario([{ kind: 'modifier', modifier: {
+    id: 'values', key: 'values', name: 'values', source: 'ally', holder: 'ally', values: { label },
+  } }]);
+  const battle = new BattleRuntime(make(1));
+  expect(battle.advance().modifiers[0]!.values?.label).toBe(1);
+  expect(() => BattleRuntime.replay(make(2), battle.exportReplay())).toThrow(/版本/);
 });

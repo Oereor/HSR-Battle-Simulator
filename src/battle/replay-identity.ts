@@ -8,8 +8,13 @@ function canonical(value: unknown): unknown {
   if (typeof value === 'number' && !Number.isFinite(value)) throw new Error('回放输入含非有限数值');
   if (value === null || typeof value !== 'object') return value;
   const record = value as Record<string, unknown>;
+  // Numeric dictionaries (notably Modifier.values) may legitimately use any
+  // key, including "label". Only strip presentation fields on named records.
+  const named = typeof record.id === 'string' || typeof record.id === 'number' ||
+    typeof record.kind === 'string' || typeof record.actor === 'string';
   return Object.fromEntries(Object.keys(record).sort()
-    .filter(key => !['name', 'description', 'label', 'inspection', 'diagnostic'].includes(key))
+    .filter(key => !(named && (typeof record[key] === 'string' && ['name', 'description', 'label'].includes(key) ||
+      key === 'inspection' && (typeof record[key] === 'function' || typeof record[key] === 'object'))))
     .map(key => [key, canonical(record[key])]));
 }
 
