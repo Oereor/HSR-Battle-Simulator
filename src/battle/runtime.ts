@@ -51,7 +51,6 @@ interface AttackFrame {
   readonly context: ExecutionContext;
   readonly attack: Attack;
   readonly targets: Set<string>;
-  readonly claims: Set<string>;
   readonly entanglements: readonly string[];
   readonly hitOffset?: number;
   readonly pendingDefeats?: Map<string, string>;
@@ -141,6 +140,7 @@ export class BattleRuntime {
   private readonly profiles = new Map<string, EntityProfile>();
   private readonly listeners = new Map<string, readonly Listener[]>();
   private readonly events: Fact[] = [];
+  private readonly attackClaims = new Map<string, Set<string>>();
   private readonly frames: Frame[] = [];
   private readonly trace: TraceEntry[] = [];
   private readonly inputs: ReplayInput[] = [];
@@ -549,7 +549,15 @@ export class BattleRuntime {
   private notify(): boolean {
     if (!this.dispatch) {
       const fact = this.events.shift();
-      if (!fact) return false;
+      if (!fact) {
+        // Closing facts and their reactions can outlive the attack frame. Reclaim only
+        // after dispatch drains, including nested callbacks and deferred segments.
+        for (const id of this.attackClaims.keys()) {
+          if (!this.frames.some(frame => frame.context.attack === id ||
+            (frame.kind === 'attack' ? frame.id : frame.deferredAttack?.id) === id)) this.attackClaims.delete(id);
+        }
+        return false;
+      }
       this.dispatch = { fact, candidates: this.subscribers(fact), position: 0 };
     }
     const { fact, candidates } = this.dispatch;
@@ -560,12 +568,12 @@ export class BattleRuntime {
       const effects = listener.run(fact, this.store.view());
       const attack = fact.context?.attack;
       if (effects.length && attack && listener.oncePerAttack) {
-        const frame = this.frames.findLast((item): item is AttackFrame => item.kind === 'attack' && item.id === attack);
-        if (!frame) throw new Error(`Attack accounting outside active frame: ${attack}`);
+        const claims = this.attackClaims.get(attack) ?? new Set<string>();
         const { source, effect, target } = listener.oncePerAttack(fact);
         const key = JSON.stringify([source, effect, target]);
-        if (frame.claims.has(key)) return true;
-        frame.claims.add(key);
+        if (claims.has(key)) return true;
+        claims.add(key);
+        this.attackClaims.set(attack, claims);
       }
       this.apply(fact.id, effects, fact.context);
     }
@@ -837,7 +845,6 @@ export class BattleRuntime {
         if (previous && previous.attack.actor !== attack.actor) throw new Error('分段攻击的行动者不一致');
         const current: AttackFrame = {
           kind: 'attack', id: previous?.id ?? `attack:${++this.id}`, label: attack.label, attack,
-          claims: previous?.claims ?? new Set(),
           position: 0, targetIndex: 0, targets: previous?.targets ?? new Set(), context: frame.context,
           entanglements: previous?.entanglements ?? this.store.view().modifiers
             .filter(({ breakEffect }) => breakEffect?.element === 'quantum').map(({ id }) => id),

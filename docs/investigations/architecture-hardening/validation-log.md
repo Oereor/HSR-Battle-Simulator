@@ -32,3 +32,6 @@ node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40：wave
 
 ## P4–P5
 手动停止连续焰息前无附伤，停止后一次，余额归零。长夜两次多段攻击与主人攻击交错，只结算一次。双 S1 同时施加且再次刷新，仅一份 18%，两本余额独立。异叠影冲突明确诊断。pnpm typecheck、lint、test 28 文件 289 项、build:ui 通过。A 40 和 B strict 结果同 M1，规则 wave-one-12 / remembrance-26。换穿场景不改变发布配装。
+
+## 独立复核
+发现 attackEnded 派发晚于帧出栈时原去重表已丢失。改由 Runtime 按攻击 ID 管理，待事件队列与活动引用均清空后释放。普通和手动结束的攻击均补充收束监听测试。

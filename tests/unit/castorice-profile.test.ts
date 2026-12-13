@@ -407,3 +407,15 @@ it('settles the Rainbow ledger once after the last breath when the player stops'
   expect((extra()[0]!.detail as DamageTrace).actor).toBe(dragon);
   expect(state(battle, data.id).counters['cone-hp']).toBe(0);
 });
+
+it.each(['basic', 'skill'])('keeps %s accounting alive through attackEnded dispatch', id => {
+  const fixture = scenario(techniqueOpening());
+  const battle = new BattleRuntime({ ...fixture, fieldListeners: [{
+    kind: 'attackEnded', oncePerAttack: () => ({ source: data.id, effect: 'end' }),
+    run: fact => fact.actor === dragon ? [{ kind: 'counter', entity: data.id, key: 'ends', amount: 1 }] : [],
+  }] });
+  select(battle, id);
+  if (id === 'skill') select(battle, 'end');
+  expect(battle.advance().diagnostic).toBeUndefined();
+  expect(state(battle, data.id).counters.ends).toBe(1);
+});
