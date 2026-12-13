@@ -80,17 +80,22 @@ function permutations(ids: string[]): string[][] {
 }
 
 const partyIds = remembrance.players.map(p => p.id);
-function openingState(ids: string[], omit?: string) {
+function entryBattle(ids: string[], omit?: string) {
   const opening: OpeningChoice[] = ids.flatMap(actor => [{ actor, kind: 'passive' }, { actor, kind: 'equipment' }]);
   for (const choice of remembrance.opening) {
     if (choice.actor !== omit || choice.kind !== 'technique') opening.push(choice as OpeningChoice);
   }
   const runtime = new BattleRuntime(composeScenario(profileRegistry, {
-    id: 'entry', version: 'test', points: 3, pointLimit: 5, opening,
+    id: 'entry', enemySteering: true, version: 'test', points: 3, pointLimit: 5, opening,
     party: ids.map((id, index) => ({ slot: index + 1, build: remembrance.players.find(p => p.id === id) as PlayerData,
       servant: (remembrance.servants as Record<string, ServantData>)[id]! })),
     enemies: scenario.enemies.map((e, i) => enemyDefinition(e, i + 1)), enemyProfiles: createEnemyProfiles(scenario),
   }), { mode: 'observed' });
+  return runtime;
+}
+
+function openingState(ids: string[], omit?: string) {
+  const runtime = entryBattle(ids, omit);
   const first = runtime.advance();
   expect(first.diagnostic).toBeUndefined();
   expect(first.active).toBe('evernight:evey:1');
@@ -112,7 +117,7 @@ it('preserves opening effects, resources and first actor across all 24 party per
   for (const ids of orders) {
     const { common, healing } = openingState(ids);
     expect(common, ids.join('/')).toEqual(reference);
-    // Current sequential-heal model, pending a first-slot measurement.
+    // Derived opening subtotal. The first observable reading is checked separately below.
     expect(healing).toBeCloseTo(ids[0] === 'hyacine' ? 28330.418589 : 28488.391092, 5);
   }
 });
@@ -120,4 +125,29 @@ it('preserves opening effects, resources and first actor across all 24 party per
 it('does not invent unselected entry techniques', () => {
   expect(openingState(partyIds, 'hyacine').common.effects.some(e => e.includes('sunny-day'))).toBe(false);
   expect(openingState(partyIds, 'castorice').common.units.some(e => e.id === 'netherwing:1')).toBe(false);
+});
+
+it.each([1, 2, 3, 4])('matches the observed Ica panel before Hyacine ultimate at slot %i', slot => {
+  const ids = partyIds.filter(id => id !== 'hyacine');
+  ids.splice(slot - 1, 0, 'hyacine');
+  const battle = entryBattle(ids);
+  const select = (id: string) => {
+    const state = battle.advance();
+    expect(state.window?.options.some(o => o.id === id), state.diagnostic ?? state.window?.label).toBe(true);
+    battle.submit(state.window!.id, id);
+  };
+  for (const id of ['griffin', 'unicorn', 'skill', 'continue', 'continue', 'continue',
+    'unicorn', 'unicorn', 'griffin', 'griffin', 'griffin', 'griffin']) select(id);
+  const dragonEnd = battle.advance().window!;
+  expect(dragonEnd).toMatchObject({ kind: 'postAction', actor: 'netherwing:1' });
+  battle.queueUltimate('evernight', 'ultimate', dragonEnd.id);
+  for (const id of ['continue', 'griffin', 'unicorn', '402301001', 'cyrene', '402301002']) select(id);
+  expect(battle.advance().window).toMatchObject({ kind: 'skill', actor: 'hyacine' });
+  select('skill');
+  const state = battle.advance();
+  expect(state).toMatchObject({ active: 'hyacine', window: { kind: 'postAction', actor: 'hyacine' } });
+  expect(battle.ultimateOptions().some(o => o.actor === 'hyacine')).toBe(true);
+  const reading = battle.inspectEntity('ica:1').resources.find(r => r.id === 'cumulative-healing')!;
+  expect(reading.display).toBe('integer');
+  expect(Math.trunc(reading.value)).toBe(slot === 1 ? 35414 : 35572);
 });
