@@ -55,3 +55,6 @@ P7 类型检查通过。composition.test.ts 14/14，另三文件 42/42。24 种�
 P7 补测：pnpm exec vitest run tests/unit/composition.test.ts 18/18。风堇首次战技后 postAction 小伊卡读数 35414 / 35572，与维护者观测相符。
 
 P8 跨波：pnpm exec vitest run tests/unit/moc-turbulence.test.ts tests/unit/timeline.test.ts 11/11。第二波检查点阿哈剩余 75 AV，笑点 25，对照场地对象重置为 200 AV，重放快照相同。
+
+## M3
+M3 abfd2d3。pnpm install --frozen-lockfile、typecheck、lint、test 309/309、build（headless + ui）、三种 damage 示例、两份 extract-wave-one --check 均通过。examples/wave-one.mjs 两场景 seed 1/2 --auto --out 后 --load 再导出，四组 SHA256 相同。scripts/verify-scenario.mjs remembrance-moc --steer-enemies --branches 256 退出 0，直接 31、联合 163、单项 0、差异 0、证据不足 1、未覆盖 0，1 条共同候选，完成 13 待查 3。strict 194/0/1。A 90 直接、0 联合、26 单项、1 差异、0 证据不足、0 未覆盖，搜索未完成。
