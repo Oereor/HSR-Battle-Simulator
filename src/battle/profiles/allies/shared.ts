@@ -86,7 +86,8 @@ export function buff(view: BattleView, source: string, key: string, name: string
 }
 
 export function duration(view: BattleView, holder: string, turns: number): Lifetime {
-  return { entity: holder, turns, firstTurn: (entity(view, holder)?.turns ?? 0) + 1 };
+  const clock = entity(view, holder);
+  return { entity: holder, turns, firstTurn: (clock?.substituteTurns ?? clock?.turns ?? 0) + 1 };
 }
 
 export function pointLimitAura(view: BattleView, holder: string, name: string, delta: number): Effect[] {

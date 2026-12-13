@@ -170,16 +170,6 @@ function healingSkill(data: PlayerData, servant: Servant, ultimate: boolean): St
   ];
 }
 
-function clearBuffTurns(view: BattleView, id: string): Effect[] {
-  return view.modifiers.flatMap((modifier): Effect[] => {
-    if (modifier.holder !== id || modifier.lifetime?.entity !== id) return [];
-    if (modifier.lifetime.turns === 1) return [{ kind: 'removeModifier', id: modifier.id, reason: '忆灵技结算' }];
-    return [{ kind: 'modifier', modifier: { ...modifier, lifetime: {
-      ...modifier.lifetime, turns: modifier.lifetime.turns - 1,
-    } } }];
-  });
-}
-
 function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
   const row = servantSkill(servant, '1140901');
   return [
@@ -198,7 +188,6 @@ function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
         ...grantEnergy(data.id, row, actor),
       ];
     } } },
-    { kind: 'compute', run: next => clearBuffTurns(next, actor) },
   ];
 }
 
@@ -361,7 +350,7 @@ export function hyacineProfiles(data: PlayerData, servant: Servant): EntityProfi
       { id: 'ultimate', name: skill(data, 'ultimate').name ?? '飞入晨昏的我们', category: 'ultimate',
         energyCost: energyMax(data), plan: () => healingSkill(data, servant, true) },
     ],
-  }, { id: servant.id, skills: [], inspection: (owner, subject, view) => owner === subject ? {
+  }, { id: servant.id, substituteTurnAfter: 'servant', skills: [], inspection: (owner, subject, view) => owner === subject ? {
     resources: [{
       id: 'cumulative-healing', name: '累计治疗', holder: owner,
       value: counter(view, data.id, 'ica-healing') + counter(view, owner, 'ica-healing'),

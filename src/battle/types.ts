@@ -59,6 +59,7 @@ export interface EntityState {
   readonly energy: number;
   readonly ag: number;
   readonly turns: number;
+  readonly substituteTurns?: number;
   readonly counters: Readonly<Record<string, number>>;
   readonly phase?: number;
 }
@@ -211,6 +212,7 @@ export type TimelineAdjustment =
   | { readonly kind: 'thawAdvance'; readonly targets: readonly TimelineTarget[] };
 
 export type Effect =
+  | { readonly kind: 'substituteTurn'; readonly entity: string }
   | { readonly kind: 'points'; readonly amount: number; readonly actor?: string }
   | { readonly kind: 'pointLimit'; readonly amount: number }
   | { readonly kind: 'energy'; readonly entity: string; readonly amount: number; readonly source?: string }
@@ -391,6 +393,8 @@ export interface ProfileBehavior {
 }
 
 export interface EntityProfile extends ProfileBehavior {
+  /** Only actors without natural turns may opt into a skill-driven duration clock. */
+  readonly substituteTurnAfter?: GameplaySkillType;
   readonly id: string;
   readonly skills: readonly Skill[];
   readonly behaviors?: readonly (ProfileBehavior & { readonly id: string })[];

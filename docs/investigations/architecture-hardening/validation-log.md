@@ -42,3 +42,6 @@ M2 B 256 分支为 31 直接、163 前缀相容、1 证据不足，有 1 共同�
 
 ## M2 最终复跑
 代码 47746d6。pnpm lint、typecheck、build:headless 通过。第一次 pnpm test 291/292，wave-one.test.ts 离线重放耗时 15234ms 超过原 15000ms 限制。未改测试及阈值，原命令复跑 28 文件 292/292。pnpm build:ui 通过。A 40 原差异仍在，B v26 strict 再次 194 一致、1 证据不足，退出 2。浏览器 smoke 与全项目终验尚未执行。
+
+## P6
+新增连续施技反例原先外部 3→1、延迟 3→1，修复后为 3 和 2。cyrene-profile 与 battle-inspector 两文件 22/22。typecheck、build:headless 通过。audit/runtime.mjs 中 firstTurn=99 的四项都保持 2。时钟推进改变执行步及历史身份，A wave-one-13 指定敌技 40 为 90/26 单项/1，首差异 trace 968 读数不变。B remembrance-27 从 v26 逐窗口重新输入 278 次，导出再重放一致，strict 194/0/1 退出 2。

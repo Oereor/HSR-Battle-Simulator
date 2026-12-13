@@ -332,8 +332,32 @@ export class BattleState {
   }
 }
 
+export function consumeModifierTurn(draft: State, modifier: Modifier, publish: Publish): void {
+  const life = modifier.lifetime;
+  if (!life) return;
+  if (life.turns === 1) removeModifier(draft, modifier.id, 'expired', publish);
+  else {
+    const updated = { ...modifier, lifetime: { ...life, turns: life.turns - 1 } };
+    draft.modifiers.set(modifier.id, updated);
+    publish({ kind: 'modifierChanged', target: updated.holder, modifier: updated, reason: 'turnElapsed' });
+  }
+}
+
 export function applyEffect(state: State, effect: Effect, cause: string, publish: Publish, context?: Fact['context']): void {
   switch (effect.kind) {
+    case 'substituteTurn': {
+      const clock = entityAt(state, effect.entity);
+      if (clock.definition.natural !== false) throw new Error('自然回合单位不能推进补偿时钟');
+      if (!alive(state, effect.entity)) return;
+      const turn = (clock.substituteTurns ?? 0) + 1;
+      putEntity(state, { ...clock, substituteTurns: turn });
+      for (const modifier of state.modifiers.values()) {
+        const life = modifier.lifetime;
+        if (life?.entity !== effect.entity || (life.firstTurn ?? 0) > turn) continue;
+        consumeModifierTurn(state, modifier, publish);
+      }
+      return;
+    }
     case 'unsupported':
       throw new Error(effect.reason);
     case 'points': {
@@ -445,7 +469,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
         if (!Number.isSafeInteger(lifetime.turns) || lifetime.turns < 1) throw new Error(`Invalid lifetime ${modifier.id}`);
         const entity = entityAt(state, lifetime.entity);
         record = { ...modifier, lifetime: {
-          ...lifetime, firstTurn: lifetime.firstTurn ?? previous?.lifetime?.firstTurn ?? entity.turns + 1,
+          ...lifetime, firstTurn: lifetime.firstTurn ?? previous?.lifetime?.firstTurn ?? (entity.substituteTurns ?? entity.turns) + 1,
         } };
       }
       const rule = modifier.stacking;

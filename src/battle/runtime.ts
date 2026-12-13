@@ -6,7 +6,7 @@ import { isFormationTarget } from './formation.js';
 import { inspectAttributes, projectEntityInspection } from './inspection.js';
 import type { BattleCheckpointSummary, EntityInspection } from './inspection.js';
 import { activeRequest, alive, applyEffect, BattleState, bounded, enterPhase, entityAt, nextPhaseHp, putEntity,
-  removeModifier, settleDefeat, updateRequest } from './state.js';
+  consumeModifierTurn, settleDefeat, updateRequest } from './state.js';
 import type { Publish, RequestRecord, State } from './state.js';
 import type {
   ActionOrderProjection, Attack, BattleCheckpoint, BattleDamageTrace, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, BreakDamageTrace, DamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
@@ -697,6 +697,10 @@ export class BattleRuntime {
       if (hook.before) result.push({ kind: 'compute', run: next => hook.before!(next, use, owner) });
     }
     result.push({ kind: 'compute', run: next => use.execute(next, use) });
+    const actor = entityAt(this.store.current(), use.actor).definition;
+    if (actor.natural === false && this.profile(actor.profile).substituteTurnAfter === (use.gameplayType ?? use.category)) {
+      result.push({ kind: 'substituteTurn', entity: use.actor });
+    }
     for (const { hook, owner } of hooks) {
       if (hook.after) result.push({ kind: 'compute', run: next => hook.after!(next, use, owner) });
     }
@@ -1047,20 +1051,9 @@ export class BattleRuntime {
     this.commit(cause, (draft, publish) => {
       for (const id of ids) {
         const modifier = draft.modifiers.get(id);
-        if (modifier) this.consumeModifierTurn(draft, modifier, publish);
+        if (modifier) consumeModifierTurn(draft, modifier, publish);
       }
     });
-  }
-
-  private consumeModifierTurn(draft: State, modifier: Modifier, publish: Publish): void {
-    const life = modifier.lifetime;
-    if (!life) return;
-    if (life.turns === 1) removeModifier(draft, modifier.id, 'expired', publish);
-    else {
-      const updated = { ...modifier, lifetime: { ...life, turns: life.turns - 1 } };
-      draft.modifiers.set(modifier.id, updated);
-      publish({ kind: 'modifierChanged', target: updated.holder, modifier: updated, reason: 'turnElapsed' });
-    }
   }
 
   private recoverToughness(actor: string, cause: string): void {
@@ -1259,7 +1252,7 @@ export class BattleRuntime {
         for (const modifier of draft.modifiers.values()) {
           const life = modifier.lifetime;
           if (life?.entity !== active || life.boundary === 'start' || (life.firstTurn ?? 0) > turns) continue;
-          this.consumeModifierTurn(draft, modifier, publish);
+          consumeModifierTurn(draft, modifier, publish);
         }
         publish({ kind: 'turnEnded', actor: active, turn: context.turn! });
       }, context);

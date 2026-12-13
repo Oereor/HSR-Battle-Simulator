@@ -389,16 +389,12 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
       id: story, name: '故事', holder: owner, value: counter(view, owner, story),
       max: param(servantRow(servant, '1141526'), 1),
     }] } : {},
+    substituteTurnAfter: 'servant',
     skillUse: [{
       id: 'cyrene/demiurge-after-use',
       after(view, use, owner) {
         if (use.actor !== owner || use.gameplayType !== 'servant') return [];
-        const spentTime = view.modifiers.flatMap((modifier): Effect[] => {
-          if (modifier.holder !== owner || !modifier.lifetime) return [];
-          return modifier.lifetime.turns === 1 ? [{ kind: 'removeModifier', id: modifier.id, reason: '忆灵技结算' }]
-            : [{ kind: 'modifier', modifier: { ...modifier, lifetime: { ...modifier.lifetime, turns: modifier.lifetime.turns - 1 } } }];
-        });
-        return [...spentTime, ...living(view, 'ally').filter(member => member.definition.avatarId === 1409).map(member => {
+        return [...living(view, 'ally').filter(member => member.definition.avatarId === 1409).map(member => {
           const target = member.definition.id;
           const stacks = (findModifier(view, data.id, 'cyrene/sky-poem', target)?.stacks ?? 0) + 2;
           return buff(view, data.id, 'cyrene/sky-poem', '献予「天空」之诗', target, [], { stacks });

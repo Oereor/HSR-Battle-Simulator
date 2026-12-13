@@ -337,3 +337,36 @@ it('opens the gift for other main-team roles and automatically spends Story at t
   expect(battle.inspectEntity(spirit.id).attributes.find(({ effective }) => effective.ref.stat === 'all_dmg')?.effective.value)
     .toBeCloseTo(0.8);
 });
+
+it.each(['demiurge', 'ica', 'ordinary'])('advances only eligible clocks for %s', profile => {
+  const spirit = { ...unit(demiurge, 'ally', 7), profile: servant.id, summoner: player.id };
+  const status = (key: string, clock: string, firstTurn = 1, turns = 3): Step => ({
+    kind: 'modifier', modifier: { id: key, key, name: key, source: key === 'self' ? demiurge : player.id,
+      holder: demiurge, lifetime: { entity: clock, turns, firstTurn, boundary: key === 'self' ? 'start' : 'end' } },
+  });
+  const use = (steps: Step[]): Step => ({ kind: 'skillUse', use: {
+    actor: demiurge, skill: 'alternate-id', gameplayType: 'servant', category: 'extra', execute: () => steps,
+  } });
+  const fixture = scenario([
+    status('external', player.id), status('self', demiurge), status('granted', demiurge),
+    status('delayed', demiurge, 2), status('expires', demiurge, 1, 2),
+    { kind: 'modifier', modifier: { id: 'permanent', key: 'permanent', name: 'permanent', source: player.id, holder: demiurge } },
+    use([status('new', demiurge)]), use([status('granted', demiurge)]),
+  ], [spirit]);
+  const healer = data.players.find(p => p.id === 'hyacine') as PlayerData;
+  const ica = hyacineProfiles(healer, data.servants.hyacine as ServantData)[1]!;
+  const runtime = new BattleRuntime({ ...fixture, profiles: fixture.profiles.map(p => {
+    if (p.id !== servant.id || profile === 'demiurge') return p;
+    return profile === 'ica' ? { ...ica, id: p.id } : { id: p.id, skills: [] };
+  }) });
+  expect(runtime.advance().diagnostic).toBeUndefined();
+  const snapshot = runtime.checkpoint('checkpoint:system:opening')!.snapshot;
+  const remaining = Object.fromEntries(snapshot.modifiers.map(m => [m.id, m.lifetime?.turns]));
+  if (profile === 'ordinary') {
+    expect(remaining).toMatchObject({ external: 3, self: 3, delayed: 3, expires: 2 });
+    return;
+  }
+  expect(remaining).toMatchObject({ external: 3, self: 1, granted: 2, delayed: 2, new: 1, permanent: undefined });
+  expect(remaining).not.toHaveProperty('expires');
+  expect(snapshot.entities.find(e => e.definition.id === demiurge)?.turns).toBe(0);
+});
