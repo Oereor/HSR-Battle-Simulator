@@ -94,3 +94,33 @@ it('阿哈自然行动在入账后按 80 速度排队，结算每次受击回能
     .map(({ detail }) => detail as DamageTrace).filter(({ target }) => target !== ally.id);
   expect(Math.trunc(damage.reduce((total, hit) => total + hit.result.damage, 0))).toBe(105482);
 });
+
+it('retains Aha progress and punchlines across a real wave change independently of other field objects', () => {
+  const ally = { ...actor('ally', 'ally', 1), initialAgRatio: 0.25 };
+  const first = actor('first', 'enemy', 1);
+  const second = actor('second', 'enemy', 1);
+  const field: EntityDefinition = { ...actor('field', 'ally', 2), team: 'neutral', natural: true };
+  const definition: BattleDefinition = {
+    id: 'field-wave', version: '1', points: 3, pointLimit: 5, entities: [ally, first, field],
+    opening: [...turbulenceOpening(aha), { kind: 'fieldResource', key: punchline, amount: 25 }],
+    nextWaves: [{ entities: [second] }],
+    profiles: [...mocTurbulenceProfiles(aha, 20), { id: 'ally', skills: [{
+      id: 'clear', category: 'basic', name: 'clear', plan: () => [
+        { kind: 'fixedDamage', source: 'ally', target: 'first', amount: 100000 },
+      ],
+    }] }, ...['first', 'second', 'field'].map(id => ({ id, skills: [] }))],
+  };
+  const battle = new BattleRuntime(definition, { mode: 'observed' });
+  const firstTurn = battle.advance();
+  const prior = firstTurn.queue.find(q => q.entity === 'aha')!;
+  expect(prior.remainingAV).toBe(75);
+  battle.submit(firstTurn.window!.id, 'clear');
+  const next = battle.advance();
+  expect(next.wave, next.diagnostic).toBe(2);
+  const checkpoint = battle.checkpoint('checkpoint:system:wave:2')!.snapshot;
+  expect(checkpoint.queue.find(q => q.entity === 'aha')).toEqual(prior);
+  expect(checkpoint.queue.find(q => q.entity === 'field')!.remainingAV).toBe(200);
+  expect(checkpoint.fieldResources?.[punchline]).toBe(25);
+  expect(checkpoint.queue.some(q => q.entity === 'first')).toBe(false);
+  expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(next);
+});

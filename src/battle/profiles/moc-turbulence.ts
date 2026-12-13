@@ -28,7 +28,7 @@ export function turbulenceOpening(aha: MocAhaData): readonly Step[] {
     { kind: 'fieldResource', key: punchline, amount: 0 },
     { kind: 'spawn', entity: {
       id: ahaId, profile: ahaId, name: '阿哈', slot: 1, level: aha.level, element: 'quantum',
-      team: 'neutral', naturalActionResource: punchline, selectable: false, occupiesAfterDeath: false,
+      team: 'neutral', waveProgress: 'preserve', naturalActionResource: punchline, selectable: false, occupiesAfterDeath: false,
       stats: { hp: { mode: 'total', effective: aha.hp }, spd: { mode: 'total', effective: aha.baseSpeed } },
     } },
   ];

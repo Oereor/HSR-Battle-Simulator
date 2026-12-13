@@ -53,3 +53,5 @@ P7 类型检查通过。composition.test.ts 14/14，另三文件 42/42。24 种�
 初版系统/普攻/战技/追击/附伤/末波六项测试全红。改动后 battle-runtime 与 castorice-profile 36/36，typecheck、build:headless 通过。audit/runtime 两种清波均 2 能量、0 queued。A wave-one-14 指定敌技 40 为 90/26 单项/1，首差异 trace 968。B remembrance-29 由 v28 逐窗口重新输入 277 次，重放相同，strict 194/0/1。
 
 P7 补测：pnpm exec vitest run tests/unit/composition.test.ts 18/18。风堇首次战技后 postAction 小伊卡读数 35414 / 35572，与维护者观测相符。
+
+P8 跨波：pnpm exec vitest run tests/unit/moc-turbulence.test.ts tests/unit/timeline.test.ts 11/11。第二波检查点阿哈剩余 75 AV，笑点 25，对照场地对象重置为 200 AV，重放快照相同。

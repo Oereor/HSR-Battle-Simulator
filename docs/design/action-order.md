@@ -127,3 +127,7 @@ Headless 的连续推进返回行动后窗口，提供窗口 ID、行动 ID、�
 - [Inspector DOM 集成](../../tests/integration/battle-inspector.test.ts)
 
 开局与单纯变速形成的未知固有顺序仍待实机核对。星期日式约束和真珠组合用合成测试验证能力。 [人工操作顺序](../first-wave-verification.md)
+
+## 跨波进度
+
+离场对象随生命周期移出时间轴。留场对象默认重置自然行动进度，显式声明 waveProgress 为 preserve 时保留剩余 AG、未来行动身份及仍有效的排序关系。阿哈采用保留策略。重置对象不沿用旧排序约束。

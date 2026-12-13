@@ -126,3 +126,21 @@ describe('精确自然时间轴', () => {
     expect(secondWave.av).toBe(265.625);
   });
 });
+
+it('preserves positive AV, future identity and retained ties while resetting other slots', () => {
+  const timeline = new Timeline();
+  for (const entity of ['first', 'second', 'reset']) timeline.add(entity, 1, 100);
+  pull(timeline, { reset: 0.5 });
+  pull(timeline, { second: 0.5 });
+  pull(timeline, { first: 0.5 });
+  const before = timeline.project()[0]!;
+  expect(before.actions.map(a => a.entity)).toEqual(['first', 'second', 'reset']);
+  timeline.resetForWave(new Set(['reset']));
+  const [retained, restarted] = timeline.project();
+  expect(retained!.remainingAV).toBe(50);
+  expect(retained!.actions).toEqual(before.actions.slice(0, 2));
+  expect(next(timeline)).toEqual(['first']);
+  expect(restarted!.remainingAV).toBe(100);
+  pull(timeline, { reset: 0.5 });
+  expect(next(timeline)).toEqual(['reset']);
+});

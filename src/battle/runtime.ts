@@ -1410,9 +1410,10 @@ export class BattleRuntime {
           applyEffect(draft, { kind: 'cancelRequest', id: request.id, reason: 'waveTransition' }, 'waveTransition', publish, context);
         }
       }
-      const allies = new Set([...draft.entities.values()].filter(({ definition }) => definition.team === 'ally')
+      const reset = new Set([...draft.entities.values()]
+        .filter(({ definition, departed, hp }) => !departed && hp > 0 && definition.waveProgress !== 'preserve')
         .map(({ definition }) => definition.id));
-      draft.timeline.resetForWave(allies);
+      draft.timeline.resetForWave(reset);
       draft.wave++;
       for (const entity of next.entities) applyEffect(draft, { kind: 'spawn', entity }, 'waveTransition', publish, context);
       publish({ kind: 'waveStarted', amount: draft.wave });

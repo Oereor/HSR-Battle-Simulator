@@ -44,6 +44,8 @@ export interface EntityDefinition {
   readonly hitEnergyToSummoner?: boolean;
   readonly initialEnergy?: number;
   readonly natural?: boolean;
+  /** Natural action gauge on wave change. Retained actors reset unless explicitly preserved. */
+  readonly waveProgress?: 'reset' | 'preserve';
   readonly naturalActionResource?: string;
   readonly summoner?: string;
   readonly initialAgRatio?: number;
