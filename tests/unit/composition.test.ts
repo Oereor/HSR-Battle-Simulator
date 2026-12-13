@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BattleRuntime, composeBuild, composeScenario, profileRegistry } from '../../src/index.js';
+import remembrance from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
+import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
+import type { OpeningChoice } from '../../src/battle/composition.js';
 import data from '../../src/battle/data/wave-one.json' with { type: 'json' };
 import { createEnemyProfiles, enemyDefinition } from '../../src/battle/profiles/enemies.js';
 import type { WaveOneData } from '../../src/battle/scene-types.js';
@@ -70,4 +73,51 @@ describe('角色装配', () => {
     });
     expect(profiles[0]?.behaviors?.map(behavior => behavior.id)).toContain('cone/21018');
   });
+});
+
+function permutations(ids: string[]): string[][] {
+  return ids.length ? ids.flatMap(id => permutations(ids.filter(other => other !== id)).map(rest => [id, ...rest])) : [[]];
+}
+
+const partyIds = remembrance.players.map(p => p.id);
+function openingState(ids: string[], omit?: string) {
+  const opening: OpeningChoice[] = ids.flatMap(actor => [{ actor, kind: 'passive' }, { actor, kind: 'equipment' }]);
+  for (const choice of remembrance.opening) {
+    if (choice.actor !== omit || choice.kind !== 'technique') opening.push(choice as OpeningChoice);
+  }
+  const runtime = new BattleRuntime(composeScenario(profileRegistry, {
+    id: 'entry', version: 'test', points: 3, pointLimit: 5, opening,
+    party: ids.map((id, index) => ({ slot: index + 1, build: remembrance.players.find(p => p.id === id) as PlayerData,
+      servant: (remembrance.servants as Record<string, ServantData>)[id]! })),
+    enemies: scenario.enemies.map((e, i) => enemyDefinition(e, i + 1)), enemyProfiles: createEnemyProfiles(scenario),
+  }), { mode: 'observed' });
+  const first = runtime.advance();
+  expect(first.diagnostic).toBeUndefined();
+  expect(first.active).toBe('evernight:evey:1');
+  const snapshot = runtime.checkpoint('checkpoint:system:opening')!.snapshot;
+  const units = snapshot.entities.filter(e => e.definition.team === 'ally').map(e => ({
+    id: e.definition.id, hp: Math.round(e.hp * 1e6), max: Math.round(e.maxHp * 1e6), energy: e.energy,
+    counters: Object.fromEntries(Object.entries(e.counters).filter(([key]) => key !== 'ica-healing').map(([k, v]) => [k, Math.round(v * 1e6)])),
+  })).sort((a, b) => a.id.localeCompare(b.id));
+  const effects = snapshot.modifiers.map(m => JSON.stringify([m.key, m.source, m.holder, m.stacks, m.lifetime])).sort();
+  const healing = snapshot.entities.find(e => e.definition.id === 'hyacine')!.counters['ica-healing'];
+  return { healing, common: { units, effects, order: snapshot.queue.map(q => [q.entity, q.remainingAV, q.effectiveSpeed]) } };
+}
+
+it('preserves opening effects, resources and first actor across all 24 party permutations', () => {
+  const orders = permutations(partyIds);
+  expect(orders).toHaveLength(24);
+  const reference = openingState(orders[0]!).common;
+  expect(reference.order.slice(0, 2).map(q => q[0])).toEqual(['evernight:evey:1', 'netherwing:1']);
+  for (const ids of orders) {
+    const { common, healing } = openingState(ids);
+    expect(common, ids.join('/')).toEqual(reference);
+    // Current sequential-heal model, pending a first-slot measurement.
+    expect(healing).toBeCloseTo(ids[0] === 'hyacine' ? 28330.418589 : 28488.391092, 5);
+  }
+});
+
+it('does not invent unselected entry techniques', () => {
+  expect(openingState(partyIds, 'hyacine').common.effects.some(e => e.includes('sunny-day'))).toBe(false);
+  expect(openingState(partyIds, 'castorice').common.units.some(e => e.id === 'netherwing:1')).toBe(false);
 });

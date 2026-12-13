@@ -75,10 +75,9 @@ it('reproduces Evey’s first two attacks, Evey’s damage panel, and the first 
   const battle = new BattleRuntime(createScenarioDefinition('remembrance-moc'), { mode: 'observed' });
   const first = battle.advance();
   const evey = 'evernight:evey:1';
-  expect(first.window?.kind).toBe('avTie');
+  expect(first.active).toBe(evey);
   expect(resource(battle, player.id, recollection)).toBe(6);
-  battle.submit(first.window!.id, first.queue.find(({ entity }) => entity === evey)!.id);
-  const decision = battle.advance();
+  const decision = first;
   expect(decision.window?.kind).toBe('decision');
   battle.submit(decision.window!.id, 'griffin');
   const enhanced = battle.advance();

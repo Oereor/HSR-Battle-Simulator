@@ -99,7 +99,7 @@ function updateTorchSpeed(view: BattleView, data: PlayerData, holder: string, hp
   return effect ? [{ kind: 'removeModifier', id: effect.id, reason: '生命值低于行迹条件' }] : [];
 }
 
-function summon(data: PlayerData, servant: ServantData, initialHp: number, worldLevel?: number): Step {
+function summon(data: PlayerData, servant: ServantData, initialHp: number, worldLevel?: number, opening = false): Step {
   return { kind: 'compute', run(view) {
     const owner = entity(view, data.id);
     if (!owner?.hp || dragon(view, data.id, servant)) return [];
@@ -120,7 +120,6 @@ function summon(data: PlayerData, servant: ServantData, initialHp: number, world
       all_dmg: owner.definition.stats.all_dmg ?? zero,
     };
     const parent = modifierId(view, data.id, field, data.id);
-    const warCry = servantSkill(servant, '1140705');
     const stacks = findModifier(view, data.id, 'desolation', data.id)?.stacks ?? 0;
     const bonus = poemExplosionBonus(view, data.id);
     return [{ kind: 'batch', effects: [
@@ -139,12 +138,16 @@ function summon(data: PlayerData, servant: ServantData, initialHp: number, world
         { kind: 'counter' as const, entity: data.id, key: summonOverflow, amount: 0, set: true },
       ] : []),
       ...(stacks > 0 ? [talentDamage(view, data, id, stacks)] : []),
-      ...[...living(view, 'ally').filter(isFormationTarget).map(member => member.definition.id), id].map(holder =>
-        buff(view, data.id, 'netherwing-war-cry', warCry.name ?? '震彻寂壤的怒啸', holder,
-          [{ stat: 'all_dmg', amount: param(warCry, 0) }],
-          { lifetime: duration(view, holder, param(warCry, 1)) })),
+      ...(opening ? [] : warCryEffects(view, data, servant, id)),
     ] }];
   } };
+}
+
+function warCryEffects(view: BattleView, data: PlayerData, servant: ServantData, id: string): Effect[] {
+  const row = servantSkill(servant, '1140705');
+  const holders = new Set([...living(view, 'ally').filter(isFormationTarget).map(member => member.definition.id), id]);
+  return [...holders].map(holder => buff(view, data.id, 'netherwing-war-cry', row.name ?? '震彻寂壤的怒啸', holder,
+    [{ stat: 'all_dmg', amount: param(row, 0) }], { lifetime: duration(view, holder, param(row, 1)) }));
 }
 
 function ownerListeners(data: PlayerData, servant: ServantData, worldLevel?: number): Listener[] {
@@ -363,21 +366,33 @@ export function castoriceTechnique(data: PlayerData): Step[] {
 }
 
 export function castoriceEntry(data: PlayerData, servant: ServantData, openingAttack: boolean, worldLevel?: number): Step[] {
+  return castoriceEntryParts(data, servant, openingAttack, worldLevel).flatMap(part => part.steps);
+}
+
+export function castoriceEntryParts(data: PlayerData, servant: ServantData, openingAttack: boolean, worldLevel?: number):
+  readonly import('../../composition.js').OpeningPart[] {
   const technique = skill(data, 'technique');
-  return [{ kind: 'compute', run(view) {
+  const start: Step = { kind: 'compute', run(view) {
     const limit = newbudLimit(view, worldLevel);
     if (limit === undefined) return [{ kind: 'unsupported', reason: '新蕊上限需要均衡等级' }];
     const owner = entity(view, data.id);
     const speed = owner ? updateTorchSpeed(view, data, data.id, owner.hp, owner.maxHp) : [];
     if (!openingAttack || counter(view, data.id, techniqueReady) === 0)
       return [...speed, ...gainNewbud(view, data.id, limit * param(technique, 3), limit, data.id)];
-    return [
-      ...speed,
-      { kind: 'counter', entity: data.id, key: techniqueReady, amount: 0, set: true },
-      summon(data, servant, param(technique, 1), worldLevel),
-      hpLoss(data, servant, param(technique, 0)),
-    ];
-  } }];
+    return [...speed, summon(data, servant, param(technique, 1), worldLevel, true)];
+  } };
+  if (!openingAttack) return [{ phase: 'enter', steps: [start] }];
+  return [{ phase: 'start', steps: [start] }, { phase: 'enter', priority: -81, steps: [{
+    kind: 'compute', run(view) {
+      const spirit = dragon(view, data.id, servant);
+      if (!spirit || !counter(view, data.id, techniqueReady)) return [];
+      return [
+        { kind: 'counter', entity: data.id, key: techniqueReady, amount: 0, set: true },
+        ...warCryEffects(view, data, servant, spirit.definition.id),
+        hpLoss(data, servant, param(technique, 0)),
+      ];
+    },
+  }] }];
 }
 
 export function castoriceProfiles(data: PlayerData, servant: ServantData, worldLevel?: number): readonly EntityProfile[] {

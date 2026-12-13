@@ -2,9 +2,9 @@ import { ProfileRegistry } from '../composition.js';
 import type { ServantData } from '../scene-types.js';
 import { archerOpening, archerPassive, archerProfile } from './allies/archer.js';
 import { cerydraOpening, cerydraPassive, cerydraProfile } from './allies/cerydra.js';
-import { castoriceEntry, castoriceProfiles, castoriceTechnique } from './allies/castorice.js';
+import { castoriceEntry, castoriceEntryParts, castoriceProfiles, castoriceTechnique } from './allies/castorice.js';
 import { cyrenePassive, cyreneProfiles, cyreneTechnique } from './allies/cyrene.js';
-import { evernightPassive, evernightProfiles, evernightTechnique } from './allies/evernight.js';
+import { evernightEntryParts, evernightProfiles, evernightTechnique } from './allies/evernight.js';
 import { hyacineOpening, hyacinePassive, hyacineProfiles } from './allies/hyacine.js';
 import { sparkleOpening, sparklePassive, sparkleProfile } from './allies/sparkle.js';
 
@@ -25,12 +25,24 @@ export const profileRegistry = new ProfileRegistry([
       return [cerydraOpening(data, target)];
     } },
   { avatarId: 1409, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => hyacineProfiles(data, requireServant(servant, data.id)),
-    passive: hyacinePassive, technique: hyacineOpening },
+    entryParts: (choice, data) => choice.kind === 'technique'
+      ? [{ phase: 'enter', priority: -80, steps: hyacineOpening(data) }] : undefined,
+    passive: hyacinePassive },
   { avatarId: 1407, form: 0, maxSupportedEidolon: 0, profiles: (data, servant) => castoriceProfiles(data, requireServant(servant, data.id)),
     enter: (data, servant) => castoriceEntry(data, requireServant(servant, data.id), false),
-    technique: castoriceTechnique, attack: (data, servant) => castoriceEntry(data, requireServant(servant, data.id), true) },
+    entryParts(choice, data, servant) {
+      if (choice.kind === 'technique') return [{ phase: 'start', steps: castoriceTechnique(data) }];
+      if (choice.kind === 'attack') return castoriceEntryParts(data, requireServant(servant, data.id), true);
+      return undefined;
+    } },
   { avatarId: 1413, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => evernightProfiles(data, requireServant(servant, data.id)),
-    passive: (data, servant) => evernightPassive(data, requireServant(servant, data.id)), technique: evernightTechnique },
+    entryParts(choice, data, servant) {
+      if (choice.kind === 'passive') return evernightEntryParts(data, requireServant(servant, data.id));
+      if (choice.kind === 'technique') return [{ phase: 'enter', priority: -80, steps: evernightTechnique(data) }];
+      return undefined;
+    } },
   { avatarId: 1415, form: 0, maxSupportedEidolon: 0, profiles: (data, servant) => cyreneProfiles(data, requireServant(servant, data.id)),
-    passive: (data, servant) => cyrenePassive(data, requireServant(servant, data.id)), technique: cyreneTechnique },
+    entryParts: (choice, data) => choice.kind === 'technique'
+      ? [{ phase: 'enter', priority: -80, steps: cyreneTechnique(data) }] : undefined,
+    passive: (data, servant) => cyrenePassive(data, requireServant(servant, data.id)) },
 ]);

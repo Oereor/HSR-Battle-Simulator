@@ -6,7 +6,7 @@ import { BattleRuntime, compareObservations, projectSimulationPoints, createScen
 const scene = createScenarioDefinition('remembrance-moc');
 function opening(target) {
   const battle = new BattleRuntime(scene, { mode: 'observed', seed: 1 });
-  for (const selected of ['natural:7', target, 'unicorn']) {
+  for (const selected of [target, 'unicorn']) {
     const { window } = battle.advance();
     battle.submit(window.id, selected);
   }
@@ -23,12 +23,12 @@ const mutations = {
   mode: r => r.mode = 'unsupported',
   seed: r => r.seed = -1,
   budget: r => r.budget = 0,
-  random: r => r.inputs[1].selected = 'missing',
-  target: r => r.inputs[2].selected = 'missing',
+  random: r => r.inputs[0].selected = 'missing',
+  target: r => r.inputs[1].selected = 'missing',
   duplicate: r => r.inputs.splice(1, 0, r.inputs[0]),
-  stale: r => r.inputs[2].window.id = r.inputs[1].window.id,
-  actor: r => r.inputs[1].context.actor = 'missing',
-  options: r => r.inputs[1].window.options.reverse(),
+  stale: r => r.inputs[1].window.id = r.inputs[0].window.id,
+  actor: r => r.inputs[0].context.actor = 'missing',
+  options: r => r.inputs[0].window.options.reverse(),
   terminal: r => r.endTrace++,
 };
 for (const [key, mutate] of Object.entries(mutations)) {

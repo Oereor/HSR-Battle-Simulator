@@ -9,6 +9,7 @@ async function readJson(path) {
 }
 
 function verifyOperations(battle, operations, mode) {
+  let since = battle.history().length;
   let snapshot = battle.advance();
   const steered = [];
   for (const operation of operations) {
@@ -16,6 +17,15 @@ function verifyOperations(battle, operations, mode) {
     const { window } = snapshot;
     const { id, pts } = operation;
     const match = window && Object.entries(operation.window).every(([key, value]) => window[key] === value);
+    // An observed winner can become deterministic when timeline ordering is refined.
+    if (!match && operation.kind === 'choice' && operation.window.kind === 'avTie' &&
+      operation.selectedActor && snapshot.active === operation.selectedActor && window?.kind !== 'avTie') {
+      const starts = battle.history().slice(since).filter(event => event.kind === 'turnStarted');
+      if (starts.length === 1 && starts[0].context.actor === operation.selectedActor) {
+        since = battle.history().length;
+        continue;
+      }
+    }
     if (!match) {
       return {
         snapshot, steered, id, pts, reason: '观察到的操作与当前输入窗口无法对齐',
@@ -42,6 +52,7 @@ function verifyOperations(battle, operations, mode) {
       }
       battle.submit(window.id, selected);
     }
+    since = battle.history().length;
     snapshot = battle.advance();
   }
   return { snapshot, steered };

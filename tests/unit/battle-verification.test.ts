@@ -59,7 +59,7 @@ describe('video observation comparison', () => {
   it('rejects the mutually exclusive griffin and unicorn HP readings in either order', () => {
     const branch = (target: string) => {
       const battle = new BattleRuntime(createScenarioDefinition('remembrance-moc'), { mode: 'observed', seed: 1 });
-      for (const selected of ['natural:7', target, 'unicorn']) battle.submit(battle.advance().window!.id, selected);
+      for (const selected of [target, 'unicorn']) battle.submit(battle.advance().window!.id, selected);
       return projectSimulationPoints(battle);
     };
     const primary = branch('griffin');

@@ -7,3 +7,9 @@ Observed · 四秘技遐蝶开战，长夜先于死龙，换位不改变已检�
 - Configured · Evernight 14 PointB2、15 Maze，Hyacine 8 群疗，Cyrene 12、14 均有 OnEnterBattle(-80)。Castorice 9 RefreshMaxSpecialSPFlag 使用 10001。
 - Derived · 分开 OnStart 和挂载回调，局部顺序 -92 → -81 → -80 与观测相容，分别提交拉条批次。
 - Unknown · 04-callback-trigger/report.md 和 callback-sites.tsv 无法证明跨宿主方向、同级顺序、默认值、BattleCry 时点或全局秘技优先。P7 应核对 24 排列及缺秘技对照的召唤、HP、忆质、新蕊、AV 和首行动，同级不可交换时单列验证。
+
+## P7 工程选择
+Profile 声明 initialize、start 和 enter 片段。只在已声明优先级的回调之间按数值升序，未声明者保留相对槽位，同级沿用输入。场景仅提供玩家选择。遐蝶先创建死龙，长夜月 -92 召唤并单独提交立即行动批次，Timeline 自然导出先后。以 -81 扣血前为死龙战吼覆盖点，保证实际入场队友均受益，是对录像的局部推导。没有假定所有秘技先于所有天赋。旧观测中的首个 avTie 选择须由同一次推进中唯一的实际 turnStarted 与 active 同时证明，不能跳过任意缺失窗口。
+
+## 首位治疗的独立对照
+Avatar_Hyacine_00_Ability.json 2083 仅声明 AllLightTeam，未给出内部顺序。旧模型逐人治疗，首名非自身目标触发甘霖。风堇首位时自己与首名队友都以 4616.421429 计算，此后 4774.393932；其他站位仅第一次为低值。六名合计分别 28330.418589 和 28488.391092，在长夜首次选目标、强化攻击选目标、龙首次选技能三处一致。维护者此前未核对该值，已请求实测。分列验证当前模型，不认定为实机事实。

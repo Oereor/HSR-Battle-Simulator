@@ -140,11 +140,21 @@ function servantAura(view: BattleView, data: PlayerData, servant: ServantData, h
 }
 
 export function evernightPassive(data: PlayerData, servant: ServantData): readonly Step[] {
-  return [{ kind: 'compute', run: view => [
-    ...staticEffects(view, data, data.id),
-    ...(activeTrace(data, '1413102') ? [...gain(view, data, trace(data, '1413102', 2)),
-      { kind: 'energy' as const, entity: data.id, amount: trace(data, '1413102', 1) }] : []),
-  ] }, summon(data, servant)];
+  return evernightEntryParts(data, servant).flatMap(part => part.steps);
+}
+
+export function evernightEntryParts(data: PlayerData, servant: ServantData): readonly import('../../composition.js').OpeningPart[] {
+  return [
+    { phase: 'initialize', steps: [{ kind: 'compute', run: view => staticEffects(view, data, data.id) }] },
+    { phase: 'enter', priority: -92, steps: [summon(data, servant), { kind: 'compute', run(view) {
+      const spirit = evey(view, data.id);
+      return spirit ? [{ kind: 'advanceBatch', targets: [{ entity: spirit.definition.id, ratio: 1 }] }] : [];
+    } }] },
+    { phase: 'enter', priority: -80, steps: activeTrace(data, '1413102') ? [{ kind: 'compute', run: view => [
+      ...gain(view, data, trace(data, '1413102', 2)),
+      { kind: 'energy', entity: data.id, amount: trace(data, '1413102', 1) },
+    ] }] : [] },
+  ];
 }
 
 export function evernightTechnique(data: PlayerData): readonly Step[] {

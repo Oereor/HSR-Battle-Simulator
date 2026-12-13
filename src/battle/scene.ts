@@ -85,22 +85,19 @@ function remembranceScenario(): BattleDefinition {
   const initialization = party.flatMap(({ build }): OpeningChoice[] => [
     { actor: build.id, kind: 'passive' }, { actor: build.id, kind: 'equipment' },
   ]);
-  // Overworld input order is recorded in opening. The battle enter callbacks run
-  // Castorice's HP cost at -81, then Hyacine's healing callback at -80.
-  const techniqueCallbacks = [...opening.filter(choice => choice.actor !== 'hyacine'), technique('hyacine')];
   const boss = waves[1].enemies[0];
   const sprout = waves[1].summons[0];
   if (!boss || !sprout) throw new Error('场景缺少亚婆离或狂兽的胚芽');
   return composeScenario(profileRegistry, {
     id: remembrance.version,
-    version: ['remembrance-27', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
+    version: ['remembrance-28', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
       provenance.playerRuntimeSha256, provenance.waveOneSha256].join(':'),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     enemies: data.enemies.map((enemy, index) => enemyDefinition(enemy, index + 1)),
     enemyProfiles: [...createEnemyProfiles(data), ...fallenProfiles(boss, sprout),
       ...mocTurbulenceProfiles(turbulence.aha, turbulence.params[1], { 30: 2.02222, 40: 2.22857 }, 2.0492)],
     fieldListeners: mocTurbulence(turbulence.params[0]), fieldOpening: turbulenceOpening(turbulence.aha),
-    opening: [...initialization, ...techniqueCallbacks],
+    opening: [...initialization, ...opening],
     nextWaves: [{ entities: [{
       ...enemyDefinition(boss, 1), phaseHp: boss.phases.slice(1).map(phase => phase.hp), natural: false,
     }], opening: fallenOpening(boss, sprout, waves[1].summonEvent.speed) }],

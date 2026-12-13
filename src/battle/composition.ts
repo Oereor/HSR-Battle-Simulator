@@ -4,7 +4,14 @@ import { composeEquipment, coneIsEligible } from './profiles/equipment.js';
 import type { PlayerData, ServantData } from './scene-types.js';
 import type { BattleDefinition, EntityDefinition, EntityProfile, Step } from './types.js';
 
+export interface OpeningPart {
+  readonly phase: 'initialize' | 'start' | 'enter';
+  readonly priority?: number;
+  readonly steps: readonly Step[];
+}
+
 export interface CharacterDefinition {
+  readonly entryParts?: (choice: OpeningChoice, build: PlayerData, servant?: ServantData) => readonly OpeningPart[] | undefined;
   readonly avatarId: number;
   readonly form: number;
   readonly maxSupportedEidolon?: number;
@@ -122,24 +129,32 @@ export function composeBuild(registry: ProfileRegistry, member: PartyMember) {
     path: data.path, element: data.element, level: data.level, ...energy,
     stats: { ...defaults, ...createStatSeedFromPropertyContributions(data.id, data.properties).stats },
   };
+  function openingSteps(choice: OpeningChoice): readonly Step[] {
+    switch (choice.kind) {
+      case 'passive': return definition.passive?.(data, member.servant) ?? [];
+      case 'equipment': return equipment.flatMap(behavior => behavior.opening ?? []);
+      case 'entry': return definition.enter?.(data, member.servant) ?? [];
+      case 'technique':
+        if (definition.technique) return definition.technique(data, member.servant, choice.target);
+        break;
+      case 'attack':
+        if (definition.attack) return definition.attack(data, member.servant);
+        break;
+    }
+    throw new Error(`尚未支持开场操作 ${data.id}／${choice.kind}`);
+  }
+  function entryParts(choice: OpeningChoice): readonly OpeningPart[] {
+    return definition.entryParts?.(choice, data, member.servant) ?? [{
+      phase: choice.kind === 'passive' || choice.kind === 'equipment' ? 'initialize' : 'enter',
+      steps: openingSteps(choice),
+    }];
+  }
   return {
     entity,
     profiles: profiles.map(profile => profile.id === data.id
       ? { ...profile, behaviors: [...(profile.behaviors ?? []), ...equipment] } : profile),
-    opening(choice: OpeningChoice): readonly Step[] {
-      switch (choice.kind) {
-        case 'passive': return definition.passive?.(data, member.servant) ?? [];
-        case 'equipment': return equipment.flatMap(behavior => behavior.opening ?? []);
-        case 'entry': return definition.enter?.(data, member.servant) ?? [];
-        case 'technique':
-          if (definition.technique) return definition.technique(data, member.servant, choice.target);
-          break;
-        case 'attack':
-          if (definition.attack) return definition.attack(data, member.servant);
-          break;
-      }
-      throw new Error(`尚未支持开场操作 ${data.id}／${choice.kind}`);
-    },
+    entryParts,
+    opening: (choice: OpeningChoice) => entryParts(choice).flatMap(part => part.steps),
   };
 }
 
@@ -157,14 +172,23 @@ export function composeScenario(registry: ProfileRegistry, scene: SceneCompositi
   const defaultOpening = members.flatMap(({ entity }): OpeningChoice[] => [
     { actor: entity.id, kind: 'passive' }, { actor: entity.id, kind: 'equipment' }, { actor: entity.id, kind: 'entry' },
   ]);
-  const steps = (opening ?? defaultOpening).flatMap(choice => {
+  const parts = (opening ?? defaultOpening).flatMap(choice => {
     const member = members.find(({ entity }) => entity.id === choice.actor);
     if (!member || (choice.target !== undefined && !members.some(({ entity }) => entity.id === choice.target))) {
       throw new Error(`开场操作的角色或目标缺失 ${choice.actor}／${choice.target ?? ''}`);
     }
-    const steps = member.opening(choice);
-    return steps.length === 0 ? [] : [{ kind: 'call' as const, label: `${choice.actor}／${choice.kind}`, steps }];
+    const declared = member.entryParts(choice);
+    return declared.filter(part => part.steps.length).map(part => ({ ...part, label: `${choice.actor}／${choice.kind}` }));
   });
+  // Only compare callbacks with configured priorities. Preserve opaque operations in their original slots.
+  const callbacks = parts.filter(part => part.phase === 'enter');
+  const ranked = callbacks.filter(part => part.priority !== undefined).sort((a, b) => a.priority! - b.priority!);
+  let rank = 0;
+  const steps = [
+    ...parts.filter(part => part.phase === 'initialize'),
+    ...parts.filter(part => part.phase === 'start'),
+    ...callbacks.map(part => part.priority === undefined ? part : ranked[rank++]!),
+  ].map(({ label, steps }) => ({ kind: 'call' as const, label, steps }));
   return {
     ...rules, entities: [...members.map(member => member.entity), ...enemies],
     profiles: [...members.flatMap(member => member.profiles), ...enemyProfiles],
