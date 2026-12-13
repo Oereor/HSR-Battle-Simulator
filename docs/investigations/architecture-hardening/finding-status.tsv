@@ -5,12 +5,12 @@ EQUIP-001	虹光附伤限小伊卡	Verified	4	4	profiles/equipment.ts	长夜月E
 EQUIP-002	同类虹光易伤叠加	Verified	5	5	profiles/equipment.ts	风堇长夜月同穿虹光	P4/P5 反事实与双录像	ff0ba06	异叠影覆盖优先级待实测
 EQUIP-003	死龙焰息没有触发虹光易伤	Verified	3	4	profiles/allies/castorice.ts	秘技开怪焰息#49无易伤	P3 单测与双录像	e5fc2f4	无
 VERIFY-001	互斥随机路径联合误判	Verified	1	-	verification.ts	天马3584163狮鹫4038068互换次序	单测 10/10 与双录像	9038926,bebd465,47746d6	无
-VERIFY-002	回放信任调用方版本	Verified	9	-	runtime.ts	B初始点3改2保留版本	首次动作前拒绝输入差异，332/332 和严格候选	e88634b,7668418	自定义闭包须声明输入
-BUILD-002	预计算贡献可能过期	Verified	9	-	composition.ts	75级白值2310.84对2232.24	35 项装配与审计脚本、双生成	814150e,8a73fd8	仅锁定生成记录可组合，未知输入拒绝
+VERIFY-002	回放信任调用方版本	Verified	9	-	runtime.ts	B初始点3改2保留版本	首次动作前拒绝输入差异，332/332 和严格候选	e88634b,7668418,70349bd	自定义闭包须声明输入
+BUILD-002	预计算贡献可能过期	Verified	9	-	composition.ts	75级白值2310.84对2232.24	35 项装配与审计脚本、双生成	814150e,8a73fd8,70349bd	仅锁定生成记录可组合，未知输入拒绝
 RUNTIME-001	外部引用污染历史	Verified	9	-	runtime.ts,composition.ts	n从1改9，重读1	审计四项均1，311/311	ff21e63	无
 RUNTIME-002	德谬歌无差别扣时	Verified	6	3	profiles/allies/cyrene.ts	外部时钟firstTurn99仍2变1	连续施技与 Inspector 22/22	6401d04,18c12fd	新增和刷新按施技后 firstTurn 资格处理，待实测
 RUNTIME-004	普通清波不开放waveEnd	Verified	8	6/7	runtime.ts	预排回2能量，跨波仍queued	清波 36/36，跨波 11/11，双录像	a3f00e8,abfd2d3	无
 SCOPE-002	场景承担进战回调顺序	Verified	7	2	scene.ts	倒序两方案遐蝶10338对6202	24 排列与四站位补测	577e46b,74612ff	同优先级及群疗顺序仅局部验证
 SCOPE-003	阿哈外推无精度标识	Verified	10	-	profiles/moc-turbulence.ts	自然25走1.8	命中、CLI、Inspector 及双种子通过	008354c	公式延期
-ARCH-001	专属诗歌跨模块字符串协议	Verified	10	-	profiles/allies/cyrene.ts	核查天空之诗写入ica-healing	47/47 三文件	88ed3f9	无
+ARCH-001	专属诗歌跨模块字符串协议	Verified	10	-	profiles/allies/cyrene.ts	核查天空之诗写入ica-healing	47/47 三文件	88ed3f9,70349bd	无
 BUILD-001	配装检查依赖相邻库HEAD	Verified	1	-	scripts/extract-wave-one.mjs	a577af44对7c14aacf	双配装 --check 通过	259305b	无

@@ -82,3 +82,5 @@ P10 完整 CI 337/337，双构建和三例 damage 通过。双场景 seed 1/2 �
 终验执行 pnpm install --frozen-lockfile、pnpm typecheck、pnpm lint、pnpm test（28 文件 340 项）、pnpm build（build:headless 与 build:ui）、pnpm damage examples/{basic-damage,additional-damage,bleed}.json 三次和 node --experimental-transform-types scripts/extract-wave-one.mjs --scenario archer / remembrance --check 两次，均通过。node scripts/audit/runtime.mjs、build.mjs、teams.mjs 核对隔离、清波、换装、七人单独战斗和重命名。生产预览初次沙箱连接超时，改为仅本机限时预览，浏览器成功从待推进到正阳狮鹫 #104，再选择进战后 #101，AV 0、6 战技点、revision 40。浏览器检查使用 P10 构建，终验含修正后的 Inspector 集成测试。
 
 node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40 退出 1，完成 1 待查 2，90 直接、26 仅单项，1 差异。remembrance-moc --steer-enemies --branches 256 退出 0，完成 13 待查 3，1 共同候选，31 直接、163 联合、1 证据不足。remembrance-moc --steer-enemies --replay .video-evidence/remembrance-v30-candidate.json --strict 退出 2，194 直接、1 证据不足。候选 SHA256 ce5f88cfcc64864d991be73bcc7fa5fca75692f182dfeb2834d92f311a8c210f。
+
+终验补充。node examples/wave-one.mjs --scenario <archer-moc|remembrance-moc> --seed <1|2> --auto --out dist/m5-场景-种子.json，随后同场景 --auto --load 对应文件 --out 另一文件。四对 Get-FileHash SHA256 均相等。git diff --check 2281d4b..70349bd 无输出。

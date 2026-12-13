@@ -1,15 +1,16 @@
-# M4 阶段交接
+# M5 交接
 
-main，代码 814150e，起点 2281d4b，未 push。M3 交接见 2f31069。原始录像、观测、旧回放及相邻仓库保留。新版严格候选 .video-evidence/remembrance-v29-candidate.json 只保存在本机。Schema 2。
+main，起点 2281d4b511fea8fe286f1225b241caddfd674962，最后代码 70349bd。报告归档提交用 git log -1 核对，未 push。P0–11 与 M1–5 已完成本轮范围。15 项 Verified 的适用条件见 [清单](finding-status.tsv) 和 [报告](report.md)。
 
 ## 恢复
-1. git status -sb，git log 2281d4b..HEAD。先读 PLANS.md、progress.md、decisions.md、finding-status.tsv、validation-log.md 和未决问题。避免重复已归档的专项配置核对。
-2. 11 项 Verified。A wave-one-14 指定敌技 40 退出 1，首次小伊卡总伤仍有差异。B remembrance-29 strict 退出 2 为首次能量证据不足。v27→28 删除开场平局选择，已逐窗口重建候选，禁止直接改版本。风堇首回合战技后、终结技前 35414 / 35572 已核对。
-3. P9 数据所有权 ff21e63 已验证。e88634b 拒绝缺失执行参数。814150e 加入 worldLevel 和由锁定生成器生成的 75 级差量，原场景不变。未提交代码为零。
-4. 下一条命令 pnpm build:headless，随后 node scripts/audit/build.mjs。审计脚本使用相邻库，仅作历史诊断。可信对照用 scripts/extract-wave-one.mjs 的 normalizePlayer 和锁定依赖。先把原审计的过期等级、叠影、技能、同 TID 换件、行迹与星魂反例转成测试。保留可复算的合法换装、移除装备、实例重命名和低等级输入，不允许用调用方自报哈希证明一致。
-5. BUILD-002 尚未关闭。VERIFY-002 仍须绑定实际生效输入，含 worldLevel、站位、资源、养成与波次，排除显示及观测。保留 Schema 2，改变持久化协议须先批准。P10 ARCH-001、SCOPE-003，P11 独立复核、浏览器与完整终验。当前无待答阻塞。
 
-## 版本索引
+1. 运行 git status -sb 和 git log --oneline 2281d4b..HEAD。读 report.md、validation-log.md、decisions.md、unresolved-questions.md，原任务在 PLANS.md。
+2. pnpm build:headless。node scripts/verify-scenario.mjs remembrance-moc --steer-enemies --replay .video-evidence/remembrance-v30-candidate.json --strict。候选仅本机，预期 194 一致、1 证据不足，退出 2。原始 v25 用 2281d4b。版本升级时逐窗口核对再导出，不得覆盖旧文件。
+3. node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40。预期 90 直接、26 单项、1 差异，退出 1。如继续追查，优先定位 70.90080 秒小伊卡总伤，保持观测与容差。没有待批准的协议迁移。
+4. 新配装须通过锁定生成记录，未标定欢愉公式、同源附伤资格、异叠影和特殊时钟边界见未决清单。不要按录像值新增全局规则。
+
+## 本轮提交至最后代码
+
 - 99eeac1fe7efcc1c33fd5e00bb0f3c24f627c401 docs: establish architecture hardening milestones and baseline
 - 288583da408152453f69d515c1119e8ce103ad48 docs: record seven maintainer rulings and evidence limits
 - 9038926a66378e12b265ac996ff08ca48c0e1985 fix(verification): intersect primary and alternate replay witnesses
@@ -36,3 +37,9 @@ main，代码 814150e，起点 2281d4b，未 push。M3 交接见 2f31069。原�
 - ff21e63637162e14fd5429151cce18d0b9c7fe2e fix(battle): isolate committed effects and captured build data
 - e88634b764101de2d2849d3cf602c89feb46e599 fix(replay): require persisted execution options before applying defaults
 - 814150e36d315ad626db3f3d4ce83e7e279ed95b feat(composition): pass world level through entry and skill profiles
+- ba8ef72be6c8dbd2a4fc4b46bcb0caae47b3db5a docs: checkpoint input hardening and remaining validation work
+- 8a73fd88a3977548b801bc979bad76f8237b39b6 fix(composition): verify built-in progression against pinned generated records
+- 766841820460232d1bcfaf440469fdf7553d40f0 fix(replay): bind schema 2 versions to effective battle inputs
+- 88ed3f970fb9e3dd212aaef792100e7fd87d61f9 refactor(profiles): share typed Cyrene gifts and healing counter
+- 008354c8ee85b5c05f3474e1d110ac4b8d3edc85 feat(diagnostics): distinguish calibrated and extrapolated Aha hits
+- 70349bd41d90d69ec1efdc0c188801d5aa20e45d fix(battle): preserve numeric inputs and identify queued stories by skill
