@@ -258,6 +258,9 @@ it('keeps the selected input checkpoint, resources and enemy effects tied to one
       { kind: 'counter', entity: 'servant:2', key: 'charge', amount: 6 },
       { kind: 'modifier', modifier: { id: 'vulnerable', key: 'vulnerable', name: '敌方易伤', holder: 'enemy', source: 'ally',
         damageTaken: { vulnerabilities: 0.18 }, lifetime: { entity: 'enemy', turns: 2 } } },
+      { kind: 'modifier', modifier: { id: 'external', key: 'external', name: '外部计时', holder: 'enemy', source: 'ally',
+        lifetime: { entity: 'ally', turns: 8 } } },
+      { kind: 'modifier', modifier: { id: 'halo', key: 'halo', name: '光环', holder: 'enemy', source: 'ally', parent: 'external' } },
       { kind: 'modifier', modifier: { id: 'background', key: 'background', name: '内部标记', holder: 'enemy', source: 'ally', visible: false } },
     ],
   };
@@ -282,6 +285,8 @@ it('keeps the selected input checkpoint, resources and enemy effects tied to one
   expect(targetPanel.textContent).toContain('生命值 100 / 100');
   expect(targetPanel.textContent).toContain('韧性 20 / 20');
   expect(targetPanel.textContent).toContain('弱点 冰');
+  expect(targetPanel.querySelector('.battle-target-effects')?.textContent?.match(/剩余 \d+ 回合/g)).toEqual(['剩余 2 回合']);
+  expect(targetPanel.textContent).toContain('余量 8');
   expect(targetPanel.querySelector('.battle-target-effects')?.textContent).toContain('敌方易伤 · 易伤 18.0%');
   expect(targetPanel.querySelector('.battle-target-effects')?.textContent).not.toContain('内部标记');
   expect(targetPanel.textContent).toContain('内部持续效果');

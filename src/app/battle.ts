@@ -603,9 +603,12 @@ export function mountBattleInspector(host: HTMLElement, source: BattleDefinition
           if (effect.description) effectDetail.append(element('p', effect.description));
           effectDetail.append(element('p', `持有者 ${unitName(effect.holder)} · 受益或作用目标 ${effect.recipients.map(unitName).join('、')}`));
           if (effect.parent) effectDetail.append(element('p', `父状态 ${effects.find(({ id }) => id === effect.parent)?.name ?? effect.parent}`));
-          return [effectDetail, unitName(effect.source), effect.stacks === undefined ? '—' : format(effect.stacks), effect.lifetime
-            ? `${effect.lifetime.turns} 回合 · ${unitName(effect.lifetime.entity)}${effect.lifetime.boundary === 'start' ? '回合开始' : '回合结束'}`
-            : '未标注回合数'];
+          const life = effect.lifetime;
+          if (life) effectDetail.append(element('p',
+            `计时者 ${unitName(life.entity)} · ${life.boundary === 'start' ? '回合开始' : '回合结束'} · 余量 ${life.turns}`));
+          const local = life && life.entity === definition.id && effect.holder === definition.id;
+          return [effectDetail, unitName(effect.source), effect.stacks === undefined ? '—' : format(effect.stacks),
+            local ? `剩余 ${life.turns} 回合` : '—'];
         })));
     }
     if (!visible.length) statuses.append(element('p', '暂无可见效果。', 'battle-muted'));
