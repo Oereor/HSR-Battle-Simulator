@@ -141,6 +141,7 @@ for (const p of [rainbow, rebuild(evernight, { eidolon: 0, ranks: {}, lightCone:
   assert(charges.length >= 2);
   const attack = events.find(t => t.sequence > charges[1].sequence && t.label === 'attackEnded' && t.detail.actor.includes('evey'));
   assert(attack);
+  console.log('all Evey ends', events.filter(t => t.label === 'attackEnded' && t.detail.actor.includes('evey')).map(t => t.sequence));
   console.log('EQUIP-001', attack.sequence, 'extra damage records', extra(events).length);
 }
 const both = run([rainbow, hyacine], true);
