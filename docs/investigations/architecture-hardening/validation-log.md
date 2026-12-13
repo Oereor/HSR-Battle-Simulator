@@ -35,3 +35,5 @@ node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40：wave
 
 ## 独立复核
 发现 attackEnded 派发晚于帧出栈时原去重表已丢失。改由 Runtime 按攻击 ID 管理，待事件队列与活动引用均清空后释放。普通和手动结束的攻击均补充收束监听测试。
+
+联合检查不能只看 mismatched 计数。两条各缺一个投影、另一读数均冲突的路径，交换顺序都应联合失败，退出 1。未完成搜索或无法判定且没有确定差异时退出 2。主轨仅为前缀需显式声明 primaryIsPrefix。验证单测 10/10。

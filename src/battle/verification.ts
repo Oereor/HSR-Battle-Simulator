@@ -133,8 +133,8 @@ function pointLocation(point: SimulationPoint) {
 /** Alternative traces must be independently executed legal branches from the same scenario and input prefix. */
 export function compareObservations(observations: readonly GameObservation[], points: readonly SimulationPoint[],
   alternatives: readonly (readonly SimulationPoint[])[] = [], {
-    searchIncomplete = false, interruptionPts = Infinity, alternativeInterruptionPts = [],
-  }: { searchIncomplete?: boolean; sharedPrefixThrough?: number; interruptionPts?: number; alternativeInterruptionPts?: readonly (number | undefined)[] } = {}): VerificationReport {
+    searchIncomplete = false, primaryIsPrefix = false, interruptionPts = Infinity, alternativeInterruptionPts = [],
+  }: { searchIncomplete?: boolean; primaryIsPrefix?: boolean; sharedPrefixThrough?: number; interruptionPts?: number; alternativeInterruptionPts?: readonly (number | undefined)[] } = {}): VerificationReport {
   const results: ObservationResult[] = [];
   const counts = Object.fromEntries(outcomes.map(outcome => [outcome, 0])) as Record<ObservationOutcome, number>;
   const paths = [points, ...alternatives];
@@ -162,7 +162,8 @@ export function compareObservations(observations: readonly GameObservation[], po
           return point && actual !== undefined ? [{ index, point, actual }] : [];
         });
         const contradicted = new Set(available.filter(({ actual }) => !agrees(comparison, actual)).map(({ index }) => index));
-        possible = possible.filter(index => !contradicted.has(index));
+        const prefixOnly = primaryIsPrefix && alternatives.length > 0 && !locations[0];
+        possible = possible.filter(index => !contradicted.has(index) && !(prefixOnly && index === 0));
         const eligible = new Set(indices);
         const readings = available.filter(({ index }) => eligible.has(index));
         const matches = readings.filter(({ actual }) => agrees(comparison, actual));
@@ -173,7 +174,7 @@ export function compareObservations(observations: readonly GameObservation[], po
             outcome: hit.index === 0 ? 'matched' : local ? 'localRandomMatch' : 'compatibleRandomBranch',
             ...(local ? { reason: '仅单项相容，前缀无共同见证。' } : {}) };
         } else if (readings.length && (readings.length === indices.length ||
-          (indices[0] === 0 && !locations[0] && readings.length === indices.length - 1))) {
+          (indices[0] === 0 && prefixOnly && readings.length === indices.length - 1))) {
           const first = readings[0]!;
           result = { ...base, ...pointLocation(first.point), actual: first.actual, outcome: 'mismatched',
             reason: '已检查的候选均不满足此项约束。' };

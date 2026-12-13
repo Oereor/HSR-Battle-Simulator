@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { verificationExitCode } from '../../src/cli/verification-exit.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { createScenarioDefinition, createWaveOneDefinition } from '../../src/battle/scene.js';
 import { compareObservations, projectSimulationPoints } from '../../src/battle/verification.js';
@@ -92,6 +93,19 @@ describe('video observation comparison', () => {
     });
   });
 
+  it('rejects mutually contradicted partial projections even with no direct mismatch', () => {
+    const metrics = ['x', 'y'].map(metric => ({ metric, comparison: { kind: 'exact', value: 1 } } as const));
+    const path = (metric: string) => [{ ...opening, metrics: [{ metric, value: 0 }] }];
+    for (const order of [metrics, metrics.toReversed()]) {
+      const facts = [observation('partial', 1, order)];
+      const report = compareObservations(facts, path('x'), [path('y')]);
+      expect(report.counts.mismatched).toBe(0);
+      expect(report.joint).toBe('incompatible');
+      expect(verificationExitCode(report)).toBe(1);
+      expect(verificationExitCode(compareObservations(facts, path('x'), [path('y')], { searchIncomplete: true }))).toBe(2);
+    }
+  });
+
   it('requires a common surviving random branch across the observed prefix', () => {
     const facts = observation('joint', 1, [
       { metric: 'read1', comparison: { kind: 'exact', value: 1 } },
@@ -121,7 +135,8 @@ describe('video observation comparison', () => {
       outcome: 'compatibleRandomBranch', trace: 80, revision: 44, actual: 2000,
     });
     const different = { ...phaseStart, metrics: [{ metric: 'hp', entity: 'boss', value: 1990 }] };
-    expect(compareObservations([fixture], [opening], [[opening, different]]).firstDivergence).toMatchObject({
+    expect(compareObservations([fixture], [opening], [[opening, different]]).joint).toBe('unresolved');
+    expect(compareObservations([fixture], [opening], [[opening, different]], { primaryIsPrefix: true }).firstDivergence).toMatchObject({
       outcome: 'mismatched', trace: 80, actual: 1990,
     });
     expect(compareObservations([fixture], [opening], [[opening, different], [opening]]).counts.unaligned).toBe(1);

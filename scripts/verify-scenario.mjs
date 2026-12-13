@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { verificationExitCode } from '../dist/headless/cli/verification-exit.js';
 import { parseArgs } from 'node:util';
 
 const scenarios = new Set(['archer-moc', 'remembrance-moc']);
@@ -225,7 +226,8 @@ async function main() {
     ? probeBranches(engine, definition, battle, branchBudget, branchOperations, branchExamples)
     : undefined;
   const primary = engine.projectSimulationPoints(battle);
-  const report = engine.compareObservations(observations, primary, branches?.traces, { searchIncomplete: Boolean(branches?.summary.pending || branches?.summary.blocked),
+  const report = engine.compareObservations(observations, primary, branches?.traces, { primaryIsPrefix: Boolean(branches),
+    searchIncomplete: Boolean(branches?.summary.pending || branches?.summary.blocked),
     interruptionPts: interruption?.pts, alternativeInterruptionPts: branches?.interruptionPts });
   const outReplay = values['out-replay'];
   if (outReplay && !interruption && status !== 'blocked') {
@@ -285,9 +287,7 @@ function printReport(report, { json, strict }) {
     }
     if (nextWindow) console.log(`下一输入窗口 ${nextWindow.kind} · ${nextWindow.label}`);
   }
-  if (report.counts.mismatched > 0 || report.interruption || report.status === 'blocked') process.exitCode = 1;
-  else if (strict && (report.status === 'unavailable' || report.counts.insufficientEvidence ||
-    report.counts.unsupportedMetric || report.counts.unaligned)) process.exitCode = 2;
+  process.exitCode = verificationExitCode(report, strict);
 }
 
 main().catch(error => {
