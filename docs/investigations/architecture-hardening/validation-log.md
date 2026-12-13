@@ -65,3 +65,5 @@ M3 abfd2d3。pnpm install --frozen-lockfile、typecheck、lint、test 309/309、
 P9 Schema 2 mode、seed、budget 缺失时原先三例全红，修复后缺失和 null 均拒绝，pnpm typecheck 和 battle-runtime 22/22 通过。未改变协议或已发布合法输入。
 
 P9 低等级。双 extract-wave-one --check、pnpm typecheck、lint、test 317/317。遐蝶 75 级晋阶 6 白值 HP 2844.576，均衡 5 上限 34000，开场新蕊 10200；均衡 4 为公式分支的合成对照，非实际账号合法性证明。缺失均衡明确诊断。原两场景数据未变化。
+
+814150e：node scripts/audit/teams.mjs 退出 0。node scripts/verify-scenario.mjs remembrance-moc --steer-enemies --replay .video-evidence/remembrance-v29-candidate.json --strict 为 194/0/1，退出 2。archer-moc --steer-enemies --branches 40 退出 1，90 直接、26 仅单项、1 差异，70.90080s trace 968 实算 129093.24781212742，仍有 2 待查。
