@@ -1,8 +1,8 @@
 ID	问题	状态	Phase	裁定	实现范围	回归场景	验证	提交	限制
 RUNTIME-003	长夜致死后写入隐藏状态	Verified	2	1	profiles/allies/evernight.ts	B开场长夜1HP后狮鹫首技#238，对照3000HP	狮鹫及合成测试、v26 strict	58fb019,dee9176	连续片段与嵌套专项扩充见 P4
 SCOPE-001	军功将施技绑定可复制性	Verified	3	-	profiles/allies/cerydra.ts	军功风堇#93–134无收益，Archer对照1和5	P3 单测与双录像	f19ee94	无
-EQUIP-001	虹光附伤限小伊卡	Implemented	4	4	profiles/equipment.ts	长夜月E0 #324扣血#421无附伤	未运行	-	无
-EQUIP-002	同类虹光易伤叠加	Pending	5	5	profiles/equipment.ts	风堇长夜月同穿虹光	未运行	-	无
+EQUIP-001	虹光附伤限小伊卡	Verified	4	4	profiles/equipment.ts	长夜月E0 #324扣血#421无附伤	P4/P5 反事实与双录像	64a44e4	无合格目标的余额及同源空血通则待实测
+EQUIP-002	同类虹光易伤叠加	Verified	5	5	profiles/equipment.ts	风堇长夜月同穿虹光	P4/P5 反事实与双录像	待回填	异叠影覆盖优先级待实测
 EQUIP-003	死龙焰息没有触发虹光易伤	Verified	3	4	profiles/allies/castorice.ts	秘技开怪焰息#49无易伤	P3 单测与双录像	e5fc2f4	无
 VERIFY-001	互斥随机路径联合误判	Verified	1	-	verification.ts	天马3584163狮鹫4038068互换次序	单测 9/9 与双录像	9038926,bebd465	无
 VERIFY-002	回放信任调用方版本	Pending	9	-	runtime.ts	B初始点3改2保留版本	未运行	-	BUILD-002

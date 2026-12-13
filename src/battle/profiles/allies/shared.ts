@@ -72,7 +72,7 @@ export interface Change {
 }
 
 export function buff(view: BattleView, source: string, key: string, name: string, holder: string, changes: readonly Change[],
-  extra: Pick<Modifier, 'lifetime' | 'stacks' | 'values' | 'live' | 'visible' | 'parent' | 'onRemove' | 'listeners' |
+  extra: Pick<Modifier, 'stacking' | 'lifetime' | 'stacks' | 'values' | 'live' | 'visible' | 'parent' | 'onRemove' | 'listeners' |
     'damageTaken' | 'hpRecoveryBlockedRatio' | 'inspection' | 'dispellable'> = {}): Effect {
   const id = modifierId(view, source, key, holder);
   return { kind: 'modifier', modifier: {

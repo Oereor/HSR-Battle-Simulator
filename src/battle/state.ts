@@ -448,6 +448,20 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
           ...lifetime, firstTurn: lifetime.firstTurn ?? previous?.lifetime?.firstTurn ?? entity.turns + 1,
         } };
       }
+      const rule = modifier.stacking;
+      if (previous && (previous.stacking?.group !== rule?.group || previous.stacking?.variant !== rule?.variant)) {
+        throw new Error(`Inconsistent stacking identity ${modifier.id}`);
+      }
+      if (rule?.policy === 'replace') {
+        for (const other of state.modifiers.values()) {
+          if (other.id === modifier.id || other.holder !== modifier.holder || other.stacking?.group !== rule.group) continue;
+          if (other.stacking.variant !== rule.variant) {
+            throw new Error(`尚未支持不同规格的叠加组替换 ${rule.group} (${other.stacking.variant} / ${rule.variant})`);
+          }
+          removeModifier(state, other.id, 'replaced', publish);
+        }
+        if (modifier.parent && !state.modifiers.has(modifier.parent)) throw new Error(`Replaced parent ${modifier.parent}`);
+      }
       state.modifiers.set(modifier.id, record);
       publish({ kind: previous ? 'modifierChanged' : 'modifierAdded', actor: modifier.source, target: modifier.holder, modifier: record });
       if (blocked !== undefined) {

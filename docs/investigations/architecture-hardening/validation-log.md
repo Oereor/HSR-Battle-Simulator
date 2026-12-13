@@ -29,3 +29,6 @@ node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40：wave
 
 ## P3
 四个反例在原版失败，修复后三套 Profile 41/41。node scripts/audit/teams.mjs 证实风堇与花火从空收益变为充能 1、回能 5，Archer、遐蝶对照不变。A 可转移军功给辅助，升级 wave-one-12。首次全测 284/285，唯一失败是集成测试仍断言 v11。更新为明确要求 v12 并拒绝 v11，复跑 285/285。lint、typecheck 通过。A 指定敌技 40 和 B v26 strict 与 M1 相同。B 锁定配装未给遐蝶装备虹光。
+
+## P4–P5
+手动停止连续焰息前无附伤，停止后一次，余额归零。长夜两次多段攻击与主人攻击交错，只结算一次。双 S1 同时施加且再次刷新，仅一份 18%，两本余额独立。异叠影冲突明确诊断。pnpm typecheck、lint、test 28 文件 289 项、build:ui 通过。A 40 和 B strict 结果同 M1，规则 wave-one-12 / remembrance-26。换穿场景不改变发布配装。

@@ -71,6 +71,8 @@ export interface Lifetime {
 }
 
 export interface Modifier {
+  /** Distinct instances in this holder-local group replace each other. Mixed variants require evidence. */
+  readonly stacking?: { readonly policy: 'replace'; readonly group: string; readonly variant?: string };
   readonly id: string;
   readonly key: string;
   readonly name: string;

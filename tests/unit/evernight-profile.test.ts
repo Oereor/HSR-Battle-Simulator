@@ -194,3 +194,36 @@ it('settles Rainbow once for Evey and ignores unrelated attacks', () => {
   expect(hits.map(e => e.label)).toEqual(['evernight', 'evernight', evey, evey, '愿虹光永驻天空·附加伤害', evey, evey]);
   expect(hits[4]!.detail).toMatchObject({ actor: evey, target: 'enemy' });
 });
+
+it.each([1, 2])('keeps Rainbow ledgers independent and checks replacement at rank %i', rank => {
+  const lightCone = (data.players.find(p => p.id === 'hyacine') as PlayerData).lightCone!;
+  const use = (actor: string): Step => ({ kind: 'skillUse', use: {
+    actor, skill: 'renamed', category: 'extra', gameplayType: 'servant', execute: () => [],
+  } });
+  const fixture = scenario(build, [
+    { kind: 'counter', entity: build.id, key: 'cone-hp', amount: 100 },
+    { kind: 'counter', entity: 'other', key: 'cone-hp', amount: 200 },
+    use(evey), use('spirit'), use('spirit'),
+  ]);
+  const owner = fixture.entities[0]!;
+  const equipment = (id: string, level: number) => composeEquipment({ ...build, id,
+    lightCone: { ...lightCone, rank: level } }).filter(b => b.id === 'cone/23042');
+  const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities,
+    { ...owner, id: 'other', slot: 2, profile: 'other', natural: false },
+    { ...owner, id: 'spirit', slot: 3, profile: 'spirit', summoner: 'other', natural: false }],
+    profiles: [...fixture.profiles.map(p => p.id === build.id ? { ...p, behaviors: equipment(build.id, 1) } : p),
+      { id: 'other', skills: [], behaviors: equipment('other', rank) }, { id: 'spirit', skills: [] }] });
+  const state = battle.advance();
+  if (rank !== 1) {
+    expect(state.diagnostic).toContain('尚未支持不同规格的叠加组替换');
+    return;
+  }
+  expect(state.diagnostic).toBeUndefined();
+  const snapshot = battle.checkpoint('checkpoint:system:opening')!.snapshot;
+  expect(snapshot.modifiers.filter(m => m.key === 'cone-vulnerability')).toEqual([expect.objectContaining({
+    holder: 'enemy', source: 'other', damageTaken: { vulnerabilities: 0.18, attackerTeam: 'ally' },
+  })]);
+  for (const [id, amount] of [[build.id, 100], ['other', 200]] as const) {
+    expect(snapshot.entities.find(e => e.definition.id === id)!.counters['cone-hp']).toBe(amount);
+  }
+});
