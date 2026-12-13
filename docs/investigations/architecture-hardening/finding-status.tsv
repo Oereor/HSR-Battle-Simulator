@@ -11,6 +11,6 @@ RUNTIME-001	外部引用污染历史	Verified	9	-	runtime.ts,composition.ts	n从
 RUNTIME-002	德谬歌无差别扣时	Verified	6	3	profiles/allies/cyrene.ts	外部时钟firstTurn99仍2变1	连续施技与 Inspector 22/22	6401d04,18c12fd	新增和刷新按施技后 firstTurn 资格处理，待实测
 RUNTIME-004	普通清波不开放waveEnd	Verified	8	6/7	runtime.ts	预排回2能量，跨波仍queued	清波 36/36，跨波 11/11，双录像	a3f00e8,abfd2d3	无
 SCOPE-002	场景承担进战回调顺序	Verified	7	2	scene.ts	倒序两方案遐蝶10338对6202	24 排列与四站位补测	577e46b,74612ff	同优先级及群疗顺序仅局部验证
-SCOPE-003	阿哈外推无精度标识	Pending	10	-	profiles/moc-turbulence.ts	自然25走1.8	未运行	-	无
-ARCH-001	专属诗歌跨模块字符串协议	Verified	10	-	profiles/allies/cyrene.ts	核查天空之诗写入ica-healing	47/47 三文件	-	无
+SCOPE-003	阿哈外推无精度标识	Verified	10	-	profiles/moc-turbulence.ts	自然25走1.8	命中、CLI、Inspector 及双种子通过	-	公式延期
+ARCH-001	专属诗歌跨模块字符串协议	Verified	10	-	profiles/allies/cyrene.ts	核查天空之诗写入ica-healing	47/47 三文件	88ed3f9	无
 BUILD-001	配装检查依赖相邻库HEAD	Verified	1	-	scripts/extract-wave-one.mjs	a577af44对7c14aacf	双配装 --check 通过	259305b	无

@@ -258,7 +258,16 @@ export interface Hit {
   readonly after?: (view: BattleView, target: string) => readonly Step[];
 }
 
+export interface DamageEstimate {
+  readonly status: 'calibrated' | 'extrapolated';
+  readonly scenario: string;
+  readonly source: string;
+  readonly factor: number;
+  readonly basis: string;
+}
+
 export interface Attack {
+  readonly estimate?: DamageEstimate;
   readonly actor: string;
   readonly label: string;
   readonly category: SkillCategory;
@@ -495,6 +504,7 @@ interface DamageIdentity {
 }
 
 export interface DamageTrace extends DamageIdentity {
+  readonly estimate?: DamageEstimate;
   readonly kind: 'regular';
   readonly attack: string;
   readonly hit: number;

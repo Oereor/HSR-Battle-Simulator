@@ -57,6 +57,8 @@ it('轮次奖金以 20 笑点发起阿哈的十段弹射并保留场地笑点', 
   const history = battle.history();
   const hits = history.filter(({ kind, label }) => kind === 'damage' && label === '要有笑声')
     .map(({ detail }) => detail as DamageTrace);
+  expect(hits[0]!.estimate).toMatchObject({ status: 'calibrated', factor: 1.8, basis: '阿哈固定演出 · 20 笑点' });
+  expect(hits[2]!.estimate).toBeUndefined();
   expect(hits.map(({ target }) => target)).toEqual([first.id, second.id, ...Array<string>(8).fill(ally.id)]);
   expect(hits.slice(0, 2).map(hit => Math.trunc(hit.result.damage))).toEqual([25375, 22838]);
   expect(Math.trunc(hits.slice(0, 2).reduce((total, hit) => total + hit.result.damage, 0))).toBe(48214);
@@ -67,20 +69,25 @@ it('轮次奖金以 20 笑点发起阿哈的十段弹射并保留场地笑点', 
     kind === 'event' && label === 'attackEnded' && (detail as Fact).actor === 'aha')).toBe(false);
 });
 
-it('阿哈自然行动在入账后按 80 速度排队，结算每次受击回能，然后消耗笑点', () => {
+it.each([
+  ['archer-moc', 30, 'calibrated', 2.02222],
+  ['archer-moc', 25, 'extrapolated', 1.8],
+  ['remembrance-moc', 30, 'extrapolated', 2.02222],
+  ['remembrance-moc', 40, 'calibrated', 2.22857],
+] as const)('阿哈自然演出 %s 消耗 %i 笑点，记录标定范围并按命中回能', (scenario, points, status, factor) => {
   const ally = actor('ally', 'ally', 1);
   const broken = actor('broken', 'enemy', 1);
   const intact = { ...actor('intact', 'enemy', 2), toughness: 60 };
   const battle = new BattleRuntime({
     id: 'aha-natural', version: 'test', entities: [ally, broken, intact], points: 3, pointLimit: 5,
-    opening: [...turbulenceOpening(aha), { kind: 'fieldResource', key: punchline, amount: 30 }],
-    profiles: [...mocTurbulenceProfiles(aha, 20), { id: ally.id, skills: [
+    opening: [...turbulenceOpening(aha), { kind: 'fieldResource', key: punchline, amount: points }],
+    profiles: [...mocTurbulenceProfiles(aha, 20, scenario), { id: ally.id, skills: [
       { id: 'basic', name: '普攻', category: 'basic', plan: () => [] },
     ] }, { id: broken.id, skills: [] }, { id: intact.id, skills: [] }],
   }, { mode: 'observed' });
   for (let i = 0; i < 10; i++) {
     const snapshot = battle.advance();
-    expect(snapshot).toMatchObject({ av: 125, fieldResources: { [punchline]: 30 }, window: { kind: 'decision' } });
+    expect(snapshot).toMatchObject({ av: 125, fieldResources: { [punchline]: points }, window: { kind: 'decision' } });
     battle.submit(snapshot.window!.id, i < 4 ? 'no' : 'yes');
     if (i >= 4) continue;
     const target = battle.advance().window!;
@@ -92,7 +99,9 @@ it('阿哈自然行动在入账后按 80 速度排队，结算每次受击回能
   expect(snapshot.entities.find(({ definition }) => definition.id === ally.id)?.energy).toBe(15);
   const damage = battle.history().filter(({ kind, context }) => kind === 'damage' && context.actor === 'aha')
     .map(({ detail }) => detail as DamageTrace).filter(({ target }) => target !== ally.id);
-  expect(Math.trunc(damage.reduce((total, hit) => total + hit.result.damage, 0))).toBe(105482);
+  expect(damage).toHaveLength(4);
+  for (const hit of damage) expect(hit.estimate).toMatchObject({ scenario, status, factor });
+  if (points === 30) expect(Math.trunc(damage.reduce((total, hit) => total + hit.result.damage, 0))).toBe(105482);
 });
 
 it('retains Aha progress and punchlines across a real wave change independently of other field objects', () => {
@@ -123,4 +132,8 @@ it('retains Aha progress and punchlines across a real wave change independently 
   expect(checkpoint.fieldResources?.[punchline]).toBe(25);
   expect(checkpoint.queue.some(q => q.entity === 'first')).toBe(false);
   expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(next);
+});
+
+it('拒绝未支持的固定演出笑点', () => {
+  expect(() => mocTurbulenceProfiles(aha, 25)).toThrow(/20 笑点/);
 });

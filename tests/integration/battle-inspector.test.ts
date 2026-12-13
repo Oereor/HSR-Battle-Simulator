@@ -78,6 +78,8 @@ it('shows per-target and total damage for each attack, truncating only after sum
   const host = document.createElement('div');
   const ally = actor('ally', 'ally');
   const attack: Attack = {
+    estimate: { status: 'extrapolated', scenario: 'archer-moc', basis: '阿哈自然演出 · 25 笑点',
+      factor: 1.8, source: '借用录像 A 固定 20' },
     actor: 'ally', label: '多段攻击', category: 'basic', element: 'fire', hits: [
       { targets: ['enemy', 'other'], flat: 3.8, crit: false },
       { targets: ['enemy'], flat: 3.8, crit: false },
@@ -107,6 +109,7 @@ it('shows per-target and total damage for each attack, truncating only after sum
   expect(readRow('.battle-attack-damage', '测试敌人')?.lastElementChild?.textContent).toBe('3');
   expect(readRow('.battle-attack-damage', '第二个敌人')?.lastElementChild?.textContent).toBe('1');
   expect(readRow('.battle-attack-damage', '总伤害')?.lastElementChild?.textContent).toBe('5');
+  expect(host.querySelector('.battle-attack-damage')?.textContent).toContain('25 笑点 · 未标定，暂定外推 ×1.8');
 });
 
 it('shows independent break damage with precise factors and displayed toughness', () => {

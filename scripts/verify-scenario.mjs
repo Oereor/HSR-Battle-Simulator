@@ -1,3 +1,4 @@
+import { damageEstimates } from '../dist/headless/battle/presentation.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { verificationExitCode } from '../dist/headless/cli/verification-exit.js';
 import { parseArgs } from 'node:util';
@@ -245,6 +246,7 @@ async function main() {
     await writeFile(outReplay, JSON.stringify(battle.exportReplay(), null, 2) + '\n', { encoding: 'utf8', flag: 'wx' });
   }
   printReport({
+    primaryEstimates: damageEstimates(battle.history()),
     scenario, ruleVersion: definition.version, sources: video, status, diagnostic, nextWindow: window, mode,
     inputCoverage: values.replay ? 'replay' : operations.coverage, interruption, steered, branches: branches?.summary, ...report,
   }, values);
@@ -270,6 +272,7 @@ function printReport(report, { json, strict }) {
     const { counts, diagnostic, firstDivergence, interruption, nextWindow, sources, steered } = report;
     const [numerator, denominator] = sources.timeBase;
     console.log(`${report.scenario} · ${report.status}${report.mode ? ` · ${report.mode}` : ''}${report.ruleVersion ? ` · ${report.ruleVersion}` : ''}`);
+    for (const estimate of report.primaryEstimates ?? []) console.log('主路径 · ' + estimate);
     if (diagnostic) console.log(diagnostic);
     console.log(`一致 ${counts.matched} · 不一致 ${counts.mismatched} · 前缀相容 ${counts.compatibleRandomBranch} · 仅单项随机相容 ${counts.localRandomMatch} · 证据不足 ${counts.insufficientEvidence} · 未支持 ${counts.unsupportedMetric} · 无法对齐 ${counts.unaligned}`);
     for (const result of report.results) {

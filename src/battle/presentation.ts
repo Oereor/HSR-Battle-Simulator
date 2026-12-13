@@ -1,4 +1,4 @@
-import type { ActionHistoryRow, ActionKind, BattleDamageTrace, ExecutionContext, Fact, TraceEntry } from './types.js';
+import type { ActionHistoryRow, ActionKind, BattleDamageTrace, DamageEstimate, ExecutionContext, Fact, TraceEntry } from './types.js';
 
 const numbers = new Intl.NumberFormat('zh-CN', {
   maximumFractionDigits: 0, roundingMode: 'trunc', signDisplay: 'negative',
@@ -115,4 +115,19 @@ export function projectActionHistory(history: readonly TraceEntry[], checkpoints
       firstTrace: row.sequence, trace: row.trace, randomCount: row.randomCount, continuations: row.continuations, damage: row.damage,
       resourceChanges: row.resourceChanges, targets: [...row.targets].map(([entity, damage]) => ({ entity, damage })), ...(checkpoint ? { checkpoint } : {}) };
   });
+}
+
+export function formatEstimate(estimate: DamageEstimate): string {
+  const precision = estimate.status === 'calibrated' ? '录像标定' : '未标定，暂定外推';
+  return `${estimate.scenario} · ${estimate.basis} · ${precision} ×${estimate.factor}（${estimate.source}）`;
+}
+
+export function damageEstimates(history: readonly TraceEntry[], after = 0): string[] {
+  const results = new Set<string>();
+  for (const event of history) {
+    if (event.sequence <= after || event.kind !== 'damage') continue;
+    const damage = event.detail as BattleDamageTrace;
+    if (damage.kind === 'regular' && damage.estimate) results.add(formatEstimate(damage.estimate));
+  }
+  return [...results];
 }

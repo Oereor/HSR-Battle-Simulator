@@ -73,3 +73,5 @@ P9 BUILD-002：新增十项拒绝测试先全红。修复后 composition 35/35�
 P9 VERIFY-002：初始点 3 改 2 同版本首次执行前原测试失败，修改后点数、能量、站位、世界等级、敌方、后续波次、技能系数和秘技选择均可区分，改名与验证配置不影响身份。typecheck、lint、build:headless、vitest 332/332。v29 直接重放遭拒，277 项输入核对窗口和选项后提交，新建 .video-evidence/remembrance-v30-candidate.json 并重放相同，strict 194/0/1 退出 2。A v15 指定敌技 40 仍 90/26 单项/1，首差 trace 968，退出 1。
 
 P10 cyrene-profile、castorice-profile、evernight-profile 共 47/47。天空之诗从 6 到 4 层，每次治疗记录 172，不给相同 avatarId 的召唤体。生死之诗缺失倍率在消费时明确阻塞并提示字段。
+
+P10 完整 CI 337/337，双构建和三例 damage 通过。双场景 seed 1/2 导出重放字节一致。A 自然 25 命中输出未标定、B 自然 40 与固定 20 标定，B strict 194/0/1。Inspector 和阿哈专项 15/15。

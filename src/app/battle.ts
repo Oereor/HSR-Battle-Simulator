@@ -1,7 +1,7 @@
 import { isFormationOccupant } from '../battle/formation.js';
 import { createWaveOneDefinition } from '../battle/scene.js';
 import { BattleRuntime } from '../battle/runtime.js';
-import { formatBattleNumber as format, formatBattlePercent as percent, formatBattleToughness as toughness, summarizeAttackDamage } from '../battle/presentation.js';
+import { damageEstimates, formatEstimate, formatBattleNumber as format, formatBattlePercent as percent, formatBattleToughness as toughness, summarizeAttackDamage } from '../battle/presentation.js';
 import type { InspectionEffect } from '../battle/inspection.js';
 import type { BattleReplay } from '../battle/runtime.js';
 import type { ActionHistoryRow, ActionKind, BattleCheckpoint, BattleDamageTrace, BattleDefinition, BattleSnapshot, Element as DamageElement, EntityState, Mode, TraceEntry } from '../battle/types.js';
@@ -199,6 +199,7 @@ function damageDetail(event: TraceEntry, entities: readonly EntityState[]): HTML
       holder === mitigation && key === 'raw' || holder === vulnerability && key === 'sum' ||
       key === 'value' && terms.has(holder)),
     details('属性读取与贡献', damage.reads, statPercentages(damage.reads)));
+  if (damage.kind === 'regular' && damage.estimate) result.prepend(element('p', formatEstimate(damage.estimate)));
   if (damage.kind === 'regular' && damage.toughness.base > 0) {
     const raw = damage.toughness;
     result.append(table(['基础削韧', '潜在削韧', '实际削韧'], [[toughness(raw.base), toughness(raw.potential), toughness(raw.applied)]]));
@@ -803,6 +804,7 @@ export function mountBattleInspector(host: HTMLElement, source: BattleDefinition
         const damage = detail as BattleDamageTrace;
         return (damage.kind === 'regular' ? damage.attack : damage.id) === attack.id;
       });
+      for (const note of damageEstimates(hitRows)) attackBody.append(element('p', note));
       attackBody.append(table(['结算节点', '命中目标', '伤害'], hitRows.map((event) => {
         const damage = event.detail as BattleDamageTrace;
         return [button(`#${event.sequence} · ${damage.kind === 'regular' ? '第 ' + damage.hit + ' 段' : '独立击破'}`, () => {

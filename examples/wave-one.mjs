@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import { BattleRuntime, createScenarioDefinition, createWaveOneDefinition } from '../dist/headless/index.js';
-import { formatBattleNumber as format, formatBattleToughness as displayToughness, summarizeAttackDamage } from '../dist/headless/battle/presentation.js';
+import { damageEstimates, formatBattleNumber as format, formatBattleToughness as displayToughness, summarizeAttackDamage } from '../dist/headless/battle/presentation.js';
 
 const { values } = parseArgs({
   options: {
@@ -103,6 +103,7 @@ function list(options) {
 }
 
 function displayAttacks(history, snapshot, after = 0) {
+  for (const estimate of damageEstimates(history, after)) console.log(estimate);
   const name = (id) => snapshot.entities.find(({ definition }) => definition.id === id)?.definition.name ?? id;
   for (const attack of summarizeAttackDamage(history)) {
     if (attack.lastSequence <= after) continue;

@@ -149,6 +149,7 @@ export function resolveHit(
   const updated = entityAt(state.current(), target);
   return {
     facts, broke: toughness.before > 0 && updated.toughness === 0, detail: {
+      ...(attack.estimate ? { estimate: attack.estimate } : {}),
       id: damageId, kind: 'regular', attack: attackId, hit: hitNumber, actor: attack.actor, target, reads, result,
       ...(settlement === 'pendingDefeat' ? { targetPendingDefeat: true } : {}),
       hpBefore: defender.hp, hpAfter: updated.hp,

@@ -95,7 +95,7 @@ function remembranceScenario(): BattleDefinition {
     party, inputKey: String(waves[1].summonEvent.speed), points: 3, pointLimit: 5, enemyCapacity: 5,
     enemies: data.enemies.map((enemy, index) => enemyDefinition(enemy, index + 1)),
     enemyProfiles: [...createEnemyProfiles(data), ...fallenProfiles(boss, sprout),
-      ...mocTurbulenceProfiles(turbulence.aha, turbulence.params[1], { 30: 2.02222, 40: 2.22857 }, 2.0492)],
+      ...mocTurbulenceProfiles(turbulence.aha, turbulence.params[1], 'remembrance-moc')],
     fieldListeners: mocTurbulence(turbulence.params[0]), fieldOpening: turbulenceOpening(turbulence.aha),
     opening: [...initialization, ...opening],
     nextWaves: [{ entities: [{
