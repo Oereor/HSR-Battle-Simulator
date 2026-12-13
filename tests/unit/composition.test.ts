@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BattleRuntime, composeBuild, composeScenario, profileRegistry } from '../../src/index.js';
+import variants from '../../src/battle/data/progression.json' with { type: 'json' };
 import level75 from '../../src/battle/data/castorice-75.json' with { type: 'json' };
 import remembrance from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
 import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
@@ -47,7 +48,7 @@ describe('角色装配', () => {
   it('从遗器实例计算件数，并移除未装备和未激活行迹的属性来源', () => {
     const archer = { ...getBuild('archer') };
     delete archer.lightCone;
-    const unused = { build: { ...archer, traces: [], relics: archer.relics.slice(0, 3) }, slot: 1 };
+    const unused = { build: { ...archer, traces: archer.traces.slice(0, 5), relics: archer.relics.slice(0, 3) }, slot: 1 };
     const { entity, profiles } = composeBuild(profileRegistry, unused);
     expect(profiles[0]?.behaviors).toHaveLength(0);
     expect(entity.stats.hp?.sources?.some(source => source.source === 'lightCone' || source.source === 'trace')).toBe(false);
@@ -57,11 +58,12 @@ describe('角色装配', () => {
   it('错命途装备保留光锥白值，但不装配光锥能力', () => {
     const archer = getBuild('archer');
     const { entity, profiles } = composeBuild(profileRegistry, {
-      build: { ...archer, lightCone: { ...archer.lightCone!, path: 'Shaman' } }, slot: 1,
+      build: { ...archer, lightCone: getBuild('sparkle').lightCone!,
+        properties: [...archer.properties, ...getBuild('sparkle').properties.filter(p => p.source === 'lightCone')] }, slot: 1,
     });
     expect(entity.stats.hp?.white).toBeCloseTo(2116.8);
     expect(entity.stats.crit_rate?.sources?.some(source => source.source === 'lightConeAbility')).toBe(false);
-    expect(profiles[0]?.behaviors?.map(behavior => behavior.id)).not.toContain('cone/23046');
+    expect(profiles[0]?.behaviors?.map(behavior => behavior.id)).not.toContain('cone/21018');
   });
 
   it('可将舞！舞！舞！装配给另一位同命途角色', () => {
@@ -193,5 +195,57 @@ describe('均衡等级与独立生成的 75 级养成', () => {
   it('不为低等级队伍猜测均衡等级', () => {
     expect(start().diagnostic).toMatch(/均衡等级/);
     expect(() => start(-1)).toThrow(/均衡等级/);
+  });
+});
+
+describe('锁定养成与静态贡献一致性', () => {
+  const base = getBuild('cerydra');
+  const cone = base.lightCone!;
+  const assemble = (change: Partial<PlayerData>) => composeBuild(profileRegistry, {
+    build: { ...base, ...change }, slot: 1,
+  });
+  it('替换套装并卸下光锥时从锁定贡献重算属性', () => {
+    const donor = getBuild('archer');
+    const bare = { ...base, relics: [] };
+    delete bare.lightCone;
+    const plain = composeBuild(profileRegistry, { build: bare, slot: 1 });
+    expect(plain.profiles[0]!.behaviors).toHaveLength(0);
+    const swapped = assemble({
+      relics: donor.relics, relicSets: donor.relicSets,
+      properties: [...base.properties.filter(p => !p.source.startsWith('relic')),
+        ...donor.properties.filter(p => p.source.startsWith('relic'))],
+    });
+    expect(swapped.entity.stats.hp?.sources?.some(s => s.sourceId === '61081:1')).toBe(true);
+  });
+
+  it('支持已生成星魂的降阶，拒绝遗留高阶参数', () => {
+    const build = remembrance.players.find(p => p.id === 'evernight') as PlayerData;
+    const member = { slot: 1, servant: remembrance.servants.evernight as ServantData };
+    const e0 = { ...build, eidolon: 0 };
+    expect(() => composeBuild(profileRegistry, { ...member, build: e0 })).toThrow(/ranks/);
+    expect(composeBuild(profileRegistry, { ...member, build: { ...e0, ranks: {} } }).entity.id).toBe(build.id);
+  });
+
+  it('接受锁定生成的等级、叠影及战技参数组合', () => {
+    const lower = assemble(variants.lower);
+    expect(lower.entity.stats.hp?.white).toBeCloseTo(2232.24);
+    const skills = { ...base.skills, ...variants.skills } as PlayerData['skills'];
+    expect(assemble({ skills, traces: variants.traces }).entity.level).toBe(80);
+    expect(() => assemble({ traces: variants.traces })).toThrow(/快照/);
+  });
+
+  it.each([
+    ['level', { level: 75 }],
+    ['promotion', { promotion: 5 }],
+    ['cone level', { lightCone: { ...cone, level: 75 } }],
+    ['rank', { lightCone: { ...cone, rank: 1 } }],
+    ['params', { lightCone: { ...cone, params: [9] } }],
+    ['skill', { skills: { ...base.skills, skill: { ...base.skills.skill!, level: 1 } } }],
+    ['trace', { traces: [...base.traces, { pointId: '1412999', rawLevel: 1 }] }],
+    ['same TID', { relics: [...getBuild('sparkle').relics.slice(0, 4), ...base.relics.slice(4)] }],
+    ['bonus', { relicSets: base.relicSets.map(s => ({ ...s, bonuses: [] })) }],
+    ['contribution', { properties: base.properties.slice(1) }],
+  ] as const)('拒绝过期输入 %s', (_, change) => {
+    expect(() => assemble(change)).toThrow(/养成|快照/);
   });
 });

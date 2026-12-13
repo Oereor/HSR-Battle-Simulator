@@ -1,0 +1,449 @@
+{
+  "snapshotSha256": "7363a288361423b5c2f92d23da1457e66c460dbddbb19449b5262b4fe383fed4",
+  "avatarId": 1412,
+  "lower": {
+    "level": 75,
+    "properties": [
+      {
+        "propertyType": "BaseHP",
+        "value": 1312.08,
+        "source": "avatar",
+        "sourceId": "1412"
+      },
+      {
+        "propertyType": "BaseAttack",
+        "value": 599.808,
+        "source": "avatar",
+        "sourceId": "1412"
+      },
+      {
+        "propertyType": "BaseDefence",
+        "value": 468.6,
+        "source": "avatar",
+        "sourceId": "1412"
+      },
+      {
+        "propertyType": "BaseSpeed",
+        "value": 99,
+        "source": "avatar",
+        "sourceId": "1412"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.05,
+        "source": "avatar",
+        "sourceId": "1412"
+      },
+      {
+        "propertyType": "CriticalDamageBase",
+        "value": 0.5,
+        "source": "avatar",
+        "sourceId": "1412"
+      },
+      {
+        "propertyType": "BaseHP",
+        "value": 920.1600000000001,
+        "source": "lightCone",
+        "sourceId": "21046"
+      },
+      {
+        "propertyType": "BaseAttack",
+        "value": 408.96000000000004,
+        "source": "lightCone",
+        "sourceId": "21046"
+      },
+      {
+        "propertyType": "BaseDefence",
+        "value": 383.4,
+        "source": "lightCone",
+        "sourceId": "21046"
+      },
+      {
+        "propertyType": "AttackAddedRatio",
+        "value": 0.16,
+        "source": "lightConeAbility",
+        "sourceId": "21046"
+      },
+      {
+        "propertyType": "HPDelta",
+        "value": 705.5999999999999,
+        "source": "relicMain",
+        "sourceId": "61211:1"
+      },
+      {
+        "propertyType": "AttackDelta",
+        "value": 19.051896,
+        "source": "relicSub",
+        "sourceId": "61211:2"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.0777600046,
+        "source": "relicSub",
+        "sourceId": "61211:4"
+      },
+      {
+        "propertyType": "AttackAddedRatio",
+        "value": 0.0777600046,
+        "source": "relicSub",
+        "sourceId": "61211:5"
+      },
+      {
+        "propertyType": "CriticalDamageBase",
+        "value": 0.18792000199999997,
+        "source": "relicSub",
+        "sourceId": "61211:9"
+      },
+      {
+        "propertyType": "AttackDelta",
+        "value": 352.79999999999995,
+        "source": "relicMain",
+        "sourceId": "61212:1"
+      },
+      {
+        "propertyType": "AttackAddedRatio",
+        "value": 0.1166400069,
+        "source": "relicSub",
+        "sourceId": "61212:5"
+      },
+      {
+        "propertyType": "SpeedDelta",
+        "value": 4.6,
+        "source": "relicSub",
+        "sourceId": "61212:7"
+      },
+      {
+        "propertyType": "StatusProbabilityBase",
+        "value": 0.0820800049,
+        "source": "relicSub",
+        "sourceId": "61212:10"
+      },
+      {
+        "propertyType": "StatusResistanceBase",
+        "value": 0.0388800023,
+        "source": "relicSub",
+        "sourceId": "61212:11"
+      },
+      {
+        "propertyType": "AttackAddedRatio",
+        "value": 0.43200000000000005,
+        "source": "relicMain",
+        "sourceId": "61213:2"
+      },
+      {
+        "propertyType": "AttackDelta",
+        "value": 52.92193400000001,
+        "source": "relicSub",
+        "sourceId": "61213:2"
+      },
+      {
+        "propertyType": "DefenceDelta",
+        "value": 35.986915,
+        "source": "relicSub",
+        "sourceId": "61213:3"
+      },
+      {
+        "propertyType": "SpeedDelta",
+        "value": 4.6,
+        "source": "relicSub",
+        "sourceId": "61213:7"
+      },
+      {
+        "propertyType": "StatusProbabilityBase",
+        "value": 0.034560002,
+        "source": "relicSub",
+        "sourceId": "61213:10"
+      },
+      {
+        "propertyType": "AttackAddedRatio",
+        "value": 0.43200000000000005,
+        "source": "relicMain",
+        "sourceId": "61214:2"
+      },
+      {
+        "propertyType": "HPDelta",
+        "value": 71.97383500000001,
+        "source": "relicSub",
+        "sourceId": "61214:1"
+      },
+      {
+        "propertyType": "DefenceAddedRatio",
+        "value": 0.1404,
+        "source": "relicSub",
+        "sourceId": "61214:6"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.02592,
+        "source": "relicSub",
+        "sourceId": "61214:8"
+      },
+      {
+        "propertyType": "CriticalDamageBase",
+        "value": 0.1296000016,
+        "source": "relicSub",
+        "sourceId": "61214:9"
+      },
+      {
+        "propertyType": "AttackAddedRatio",
+        "value": 0.43200000000000005,
+        "source": "relicMain",
+        "sourceId": "63175:2"
+      },
+      {
+        "propertyType": "HPDelta",
+        "value": 114.31138500000002,
+        "source": "relicSub",
+        "sourceId": "63175:1"
+      },
+      {
+        "propertyType": "DefenceDelta",
+        "value": 19.051896,
+        "source": "relicSub",
+        "sourceId": "63175:3"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.0777600046,
+        "source": "relicSub",
+        "sourceId": "63175:4"
+      },
+      {
+        "propertyType": "StatusResistanceBase",
+        "value": 0.1123200066,
+        "source": "relicSub",
+        "sourceId": "63175:11"
+      },
+      {
+        "propertyType": "AttackAddedRatio",
+        "value": 0.43200000000000005,
+        "source": "relicMain",
+        "sourceId": "63176:4"
+      },
+      {
+        "propertyType": "DefenceDelta",
+        "value": 19.051896,
+        "source": "relicSub",
+        "sourceId": "63176:3"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.08640000519999999,
+        "source": "relicSub",
+        "sourceId": "63176:4"
+      },
+      {
+        "propertyType": "DefenceAddedRatio",
+        "value": 0.10800000000000001,
+        "source": "relicSub",
+        "sourceId": "63176:6"
+      },
+      {
+        "propertyType": "StatusResistanceBase",
+        "value": 0.12528000749999998,
+        "source": "relicSub",
+        "sourceId": "63176:11"
+      },
+      {
+        "propertyType": "SpeedAddedRatio",
+        "value": 0.06,
+        "source": "relicSet",
+        "sourceId": "121:2"
+      },
+      {
+        "propertyType": "SPRatioBase",
+        "value": 0.05,
+        "source": "relicSet",
+        "sourceId": "317:2"
+      },
+      {
+        "propertyType": "WindAddedRatio",
+        "value": 0.032,
+        "source": "trace",
+        "sourceId": "1412201"
+      },
+      {
+        "propertyType": "AttackAddedRatio",
+        "value": 0.04,
+        "source": "trace",
+        "sourceId": "1412202"
+      },
+      {
+        "propertyType": "WindAddedRatio",
+        "value": 0.032,
+        "source": "trace",
+        "sourceId": "1412203"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.04,
+        "source": "trace",
+        "sourceId": "1412204"
+      },
+      {
+        "propertyType": "WindAddedRatio",
+        "value": 0.048,
+        "source": "trace",
+        "sourceId": "1412205"
+      },
+      {
+        "propertyType": "AttackAddedRatio",
+        "value": 0.06,
+        "source": "trace",
+        "sourceId": "1412206"
+      },
+      {
+        "propertyType": "WindAddedRatio",
+        "value": 0.048,
+        "source": "trace",
+        "sourceId": "1412207"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.06,
+        "source": "trace",
+        "sourceId": "1412208"
+      },
+      {
+        "propertyType": "AttackAddedRatio",
+        "value": 0.08,
+        "source": "trace",
+        "sourceId": "1412209"
+      },
+      {
+        "propertyType": "WindAddedRatio",
+        "value": 0.064,
+        "source": "trace",
+        "sourceId": "1412210"
+      }
+    ],
+    "white": {
+      "hp": 2232.24,
+      "atk": 1008.768,
+      "def": 852,
+      "spd": 99
+    },
+    "stats": {
+      "hp": 3887.372752944255,
+      "atk": 3715.778564800832,
+      "def": 1137.727507,
+      "spd": 114.14000000000001,
+      "crit_rate": 0.07592,
+      "crit_dmg": 0.8175200036,
+      "effect_hit": 0.11664000690000001,
+      "effect_res": 0.2764800164,
+      "sp_rate": 0.05,
+      "wind_dmg": 0.224
+    },
+    "lightCone": {
+      "id": 21046,
+      "rank": 1,
+      "level": 75,
+      "promotion": 6,
+      "name": "莫失莫忘",
+      "params": [
+        0.16,
+        0.16
+      ]
+    }
+  },
+  "skills": {
+    "skill": {
+      "id": 141202,
+      "name": "升变，士皆可帅",
+      "description": "使指定我方单体角色获得【军功】并使刻律德菈获得<unbreak>#2[i]</unbreak>点充能。充能上限<unbreak>#3[i]</unbreak>点。当充能达到<unbreak>#4[i]</unbreak>点时，自动使角色的【军功】升级为【爵位】并解除其<u>控制类负面状态</u>。持有【爵位】的角色被视为同时持有【军功】。持有【爵位】的角色造成的战技伤害的暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>、全属性<u>抗性穿透</u>提高<color=#f29e38ff><unbreak>#5[f1]%</unbreak></color>，对敌方目标施放战技时触发<u>奇袭</u>。<u>奇袭</u>结束后，消耗<unbreak>#4[i]</unbreak>点充能使【爵位】变回【军功】。",
+      "level": 1,
+      "params": [
+        0.36,
+        1,
+        8,
+        6,
+        0.08
+      ],
+      "toughness": [
+        0,
+        0,
+        0
+      ],
+      "energy": 30,
+      "energyRatio": 0.5,
+      "cost": 1,
+      "attackType": "BPSkill",
+      "element": "wind"
+    }
+  },
+  "traces": [
+    {
+      "pointId": "1412001",
+      "rawLevel": 3
+    },
+    {
+      "pointId": "1412002",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412003",
+      "rawLevel": 10
+    },
+    {
+      "pointId": "1412004",
+      "rawLevel": 10
+    },
+    {
+      "pointId": "1412007",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412101",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412102",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412103",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412201",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412202",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412203",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412204",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412205",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412206",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412207",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412208",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412209",
+      "rawLevel": 1
+    },
+    {
+      "pointId": "1412210",
+      "rawLevel": 1
+    }
+  ]
+}

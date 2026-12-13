@@ -1,3 +1,4 @@
+import { verifiedBuild } from '../progression.js';
 import { ProfileRegistry } from '../composition.js';
 import type { ServantData } from '../scene-types.js';
 import { archerOpening, archerPassive, archerProfile } from './allies/archer.js';
@@ -46,4 +47,4 @@ export const profileRegistry = new ProfileRegistry([
     entryParts: (choice, data) => choice.kind === 'technique'
       ? [{ phase: 'enter', priority: -80, steps: cyreneTechnique(data) }] : undefined,
     passive: (data, servant) => cyrenePassive(data, requireServant(servant, data.id)) },
-]);
+], verifiedBuild);

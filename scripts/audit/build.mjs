@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { BattleRuntime, composeBuild, composeScenario, profileRegistry } from '../../dist/headless/index.js';
 import { createEnemyProfiles, enemyDefinition } from '../../dist/headless/battle/profiles/enemies.js';
+import lowDragon from '../../src/battle/data/castorice-75.json' with { type: 'json' };
 import a from '../../src/battle/data/wave-one.json' with { type: 'json' };
 import b from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
 import runtime from '../../../HSR-Database/src/lib/generated/runtime/player.json' with { type: 'json' };
@@ -61,7 +62,8 @@ function rebuild(base, change = {}) {
   }
   return p;
 }
-const member = (build, index = 0) => ({ build, slot: index + 1, servant: b.servants[build.id] });
+const member = (build, index = 0) => ({ build, slot: index + 1, servant: build.id === 'castorice' && build.level === 75
+  ? { ...b.servants[build.id], ...lowDragon.servant } : b.servants[build.id] });
 const compose = p => composeBuild(profileRegistry, member(p));
 for (const p of Object.values(players)) {
   const copy = rebuild(p);
@@ -158,11 +160,11 @@ for (const p of [skill1, cases.none, cases.one, cases.pair, cases.four, cases.mi
 }
 // Malformed snapshots below are deliberately isolated from legal variants.
 const stale = { ...cerydra, level: 75, lightCone: { ...cerydra.lightCone, level: 75, rank: 1 } };
-console.log('BUILD-002 HP stale vs normalized', compose(stale).entity.stats.hp.white, compose(cases.lower).entity.stats.hp.white);
-console.log('BUILD-002 same TID, stale vs normalized',
-  compose({ ...cerydra, relics: cases.alternate.relics }).entity.stats.atk.convertible,
-  compose(cases.alternate).entity.stats.atk.convertible);
-for (const p of [{ ...cerydra, level: 81 }, { ...cerydra, relicSets: cerydra.relicSets.map(s => ({ ...s, bonuses: [] })) }])
-  console.log('accepted malformed snapshot', p.level, compose(p).profiles[0].behaviors.map(x => x.id));
+for (const p of [stale, { ...cerydra, relics: cases.alternate.relics }, { ...cerydra, level: 81 },
+  { ...cerydra, relicSets: cerydra.relicSets.map(s => ({ ...s, bonuses: [] })) }])
+  assert.throws(() => compose(p), /养成快照/);
+assert.equal(compose(cases.lower).entity.stats.hp.white, 2232.24);
+assert.equal(compose(cases.alternate).entity.stats.atk.convertible, cases.alternate.stats.atk);
+console.log('BUILD-002 stale snapshots rejected, regenerated variants accepted');
 assert.throws(() => compose({ ...cerydra, eidolon: 1 }), /尚未支持/);
 assert.throws(() => compose({ ...cerydra, relics: [cerydra.relics[0], cerydra.relics[0]] }), /重复/);

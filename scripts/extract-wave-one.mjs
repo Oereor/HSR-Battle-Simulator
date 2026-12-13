@@ -521,6 +521,26 @@ for (const [key, expected] of Object.entries(pinned)) {
   if (key === 'composition' || key === 'losslessJson' || (key === 'snapshotSha256' && args.input)) continue;
   assert.equal(payload.provenance[key], expected, `/provenance/${key} differs from scripts/scenario.lock.json`);
 }
+if (!args.input) {
+  const skillPoints = Object.fromEntries(players.map(player => [player.avatarId,
+    player.traces.filter(t => runtime.traces[t.pointId]?.skillIds.length).map(t => t.pointId)]));
+  await verifyOrWrite(join(dataRoot, args.scenario + '-skill-points.json'), skillPoints);
+}
+const delta = (base, next) => Object.fromEntries(Object.entries(next)
+  .filter(([key, value]) => JSON.stringify(base[key]) !== JSON.stringify(value)));
+if (!remembrance && !args.input) {
+  const identity = team.find(item => item.id === 'cerydra');
+  const build = selectedBuilds.get(identity.id);
+  const base = players.find(item => item.id === identity.id);
+  const lower = normalizePlayer(identity, { ...build, level: 75,
+    lightCone: { ...build.lightCone, level: 75, superimposition: 1 } });
+  const skill = normalizePlayer(identity, { ...build, traces: build.traces.map(trace =>
+    trace.pointId === '1412002' ? { ...trace, rawLevel: 1 } : trace) });
+  await verifyOrWrite(join(dataRoot, 'progression.json'), {
+    snapshotSha256: payload.provenance.snapshotSha256, avatarId: identity.avatarId,
+    lower: delta(base, lower), skills: delta(base.skills, skill.skills), traces: skill.traces,
+  });
+}
 if (remembrance && !args.input) {
   // Recompute the audit variant from the raw build. Store only fields that differ
   // from the pinned player and servant, including any level-dependent parameters.
@@ -528,8 +548,6 @@ if (remembrance && !args.input) {
   const build = { ...selectedBuilds.get(identity.id), level: 75 };
   const player = normalizePlayer(identity, build);
   const servant = servantData(player, identity.servant, identity.servantId, build);
-  const delta = (base, next) => Object.fromEntries(Object.entries(next)
-    .filter(([key, value]) => JSON.stringify(base[key]) !== JSON.stringify(value)));
   await verifyOrWrite(join(dataRoot, 'castorice-75.json'), {
     snapshotSha256: payload.provenance.snapshotSha256,
     player: delta(players.find(item => item.id === player.id), player),

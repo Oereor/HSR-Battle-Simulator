@@ -53,6 +53,7 @@ export interface RelicInstance {
 }
 
 export interface ServantData {
+  readonly level?: number;
   readonly id: string;
   readonly servantId: number;
   readonly hpInherit?: unknown;

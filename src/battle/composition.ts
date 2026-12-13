@@ -25,7 +25,8 @@ export interface CharacterDefinition {
 export class ProfileRegistry {
   private readonly characters = new Map<string, CharacterDefinition>();
 
-  constructor(definitions: readonly CharacterDefinition[]) {
+  constructor(definitions: readonly CharacterDefinition[],
+    readonly verify?: (build: PlayerData, servant?: ServantData) => PlayerData) {
     for (const definition of definitions) {
       const key = `${definition.avatarId}/${definition.form}`;
       if (this.characters.has(key)) throw new Error(`重复角色定义 ${key}`);
@@ -117,9 +118,10 @@ export function composeBuild(registry: ProfileRegistry, input: PartyMember, worl
   }
   // Profiles capture build and servant data before a runtime exists.
   const member = structuredClone(input);
-  const data = normalizedBuild(member.build);
-  validateBuild(data);
-  const definition = registry.character(data);
+  const normalized = normalizedBuild(member.build);
+  validateBuild(normalized);
+  const definition = registry.character(normalized);
+  const data = registry.verify?.(normalized, member.servant) ?? normalized;
   const equipment = composeEquipment(data);
   const profiles = definition.profiles(data, member.servant, worldLevel);
   if (!profiles.some(profile => profile.id === data.id)) throw new Error(`角色 Profile 缺失 ${data.id}`);
