@@ -225,7 +225,7 @@ async function main() {
     ? probeBranches(engine, definition, battle, branchBudget, branchOperations, branchExamples)
     : undefined;
   const primary = engine.projectSimulationPoints(battle);
-  const report = engine.compareObservations(observations, primary, branches?.traces, { sharedPrefixThrough: primary.at(-1)?.trace,
+  const report = engine.compareObservations(observations, primary, branches?.traces, { searchIncomplete: Boolean(branches?.summary.pending || branches?.summary.blocked),
     interruptionPts: interruption?.pts, alternativeInterruptionPts: branches?.interruptionPts });
   const outReplay = values['out-replay'];
   if (outReplay && !interruption && status !== 'blocked') {
@@ -274,6 +274,7 @@ function printReport(report, { json, strict }) {
     for (const entry of steered ?? []) {
       console.log(`按录像指定敌方技能 ${entry.actor} · ${entry.selected} · PTS ${entry.pts} · 默认选项 ${entry.aiOptions.join('、')}`);
     }
+    if (report.joint) console.log(`联合验证 · ${report.joint} · 共同候选 ${report.witnesses.length}`);
     if (report.branches) {
       const { explored, completed, pending, blocked, incompatibleOperations, steered: branchSteering, interruptions } = report.branches;
       console.log(`随机分支 · 执行选择 ${explored} · 完成 ${completed} · 待查 ${pending} · 阻塞 ${blocked} · 后续操作不相容 ${incompatibleOperations}`);

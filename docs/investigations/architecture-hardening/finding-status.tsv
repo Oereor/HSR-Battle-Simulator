@@ -4,7 +4,7 @@ SCOPE-001	军功将施技绑定可复制性	Pending	3	-	profiles/allies/cerydra.
 EQUIP-001	虹光附伤限小伊卡	Pending	4	4	profiles/equipment.ts	长夜月E0 #324扣血#421无附伤	未运行	-	无
 EQUIP-002	同类虹光易伤叠加	Pending	5	5	profiles/equipment.ts	风堇长夜月同穿虹光	未运行	-	无
 EQUIP-003	死龙焰息没有触发虹光易伤	Pending	3	4	profiles/allies/castorice.ts	秘技开怪焰息#49无易伤	未运行	-	无
-VERIFY-001	互斥随机路径联合误判	Pending	1	-	verification.ts	天马3584163狮鹫4038068互换次序	未运行	-	无
+VERIFY-001	互斥随机路径联合误判	Implemented	1	-	verification.ts	天马3584163狮鹫4038068互换次序	双路径红绿测试	-	无
 VERIFY-002	回放信任调用方版本	Pending	9	-	runtime.ts	B初始点3改2保留版本	未运行	-	BUILD-002
 BUILD-002	预计算贡献可能过期	Pending	9	-	composition.ts	75级白值2310.84对2232.24	未运行	-	无
 RUNTIME-001	外部引用污染历史	Pending	9	-	state.ts	n从1改9，重读9	未运行	-	无

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BattleRuntime } from '../../src/battle/runtime.js';
-import { createWaveOneDefinition } from '../../src/battle/scene.js';
+import { createScenarioDefinition, createWaveOneDefinition } from '../../src/battle/scene.js';
 import { compareObservations, projectSimulationPoints } from '../../src/battle/verification.js';
 import type { GameObservation, SimulationPoint } from '../../src/battle/verification.js';
 
@@ -55,6 +55,41 @@ describe('video observation comparison', () => {
     expect(report.firstDivergence).toMatchObject({ id: 'diverges', actual: 6, trace: 10 });
   });
 
+  it('rejects the mutually exclusive griffin and unicorn HP readings in either order', () => {
+    const branch = (target: string) => {
+      const battle = new BattleRuntime(createScenarioDefinition('remembrance-moc'), { mode: 'observed', seed: 1 });
+      for (const selected of ['natural:7', target, 'unicorn']) battle.submit(battle.advance().window!.id, selected);
+      return projectSimulationPoints(battle);
+    };
+    const primary = branch('griffin');
+    const alternative = branch('unicorn');
+    const hp = (entity: string, value: number) => ({
+      metric: 'hp', entity, comparison: { kind: 'display', format: 'integerTruncated', value },
+    } as const);
+    const readings = [hp('unicorn', 3584163), hp('griffin', 4038068)];
+    for (const metrics of [readings, readings.toReversed()]) {
+      const facts = observation('impossible', 1, metrics, { wave: 1, boundary: 'turnEnded', actor: 'evernight:evey:1' });
+      for (const path of [primary, alternative]) expect(compareObservations([facts], path).counts.mismatched).toBe(1);
+      expect(compareObservations([facts], primary, [alternative])).toMatchObject({
+        counts: { mismatched: 1 }, joint: 'incompatible', witnesses: [],
+      });
+      expect(compareObservations([facts], primary, [alternative], { searchIncomplete: true }).joint).toBe('incomplete');
+    }
+  });
+
+  it('keeps incomplete evidence distinct from a witness or a contradiction', () => {
+    const facts = observation('partial', 1, [
+      { metric: 'skillPoints', comparison: { kind: 'exact', value: 5 } },
+      { metric: 'energy', comparison: { kind: 'unknown', reason: '遮挡' } },
+    ]);
+    const partial = { ...opening, metrics: [] };
+    expect(compareObservations([facts], [opening], [[partial]]).joint).toBe('unresolved');
+    const complete = { ...opening, metrics: [{ metric: 'skillPoints', value: 5 }] };
+    expect(compareObservations([facts], [opening], [[partial], [complete]])).toMatchObject({
+      joint: 'alternative', witnesses: [2], counts: { insufficientEvidence: 1 },
+    });
+  });
+
   it('requires a common surviving random branch across the observed prefix', () => {
     const facts = observation('joint', 1, [
       { metric: 'read1', comparison: { kind: 'exact', value: 1 } },
@@ -66,6 +101,9 @@ describe('video observation comparison', () => {
     const report = compareObservations([facts], [point(0, 0)], [[point(1, 0)], [point(0, 1)]]);
     expect(report.results.map(({ outcome }) => outcome)).toEqual(['compatibleRandomBranch', 'mismatched']);
     expect(report.firstDivergence?.metric).toBe('read2');
+    expect(compareObservations([facts], [point(1, 0)], [[point(1, 1)]])).toMatchObject({
+      joint: 'alternative', witnesses: [1],
+    });
   });
 
   it('only reports compatibility beyond the primary trace if a legal branch reaches and matches the anchor', () => {

@@ -75,6 +75,8 @@ interface ObservationResult {
 }
 
 export interface VerificationReport {
+  readonly joint: 'primary' | 'alternative' | 'incompatible' | 'incomplete' | 'unresolved';
+  readonly witnesses: readonly number[]; // 0 = primary, alternatives are one-based
   readonly counts: Readonly<Record<ObservationOutcome, number>>;
   readonly results: readonly ObservationResult[];
   readonly firstDivergence?: ObservationResult;
@@ -131,16 +133,19 @@ function pointLocation(point: SimulationPoint) {
 /** Alternative traces must be independently executed legal branches from the same scenario and input prefix. */
 export function compareObservations(observations: readonly GameObservation[], points: readonly SimulationPoint[],
   alternatives: readonly (readonly SimulationPoint[])[] = [], {
-    sharedPrefixThrough = -1, interruptionPts = Infinity, alternativeInterruptionPts = [],
-  }: { sharedPrefixThrough?: number; interruptionPts?: number; alternativeInterruptionPts?: readonly (number | undefined)[] } = {}): VerificationReport {
+    searchIncomplete = false, interruptionPts = Infinity, alternativeInterruptionPts = [],
+  }: { searchIncomplete?: boolean; sharedPrefixThrough?: number; interruptionPts?: number; alternativeInterruptionPts?: readonly (number | undefined)[] } = {}): VerificationReport {
   const results: ObservationResult[] = [];
   const counts = Object.fromEntries(outcomes.map(outcome => [outcome, 0])) as Record<ObservationOutcome, number>;
-  let survivingBranches = alternatives.map((_, index) => index);
+  const paths = [points, ...alternatives];
+  const limits = [interruptionPts, ...alternativeInterruptionPts];
+  let candidates = paths.map((_, index) => index);
+  // A missing projection cannot witness a reading, but cannot disprove it either.
+  let possible = candidates;
   for (const observation of observations.toSorted((left, right) => left.evidence.pts - right.evidence.pts)) {
     const { pts } = observation.evidence;
-    const point = pts < interruptionPts ? findPoint(observation.anchor, points) : undefined;
-    const alternativePoints = alternatives.map((branch, index) => pts < (alternativeInterruptionPts[index] ?? Infinity)
-      ? findPoint(observation.anchor, branch) : undefined);
+    const locations = paths.map((path, index) => pts < (limits[index] ?? Infinity)
+      ? findPoint(observation.anchor, path) : undefined);
     for (const metric of observation.observations) {
       const { comparison } = metric;
       const base = { id: observation.id, evidence: observation.evidence, anchor: observation.anchor, ...metric };
@@ -148,31 +153,34 @@ export function compareObservations(observations: readonly GameObservation[], po
       if (comparison.kind === 'unknown') {
         result = { ...base, outcome: 'insufficientEvidence', reason: comparison.reason };
       } else {
-        const actual = point === undefined ? undefined : read(point, metric);
-        const matches = survivingBranches.filter(index => {
-          const candidate = alternativePoints[index];
-          const value = candidate === undefined ? undefined : read(candidate, metric);
-          return value !== undefined && agrees(comparison, value);
+        // Once the intersection is empty, subsequent results are local diagnostics only.
+        const local = candidates.length === 0;
+        const indices = local ? paths.map((_, index) => index) : candidates;
+        const available = paths.flatMap((_, index) => {
+          const point = locations[index];
+          const actual = point && read(point, metric);
+          return point && actual !== undefined ? [{ index, point, actual }] : [];
         });
-        if (point && actual !== undefined) {
-          if (point.trace > sharedPrefixThrough) survivingBranches = matches;
-          result = { ...base, ...pointLocation(point), actual, outcome: agrees(comparison, actual) ? 'matched'
-            : matches.length ? 'compatibleRandomBranch' : 'mismatched' };
-        } else if (matches.length) {
-          survivingBranches = matches;
-          const candidate = alternativePoints[matches[0]!]!;
-          result = { ...base, ...pointLocation(candidate), actual: read(candidate, metric)!, outcome: 'compatibleRandomBranch' };
-        } else if (point === undefined && survivingBranches.length > 0 && survivingBranches.every(index => {
-          const alternative = alternativePoints[index];
-          return alternative !== undefined && read(alternative, metric) !== undefined;
-        })) {
-          const candidate = alternativePoints[survivingBranches[0]!]!;
-          result = { ...base, ...pointLocation(candidate), actual: read(candidate, metric)!, outcome: 'mismatched',
-            reason: '已检查的相容分支均到达此检查点，读数均超出观测约束。' };
+        const contradicted = new Set(available.filter(({ actual }) => !agrees(comparison, actual)).map(({ index }) => index));
+        possible = possible.filter(index => !contradicted.has(index));
+        const eligible = new Set(indices);
+        const readings = available.filter(({ index }) => eligible.has(index));
+        const matches = readings.filter(({ actual }) => agrees(comparison, actual));
+        if (!local) candidates = matches.map(({ index }) => index);
+        const hit = matches[0];
+        if (hit) {
+          result = { ...base, ...pointLocation(hit.point), actual: hit.actual,
+            outcome: hit.index === 0 ? 'matched' : 'compatibleRandomBranch',
+            ...(local ? { reason: '仅单项相容，前缀无共同见证。' } : {}) };
+        } else if (readings.length && (readings.length === indices.length ||
+          (indices[0] === 0 && !locations[0] && readings.length === indices.length - 1))) {
+          const first = readings[0]!;
+          result = { ...base, ...pointLocation(first.point), actual: first.actual, outcome: 'mismatched',
+            reason: '已检查的候选均不满足此项约束。' };
         } else {
-          result = point === undefined
+          result = indices.some(i => !locations[i])
             ? { ...base, outcome: 'unaligned', reason: '缺少唯一的语义检查点' }
-            : { ...base, ...pointLocation(point), outcome: 'unsupportedMetric', reason: '该检查点未投影此读数' };
+            : { ...base, outcome: 'unsupportedMetric', reason: '该检查点未投影此读数' };
         }
       }
       counts[result.outcome]++;
@@ -181,7 +189,9 @@ export function compareObservations(observations: readonly GameObservation[], po
   }
   const firstDivergence = results.filter(({ outcome }) => outcome === 'mismatched')
     .toSorted((left, right) => left.trace! - right.trace! || left.evidence.pts - right.evidence.pts)[0];
-  return { results, counts, ...(firstDivergence ? { firstDivergence } : {}) };
+  const joint = candidates.length ? (candidates[0] === 0 ? 'primary' : 'alternative')
+    : searchIncomplete ? 'incomplete' : possible.length ? 'unresolved' : 'incompatible';
+  return { joint, witnesses: candidates, results, counts, ...(firstDivergence ? { firstDivergence } : {}) };
 }
 
 function snapshotMetrics(snapshot: BattleSnapshot): SimulationPoint['metrics'] {
