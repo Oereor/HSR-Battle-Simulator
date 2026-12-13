@@ -1,0 +1,39 @@
+机制	范围	证据	证据支持或待验证契约	当前实现	位置	差异	影响	反例或对照	可信度	归属	Finding
+长夜致死后写入隐藏状态	角色固有规则	Derived 真实402301001与合成对照	死亡清理后不得向失活持有者写入	死亡目标接收去重标记导致 blocked	profiles/allies/evernight.ts:220–235,state.ts:421	已确认缺陷	长夜月存活时长夜受致死攻击	B开场长夜1HP后狮鹫首技#238，对照3000HP	高	长夜月监听	RUNTIME-003
+军功将施技绑定可复制性	特定效果规则	Configured TextMap 14651042333626172421及9785709981285196115，Avatar_Cerydra_00_Ability:6467	普通持有者战技触发两项，奇袭另判	辅助战技无充能无回能	profiles/allies/cerydra.ts:62–70,196–199	已确认配置契约冲突	风堇花火等非复制战技	军功风堇#93–134无收益，Archer对照1和5	高	军功钩子	SCOPE-001
+虹光附伤限小伊卡	特定效果规则	Configured Equip33:229–325及文本11296160699581962516	装备者忆灵下一次合格攻击后按目标清账	长夜攻击不附伤不清账	profiles/equipment.ts:96,runtime.ts:923	已确认配置契约冲突	换穿虹光	长夜月E0 #324扣血#421无附伤	高	装备与攻击收束	EQUIP-001
+同类虹光易伤叠加	特定效果规则	Configured Equip33:1449–1475 Replace及文本11296160699581962516	同类不可叠加，S1有效18%	双S1叠成36%	profiles/equipment.ts:77,hit.ts:113	已确认配置契约冲突	同时多穿戴者	风堇长夜月同穿虹光	高	装备叠加	EQUIP-002
+死龙焰息没有触发虹光易伤	行动类别规则	Configured AvatarServantSkillConfig 1140702及Equip33:330–346	按配置忆灵技施放资格	内部skill不匹配servant-skill	profiles/allies/castorice.ts:330–331,profiles/equipment.ts:72	已确认配置契约冲突	遐蝶换穿虹光	秘技开怪焰息#49无易伤	高	技能分类与装备	EQUIP-003
+互斥随机路径联合误判	验收场景条件	Derived 互斥双读数顺序反转	同一存活候选满足全部前缀	主路径失配后可重新参与匹配	verification.ts:138–163	已确认缺陷	含完整主路径和备选的比较器调用	天马3584163狮鹫4038068互换次序	高	比较器	VERIFY-001
+回放信任调用方版本	验收场景条件	Derived 三输入重放	执行身份需要绑定有效输入	同版本变初始点仍能重放，缺seed预算可默认	runtime.ts:344–371,scene.ts:54–56,96–97	已确认契约风险	自建场景错误复用版本	B初始点3改2保留版本	高	定义生成端	VERIFY-002
+预计算贡献可能过期	验收场景条件	Derived Database合成对照	完整快照须一致或明确拒绝	身份过滤不重新推导数值	composition.ts:61–122	已确认输入风险	外部养成编辑与同TID换件	75级白值2310.84对2232.24	高	归一化器	BUILD-002
+外部引用污染历史	全局引擎规则	Derived JS别名实验	提交后历史固定	输入values可改变历史重读与双实例	state.ts:442–452,runtime.ts:195–265	已确认隔离风险	调用方修改只读输入	n从1改9，重读9	高	状态提交	RUNTIME-001
+德谬歌无差别扣时	特定效果规则	Configured buff-coverage:48，Derived 四时钟	需声明特殊时钟覆盖规则	所有持有且有时长的状态都减一	profiles/allies/cyrene.ts:393–400	工程不一致，游戏范围未决	外部计时或刚施加状态	外部时钟firstTurn99仍2变1	中	特殊时钟	RUNTIME-002
+普通清波不开放waveEnd	全局引擎规则	Derived fixedDamage对照，Confirmed 12517	窗口可达或显式取消	普通清波请求跨波滞留	runtime.ts:755–769,1108–1117,profiles/allies/castorice.ts:310	已确认契约风险	新增清波请求及治疗	预排回2能量，跨波仍queued	高	遭遇调度	RUNTIME-004
+场景承担进战回调顺序	行动类别规则	Confirmed 14183，Configured −81/−80	区分施放顺序与进战优先级	风堇固定末尾	scene.ts:78–103,composition.ts:148–170	架构局限，实机待判	换位及变更秘技	倒序两方案遐蝶10338对6202	中	开场调度	SCOPE-002
+阿哈外推无精度标识	关卡与场地规则	Confirmed 3749，Derived A种子#2514	标定范围可追踪	未知余额采用1.8	profiles/moc-turbulence.ts:86–112,scene.ts:101	已批准近似，诊断不足	未观测笑点及场景比较	自然25走1.8	高	场地与展示	SCOPE-003
+专属诗歌跨模块字符串协议	显式角色联动规则	Confirmed 13967，Derived 读写链	保留显式联动并固定载荷	自由键和可选values跨角色读写	profiles/allies/cyrene.ts:204–208,248–255,profiles/allies/evernight.ts:345	维护风险	变更协议可能静默失效	核查天空之诗写入ica-healing	中	诗歌协议	ARCH-001
+配装检查依赖相邻库HEAD	验收场景条件	Derived 内存逐路径比较	完整来源匹配	两套check失败	scripts/extract-wave-one.mjs:386,500	环境差异	本机再生成	a577af44对7c14aacf	高	提取器	BUILD-001
+普通开场能量	资源类别规则	Confirmed 14183	普通半能后行迹，特殊独立	默认半能可覆盖，特殊独立	composition.ts:113	吻合	开场	B长夜月120+70	高	装配与角色	—
+新蕊耗血	资源类别规则	Configured 遐蝶调查，Derived runtime.mjs	符合条件的友方实际损失	排除调整、上限、召唤者死亡，死龙另判	castorice.ts:161–174	合成一致	异源消耗	无关来源400	高	HP事实及遐蝶	—
+新蕊受疗	资源类别规则	Confirmed 10117，Derived runtime.mjs	行迹及单目标上限	名义量计入，技能或行动末清额度	castorice.ts:175–194	多次施技边界待核	跨来源治疗	1030使400到1430	中	遐蝶	—
+HP上限与消耗	全局引擎规则	Derived runtime.mjs及runtime-decisions	区分请求、实际、溢出及比例变化	独立类型和上下限	state.ts:132–184	所测一致	扣血与治疗	1000保1再治1030溢31	高	State	—
+召唤者死亡	实体类别规则	Configured entity-model:15	从属忆灵随主死亡	强制清除子生命	state.ts:170–184	所测一致	主人阵亡	20%锁血仍归零	高	实体生命周期	—
+忆灵受击能量	资源类别规则	Configured energy-and-resources	接收资格需逐类别确认	按hitEnergyToSummoner路由	hit.ts:139–146	不推及全部召唤物	受击	比较死亡段与存活段	中	资源路由	—
+长夜月忆质与回能	角色固有规则	Configured evernight-profile	自身和合格忆灵施技	自己或友方有summoner者	evernight.ts:340–344	未来非忆灵召唤风险	其他召唤类别	多忆灵组合见teams	中	角色与实体资格	—
+特殊行动对象	实体类别规则	Confirmed 7792	明确效果才改变战斗事件	中立事件独立调度	scene.ts:101–106,timeline.ts:122	未见胚芽死亡额外拉条	破胞分生	B 04:10.5	高	场地	—
+自然与额外回合	行动类别规则	Derived action-order及runtime.mjs	分离自然时间与附加行动	额外回合保留主人时钟	runtime.ts:1051–1150	所测一致	失效请求	s1退场仅s2执行	高	调度	—
+复制箭与原箭	行动类别规则	二手 runtime-decisions:63	复制免费，原箭才支付	copyable及copied展开	runtime.ts:639–681	保留	奇袭	A连发	高	技能执行	—
+龙息和引爆	行动类别规则	Confirmed 4766,12199,12313	连续喷吐分阶段，清波收束	延后Attack，逐喷十段	castorice.ts:282–331	保留分段	风堇E1	B清波第三喷	高	死龙与攻击收束	—
+跨波行动值	全局引擎规则	Confirmed 6913,12517	所有回合结束，单位重跑	空闲转波，友方重置	runtime.ts:1357–1387	阿哈保留未确认	续喷顺序	B约25 AV	中	Timeline	—
+轮次倒计时	关卡与场地规则	Confirmed 7513,7524	换波150后100，不触发即时演出	换波独立重置	timeline.ts:122	吻合	固定演出	B累计244.69697	高	关卡时钟	—
+风堇战技与大招	特定效果规则	Confirmed 9169	可治疗死龙，不选德谬歌	阵型目标筛选	hyacine.ts 治疗选择器	保留	治疗计数	B不可选目标	高	技能目标	—
+E1直达治疗	特定效果规则	Confirmed 10117,12313	德谬歌等攻击者可受疗	按attackEnded的actor	hyacine.ts:324–330	合理区别于群疗	不可选目标	B新蕊4到12	高	风堇	—
+累计治疗	角色固有规则	Confirmed 9818,13543	风堇与小伊卡，含溢出	按来源记录名义量	hyacine.ts:239	未见纳入死龙	小伊卡伤害	死龙引爆治疗排除	高	风堇	—
+单向同步	显式角色联动规则	Confirmed 10117	昔涟到德谬歌	hpChanged转syncHp	cyrene.ts:199–203	方向吻合	新蕊	德谬歌受疗不反向	高	昔涟	—
+昔涟赠诗	显式角色联动规则	Configured cyrene-profile	黄金裔专属，普通通用	按avatarId选取	cyrene.ts:235–256	刻律德菈明确未支持	混队	非黄金裔通用gift	高	昔涟	—
+幻相易伤	特定效果规则	Derived 共享函数	谜诡额外项取决于攻击者	命中、击破、展示共用定义	sparkle.ts:79–92,135–161	保留	条件易伤	切换谜诡比较	高	伤害投影	—
+盾与结界真伤	特定效果规则	Confirmed 8748,8944,12199	纯盾不触发，破盾溢出入本体	检查实际HP及待死亡	cyrene.ts:322,hit.ts	待死亡例外独立	亚婆离	第八代17486	高	命中与昔涟	—
+衰腐	特定效果规则	Confirmed 8477,8591	不可解除但自然过期	dispellable=false及lifetime	fallen.ts:146	吻合	风堇驱散	05:19	高	Modifier	—
+普通击破	全局引擎规则	二手 runtime-decisions:66	同段独立伤害及存活后续	击破伤害与后续分开	runtime.ts:956–980	未验证所有击破属性	印记与延迟死亡	A精英击破	中	break	—
+录像精度	验收场景条件	Confirmed 2923,13967	随机总伤与特定AV	B范围27条	observations.json:1228	下界含14需复核	范围比较	05:19	中	验证器	—
