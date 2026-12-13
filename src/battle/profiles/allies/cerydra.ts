@@ -193,10 +193,12 @@ export function cerydraProfile(cerydra: PlayerData): EntityProfile {
     },
   ], listeners: () => listeners(cerydra), skillUse: [{
     id: 'cerydra/military-merit',
-    before: (view, use) => use.category === 'basic' || use.copyable || counter(view, cerydra.id, 'raid') > 0
-      ? meritUse(view, cerydra, use.actor, use.copied) : [],
+    before(view, use) {
+      const type = use.gameplayType ?? use.category;
+      return type === 'basic' || type === 'skill' ? meritUse(view, cerydra, use.actor, use.copied) : [];
+    },
     copy(view, use) {
-      if (use.category !== 'skill' || counter(view, cerydra.id, 'raid') > 0 ||
+      if ((use.gameplayType ?? use.category) !== 'skill' || counter(view, cerydra.id, 'raid') > 0 ||
           !findModifier(view, cerydra.id, 'peerage', use.actor)) return undefined;
       return {
         label: '奇袭', begin: [{ kind: 'counter', entity: cerydra.id, key: 'raid', amount: 1, set: true }],

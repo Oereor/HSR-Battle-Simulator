@@ -52,7 +52,7 @@ function archerScenario(hyacineTechnique: boolean, recorded: boolean): BattleDef
     : [technique('sparkle'), ...(hyacineTechnique ? [technique('hyacine')] : []),
       technique('archer'), technique('cerydra', 'archer')];
   const version = [
-    'wave-one-11', ...(recorded ? ['recorded-opening'] : []),
+    'wave-one-12', ...(recorded ? ['recorded-opening'] : []),
     ...(hyacineTechnique ? [] : ['no-hyacine-technique']),
     data.provenance.upstreamCommit, data.provenance.snapshotSha256, data.provenance.mocSha256, data.provenance.playerRuntimeSha256,
   ].join(':');

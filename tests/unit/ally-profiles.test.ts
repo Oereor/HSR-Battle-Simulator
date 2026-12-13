@@ -321,3 +321,25 @@ describe('第一波我方 Profile', () => {
     expect(after.entities.find(({ definition }) => definition.id === data.summon.id)?.hp).toBe(0);
   });
 });
+
+it.each(['hyacine', 'sparkle'])('grants merit and energy without copying %s support skill', actor => {
+  const scene = createWaveOneDefinition();
+  const cerydra = data.players.find(player => player.id === 'cerydra')!;
+  const use: Step = { kind: 'skillUse', use: { actor, skill: 'support', category: 'skill',
+    execute: () => [{ kind: 'counter', entity: actor, key: 'uses', amount: 1 }] } };
+  const prepare: Step[] = [
+    { kind: 'compute', run: view => train(view, cerydra, actor) },
+    { kind: 'modifier', modifier: { id: 'test:peerage', source: 'cerydra', key: 'peerage', name: '爵位', holder: actor } },
+  ];
+  const run = (steps: Step[]) => {
+    const battle = new BattleRuntime({ ...scene, opening: [...prepare, ...steps] });
+    expect(battle.advance().diagnostic).toBeUndefined();
+    const snapshot = battle.checkpoint('checkpoint:system:opening')!.snapshot;
+    return (id: string) => snapshot.entities.find(e => e.definition.id === id)!;
+  };
+  const before = run([])('cerydra');
+  const after = run([use]);
+  expect(after(actor).counters.uses).toBe(1);
+  expect(after('cerydra').counters['military-charge']).toBe(before.counters['military-charge']! + 1);
+  expect(after('cerydra').energy - before.energy).toBe(5);
+});

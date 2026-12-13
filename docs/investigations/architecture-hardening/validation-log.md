@@ -26,3 +26,6 @@ pnpm install --frozen-lockfile、typecheck、lint、test（28 文件 281 项）�
 两个场景 node examples/wave-one.mjs --scenario <id> --seed 1 或 2 --auto --out 新文件，--auto --load 再导出，四组 SHA256 分别相同。
 node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40：wave-one-11，90 直接、26 仅单项随机相容、1 差异，首处 a-ica-first-skill-total 70.90080 s trace 969 计算 129093.24781212742。待查 2，无全段见证，不能断言随机空间无解。未改观测。
 同命令 remembrance-moc --branches 256：remembrance-26，31 直接、163 前缀相容、1 证据不足，0 差异，共同候选 1，完成 13、待查 3、后续操作不相容 4。两场景均 0 未支持和未对齐。
+
+## P3
+四个反例在原版失败，修复后三套 Profile 41/41。node scripts/audit/teams.mjs 证实风堇与花火从空收益变为充能 1、回能 5，Archer、遐蝶对照不变。A 可转移军功给辅助，升级 wave-one-12。首次全测 284/285，唯一失败是集成测试仍断言 v11。更新为明确要求 v12 并拒绝 v11，复跑 285/285。lint、typecheck 通过。A 指定敌技 40 和 B v26 strict 与 M1 相同。B 锁定配装未给遐蝶装备虹光。
