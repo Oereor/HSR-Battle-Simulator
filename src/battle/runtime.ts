@@ -51,6 +51,7 @@ interface AttackFrame {
   readonly context: ExecutionContext;
   readonly attack: Attack;
   readonly targets: Set<string>;
+  readonly claims: Set<string>;
   readonly entanglements: readonly string[];
   readonly hitOffset?: number;
   readonly pendingDefeats?: Map<string, string>;
@@ -554,7 +555,20 @@ export class BattleRuntime {
     const { fact, candidates } = this.dispatch;
     const candidate = candidates[this.dispatch.position++];
     if (!candidate) this.dispatch = undefined;
-    else if (candidate.active()) this.apply(fact.id, candidate.listener.run(fact, this.store.view()), fact.context);
+    else if (candidate.active()) {
+      const { listener } = candidate;
+      const effects = listener.run(fact, this.store.view());
+      const attack = fact.context?.attack;
+      if (effects.length && attack && listener.oncePerAttack) {
+        const frame = this.frames.findLast((item): item is AttackFrame => item.kind === 'attack' && item.id === attack);
+        if (!frame) throw new Error(`Attack accounting outside active frame: ${attack}`);
+        const { source, effect, target } = listener.oncePerAttack(fact);
+        const key = JSON.stringify([source, effect, target]);
+        if (frame.claims.has(key)) return true;
+        frame.claims.add(key);
+      }
+      this.apply(fact.id, effects, fact.context);
+    }
     return true;
   }
 
@@ -823,6 +837,7 @@ export class BattleRuntime {
         if (previous && previous.attack.actor !== attack.actor) throw new Error('分段攻击的行动者不一致');
         const current: AttackFrame = {
           kind: 'attack', id: previous?.id ?? `attack:${++this.id}`, label: attack.label, attack,
+          claims: previous?.claims ?? new Set(),
           position: 0, targetIndex: 0, targets: previous?.targets ?? new Set(), context: frame.context,
           entanglements: previous?.entanglements ?? this.store.view().modifiers
             .filter(({ breakEffect }) => breakEffect?.element === 'quantum').map(({ id }) => id),

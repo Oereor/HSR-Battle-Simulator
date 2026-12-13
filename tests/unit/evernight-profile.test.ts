@@ -122,3 +122,22 @@ it('applies the active Deliverer HP halo to the replacement Evey', () => {
   expect(boost).toHaveLength(1);
   expect(boost[0]!.amount).toBeCloseTo(hp.seed!.white! * 0.24);
 });
+
+it('isolates per-attack, per-target and per-event reactions across runtimes', () => {
+  const strike: Step = { kind: 'attack', attack: { actor: 'evernight', category: 'basic', element: 'ice',
+    label: 'multi', hits: [1, 2].map(() => ({ targets: ['enemy', 'second'], flat: 100, crit: false })) } };
+  const base = scenario(build, [strike, strike]);
+  const fixture: BattleDefinition = { ...base, entities: [...base.entities, { ...base.entities[1]!, id: 'second', slot: 2 }],
+    fieldListeners: ['attack', 'target', 'event'].map(key => ({
+      kind: 'hpChanged',
+      ...(key === 'event' ? {} : { oncePerAttack: (fact: Fact) => ({ source: 'evernight', effect: key,
+        ...(key === 'target' ? { target: fact.target! } : {}) }) }),
+      run: fact => fact.target === 'enemy' || fact.target === 'second'
+        ? [{ kind: 'counter', entity: 'evernight', key, amount: 1 }] : [],
+    })) };
+  for (const battle of [new BattleRuntime(fixture), new BattleRuntime(fixture)]) {
+    expect(battle.advance().diagnostic).toBeUndefined();
+    expect(battle.checkpoint('checkpoint:system:opening')!.snapshot.entities[0]!.counters)
+      .toMatchObject({ attack: 2, target: 4, event: 8 });
+  }
+});

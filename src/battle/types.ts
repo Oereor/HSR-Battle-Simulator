@@ -184,6 +184,8 @@ export interface HpChange {
 }
 
 export interface Listener {
+  /** Claim only nonempty reactions in this attack. Omit for per-event listeners. */
+  readonly oncePerAttack?: (event: Fact) => { source: string; effect: string; target?: string };
   readonly kind: Fact['kind'];
   readonly priority?: number;
   readonly run: (event: Fact, view: BattleView) => readonly Effect[];
