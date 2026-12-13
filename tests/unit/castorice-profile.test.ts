@@ -219,6 +219,17 @@ describe('遐蝶与死龙', () => {
     expect(warCries[0]?.lifetime?.turns).toBe(3);
   });
 
+  it('已提交的生死之诗缺少载荷时报告具体字段', () => {
+    const battle = new BattleRuntime(scenario([
+      { kind: 'modifier', modifier: { id: 'invalid', key: 'cyrene/castorice-poem', name: '生死',
+        source: data.id, holder: data.id, values: { capRatio: 2 } } },
+      ...castoriceEntry(data, servant, false),
+    ]));
+    const state = battle.advance();
+    expect(state.status).toBe('blocked');
+    expect(state.diagnostic).toContain('cyrene/castorice-poem/multiplierPerPercent');
+  });
+
   it('将昔涟诗篇许可的溢出新蕊按召唤时敌人数转入新一代死龙', () => {
     const battle = new BattleRuntime(scenario([
       ...castoriceEntry(data, servant, false),

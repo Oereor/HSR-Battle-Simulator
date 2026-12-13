@@ -35,3 +35,5 @@ M4 P9 检查点 814150e。11/15 Verified。下一单元 BUILD-002，详见 hando
 P9 BUILD-002 内置注册表绑定生成记录。下一项 VERIFY-002。
 
 P9 完成，13 项 Verified。8a73fd8 锁定养成，Schema 2 有效身份升级至 wave-one-15 / remembrance-30。下一单元 P10。
+
+P9 7668418。P10 ARCH-001 统一专属诗歌键、载荷与小伊卡累计治疗计数器，下一项 SCOPE-003。

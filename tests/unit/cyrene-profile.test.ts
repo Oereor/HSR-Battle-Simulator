@@ -158,7 +158,8 @@ it('adds Sky Poem stacks across Demiurge uses and spends one after Hyacine heals
     actor: spirit.id, skill: 'servant-skill', gameplayType: 'servant', category: 'extra', execute: () => [],
   } };
   const heal: Step = { kind: 'heal', source: healer.id, target: player.id, amount: 100 };
-  const fixture = scenario([use, use, use], [healer, spirit]);
+  const imitation = { ...unit('unrelated', 'ally', 5), avatarId: build.avatarId, summoner: healer.id };
+  const fixture = scenario([use, use, use], [healer, spirit, imitation]);
   const [profile] = hyacineProfiles(build, data.servants.hyacine as ServantData);
   const battle = new BattleRuntime({ ...fixture, profiles: fixture.profiles.map(entry => entry.id === healer.profile ? {
     ...profile!, skills: [{ id: 'test', name: '治疗测试', category: 'skill', plan: () => [heal] }],
@@ -167,6 +168,7 @@ it('adds Sky Poem stacks across Demiurge uses and spends one after Hyacine heals
     const state = nextChoice(battle);
     expect(state.diagnostic).toBeUndefined();
     expect(state.window?.actor).toBe(healer.id);
+    expect(state.modifiers.some(m => m.holder === imitation.id && m.key === 'cyrene/sky-poem')).toBe(false);
     expect(battle.inspectEntity(healer.id).effects).toContainEqual(expect.objectContaining({
       name: '献予「天空」之诗', stacks,
     }));

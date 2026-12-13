@@ -1,3 +1,4 @@
+import { lifePoem, nightPoem, skyPoem, skyBeneficiary, icaHealing, type PoemValues } from './poems.js';
 import type { SplitStatSeed } from '../../../stat/types.js';
 import type { PlayerData, ServantData, SkillData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, EntityState, Listener, Modifier, Step } from '../../types.js';
@@ -203,13 +204,13 @@ function listeners(data: PlayerData, servant: ServantData): readonly Listener[] 
     } },
     { kind: 'healed', run(event, view) {
       if (!event.actor || event.nominalAmount === undefined ||
-          !findModifier(view, data.id, 'cyrene/sky-poem', event.actor)) return [];
-      return [{ kind: 'counter', entity: event.actor, key: 'ica-healing',
+          !skyBeneficiary(entity(view, event.actor)) || !findModifier(view, data.id, skyPoem, event.actor)) return [];
+      return [{ kind: 'counter', entity: event.actor, key: icaHealing,
         amount: event.nominalAmount * param(servantRow(servant, '1141519'), 0) }];
     } },
     { kind: 'skillEnded', run(event, view) {
       if (!event.actor || (event.category !== 'ultimate' && event.category !== 'skill')) return [];
-      const sky = findModifier(view, data.id, 'cyrene/sky-poem', event.actor);
+      const sky = findModifier(view, data.id, skyPoem, event.actor);
       const effects: Effect[] = [];
       if (sky?.stacks) {
         effects.push(sky.stacks === 1 ? { kind: 'removeModifier', id: sky.id, reason: '天空之诗消耗' }
@@ -245,12 +246,12 @@ function gift(view: BattleView, data: PlayerData, servant: ServantData, target: 
   }
   const row = servantRow(servant, giftId);
   const name = row.name ?? giftId;
-  if (avatar === 1407) return [buff(view, data.id, 'cyrene/castorice-poem', name, target, [], {
+  if (avatar === 1407) return [buff(view, data.id, lifePoem, name, target, [], {
     values: { capRatio: param(row, 2), multiplierPerPercent: param(row, 1), sparseMultiplierPerPercent: param(row, 4),
-      sparseThreshold: param(row, 5) },
+      sparseThreshold: param(row, 5) } satisfies PoemValues<typeof lifePoem>,
   })];
-  if (avatar === 1413) return [buff(view, data.id, 'cyrene/evernight-poem', name, target, [], {
-    values: { servantDamage: param(row, 0), memoria: param(row, 1), critDamageRatio: param(row, 2) },
+  if (avatar === 1413) return [buff(view, data.id, nightPoem, name, target, [], {
+    values: { servantDamage: param(row, 0), memoria: param(row, 1), critDamageRatio: param(row, 2) } satisfies PoemValues<typeof nightPoem>,
   })];
   if (avatar === 1409) return [{ kind: 'energy', entity: target, amount: param(row, 1), source: data.id }];
   return [{ kind: 'unsupported', reason: `尚未支持昔涟联动 ${name}` }];
@@ -394,10 +395,10 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
       id: 'cyrene/demiurge-after-use',
       after(view, use, owner) {
         if (use.actor !== owner || use.gameplayType !== 'servant') return [];
-        return [...living(view, 'ally').filter(member => member.definition.avatarId === 1409).map(member => {
+        return [...living(view, 'ally').filter(skyBeneficiary).map(member => {
           const target = member.definition.id;
-          const stacks = (findModifier(view, data.id, 'cyrene/sky-poem', target)?.stacks ?? 0) + 2;
-          return buff(view, data.id, 'cyrene/sky-poem', '献予「天空」之诗', target, [], { stacks });
+          const stacks = (findModifier(view, data.id, skyPoem, target)?.stacks ?? 0) + 2;
+          return buff(view, data.id, skyPoem, '献予「天空」之诗', target, [], { stacks });
         })];
       },
     }],

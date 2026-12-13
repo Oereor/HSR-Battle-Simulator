@@ -1,3 +1,4 @@
+import { nightPoem, poemValues } from './poems.js';
 import { createStatSeedFromPropertyContributions } from '../../../stat/database-seed.js';
 import { formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
 import type { PlayerData, ServantData } from '../../scene-types.js';
@@ -14,7 +15,6 @@ const advanceUsed = 'evernight-threshold-advance';
 const thresholdGuard = 'evernight-threshold-guard';
 const previousTarget = 'evernight-previous-target';
 const sacrifice = 'evernight-sacrifice';
-const poemKey = 'cyrene/evernight-poem';
 const eveyAura = 'evey-damage-aura';
 
 function servantSkill(servant: ServantData, skillId: number) {
@@ -94,8 +94,7 @@ function skillCritChild(view: BattleView, data: PlayerData, holder: string, pare
   const owner = data.id;
   const key = 'evernight-shared-crit';
   const id = modifierId(view, owner, key, holder);
-  const ratio = (parent.values?.ratio ?? 0) + (view.modifiers.find(modifier =>
-    modifier.key === poemKey && modifier.holder === owner)?.values?.critDamageRatio ?? 0);
+  const ratio = (parent.values?.ratio ?? 0) + (poemValues(view, owner, nightPoem)?.critDamageRatio ?? 0);
   const bonus = parent.values?.bonus ?? 0;
   return buff(view, owner, key, '白昼悄然离去', holder, bonus ? [{ stat: 'crit_dmg', amount: bonus }] : [], {
     parent: parent.id, live: [{ id: `${id}/converted`, source: { entity: owner, effectId: key, instanceId: id },
@@ -193,7 +192,7 @@ function enhancedAttack(data: PlayerData, servant: ServantData, actor: string, t
       const before = counter(view, data.id, remembrance);
       const remaining = data.eidolon >= 6 ? Math.floor(before * rank(data, '141306', 0)) : 0;
       const speed = param(departure, 0) + Math.min(before, param(departure, 2)) * param(departure, 1);
-      const boosts = view.modifiers.find(modifier => modifier.key === poemKey && modifier.holder === data.id)?.values?.servantDamage ?? 0;
+      const boosts = poemValues(view, data.id, nightPoem)?.servantDamage ?? 0;
       const other = options(view, 'enemy').map(({ id }) => id).filter(id => id !== target);
       return [
         { kind: 'attack', attack: { actor, label: row.name ?? String(row.id), element: 'ice', category: 'skill',
@@ -252,7 +251,7 @@ function listeners(data: PlayerData, servant: ServantData): readonly Listener[] 
     } },
     { kind: 'modifierAdded', run(event, view) {
       const parent = findModifier(view, owner, sharedCrit, owner);
-      return parent && event.modifier?.key === poemKey && event.target === owner
+      return parent && event.modifier?.key === nightPoem && event.target === owner
         ? living(view, 'ally').filter(({ definition }) => definition.summoner)
           .map(({ definition }) => skillCritChild(view, data, definition.id, parent)) : [];
     } },
@@ -345,7 +344,7 @@ export function evernightProfiles(data: PlayerData, servant: ServantData): reado
       return [...gain(view, data, trace(data, '1413102', 0)),
         { kind: 'energy', entity: owner, ...(use.actor === owner ? {} : { source: use.actor }), amount: trace(data, '1413102', 3) }];
     } }, { id: 'evernight-cyrene-poem', after(view, use) {
-      const amount = view.modifiers.find(modifier => modifier.key === poemKey && modifier.holder === owner)?.values?.memoria;
+      const amount = poemValues(view, owner, nightPoem)?.memoria;
       return amount && use.actor === owner && (use.category === 'skill' || use.category === 'ultimate') ? gain(view, data, amount) : [];
     } }],
     hit({ attack: hit, target }, view) {

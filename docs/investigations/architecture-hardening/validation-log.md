@@ -71,3 +71,5 @@ P9 低等级。双 extract-wave-one --check、pnpm typecheck、lint、test 317/3
 P9 BUILD-002：新增十项拒绝测试先全红。修复后 composition 35/35，双 --check、audit/build.mjs、audit/teams.mjs 通过，刻律德菈 75 级 S1 重新生成白值 2232.24，旧 2310.84 与同 TID 换件旧贡献拒绝。审计脚本对照合法降级时同步传递已生成忆灵等级。原审计反例保留于 ba8ef72。
 
 P9 VERIFY-002：初始点 3 改 2 同版本首次执行前原测试失败，修改后点数、能量、站位、世界等级、敌方、后续波次、技能系数和秘技选择均可区分，改名与验证配置不影响身份。typecheck、lint、build:headless、vitest 332/332。v29 直接重放遭拒，277 项输入核对窗口和选项后提交，新建 .video-evidence/remembrance-v30-candidate.json 并重放相同，strict 194/0/1 退出 2。A v15 指定敌技 40 仍 90/26 单项/1，首差 trace 968，退出 1。
+
+P10 cyrene-profile、castorice-profile、evernight-profile 共 47/47。天空之诗从 6 到 4 层，每次治疗记录 172，不给相同 avatarId 的召唤体。生死之诗缺失倍率在消费时明确阻塞并提示字段。

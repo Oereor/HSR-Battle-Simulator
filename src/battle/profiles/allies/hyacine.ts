@@ -1,3 +1,4 @@
+import { icaHealing } from './poems.js';
 import { createStatSeedFromPropertyContributions } from '../../../stat/database-seed.js';
 import type { LiveContribution, StatKey } from '../../../stat/types.js';
 import { formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
@@ -128,7 +129,7 @@ function summon(data: PlayerData, servant: Servant): Step {
           panelEnergyMax: energyMax(data), hitEnergyToSummoner: true,
         } },
         ...(reserve > 0 ? [
-          { kind: 'counter' as const, entity: id, key: 'ica-healing', amount: reserve, set: true },
+          { kind: 'counter' as const, entity: id, key: icaHealing, amount: reserve, set: true },
           { kind: 'counter' as const, entity: data.id, key: 'ica-healing-reserve', amount: 0, set: true },
         ] : []),
       ] },
@@ -175,12 +176,12 @@ function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
   return [
     { kind: 'skillUse', use: { actor, skill: 'servant-skill', gameplayType: 'servant', category: 'extra', execute: view => {
       if (!entity(view, actor)?.hp) return [];
-      const cumulative = counter(view, data.id, 'ica-healing') + counter(view, actor, 'ica-healing');
+      const cumulative = counter(view, data.id, icaHealing) + counter(view, actor, icaHealing);
       const targets = options(view, 'enemy').map(target => target.id);
       return [
         { kind: 'batch', effects: [
-          { kind: 'counter', entity: data.id, key: 'ica-healing', amount: 0, set: true },
-          { kind: 'counter', entity: actor, key: 'ica-healing', amount: cumulative * (1 - param(row, 1)), set: true },
+          { kind: 'counter', entity: data.id, key: icaHealing, amount: 0, set: true },
+          { kind: 'counter', entity: actor, key: icaHealing, amount: cumulative * (1 - param(row, 1)), set: true },
         ] },
         { kind: 'attack', attack: { actor, label: row.name ?? '乌云乌云快走开！', category: 'extra',
           element: 'wind', deferDefeat: true, killEnergy: { recipient: data.id, baseAmount: 10 },
@@ -226,7 +227,7 @@ function healingListener(data: PlayerData, event: Fact, view: BattleView): Effec
   if (!event.actor || !event.target || event.nominalAmount === undefined) return [];
   const source = entity(view, event.actor);
   if (event.actor !== data.id && !(source?.definition.profile === 'ica' && source.definition.summoner === data.id)) return [];
-  const effects: Effect[] = [{ kind: 'counter', entity: event.actor, key: 'ica-healing', amount: event.nominalAmount }];
+  const effects: Effect[] = [{ kind: 'counter', entity: event.actor, key: icaHealing, amount: event.nominalAmount }];
   const spirit = ica(view, data);
   if (spirit) {
     const talent = skill(data, 'talent');
@@ -242,11 +243,11 @@ function healingListener(data: PlayerData, event: Fact, view: BattleView): Effec
 }
 
 function saveIcaHealing(view: BattleView, data: PlayerData, target: string): Effect[] {
-  const carried = counter(view, target, 'ica-healing');
+  const carried = counter(view, target, icaHealing);
   if (carried === 0) return [];
   return [
     { kind: 'counter', entity: data.id, key: 'ica-healing-reserve', amount: carried, set: true },
-    { kind: 'counter', entity: target, key: 'ica-healing', amount: 0, set: true },
+    { kind: 'counter', entity: target, key: icaHealing, amount: 0, set: true },
   ];
 }
 
@@ -353,7 +354,7 @@ export function hyacineProfiles(data: PlayerData, servant: Servant): EntityProfi
   }, { id: servant.id, substituteTurnAfter: 'servant', skills: [], inspection: (owner, subject, view) => owner === subject ? {
     resources: [{
       id: 'cumulative-healing', name: '累计治疗', holder: owner,
-      value: counter(view, data.id, 'ica-healing') + counter(view, owner, 'ica-healing'),
+      value: counter(view, data.id, icaHealing) + counter(view, owner, icaHealing),
       display: 'integer',
     }],
   } : {} }];

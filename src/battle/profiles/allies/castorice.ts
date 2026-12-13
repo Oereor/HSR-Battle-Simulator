@@ -1,3 +1,4 @@
+import { lifePoem, poemValues } from './poems.js';
 import type { EntityStatSeed } from '../../../stat/types.js';
 import { formationNeighbors, formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
 import type { PlayerData, ServantData, SkillData } from '../../scene-types.js';
@@ -15,7 +16,6 @@ const field = 'netherworld';
 const exploding = 'netherwing-exploding';
 const summonOverflow = 'netherwing-summon-overflow';
 const explosionBonus = 'netherwing-explosion-bonus';
-const poemKey = 'cyrene/castorice-poem';
 
 function servantSkill(servant: ServantData, id: string): SkillData {
   const row = servant.skills[id];
@@ -37,7 +37,7 @@ function newbudLimit(view: BattleView, worldLevel?: number): number | undefined 
 }
 
 function gainNewbud(view: BattleView, owner: string, amount: number, limit: number, source: string): Effect[] {
-  const poem = view.modifiers.find(modifier => modifier.holder === owner && modifier.key === poemKey)?.values;
+  const poem = poemValues(view, owner, lifePoem);
   const maxOverflow = Math.max(0, (poem?.capRatio ?? 1) - 1) * limit;
   const excess = Math.max(0, Math.min(maxOverflow - counter(view, owner, overflow), counter(view, owner, newbud) + amount - limit));
   return [
@@ -47,11 +47,11 @@ function gainNewbud(view: BattleView, owner: string, amount: number, limit: numb
 }
 
 function poemExplosionBonus(view: BattleView, owner: string): number {
-  const poem = view.modifiers.find(modifier => modifier.holder === owner && modifier.key === poemKey)?.values;
+  const poem = poemValues(view, owner, lifePoem);
   const percent = counter(view, owner, summonOverflow);
   if (!poem || percent === 0) return 0;
-  const sparse = options(view, 'enemy').length <= (poem.sparseThreshold ?? 0);
-  return percent * ((poem.multiplierPerPercent ?? 0) + (sparse ? poem.sparseMultiplierPerPercent ?? 0 : 0));
+  const sparse = options(view, 'enemy').length <= poem.sparseThreshold;
+  return percent * (poem.multiplierPerPercent + (sparse ? poem.sparseMultiplierPerPercent : 0));
 }
 
 function hpLoss(data: PlayerData, servant: ServantData, ratio: number): Step {
