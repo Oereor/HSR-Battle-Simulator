@@ -1,5 +1,5 @@
 ID	问题	状态	Phase	裁定	实现范围	回归场景	验证	提交	限制
-RUNTIME-003	长夜致死后写入隐藏状态	In Progress	2	1	profiles/allies/evernight.ts	B开场长夜1HP后狮鹫首技#238，对照3000HP	未运行	-	无
+RUNTIME-003	长夜致死后写入隐藏状态	Implemented	2	1	profiles/allies/evernight.ts	B开场长夜1HP后狮鹫首技#238，对照3000HP	未运行	-	无
 SCOPE-001	军功将施技绑定可复制性	Pending	3	-	profiles/allies/cerydra.ts	军功风堇#93–134无收益，Archer对照1和5	未运行	-	无
 EQUIP-001	虹光附伤限小伊卡	Pending	4	4	profiles/equipment.ts	长夜月E0 #324扣血#421无附伤	未运行	-	无
 EQUIP-002	同类虹光易伤叠加	Pending	5	5	profiles/equipment.ts	风堇长夜月同穿虹光	未运行	-	无

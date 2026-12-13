@@ -13,7 +13,6 @@ const hpCrit = 'evernight-hp-crit';
 const advanceUsed = 'evernight-threshold-advance';
 const thresholdGuard = 'evernight-threshold-guard';
 const previousTarget = 'evernight-previous-target';
-const lastDamage = 'evernight-last-attack-damage';
 const sacrifice = 'evernight-sacrifice';
 const poemKey = 'cyrene/evernight-poem';
 const eveyAura = 'evey-damage-aura';
@@ -217,24 +216,17 @@ function enhancedAttack(data: PlayerData, servant: ServantData, actor: string, t
 function listeners(data: PlayerData, servant: ServantData): readonly Listener[] {
   const owner = data.id;
   return [
-    { kind: 'hpChanged', run(event, view) {
-      if (!event.target || (event.amount ?? 0) >= 0 ||
-        event.hp?.kind === 'maxHp' || event.hp?.kind === 'adjustment' || event.hp?.kind === 'summonerDeath' ||
-        (event.target !== owner && entity(view, event.target)?.definition.summoner !== owner)) return [];
-      const attack = event.context?.attack;
-      const last = findModifier(view, owner, lastDamage, event.target);
-      const attackMarker = attack === undefined ? undefined : `${owner}/${lastDamage}/${event.target}/${attack}`;
-      if (attackMarker && last?.id === attackMarker) return [];
-      const talent = skill(data, 'talent');
-      return [...gain(view, data, param(talent, 0)), ...ownerPair(view, data).map(holder =>
-        buff(view, owner, hpCrit, '今夜与我同行', holder, [{ stat: 'crit_dmg', amount: param(talent, 1) }],
-          { lifetime: turnDuration(view, holder, param(talent, 2)) })),
-      ...(attackMarker ? [
-        ...(last ? [{ kind: 'removeModifier' as const, id: last.id, reason: 'attackChanged' }] : []),
-        { kind: 'modifier' as const, modifier: { id: attackMarker, key: lastDamage, name: '长夜月·攻击生命变化',
-          source: owner, holder: event.target, visible: false as const } },
-      ] : [])];
-    } },
+    { kind: 'hpChanged',
+      oncePerAttack: event => ({ source: owner, effect: remembrance, target: event.target! }),
+      run(event, view) {
+        if (!event.target || (event.amount ?? 0) >= 0 ||
+          event.hp?.kind === 'maxHp' || event.hp?.kind === 'adjustment' || event.hp?.kind === 'summonerDeath' ||
+          (event.target !== owner && entity(view, event.target)?.definition.summoner !== owner)) return [];
+        const talent = skill(data, 'talent');
+        return [...gain(view, data, param(talent, 0)), ...ownerPair(view, data).map(holder =>
+          buff(view, owner, hpCrit, '今夜与我同行', holder, [{ stat: 'crit_dmg', amount: param(talent, 1) }],
+            { lifetime: turnDuration(view, holder, param(talent, 2)) }))];
+      } },
     { kind: 'entitySpawned', run(event, view) {
       if (!event.target) return [];
       const unit = entity(view, event.target);

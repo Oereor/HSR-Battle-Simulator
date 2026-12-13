@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { createScenarioDefinition } from '../../src/battle/scene.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { createStatSeedFromPropertyContributions } from '../../src/stat/database-seed.js';
 import data from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
@@ -140,4 +141,36 @@ it('isolates per-attack, per-target and per-event reactions across runtimes', ()
     expect(battle.checkpoint('checkpoint:system:opening')!.snapshot.entities[0]!.counters)
       .toMatchObject({ attack: 2, target: 4, event: 8 });
   }
+});
+
+it.each([1, 3000])('awards E2 memoria once for Griffin 402301001 at %i HP', floor => {
+  const scene = createScenarioDefinition('remembrance-moc');
+  const griffin = scene.profiles.find(p => p.id === 'griffin')!.skills[0]!;
+  expect(String(griffin.id)).toBe('402301001');
+  const battle = new BattleRuntime({ ...scene, opening: [...scene.opening,
+    { kind: 'loseHp', source: evey, target: evey, amount: 10000, floor },
+    { kind: 'compute', run(view) {
+      expect(griffin.legal!(view, 'griffin')).toBe(true);
+      expect(griffin.targets!(view, 'griffin').some(x => x.id === evey)).toBe(true);
+      return griffin.plan(view, 'griffin', evey);
+    } }] }, { seed: 1 });
+  const state = battle.advance();
+  expect(state.status, state.diagnostic).toBe('waiting');
+  expect(state.entities.find(x => x.definition.id === evey)!.hp === 0).toBe(floor === 1);
+  expect(attackGains(battle)).toEqual([4]);
+});
+
+function attackGains(battle: BattleRuntime) {
+  return battle.history().filter(e => e.kind === 'event' && e.context.attack && e.label === 'resourceChanged')
+    .map(e => (e.detail as Fact).resource).filter(r => r?.key === 'memoria').map(r => r!.after - r!.before);
+}
+
+it.each([[100, 100], [100, 1_000_000], [1_000_000, 100]])('counts a two-hit attack once (%i, %i)', (a, b) => {
+  const battle = new BattleRuntime(scenario(build, [{ kind: 'attack', attack: {
+    actor: 'enemy', category: 'basic', label: 'probe', element: 'wind',
+    hits: [a, b].map(flat => ({ targets: [evey], flat, crit: false })),
+  } }]));
+  const state = battle.advance();
+  expect(state.diagnostic).toBeUndefined();
+  expect(attackGains(battle)).toEqual([4]);
 });

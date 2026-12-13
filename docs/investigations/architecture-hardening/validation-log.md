@@ -11,3 +11,9 @@ pnpm test 在起点通过 28 文件 273 项。node scripts/audit/verify.mjs 与�
 
 ## BUILD-001
 Node 24 下分别运行 node --experimental-transform-types scripts/extract-wave-one.mjs --scenario archer --check 及 remembrance，两者 Verified。相邻 HEAD a577af44。通过 git archive 从 scripts/scenario.lock.json 锁定的 7c14aacf 提取源码到一次性 dist 目录，生成物仍取自 --database 指定的本地仓库。首次隔离缺 lossless-json，按锁定 pnpm-lock 核验并解析 4.3.1 后复跑通过。--upstream 指定配置仓库。依赖 Git、tar 和本地生成产物。核心属性合成源码以 LF 归一后计算 SHA256。
+
+## P2
+node scripts/audit/runtime.mjs 在旧版 1 HP 正阳狮鹫 402301001 首技 #238 触发 Inactive modifier holder，3000 HP 对照正常。pnpm exec vitest run tests/unit/evernight-profile.test.ts 修复后 11/11，按资源 after-before 核验 E2 +4。首段或末段致死均只计一次。
+
+旧版 B --branches 256 为 31 一致、163 相容、1 证据不足，存在一个共同候选，待查 3。v25 strict 194 一致。v26 直接加载 v25 按预期拒绝。使用相同 seed/mode/budget 构建新 Runtime，每次 advance 核对 window.kind 和有序选项 ID，重新提交选择或终结技，共 278 次。新导出与重放再导出深度相等。未改旧文件。
+node scripts/verify-scenario.mjs remembrance-moc --steer-enemies --replay .video-evidence/remembrance-v26-candidate.json --strict 退出 2，194 一致、0 差异、1 首次窗口能量证据不足。新文件仅本地，SHA256 9be0b411b308311da0b1ea174577edc1cc95d755b940e331ed4014e149d66488。
