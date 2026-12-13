@@ -11,15 +11,15 @@ export interface OpeningPart {
 }
 
 export interface CharacterDefinition {
-  readonly entryParts?: (choice: OpeningChoice, build: PlayerData, servant?: ServantData) => readonly OpeningPart[] | undefined;
+  readonly entryParts?: (choice: OpeningChoice, build: PlayerData, servant?: ServantData, worldLevel?: number) => readonly OpeningPart[] | undefined;
   readonly avatarId: number;
   readonly form: number;
   readonly maxSupportedEidolon?: number;
-  readonly profiles: (build: PlayerData, servant: ServantData | undefined) => readonly EntityProfile[];
+  readonly profiles: (build: PlayerData, servant: ServantData | undefined, worldLevel?: number) => readonly EntityProfile[];
   readonly passive?: (build: PlayerData, servant: ServantData | undefined) => readonly Step[];
   readonly technique?: (build: PlayerData, servant: ServantData | undefined, target?: string) => readonly Step[];
   readonly attack?: (build: PlayerData, servant: ServantData | undefined) => readonly Step[];
-  readonly enter?: (build: PlayerData, servant: ServantData | undefined) => readonly Step[];
+  readonly enter?: (build: PlayerData, servant: ServantData | undefined, worldLevel?: number) => readonly Step[];
 }
 
 export class ProfileRegistry {
@@ -111,14 +111,17 @@ function validateBuild(build: PlayerData): void {
       build.lightCone.rank < 1 || build.lightCone.rank > 5)) throw new Error(`光锥叠影无效 ${build.id}`);
 }
 
-export function composeBuild(registry: ProfileRegistry, input: PartyMember) {
+export function composeBuild(registry: ProfileRegistry, input: PartyMember, worldLevel?: number) {
+  if (worldLevel !== undefined && (!Number.isSafeInteger(worldLevel) || worldLevel < 0 || worldLevel > 6)) {
+    throw new Error('均衡等级无效');
+  }
   // Profiles capture build and servant data before a runtime exists.
   const member = structuredClone(input);
   const data = normalizedBuild(member.build);
   validateBuild(data);
   const definition = registry.character(data);
   const equipment = composeEquipment(data);
-  const profiles = definition.profiles(data, member.servant);
+  const profiles = definition.profiles(data, member.servant, worldLevel);
   if (!profiles.some(profile => profile.id === data.id)) throw new Error(`角色 Profile 缺失 ${data.id}`);
   const energy = data.energyMax === undefined ? {} : {
     energyMax: data.energyMax, initialEnergy: member.initialEnergy ?? data.energyMax / 2,
@@ -135,7 +138,7 @@ export function composeBuild(registry: ProfileRegistry, input: PartyMember) {
     switch (choice.kind) {
       case 'passive': return definition.passive?.(data, member.servant) ?? [];
       case 'equipment': return equipment.flatMap(behavior => behavior.opening ?? []);
-      case 'entry': return definition.enter?.(data, member.servant) ?? [];
+      case 'entry': return definition.enter?.(data, member.servant, worldLevel) ?? [];
       case 'technique':
         if (definition.technique) return definition.technique(data, member.servant, choice.target);
         break;
@@ -146,7 +149,7 @@ export function composeBuild(registry: ProfileRegistry, input: PartyMember) {
     throw new Error(`尚未支持开场操作 ${data.id}／${choice.kind}`);
   }
   function entryParts(choice: OpeningChoice): readonly OpeningPart[] {
-    return definition.entryParts?.(choice, data, member.servant) ?? [{
+    return definition.entryParts?.(choice, data, member.servant, worldLevel) ?? [{
       phase: choice.kind === 'passive' || choice.kind === 'equipment' ? 'initialize' : 'enter',
       steps: openingSteps(choice),
     }];
@@ -170,7 +173,7 @@ export function composeScenario(registry: ProfileRegistry, scene: SceneCompositi
       duplicates.some(keys => new Set<number | string>(keys).size !== keys.length)) {
     throw new Error('编队角色或站位无效');
   }
-  const members = party.toSorted((a, b) => a.slot - b.slot).map(member => composeBuild(registry, member));
+  const members = party.toSorted((a, b) => a.slot - b.slot).map(member => composeBuild(registry, member, scene.worldLevel));
   const defaultOpening = members.flatMap(({ entity }): OpeningChoice[] => [
     { actor: entity.id, kind: 'passive' }, { actor: entity.id, kind: 'equipment' }, { actor: entity.id, kind: 'entry' },
   ]);

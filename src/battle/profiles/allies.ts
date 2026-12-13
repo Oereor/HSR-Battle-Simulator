@@ -28,11 +28,12 @@ export const profileRegistry = new ProfileRegistry([
     entryParts: (choice, data) => choice.kind === 'technique'
       ? [{ phase: 'enter', priority: -80, steps: hyacineOpening(data) }] : undefined,
     passive: hyacinePassive },
-  { avatarId: 1407, form: 0, maxSupportedEidolon: 0, profiles: (data, servant) => castoriceProfiles(data, requireServant(servant, data.id)),
-    enter: (data, servant) => castoriceEntry(data, requireServant(servant, data.id), false),
-    entryParts(choice, data, servant) {
+  { avatarId: 1407, form: 0, maxSupportedEidolon: 0,
+    profiles: (data, servant, worldLevel) => castoriceProfiles(data, requireServant(servant, data.id), worldLevel),
+    enter: (data, servant, worldLevel) => castoriceEntry(data, requireServant(servant, data.id), false, worldLevel),
+    entryParts(choice, data, servant, worldLevel) {
       if (choice.kind === 'technique') return [{ phase: 'start', steps: castoriceTechnique(data) }];
-      if (choice.kind === 'attack') return castoriceEntryParts(data, requireServant(servant, data.id), true);
+      if (choice.kind === 'attack') return castoriceEntryParts(data, requireServant(servant, data.id), true, worldLevel);
       return undefined;
     } },
   { avatarId: 1413, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => evernightProfiles(data, requireServant(servant, data.id)),

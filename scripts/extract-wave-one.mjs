@@ -244,11 +244,15 @@ try {
 }
 const { characters } = adaptEnkaProfile(decodeEnkaResponse(rawSnapshot));
 const selectedBuilds = new Map();
-const players = team.map((identity) => {
+const players = team.map(identity => {
+  const build = requireOne(characters, entry => Number(entry.avatarId) === identity.avatarId,
+    `Missing or ambiguous build ${identity.avatarId}`);
+  selectedBuilds.set(identity.id, build);
+  return normalizePlayer(identity, build);
+});
+
+function normalizePlayer(identity, build) {
   const { id, avatarId, name, coneId } = identity;
-  const build = requireOne(characters, (entry) => Number(entry.avatarId) === avatarId,
-    `Missing or ambiguous build ${avatarId}`);
-  selectedBuilds.set(id, build);
   const avatar = requireOne(avatars, (row) => row.AvatarID === avatarId, `Avatar ${avatarId}`);
   const form = build.enhancedId ?? 0;
   const active = form ? requireOne(tables.AvatarConfigEnhanced,
@@ -316,7 +320,7 @@ const players = team.map((identity) => {
     },
     relicSets: [...sets].map(([setId, count]) => setData(setId, count)),
   };
-});
+}
 
 const encounter = requireOne(
   requireOne(JSON.parse(mocFile.toString('utf8')).groups, (entry) => entry.groupId === groupId,
@@ -384,8 +388,7 @@ function stageSummon(id, owner, monsterId) {
   return enemyData(id, marker, eliteCandidate.id, marker.hp.phases[0].maxHp);
 }
 
-function servantData(player, id, servantId) {
-  const build = requireEntry(selectedBuilds.get(player.id), `Build ${player.id}`);
+function servantData(player, id, servantId, build = requireEntry(selectedBuilds.get(player.id), `Build ${player.id}`)) {
   const row = requireOne(tables.AvatarServantConfig, (entry) => entry.ServantID === servantId, `Servant ${servantId}`);
   return {
     id, servantId, name: localized(textMap, row.ServantName),
@@ -518,21 +521,40 @@ for (const [key, expected] of Object.entries(pinned)) {
   if (key === 'composition' || key === 'losslessJson' || (key === 'snapshotSha256' && args.input)) continue;
   assert.equal(payload.provenance[key], expected, `/provenance/${key} differs from scripts/scenario.lock.json`);
 }
-const output = `${JSON.stringify(payload, null, 2)}\n`;
-if (args.check) {
-  const existing = await readFile(outputPath, 'utf8');
-  if (existing !== output) {
-    function differences(a, b, path = '') {
-      if (a === b) return [];
-      if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return [path];
-      return [...new Set([...Object.keys(a), ...Object.keys(b)])]
-        .flatMap(key => differences(a[key], b[key], path + '/' + key));
+if (remembrance && !args.input) {
+  // Recompute the audit variant from the raw build. Store only fields that differ
+  // from the pinned player and servant, including any level-dependent parameters.
+  const identity = team.find(item => item.id === 'castorice');
+  const build = { ...selectedBuilds.get(identity.id), level: 75 };
+  const player = normalizePlayer(identity, build);
+  const servant = servantData(player, identity.servant, identity.servantId, build);
+  const delta = (base, next) => Object.fromEntries(Object.entries(next)
+    .filter(([key, value]) => JSON.stringify(base[key]) !== JSON.stringify(value)));
+  await verifyOrWrite(join(dataRoot, 'castorice-75.json'), {
+    snapshotSha256: payload.provenance.snapshotSha256,
+    player: delta(players.find(item => item.id === player.id), player),
+    servant: delta(payload.servants[player.id], servant),
+  });
+}
+await verifyOrWrite(outputPath, payload);
+
+async function verifyOrWrite(outputPath, payload) {
+  const output = `${JSON.stringify(payload, null, 2)}\n`;
+  if (args.check) {
+    const existing = await readFile(outputPath, 'utf8');
+    if (existing !== output) {
+      function differences(a, b, path = '') {
+        if (a === b) return [];
+        if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return [path];
+        return [...new Set([...Object.keys(a), ...Object.keys(b)])]
+          .flatMap(key => differences(a[key], b[key], path + '/' + key));
+      }
+      const paths = differences(JSON.parse(existing), JSON.parse(output));
+      assert.fail(`Generated ${args.scenario} differs at ${paths.slice(0, 30).join(', ') || 'byte formatting'}`);
     }
-    const paths = differences(JSON.parse(existing), JSON.parse(output));
-    assert.fail(`Generated ${args.scenario} differs at ${paths.slice(0, 30).join(', ') || 'byte formatting'}`);
+  } else {
+    await mkdir(dirname(outputPath), { recursive: true });
+    await writeFile(outputPath, output);
   }
-} else {
-  await mkdir(dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, output);
 }
 console.log(`${args.check ? 'Verified' : 'Extracted'} ${args.scenario} scenario fixture.`);

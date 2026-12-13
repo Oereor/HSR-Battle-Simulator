@@ -403,6 +403,7 @@ export interface EntityProfile extends ProfileBehavior {
 }
 
 export interface BattleDefinition {
+  readonly worldLevel?: number;
   readonly id: string;
   readonly version: string;
   readonly entities: readonly EntityDefinition[];

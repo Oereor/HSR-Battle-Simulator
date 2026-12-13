@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BattleRuntime, composeBuild, composeScenario, profileRegistry } from '../../src/index.js';
+import level75 from '../../src/battle/data/castorice-75.json' with { type: 'json' };
 import remembrance from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
 import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
 import type { OpeningChoice } from '../../src/battle/composition.js';
@@ -166,4 +167,31 @@ it('binds profile callbacks to an owned copy of the supplied build', () => {
   const technique = build.skills.technique!;
   (technique.params as number[])[2] = 99;
   expect(new BattleRuntime(definition).advance()).toEqual(expected);
+});
+
+describe('均衡等级与独立生成的 75 级养成', () => {
+  function start(worldLevel?: number) {
+    const original = remembrance.players.find(p => p.id === 'castorice')!;
+    const build = { ...original, ...level75.player } as PlayerData;
+    const servant = { ...remembrance.servants.castorice, ...level75.servant } as ServantData;
+    const definition = composeScenario(profileRegistry, {
+      id: 'world-level', version: '1', points: 3, pointLimit: 5,
+      ...(worldLevel === undefined ? {} : { worldLevel }),
+      party: [{ build, servant, slot: 1 }],
+      enemies: [enemyDefinition(scenario.enemies[0]!, 1)], enemyProfiles: createEnemyProfiles(scenario),
+    });
+    expect(definition.entities[0]!.stats.hp).toMatchObject({ white: 2844.576 });
+    return new BattleRuntime(definition).advance();
+  }
+
+  it.each([[4, 29882], [5, 34000]] as const)('均衡等级 %i 选择正确上限', (worldLevel, cap) => {
+    const state = start(worldLevel);
+    expect(state.status, state.diagnostic).toBe('waiting');
+    expect(state.entities.find(e => e.definition.id === 'castorice')!.counters.newbud).toBeCloseTo(cap * 0.3);
+  });
+
+  it('不为低等级队伍猜测均衡等级', () => {
+    expect(start().diagnostic).toMatch(/均衡等级/);
+    expect(() => start(-1)).toThrow(/均衡等级/);
+  });
 });

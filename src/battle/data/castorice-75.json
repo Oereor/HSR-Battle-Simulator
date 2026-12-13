@@ -1,0 +1,345 @@
+{
+  "snapshotSha256": "7363a288361423b5c2f92d23da1457e66c460dbddbb19449b5262b4fe383fed4",
+  "player": {
+    "level": 75,
+    "properties": [
+      {
+        "propertyType": "BaseHP",
+        "value": 1574.496,
+        "source": "avatar",
+        "sourceId": "1407"
+      },
+      {
+        "propertyType": "BaseAttack",
+        "value": 506.08799999999997,
+        "source": "avatar",
+        "sourceId": "1407"
+      },
+      {
+        "propertyType": "BaseDefence",
+        "value": 468.6,
+        "source": "avatar",
+        "sourceId": "1407"
+      },
+      {
+        "propertyType": "BaseSpeed",
+        "value": 95,
+        "source": "avatar",
+        "sourceId": "1407"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.05,
+        "source": "avatar",
+        "sourceId": "1407"
+      },
+      {
+        "propertyType": "CriticalDamageBase",
+        "value": 0.5,
+        "source": "avatar",
+        "sourceId": "1407"
+      },
+      {
+        "propertyType": "BaseHP",
+        "value": 1270.08,
+        "source": "lightCone",
+        "sourceId": "23040"
+      },
+      {
+        "propertyType": "BaseAttack",
+        "value": 529.2,
+        "source": "lightCone",
+        "sourceId": "23040"
+      },
+      {
+        "propertyType": "BaseDefence",
+        "value": 396.9,
+        "source": "lightCone",
+        "sourceId": "23040"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.3,
+        "source": "lightConeAbility",
+        "sourceId": "23040"
+      },
+      {
+        "propertyType": "HPDelta",
+        "value": 705.5999999999999,
+        "source": "relicMain",
+        "sourceId": "61241:1"
+      },
+      {
+        "propertyType": "DefenceDelta",
+        "value": 21.168773,
+        "source": "relicSub",
+        "sourceId": "61241:3"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.0777600046,
+        "source": "relicSub",
+        "sourceId": "61241:4"
+      },
+      {
+        "propertyType": "AttackAddedRatio",
+        "value": 0.0388800023,
+        "source": "relicSub",
+        "sourceId": "61241:5"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.1134000006,
+        "source": "relicSub",
+        "sourceId": "61241:8"
+      },
+      {
+        "propertyType": "AttackDelta",
+        "value": 352.79999999999995,
+        "source": "relicMain",
+        "sourceId": "61242:1"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.1512000089,
+        "source": "relicSub",
+        "sourceId": "61242:4"
+      },
+      {
+        "propertyType": "DefenceAddedRatio",
+        "value": 0.0432,
+        "source": "relicSub",
+        "sourceId": "61242:6"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.09072000079999999,
+        "source": "relicSub",
+        "sourceId": "61242:8"
+      },
+      {
+        "propertyType": "CriticalDamageBase",
+        "value": 0.0648000008,
+        "source": "relicSub",
+        "sourceId": "61242:9"
+      },
+      {
+        "propertyType": "CriticalDamageBase",
+        "value": 0.648,
+        "source": "relicMain",
+        "sourceId": "61243:5"
+      },
+      {
+        "propertyType": "HPDelta",
+        "value": 76.20759000000001,
+        "source": "relicSub",
+        "sourceId": "61243:1"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.10800000629999999,
+        "source": "relicSub",
+        "sourceId": "61243:4"
+      },
+      {
+        "propertyType": "AttackAddedRatio",
+        "value": 0.0734400043,
+        "source": "relicSub",
+        "sourceId": "61243:5"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.05184,
+        "source": "relicSub",
+        "sourceId": "61243:8"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.43200000000000005,
+        "source": "relicMain",
+        "sourceId": "61244:1"
+      },
+      {
+        "propertyType": "DefenceDelta",
+        "value": 35.986915,
+        "source": "relicSub",
+        "sourceId": "61244:3"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.11664000079999999,
+        "source": "relicSub",
+        "sourceId": "61244:8"
+      },
+      {
+        "propertyType": "CriticalDamageBase",
+        "value": 0.058320000399999995,
+        "source": "relicSub",
+        "sourceId": "61244:9"
+      },
+      {
+        "propertyType": "BreakDamageAddedRatioBase",
+        "value": 0.05184,
+        "source": "relicSub",
+        "sourceId": "61244:12"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.43200000000000005,
+        "source": "relicMain",
+        "sourceId": "63195:1"
+      },
+      {
+        "propertyType": "HPDelta",
+        "value": 80.44134500000001,
+        "source": "relicSub",
+        "sourceId": "63195:1"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.0648000008,
+        "source": "relicSub",
+        "sourceId": "63195:8"
+      },
+      {
+        "propertyType": "CriticalDamageBase",
+        "value": 0.1749600012,
+        "source": "relicSub",
+        "sourceId": "63195:9"
+      },
+      {
+        "propertyType": "BreakDamageAddedRatioBase",
+        "value": 0.10368,
+        "source": "relicSub",
+        "sourceId": "63195:12"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.43200000000000005,
+        "source": "relicMain",
+        "sourceId": "63196:3"
+      },
+      {
+        "propertyType": "HPDelta",
+        "value": 42.33755000000001,
+        "source": "relicSub",
+        "sourceId": "63196:1"
+      },
+      {
+        "propertyType": "DefenceDelta",
+        "value": 33.870038,
+        "source": "relicSub",
+        "sourceId": "63196:3"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.0324000004,
+        "source": "relicSub",
+        "sourceId": "63196:8"
+      },
+      {
+        "propertyType": "CriticalDamageBase",
+        "value": 0.23976000199999997,
+        "source": "relicSub",
+        "sourceId": "63196:9"
+      },
+      {
+        "propertyType": "QuantumAddedRatio",
+        "value": 0.1,
+        "source": "relicSet",
+        "sourceId": "124:2"
+      },
+      {
+        "propertyType": "SpeedAddedRatio",
+        "value": -0.08,
+        "source": "relicSet",
+        "sourceId": "124:4"
+      },
+      {
+        "propertyType": "HPAddedRatio",
+        "value": 0.12,
+        "source": "relicSet",
+        "sourceId": "319:2"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.026999999,
+        "source": "trace",
+        "sourceId": "1407201"
+      },
+      {
+        "propertyType": "QuantumAddedRatio",
+        "value": 0.032,
+        "source": "trace",
+        "sourceId": "1407202"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.026999999,
+        "source": "trace",
+        "sourceId": "1407203"
+      },
+      {
+        "propertyType": "CriticalDamageBase",
+        "value": 0.053,
+        "source": "trace",
+        "sourceId": "1407204"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.04,
+        "source": "trace",
+        "sourceId": "1407205"
+      },
+      {
+        "propertyType": "QuantumAddedRatio",
+        "value": 0.048,
+        "source": "trace",
+        "sourceId": "1407206"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.04,
+        "source": "trace",
+        "sourceId": "1407207"
+      },
+      {
+        "propertyType": "CriticalDamageBase",
+        "value": 0.08,
+        "source": "trace",
+        "sourceId": "1407208"
+      },
+      {
+        "propertyType": "QuantumAddedRatio",
+        "value": 0.064,
+        "source": "trace",
+        "sourceId": "1407209"
+      },
+      {
+        "propertyType": "CriticalChanceBase",
+        "value": 0.053,
+        "source": "trace",
+        "sourceId": "1407210"
+      }
+    ],
+    "white": {
+      "hp": 2844.576,
+      "atk": 1035.288,
+      "def": 865.5,
+      "spd": 95
+    },
+    "stats": {
+      "hp": 9588.963286282604,
+      "atk": 1504.3715549929009,
+      "def": 993.9153259999999,
+      "spd": 87.4,
+      "crit_rate": 0.7068000014000001,
+      "crit_dmg": 1.8188400044,
+      "break_dmg": 0.15552,
+      "quantum_dmg": 0.244
+    }
+  },
+  "servant": {
+    "level": 75
+  }
+}
