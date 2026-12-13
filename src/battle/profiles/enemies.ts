@@ -1,3 +1,4 @@
+import { inputFingerprint } from '../replay-identity.js';
 import type { StatSeed } from '../../stat/types.js';
 import { effectProbability } from '../break.js';
 import {
@@ -587,15 +588,17 @@ function eagleProfile(data: EnemyData): EntityProfile {
 }
 
 export function createEnemyProfiles(data: WaveOneData): readonly EntityProfile[] {
+  data = { ...data, enemies: structuredClone(data.enemies), summon: structuredClone(data.summon) };
   const griffin = data.enemies.find((entry) => entry.monsterId === 402301001);
   const unicorn = data.enemies.find((entry) => entry.monsterId === 402302001);
   if (!griffin || !unicorn || data.summon.monsterId !== 402201001) {
     throw new Error('第一波敌方身份与关卡版本锁不符');
   }
   const rules = markParameters(griffin, unicorn);
+  const inputKey = inputFingerprint({ unicorn, griffin, summon: data.summon });
   return [
     eliteProfile(unicorn, 'unicorn', rules, data.summon),
     eliteProfile(griffin, 'griffin', rules, data.summon),
     eagleProfile(data.summon),
-  ];
+  ].map(profile => ({ ...profile, inputKey }));
 }

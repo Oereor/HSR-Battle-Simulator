@@ -1,3 +1,4 @@
+import { inputFingerprint } from '../replay-identity.js';
 import { availableEnemySlots, formationOccupants, formationPosition } from '../formation.js';
 import type { EnemyData, SkillData } from '../scene-types.js';
 import type { BattleView, Effect, EntityDefinition, EntityProfile, Skill, Step } from '../types.js';
@@ -50,6 +51,8 @@ function spawnSprouts(fallen: EnemyData, sprout: EnemyData): Step {
 }
 
 export function fallenOpening(fallen: EnemyData, sprout: EnemyData, summonEventSpeed: number): readonly Step[] {
+  fallen = structuredClone(fallen);
+  sprout = structuredClone(sprout);
   const response = row(fallen, 503401005);
   return [
     { kind: 'compute', run: view => [
@@ -181,13 +184,15 @@ function corrosion(view: BattleView, boss: EnemyData, row: SkillData, target: st
 }
 
 export function fallenProfiles(fallen: EnemyData, sprout: EnemyData): readonly EntityProfile[] {
+  fallen = structuredClone(fallen);
+  sprout = structuredClone(sprout);
   const owner = fallen.id;
   const response = row(fallen, 503401005);
   const teamwork = row(fallen, 503401007);
   const shieldReduction = (view: BattleView, target: string) => target === owner && findModifier(view, owner, shield, owner)
     ? param(response, 3) : 0;
   return [
-    { id: owner, skills: [], hit: ({ attack, target }, view) => ({
+    { id: owner, inputKey: inputFingerprint({ fallen, sprout }), skills: [], hit: ({ attack, target }, view) => ({
       boosts: attack.actor === owner ? view.modifiers.filter(modifier => modifier.holder === owner && modifier.key === 'sprout-feedback')
         .reduce((total, modifier) => total + (modifier.values?.damageBoost ?? 0), 0) : 0,
       reductions: attack.elationDamage ? 0 : shieldReduction(view, target),

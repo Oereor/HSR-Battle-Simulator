@@ -341,3 +341,21 @@ it.each(['mode', 'seed', 'budget'] as const)('requires explicit %s on persisted 
   expect(() => BattleRuntime.replay(definition, incomplete)).toThrow();
   expect(() => BattleRuntime.replay(definition, Object.assign(incomplete, { [field]: null }))).toThrow();
 });
+
+it('binds replay identity before the first action, including future waves, without display metadata', () => {
+  const base = scenario([]);
+  const replay = new BattleRuntime(base).exportReplay();
+  const [ally, enemy] = base.entities;
+  for (const change of [
+    { points: 2 }, { pointLimit: 6 }, { worldLevel: 4 }, { enemySteering: true },
+    { entities: [{ ...ally!, slot: 2 }, enemy!] },
+    { entities: [{ ...ally!, initialEnergy: 15 }, enemy!] },
+    { entities: [ally!, { ...enemy!, level: 70 }] },
+    { opening: [{ kind: 'loseHp' as const, source: 'ally', target: 'ally', amount: 1 }] },
+    { nextWaves: [{ entities: [{ ...enemy!, id: 'second' }] }] },
+  ]) {
+    expect(() => BattleRuntime.replay({ ...base, ...change }, replay)).toThrow(/版本/);
+  }
+  const display = { ...base, entities: [{ ...ally!, name: '显示' }, enemy!], tolerance: 123, observations: [] };
+  expect(BattleRuntime.replay(display, replay).exportReplay()).toEqual(replay);
+});

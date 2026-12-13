@@ -1,3 +1,4 @@
+import { inputFingerprint } from './replay-identity.js';
 import { createStatSeedFromPropertyContributions } from '../stat/database-seed.js';
 import { statKeys, whiteStatKeys } from '../stat/types.js';
 import { composeEquipment, coneIsEligible } from './profiles/equipment.js';
@@ -158,6 +159,12 @@ export function composeBuild(registry: ProfileRegistry, input: PartyMember, worl
   }
   return {
     entity,
+    inputKey: inputFingerprint({ avatarId: data.avatarId, form: data.form, level: data.level,
+      promotion: data.promotion, eidolon: data.eidolon, ranks: data.ranks, lightCone: data.lightCone,
+      relics: data.relics, sets: data.relicSets.filter(set => set.count > 0).map(set => ({
+        id: set.id, bonuses: set.bonuses.filter(b => b.required <= set.count),
+      })), skills: data.skills, traces: data.traces.map(t => [t, data.traceParameters[t.pointId]]),
+      servant: member.servant }),
     profiles: profiles.map(profile => profile.id === data.id
       ? { ...profile, behaviors: [...(profile.behaviors ?? []), ...equipment] } : profile),
     entryParts,
@@ -197,7 +204,9 @@ export function composeScenario(registry: ProfileRegistry, scene: SceneCompositi
     ...callbacks.map(part => part.priority === undefined ? part : ranked[rank++]!),
   ].map(({ label, steps }) => ({ kind: 'call' as const, label, steps }));
   return {
-    ...rules, entities: [...members.map(member => member.entity), ...enemies],
+    ...rules, inputKey: inputFingerprint({ scene: scene.inputKey, builds: members.map(m => m.inputKey),
+      opening: (opening ?? defaultOpening).map(({ actor, kind, target }) => ({ actor, kind, target })) }),
+    entities: [...members.map(member => member.entity), ...enemies],
     profiles: [...members.flatMap(member => member.profiles), ...enemyProfiles],
     opening: [...(fieldOpening ?? []), ...steps],
   };

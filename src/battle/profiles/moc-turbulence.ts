@@ -1,3 +1,4 @@
+import { inputFingerprint } from '../replay-identity.js';
 import { entity, options } from './allies/shared.js';
 import type { BattleView, EntityProfile, Listener, Step } from '../types.js';
 
@@ -37,7 +38,7 @@ export function turbulenceOpening(aha: MocAhaData): readonly Step[] {
 export function mocTurbulence(ultimatePunchline: number): readonly Listener[] {
   return [
     {
-      kind: 'skillStarted', run(event, view) {
+      kind: 'skillStarted', inputKey: inputFingerprint(ultimatePunchline), run(event, view) {
         const actor = event.actor ? entity(view, event.actor)?.definition : undefined;
         return event.category === 'ultimate' && actor?.team === 'ally'
           ? [{ kind: 'fieldResource', key: punchline, amount: ultimatePunchline, source: actor.id }]
@@ -87,6 +88,8 @@ export function mocTurbulenceProfiles(aha: MocAhaData, fixedPunchline: number,
   naturalFactors: Readonly<Record<number, number>> = { 30: 2.02222 }, fixedFactor = 1.8): readonly EntityProfile[] {
   if (fixedPunchline !== 20) throw new Error('记忆紊流仅有固定计入 20 笑点的伤害系数已验证');
   // The observed 20-point fallback factor is pinned for this turbulence.
+  aha = structuredClone(aha);
+  naturalFactors = { ...naturalFactors };
   const allyChance = aha.allyWeight / (aha.allyWeight + aha.enemyWeight);
   function bounce(factor: number, title: string): Step[] {
     const enemyDamage = aha.baseDamage * aha.damageRatio * factor;
@@ -100,7 +103,7 @@ export function mocTurbulenceProfiles(aha: MocAhaData, fixedPunchline: number,
     });
   }
   return [{
-    id: ahaId, autoSelectSkill: true, skills: [{
+    id: ahaId, inputKey: inputFingerprint({ aha, fixedPunchline, naturalFactors, fixedFactor }), autoSelectSkill: true, skills: [{
       id: fallbackSkill, name: label, category: 'extra',
       plan: () => bounce(fixedFactor, label),
     }, {

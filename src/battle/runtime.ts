@@ -1,3 +1,4 @@
+import { replayVersion } from './replay-identity.js';
 import { projectActionHistory } from './presentation.js';
 import { breakProbability, breakStatus, breakStatusName, captureBreak, resolveBreak } from './break.js';
 import type { BreakOrigin } from './break.js';
@@ -350,7 +351,7 @@ export class BattleRuntime {
 
   exportReplay(): BattleReplay {
     return structuredClone({
-      schema: 2, scenario: this.definition.id, version: this.definition.version, mode: this.mode, seed: this.seed,
+      schema: 2, scenario: this.definition.id, version: replayVersion(this.definition), mode: this.mode, seed: this.seed,
       budget: this.budget, end: this.tick, endTrace: this.trace.length, endStatus: this.status, endPosition: this.position(), inputs: this.inputs,
     });
   }
@@ -360,7 +361,7 @@ export class BattleRuntime {
     if (typeof replay.mode !== 'string' || typeof replay.seed !== 'number' || typeof replay.budget !== 'number') {
       throw new Error('回放缺少有效执行参数 mode、seed 或 budget');
     }
-    if (replay.schema !== 2 || replay.scenario !== definition.id || replay.version !== definition.version ||
+    if (replay.schema !== 2 || replay.scenario !== definition.id || replay.version !== replayVersion(definition) ||
       !Number.isSafeInteger(replay.end) || replay.end < 0 || replay.end > replay.budget + 1 || !Array.isArray(replay.inputs)) {
       throw new Error('回放场景、版本或执行范围不匹配');
     }

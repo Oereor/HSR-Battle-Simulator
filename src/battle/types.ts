@@ -189,6 +189,8 @@ export interface HpChange {
 }
 
 export interface Listener {
+  /** Factory-bound inputs captured by callbacks. */
+  readonly inputKey?: string;
   /** Claim only nonempty reactions in this attack. Omit for per-event listeners. */
   readonly oncePerAttack?: (event: Fact) => { source: string; effect: string; target?: string };
   readonly kind: Fact['kind'];
@@ -394,6 +396,8 @@ export interface ProfileBehavior {
 }
 
 export interface EntityProfile extends ProfileBehavior {
+  /** Factory-bound inputs captured by callbacks. */
+  readonly inputKey?: string;
   /** Only actors without natural turns may opt into a skill-driven duration clock. */
   readonly substituteTurnAfter?: GameplaySkillType;
   readonly id: string;
@@ -403,6 +407,8 @@ export interface EntityProfile extends ProfileBehavior {
 }
 
 export interface BattleDefinition {
+  /** Factory-bound inputs captured by callbacks. */
+  readonly inputKey?: string;
   readonly worldLevel?: number;
   readonly id: string;
   readonly version: string;

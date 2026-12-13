@@ -249,3 +249,20 @@ describe('锁定养成与静态贡献一致性', () => {
     expect(() => assemble(change)).toThrow(/养成|快照/);
   });
 });
+
+it('binds captured skill coefficients and opening choices to otherwise identical replay inputs', () => {
+  const build = getBuild('cerydra');
+  const scene = (data: PlayerData, technique: boolean) => composeScenario(profileRegistry, {
+    id: 'identity', version: 'same', party: [{ slot: 1, build: data }], points: 3, pointLimit: 5,
+    enemies: [enemyDefinition(scenario.enemies[0]!, 1)], enemyProfiles: createEnemyProfiles(scenario),
+    opening: technique ? [{ actor: data.id, kind: 'technique', target: data.id }] : [],
+  });
+  const base = scene(build, false);
+  const replay = new BattleRuntime(base).exportReplay();
+  const altered = scene({ ...build, traces: variants.traces,
+    skills: { ...build.skills, ...variants.skills } as PlayerData['skills'] }, false);
+  expect(altered.entities).toEqual(base.entities);
+  expect(() => BattleRuntime.replay(altered, replay)).toThrow(/版本/);
+  expect(() => BattleRuntime.replay(scene(build, true), replay)).toThrow(/版本/);
+  expect(BattleRuntime.replay(scene(build, false), replay).exportReplay()).toEqual(replay);
+});

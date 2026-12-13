@@ -33,3 +33,5 @@ P9 e88634b 校验执行参数。均衡等级从场景传入装配、普通进战
 M4 P9 检查点 814150e。11/15 Verified。下一单元 BUILD-002，详见 handoff.md。
 
 P9 BUILD-002 内置注册表绑定生成记录。下一项 VERIFY-002。
+
+P9 完成，13 项 Verified。8a73fd8 锁定养成，Schema 2 有效身份升级至 wave-one-15 / remembrance-30。下一单元 P10。
