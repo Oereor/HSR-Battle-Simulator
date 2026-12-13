@@ -356,6 +356,10 @@ export class BattleRuntime {
   }
 
   static replay(definition: BattleDefinition, replay: BattleReplay): BattleRuntime {
+    // Constructor defaults apply only to new battles. Schema 2 stores resolved options.
+    if (typeof replay.mode !== 'string' || typeof replay.seed !== 'number' || typeof replay.budget !== 'number') {
+      throw new Error('回放缺少有效执行参数 mode、seed 或 budget');
+    }
     if (replay.schema !== 2 || replay.scenario !== definition.id || replay.version !== definition.version ||
       !Number.isSafeInteger(replay.end) || replay.end < 0 || replay.end > replay.budget + 1 || !Array.isArray(replay.inputs)) {
       throw new Error('回放场景、版本或执行范围不匹配');

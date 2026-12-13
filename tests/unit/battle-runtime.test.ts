@@ -328,3 +328,16 @@ it('isolates shared opening, computed and listener effects from historical reads
   expect(left.checkpoint(id)).toEqual(before);
   expect(right.snapshot()).toEqual(snapshot);
 });
+
+it.each(['mode', 'seed', 'budget'] as const)('requires explicit %s on persisted replays', field => {
+  const definition = scenario([]);
+  const battle = new BattleRuntime(definition);
+  battle.advance();
+  const replay = battle.exportReplay();
+  expect(replay).toMatchObject({ mode: 'seeded', seed: 1, budget: 100_000 });
+  expect(BattleRuntime.replay(definition, replay).snapshot()).toEqual(battle.snapshot());
+  const incomplete = { ...replay };
+  Reflect.deleteProperty(incomplete, field);
+  expect(() => BattleRuntime.replay(definition, incomplete)).toThrow();
+  expect(() => BattleRuntime.replay(definition, Object.assign(incomplete, { [field]: null }))).toThrow();
+});

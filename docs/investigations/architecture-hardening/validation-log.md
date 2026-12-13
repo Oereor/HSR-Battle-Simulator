@@ -61,3 +61,5 @@ M3 abfd2d3。pnpm install --frozen-lockfile、typecheck、lint、test 309/309、
 
 ## P9 数据所有权
 审计四项从 [1,9,9,9] 变为 [1,1,1,1]。新增开场、compute、监听器共享对象修改后重读历史反例先红后绿；修改装配使用的原始秘技参数不影响后续进战。pnpm typecheck、lint、test 311/311。
+
+P9 Schema 2 mode、seed、budget 缺失时原先三例全红，修复后缺失和 null 均拒绝，pnpm typecheck 和 battle-runtime 22/22 通过。未改变协议或已发布合法输入。
