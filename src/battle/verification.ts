@@ -56,7 +56,7 @@ export interface SimulationPoint {
   readonly presentEntities?: readonly string[];
 }
 
-const outcomes = ['matched', 'mismatched', 'compatibleRandomBranch', 'insufficientEvidence', 'unsupportedMetric', 'unaligned'] as const;
+const outcomes = ['matched', 'mismatched', 'compatibleRandomBranch', 'localRandomMatch', 'insufficientEvidence', 'unsupportedMetric', 'unaligned'] as const;
 type ObservationOutcome = typeof outcomes[number];
 
 interface ObservationResult {
@@ -170,7 +170,7 @@ export function compareObservations(observations: readonly GameObservation[], po
         const hit = matches[0];
         if (hit) {
           result = { ...base, ...pointLocation(hit.point), actual: hit.actual,
-            outcome: hit.index === 0 ? 'matched' : 'compatibleRandomBranch',
+            outcome: hit.index === 0 ? 'matched' : local ? 'localRandomMatch' : 'compatibleRandomBranch',
             ...(local ? { reason: '仅单项相容，前缀无共同见证。' } : {}) };
         } else if (readings.length && (readings.length === indices.length ||
           (indices[0] === 0 && !locations[0] && readings.length === indices.length - 1))) {
@@ -189,9 +189,10 @@ export function compareObservations(observations: readonly GameObservation[], po
   }
   const firstDivergence = results.filter(({ outcome }) => outcome === 'mismatched')
     .toSorted((left, right) => left.trace! - right.trace! || left.evidence.pts - right.evidence.pts)[0];
-  const joint = candidates.length ? (candidates[0] === 0 ? 'primary' : 'alternative')
+  const known = results.length > counts.insufficientEvidence;
+  const joint = !known ? 'unresolved' : candidates.length ? (candidates[0] === 0 ? 'primary' : 'alternative')
     : searchIncomplete ? 'incomplete' : possible.length ? 'unresolved' : 'incompatible';
-  return { joint, witnesses: candidates, results, counts, ...(firstDivergence ? { firstDivergence } : {}) };
+  return { joint, witnesses: known ? candidates : [], results, counts, ...(firstDivergence ? { firstDivergence } : {}) };
 }
 
 function snapshotMetrics(snapshot: BattleSnapshot): SimulationPoint['metrics'] {

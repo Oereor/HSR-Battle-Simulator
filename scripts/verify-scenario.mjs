@@ -242,7 +242,7 @@ function reportUnavailable(scenario, sources, observations, diagnostic, values) 
   const total = observations.reduce((count, item) => count + item.observations.length, 0);
   return printReport({
     scenario, sources, status: 'unavailable', diagnostic,
-    counts: { matched: 0, mismatched: 0, compatibleRandomBranch: 0, insufficientEvidence: total - known, unsupportedMetric: known, unaligned: 0 },
+    counts: { matched: 0, mismatched: 0, compatibleRandomBranch: 0, localRandomMatch: 0, insufficientEvidence: total - known, unsupportedMetric: known, unaligned: 0 },
     results: observations.flatMap(item => item.observations.map(metric => ({
       id: item.id, evidence: item.evidence, anchor: item.anchor, ...metric,
       outcome: metric.comparison.kind === 'unknown' ? 'insufficientEvidence' : 'unsupportedMetric',
@@ -258,7 +258,7 @@ function printReport(report, { json, strict }) {
     const [numerator, denominator] = sources.timeBase;
     console.log(`${report.scenario} · ${report.status}${report.mode ? ` · ${report.mode}` : ''}${report.ruleVersion ? ` · ${report.ruleVersion}` : ''}`);
     if (diagnostic) console.log(diagnostic);
-    console.log(`一致 ${counts.matched} · 不一致 ${counts.mismatched} · 相容分支 ${counts.compatibleRandomBranch} · 证据不足 ${counts.insufficientEvidence} · 未支持 ${counts.unsupportedMetric} · 无法对齐 ${counts.unaligned}`);
+    console.log(`一致 ${counts.matched} · 不一致 ${counts.mismatched} · 前缀相容 ${counts.compatibleRandomBranch} · 仅单项随机相容 ${counts.localRandomMatch} · 证据不足 ${counts.insufficientEvidence} · 未支持 ${counts.unsupportedMetric} · 无法对齐 ${counts.unaligned}`);
     for (const result of report.results) {
       const { id, evidence, metric, entity, outcome, trace, actual, reason } = result;
       const time = ((evidence.pts - sources.firstPts) * numerator / denominator).toFixed(5);

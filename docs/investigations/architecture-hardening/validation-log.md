@@ -17,3 +17,6 @@ node scripts/audit/runtime.mjs 在旧版 1 HP 正阳狮鹫 402301001 首技 #238
 
 旧版 B --branches 256 为 31 一致、163 相容、1 证据不足，存在一个共同候选，待查 3。v25 strict 194 一致。v26 直接加载 v25 按预期拒绝。使用相同 seed/mode/budget 构建新 Runtime，每次 advance 核对 window.kind 和有序选项 ID，重新提交选择或终结技，共 278 次。新导出与重放再导出深度相等。未改旧文件。
 node scripts/verify-scenario.mjs remembrance-moc --steer-enemies --replay .video-evidence/remembrance-v26-candidate.json --strict 退出 2，194 一致、0 差异、1 首次窗口能量证据不足。新文件仅本地，SHA256 9be0b411b308311da0b1ea174577edc1cc95d755b940e331ed4014e149d66488。
+
+## 联合判定口径
+matched 为主路径直接读数，compatibleRandomBranch 为仍有共同前缀的备选读数，localRandomMatch 为交集清空后的单项备选读数。只有 joint 为 primary / alternative 且 witnesses 非空才说明存在满足全部已知观测的候选。incomplete 表示预算未尽探或执行阻塞，unresolved 包含缺失投影或无已知约束，incompatible 只针对已提供的候选集。

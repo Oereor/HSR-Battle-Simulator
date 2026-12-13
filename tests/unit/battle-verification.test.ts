@@ -82,6 +82,8 @@ describe('video observation comparison', () => {
       { metric: 'skillPoints', comparison: { kind: 'exact', value: 5 } },
       { metric: 'energy', comparison: { kind: 'unknown', reason: '遮挡' } },
     ]);
+    expect(compareObservations([{ ...facts, observations: facts.observations.slice(1) }], [opening]))
+      .toMatchObject({ joint: 'unresolved', witnesses: [] });
     const partial = { ...opening, metrics: [] };
     expect(compareObservations([facts], [opening], [[partial]]).joint).toBe('unresolved');
     const complete = { ...opening, metrics: [{ metric: 'skillPoints', value: 5 }] };
@@ -136,7 +138,7 @@ describe('video observation comparison', () => {
       observation('later', 2, [{ metric: 'actionDamage', comparison: { kind: 'exact', value: 20 } }], later.anchor),
     ];
     const report = compareObservations(facts, [opening], [[opening, later]], { sharedPrefixThrough: 10 });
-    expect(report.results.map(({ outcome }) => outcome)).toEqual(['mismatched', 'compatibleRandomBranch']);
+    expect(report.results.map(({ outcome }) => outcome)).toEqual(['mismatched', 'localRandomMatch']);
     expect(report.firstDivergence?.id).toBe('earlier');
   });
 
