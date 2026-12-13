@@ -383,8 +383,9 @@ export interface ProfileBehavior {
   readonly skillUse?: readonly SkillUseHook[];
   readonly activateUltimate?: (view: BattleView, owner: string, source: string) => readonly Step[];
   readonly afterDamage?: (detail: BattleDamageTrace, attack: Attack, view: BattleView, owner: string) => readonly Step[];
-  /** Runs on standalone attacks and final chain segments before deferred defeats are committed. */
-  readonly afterAttack?: (view: BattleView, attack: Attack, targets: readonly string[], owner: string) => readonly Step[];
+  /** Once at full attack closure. Pending targets belong only to the current protected damage segment. */
+  readonly afterAttack?: (view: BattleView, attack: Attack, targets: readonly string[], owner: string,
+    settlement: { readonly attackId: string; readonly pendingDefeats: readonly string[] }) => readonly Step[];
 }
 
 export interface EntityProfile extends ProfileBehavior {

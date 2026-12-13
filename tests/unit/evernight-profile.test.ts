@@ -174,3 +174,23 @@ it.each([[100, 100], [100, 1_000_000], [1_000_000, 100]])('counts a two-hit atta
   expect(state.diagnostic).toBeUndefined();
   expect(attackGains(battle)).toEqual([4]);
 });
+
+it('settles Rainbow once for Evey and ignores unrelated attacks', () => {
+  const fixture = scenario(build, [
+    { kind: 'skillUse', use: { actor: build.id, skill: 'skill', category: 'skill', execute: () => [] } },
+    ...['evernight', evey, evey].map((actor): Step => ({
+      kind: 'attack', attack: { actor, category: 'basic', label: actor, element: 'ice',
+        hits: [1, 2].map(() => ({ targets: ['enemy'], flat: 100, crit: false })) },
+    })),
+  ]);
+  const lightCone = (data.players.find(p => p.id === 'hyacine') as PlayerData).lightCone!;
+  const behaviors = composeEquipment({ ...build, lightCone }).filter(b => b.id === 'cone/23042');
+  const battle = new BattleRuntime({ ...fixture, profiles: fixture.profiles.map(p =>
+    p.id === build.id ? { ...p, behaviors } : p) });
+  expect(battle.advance().diagnostic).toBeUndefined();
+  const opening = battle.checkpoint('checkpoint:system:opening')!;
+  expect(opening.snapshot.entities[0]!.counters['cone-hp']).toBe(0);
+  const hits = battle.history().filter(e => e.kind === 'damage' && e.sequence <= opening.trace);
+  expect(hits.map(e => e.label)).toEqual(['evernight', 'evernight', evey, evey, '愿虹光永驻天空·附加伤害', evey, evey]);
+  expect(hits[4]!.detail).toMatchObject({ actor: evey, target: 'enemy' });
+});

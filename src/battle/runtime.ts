@@ -775,7 +775,7 @@ export class BattleRuntime {
           const attack = root.deferredAttack;
           delete root.deferredAttack;
           frame.resume = instruction;
-          this.finishAttack(attack, { ...this.execution(), attack: attack.id, rootAttack: attack.id }, frame);
+          this.closeDeferredAttack(attack, this.execution(), frame);
           return;
         }
         if (this.definition.nextWaves?.[wave - 1]) {
@@ -865,6 +865,7 @@ export class BattleRuntime {
       if (defeats?.size) this.commit(frame.id, (draft, publish) => {
         for (const [target, source] of defeats) settleDefeat(draft, target, source, publish);
       }, { ...context, hit: (frame.hitOffset ?? 0) + frame.attack.hits.length });
+      defeats?.clear();
       this.frames.pop();
       const parent = this.frames.at(-1);
       const ability = parent?.kind === 'ability' ? parent : undefined;
@@ -935,19 +936,25 @@ export class BattleRuntime {
     });
   }
 
-  private attackCallbacks(frame: AttackFrame, context: ExecutionContext): boolean {
+  private closeDeferredAttack(attack: AttackFrame, context: ExecutionContext, parent: AbilityFrame): void {
+    const scope = { ...context, attack: attack.id, rootAttack: attack.id };
+    if (!this.attackCallbacks(attack, scope, parent)) this.finishAttack(attack, scope, parent);
+  }
+
+  private attackCallbacks(frame: AttackFrame, context: ExecutionContext, parent?: AbilityFrame): boolean {
     if (frame.attack.damageKind === 'additional' || frame.attack.damageKind === 'dot') return false;
     const view = this.store.view();
     const targets = [...frame.targets];
+    const settlement = { attackId: frame.id, pendingDefeats: [...(frame.pendingDefeats?.keys() ?? [])] };
     const callbacks = view.entities.flatMap(({ hp, departed, definition }) => {
       if (hp <= 0 || departed) return [];
       const profile = this.profile(definition.profile);
       return [profile, ...(profile.behaviors ?? [])].flatMap(behavior =>
-        behavior.afterAttack?.(view, frame.attack, targets, definition.id) ?? []);
+        behavior.afterAttack?.(view, frame.attack, targets, definition.id, settlement) ?? []);
     });
     if (callbacks.length === 0) return false;
     frame.finishing = true;
-    this.finishAttack(frame, context);
+    this.finishAttack(frame, context, parent);
     this.push('攻击结束', callbacks, context);
     return true;
   }
@@ -1303,7 +1310,7 @@ export class BattleRuntime {
     if (frame.deferredAttack) {
       const attack = frame.deferredAttack;
       delete frame.deferredAttack;
-      this.finishAttack(attack, { ...context, attack: attack.id, rootAttack: attack.id }, frame);
+      this.closeDeferredAttack(attack, context, frame);
       return;
     }
     this.frames.pop();

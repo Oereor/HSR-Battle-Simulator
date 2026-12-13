@@ -91,15 +91,20 @@ function healingCone(owner: string, cone: LightConeData): EquipmentBehavior {
       effects.push({ kind: 'counter', entity: owner, key: 'cone-hp', amount: consumed });
       return [{ kind: 'batch', effects }];
     },
-  }], afterAttack(view, attack, targets) {
+  }], afterAttack(view, attack, targets, _owner, settlement) {
     const source = entity(view, attack.actor)?.definition;
-    if (source?.summoner !== owner || source.profile !== 'ica') return [];
+    if (source?.summoner !== owner || targets.length === 0) return [];
+    const eligible = targets.filter(id => {
+      const target = entity(view, id);
+      return target && !target.departed && (target.hp > 0 || settlement.pendingDefeats.includes(id));
+    });
     const lost = counter(view, owner, 'cone-hp');
     if (lost <= 0) return [];
+    if (!eligible.length) return [];
     const element = coneHitElement(view, attack.actor);
     return [
       { kind: 'attack', attack: { actor: attack.actor, label: '愿虹光永驻天空·附加伤害', category: 'extra',
-        element, damageKind: 'additional', allowDepletedTarget: true, hits: [{ targets, flat: lost * read(5) }] } },
+        element, damageKind: 'additional', allowDepletedTarget: true, hits: [{ targets: eligible, flat: lost * read(5) }] } },
       { kind: 'counter', entity: owner, key: 'cone-hp', amount: 0, set: true },
     ];
   } };

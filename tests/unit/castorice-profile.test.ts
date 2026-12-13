@@ -387,3 +387,23 @@ it.each(['basic', 'skill'])('recognizes the gameplay type of dragon %s for Rainb
     key: 'cone-vulnerability', source: data.id, holder: 'target',
   }));
 });
+
+it('settles the Rainbow ledger once after the last breath when the player stops', () => {
+  const fixture = scenario([...techniqueOpening(),
+    { kind: 'skillUse', use: { actor: data.id, skill: 'skill', category: 'skill', execute: () => [] } },
+  ], enemy('target', 10_000_000));
+  const lightCone = (remembrance.players.find(p => p.id === 'hyacine') as PlayerData).lightCone!;
+  const behaviors = composeEquipment({ ...data, lightCone }).filter(b => b.id === 'cone/23042');
+  const battle = new BattleRuntime({ ...fixture, profiles: fixture.profiles.map(p =>
+    p.id === data.id ? { ...p, behaviors } : p) });
+  const extra = () => battle.history().filter(e => e.kind === 'damage' && e.label === '愿虹光永驻天空·附加伤害');
+  select(battle, 'skill');
+  select(battle, 'continue');
+  select(battle, 'end');
+  expect(extra()).toHaveLength(0);
+  expect(state(battle, data.id).counters['cone-hp']).toBeGreaterThan(0);
+  expect(battle.advance().diagnostic).toBeUndefined();
+  expect(extra()).toHaveLength(1);
+  expect((extra()[0]!.detail as DamageTrace).actor).toBe(dragon);
+  expect(state(battle, data.id).counters['cone-hp']).toBe(0);
+});
