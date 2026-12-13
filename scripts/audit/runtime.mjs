@@ -51,7 +51,7 @@ const demi = createScenarioDefinition('remembrance-moc').profiles.find(p => p.id
 const clocks = ['owner','s1'].flatMap(entity => ['start','end'].map(boundary =>
   effect(entity + boundary, 's1', { lifetime: { entity, turns: 2, boundary, firstTurn: 99 } })));
 const timed = run(scene([{ kind: 'spawn', entity: { ...servant('s1'), profile: demi.id } }, ...clocks,
-  { kind: 'skillUse', use: { actor: 's1', skill: 'servant-skill', category: 'extra', execute: () => [] } }],
+  { kind: 'skillUse', use: { actor: 's1', skill: 'servant-skill', gameplayType: 'servant', category: 'extra', execute: () => [] } }],
 { profiles: [profile('ally'), profile('enemy'), demi] }));
 console.log('Demiurge clock before 2, after', timed.snapshot.modifiers.map(m => [m.id, m.lifetime.turns]));
 

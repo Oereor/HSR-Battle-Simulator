@@ -69,7 +69,7 @@ function healingCone(owner: string, cone: LightConeData): EquipmentBehavior {
   const id = 'cone/23042';
   const read = params(cone.params, id);
   const servantUses = (view: BattleView, use: SkillUse) =>
-    use.skill === 'servant-skill' && entity(view, use.actor)?.definition.summoner === owner;
+    use.gameplayType === 'servant' && entity(view, use.actor)?.definition.summoner === owner;
   return { id, skillUse: [{
     id,
     before(view, use) {
@@ -275,7 +275,7 @@ function night(owner: string, cone: LightConeData): EquipmentBehavior {
       } },
     ],
     skillUse: [{ id, before(view, use) {
-      if (use.skill !== 'servant-skill' || entity(view, use.actor)?.definition.summoner !== owner) return [];
+      if (use.gameplayType !== 'servant' || entity(view, use.actor)?.definition.summoner !== owner) return [];
       const marker = findModifier(view, owner, key, owner);
       const parent = marker?.id ?? modifierId(view, owner, key, owner);
       return [

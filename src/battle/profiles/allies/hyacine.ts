@@ -183,7 +183,7 @@ function clearBuffTurns(view: BattleView, id: string): Effect[] {
 function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
   const row = servantSkill(servant, '1140901');
   return [
-    { kind: 'skillUse', use: { actor, skill: 'servant-skill', category: 'extra', execute: view => {
+    { kind: 'skillUse', use: { actor, skill: 'servant-skill', gameplayType: 'servant', category: 'extra', execute: view => {
       if (!entity(view, actor)?.hp) return [];
       const cumulative = counter(view, data.id, 'ica-healing') + counter(view, actor, 'ica-healing');
       const targets = options(view, 'enemy').map(target => target.id);

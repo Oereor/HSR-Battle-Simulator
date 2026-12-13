@@ -368,3 +368,22 @@ describe('遐蝶与死龙', () => {
     expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(next);
   });
 });
+
+it.each(['basic', 'skill'])('recognizes the gameplay type of dragon %s for Rainbow', id => {
+  const fixture = scenario(techniqueOpening());
+  const lightCone = (remembrance.players.find(p => p.id === 'hyacine') as PlayerData).lightCone!;
+  const behaviors = composeEquipment({ ...data, lightCone }).filter(b => b.id === 'cone/23042');
+  const battle = new BattleRuntime({ ...fixture, profiles: fixture.profiles.map(p =>
+    p.id === data.id ? { ...p, behaviors } : p) });
+  select(battle, id);
+  for (let i = 0; i < 4; i++) {
+    const state = battle.advance();
+    expect(state.diagnostic).toBeUndefined();
+    if (state.modifiers.some(m => m.key === 'cone-vulnerability')) break;
+    if (state.window?.options.some(o => o.id === 'target')) battle.submit(state.window.id, 'target');
+    else break;
+  }
+  expect(battle.snapshot().modifiers).toContainEqual(expect.objectContaining({
+    key: 'cone-vulnerability', source: data.id, holder: 'target',
+  }));
+});

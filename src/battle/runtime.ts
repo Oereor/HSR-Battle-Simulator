@@ -746,7 +746,7 @@ export class BattleRuntime {
         const subject = entityAt(this.store.current(), actor).definition;
         const execute: Step = subject.team === 'ally' && !skill.managesUses ? {
           kind: 'skillUse', use: {
-            actor, skill: skill.id, category: skill.category,
+            actor, skill: skill.id, category: skill.category, gameplayType: skill.gameplayType ?? skill.category,
             ...(target === undefined ? {} : { target }), ...(skill.pay ? { pay: skill.pay } : {}),
             ...(skill.copyable ? { copyable: true } : {}),
             execute: (view, use) => skill.plan(view, actor, use.target),

@@ -162,7 +162,7 @@ function flash(view: BattleView, data: PlayerData, target: string, sacrificeSpee
 
 function reserveTargets(view: BattleView, data: PlayerData, servant: string, row: ReturnType<typeof servantSkill>): Step[] {
   const target = view.modifiers.find(({ key, source }) => key === previousTarget && source === data.id)?.holder;
-  const use = (selected: string): Step => ({ kind: 'skillUse', use: { actor: servant, skill: 'servant-skill',
+  const use = (selected: string): Step => ({ kind: 'skillUse', use: { actor: servant, skill: 'servant-skill', gameplayType: 'servant',
     category: 'skill', target: selected, execute: (current: BattleView) => [
       attack(servant, row, 'skill', [selected], { stat: 'hp', split: [0.1, 0.1, 0.1, 0.1, 0.1, 0.5],
         ratio: param(row, 0) + param(row, 1) * Math.floor(counter(current, data.id, remembrance) / param(row, 2)) }),
@@ -178,7 +178,7 @@ function enhancedAttack(data: PlayerData, servant: ServantData, actor: string, t
   const row = servantSkill(servant, 1141307);
   const departure = servantSkill(servant, 1141306);
   return [{ kind: 'skillUse', use: {
-    actor, skill: 'servant-skill', category: 'skill', target,
+    actor, skill: 'servant-skill', gameplayType: 'servant', category: 'skill', target,
     execute(view) {
       const before = counter(view, data.id, remembrance);
       const remaining = data.eidolon >= 6 ? Math.floor(before * rank(data, '141306', 0)) : 0;

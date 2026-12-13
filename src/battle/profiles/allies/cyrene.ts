@@ -259,7 +259,7 @@ function gift(view: BattleView, data: PlayerData, servant: ServantData, target: 
 function demiurgeMove(data: PlayerData, servant: ServantData, actor: string, target?: string): Step {
   const skillId = target === undefined ? '1141501' : '1141502';
   return { kind: 'skillUse', use: {
-    actor, skill: 'servant-skill', category: 'extra', ...(target === undefined ? {} : { target }),
+    actor, skill: 'servant-skill', gameplayType: 'servant', category: 'extra', ...(target === undefined ? {} : { target }),
     execute(view) {
       if (target !== undefined) return gift(view, data, servant, target);
       const row = servantRow(servant, skillId);
@@ -392,7 +392,7 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
     skillUse: [{
       id: 'cyrene/demiurge-after-use',
       after(view, use, owner) {
-        if (use.actor !== owner || use.skill !== 'servant-skill') return [];
+        if (use.actor !== owner || use.gameplayType !== 'servant') return [];
         const spentTime = view.modifiers.flatMap((modifier): Effect[] => {
           if (modifier.holder !== owner || !modifier.lifetime) return [];
           return modifier.lifetime.turns === 1 ? [{ kind: 'removeModifier', id: modifier.id, reason: '忆灵技结算' }]

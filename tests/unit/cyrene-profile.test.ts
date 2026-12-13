@@ -156,7 +156,7 @@ it('adds Sky Poem stacks across Demiurge uses and spends one after Hyacine heals
   const healer = { ...ally, avatarId: build.avatarId, natural: true, stats: { ...ally.stats, spd: whiteSeed(1000) } };
   const spirit = { ...unit(demiurge, 'ally', 7), profile: servant.id, summoner: player.id };
   const use: Step = { kind: 'skillUse', use: {
-    actor: spirit.id, skill: 'servant-skill', category: 'extra', execute: () => [],
+    actor: spirit.id, skill: 'servant-skill', gameplayType: 'servant', category: 'extra', execute: () => [],
   } };
   const heal: Step = { kind: 'heal', source: healer.id, target: player.id, amount: 100 };
   const fixture = scenario([use, use, use], [healer, spirit]);

@@ -290,7 +290,10 @@ export type Step = Effect
       readonly options: (view: BattleView) => readonly Option[]; readonly select: (id: string, view: BattleView) => readonly Step[];
       readonly onEmpty?: (view: BattleView) => readonly Step[] };
 
+export type GameplaySkillType = SkillCategory | 'servant';
+
 export interface Skill {
+  readonly gameplayType?: GameplaySkillType;
   readonly id: string;
   readonly name: string;
   readonly category: SkillCategory;
@@ -307,6 +310,8 @@ export interface Skill {
 }
 
 export interface SkillUse {
+  /** Configured gameplay classification. Defaults to the action category for ordinary skills. */
+  readonly gameplayType?: GameplaySkillType;
   readonly actor: string;
   readonly skill: string;
   readonly category: SkillCategory;

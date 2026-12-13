@@ -119,3 +119,8 @@ Battle Trace 记录关键操作的序号、版本、因果来源和执行阶段�
 Listener 可通过 oncePerAttack 声明来源实例、效果及可选目标实例。只有产生非空效果的事件占用该组合。未声明时逐事件结算。去重集合归攻击执行帧持有，连续攻击片段沿用同一集合，独立攻击各自新建。非攻击生命变化仍按 Profile 条件处理。
 
 长夜月对自身和所属忆灵分别统计实际生命损失。致死扣减至零仍可获得忆质。增益只施加给仍有效的持有者，不再向受击者写入隐藏标记。此变更从 remembrance-26 生效，旧版严格回放在 58fb019 下复验。
+
+## 施技身份
+SkillUse.skill 保留操作 ID，category 记录行动分类。gameplayType 表示配置技能类型，普通技能缺省沿用 category，忆灵技显式声明 servant。来源归属从 actor 实例与 summoner 读取，回合和行动身份沿用 ExecutionContext。实际攻击由攻击帧产生，不能从施技或 copyable 推断。复制由 copyable 和钩子决定，复制执行携带 copied 并跳过支付。
+
+AvatarServantSkillConfig 1140701、1140702 均为 Servant。Equip33 330–346 按类型触发，Equip36 的 MEquip_23049_Listen 挂载于所属忆灵，OnBeforeSkillUse 触发，当前仅覆盖显式声明的忆灵施技。不会由召唤、被动伤害或共同攻击自动创建施技事件。

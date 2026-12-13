@@ -328,7 +328,7 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
 
 function breathUse(data: PlayerData, servant: ServantData, actor: string): Step {
   return { kind: 'skillUse', use: {
-    actor, skill: 'skill', category: 'skill', execute: () => breath(data, servant, actor),
+    actor, skill: 'skill', category: 'skill', gameplayType: 'servant', execute: () => breath(data, servant, actor),
   } };
 }
 
@@ -435,7 +435,7 @@ export function castoriceProfiles(data: PlayerData, servant: ServantData, worldL
     id: servant.id,
     listeners: actor => dragonListeners(data, servant, actor),
     skills: [
-      { id: 'basic', name: dragonBasic.name ?? '擘裂冥茫的爪痕', category: 'basic',
+      { id: 'basic', gameplayType: 'servant', name: dragonBasic.name ?? '擘裂冥茫的爪痕', category: 'basic',
         legal: view => options(view, 'enemy').length > 0,
         plan: (view, actor) => [dragonStrike(data, actor, dragonBasic, [{
           targets: options(view, 'enemy').map(entry => entry.id),
