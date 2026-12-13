@@ -111,7 +111,9 @@ function validateBuild(build: PlayerData): void {
       build.lightCone.rank < 1 || build.lightCone.rank > 5)) throw new Error(`光锥叠影无效 ${build.id}`);
 }
 
-export function composeBuild(registry: ProfileRegistry, member: PartyMember) {
+export function composeBuild(registry: ProfileRegistry, input: PartyMember) {
+  // Profiles capture build and servant data before a runtime exists.
+  const member = structuredClone(input);
   const data = normalizedBuild(member.build);
   validateBuild(data);
   const definition = registry.character(data);

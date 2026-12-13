@@ -135,6 +135,14 @@ const priorities: Readonly<Record<RequestPriority, number>> = { reaction: 0, cha
 const breakElements = { physical: '物理', fire: '火', ice: '冰', thunder: '雷', wind: '风', quantum: '量子', imaginary: '虚数' } as const;
 const binary: readonly Option[] = [{ id: 'yes', label: '发生' }, { id: 'no', label: '未发生' }];
 
+// Battle definitions and steps are plain records/arrays plus executable callbacks.
+// Copy their data on entry. Closures remain rules and must not hold mutable battle state.
+function ownBattleData<T>(value: T): T {
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(ownBattleData) as T;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, ownBattleData(item)])) as T;
+}
+
 export class BattleRuntime {
   private readonly store: BattleState;
   private readonly profiles = new Map<string, EntityProfile>();
@@ -167,7 +175,11 @@ export class BattleRuntime {
   private status: BattleStatus = 'running';
   private diagnostic: string | undefined;
 
-  constructor(private readonly definition: BattleDefinition, options: BattleOptions = {}) {
+  private readonly definition: BattleDefinition;
+
+  constructor(input: BattleDefinition, options: BattleOptions = {}) {
+    const definition = ownBattleData(input);
+    this.definition = definition;
     this.mode = options.mode ?? 'seeded';
     this.seed = options.seed ?? 1;
     this.budget = options.budget ?? 100_000;
@@ -456,7 +468,7 @@ export class BattleRuntime {
 
   private push(label: string, steps: readonly Instruction[], context = this.frames.at(-1)?.context ?? {}): AbilityFrame {
     const parent = this.frames.at(-1);
-    const frame: AbilityFrame = { kind: 'ability', id: `frame:${++this.id}`, label, steps, position: 0,
+    const frame: AbilityFrame = { kind: 'ability', id: `frame:${++this.id}`, label, steps: ownBattleData(steps), position: 0,
       context: { ...context, ...(parent ? { parentFrame: parent.id } : {}) } };
     this.frames.push(frame);
     return frame;
@@ -576,7 +588,7 @@ export class BattleRuntime {
         claims.add(key);
         this.attackClaims.set(attack, claims);
       }
-      this.apply(fact.id, effects, fact.context);
+      this.apply(fact.id, ownBattleData(effects), fact.context);
     }
     return true;
   }

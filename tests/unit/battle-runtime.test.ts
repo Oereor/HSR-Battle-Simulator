@@ -295,3 +295,36 @@ describe('wave settlement', () => {
     expect(rewardAt).toBeLessThan(events.find(e => e.kind === 'turnEnded')!.sequence);
   });
 });
+
+it('isolates shared opening, computed and listener effects from historical reads and other runtimes', () => {
+  const values = { n: 1 };
+  const amount = { kind: 'energy' as const, entity: 'ally', amount: 3 };
+  const grant = (id: string): Effect => ({ kind: 'modifier', modifier: {
+    id, key: id, name: id, source: 'ally', holder: 'ally', values,
+  } });
+  const definition = scenario([
+    grant('opening'), { kind: 'compute', run: () => [grant('computed'), amount] },
+    testModifier('trigger', [{ kind: 'hpChanged', run: () => [grant('listener')] }]),
+    { kind: 'loseHp', source: 'ally', target: 'ally', amount: 1 },
+  ]);
+  const left = new BattleRuntime(definition);
+  const right = new BattleRuntime(definition);
+  const snapshot = left.advance();
+  expect(snapshot.status, snapshot.diagnostic).toBe('waiting');
+  expect(right.advance()).toEqual(snapshot);
+  const id = left.inspectionCheckpoints().at(-1)!.id;
+  const before = left.checkpoint(id)!;
+  const trace = left.history();
+  const inspection = left.inspectEntity('ally', id);
+  expect(snapshot.modifiers.filter(m => m.values?.n === 1)).toHaveLength(3);
+  values.n = 9;
+  amount.amount = 99;
+  expect(left.checkpoint(id)).toEqual(before);
+  expect(left.history()).toEqual(trace);
+  expect(left.inspectEntity('ally', id)).toEqual(inspection);
+  expect(right.snapshot()).toEqual(snapshot);
+  left.submit(snapshot.window!.id, 'wait');
+  left.advance();
+  expect(left.checkpoint(id)).toEqual(before);
+  expect(right.snapshot()).toEqual(snapshot);
+});

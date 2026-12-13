@@ -151,3 +151,19 @@ it.each([1, 2, 3, 4])('matches the observed Ica panel before Hyacine ultimate at
   expect(reading.display).toBe('integer');
   expect(Math.trunc(reading.value)).toBe(slot === 1 ? 35414 : 35572);
 });
+
+it('binds profile callbacks to an owned copy of the supplied build', () => {
+  const build = structuredClone(getBuild('hyacine'));
+  const definition = composeScenario(profileRegistry, {
+    id: 'ownership', version: '1', points: 3, pointLimit: 5,
+    party: [{ build, slot: 1, servant: scenario.servant }],
+    enemies: [enemyDefinition(scenario.enemies[0]!, 1)], enemyProfiles: createEnemyProfiles(scenario),
+    opening: [{ kind: 'technique', actor: build.id }],
+  });
+  const expected = new BattleRuntime(definition).advance();
+  expect(expected.status, expected.diagnostic).toBe('waiting');
+  expect(expected.modifiers.some(m => m.key === 'sunny-day')).toBe(true);
+  const technique = build.skills.technique!;
+  (technique.params as number[])[2] = 99;
+  expect(new BattleRuntime(definition).advance()).toEqual(expected);
+});

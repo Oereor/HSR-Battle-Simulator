@@ -58,3 +58,6 @@ P8 跨波：pnpm exec vitest run tests/unit/moc-turbulence.test.ts tests/unit/ti
 
 ## M3
 M3 abfd2d3。pnpm install --frozen-lockfile、typecheck、lint、test 309/309、build（headless + ui）、三种 damage 示例、两份 extract-wave-one --check 均通过。examples/wave-one.mjs 两场景 seed 1/2 --auto --out 后 --load 再导出，四组 SHA256 相同。scripts/verify-scenario.mjs remembrance-moc --steer-enemies --branches 256 退出 0，直接 31、联合 163、单项 0、差异 0、证据不足 1、未覆盖 0，1 条共同候选，完成 13 待查 3。strict 194/0/1。A 90 直接、0 联合、26 单项、1 差异、0 证据不足、0 未覆盖，搜索未完成。
+
+## P9 数据所有权
+审计四项从 [1,9,9,9] 变为 [1,1,1,1]。新增开场、compute、监听器共享对象修改后重读历史反例先红后绿；修改装配使用的原始秘技参数不影响后续进战。pnpm typecheck、lint、test 311/311。
