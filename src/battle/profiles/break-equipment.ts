@@ -1,8 +1,8 @@
-import { matchesDamageCategory } from '../../damage/special.js';
+import { isImmediateBreak } from '../../damage/special.js';
 import { effectProbability } from '../break.js';
 import type { LightConeData } from '../scene-types.js';
 import { hasWeakness } from '../toughness.js';
-import type { BattleView, BreakDamageHookContext, Effect } from '../types.js';
+import type { BattleView, Effect } from '../types.js';
 import { buff, duration, entity, findModifier, living, modifierId, need } from './allies/shared.js';
 import type { EquipmentBehavior } from './equipment.js';
 
@@ -10,18 +10,11 @@ function parameters(id: string, values: readonly number[]) {
   return (index: number) => need(values[index], `${id}/${index}`);
 }
 
-// These OnBeforeHitAll predicates select ElementDamage. Delayed break ticks
-// have their own attack types and do not take attacker DEF ignore.
-function elementDamage(kind: BreakDamageHookContext['kind']) {
-  const category = kind === 'direct' ? 'break' : kind === 'dot' ? 'break-dot' : kind;
-  return matchesDamageCategory(category, 'break') && !matchesDamageCategory(category, 'delayed-break');
-}
-
 function cavalry(owner: string, values: readonly number[]): EquipmentBehavior {
   const id = 'set/119/4';
   const read = parameters(id, values);
   return { id, breakDamage({ actor, kind }, view) {
-    if (actor !== owner || !elementDamage(kind)) return {};
+    if (actor !== owner || !isImmediateBreak(kind)) return {};
     const effect = view.stat(owner, 'break_dmg');
     return { defenseIgnore: (effect >= read(0) ? read(2) : 0) +
       (kind === 'super-break' && effect >= read(1) ? read(3) : 0) };
@@ -57,13 +50,13 @@ function dream(owner: string, cone: LightConeData): EquipmentBehavior {
   const read = parameters(id, cone.params);
   const key = 'MEquip_23025_Sub';
   return { id, beforeBreakDamage({ actor, target, kind }, view) {
-    if (actor !== owner || !elementDamage(kind) || entity(view, target)?.definition.team !== 'enemy') return [];
+    if (actor !== owner || !isImmediateBreak(kind) || entity(view, target)?.definition.team !== 'enemy') return [];
     return [buff(view, owner, key, '溃败', target, [{ stat: 'spd', operation: 'whiteRatio', amount: -read(2) }], {
       values: { debuff: 1 }, lifetime: duration(view, target, read(3)),
       stacking: { policy: 'replace', group: key, variant: String(cone.rank) },
     })];
   }, breakDamage({ actor, target, kind }, view) {
-    return actor === owner && elementDamage(kind) && findModifier(view, owner, key, target)
+    return actor === owner && isImmediateBreak(kind) && findModifier(view, owner, key, target)
       ? { vulnerabilities: read(1) } : {};
   } };
 }

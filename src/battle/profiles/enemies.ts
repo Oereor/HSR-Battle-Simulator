@@ -1,3 +1,4 @@
+import { isBroken } from '../toughness.js';
 import { inputFingerprint } from '../replay-identity.js';
 import type { StatSeed } from '../../stat/types.js';
 import { effectProbability } from '../break.js';
@@ -155,7 +156,7 @@ function repeatEnemyAction(owner: string): Listener {
       const turn = entity?.turns;
       if (turn === undefined || numericCounter(view, owner, extraLocked) ||
           numericCounter(view, owner, extraTurn, -1) === turn ||
-          entity && (entity.definition.toughness ?? 0) > 0 && entity.toughness === 0 ||
+          entity && isBroken(entity) ||
           view.modifiers.some(modifier => modifier.holder === owner && modifier.blocksAction)) return [];
       return [
         counter(owner, extraTurn, turn),

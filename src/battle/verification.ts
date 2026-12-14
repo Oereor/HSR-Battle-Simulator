@@ -203,12 +203,14 @@ function snapshotMetrics(snapshot: BattleSnapshot): SimulationPoint['metrics'] {
     { metric: 'actionOrder', value: snapshot.queue.map(({ entity }) => entity) },
     ...Object.entries(snapshot.fieldResources ?? {}).map(([key, value]) => ({ metric: `fieldResource:${key}`, value })),
     ...snapshot.queue.map(({ entity, remainingAV }) => ({ metric: 'remainingAV', entity, value: remainingAV })),
-    ...snapshot.entities.flatMap(({ definition: { id: entity }, hp, maxHp, energy, toughness, counters }) => [
+    ...snapshot.entities.flatMap(({ definition: { id: entity }, hp, maxHp, energy, toughness, weaknessBroken, extraToughness, counters }) => [
       { metric: 'hp', entity, value: hp },
       { metric: 'maxHp', entity, value: maxHp },
       { metric: 'hpRatio', entity, value: hp / maxHp },
       { metric: 'energy', entity, value: energy },
       { metric: 'toughness', entity, value: toughness },
+      { metric: 'weaknessBroken', entity, value: weaknessBroken ?? false },
+      ...(extraToughness ? [{ metric: 'extraToughness', entity, value: extraToughness.remaining }] : []),
       ...Object.entries(counters).map(([key, value]) => ({ metric: `counter:${key}`, entity, value })),
     ]),
     ...snapshot.modifiers.filter(({ visible }) => visible !== false).flatMap(({ key, holder, stacks, hpShield }) => [
@@ -303,7 +305,14 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
       targetHpDepleted = damage.hpBefore > 0 && damage.hpAfter === 0;
       metrics.push({ metric: 'hitDamage', entity: target, value: damage.result.damage },
         { metric: 'hp', entity: target, value: damage.hpAfter }, { metric: 'toughness', entity: target, value: damage.toughnessAfter });
-      if (damage.kind === 'regular' || damage.kind === 'elation') {
+      if (damage.kind === 'super-break') metrics.push(
+        { metric: 'conversion', entity: target, value: damage.conversion },
+        { metric: 'conversionProvider', entity: target, value: damage.provider },
+        { metric: 'eligibleToughness', entity: target, value: damage.result.eligibleToughnessReduction });
+      if (damage.kind === 'regular' || damage.kind === 'elation') metrics.push(
+        { metric: 'potentialToughness', entity: target, value: damage.toughness.potential },
+        { metric: 'appliedToughness', entity: target, value: damage.toughness.applied + damage.toughness.extraApplied });
+      if (damage.kind !== 'break') {
         const previous = attackDamage.get(damage.attack);
         const last = damage.result.damage;
         attackDamage.set(damage.attack, { total: (previous?.total ?? 0) + last, last, hits: (previous?.hits ?? 0) + 1 });

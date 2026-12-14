@@ -190,7 +190,8 @@ function damageDetail(event: TraceEntry, entities: readonly EntityState[]): HTML
   const description = damage.kind === 'super-break' ? '超击破 · ' + name(damage.provider) + ' · ' + damage.conversion +
     ' · ' + percent(damage.result.conversionMultiplier) + ' · 削韧 ' + toughness(damage.result.eligibleToughnessReduction)
     : damage.kind === 'elation' ? '欢愉伤害 · 第 ' + damage.hit + ' 段' : damage.kind === 'regular'
-    ? '第 ' + damage.hit + ' 段'
+    ? (damage.trueDamage ? '真实伤害 · ' : damage.result.kind === 'dot' ? '持续伤害 · ' :
+      damage.result.kind === 'additional' ? '附加伤害 · ' : '') + '第 ' + damage.hit + ' 段'
     : '来源命中 ' + damage.origin.cause + (damage.modifier ? ' · 状态 ' + damage.modifier : '');
   result.append(element('p', `${name(damage.actor)} → ${name(damage.target)} · ${description} · ${damage.id}`),
     table(['理论伤害', 'HP 变化', '韧性变化'], [[

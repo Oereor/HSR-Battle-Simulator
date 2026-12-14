@@ -1,3 +1,4 @@
+import { isImmediateBreak } from '../../../damage/special.js';
 import type { CharacterDefinition } from '../../composition.js';
 import { formationNeighbors } from '../../formation.js';
 import type { PlayerData } from '../../scene-types.js';
@@ -163,7 +164,7 @@ function profiles(data: PlayerData): EntityProfile[] {
       return attack.actor === owner ? { defenseIgnore: defense(view) } : {};
     },
     breakDamage({ actor, kind }, view) {
-      return actor === owner && attacking(view) && (kind === 'direct' || kind === 'super-break')
+      return actor === owner && attacking(view) && isImmediateBreak(kind)
         ? { defenseIgnore: defense(view), vulnerabilities: param(ultimate, 0) } : {};
     },
     conversions(attack, _target, view, _provider, scope) {

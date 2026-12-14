@@ -571,6 +571,7 @@ interface DamageIdentity {
 }
 
 export interface DamageTrace extends DamageIdentity {
+  readonly trueDamage?: boolean;
   readonly estimate?: DamageEstimate;
   readonly kind: 'regular';
   readonly attack: string;

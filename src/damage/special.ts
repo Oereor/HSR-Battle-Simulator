@@ -16,6 +16,13 @@ export function matchesDamageCategory(kind: CalculationKind, category: DamageCat
   return category === 'delayed-break' && delayed;
 }
 
+// These OnBeforeHitAll predicates select ElementDamage. Delayed break ticks
+// have their own attack types and do not take attacker DEF ignore.
+export function isImmediateBreak(kind: BreakDamageRequest['kind'] | 'super-break') {
+  const category = kind === 'direct' ? 'break' : kind === 'dot' ? 'break-dot' : kind;
+  return matchesDamageCategory(category, 'break') && !matchesDamageCategory(category, 'delayed-break');
+}
+
 interface Common extends Pick<DamageRequest, 'attackerLevel' | 'defense' | 'resistance' | 'reductions' | 'vulnerabilities' | 'toughness'> {
   readonly element: BreakDamageRequest['element'];
 }

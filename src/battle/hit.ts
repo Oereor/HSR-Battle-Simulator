@@ -50,7 +50,7 @@ export function resolveHit(
   didCrit: boolean,
   damageId: string,
   settlement: 'immediate' | 'deferred' | 'pendingDefeat' = 'immediate',
-): { readonly detail: DamageTrace | ElationDamageTrace; readonly facts: ReturnType<BattleState['commit']>; readonly broke: boolean } {
+): { readonly detail: DamageTrace | ElationDamageTrace; readonly facts: ReturnType<BattleState['commit']> } {
   const view = state.view();
   const attacker = entityAt(state.current(), attack.actor);
   const defender = entityAt(state.current(), target);
@@ -110,7 +110,7 @@ export function resolveHit(
       defense: request.defense, resistance: request.resistance, toughness: request.toughness,
       vulnerabilities: request.vulnerabilities ?? [], reductions: request.reductions ?? [], critical: request.critical,
     }),
-  } : { kind: 'regular' as const, result: calculateDamage(attack.trueDamage ? {
+  } : { kind: 'regular' as const, ...(attack.trueDamage ? { trueDamage: true } : {}), result: calculateDamage(attack.trueDamage ? {
     kind: 'additional', base: request.base, critical: { mode: 'disabled' }, effectiveWeaken: 0,
     attackerLevel: attacker.definition.level, defense: { base: 0 }, resistance: { base: 0 }, toughness: 'none',
   } : request) };
@@ -142,7 +142,7 @@ export function resolveHit(
   });
   const updated = entityAt(state.current(), target);
   return {
-    facts, broke: toughness.before > 0 && updated.toughness === 0, detail: {
+    facts, detail: {
       ...(attack.estimate ? { estimate: attack.estimate } : {}),
       id: damageId, ...calculation, attack: attackId, hit: hitNumber, actor: attack.actor, target, reads,
       ...(settlement === 'pendingDefeat' ? { targetPendingDefeat: true } : {}),
