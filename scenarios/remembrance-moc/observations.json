@@ -1285,7 +1285,7 @@
     },
     "observations": [
       {
-        "metric": "actionDamage",
+        "metric": "enemyActionDamage",
         "comparison": {
           "kind": "display",
           "format": "integerTruncated",
@@ -1300,7 +1300,7 @@
         }
       }
     ],
-    "note": "阿哈卡片见 PTS 29899477。总伤含七次对亚婆离的 26000 与三次我方受击。PTS 30015025 中自然阿哈仍排队，显示 45 笑点和剩余 13 AV。"
+    "note": "阿哈卡片见 PTS 29899477。维护者确认总伤只统计敌方，七次对亚婆离的跳字均为 26000，另有三次我方受击。PTS 30015025 中自然阿哈仍排队，显示 45 笑点和剩余 13 AV。"
   },
   {
     "id": "b-newbud-after-evey-seven",
