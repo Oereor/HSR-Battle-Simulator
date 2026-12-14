@@ -1,3 +1,5 @@
+import { hasWeakness } from '../toughness.js';
+import { breakCones, breakSets } from './break-equipment.js';
 import { isFormationTarget } from '../formation.js';
 import type { LightConeData, PlayerData } from '../scene-types.js';
 import type { BattleView, Effect, Fact, ProfileBehavior, SkillUse, Step } from '../types.js';
@@ -121,7 +123,7 @@ function genius(owner: string, values: readonly number[]): EquipmentBehavior {
   const id = 'set/108/4';
   const read = params(values, id);
   const ignore = (view: BattleView, target: string) =>
-    read(0) + (entity(view, target)?.definition.weaknesses?.includes('quantum') ? read(1) : 0);
+    read(0) + (hasWeakness(view, target, 'quantum') ? read(1) : 0);
   return {
     id,
     hit: ({ attack, target }, view) => attack.actor === owner ? { defenseIgnore: ignore(view, target) } : {},
@@ -394,10 +396,10 @@ function garden(owner: string, values: readonly number[]): EquipmentBehavior {
 }
 
 const cones: Readonly<Record<number, ConeFactory>> = {
-  21018: dance, 21046: bloom, 23040: farewell, 23042: healingCone, 23046: idealHell, 23049: night, 24005: memory,
+  ...breakCones, 21018: dance, 21046: bloom, 23040: farewell, 23042: healingCone, 23046: idealHell, 23049: night, 24005: memory,
 };
 const sets: Readonly<Record<string, SetFactory>> = {
-  '108/4': genius, '121/4': priest, '125/4': warrior, '308/2': vonwacq,
+  ...breakSets, '108/4': genius, '121/4': priest, '125/4': warrior, '308/2': vonwacq,
   '124/4': poet, '127/4': deliverer, '309/2': arena, '317/2': lushaka, '319/2': bone,
   '320/2': giantTree, '323/2': garden,
 };
