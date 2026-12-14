@@ -192,7 +192,7 @@ function damageDetail(event: TraceEntry, entities: readonly EntityState[]): HTML
     : damage.kind === 'elation' ? '欢愉伤害 · 第 ' + damage.hit + ' 段' : damage.kind === 'regular'
     ? (damage.trueDamage ? '真实伤害 · ' : damage.result.kind === 'dot' ? '持续伤害 · ' :
       damage.result.kind === 'additional' ? '附加伤害 · ' : '') + '第 ' + damage.hit + ' 段'
-    : '来源命中 ' + damage.origin.cause + (damage.modifier ? ' · 状态 ' + damage.modifier : '');
+    : (damage.modifier ? '延迟击破' : '普通击破') + ' · 来源命中 ' + damage.origin.cause + (damage.modifier ? ' · 状态 ' + damage.modifier : '');
   result.append(element('p', `${name(damage.actor)} → ${name(damage.target)} · ${description} · ${damage.id}`),
     table(['理论伤害', 'HP 变化', '韧性变化'], [[
       format(damage.result.damage), `${format(damage.hpBefore)} → ${format(damage.hpAfter)}`,
@@ -237,7 +237,7 @@ function readExchange(text: string): { replay: BattleReplay; observations: Obser
 }
 
 export interface BattleInspectorScenarios {
-  readonly scenarios: readonly { readonly id: string; readonly label: string; readonly location?: string }[];
+  readonly scenarios: readonly { readonly id: string; readonly replayId?: string; readonly label: string; readonly location?: string }[];
   readonly createDefinition: (scenarioId: string) => BattleDefinition;
   readonly initialScenario?: string;
 }
@@ -246,6 +246,7 @@ export function mountBattleInspector(host: HTMLElement, source: BattleDefinition
   const scenarios = 'createDefinition' in source ? source : undefined;
   let definition = 'createDefinition' in source
     ? source.createDefinition(source.initialScenario ?? source.scenarios[0]!.id) : source;
+  const scenarioKey = (id: string) => scenarios?.scenarios.find(row => (row.replayId ?? row.id) === id)?.id ?? id;
   const page = element('main', undefined, 'battle-page');
   const summary = element('header', undefined, 'battle-summary');
   const progress = element('dl', undefined, 'battle-progress');
@@ -279,7 +280,7 @@ export function mountBattleInspector(host: HTMLElement, source: BattleDefinition
       resetSelection();
       observations = [];
     } finally {
-      scenario.set(definition.id);
+      scenario.set(scenarioKey(definition.id));
     }
   }));
   const next = button('下一个检查点', () => act(() => { battle.step(); }), 'subtle');
@@ -366,7 +367,7 @@ export function mountBattleInspector(host: HTMLElement, source: BattleDefinition
   }), 'subtle'), button('读取回放', () => act(() => {
     const transfer = readExchange(json.value);
     const replayDefinition = scenarios && transfer.replay.scenario !== definition.id
-      ? scenarios.createDefinition(transfer.replay.scenario) : definition;
+      ? scenarios.createDefinition(scenarioKey(transfer.replay.scenario)) : definition;
     battle = BattleRuntime.replay(replayDefinition, transfer.replay);
     definition = replayDefinition;
     mode.set(transfer.replay.mode);
@@ -716,9 +717,9 @@ export function mountBattleInspector(host: HTMLElement, source: BattleDefinition
     const occupants = snapshot.entities.filter(isFormationOccupant);
     if (!snapshot.entities.some(({ definition }) => definition.id === selectedId))
       selectedId = (occupants[0] ?? snapshot.entities[0])?.definition.id;
-    location.textContent = scenarios?.scenarios.find(({ id }) => id === definition.id)?.location ??
+    location.textContent = scenarios?.scenarios.find(({ id }) => id === scenarioKey(definition.id))?.location ??
       '混沌回忆 / 物竞天择 / 第十二层 · 节点二';
-    scenario?.set(definition.id);
+    scenario?.set(scenarioKey(definition.id));
     const currentCheckpoint = element('option', '跟随所选行动');
     currentCheckpoint.value = '';
     checkpointPicker.replaceChildren(currentCheckpoint, ...battle.inspectionCheckpoints().toReversed().map((entry) => {
@@ -819,7 +820,7 @@ export function mountBattleInspector(host: HTMLElement, source: BattleDefinition
       for (const note of damageEstimates(hitRows)) attackBody.append(element('p', note));
       attackBody.append(table(['结算节点', '命中目标', '伤害'], hitRows.map((event) => {
         const damage = event.detail as BattleDamageTrace;
-        return [button(`#${event.sequence} · ${damage.kind === 'super-break' ? '超击破' : damage.kind === 'elation' ? '欢愉伤害' : damage.kind === 'regular' ? '第 ' + damage.hit + ' 段' : '独立击破'}`, () => {
+        return [button(`#${event.sequence} · ${damage.kind === 'super-break' ? '超击破' : damage.kind === 'elation' ? '欢愉伤害' : damage.kind === 'regular' ? (damage.trueDamage ? '真实伤害' : '第 ' + damage.hit + ' 段') : damage.modifier ? '延迟击破' : '普通击破'}`, () => {
           selectedSequence = event.sequence;
           followingTrace = false;
           records.open = true;

@@ -337,3 +337,20 @@ it('selects a registered scenario when importing its replay and preserves strict
   expect(host.querySelector('[role="alert"]')?.textContent).toContain('版本');
   expect(scenario.value).toBe(alternate.id);
 });
+
+it('真实场景的注册名与旧回放标识分离，跨场景导入仍展示漆黑残响', async () => {
+  const { battleScenarios, createScenarioDefinition } = await import('../../src/battle/scene.js');
+  const host = document.createElement('div');
+  mountBattleInspector(host, { scenarios: battleScenarios, createDefinition: createScenarioDefinition });
+  const scenario = dropdown(host, '场景');
+  expect(scenario.value).toBe('archer-moc');
+  select(scenario, 'break-moc');
+  expect(scenario.value).toBe('break-moc');
+  buttonByText(host, '生成回放').click();
+  select(scenario, 'remembrance-moc');
+  expect(scenario.value).toBe('remembrance-moc');
+  buttonByText(host, '读取回放').click();
+  expect(scenario.value).toBe('break-moc');
+  expect(host.querySelector('.battle-location')?.textContent).toContain('漆黑残响');
+  expect(host.textContent).toContain('流萤');
+});
