@@ -1,0 +1,6 @@
+{
+  "kind": "super-break", "element": "fire", "attackerLevel": 80,
+  "eligibleToughnessReduction": 180, "conversionMultiplier": 1.5,
+  "breakEffect": 3, "breakBoosts": [{"value": 0.32}], "superBreakBoosts": [{"value": 0.4}],
+  "defense": {"base": 0}, "resistance": {"base": 0}, "toughness": "broken"
+}

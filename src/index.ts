@@ -33,3 +33,8 @@ export type {
   Request, RequestPriority, RequestStage, RequestWindow, Skill, Step, TraceEntry,
 } from './battle/types.js';
 export type { BreakOrigin } from './battle/break.js';
+export { assertBreakDamageRequest } from './damage/break.js';
+export { assertSuperBreakDamageRequest, assertElationDamageRequest, calculateSuperBreakDamage, calculateElationDamage,
+  matchesDamageCategory } from './damage/special.js';
+export type { CalculationKind, DamageCategory, SuperBreakDamageRequest, SuperBreakDamageResult,
+  ElationDamageRequest, ElationDamageResult } from './damage/special.js';

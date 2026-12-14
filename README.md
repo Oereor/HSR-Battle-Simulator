@@ -94,3 +94,7 @@ pnpm build
 - [游戏实测记录模板](examples/observation-template.json)
 - [单次伤害工具历史交付](docs/delivery.md)
 - [旧引擎历史归档](docs/archive/README.md)
+
+### 超击破与欢愉单次计算
+
+运行 `pnpm build:headless` 后可用 `pnpm damage examples/super-break.json` 和 `pnpm damage examples/elation.json`。公共函数 `calculateSuperBreakDamage` 接收已筛选的原始削韧量（显示值 ×3），`calculateElationDamage` 接收已解析的有效笑点。详见[类别和乘区](docs/design/damage-calculation.md#特殊伤害与类别)。

@@ -1,5 +1,26 @@
 import { readFileSync } from 'node:fs';
-import { assertDamageRequest, calculateDamage } from '../index.js';
+import { assertDamageRequest, calculateDamage, assertBreakDamageRequest, calculateBreakDamage,
+  assertSuperBreakDamageRequest, calculateSuperBreakDamage, assertElationDamageRequest, calculateElationDamage } from '../index.js';
+
+function calculate(request: unknown) {
+  if (request && typeof request === 'object' && 'kind' in request) {
+    if (request.kind === 'super-break') {
+      assertSuperBreakDamageRequest(request);
+      return calculateSuperBreakDamage(request);
+    }
+    if (request.kind === 'elation') {
+      assertElationDamageRequest(request);
+      return calculateElationDamage(request);
+    }
+    if (request.kind === 'direct' || request.kind === 'entanglement' || request.kind === 'frozen' ||
+      request.kind === 'dot' && 'maxToughness' in request) {
+      assertBreakDamageRequest(request);
+      return calculateBreakDamage(request);
+    }
+  }
+  assertDamageRequest(request);
+  return calculateDamage(request);
+}
 
 function main(args: readonly string[]): void {
   const [filename] = args;
@@ -13,8 +34,7 @@ function main(args: readonly string[]): void {
     const detail = error instanceof Error ? error.message : String(error);
     throw new Error(`Invalid JSON in ${filename}: ${detail}`, { cause: error });
   }
-  assertDamageRequest(request);
-  process.stdout.write(JSON.stringify(calculateDamage(request), null, 2) + '\n');
+  process.stdout.write(JSON.stringify(calculate(request), null, 2) + '\n');
 }
 
 try {

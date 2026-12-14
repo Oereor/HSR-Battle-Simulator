@@ -1,0 +1,6 @@
+{
+  "kind": "elation", "element": "quantum", "attackerLevel": 95,
+  "skillMultiplier": 1, "elation": 0, "merrymake": 0, "effectivePunchline": 240,
+  "critical": {"mode": "disabled"},
+  "defense": {"base": 0}, "resistance": {"base": 0}, "toughness": "broken"
+}

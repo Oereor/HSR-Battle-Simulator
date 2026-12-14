@@ -105,7 +105,7 @@ function validateBase(input: unknown): void {
   }
 }
 
-function validateCritical(input: unknown): void {
+export function validateCritical(input: unknown): void {
   const path = 'request.critical';
   const candidate = fields(input, path, ['mode', 'didCrit', 'critDamage', 'critRate']);
   const mode = option(candidate.mode, `${path}.mode`, ['normal', 'special', 'disabled']);

@@ -89,15 +89,7 @@ export function calculateDamage(request: DamageRequest): DamageResult {
   assertDamageRequest(request);
   const base = calculateBase(request.base);
   const original = originalMultiplier(request.original);
-  const rule = request.critical;
-  const rate = rule.mode === 'disabled' ? undefined : rule.critRate;
-  const probability = rate === undefined ? null : Math.min(1, Math.max(0, rate));
-  const ordinaryMultiplier = rule.mode !== 'disabled' && rule.didCrit ? 1 + rule.critDamage : 1;
-  const dotMultiplier = 1;
-  const critical = {
-    rule: { ...rule }, probability, ordinaryMultiplier, dotMultiplier,
-    ...selectCriticalMultiplier(request.kind, ordinaryMultiplier, dotMultiplier),
-  };
+  const critical = calculateCritical(request.kind, request.critical);
   const boost = additiveMultiplier(request.boosts, 'result.boost');
   const weaken = { effective: request.effectiveWeaken, multiplier: 1 - request.effectiveWeaken };
   const defense = calculateDefense(request.defense, request.attackerLevel);
@@ -107,4 +99,15 @@ export function calculateDamage(request: DamageRequest): DamageResult {
   const damage = [original, critical, boost, weaken, defense, resistance, vulnerability, mitigation]
     .reduce((total, zone) => finite(total * zone.multiplier, 'result.damage'), base.damage);
   return { kind: request.kind, base, original, critical, boost, weaken, defense, resistance, vulnerability, mitigation, damage };
+}
+
+export function calculateCritical(kind: DamageRequest['kind'], rule: DamageRequest['critical']) {
+  const rate = rule.mode === 'disabled' ? undefined : rule.critRate;
+  const probability = rate === undefined ? null : Math.min(1, Math.max(0, rate));
+  const ordinaryMultiplier = rule.mode !== 'disabled' && rule.didCrit ? 1 + rule.critDamage : 1;
+  const dotMultiplier = 1;
+  return {
+    rule: { ...rule }, probability, ordinaryMultiplier, dotMultiplier,
+    ...selectCriticalMultiplier(kind, ordinaryMultiplier, dotMultiplier),
+  };
 }
