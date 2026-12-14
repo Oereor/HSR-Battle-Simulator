@@ -1,8 +1,11 @@
 import { expect, it } from 'vitest';
+import waveOne from '../../src/battle/data/wave-one.json' with { type: 'json' };
+import { sparkleProfile } from '../../src/battle/profiles/allies/sparkle.js';
+import type { PlayerData } from '../../src/battle/scene-types.js';
 import remembrance from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
 import { mocTurbulence, mocTurbulenceProfiles, punchline, turbulenceOpening } from '../../src/battle/profiles/moc-turbulence.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
-import type { BattleDefinition, DamageTrace, EntityDefinition, Fact } from '../../src/battle/types.js';
+import type { BattleDefinition, BattleDamageTrace, EntityDefinition, Fact } from '../../src/battle/types.js';
 
 const aha = remembrance.turbulence.aha;
 
@@ -19,19 +22,21 @@ function actor(id: string, team: 'ally' | 'enemy', position: number): EntityDefi
 }
 
 it('轮次奖金以 20 笑点发起阿哈的十段弹射并保留场地笑点', () => {
-  const ally = actor('ally', 'ally', 1);
+  const sparkle = waveOne.players.find(player => player.id === 'sparkle') as PlayerData;
+  const ally = actor(sparkle.id, 'ally', 1);
   const first = actor('first', 'enemy', 1);
   const second = { ...actor('second', 'enemy', 2), toughness: 60 };
   const definition: BattleDefinition = {
     id: 'turbulence-test', version: '1', entities: [ally, first, second], points: 3, pointLimit: 5,
     fieldListeners: [...mocTurbulence(5), { kind: 'cycleStarted', run: () => [{ kind: 'fieldResource', key: punchline, amount: 25 }] }],
     opening: [...turbulenceOpening(aha),
+      { kind: 'modifier', modifier: { id: 'illusion', key: 'illusion', name: '幻相', holder: ally.id, source: ally.id, stacks: 3 } },
       ...[first, second].map(({ id }) => ({ kind: 'modifier' as const, modifier: {
         id: `${id}-cone-vulnerability`, key: 'cone-vulnerability', name: '愿虹光永驻天空', source: ally.id, holder: id,
-        damageTaken: { vulnerabilities: 0.18, attackerTeam: 'ally' as const },
+        damageTaken: { vulnerabilities: 0.18 },
       } })),
     ],
-    profiles: [...mocTurbulenceProfiles(aha, 20), { id: ally.id, skills: [
+    profiles: [...mocTurbulenceProfiles(aha, 20), { ...sparkleProfile(sparkle), skills: [
       { id: 'basic', name: '普攻', category: 'basic', plan: () => [] },
     ] }, { id: first.id, skills: [] }, { id: second.id, skills: [] }],
   };
@@ -56,9 +61,10 @@ it('轮次奖金以 20 笑点发起阿哈的十段弹射并保留场地笑点', 
   expect(snapshot.entities.find(({ definition: { id } }) => id === ally.id)).toMatchObject({ hp: 99_992, energy: 20 });
   const history = battle.history();
   const hits = history.filter(({ kind, label }) => kind === 'damage' && label === '要有笑声')
-    .map(({ detail }) => detail as DamageTrace);
-  expect(hits[0]!.estimate).toMatchObject({ status: 'calibrated', factor: 1.8, basis: '阿哈固定演出 · 20 笑点' });
-  expect(hits[2]!.estimate).toBeUndefined();
+    .map(({ detail }) => detail as BattleDamageTrace);
+  expect(hits[0]).toMatchObject({ kind: 'elation', result: { levelBase: 9398.516, skillMultiplier: 3,
+    effectivePunchline: 20, elationMultiplier: 1, vulnerability: { multiplier: 1.3 } } });
+  expect(hits[2]).toMatchObject({ kind: 'regular', result: { damage: 1 } });
   expect(hits.map(({ target }) => target)).toEqual([first.id, second.id, ...Array<string>(8).fill(ally.id)]);
   expect(hits.slice(0, 2).map(hit => Math.trunc(hit.result.damage))).toEqual([25375, 22838]);
   expect(Math.trunc(hits.slice(0, 2).reduce((total, hit) => total + hit.result.damage, 0))).toBe(48214);
@@ -70,18 +76,17 @@ it('轮次奖金以 20 笑点发起阿哈的十段弹射并保留场地笑点', 
 });
 
 it.each([
-  ['archer-moc', 30, 'calibrated', 2.02222],
-  ['archer-moc', 25, 'extrapolated', 1.8],
-  ['remembrance-moc', 30, 'extrapolated', 2.02222],
-  ['remembrance-moc', 40, 'calibrated', 2.22857],
-] as const)('阿哈自然演出 %s 消耗 %i 笑点，记录标定范围并按命中回能', (scenario, points, status, factor) => {
+  [25, 76766.37270370612],
+  [30, 81140.5249945156],
+  [40, 89420.17040211923],
+] as const)('阿哈自然演出消耗 %i 笑点，无易伤时按实际笑点计算并按命中回能', (points, total) => {
   const ally = actor('ally', 'ally', 1);
   const broken = actor('broken', 'enemy', 1);
   const intact = { ...actor('intact', 'enemy', 2), toughness: 60 };
   const battle = new BattleRuntime({
     id: 'aha-natural', version: 'test', entities: [ally, broken, intact], points: 3, pointLimit: 5,
     opening: [...turbulenceOpening(aha), { kind: 'fieldResource', key: punchline, amount: points }],
-    profiles: [...mocTurbulenceProfiles(aha, 20, scenario), { id: ally.id, skills: [
+    profiles: [...mocTurbulenceProfiles(aha, 20), { id: ally.id, skills: [
       { id: 'basic', name: '普攻', category: 'basic', plan: () => [] },
     ] }, { id: broken.id, skills: [] }, { id: intact.id, skills: [] }],
   }, { mode: 'observed' });
@@ -98,10 +103,12 @@ it.each([
   expect(snapshot.queue.some(({ entity }) => entity === 'aha')).toBe(false);
   expect(snapshot.entities.find(({ definition }) => definition.id === ally.id)?.energy).toBe(15);
   const damage = battle.history().filter(({ kind, context }) => kind === 'damage' && context.actor === 'aha')
-    .map(({ detail }) => detail as DamageTrace).filter(({ target }) => target !== ally.id);
+    .map(({ detail }) => detail as BattleDamageTrace).filter(({ target }) => target !== ally.id);
   expect(damage).toHaveLength(4);
-  for (const hit of damage) expect(hit.estimate).toMatchObject({ scenario, status, factor });
-  if (points === 30) expect(Math.trunc(damage.reduce((total, hit) => total + hit.result.damage, 0))).toBe(105482);
+  for (const hit of damage) expect(hit).toMatchObject({ kind: 'elation', result: {
+    effectivePunchline: points, vulnerability: { multiplier: 1 }, elationMultiplier: 1,
+  } });
+  expect(damage.reduce((sum, hit) => sum + hit.result.damage, 0)).toBeCloseTo(total, 6);
 });
 
 it('retains Aha progress and punchlines across a real wave change independently of other field objects', () => {
@@ -134,6 +141,8 @@ it('retains Aha progress and punchlines across a real wave change independently 
   expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(next);
 });
 
-it('拒绝未支持的固定演出笑点', () => {
-  expect(() => mocTurbulenceProfiles(aha, 25)).toThrow(/20 笑点/);
+it('校验场地锁定等级与笑点，不依赖标定档位', () => {
+  expect(() => mocTurbulenceProfiles(aha, 25)).not.toThrow();
+  expect(() => mocTurbulenceProfiles(aha, -1)).toThrow(/固定笑点/);
+  expect(() => mocTurbulenceProfiles({ ...aha, level: 80 }, 20)).toThrow(/欢愉基础值/);
 });

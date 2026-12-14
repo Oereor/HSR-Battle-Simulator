@@ -1,6 +1,7 @@
+import { elationLevelBase } from '../../damage/break-levels.js';
 import { inputFingerprint } from '../replay-identity.js';
 import { entity, options } from './allies/shared.js';
-import type { BattleView, DamageEstimate, EntityProfile, Listener, Step } from '../types.js';
+import type { BattleView, EntityProfile, Listener, Step } from '../types.js';
 
 export const punchline = 'moc/30149/punchline';
 
@@ -66,52 +67,43 @@ function grantHitEnergy(view: BattleView, target: string, amount: number): reado
   return [{ kind: 'energy', entity: recipient, source: ahaId, amount: amount * (1 + rate) }];
 }
 
-function sideHit(aha: MocAhaData, bounce: string, ally: boolean, estimate: DamageEstimate): Step {
+function sideHit(aha: MocAhaData, bounce: string, ally: boolean, points: number): Step {
   return {
     kind: 'attack', attack: {
       actor: ahaId, label, element: 'quantum', category: 'extra', damageKind: 'additional',
-      ...(ally ? { trueDamage: true } : { elationDamage: true, estimate }),
+      ...(ally ? { trueDamage: true } : {}),
       hits: [{
         targets: [],
         randomTarget: {
           label: `${bounce}·${ally ? '我方' : '敌方'}目标`,
           options: view => options(view, ally ? 'ally' : 'enemy'),
         },
-        flat: ally ? aha.allyDamage : aha.baseDamage * aha.damageRatio * estimate.factor, crit: false,
-        ...(ally ? { after: (view, target) => grantHitEnergy(view, target, aha.allyEnergy) } : {}),
+        crit: false,
+        ...(ally ? { flat: aha.allyDamage, after: (view, target) => grantHitEnergy(view, target, aha.allyEnergy) }
+          : { elation: { skillMultiplier: aha.damageRatio, effectivePunchline: points } }),
       }],
     },
   };
 }
 
-export function mocTurbulenceProfiles(aha: MocAhaData, fixedPunchline: number,
-  scenario: 'archer-moc' | 'remembrance-moc' = 'archer-moc'): readonly EntityProfile[] {
-  const archer = scenario === 'archer-moc';
-  const fixedFactor = archer ? 1.8 : 2.0492;
-  const naturalFactors: Readonly<Record<number, number>> = archer ? { 30: 2.02222 } : { 30: 2.02222, 40: 2.22857 };
-  if (fixedPunchline !== 20) throw new Error('记忆紊流仅有固定计入 20 笑点的伤害系数已验证');
+export function mocTurbulenceProfiles(aha: MocAhaData, fixedPunchline: number): readonly EntityProfile[] {
+  if (!Number.isFinite(fixedPunchline) || fixedPunchline < 0) throw new Error('固定笑点必须为非负有限数');
+  if (elationLevelBase(aha.level) !== aha.baseDamage) throw new Error('阿哈等级与锁定欢愉基础值不一致');
   aha = structuredClone(aha);
   const allyChance = aha.allyWeight / (aha.allyWeight + aha.enemyWeight);
   function bounce(points: number, natural: boolean): Step[] {
     const title = natural ? '阿哈自然行动' : label;
-    const measured = !natural || points === (archer ? 30 : 40);
-    const estimate: DamageEstimate = {
-      scenario, basis: `阿哈${natural ? '自然' : '固定'}演出 · ${points} 笑点`,
-      status: measured ? 'calibrated' : 'extrapolated',
-      factor: natural ? naturalFactors[points] ?? 1.8 : fixedFactor,
-      source: measured ? (archer ? '录像 A' : '录像 B') : points === 30 ? '借用录像 A 自然 30' : '借用录像 A 固定 20',
-    };
     return Array.from({ length: aha.bounces }, (_, index): Step => {
       const bounceLabel = `${title}·弹射 ${index + 1}`;
       return {
         kind: 'chance', label: `${bounceLabel}·阵营`, probability: () => allyChance,
-        success: () => [sideHit(aha, bounceLabel, true, estimate)],
-        failure: () => [sideHit(aha, bounceLabel, false, estimate)],
+        success: () => [sideHit(aha, bounceLabel, true, points)],
+        failure: () => [sideHit(aha, bounceLabel, false, points)],
       };
     });
   }
   return [{
-    id: ahaId, inputKey: inputFingerprint({ aha, fixedPunchline, naturalFactors, fixedFactor }), autoSelectSkill: true, skills: [{
+    id: ahaId, inputKey: inputFingerprint({ aha, fixedPunchline }), autoSelectSkill: true, skills: [{
       id: fallbackSkill, name: label, category: 'extra',
       plan: () => bounce(fixedPunchline, false),
     }, {

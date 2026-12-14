@@ -31,7 +31,8 @@ const definition: BattleDefinition = {
   }, {
     id: 'shield-probe', name: '测试屏障', category: 'basic', plan: () => [false, true].map(elationDamage => ({
       kind: 'attack', attack: { actor: 'test', label: '测试屏障', category: 'extra', damageKind: 'additional',
-        element: 'quantum', elationDamage, hits: [{ targets: [fallen.id], flat: 1000, crit: false }] },
+        element: 'quantum', hits: [{ targets: [fallen.id], crit: false,
+          ...(elationDamage ? { elation: { skillMultiplier: 1, effectivePunchline: 0 } } : { flat: 7535.107 }) }] },
     })),
   }] }],
   opening: fallenOpening(fallen, sprout, summonEvent.speed),

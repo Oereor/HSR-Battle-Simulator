@@ -289,8 +289,8 @@ export function evernightProfiles(data: PlayerData, servant: ServantData): reado
   const ultimate = skill(data, 'ultimate');
   const normal = servantSkill(servant, 1141301);
   const enhanced = servantSkill(servant, 1141307);
-  const enemyVulnerability = (view: BattleView, actor: string, target: string) =>
-    findModifier(view, owner, mode, owner) && entity(view, actor)?.definition.team === 'ally' &&
+  const enemyVulnerability = (view: BattleView, target: string) =>
+    findModifier(view, owner, mode, owner) &&
       entity(view, target)?.definition.team === 'enemy' ? param(ultimate, 3) : 0;
   const canBlast = (view: BattleView) => counter(view, owner, remembrance) >= param(enhanced, 2) &&
     !view.modifiers.some(modifier => modifier.holder === owner && modifier.blocksAction);
@@ -352,12 +352,12 @@ export function evernightProfiles(data: PlayerData, servant: ServantData): reado
       const own = hit.actor === owner || actor?.summoner === owner;
       const dark = findModifier(view, owner, mode, owner) !== undefined;
       return { boosts: own && dark ? param(ultimate, 2) : 0,
-        vulnerabilities: enemyVulnerability(view, hit.actor, target),
+        vulnerabilities: enemyVulnerability(view, target),
         ...servantDamageRatio(data, view, hit.actor),
         ...(data.eidolon >= 6 && actor?.team === 'ally' ? { penetration: rank(data, '141306', 1) } : {}),
       };
     },
-    breakDamage: ({ actor, target, kind }, view) => ({ vulnerabilities: enemyVulnerability(view, actor, target),
+    breakDamage: ({ actor, target, kind }, view) => ({ vulnerabilities: enemyVulnerability(view, target),
       ...(kind === 'direct' ? servantDamageRatio(data, view, actor) : {}),
       ...(data.eidolon >= 6 && entity(view, actor)?.definition.team === 'ally' ? { penetration: rank(data, '141306', 1) } : {}) }),
     inspection: (source, subject, view) => {

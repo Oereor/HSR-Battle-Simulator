@@ -192,10 +192,10 @@ export function fallenProfiles(fallen: EnemyData, sprout: EnemyData): readonly E
   const shieldReduction = (view: BattleView, target: string) => target === owner && findModifier(view, owner, shield, owner)
     ? param(response, 3) : 0;
   return [
-    { id: owner, inputKey: inputFingerprint({ fallen, sprout }), skills: [], hit: ({ attack, target }, view) => ({
+    { id: owner, inputKey: inputFingerprint({ fallen, sprout }), skills: [], hit: ({ attack, hit, target }, view) => ({
       boosts: attack.actor === owner ? view.modifiers.filter(modifier => modifier.holder === owner && modifier.key === 'sprout-feedback')
         .reduce((total, modifier) => total + (modifier.values?.damageBoost ?? 0), 0) : 0,
-      reductions: attack.elationDamage ? 0 : shieldReduction(view, target),
+      reductions: hit.elation ? 0 : shieldReduction(view, target),
     }), breakDamage: ({ target }, view) => ({ reductions: shieldReduction(view, target) }), inspection: (source, subject, view) => {
       const barrier = findModifier(view, source, shield, source);
       const boss = entity(view, source);

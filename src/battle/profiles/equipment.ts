@@ -78,7 +78,7 @@ function healingCone(owner: string, cone: LightConeData): EquipmentBehavior {
           target.definition.id, [], {
             stacking: { policy: 'replace', group: 'MEquip_23042_AllDamageTypeTakenRatio', variant: String(cone.rank) },
             lifetime: duration(view, target.definition.id, read(4)),
-            damageTaken: { vulnerabilities: read(3), attackerTeam: 'ally' },
+            damageTaken: { vulnerabilities: read(3) },
             inspection: { kind: 'debuff', recipients: [target.definition.id] },
           }));
       }

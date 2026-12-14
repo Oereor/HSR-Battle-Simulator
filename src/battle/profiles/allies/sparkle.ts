@@ -84,12 +84,12 @@ export function sparkleProfile(data: PlayerData): EntityProfile {
   };
   const vulnerabilityAgainst = (view: BattleView, actor: string, snapshot?: BreakDamageHookContext['attackerModifiers']): number => {
     const { base, cipherBonus } = vulnerability(view);
+    if (entity(view, actor)?.definition.team !== 'ally') return base;
     const hasCipher = snapshot?.some(({ key, source }) => key === 'cipher' && source === data.id)
       ?? (findModifier(view, data.id, 'cipher', actor) !== undefined);
     return base + (hasCipher ? cipherBonus : 0);
   };
-  const affects = (view: BattleView, actor: string, target: string): boolean =>
-    entity(view, actor)?.definition.team === 'ally' && entity(view, target)?.definition.team === 'enemy';
+  const affects = (view: BattleView, target: string): boolean => entity(view, target)?.definition.team === 'enemy';
   const dreamfishPenetration = (view: BattleView, actor: string): number =>
     findModifier(view, data.id, 'dreamfish', actor) ? trace(data, '11306103', 1) : 0;
   return {
@@ -133,13 +133,13 @@ export function sparkleProfile(data: PlayerData): EntityProfile {
       },
     ],
     hit: ({ attack, target }, view) => {
-      if (!affects(view, attack.actor, target)) return {};
+      if (!affects(view, target)) return {};
       return {
         vulnerabilities: vulnerabilityAgainst(view, attack.actor),
         penetration: dreamfishPenetration(view, attack.actor),
       };
     },
-    breakDamage: ({ actor, target, kind, attackerModifiers }, view) => affects(view, actor, target) ? {
+    breakDamage: ({ actor, target, kind, attackerModifiers }, view) => affects(view, target) ? {
       vulnerabilities: vulnerabilityAgainst(view, actor, attackerModifiers),
       ...(kind === 'direct' ? { penetration: dreamfishPenetration(view, actor) } : {}),
     } : {},

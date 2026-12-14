@@ -221,7 +221,7 @@ it.each([1, 2])('keeps Rainbow ledgers independent and checks replacement at ran
   expect(state.diagnostic).toBeUndefined();
   const snapshot = battle.checkpoint('checkpoint:system:opening')!.snapshot;
   expect(snapshot.modifiers.filter(m => m.key === 'cone-vulnerability')).toEqual([expect.objectContaining({
-    holder: 'enemy', source: 'other', damageTaken: { vulnerabilities: 0.18, attackerTeam: 'ally' },
+    holder: 'enemy', source: 'other', damageTaken: { vulnerabilities: 0.18 },
   })]);
   for (const [id, amount] of [[build.id, 100], ['other', 200]] as const) {
     expect(snapshot.entities.find(e => e.definition.id === id)!.counters['cone-hp']).toBe(amount);

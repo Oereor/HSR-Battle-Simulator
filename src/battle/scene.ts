@@ -52,7 +52,7 @@ function archerScenario(hyacineTechnique: boolean, recorded: boolean): BattleDef
     : [technique('sparkle'), ...(hyacineTechnique ? [technique('hyacine')] : []),
       technique('archer'), technique('cerydra', 'archer')];
   const version = [
-    'wave-one-15', ...(recorded ? ['recorded-opening'] : []),
+    'wave-one-16', ...(recorded ? ['recorded-opening'] : []),
     ...(hyacineTechnique ? [] : ['no-hyacine-technique']),
     data.provenance.upstreamCommit, data.provenance.snapshotSha256, data.provenance.mocSha256, data.provenance.playerRuntimeSha256,
   ].join(':');
@@ -90,12 +90,12 @@ function remembranceScenario(): BattleDefinition {
   if (!boss || !sprout) throw new Error('场景缺少亚婆离或狂兽的胚芽');
   return composeScenario(profileRegistry, {
     id: remembrance.version,
-    version: ['remembrance-30', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
+    version: ['remembrance-31', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
       provenance.playerRuntimeSha256, provenance.waveOneSha256].join(':'),
     party, inputKey: String(waves[1].summonEvent.speed), points: 3, pointLimit: 5, enemyCapacity: 5,
     enemies: data.enemies.map((enemy, index) => enemyDefinition(enemy, index + 1)),
     enemyProfiles: [...createEnemyProfiles(data), ...fallenProfiles(boss, sprout),
-      ...mocTurbulenceProfiles(turbulence.aha, turbulence.params[1], 'remembrance-moc')],
+      ...stageProfiles()],
     fieldListeners: mocTurbulence(turbulence.params[0]), fieldOpening: turbulenceOpening(turbulence.aha),
     opening: [...initialization, ...opening],
     nextWaves: [{ entities: [{
