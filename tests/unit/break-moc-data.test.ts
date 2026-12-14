@@ -36,13 +36,13 @@ describe('漆黑残响的锁定输入', () => {
     expect(scene.turbulence).toMatchObject({ id: 3030150, battleEventId: 30150, params: [0.5, 1, 15, 0.12, 0.02, 0.012] });
   });
 
-  it.each(players)('从锁定贡献重建 $id，角色实现仍须显式注册', build => {
+  it.each(players)('从锁定贡献重建 $id，验证四名角色的形态与独立装配', build => {
     const renamed = { ...build, id: 'other', stats: { hp: 1 } };
     const checked = verifiedBuild(renamed);
     expect(checked.stats).toEqual(build.stats);
     expect(checked.id).toBe('other');
     expect(checked.skills).not.toBe(build.skills);
-    expect(() => composeBuild(profileRegistry, { slot: 1, build })).toThrow(/尚未支持角色形态/);
+    expect(composeBuild(profileRegistry, { slot: 1, build }).entity.avatarId).toBe(build.avatarId);
   });
 
   it('只允许沿用有效技能等级一致的低星魂快照', () => {

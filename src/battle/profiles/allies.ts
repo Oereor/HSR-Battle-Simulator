@@ -1,3 +1,7 @@
+import { dahliaDefinition } from './allies/dahlia.js';
+import { fireflyDefinition } from './allies/firefly.js';
+import { fugueDefinition } from './allies/fugue.js';
+import { harmonyTrailblazerDefinition } from './allies/harmony-trailblazer.js';
 import { verifiedBuild } from '../progression.js';
 import { ProfileRegistry } from '../composition.js';
 import type { ServantData } from '../scene-types.js';
@@ -15,6 +19,7 @@ export function requireServant(servant: ServantData | undefined, owner: string):
 }
 
 export const profileRegistry = new ProfileRegistry([
+  dahliaDefinition, fireflyDefinition, fugueDefinition, harmonyTrailblazerDefinition,
   { avatarId: 1015, form: 0, maxSupportedEidolon: 1, profiles: data => [archerProfile(data)],
     passive: archerPassive, technique: archerOpening },
   { avatarId: 1306, form: 1, maxSupportedEidolon: 0, profiles: data => [sparkleProfile(data)],
