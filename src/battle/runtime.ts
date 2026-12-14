@@ -46,6 +46,7 @@ interface AbilityFrame {
   actionRoot?: 'natural' | 'inserted';
   started?: boolean;
   deferredAttack?: AttackFrame;
+  skillImplants?: { actor: string; targets: Set<string> };
 }
 
 interface AttackFrame {
@@ -63,6 +64,7 @@ interface AttackFrame {
   selectedTarget?: string;
   preparedTarget?: string;
   readonly records: ToughnessRecord[];
+  readonly implantedTargets: Set<string>;
   pendingRecord?: ToughnessRecord;
   closing?: ClosingReduction[];
   closingCount?: number;
@@ -444,6 +446,12 @@ export class BattleRuntime {
     for (const input of facts) {
       const fact = { ...input, context: input.context && Object.keys(input.context).length ? input.context : context };
       const { modifier, ...fields } = fact;
+      if (modifier?.implant && (fact.kind === 'modifierAdded' || fact.kind === 'modifierChanged')) {
+        const scope = this.frames.findLast(frame => frame.kind === 'attack' || frame.skillImplants !== undefined);
+        if (scope?.kind === 'attack' && scope.attack.actor === modifier.source) scope.implantedTargets.add(modifier.holder);
+        if (scope?.kind === 'ability' && scope.skillImplants?.actor === modifier.source)
+          scope.skillImplants.targets.add(modifier.holder);
+      }
       this.record('event', fact.kind, fact.cause, { ...fields, ...(modifier ? { modifier: modifier.id } : {}) }, fact.context);
       if (fact.kind === 'requestCancelled') {
         const request = this.store.current().requests.find(({ id }) => id === fact.request);
@@ -815,7 +823,8 @@ export class BattleRuntime {
         return;
       }
       case 'skillUse': {
-        this.push('技能结算', this.executeSkillUse(instruction.use));
+        this.push('技能结算', this.executeSkillUse(instruction.use)).skillImplants =
+          { actor: instruction.use.actor, targets: new Set() };
         return;
       }
       case 'activateUltimates': {
@@ -869,7 +878,17 @@ export class BattleRuntime {
         if (attack.completion !== undefined && !root) throw new Error('分段攻击缺少所属行动');
         const previous = root?.deferredAttack;
         if (previous && previous.attack.actor !== attack.actor) throw new Error('分段攻击的行动者不一致');
+        const implantedTargets = previous?.implantedTargets ?? new Set<string>();
+        if (!attack.damageKind || attack.damageKind === 'skill') {
+          const scope = this.frames.findLast((item): item is AbilityFrame => item.kind === 'ability' &&
+            item.skillImplants?.actor === attack.actor && item.context.action === frame.context.action);
+          if (scope?.skillImplants) {
+            for (const target of scope.skillImplants.targets) implantedTargets.add(target);
+            scope.skillImplants.targets.clear();
+          }
+        }
         const current: AttackFrame = {
+          implantedTargets,
           kind: 'attack', id: previous?.id ?? `attack:${++this.id}`, label: attack.label, attack,
           records: previous?.records ?? [], position: 0, targetIndex: 0, targets: previous?.targets ?? new Set(), context: frame.context,
           entanglements: previous?.entanglements ?? this.store.view().modifiers
@@ -945,7 +964,8 @@ export class BattleRuntime {
     if (!prepared) {
       const before = this.behaviors((behavior, view, owner) => {
         if (!behavior.beforeHit) return [];
-        const key = behavior.beforeHitOnce && JSON.stringify(['beforeHit', owner, behavior.beforeHitOnce]);
+        const once = typeof behavior.beforeHitOnce === 'function' ? behavior.beforeHitOnce(target) : behavior.beforeHitOnce;
+        const key = once && JSON.stringify(['beforeHit', owner, once]);
         const claims = this.attackClaims.get(frame.id) ?? new Set<string>();
         if (key && claims.has(key)) return [];
         const steps = behavior.beforeHit({ attack: frame.attack, target, hit, attackId: frame.id }, view, owner);
@@ -1054,7 +1074,7 @@ export class BattleRuntime {
   private closeToughness(frame: AttackFrame): boolean {
     if (frame.attack.damageKind === 'additional' || frame.attack.damageKind === 'dot' || frame.attack.trueDamage) return false;
     frame.closing ??= this.behaviors((behavior, view, owner) =>
-      behavior.closingReductions?.(frame.attack, [...frame.targets], view, owner, frame.id) ?? []);
+      behavior.closingReductions?.(frame.attack, [...frame.targets], view, owner, frame.id, [...frame.implantedTargets]) ?? []);
     const reduction = frame.closing.shift();
     if (reduction) {
       const { source, target, amount, fixed, element, ignoreWeakness } = reduction;
@@ -1097,7 +1117,7 @@ export class BattleRuntime {
     if (frame.attack.damageKind === 'additional' || frame.attack.damageKind === 'dot') return false;
     const view = this.store.view();
     const targets = [...frame.targets];
-    const settlement = { attackId: frame.id, pendingDefeats: [...(frame.pendingDefeats?.keys() ?? [])] };
+    const settlement = { attackId: frame.id, implantedTargets: [...frame.implantedTargets], pendingDefeats: [...(frame.pendingDefeats?.keys() ?? [])] };
     const callbacks = view.entities.flatMap(({ hp, departed, definition }) => {
       if (hp <= 0 || departed) return [];
       const profile = this.profile(definition.profile);

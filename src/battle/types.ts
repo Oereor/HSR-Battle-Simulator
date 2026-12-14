@@ -437,11 +437,11 @@ export interface ClosingReduction {
 
 export interface ProfileBehavior {
   /** Claim on first nonempty beforeHit for this owner and attack. */
-  readonly beforeHitOnce?: string;
+  readonly beforeHitOnce?: string | ((target: string) => string);
   readonly beforeHit?: (context: DamageHookContext & { attackId: string }, view: BattleView, owner: string) => readonly Step[];
   readonly beforeBreakDamage?: (context: BreakDamageHookContext, view: BattleView, owner: string) => readonly Effect[];
   readonly closingReductions?: (attack: Attack, targets: readonly string[], view: BattleView, owner: string,
-    attackId: string) => readonly ClosingReduction[];
+    attackId: string, implantedTargets: readonly string[]) => readonly ClosingReduction[];
   readonly conversions?: (attack: Attack, target: string, view: BattleView, owner: string,
     scope: Conversion['scope']) => readonly Conversion[];
   readonly inspection?: (owner: string, subject: string, view: BattleView) => InspectionContribution;
@@ -453,7 +453,7 @@ export interface ProfileBehavior {
   readonly afterDamage?: (detail: BattleDamageTrace, attack: Attack, view: BattleView, owner: string) => readonly Step[];
   /** Once at full attack closure. Pending targets belong only to the current protected damage segment. */
   readonly afterAttack?: (view: BattleView, attack: Attack, targets: readonly string[], owner: string,
-    settlement: { readonly attackId: string; readonly pendingDefeats: readonly string[] }) => readonly Step[];
+    settlement: { readonly attackId: string; readonly implantedTargets: readonly string[]; readonly pendingDefeats: readonly string[] }) => readonly Step[];
 }
 
 export interface EntityProfile extends ProfileBehavior {
