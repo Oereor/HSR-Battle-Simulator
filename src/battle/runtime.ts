@@ -1,3 +1,4 @@
+import { defeatEnergy } from './energy.js';
 import type { ClosingReduction, ToughnessRecord, ToughnessTrace, Conversion } from './types.js';
 import type { ConversionBatch } from './break.js';
 import { applyToughness, eligibleGroups, isBroken, planToughness } from './toughness.js';
@@ -190,10 +191,12 @@ export class BattleRuntime {
   private diagnostic: string | undefined;
 
   private readonly definition: BattleDefinition;
+  private readonly defeatListener: Listener;
 
   constructor(input: BattleDefinition, options: BattleOptions = {}) {
     const definition = ownBattleData(input);
     this.definition = definition;
+    this.defeatListener = defeatEnergy(definition.defeatBaseEnergy);
     this.mode = options.mode ?? 'seeded';
     this.seed = options.seed ?? 1;
     this.budget = options.budget ?? 100_000;
@@ -580,6 +583,7 @@ export class BattleRuntime {
     for (const listener of this.definition.fieldListeners ?? []) {
       if (listener.kind === fact.kind) candidates.push({ listener, active: () => true });
     }
+    if (fact.kind === this.defeatListener.kind) candidates.push({ listener: this.defeatListener, active: () => true });
     return candidates.toSorted((a, b) => (b.listener.priority ?? 0) - (a.listener.priority ?? 0));
   }
 

@@ -1,3 +1,4 @@
+import { energyGain } from '../../energy.js';
 import type { CharacterDefinition } from '../../composition.js';
 import { formationNeighbors } from '../../formation.js';
 import type { PlayerData } from '../../scene-types.js';
@@ -203,7 +204,7 @@ export const dahliaDefinition: CharacterDefinition = {
     ] }] }];
     if (choice.kind !== 'entry') return undefined;
     return [{ phase: 'enter', steps: [{ kind: 'compute', run(view) {
-      return [{ kind: 'energy', entity: data.id, amount: param(skill(data, 'talent'), 3) * (1 + view.stat(data.id, 'sp_rate')) },
+      return [...energyGain(view, { affected: data.id, origin: 'talent', scaling: 'base', amount: param(skill(data, 'talent'), 3) }),
         ...partners(view, data.id, choice.target), ...inspire(view, data, trace(data, '1321101', 1))];
     } }] }];
   },

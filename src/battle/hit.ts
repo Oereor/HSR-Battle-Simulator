@@ -1,9 +1,10 @@
+import { energyGain } from './energy.js';
 import { applyToughness, planToughness } from './toughness.js';
 import { calculateElationDamage } from '../damage/special.js';
 import { calculateDamage } from '../damage/calculate.js';
 import type { Adjustment, DamageRequest } from '../damage/types.js';
 import type { StatBreakdown, StatKey } from '../stat/types.js';
-import { applyEffect, bounded, changeHp, entityAt, nextPhaseHp } from './state.js';
+import { applyEffect, bounded, changeHp, entityAt } from './state.js';
 import type { BattleState, FactInput } from './state.js';
 import type { Attack, BattleView, DamageAdjustment, DamageTrace, ElationDamageTrace, Element, EntityProfile, Hit } from './types.js';
 
@@ -122,22 +123,13 @@ export function resolveHit(
     publish(event);
     changeHp(draft, target, -result.damage, attack.actor, publish, 'damage', -result.damage, true, settlement === 'deferred');
     const entity = entityAt(draft, target);
-    if (entity.hp <= 0) {
-      const kill = attack.killEnergy;
-      if (kill && defender.hp > 0 && entity.definition.team === 'enemy' && nextPhaseHp(entity) === undefined) applyEffect(draft, {
-        kind: 'energy', entity: kill.recipient, source: attack.actor,
-        amount: kill.baseAmount * (1 + readOptional(state, kill.recipient, 'sp_rate')),
-      }, damageId, publish);
-      return;
-    }
+    if (entity.hp <= 0) return;
     applyToughness(draft, publish, toughness, attack.actor, target, damageId);
     if (hit.energyOnHit !== undefined && entity.definition.team === 'ally') {
-      const recipient = entity.definition.hitEnergyToSummoner ? entity.definition.summoner : target;
-      if (recipient && (entityAt(draft, recipient).definition.energyMax ?? 0) > 0) applyEffect(draft, {
-        kind: 'energy', entity: recipient,
-        ...(recipient === target ? {} : { source: target }),
-        amount: hit.energyOnHit * (1 + readOptional(state, recipient, 'sp_rate')),
-      }, damageId, publish);
+      for (const effect of energyGain(view, { origin: 'hit', affected: target, amount: hit.energyOnHit,
+        scaling: 'base', source: target })) {
+        applyEffect(draft, effect, damageId, publish);
+      }
     }
   });
   const updated = entityAt(state.current(), target);

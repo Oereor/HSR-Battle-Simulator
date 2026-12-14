@@ -1,3 +1,4 @@
+import type { EnergyGainTrace } from './energy.js';
 import type { BreakDamageResult } from '../damage/break.js';
 import type { BreakOrigin } from './break.js';
 import type { DamageKind, DamageResult } from '../damage/types.js';
@@ -41,7 +42,7 @@ export interface EntityDefinition {
   readonly resistances?: Readonly<Partial<Record<Element, number>>>;
   readonly energyMax?: number;
   readonly panelEnergyMax?: number;
-  readonly hitEnergyToSummoner?: boolean;
+  readonly energyOwner?: 'summoner';
   readonly initialEnergy?: number;
   readonly natural?: boolean;
   /** Natural action gauge on wave change. Retained actors reset unless explicitly preserved. */
@@ -158,6 +159,7 @@ export interface BattleView {
 }
 
 export interface Fact {
+  readonly gain?: EnergyGainTrace;
   readonly id: string;
   readonly revision: number;
   readonly cause: string;
@@ -231,7 +233,7 @@ export type Effect =
   | { readonly kind: 'substituteTurn'; readonly entity: string }
   | { readonly kind: 'points'; readonly amount: number; readonly actor?: string }
   | { readonly kind: 'pointLimit'; readonly amount: number }
-  | { readonly kind: 'energy'; readonly entity: string; readonly amount: number; readonly source?: string }
+  | { readonly kind: 'energy'; readonly gain?: EnergyGainTrace; readonly entity: string; readonly amount: number; readonly source?: string }
   | { readonly kind: 'fieldResource'; readonly key: string; readonly amount: number; readonly source?: string }
   | { readonly kind: 'counter'; readonly entity: string; readonly key: string; readonly amount: number;
       readonly set?: boolean; readonly min?: number; readonly max?: number; readonly resource?: { readonly source?: string } }
@@ -292,7 +294,6 @@ export interface Attack {
   /** Successful implants from a separate entry callback belonging to this attack. */
   readonly entryImplants?: readonly string[];
   readonly followUpTarget?: string;
-  readonly killEnergy?: { readonly recipient: string; readonly baseAmount: number };
   readonly allowDefeatedSource?: boolean;
   /** Damage attached to a hit may finish resolving even if that hit depleted its target. */
   readonly allowDepletedTarget?: boolean;
@@ -475,6 +476,7 @@ export interface EntityProfile extends ProfileBehavior {
 }
 
 export interface BattleDefinition {
+  readonly defeatBaseEnergy?: number;
   /** Factory-bound inputs captured by callbacks. */
   readonly inputKey?: string;
   readonly worldLevel?: number;

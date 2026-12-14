@@ -1,3 +1,4 @@
+import { energyGain } from '../energy.js';
 import { elationLevelBase } from '../../damage/break-levels.js';
 import { inputFingerprint } from '../replay-identity.js';
 import { entity, options } from './allies/shared.js';
@@ -59,12 +60,7 @@ export function mocTurbulence(ultimatePunchline: number): readonly Listener[] {
 }
 
 function grantHitEnergy(view: BattleView, target: string, amount: number): readonly Step[] {
-  const targetEntity = entity(view, target)?.definition;
-  const recipient = targetEntity?.hitEnergyToSummoner ? targetEntity.summoner : target;
-  const receiver = recipient ? entity(view, recipient) : undefined;
-  if (!recipient || !receiver?.hp || receiver.definition.energyMax === undefined) return [];
-  const rate = receiver.definition.stats.sp_rate ? view.stat(recipient, 'sp_rate') : 0;
-  return [{ kind: 'energy', entity: recipient, source: ahaId, amount: amount * (1 + rate) }];
+  return energyGain(view, { origin: 'hit', source: ahaId, affected: target, amount, scaling: 'base' });
 }
 
 function sideHit(aha: MocAhaData, bounce: string, ally: boolean, points: number): Step {

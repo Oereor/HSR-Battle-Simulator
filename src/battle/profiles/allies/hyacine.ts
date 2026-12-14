@@ -125,8 +125,8 @@ function summon(data: PlayerData, servant: Servant): Step {
         { kind: 'counter', entity: data.id, key: 'ica-generations', amount: 1 },
         { kind: 'spawn', entity: {
           id, profile: servant.id, team: 'ally', name: '小伊卡', slot: 5, level: data.level, element: data.element,
-          stats, summoner: data.id, position, occupiesAfterDeath: false, natural: false, immuneToDebuffs: true,
-          panelEnergyMax: energyMax(data), hitEnergyToSummoner: true,
+          stats, summoner: data.id, energyOwner: 'summoner', position, occupiesAfterDeath: false, natural: false, immuneToDebuffs: true,
+          panelEnergyMax: energyMax(data),
         } },
         ...(reserve > 0 ? [
           { kind: 'counter' as const, entity: id, key: icaHealing, amount: reserve, set: true },
@@ -184,9 +184,9 @@ function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
           { kind: 'counter', entity: actor, key: icaHealing, amount: cumulative * (1 - param(row, 1)), set: true },
         ] },
         { kind: 'attack', attack: { actor, label: row.name ?? '乌云乌云快走开！', category: 'extra',
-          element: 'wind', deferDefeat: true, killEnergy: { recipient: data.id, baseAmount: 10 },
+          element: 'wind', deferDefeat: true,
           hits: [{ targets, flat: cumulative * param(row, 0), toughness: row.toughness?.[1] ?? 0 }] } },
-        ...grantEnergy(data.id, row, actor),
+        ...grantEnergy(actor, row, actor),
       ];
     } } },
   ];

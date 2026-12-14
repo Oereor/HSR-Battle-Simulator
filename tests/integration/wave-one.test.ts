@@ -55,8 +55,8 @@ it('clears the first wave offline and restores it from the exported decisions', 
         .filter((entity) => enemies.has(entity)).sort()).toEqual(naturalEnemies);
     }
     expect(replay.schema).toBe(2);
-    expect(replay.version).toMatch(/^wave-one-16:/);
-    expect(() => BattleRuntime.replay(definition, { ...replay, version: replay.version.replace(/^wave-one-16:/, 'wave-one-15:') }))
+    expect(replay.version).toMatch(/^wave-one-17:/);
+    expect(() => BattleRuntime.replay(definition, { ...replay, version: replay.version.replace(/^wave-one-17:/, 'wave-one-16:') }))
       .toThrow('回放场景、版本或执行范围不匹配');
     expect(restored.snapshot().entities.filter(({ definition: entity, hp }) => entity.team === 'enemy' && hp > 0)).toEqual([]);
   } finally {

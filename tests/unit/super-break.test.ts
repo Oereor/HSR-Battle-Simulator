@@ -1,5 +1,4 @@
 import { expect, it } from 'vitest';
-import { defeatEnergy } from '../../src/battle/scene.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { BattleDamageTrace, Conversion, EntityDefinition, Fact, ProfileBehavior, Step } from '../../src/battle/types.js';
 
@@ -43,7 +42,7 @@ function run(hits: number[], options: {
     })) : [],
     ...options.behavior,
   };
-  const definition = { fieldListeners: [defeatEnergy], id: 'sb', version: '1', entities, opening: effects, points: 3, pointLimit: 5,
+  const definition = { id: 'sb', version: '1', entities, opening: effects, points: 3, pointLimit: 5,
     profiles: entities.map(({ id }) => ({ id, skills: [{ id: 'wait', name: 'Wait', category: 'basic' as const, plan: () => [] }],
       ...(id === 'provider' ? support : {}) })) };
   const battle = new BattleRuntime(definition);

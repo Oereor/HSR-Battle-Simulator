@@ -1,3 +1,4 @@
+import { energyGain } from '../../energy.js';
 import type { CharacterDefinition } from '../../composition.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Hit, Step } from '../../types.js';
@@ -105,8 +106,7 @@ function profile(data: PlayerData): EntityProfile {
         const target = entity(view, event.target);
         if (target?.definition.team !== 'enemy' ||
           event.breakLayer === 'extra' && target.extraToughness?.onBreak !== 'standard') return [];
-        const amount = param(skill(data, 'talent'), 0) * (1 + view.stat(owner, 'sp_rate'));
-        const effects: Effect[] = [{ kind: 'energy', entity: owner, amount }];
+        const effects = energyGain(view, { affected: owner, origin: 'talent', scaling: 'base', amount: param(skill(data, 'talent'), 0) });
         const delay = trace(data, '8006103', 0);
         if (delay && target.hp > 0 && event.actor && entity(view, event.actor)?.definition.team === 'ally') {
           effects.push({ kind: 'advanceBatch', targets: [{ entity: event.target, ratio: -delay }] });

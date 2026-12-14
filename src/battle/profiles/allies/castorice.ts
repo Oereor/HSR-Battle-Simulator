@@ -128,7 +128,7 @@ function summon(data: PlayerData, servant: ServantData, initialHp: number, world
       ...living(view, 'enemy').map(({ definition }) => resistance(view, data, definition.id, parent)),
       { kind: 'spawn', entity: {
         id, profile: servant.id, team: 'ally', element: data.element, name: '死龙•玻吕刻斯', slot: owner.definition.slot,
-        level: owner.definition.level, position, summoner: data.id, occupiesAfterDeath: false, stats,
+        level: owner.definition.level, position, summoner: data.id, energyOwner: 'summoner', occupiesAfterDeath: false, stats,
         initialAgRatio: 0,
       } },
       ...(initialHp < 1 ? [{ kind: 'adjustHp' as const, source: data.id, target: id, amount: -hp * (1 - initialHp) }] : []),

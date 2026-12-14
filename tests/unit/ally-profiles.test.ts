@@ -266,7 +266,7 @@ describe('第一波我方 Profile', () => {
     expect(heals.map(({ target }) => target)).toEqual([owner.id, dragon.id, 'ica:1']);
   });
 
-  it('风堇与忆灵分别受击时各回一份能量，忆灵直接击杀另行入账', () => {
+  it('风堇与忆灵分别受击时各回一份能量，裸 Hit 不抢在死亡监听器前发放击杀回能', () => {
     const definition = createWaveOneDefinition();
     const hyacine = definition.entities.find(({ id }) => id === 'hyacine')!;
     const griffin = definition.entities.find(({ id }) => id === 'griffin')!;
@@ -275,7 +275,7 @@ describe('第一波我方 Profile', () => {
       entities: [
         { ...hyacine, initialEnergy: 0 },
         { id: 'ica', name: '小伊卡', profile: 'ica', slot: 5, team: 'ally', level: hyacine.level,
-          summoner: hyacine.id, hitEnergyToSummoner: true, natural: false,
+          summoner: hyacine.id, energyOwner: 'summoner', natural: false,
           stats: { ...hyacine.stats, sp_rate: { mode: 'split', convertible: 0.3, converted: 0 } } },
         { ...griffin, stats: { ...griffin.stats, hp: { mode: 'split', white: 1000, convertible: 1000, converted: 0 } } },
       ],
@@ -286,14 +286,13 @@ describe('第一波我方 Profile', () => {
     resolveHit(state, profiles, attack, hit, 'hyacine', 'attack:1', 1, false, 'damage:1');
     const routed = resolveHit(state, profiles, attack, hit, 'ica', 'attack:1', 2, false, 'damage:2');
     expect(routed.facts).toContainEqual(expect.objectContaining({ kind: 'energyChanged', actor: 'ica', target: 'hyacine' }));
-    expect(state.current().entities.get('hyacine')?.energy).toBeCloseTo(23.8878803, 8);
+    expect(state.current().entities.get('hyacine')?.energy).toBeCloseTo(24.94394015, 8);
     expect(state.current().entities.get('ica')?.energy).toBe(0);
     const lethal = { targets: [griffin.id], flat: 10_000, crit: false } as const;
-    const memosprite = { actor: 'ica', label: '忆灵技', category: 'extra', element: 'wind', hits: [lethal],
-      killEnergy: { recipient: hyacine.id, baseAmount: 10 } } as const;
+    const memosprite = { actor: 'ica', label: '忆灵技', category: 'extra', element: 'wind', hits: [lethal] } as const;
     resolveHit(state, profiles, memosprite, lethal, griffin.id, 'attack:2', 1, false, 'damage:3');
     expect(state.current().entities.get(griffin.id)?.hp).toBe(0);
-    expect(state.current().entities.get('hyacine')?.energy).toBeCloseTo(35.83182045, 8);
+    expect(state.current().entities.get('hyacine')?.energy).toBeCloseTo(24.94394015, 8);
   });
 
   it('复制击杀召唤者后，原攻击重选时排除同时死亡的召唤物', () => {

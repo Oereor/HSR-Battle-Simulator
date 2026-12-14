@@ -142,7 +142,7 @@ function summon(view: BattleView, data: PlayerData, servant: ServantData): Step[
     ] : []),
     { kind: 'spawn', entity: { id, team: 'ally', profile: servant.id, name: '德谬歌', level: data.level, slot: 7,
       natural: false, selectable: false, occupiesFormation: false, occupiesAfterDeath: false,
-      element: 'ice', summoner: data.id, stats: base } },
+      element: 'ice', summoner: data.id, energyOwner: 'summoner', stats: base } },
     { kind: 'syncHp', source: data.id, target: id },
     { kind: 'compute', run: next => [{ kind: 'batch', effects: [data.id, id].map(target =>
       buff(next, data.id, 'cyrene/demiurge-hp', talent.name ?? '等待，在所有的过去', target,

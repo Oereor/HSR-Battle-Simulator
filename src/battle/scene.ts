@@ -13,7 +13,7 @@ import { fallenOpening, fallenProfiles } from './profiles/fallen.js';
 import { mocTurbulence, mocTurbulenceProfiles, turbulenceOpening } from './profiles/moc-turbulence.js';
 import type { MocAhaData } from './profiles/moc-turbulence.js';
 import type { EnemyData, PlayerData, ServantData, WaveOneData } from './scene-types.js';
-import type { BattleDefinition, Listener } from './types.js';
+import type { BattleDefinition } from './types.js';
 
 const data = waveOne as WaveOneData;
 const playerOrder = [1015, 1306, 1412, 1409] as const;
@@ -45,21 +45,6 @@ export const battleScenarios = [
   { id: 'break-moc', replayId: breakMoc.version, label: '流萤队伍', location: '漆黑残响 · 12 层节点一 · 两波' },
 ] as const;
 
-// Apply once on actual defeat, including break and super-break. Phase transitions and
-// despawns do not publish entityDied for the attacker. Other scenarios keep their own routing.
-export const defeatEnergy: Listener = {
-  kind: 'entityDied',
-  run(event, view) {
-    if (!event.actor || !event.target || event.reason === 'summonerDied') return [];
-    const attacker = view.entities.find(e => e.definition.id === event.actor);
-    const victim = view.entities.find(e => e.definition.id === event.target);
-    if (attacker?.definition.team !== 'ally' || attacker.hp <= 0 || !attacker.definition.energyMax ||
-        victim?.definition.team !== 'enemy') return [];
-    const rate = attacker.definition.stats.sp_rate ? view.stat(event.actor, 'sp_rate') : 0;
-    return [{ kind: 'energy', entity: event.actor, source: event.actor, amount: 10 * (1 + rate) }];
-  },
-};
-
 function breakScenario(techniques: readonly string[]): BattleDefinition {
   const waves = structuredClone(breakMoc.waves) as { enemies: EnemyData[]; summons: EnemyData[] }[];
   const [first, second] = waves;
@@ -79,7 +64,7 @@ function breakScenario(techniques: readonly string[]): BattleDefinition {
       ...techniques.map(actor => technique(actor, actor === 'dahlia' ? starter : undefined)),
     ] } : {}),
     enemies: start.entities, enemyProfiles: [...start.profiles, ...boss.profiles, field.profile],
-    fieldListeners: [...field.listeners, defeatEnergy], fieldOpening: field.opening,
+    fieldListeners: field.listeners, fieldOpening: field.opening,
     nextWaves: [{ entities: boss.entities, opening: boss.opening }],
   });
 }
@@ -97,7 +82,7 @@ function archerScenario(hyacineTechnique: boolean, recorded: boolean): BattleDef
     : [technique('sparkle'), ...(hyacineTechnique ? [technique('hyacine')] : []),
       technique('archer'), technique('cerydra', 'archer')];
   const version = [
-    'wave-one-16', ...(recorded ? ['recorded-opening'] : []),
+    'wave-one-17', ...(recorded ? ['recorded-opening'] : []),
     ...(hyacineTechnique ? [] : ['no-hyacine-technique']),
     data.provenance.upstreamCommit, data.provenance.snapshotSha256, data.provenance.mocSha256, data.provenance.playerRuntimeSha256,
   ].join(':');
@@ -135,7 +120,7 @@ function remembranceScenario(): BattleDefinition {
   if (!boss || !sprout) throw new Error('场景缺少亚婆离或狂兽的胚芽');
   return composeScenario(profileRegistry, {
     id: remembrance.version,
-    version: ['remembrance-31', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
+    version: ['remembrance-32', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
       provenance.playerRuntimeSha256, provenance.waveOneSha256].join(':'),
     party, inputKey: String(waves[1].summonEvent.speed), points: 3, pointLimit: 5, enemyCapacity: 5,
     enemies: data.enemies.map((enemy, index) => enemyDefinition(enemy, index + 1)),

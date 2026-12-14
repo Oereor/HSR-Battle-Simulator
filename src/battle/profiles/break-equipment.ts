@@ -1,3 +1,4 @@
+import { energyGain } from '../energy.js';
 import { isImmediateBreak } from '../../damage/special.js';
 import { effectProbability } from '../break.js';
 import type { LightConeData } from '../scene-types.js';
@@ -94,8 +95,7 @@ function healing(owner: string, cone: LightConeData): EquipmentBehavior {
         entity(view, event.target)?.definition.team !== 'enemy') return [];
     const killer = entity(view, event.actor);
     if (!killer || killer.definition.team === 'enemy') return [];
-    const rate = entity(view, owner)?.definition.stats.sp_rate ? view.stat(owner, 'sp_rate') : 0;
-    return [{ kind: 'energy', entity: owner, source: owner, amount: read(3) * (1 + rate) }];
+    return energyGain(view, { affected: owner, source: owner, origin: 'equipment', scaling: 'base', amount: read(3) });
   } }] };
 }
 

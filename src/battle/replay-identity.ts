@@ -1,3 +1,4 @@
+import { defeatEnergy } from './energy.js';
 import type { BattleDefinition } from './types.js';
 
 // Preserve sequence order, ignore object insertion order. Executable code belongs
@@ -29,7 +30,10 @@ export function inputFingerprint(value: unknown): string {
 export function replayVersion(definition: BattleDefinition): string {
   const { points, pointLimit, worldLevel, entities, opening, profiles, fieldListeners, enemyCapacity,
     enemySteering = false, nextWaves, stopAfterPhase, inputKey } = definition;
-  const key = inputFingerprint({ points, pointLimit, worldLevel, entities, opening, profiles, fieldListeners,
+  const key = inputFingerprint({ points, pointLimit, worldLevel, entities, opening, profiles,
+    // Include the effective default listener in its original dispatch position.
+    fieldListeners: [...(fieldListeners ?? []), defeatEnergy(definition.defeatBaseEnergy)],
+    defeatBaseEnergy: definition.defeatBaseEnergy === 10 ? undefined : definition.defeatBaseEnergy,
     enemyCapacity, enemySteering, nextWaves, stopAfterPhase, inputKey });
   return definition.version + ':inputs-1-' + key;
 }

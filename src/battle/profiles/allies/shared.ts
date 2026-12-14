@@ -1,3 +1,4 @@
+import { energyGain } from '../../energy.js';
 import type { StatKey } from '../../../stat/types.js';
 import { isFormationTarget } from '../../formation.js';
 import type { PlayerData, SkillData } from '../../scene-types.js';
@@ -103,10 +104,9 @@ export function pointLimitAura(view: BattleView, holder: string, name: string, d
 export function grantEnergy(entityId: string, row: SkillData, source?: string): Step[] {
   const amount = row.energy ?? 0;
   if (amount === 0) return [];
-  return [{ kind: 'compute', run: view => [{
-    kind: 'energy', entity: entityId, ...(source === undefined ? {} : { source }),
-    amount: amount * (1 + (entity(view, entityId)?.definition.stats.sp_rate ? view.stat(entityId, 'sp_rate') : 0)),
-  }] }];
+  return [{ kind: 'compute', run: view => energyGain(view, {
+    origin: 'skill', affected: entityId, amount, scaling: 'base', ...(source === undefined ? {} : { source }),
+  }) }];
 }
 
 export function attack(actor: string, row: SkillData, category: SkillCategory, targets: readonly string[],

@@ -264,7 +264,7 @@ describe('wave settlement', () => {
     const battle = new BattleRuntime(definition);
     const state = battle.advance();
     expect(state.status).toBe(next ? 'waiting' : 'waveCleared');
-    expect(state.entities[0]!.energy).toBe(2);
+    expect(state.entities[0]!.energy).toBe(12);
     expect(state.requests).toEqual([]);
     expect(battle.history().filter(e => e.label === 'waveClearing')).toHaveLength(1);
     expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(state);
@@ -286,12 +286,16 @@ describe('wave settlement', () => {
     battle.submit(battle.advance().window!.id, 'move');
     const state = battle.advance();
     expect(state.wave, state.diagnostic).toBe(2);
-    expect(state.entities[0]!.energy).toBe(2);
+    expect(state.entities[0]!.energy).toBe(12);
     expect(state.requests).toEqual([]);
     const events = battle.history();
     expect(events.filter(e => e.label === 'waveClearing')).toHaveLength(1);
     expect(events.find(e => e.kind === 'requestCancelled' && e.label === 'invalid')).toBeDefined();
-    const rewardAt = events.find(e => e.label === 'energyChanged')!.sequence;
+    const gains = events.filter(e => e.label === 'energyChanged');
+    expect(gains.map(e => e.detail)).toMatchObject([{ amount: 10, gain: { origin: 'defeat' } }, { amount: 2 }]);
+    const boundary = kind === 'additional' ? 'actionCompleted' : 'attackEnded';
+    expect(gains[0]!.sequence).toBeLessThan(events.find(e => e.label === boundary)!.sequence);
+    const rewardAt = gains[1]!.sequence;
     expect(events.find(e => e.label === 'actionCompleted')!.sequence).toBeLessThan(rewardAt);
     expect(rewardAt).toBeLessThan(events.find(e => e.kind === 'turnEnded')!.sequence);
   });
