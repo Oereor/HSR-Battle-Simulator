@@ -9,7 +9,7 @@
 | 忘归人 1225 | 0 | 3 / 10 / 8 / 10 | 孤独的疗愈 24003 叠 5 | 铁骑 4、铸炼宫 2 |
 | 开拓者·同谐 8006 | 6 | 4 / 7 / 10 / 12 | 追逐风的时候 21056 叠 2 | 钟表匠 4、翁瓦克 2 |
 
-角色及光锥均为 80 级。流萤的强化形态取 AvatarConfigEnhanced 的 SkillList 与 RankIDList，强化普攻和强化战技为 1131008、1131009。开拓者的原始技能等级为 3 / 5 / 8 / 10，800603、800605 两个星魂提供额外等级。改变星魂时需要相应的可信技能记录。
+角色及光锥均为 80 级。流萤的强化形态取 AvatarConfigEnhanced 的 SkillList 与 RankIDList，强化普攻和强化战技为 1131008、1131009。开拓者的原始技能等级为 3 / 5 / 8 / 10，800603、800605 两个星魂提供额外等级。生成器按已激活的 AvatarRankConfig.SkillAddLevelList 记录沿用当前技能数据的最低星魂。因此 E5 可在移除 E6 参数后复用同谐主的技能等级，E4 及以下需另行生成。可信目录已登记四个角色，未实现的角色行为仍由 ProfileRegistry 拒绝。
 
 ## 漆黑残响第十二层节点一
 
@@ -31,7 +31,7 @@
 
 ```sh
 node --experimental-transform-types scripts/extract-wave-one.mjs --scenario break --check
-pnpm exec vitest run tests/unit/wave-one-data.test.ts tests/unit/remembrance-moc-data.test.ts
+pnpm exec vitest run tests/unit/wave-one-data.test.ts tests/unit/remembrance-moc-data.test.ts tests/unit/break-moc-data.test.ts tests/unit/composition.test.ts
 ```
 
 已用 Node 24.19.0 生成并逐字复查，A/B 数据单测通过 7 项。旧快照未在当前工作区找到，A/B 未从原件重新生成。Node 26.5.0 缺少上述转换开关，仅剥除类型无法加载现有 TypeScript 参数属性。

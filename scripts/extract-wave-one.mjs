@@ -313,9 +313,12 @@ function normalizePlayer(identity, build) {
     `Unknown trace ${trace.pointId} at level ${trace.rawLevel} for ${avatarId}`);
     return [trace.pointId, numberList(row.ParamList)];
   }));
-  const ranks = Object.fromEntries(active.RankIDList.slice(0, build.eidolon).map((rankId) => [
-    String(rankId), numberList(requireOne(rankRows, (entry) => rankId === entry.RankID, `Rank ${rankId}`).Param),
-  ]));
+  const unlocked = active.RankIDList.slice(0, build.eidolon).map(rankId =>
+    requireOne(rankRows, entry => rankId === entry.RankID, `Rank ${rankId}`));
+  const ranks = Object.fromEntries(unlocked.map(row => [String(row.RankID), numberList(row.Param)]));
+  // Lower ranks can reuse the generated skills only up to the last skill level increase.
+  const minimumSkillEidolon = unlocked.findLastIndex(row =>
+    Object.keys(row.SkillAddLevelList ?? {}).some(id => active.SkillList.includes(Number(id)))) + 1;
   const energy = identity.specialUltimate
     ? { configuredSpNeed: active.SPNeed === undefined ? undefined : decimal(active.SPNeed, 'Configured SPNeed') }
     : { energyMax: decimal(active.SPNeed, 'Ultimate energy') };
@@ -324,6 +327,7 @@ function normalizePlayer(identity, build) {
     form, ...energy, element: avatar.DamageType.toLowerCase(),
     path: avatar.AvatarBaseType,
     ...(identity.slot === undefined ? {} : { slot: identity.slot }),
+    ...(breakTeam ? { minimumSkillEidolon } : {}),
     properties: contributions, white, stats: result.values, skills, ranks, traceParameters,
     traces: build.traces, relics: build.relics,
     lightCone: {

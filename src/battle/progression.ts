@@ -1,5 +1,7 @@
 import wave from './data/wave-one.json' with { type: 'json' };
 import memory from './data/remembrance-moc.json' with { type: 'json' };
+import breakTeam from './data/break-moc.json' with { type: 'json' };
+import breakPoints from './data/break-skill-points.json' with { type: 'json' };
 import low from './data/castorice-75.json' with { type: 'json' };
 import variants from './data/progression.json' with { type: 'json' };
 import wavePoints from './data/archer-skill-points.json' with { type: 'json' };
@@ -10,18 +12,19 @@ import { coneIsEligible } from './profiles/equipment.js';
 
 // Only generated records supply coefficients. Keep the catalogue independent of
 // mutable imports used by callers, and never return references to its records.
-const originals = structuredClone([...wave.players, ...memory.players]) as PlayerData[];
+type TrustedBuild = PlayerData & { readonly minimumSkillEidolon?: number };
+const originals = structuredClone([...wave.players, ...memory.players, ...breakTeam.players]) as TrustedBuild[];
 const servants = structuredClone(Object.entries(memory.servants).map(([id, data]) => ({
   avatarId: originals.find(p => p.id === id)!.avatarId, data: data as ServantData,
 })));
 servants.push({ avatarId: originals.find(p => p.id === 'hyacine')!.avatarId, data: structuredClone(wave.servant) as ServantData });
-const points: Record<number, string[]> = structuredClone({ ...wavePoints, ...memoryPoints });
+const points: Record<number, string[]> = structuredClone({ ...wavePoints, ...memoryPoints, ...breakPoints });
 const owner = originals.find(p => p.avatarId === variants.avatarId)!;
 const dragon = originals.find(p => p.id === 'castorice')!;
 const catalogue = structuredClone([...originals,
   { ...dragon, ...low.player }, { ...owner, ...variants.lower },
   { ...owner, skills: { ...owner.skills, ...variants.skills }, traces: variants.traces },
-]) as PlayerData[];
+]) as TrustedBuild[];
 servants.push({ avatarId: dragon.avatarId, data: structuredClone({ ...memory.servants.castorice, ...low.servant }) as ServantData });
 
 function equal(a: unknown, b: unknown): boolean {
@@ -36,6 +39,7 @@ export function verifiedBuild(input: PlayerData, servant?: ServantData): PlayerD
     throw new Error(`养成快照不一致或未生成 ${input.id}/${field}，请使用锁定配置重新生成`);
   }
   const base = catalogue.find(p => p.avatarId === input.avatarId && p.form === input.form &&
+    input.eidolon >= (p.minimumSkillEidolon ?? 0) &&
     p.level === input.level && p.promotion === input.promotion && p.path === input.path &&
     p.element === input.element && p.energyMax === input.energyMax && equal(p.skills, input.skills) &&
     points[p.avatarId]?.every(id => equal(p.traces.find(t => t.pointId === id), input.traces.find(t => t.pointId === id))));

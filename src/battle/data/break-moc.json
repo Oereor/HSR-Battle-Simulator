@@ -63,6 +63,7 @@
       "element": "fire",
       "path": "Warrior",
       "slot": 1,
+      "minimumSkillEidolon": 0,
       "properties": [
         {
           "propertyType": "BaseHP",
@@ -915,6 +916,7 @@
       "element": "fire",
       "path": "Warlock",
       "slot": 2,
+      "minimumSkillEidolon": 0,
       "properties": [
         {
           "propertyType": "BaseHP",
@@ -1694,6 +1696,7 @@
       "element": "fire",
       "path": "Warlock",
       "slot": 3,
+      "minimumSkillEidolon": 0,
       "properties": [
         {
           "propertyType": "BaseHP",
@@ -2511,6 +2514,7 @@
       "element": "imaginary",
       "path": "Shaman",
       "slot": 4,
+      "minimumSkillEidolon": 5,
       "properties": [
         {
           "propertyType": "BaseHP",
