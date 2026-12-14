@@ -59,7 +59,7 @@ function verifyOperations(battle, operations, mode) {
   return { snapshot, steered };
 }
 
-function probeBranches(engine, definition, battle, budget, followingOperations, examples) {
+function probeBranches(engine, definition, battle, budget, followingOperations, examples, witnessReplays) {
   const queue = [];
   const traces = [];
   const interruptionPts = [];
@@ -110,6 +110,8 @@ function probeBranches(engine, definition, battle, budget, followingOperations, 
       const next = example && applyExample(candidate, example);
       if (!next) {
         traces.push(engine.projectSimulationPoints(candidate));
+        // Witness 0 is the primary path. Interrupted traces occupy indices but cannot be exported.
+        witnessReplays?.set(traces.length, candidate.exportReplay());
         interruptionPts.push(undefined);
         completed++;
         return;
@@ -150,12 +152,12 @@ async function main() {
       help: { type: 'boolean' }, replay: { type: 'string' }, json: { type: 'boolean' },
       strict: { type: 'boolean' }, mode: { type: 'string', default: 'observed' },
       'out-replay': { type: 'string' }, 'steer-enemies': { type: 'boolean' },
-      branches: { type: 'string' },
+      branches: { type: 'string' }, 'out-witness': { type: 'string' },
     },
     allowPositionals: true,
   });
   if (values.help) {
-    console.log('node scripts/verify-scenario.mjs <archer-moc|remembrance-moc> [--replay file] [--out-replay file] [--mode observed|seeded] [--steer-enemies] [--branches N] [--strict] [--json]');
+    console.log('node scripts/verify-scenario.mjs <archer-moc|remembrance-moc> [--replay file] [--out-replay file] [--out-witness file] [--mode observed|seeded] [--steer-enemies] [--branches N] [--strict] [--json]');
     return;
   }
   const [scenario] = positionals;
@@ -234,8 +236,9 @@ async function main() {
   const { status, diagnostic, window } = snapshot;
   const branchOperations = values.replay || interruption ? [] : followingOperations;
   const branchExamples = values.replay || interruption ? [] : candidateExamples;
+  const witnessReplays = values['out-witness'] ? new Map() : undefined;
   const branches = branchBudget > 0
-    ? probeBranches(engine, definition, battle, branchBudget, branchOperations, branchExamples)
+    ? probeBranches(engine, definition, battle, branchBudget, branchOperations, branchExamples, witnessReplays)
     : undefined;
   const primary = engine.projectSimulationPoints(battle);
   const report = engine.compareObservations(observations, primary, branches?.traces, { primaryIsPrefix: Boolean(branches),
@@ -250,6 +253,12 @@ async function main() {
     scenario, ruleVersion: definition.version, sources: video, status, diagnostic, nextWindow: window, mode,
     inputCoverage: values.replay ? 'replay' : operations.coverage, interruption, steered, branches: branches?.summary, ...report,
   }, values);
+  if (witnessReplays) {
+    if (!interruption && status !== 'blocked' && report.witnesses.includes(0)) witnessReplays.set(0, battle.exportReplay());
+    const index = report.witnesses.find(id => witnessReplays.has(id));
+    if (index === undefined) throw new Error('没有可导出的联合见证回放');
+    await writeFile(values['out-witness'], JSON.stringify(witnessReplays.get(index), null, 2) + '\n', { encoding: 'utf8', flag: 'wx' });
+  }
 }
 
 function reportUnavailable(scenario, sources, observations, diagnostic, values) {
