@@ -242,6 +242,7 @@ export type Effect =
   | { readonly kind: 'unsupported'; readonly reason: string };
 
 export interface Hit {
+  readonly elation?: { readonly skillMultiplier: number; readonly effectivePunchline: number };
   readonly targets: readonly string[];
   readonly randomTarget?: { readonly label: string; readonly options: (view: BattleView) => readonly Option[] };
   readonly scaling?: { readonly stat: StatKey; readonly ratio: number; readonly entity?: string };
@@ -276,7 +277,6 @@ export interface Attack {
   readonly hits: readonly Hit[];
   readonly damageKind?: DamageKind;
   readonly trueDamage?: boolean;
-  readonly elationDamage?: boolean;
   readonly followUpTarget?: string;
   readonly killEnergy?: { readonly recipient: string; readonly baseAmount: number };
   readonly allowDefeatedSource?: boolean;
@@ -521,7 +521,12 @@ export interface BreakDamageTrace extends DamageIdentity {
   readonly result: BreakDamageResult;
 }
 
-export type BattleDamageTrace = DamageTrace | BreakDamageTrace;
+export interface ElationDamageTrace extends Omit<DamageTrace, 'kind' | 'result'> {
+  readonly kind: 'elation';
+  readonly result: import('../damage/special.js').ElationDamageResult;
+}
+
+export type BattleDamageTrace = DamageTrace | ElationDamageTrace | BreakDamageTrace;
 
 export type BattleStatus = 'running' | 'waiting' | 'waveCleared' | 'victory' | 'scenarioCompleted' | 'defeat' | 'blocked';
 

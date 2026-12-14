@@ -41,7 +41,7 @@ export function summarizeAttackDamage(history: readonly TraceEntry[]) {
     if (event.kind !== 'damage') continue;
     const damage = event.detail as BattleDamageTrace;
     const { target, actor, result } = damage;
-    const attack = damage.kind === 'regular' ? damage.attack : damage.id;
+    const attack = damage.kind !== 'break' ? damage.attack : damage.id;
     let summary = attacks.get(attack);
     if (!summary) {
       summary = {

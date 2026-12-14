@@ -182,11 +182,11 @@ function damageDetail(event: TraceEntry, entities: readonly EntityState[]): HTML
     const { base, boost, original } = damage.result;
     for (const term of [...original.terms, ...boost.terms,
       ...(base.mode === 'components' ? base.components.flatMap((entry) => entry.multiplierBonuses ?? []) : [])]) terms.add(term);
-  } else {
+  } else if (damage.kind === 'break') {
     for (const term of damage.result.breakBoost.terms) terms.add(term);
   }
   const name = (id: string) => entities.find((entity) => entity.definition.id === id)?.definition.name ?? id;
-  const description = damage.kind === 'regular'
+  const description = damage.kind === 'elation' ? '欢愉伤害 · 第 ' + damage.hit + ' 段' : damage.kind === 'regular'
     ? '第 ' + damage.hit + ' 段'
     : '来源命中 ' + damage.origin.cause + (damage.modifier ? ' · 状态 ' + damage.modifier : '');
   result.append(element('p', `${name(damage.actor)} → ${name(damage.target)} · ${description} · ${damage.id}`),
@@ -802,12 +802,12 @@ export function mountBattleInspector(host: HTMLElement, source: BattleDefinition
       const hitRows = history.filter(({ kind, detail }) => {
         if (kind !== 'damage') return false;
         const damage = detail as BattleDamageTrace;
-        return (damage.kind === 'regular' ? damage.attack : damage.id) === attack.id;
+        return (damage.kind !== 'break' ? damage.attack : damage.id) === attack.id;
       });
       for (const note of damageEstimates(hitRows)) attackBody.append(element('p', note));
       attackBody.append(table(['结算节点', '命中目标', '伤害'], hitRows.map((event) => {
         const damage = event.detail as BattleDamageTrace;
-        return [button(`#${event.sequence} · ${damage.kind === 'regular' ? '第 ' + damage.hit + ' 段' : '独立击破'}`, () => {
+        return [button(`#${event.sequence} · ${damage.kind === 'elation' ? '欢愉伤害' : damage.kind === 'regular' ? '第 ' + damage.hit + ' 段' : '独立击破'}`, () => {
           selectedSequence = event.sequence;
           followingTrace = false;
           records.open = true;

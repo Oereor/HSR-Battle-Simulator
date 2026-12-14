@@ -312,3 +312,19 @@ describe('Ordinary weakness break', () => {
     expect(damage(battle).map(({ result }) => result.kind)).toEqual(['skill', 'direct']);
   });
 });
+
+it('resolves elation from the effective punchline and excludes ordinary and break boosts', () => {
+  const base = entity('ally', 'ally');
+  const total = (effective: number) => ({ mode: 'total' as const, effective });
+  const attacker = { ...base, stats: { ...base.stats, elation_dmg: total(0.1), merrymake: total(0.2),
+    all_dmg: total(10), break_dmg: total(10), break_boost: total(10) } };
+  const battle = new BattleRuntime(scenario([{ kind: 'attack', attack: {
+    actor: 'ally', label: '欢愉', element: 'quantum', category: 'extra', hits: [{
+      targets: ['target'], crit: false, elation: { skillMultiplier: 2, effectivePunchline: 20 },
+    }],
+  } }], undefined, attacker));
+  battle.advance();
+  expect(damage(battle)[0]).toMatchObject({ kind: 'elation', result: {
+    damage: expect.closeTo(7535.107 * 2 * 1.1 * 1.2 * 18 / 13 * 0.5 * 0.9, 7),
+  } });
+});

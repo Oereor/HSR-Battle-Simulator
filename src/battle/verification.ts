@@ -303,7 +303,7 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
       targetHpDepleted = damage.hpBefore > 0 && damage.hpAfter === 0;
       metrics.push({ metric: 'hitDamage', entity: target, value: damage.result.damage },
         { metric: 'hp', entity: target, value: damage.hpAfter }, { metric: 'toughness', entity: target, value: damage.toughnessAfter });
-      if (damage.kind === 'regular') {
+      if (damage.kind === 'regular' || damage.kind === 'elation') {
         const previous = attackDamage.get(damage.attack);
         const last = damage.result.damage;
         attackDamage.set(damage.attack, { total: (previous?.total ?? 0) + last, last, hits: (previous?.hits ?? 0) + 1 });

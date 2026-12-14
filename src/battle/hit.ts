@@ -1,9 +1,10 @@
+import { calculateElationDamage } from '../damage/special.js';
 import { calculateDamage } from '../damage/calculate.js';
 import type { Adjustment, DamageRequest } from '../damage/types.js';
 import type { StatBreakdown, StatKey } from '../stat/types.js';
 import { applyEffect, bounded, changeHp, entityAt, nextPhaseHp, putEntity } from './state.js';
 import type { BattleState, FactInput } from './state.js';
-import type { Attack, BattleView, DamageAdjustment, DamageTrace, Element, EntityProfile, Hit, ToughnessTrace } from './types.js';
+import type { Attack, BattleView, DamageAdjustment, DamageTrace, ElationDamageTrace, Element, EntityProfile, Hit, ToughnessTrace } from './types.js';
 
 export function damageTerms(...values: readonly (number | undefined)[]): Adjustment[] {
   return values.filter((value): value is number => value !== undefined && value !== 0).map((value) => ({ value }));
@@ -65,7 +66,7 @@ export function resolveHit(
   didCrit: boolean,
   damageId: string,
   settlement: 'immediate' | 'deferred' | 'pendingDefeat' = 'immediate',
-): { readonly detail: DamageTrace; readonly facts: ReturnType<BattleState['commit']>; readonly broke: boolean } {
+): { readonly detail: DamageTrace | ElationDamageTrace; readonly facts: ReturnType<BattleState['commit']>; readonly broke: boolean } {
   const view = state.view();
   const attacker = entityAt(state.current(), attack.actor);
   const defender = entityAt(state.current(), target);
@@ -89,6 +90,9 @@ export function resolveHit(
   const toughness = planToughness(state, attack, hit, target);
   const maxToughness = defender.definition.toughness ?? 0;
   const targetTerms = targetDamageTerms(view, attack.actor, target, attack.element);
+  if (hit.elation && (attack.trueDamage || hit.flat !== undefined || hit.scaling)) {
+    throw new Error('欢愉伤害不能同时使用真伤或普通基础伤害');
+  }
   const reference = hit.scaling ? read(hit.scaling.entity ?? attack.actor, hit.scaling.stat) * hit.scaling.ratio : 0;
   const elementBoost: StatKey = `${attack.element}_dmg`;
   const request: DamageRequest = {
@@ -100,7 +104,7 @@ export function resolveHit(
       critDamage: read(attack.actor, 'crit_dmg') + (hit.critDamage ?? 0)
         + adjustment.reduce((sum, entry) => sum + (entry.critDamage ?? 0), 0),
     },
-    boosts: attack.elationDamage ? damageTerms(read(attack.actor, 'elation_dmg')) :
+    boosts: hit.elation ? [] :
       damageTerms(read(attack.actor, 'all_dmg'), read(attack.actor, elementBoost), hit.boosts,
         ...adjustment.map((entry) => entry.boosts)),
     effectiveWeaken: 0,
@@ -114,10 +118,18 @@ export function resolveHit(
     reductions: damageTerms(...[...targetTerms, ...adjustment].map((entry) => entry.reductions)),
     toughness: maxToughness === 0 ? 'none' : toughness.before > 0 ? 'unbroken' : 'broken',
   };
-  const result = calculateDamage(attack.trueDamage ? {
+  const calculation = hit.elation ? {
+    kind: 'elation' as const, result: calculateElationDamage({
+      kind: 'elation', element: attack.element, attackerLevel: attacker.definition.level, ...hit.elation,
+      elation: read(attack.actor, 'elation_dmg'), merrymake: read(attack.actor, 'merrymake'),
+      defense: request.defense, resistance: request.resistance, toughness: request.toughness,
+      vulnerabilities: request.vulnerabilities ?? [], reductions: request.reductions ?? [], critical: request.critical,
+    }),
+  } : { kind: 'regular' as const, result: calculateDamage(attack.trueDamage ? {
     kind: 'additional', base: request.base, critical: { mode: 'disabled' }, effectiveWeaken: 0,
     attackerLevel: attacker.definition.level, defense: { base: 0 }, resistance: { base: 0 }, toughness: 'none',
-  } : request);
+  } : request) };
+  const { result } = calculation;
   const facts = state.commit(damageId, (draft, publish) => {
     const event: FactInput = {
       kind: 'damage', actor: attack.actor, target, category: attack.category, amount: result.damage, damageId, attack: attackId,
@@ -150,7 +162,7 @@ export function resolveHit(
   return {
     facts, broke: toughness.before > 0 && updated.toughness === 0, detail: {
       ...(attack.estimate ? { estimate: attack.estimate } : {}),
-      id: damageId, kind: 'regular', attack: attackId, hit: hitNumber, actor: attack.actor, target, reads, result,
+      id: damageId, ...calculation, attack: attackId, hit: hitNumber, actor: attack.actor, target, reads,
       ...(settlement === 'pendingDefeat' ? { targetPendingDefeat: true } : {}),
       hpBefore: defender.hp, hpAfter: updated.hp,
       toughnessBefore: toughness.before, toughnessAfter: updated.toughness,

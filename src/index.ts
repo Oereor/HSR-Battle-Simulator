@@ -28,7 +28,7 @@ export type { GameObservation, SemanticAnchor, SimulationPoint, VerificationRepo
 export type { BattleOptions, BattleReplay, ReplayInput } from './battle/runtime.js';
 export type {
   ActionHistoryRow, ActionKind, ActionOrderProjection, ActionOrderRelation, BattleCheckpoint, NaturalActionGroup, TimelineAdjustment, UltimateOption,
-  Attack, BattleDamageTrace, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, BreakDamageTrace, DamageTrace, Effect, EntityDefinition,
+  Attack, BattleDamageTrace, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, ElationDamageTrace, BreakDamageTrace, DamageTrace, Effect, EntityDefinition,
   EntityProfile, EntityState, ExecutionContext, Fact, Hit, InputWindow, InsertKind, Listener, Modifier, PendingRequest,
   Request, RequestPriority, RequestStage, RequestWindow, Skill, Step, TraceEntry,
 } from './battle/types.js';

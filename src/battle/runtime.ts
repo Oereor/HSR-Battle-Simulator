@@ -10,7 +10,7 @@ import { activeRequest, alive, applyEffect, BattleState, bounded, enterPhase, en
   consumeModifierTurn, settleDefeat, updateRequest } from './state.js';
 import type { Publish, RequestRecord, State } from './state.js';
 import type {
-  ActionOrderProjection, Attack, BattleCheckpoint, BattleDamageTrace, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, BreakDamageTrace, DamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
+  ActionOrderProjection, Attack, BattleCheckpoint, BattleDamageTrace, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, BreakDamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
   Listener, Mode, Modifier, Option, RequestPriority, Skill, SkillCopy, SkillUse, Step, TraceEntry, UltimateOption,
 } from './types.js';
 
@@ -926,7 +926,7 @@ export class BattleRuntime {
       frame.targets.add(target);
       if (detail.hpBefore > 0 && detail.hpAfter === 0) defeats?.set(target, detail.actor);
       this.publish(facts);
-      this.record('damage', frame.label, frame.id, detail satisfies DamageTrace);
+      this.record('damage', frame.label, frame.id, detail);
       const steps: Instruction[] = [];
       const damageResults: BattleDamageTrace[] = [detail];
       if (broke) {
