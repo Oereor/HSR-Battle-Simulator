@@ -1,3 +1,5 @@
+import { calculateSuperBreakDamage } from '../damage/special.js';
+import type { BreakDamageHookContext, Conversion, SuperBreakDamageTrace, ToughnessRecord } from './types.js';
 import { isBroken } from './toughness.js';
 import { calculateBreakDamage } from '../damage/break.js';
 import type { BreakDamageRequest } from '../damage/break.js';
@@ -27,6 +29,7 @@ export interface BreakOrigin {
   readonly layer?: 'normal' | 'extra';
   readonly attackerLevel: number;
   readonly breakEffect: number;
+  readonly breakBoost?: number;
   readonly maxToughness: number;
   readonly attackerModifiers?: readonly Pick<Modifier, 'key' | 'source'>[];
 }
@@ -35,6 +38,7 @@ export function captureBreak(view: BattleView, input: Pick<BreakOrigin, 'actor' 
   attacker: EntityState, target: EntityState): BreakOrigin {
   return {
     ...input, attackerLevel: attacker.definition.level, maxToughness: target.definition.toughness ?? 0,
+    breakBoost: view.stat(input.actor, 'break_boost'),
     breakEffect: attacker.definition.stats.break_dmg ? view.stat(input.actor, 'break_dmg') : 0,
     ...(input.element === 'wind' ? { attackerModifiers: view.modifiers.filter(({ holder }) => holder === input.actor)
       .map(({ key, source }) => ({ key, source })) } : {}),
@@ -73,7 +77,7 @@ export function breakStatus(view: BattleView, cause: BreakOrigin, target: Entity
     lifetime: { entity: holder, turns: rule.turns, firstTurn: target.turns + 1, boundary: 'start' },
     stacks: element === 'wind' ? Math.min(5, (previous?.stacks ?? 0) + (target.definition.elite ? 3 : 1)) : 1,
     values: { debuff: 1, control: Number(rule.control) },
-    breakEffect: cause,
+    breakEffect: cause, dot: ['physical', 'wind', 'fire', 'thunder'].includes(element),
     ...(element === 'imaginary' ? { resolved: [{
       id: id + ':spd', source: { instanceId: id, effectId: key, entity: actor },
       target: { entity: holder, stat: 'spd' }, layer: 'convertible', operation: 'whiteRatio', value: -0.1,
@@ -85,6 +89,79 @@ export function breakStatus(view: BattleView, cause: BreakOrigin, target: Entity
     ...(rule.delay ? [{ kind: 'breakDelay' as const, reason: element === 'imaginary' ? 'imaginary' as const : 'quantum' as const,
       targets: [{ entity: holder, ratio: -rule.delay * (1 + cause.breakEffect) }] }] : []),
   ];
+}
+
+function breakTerms(view: BattleView, profiles: ReadonlyMap<string, EntityProfile>, defender: EntityState,
+  damageContext: BreakDamageHookContext) {
+  const { actor, target, element } = damageContext;
+  const defense = view.explain({ entity: target, stat: 'def', view: 'effective' });
+  const targetTerms = targetDamageTerms(view, actor, target, element);
+  const adjustments = view.entities.flatMap(({ definition, hp }) => {
+    const profile = hp > 0 ? profiles.get(definition.profile) : undefined;
+    return profile ? [profile, ...(profile.behaviors ?? [])].flatMap(({ breakDamage }) =>
+      breakDamage ? [breakDamage(damageContext, view, definition.id)] : []) : [];
+  });
+  const common = {
+    defense: getDefense(defense),
+    resistance: {
+      base: defender.definition.resistances?.[element] ?? 0,
+      boosts: damageTerms(...targetTerms.map((term) => term.resistanceBoost)),
+      reductions: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.resistanceReduction)),
+    },
+    vulnerabilities: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.vulnerabilities)),
+    reductions: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.reductions)),
+    breakBoosts: damageTerms(...adjustments.map((term) => term.breakBoost)),
+  };
+  return { defense, common, adjustments, immediate: {
+    defense: { ...common.defense, ignores: damageTerms(...adjustments.map(term => term.defenseIgnore)) },
+    resistance: { ...common.resistance, penetrations: damageTerms(...adjustments.map(term => term.penetration)) },
+  } };
+}
+
+function commitDamage(state: BattleState, id: string, actor: string, target: string, damage: number,
+  deferDefeat: boolean, attack?: string) {
+  return state.commit(id, (draft, publish) => {
+    publish({ kind: 'damage', actor, target, damageId: id, amount: damage, ...(attack ? { attack } : {}) });
+    changeHp(draft, target, -damage, actor, publish, 'damage', -damage, true, deferDefeat);
+  });
+}
+
+export interface ConversionBatch {
+  readonly provider: string;
+  readonly conversion: Conversion;
+  readonly records: readonly ToughnessRecord[];
+}
+
+export function resolveConversion(state: BattleState, profiles: ReadonlyMap<string, EntityProfile>, id: string,
+  batch: ConversionBatch, deferDefeat: boolean) {
+  const { records, provider, conversion } = batch;
+  const first = records[0]!;
+  const { actor, element, coefficient, scope } = conversion;
+  const { target, attack } = first;
+  const view = state.view();
+  const defender = entityAt(state.current(), target);
+  const { defense, common, immediate, adjustments } = breakTerms(view, profiles, defender,
+    { actor, element, target, kind: 'super-break' });
+  const read = (stat: 'break_dmg' | 'break_boost' | 'super_break_boost') => view.explain({ entity: actor, stat, view: 'effective' });
+  const effect = read('break_dmg');
+  const boost = read('break_boost');
+  const superBoost = read('super_break_boost');
+  const result = calculateSuperBreakDamage({
+    ...common, ...immediate, kind: 'super-break', element, attackerLevel: entityAt(state.current(), actor).definition.level,
+    eligibleToughnessReduction: records.reduce((sum, item) => sum + item.potential, 0),
+    conversionMultiplier: conversion.multiplier, breakEffect: effect.value,
+    breakBoosts: [...common.breakBoosts, ...damageTerms(boost.value)],
+    superBreakBoosts: damageTerms(superBoost.value, ...adjustments.map(term => term.superBreakBoost)),
+    toughness: coefficient === 'settlement' ? toughnessState(defender) : first.brokenBefore ? 'broken' : 'unbroken',
+  });
+  const facts = commitDamage(state, id, actor, target, result.damage, deferDefeat, attack);
+  const detail: SuperBreakDamageTrace = {
+    id, kind: 'super-break', attack, provider, conversion: conversion.id, scope, coefficient, records,
+    actor, target, reads: [effect, boost, superBoost, defense], result,
+    hpBefore: defender.hp, hpAfter: entityAt(state.current(), target).hp,
+    toughnessBefore: defender.toughness, toughnessAfter: defender.toughness,
+  };
+  return { detail, facts };
 }
 
 export function resolveBreak(
@@ -100,38 +177,17 @@ export function resolveBreak(
   const view = state.view();
   const defender = entityAt(state.current(), target);
   const delayed = modifier && element !== 'imaginary' ? delayedRequest(defender, element, modifier.stacks ?? 1) : undefined;
-  const defense = view.explain({ entity: target, stat: 'def', view: 'effective' });
   const damageContext = { actor, target, element, kind: delayed?.kind ?? 'direct',
     ...(modifier && origin.attackerModifiers ? { attackerModifiers: origin.attackerModifiers } : {}) } as const;
-  const targetTerms = targetDamageTerms(view, actor, target, element);
-  const adjustments = view.entities.flatMap(({ definition, hp }) => {
-    const profile = hp > 0 ? profiles.get(definition.profile) : undefined;
-    return profile ? [profile, ...(profile.behaviors ?? [])].flatMap(({ breakDamage }) =>
-      breakDamage ? [breakDamage(damageContext, view, definition.id)] : []) : [];
-  });
-  const common = {
-    attackerLevel, maxToughness, breakEffect, defense: getDefense(defense),
-    resistance: {
-      base: defender.definition.resistances?.[element] ?? 0,
-      boosts: damageTerms(...targetTerms.map((term) => term.resistanceBoost)),
-      reductions: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.resistanceReduction)),
-    },
-    vulnerabilities: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.vulnerabilities)),
-    reductions: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.reductions)),
-    breakBoosts: damageTerms(...adjustments.map((term) => term.breakBoost)),
-  };
-  const request: BreakDamageRequest = delayed ? { ...common, ...delayed } : {
-    ...common, kind: 'direct', element, layer: origin.layer ?? 'normal',
-    original: damageTerms(...adjustments.flatMap((term) => term.original ?? [])),
-    defense: { ...common.defense, ignores: damageTerms(...adjustments.map((term) => term.defenseIgnore)) },
-    resistance: { ...common.resistance, penetrations: damageTerms(...adjustments.map((term) => term.penetration)) },
+  const { defense, common, immediate, adjustments } = breakTerms(view, profiles, defender, damageContext);
+  const base = { ...common, attackerLevel, maxToughness, breakEffect,
+    breakBoosts: [...common.breakBoosts, ...damageTerms(origin.breakBoost)] };
+  const request: BreakDamageRequest = delayed ? { ...base, ...delayed } : {
+    ...base, ...immediate, kind: 'direct', element, layer: origin.layer ?? 'normal',
+    original: damageTerms(...adjustments.flatMap(term => term.original ?? [])),
   };
   const result = calculateBreakDamage(request);
-  const facts = state.commit(id, (draft, publish) => {
-    publish({ kind: 'damage', actor, target, damageId: id, amount: result.damage,
-      ...(modifier ? {} : { attack: origin.attack }) });
-    changeHp(draft, target, -result.damage, actor, publish, 'damage', -result.damage, true, deferDefeat);
-  });
+  const facts = commitDamage(state, id, actor, target, result.damage, deferDefeat, modifier ? undefined : origin.attack);
   return {
     detail: {
       id, kind: 'break', origin, ...(modifier ? { modifier: modifier.id } : {}),

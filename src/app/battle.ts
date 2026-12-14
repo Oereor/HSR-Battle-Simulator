@@ -187,7 +187,9 @@ function damageDetail(event: TraceEntry, entities: readonly EntityState[]): HTML
     for (const term of damage.result.breakBoost.terms) terms.add(term);
   }
   const name = (id: string) => entities.find((entity) => entity.definition.id === id)?.definition.name ?? id;
-  const description = damage.kind === 'elation' ? '欢愉伤害 · 第 ' + damage.hit + ' 段' : damage.kind === 'regular'
+  const description = damage.kind === 'super-break' ? '超击破 · ' + name(damage.provider) + ' · ' + damage.conversion +
+    ' · ' + percent(damage.result.conversionMultiplier) + ' · 削韧 ' + toughness(damage.result.eligibleToughnessReduction)
+    : damage.kind === 'elation' ? '欢愉伤害 · 第 ' + damage.hit + ' 段' : damage.kind === 'regular'
     ? '第 ' + damage.hit + ' 段'
     : '来源命中 ' + damage.origin.cause + (damage.modifier ? ' · 状态 ' + damage.modifier : '');
   result.append(element('p', `${name(damage.actor)} → ${name(damage.target)} · ${description} · ${damage.id}`),
@@ -200,6 +202,9 @@ function damageDetail(event: TraceEntry, entities: readonly EntityState[]): HTML
       holder === mitigation && key === 'raw' || holder === vulnerability && key === 'sum' ||
       key === 'value' && terms.has(holder)),
     details('属性读取与贡献', damage.reads, statPercentages(damage.reads)));
+  if (damage.kind === 'super-break') result.append(details('转化账本（原始单位）', {
+    attack: damage.attack, scope: damage.scope, coefficient: damage.coefficient, records: damage.records,
+  }));
   if (damage.kind === 'regular' && damage.estimate) result.prepend(element('p', formatEstimate(damage.estimate)));
   if (damage.kind === 'regular' && damage.toughness.base > 0) {
     const raw = damage.toughness;
@@ -813,7 +818,7 @@ export function mountBattleInspector(host: HTMLElement, source: BattleDefinition
       for (const note of damageEstimates(hitRows)) attackBody.append(element('p', note));
       attackBody.append(table(['结算节点', '命中目标', '伤害'], hitRows.map((event) => {
         const damage = event.detail as BattleDamageTrace;
-        return [button(`#${event.sequence} · ${damage.kind === 'elation' ? '欢愉伤害' : damage.kind === 'regular' ? '第 ' + damage.hit + ' 段' : '独立击破'}`, () => {
+        return [button(`#${event.sequence} · ${damage.kind === 'super-break' ? '超击破' : damage.kind === 'elation' ? '欢愉伤害' : damage.kind === 'regular' ? '第 ' + damage.hit + ' 段' : '独立击破'}`, () => {
           selectedSequence = event.sequence;
           followingTrace = false;
           records.open = true;

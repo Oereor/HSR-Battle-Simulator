@@ -1,7 +1,9 @@
-import { isBroken } from './toughness.js';
+import type { ClosingReduction, ToughnessRecord, ToughnessTrace, Conversion } from './types.js';
+import type { ConversionBatch } from './break.js';
+import { applyToughness, eligibleGroups, isBroken, planToughness } from './toughness.js';
 import { replayVersion } from './replay-identity.js';
 import { projectActionHistory } from './presentation.js';
-import { breakProbability, breakStatus, breakStatusName, captureBreak, resolveBreak } from './break.js';
+import { breakProbability, breakStatus, breakStatusName, captureBreak, resolveBreak, resolveConversion } from './break.js';
 import type { BreakOrigin } from './break.js';
 import { criticalChance, resolveHit } from './hit.js';
 import { isFormationTarget } from './formation.js';
@@ -59,6 +61,13 @@ interface AttackFrame {
   position: number;
   targetIndex: number;
   selectedTarget?: string;
+  preparedTarget?: string;
+  readonly records: ToughnessRecord[];
+  pendingRecord?: ToughnessRecord;
+  closing?: ClosingReduction[];
+  closingCount?: number;
+  converted?: boolean;
+  batches?: ConversionBatch[];
   finishing?: boolean;
 }
 
@@ -862,7 +871,7 @@ export class BattleRuntime {
         if (previous && previous.attack.actor !== attack.actor) throw new Error('分段攻击的行动者不一致');
         const current: AttackFrame = {
           kind: 'attack', id: previous?.id ?? `attack:${++this.id}`, label: attack.label, attack,
-          position: 0, targetIndex: 0, targets: previous?.targets ?? new Set(), context: frame.context,
+          records: previous?.records ?? [], position: 0, targetIndex: 0, targets: previous?.targets ?? new Set(), context: frame.context,
           entanglements: previous?.entanglements ?? this.store.view().modifiers
             .filter(({ breakEffect }) => breakEffect?.element === 'quantum').map(({ id }) => id),
           ...(previous ? { hitOffset: (previous.hitOffset ?? 0) + previous.attack.hits.length } : {}),
@@ -881,9 +890,20 @@ export class BattleRuntime {
   }
 
   private hit(frame: AttackFrame): void {
+    if (frame.pendingRecord) {
+      const record = frame.pendingRecord;
+      delete frame.pendingRecord;
+      frame.batches = this.conversionBatches(frame, [record], 'hit');
+    }
+    const batch = frame.batches?.shift();
+    if (batch) {
+      this.convert(frame, batch);
+      return;
+    }
     const hit = frame.attack.hits[frame.position];
     if (!hit) {
       const context = this.execution();
+      if (!frame.finishing && frame.attack.completion !== 'action' && this.closeToughness(frame)) return;
       if (!frame.finishing && frame.attack.completion !== 'action' && this.attackCallbacks(frame, context)) return;
       const defeats = frame.pendingDefeats;
       if (defeats?.size) this.commit(frame.id, (draft, publish) => {
@@ -906,7 +926,9 @@ export class BattleRuntime {
         return;
       }
     }
-    const target = hit.randomTarget ? frame.selectedTarget : hit.targets[frame.targetIndex++];
+    const prepared = frame.preparedTarget;
+    delete frame.preparedTarget;
+    const target = prepared ?? (hit.randomTarget ? frame.selectedTarget : hit.targets[frame.targetIndex++]);
     delete frame.selectedTarget;
     if (target === undefined) {
       frame.position++;
@@ -920,30 +942,36 @@ export class BattleRuntime {
     if (!defender || defender.departed || (defender.hp <= 0 && !frame.attack.allowDepletedTarget && !(batching === frame && pendingDefeat))) return;
     const settlement = pendingDefeat ? 'pendingDefeat' : defeats ? 'deferred' : 'immediate';
     const number = (frame.hitOffset ?? 0) + frame.position + 1;
+    if (!prepared) {
+      const before = this.behaviors((behavior, view, owner) => {
+        if (!behavior.beforeHit) return [];
+        const key = behavior.beforeHitOnce && JSON.stringify(['beforeHit', owner, behavior.beforeHitOnce]);
+        const claims = this.attackClaims.get(frame.id) ?? new Set<string>();
+        if (key && claims.has(key)) return [];
+        const steps = behavior.beforeHit({ attack: frame.attack, target, hit, attackId: frame.id }, view, owner);
+        if (key && steps.length) {
+          claims.add(key);
+          this.attackClaims.set(frame.id, claims);
+        }
+        return steps;
+      });
+      if (before.length) {
+        frame.preparedTarget = target;
+        this.push('命中前', before, this.execution());
+        return;
+      }
+    }
     const chance = criticalChance(this.store, frame.attack.actor, hit);
     this.chance(`${frame.label} · 第 ${number} 段 · ${target} · 暴击`, chance, (critical) => {
       const id = 'damage:' + ++this.id;
-      const { detail, facts, broke } = resolveHit(this.store, this.profiles, frame.attack, hit, target, frame.id, number, critical, id, settlement);
+      const { detail, facts } = resolveHit(this.store, this.profiles, frame.attack, hit, target, frame.id, number, critical, id, settlement);
       frame.targets.add(target);
       if (detail.hpBefore > 0 && detail.hpAfter === 0) defeats?.set(target, detail.actor);
       this.publish(facts);
       this.record('damage', frame.label, frame.id, detail);
       const steps: Instruction[] = [];
       const damageResults: BattleDamageTrace[] = [detail];
-      const extraBroke = detail.toughness.extraApplied > 0 && detail.toughness.extraAfter === 0;
-      for (const layer of ['normal', 'extra'] as const) {
-        if (layer === 'normal' ? !broke : !extraBroke) continue;
-        const state = this.store.current();
-        const { actor, element, category } = frame.attack;
-        const origin = { layer, ...captureBreak(this.store.view(),
-          { actor, target, element, attack: frame.id, hit: number, cause: id }, entityAt(state, actor), entityAt(state, target)) };
-        const damage = this.applyBreakDamage(origin, undefined, defeats !== undefined);
-        if (damage) {
-          if (damage.hpBefore > 0 && damage.hpAfter === 0) defeats?.set(target, damage.actor);
-          steps.push({ kind: 'finishBreakHit', origin, category, damage: damage.id });
-          damageResults.push(damage);
-        }
-      }
+      this.accountReduction(frame, detail.toughness, number, target, frame.attack.actor, frame.attack.element, id, steps, damageResults, defeats);
       const after = hit.after;
       if (after) steps.push({ kind: 'compute', run: (view) => alive(this.store.current(), target) ? after(view, target) : [] });
       if (!frame.attack.trueDamage) {
@@ -962,8 +990,106 @@ export class BattleRuntime {
     });
   }
 
+  private accountReduction(frame: AttackFrame, trace: ToughnessTrace, number: number, target: string,
+    actor: string, element: Attack['element'], id: string, steps: Instruction[], damageResults: BattleDamageTrace[],
+    defeats?: Map<string, string>): void {
+    if (trace.base === 0) return;
+    const defender = entityAt(this.store.current(), target);
+    const record: ToughnessRecord = { ...trace, attack: frame.id, hit: number, cause: id, source: actor,
+      target, phase: defender.phase ?? 1, element };
+    frame.records.push(record);
+    if (trace.potential > 0 && trace.reason !== 'lethal') frame.pendingRecord = record;
+    const broke = !trace.brokenBefore && trace.brokenAfter;
+    const extraBroke = trace.extraApplied > 0 && trace.extraAfter === 0;
+    for (const layer of ['normal', 'extra'] as const) {
+      if (layer === 'normal' ? !broke : !extraBroke) continue;
+      if (!alive(this.store.current(), target)) continue;
+      this.apply(id, this.behaviors((behavior, view, owner) =>
+        behavior.beforeBreakDamage?.({ actor, target, element, kind: 'direct' }, view, owner) ?? []));
+      const state = this.store.current();
+      const { category } = frame.attack;
+      const origin = { layer, ...captureBreak(this.store.view(),
+        { actor, target, element, attack: frame.id, hit: number, cause: id }, entityAt(state, actor), entityAt(state, target)) };
+      const damage = this.applyBreakDamage(origin, undefined, defeats !== undefined);
+      if (damage) {
+        if (damage.hpBefore > 0 && damage.hpAfter === 0) defeats?.set(target, damage.actor);
+        steps.push({ kind: 'finishBreakHit', origin, category, damage: damage.id });
+        damageResults.push(damage);
+      }
+    }
+  }
+
+  private conversionBatches(frame: AttackFrame, records: readonly ToughnessRecord[], scope: Conversion['scope']): ConversionBatch[] {
+    if (frame.attack.damageKind === 'additional' || frame.attack.damageKind === 'dot' || frame.attack.trueDamage) return [];
+    return [...new Set(records.map(r => r.target))].flatMap(target => {
+      if (!alive(this.store.current(), target)) return [];
+      const current = entityAt(this.store.current(), target);
+      const relevant = records.filter(r => r.target === target && r.phase === (current.phase ?? 1));
+      return this.behaviors((behavior, view, provider) => {
+        const conversions = behavior.conversions?.(frame.attack, target, view, provider, scope) ?? [];
+        return conversions.filter(c => c.scope === scope).flatMap(conversion =>
+          eligibleGroups(relevant, conversion).map(group => ({ provider, conversion, records: group })));
+      });
+    });
+  }
+
+  private convert(frame: AttackFrame, batch: ConversionBatch): void {
+    const { actor, element } = batch.conversion;
+    const { target, phase } = batch.records[0]!;
+    const state = this.store.current();
+    if (!alive(state, actor) || !alive(state, target) || !alive(state, batch.provider) ||
+      phase !== (entityAt(state, target).phase ?? 1)) return;
+    const id = 'damage:' + ++this.id;
+    this.apply(id, this.behaviors((behavior, view, owner) =>
+      behavior.beforeBreakDamage?.({ actor, target, element, kind: 'super-break' }, view, owner) ?? []));
+    if (!alive(this.store.current(), target)) return;
+    const { detail, facts } = resolveConversion(this.store, this.profiles, id, batch, !!frame.pendingDefeats);
+    if (detail.hpAfter === 0) frame.pendingDefeats?.set(target, actor);
+    this.publish(facts);
+    this.record('damage', '超击破 · ' + batch.conversion.id, frame.id, detail);
+    const after = this.behaviors((behavior, view, owner) => behavior.afterDamage?.(detail, frame.attack, view, owner) ?? []);
+    if (after.length) this.push('超击破后', after, this.execution());
+  }
+
+  private closeToughness(frame: AttackFrame): boolean {
+    if (frame.attack.damageKind === 'additional' || frame.attack.damageKind === 'dot' || frame.attack.trueDamage) return false;
+    frame.closing ??= this.behaviors((behavior, view, owner) =>
+      behavior.closingReductions?.(frame.attack, [...frame.targets], view, owner, frame.id) ?? []);
+    const reduction = frame.closing.shift();
+    if (reduction) {
+      const { source, target, amount, fixed, element, ignoreWeakness } = reduction;
+      const state = this.store.current();
+      if (!frame.targets.has(target) || !alive(state, source) || !alive(state, target)) return true;
+      frame.closingCount = (frame.closingCount ?? 0) + 1;
+      const number = (frame.hitOffset ?? 0) + frame.attack.hits.length + frame.closingCount;
+      const id = 'reduction:' + ++this.id;
+      const trace = planToughness(this.store.view(), entityAt(state, target), source, element, amount, ignoreWeakness ?? 0, fixed);
+      this.commit(id, (draft, publish) => applyToughness(draft, publish, trace, source, target, id));
+      const steps: Instruction[] = [];
+      const damages: BattleDamageTrace[] = [];
+      this.accountReduction(frame, trace, number, target, source, element, id, steps, damages, frame.pendingDefeats);
+      this.record('reduction', '攻击后削韧', frame.id, { ...trace, source, target, element, hit: number, id });
+      for (const damage of damages) steps.push(...this.behaviors((behavior, view, owner) =>
+        behavior.afterDamage?.(damage, frame.attack, view, owner) ?? []));
+      if (steps.length) this.push('削韧后', steps, { ...this.execution(), hit: number });
+      return true;
+    }
+    if (!frame.converted) {
+      frame.converted = true;
+      if (frame.records.length) {
+        frame.batches = this.conversionBatches(frame, frame.records, 'attack');
+        if (frame.batches.length) return true;
+      }
+    }
+    return false;
+  }
+
   private closeDeferredAttack(attack: AttackFrame, context: ExecutionContext, parent: AbilityFrame): void {
     const scope = { ...context, attack: attack.id, rootAttack: attack.id };
+    if (this.behaviors(behavior => behavior.conversions || behavior.closingReductions ? [true] : []).length) {
+      this.frames.push({ ...attack, context: scope, attack: { ...attack.attack, completion: 'chainEnd' } });
+      return;
+    }
     if (!this.attackCallbacks(attack, scope, parent)) this.finishAttack(attack, scope, parent);
   }
 
@@ -994,11 +1120,21 @@ export class BattleRuntime {
         applyEffect(draft, { kind: 'modifier', modifier: { ...modifier, stacks: (modifier.stacks ?? 1) + 1 } }, frame.id, publish);
       }
       publish({
+        ...(frame.records.length ? { toughnessRecords: frame.records.slice() } : {}),
         kind: 'attackEnded', actor: frame.attack.actor, attack: frame.id, category: frame.attack.category, targets: [...frame.targets],
         ...(frame.attack.followUpTarget === undefined ? {} : { target: frame.attack.followUpTarget }),
       });
     }, context);
     if (parent) parent.insertion = { kind: 'attackEnd', attack: frame.id };
+  }
+
+  private behaviors<T>(read: (behavior: import('./types.js').ProfileBehavior, view: BattleView, owner: string) => readonly T[]): T[] {
+    const view = this.store.view();
+    return view.entities.flatMap(({ hp, departed, definition }) => {
+      if (hp <= 0 || departed) return [];
+      const profile = this.profile(definition.profile);
+      return [profile, ...profile.behaviors ?? []].flatMap(behavior => read(behavior, view, definition.id));
+    });
   }
 
   private applyBreakDamage(origin: BreakOrigin, modifier?: Modifier, deferDefeat = false): BreakDamageTrace | undefined {

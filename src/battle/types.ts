@@ -77,6 +77,10 @@ export interface Lifetime {
 
 export interface Modifier {
   readonly implant?: Element;
+  readonly ignoreWeakness?: number;
+  readonly dot?: boolean;
+  /** Targets may convert eligible potential even before the first break. */
+  readonly allowPreBreak?: boolean;
   /** Distinct instances in this holder-local group replace each other. Mixed variants require evidence. */
   readonly stacking?: { readonly policy: 'replace'; readonly group: string; readonly variant?: string };
   readonly id: string;
@@ -174,6 +178,8 @@ export interface Fact {
   readonly turn?: string;
   readonly batch?: string;
   readonly context?: ExecutionContext;
+  readonly toughnessRecords?: readonly ToughnessRecord[];
+  readonly dotSources?: readonly string[];
   readonly breakLayer?: 'normal' | 'extra';
   readonly damageId?: string;
   readonly amount?: number;
@@ -398,7 +404,46 @@ export type BreakDamageHook = (context: BreakDamageHookContext, view: BattleView
 
 export type DamageHook = (context: DamageHookContext, view: BattleView, owner: string) => DamageAdjustment;
 
+export interface ToughnessRecord extends ToughnessTrace {
+  readonly attack: string;
+  readonly hit: number;
+  readonly cause: string;
+  readonly source: string;
+  readonly target: string;
+  readonly phase: number;
+  readonly element: Element;
+
+}
+
+export interface Conversion {
+  readonly id: string;
+  readonly scope: 'hit' | 'attack';
+  readonly multiplier: number;
+  readonly actor: string;
+  readonly element: Element;
+  readonly acceptsPreBreak: boolean;
+  readonly coefficient: 'before' | 'settlement';
+  readonly accepts?: (record: ToughnessRecord) => boolean;
+}
+
+export interface ClosingReduction {
+  readonly source: string;
+  readonly target: string;
+  readonly element: Element;
+  readonly amount: number;
+  readonly fixed: boolean;
+  readonly ignoreWeakness?: number;
+}
+
 export interface ProfileBehavior {
+  /** Claim on first nonempty beforeHit for this owner and attack. */
+  readonly beforeHitOnce?: string;
+  readonly beforeHit?: (context: DamageHookContext & { attackId: string }, view: BattleView, owner: string) => readonly Step[];
+  readonly beforeBreakDamage?: (context: BreakDamageHookContext, view: BattleView, owner: string) => readonly Effect[];
+  readonly closingReductions?: (attack: Attack, targets: readonly string[], view: BattleView, owner: string,
+    attackId: string) => readonly ClosingReduction[];
+  readonly conversions?: (attack: Attack, target: string, view: BattleView, owner: string,
+    scope: Conversion['scope']) => readonly Conversion[];
   readonly inspection?: (owner: string, subject: string, view: BattleView) => InspectionContribution;
   readonly listeners?: (owner: string) => readonly Listener[];
   readonly hit?: DamageHook;
@@ -491,6 +536,9 @@ export interface TraceEntry {
 }
 
 export interface ToughnessTrace {
+  readonly permission: readonly string[];
+  readonly implants: readonly string[];
+  readonly bypassSources: readonly string[];
   readonly matched: boolean;
   readonly ratio: number;
   readonly efficiency: number;
@@ -543,7 +591,18 @@ export interface ElationDamageTrace extends Omit<DamageTrace, 'kind' | 'result'>
   readonly result: import('../damage/special.js').ElationDamageResult;
 }
 
-export type BattleDamageTrace = DamageTrace | ElationDamageTrace | BreakDamageTrace;
+export interface SuperBreakDamageTrace extends DamageIdentity {
+  readonly kind: 'super-break';
+  readonly attack: string;
+  readonly provider: string;
+  readonly conversion: string;
+  readonly scope: Conversion['scope'];
+  readonly coefficient: Conversion['coefficient'];
+  readonly records: readonly ToughnessRecord[];
+  readonly result: import('../damage/special.js').SuperBreakDamageResult;
+}
+
+export type BattleDamageTrace = DamageTrace | ElationDamageTrace | BreakDamageTrace | SuperBreakDamageTrace;
 
 export type BattleStatus = 'running' | 'waiting' | 'waveCleared' | 'victory' | 'scenarioCompleted' | 'defeat' | 'blocked';
 

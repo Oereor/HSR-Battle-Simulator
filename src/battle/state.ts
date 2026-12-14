@@ -174,7 +174,8 @@ export function settleDefeat(state: State, id: string, source: string, publish: 
     publish({ kind: 'phaseDepleted', actor: source, target: id });
     return;
   }
-  publish({ kind: 'entityDied', actor: source, target: id, ...(summonerDied ? { reason: 'summonerDied' } : {}) });
+  const dotSources = [...new Set([...state.modifiers.values()].filter(m => m.holder === id && m.dot).map(m => m.source))];
+  publish({ kind: 'entityDied', actor: source, target: id, ...(dotSources.length ? { dotSources } : {}), ...(summonerDied ? { reason: 'summonerDied' } : {}) });
   for (const modifier of state.modifiers.values()) {
     if (modifier.holder === id) removeModifier(state, modifier.id, 'holderDied', publish);
   }

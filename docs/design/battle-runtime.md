@@ -137,3 +137,9 @@ AvatarServantSkillConfig 1140701、1140702 均为 Servant。Equip33 330–346 �
 definition.version 标识规则和数据来源。导出时 version 字符串追加 `:inputs-1-<指纹>`。重放按实际定义再算并严格比较。场景 ID 仍由 scenario 单独校验。输入包括初始资源、队伍及属性种子、技能与装备、秘技选择、均衡等级、敌方与未来波次、场地参数及停止条件。显示名、说明、调试、观测与容差不参与。数组保序，对象键排序。FNV-1a 64 用于发现配置差异，不提供防篡改保证。
 
 回调实现由规则版本负责。自定义定义、Profile 或 Listener 如捕获可变参数，应固定参数副本，并在 inputKey 中声明对应身份。函数源码不参与指纹。旧录像需在对应历史提交重放。新版必须从已核对的操作重新生成，禁止仅修改版本或覆盖旧文件。
+
+## 削韧与转化
+
+同一 AttackFrame 的连续片段共享 records。每个目标各段记录弱点、效率、潜在值、实际值、跨条传递、额外损失、权限来源与前后状态。attackEnded.toughnessRecords 保存包括未转化和致死段的完整账本。beforeHit 在随机目标确定后执行，beforeHitOnce 以行为来源和攻击身份占用非空结果。beforeBreakDamage 在即时击破取样前执行。直接致死不提交削韧。真实击破使用 layer 和独立伤害 ID 标识，额外条耗尽不会把真实状态翻回未击破。
+
+逐段转化在本段击破与命中后处理完毕后、下一段前执行。closingReductions 只接受本攻击目标，独立提交削韧后再关闭整次转化，最后进入既有攻击结束与阵亡流程。无多余零伤害命中。conversions 按目标、作用域和来源独立声明，保留 provider、伤害 actor、倍率、属性和记录。死亡或阶段失效后不继续命中。settlement 读取转化时状态，before 为按命中前状态分组的对照。支持范围及未决细节见[配置研究](../investigations/damage-expansion/toughness-research.md)。
