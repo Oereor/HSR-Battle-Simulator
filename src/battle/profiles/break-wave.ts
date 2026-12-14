@@ -15,13 +15,18 @@ const skill = (data: EnemyData, id: number) => {
   return { ...row, name: row.name };
 };
 
+// Ally formation positions already run from the leftmost (slot 4) to the rightmost (slot 1).
+function sweepTargets(view: BattleView, fromLeft: boolean) {
+  const group = formationOccupants(view.entities, 'ally');
+  return (fromLeft ? group : group.toReversed()).slice(0, 3).filter(isFormationTarget);
+}
+
 function strike(v: BattleView, actor: string, data: EnemyData, id: number): Step {
   const row = skill(data, id);
   if (!row.element) throw new Error('缺少攻击属性 ' + id);
   const sweep = id === 501301001 || id === 501301002;
-  const group = formationOccupants(v.entities, 'ally');
-  const targets = (sweep ? (id === 501301001 ? group.toReversed() : group).slice(0, 3) : group)
-    .filter(isFormationTarget).map(e => e.definition.id);
+  const targets = (sweep ? sweepTargets(v, id === 501301001) : formationOccupants(v.entities, 'ally').filter(isFormationTarget))
+    .map(e => e.definition.id);
   const parts = id === 403303004 ? [0.55, 0.15, 0.15, 0.15] : [1];
   return { kind: 'attack', attack: { actor, category: 'skill', label: row.name, element: row.element,
     hits: parts.flatMap((part, i) => (sweep || (id === 403303004 && !i) ? targets.map(t => [t]) : [targets]).map(ids => ({
@@ -54,8 +59,7 @@ function elite(data: EnemyData, archer?: EnemyData): EntityProfile {
       return need([1, 2, 1, 3, 4][phase - 1], '狮鹫行动');
     }
     if (phase > 2) return phase;
-    const group = formationOccupants(v.entities, 'ally');
-    return (phase === 1 ? group.toReversed() : group).slice(0, 3).some(isFormationTarget) ? phase : 3 - phase;
+    return sweepTargets(v, phase === 1).length ? phase : 3 - phase;
   };
   const clear = (v: BattleView): Effect[] => {
     const mark = findModifier(v, owner, charge, owner);

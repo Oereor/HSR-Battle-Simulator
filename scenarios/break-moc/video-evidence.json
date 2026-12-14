@@ -1,0 +1,71 @@
+{
+  "id": "break-moc",
+  "filename": "MoC-Firefly.mp4",
+  "sha256": "d3bea96349f288a3b8ddeb195803d2cbac66a3838ea14344873e870ef64d36e3",
+  "width": 2560,
+  "height": 1440,
+  "frameCount": 17314,
+  "timeBase": [
+    1,
+    90000
+  ],
+  "firstPts": 0,
+  "lastPts": 25970936,
+  "durationTs": 25972448,
+  "codec": "h264",
+  "averageFps": 59.996809687952755,
+  "duration": 288.58275555555554,
+  "variableFrameIntervals": true,
+  "bars": [
+    {
+      "pts": 1981412,
+      "entity": "rocker",
+      "origin": [
+        1350,
+        247
+      ],
+      "whitePixels": 75,
+      "barPixels": 173
+    },
+    {
+      "pts": 1981412,
+      "entity": "black-griffin",
+      "origin": [
+        1874,
+        332
+      ],
+      "whitePixels": 114,
+      "barPixels": 173
+    },
+    {
+      "pts": 2341410,
+      "entity": "rocker",
+      "origin": [
+        1162,
+        322
+      ],
+      "whitePixels": 74,
+      "barPixels": 173
+    },
+    {
+      "pts": 2341410,
+      "entity": "black-griffin",
+      "origin": [
+        1520,
+        327
+      ],
+      "whitePixels": 98,
+      "barPixels": 173
+    },
+    {
+      "pts": 3781477,
+      "entity": "black-griffin",
+      "origin": [
+        1509,
+        348
+      ],
+      "whitePixels": 47,
+      "barPixels": 173
+    }
+  ]
+}

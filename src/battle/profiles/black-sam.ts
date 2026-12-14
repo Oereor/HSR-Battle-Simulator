@@ -63,10 +63,14 @@ function wingAttack(data: EnemyData, boss: string): EntityProfile {
 }
 
 function deathrattle(view: BattleView, source: string, row: SkillData): Step[] {
-  const targets = options(view, 'enemy').map(t => t.id);
+  // AllTeammate includes other insects awaiting their own MonsterDeathRattle.
+  // This exception does not extend to player bounce targets.
+  const pending = view.entities.filter(e => e.definition.id !== source && !e.hp &&
+    !e.departed && e.counters['deathrattle-pending']).map(e => e.definition.id);
+  const targets = [...options(view, 'enemy').map(t => t.id), ...pending];
   if (!targets.length) return [];
   return [{ kind: 'attack', attack: {
-    actor: source, label: label(row), element: 'wind', category: 'extra', allowDefeatedSource: true,
+    actor: source, label: label(row), element: 'wind', category: 'extra', allowDefeatedSource: true, allowDepletedTarget: true,
     hits: [{ targets, scaling: { stat: 'hp', ratio: param(row, 0) }, toughness: param(row, 5), crit: false }],
   } }, { kind: 'compute', run(v) {
     return targets.filter(t => entity(v, t)?.hp).map(holder => {
@@ -142,7 +146,7 @@ function profile(data: EnemyData, sting: EnemyData): EntityProfile {
     };
   }
 
-  function endReplication(view: BattleView): Effect[] {
+  function endReplication(view: BattleView): Step[] {
     const mode = findModifier(view, owner, clone, owner);
     if (!mode || minions(view).length) return [];
     return [
@@ -150,7 +154,7 @@ function profile(data: EnemyData, sting: EnemyData): EntityProfile {
         .map((m): Effect => ({ kind: 'removeModifier', id: m.id, reason: 'swarmDefeated' })),
       flag(owner, state, 1), flag(owner, instinct, 0), flag(owner, erosion, 0),
       buff(view, owner, exposure, '基因复制解除', owner, [], { damageTaken: { vulnerabilities: param(gene, 1) } }),
-      { kind: 'depleteToughness', entity: owner, source: owner },
+      { kind: 'selfBreak', target: owner, element: 'fire' },
       { kind: 'advanceBatch', targets: [{ entity: owner, ratio: -param(gene, 2) }] },
     ];
   }
@@ -195,9 +199,10 @@ function profile(data: EnemyData, sting: EnemyData): EntityProfile {
       { kind: 'entityDied', run(event, v) {
         const corpse = event.target;
         if (!corpse || entity(v, corpse)?.definition.summoner !== owner || !entity(v, owner)?.hp) return [];
-        return [{ kind: 'enqueue', request: { kind: 'ability', actor: owner, actorPolicy: 'living', priority: 'reaction',
-          label: '蛰亡语', steps: [{ kind: 'compute', run: next => deathrattle(next, corpse, row(sting, 4)) },
-            { kind: 'compute', run: endReplication }] } }];
+        return [flag(corpse, 'deathrattle-pending', 1),
+          { kind: 'enqueue', request: { kind: 'ability', actor: owner, actorPolicy: 'living', priority: 'chain',
+            label: '蛰亡语', steps: [flag(corpse, 'deathrattle-pending', 0), { kind: 'compute', run: endReplication },
+              { kind: 'compute', run: next => deathrattle(next, corpse, row(sting, 4)) }] } }];
       } },
       { kind: 'hpChanged', run(event, v) {
         if (event.target !== owner || !event.hp || !entity(v, owner)?.hp) return [];

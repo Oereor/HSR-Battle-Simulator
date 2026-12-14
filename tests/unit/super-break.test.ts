@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { defeatEnergy } from '../../src/battle/scene.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { BattleDamageTrace, Conversion, EntityDefinition, Fact, ProfileBehavior, Step } from '../../src/battle/types.js';
 
@@ -11,14 +12,15 @@ const convert = (id: string, change: Partial<Conversion> = {}): Conversion => ({
 function run(hits: number[], options: {
   max?: number; efficiency?: number; permission?: boolean; locked?: boolean; fixed?: number; extra?: number;
   targets?: string[]; weak?: boolean; bypass?: number; conversions?: Conversion[]; hp?: number;
-  behavior?: ProfileBehavior; deferred?: boolean;
+  behavior?: ProfileBehavior; deferred?: boolean; firstBypass?: number;
 } = {}) {
   const targets = options.targets ?? ['x'];
   const entities = [source, 'provider', ...targets].map((id, i): EntityDefinition => ({
     id, profile: id, name: id, slot: i + 1, level: 80, team: i < 2 ? 'ally' : 'enemy',
-    stats: { hp: white(i < 2 ? 500000 : options.hp ?? 500000), spd: white(150 - i * 10), def: white(1000),
+    stats: { sp_rate: { mode: 'total', effective: i === 0 ? 0.2 : 0 },
+      hp: white(i < 2 ? 500000 : options.hp ?? 500000), spd: white(150 - i * 10), def: white(1000),
       break_efficiency: { mode: 'total', effective: options.efficiency ?? 0 } },
-    ...(i < 2 ? {} : { toughness: options.max ?? 25, weaknesses: options.weak === false ? [] : ['fire'],
+    ...(i < 2 ? { energyMax: 100, initialEnergy: 0 } : { toughness: options.max ?? 25, weaknesses: options.weak === false ? [] : ['fire'],
       toughnessLocked: !!options.locked }),
   }));
   const effects: Step[] = [];
@@ -31,8 +33,8 @@ function run(hits: number[], options: {
     } });
   }
   effects.push({ kind: 'attack', attack: { actor: source, element: 'fire', category: 'basic', label: 'a',
-    deferDefeat: !!options.deferred, hits: hits.map(toughness => ({
-      targets, toughness, flat: 0, crit: false, ignoreWeakness: options.bypass ?? 0,
+    deferDefeat: !!options.deferred, hits: hits.map((toughness, index) => ({
+      targets, toughness, flat: 0, crit: false, ignoreWeakness: (index === 0 ? options.firstBypass : undefined) ?? options.bypass ?? 0,
     })) } });
   const support: ProfileBehavior = {
     conversions: () => options.conversions ?? [convert('one')],
@@ -41,7 +43,7 @@ function run(hits: number[], options: {
     })) : [],
     ...options.behavior,
   };
-  const definition = { id: 'sb', version: '1', entities, opening: effects, points: 3, pointLimit: 5,
+  const definition = { fieldListeners: [defeatEnergy], id: 'sb', version: '1', entities, opening: effects, points: 3, pointLimit: 5,
     profiles: entities.map(({ id }) => ({ id, skills: [{ id: 'wait', name: 'Wait', category: 'basic' as const, plan: () => [] }],
       ...(id === 'provider' ? support : {}) })) };
   const battle = new BattleRuntime(definition);
@@ -87,6 +89,14 @@ it('settles post-attack fixed reduction before independent conversions and attac
   expect(run([30], { max: 45, efficiency: 0.5, fixed: 20 }).converted[0]!.result.eligibleToughnessReduction).toBe(20);
   expect(run([30], { max: 50, efficiency: 0.5, fixed: 20 }).converted).toHaveLength(0);
 });
+it('非弱点攻击只在真实击破后全额削减虚拟韧性并转化超击破', () => {
+  expect(run([30], { weak: false, permission: true }).converted).toHaveLength(0);
+  const { ledger, converted } = run([25, 10, 15, 20], { weak: false, firstBypass: 1, extra: 25 });
+  expect(ledger.map(r => [r.matched, r.brokenBefore, r.extraApplied])).toEqual([
+    [false, false, 0], [false, true, 10], [false, true, 15], [false, true, 0],
+  ]);
+  expect(converted[0]!.result.eligibleToughnessReduction).toBe(45);
+});
 it('carries overflow to the extra bar, keeps the real break, and emits a separate second break', () => {
   const { ledger, converted, events, damage } = run([30, 10, 20], { extra: 15 });
   expect(ledger.map(r => r.extraApplied)).toEqual([5, 10, 0]);
@@ -112,5 +122,6 @@ it('preserves the before-hit comparison model for boundary diagnostics', () => {
 it.each([false, true])('commits lethal conversion once and skips remaining sources, deferred=%s', deferred => {
   const { converted, events } = run([20], { hp: 100, permission: true, conversions: [convert('first'), convert('second')], deferred });
   expect(converted).toHaveLength(1);
-  expect(events.filter(e => e.kind === 'entityDied')).toHaveLength(1);
+  expect(events.filter(e => e.kind === 'entityDied')).toMatchObject([{ actor: source, target: 'x' }]);
+  expect(events.filter(e => e.kind === 'energyChanged')).toMatchObject([{ target: source, amount: 12 }]);
 });

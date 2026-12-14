@@ -62,6 +62,7 @@ export interface ServantData {
 }
 
 export interface EnemyData {
+  readonly initialAgRatio?: number;
   readonly id: string;
   readonly monsterId: number;
   readonly rank: 'Minion' | 'MinionLv2' | 'Elite' | 'LittleBoss' | 'BigBoss';

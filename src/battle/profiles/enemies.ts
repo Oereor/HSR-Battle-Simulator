@@ -45,7 +45,7 @@ function seed(value: number, white = false): StatSeed {
 export function enemyDefinition(data: EnemyData, slot: number, id = data.id, summoner?: string): EntityDefinition {
   return {
     id, name: data.name, profile: data.id, team: 'enemy', slot, level: data.level,
-    initialAgRatio: data.monsterId === 402301001 ? 0.5 : 1,
+    initialAgRatio: data.initialAgRatio ?? (data.monsterId === 402301001 ? 0.5 : 1),
     toughness: data.toughness, weaknesses: data.weaknesses, resistances: data.resistances,
     elite: data.rank === 'Elite' || data.rank === 'LittleBoss' || data.rank === 'BigBoss',
     stats: {

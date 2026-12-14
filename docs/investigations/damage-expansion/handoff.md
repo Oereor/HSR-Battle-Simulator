@@ -1,5 +1,7 @@
 # 恢复位置 · 2026-12-14
 
+> 录像已到。最新结果见 [Scenario C 独立验收](scenario-c-video-verification/README.md) 和 [恢复位置](scenario-c-video-verification/handoff.md)。下文保留录像到达前的基线。
+
 当前在 HSR-Battle-Simulator 的 main，代码检查点 b23d6fe，规则 wave-one-16 / remembrance-31 / break-2，Schema 2。仅本地提交，未 push。先看 [阶段报告](progress.md) 和 [验证记录](validation-log.md)。工作区与最新文档提交以以下命令为准。
 
 ```sh

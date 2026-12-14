@@ -289,6 +289,8 @@ export interface Attack {
   readonly hits: readonly Hit[];
   readonly damageKind?: DamageKind;
   readonly trueDamage?: boolean;
+  /** Successful implants from a separate entry callback belonging to this attack. */
+  readonly entryImplants?: readonly string[];
   readonly followUpTarget?: string;
   readonly killEnergy?: { readonly recipient: string; readonly baseAmount: number };
   readonly allowDefeatedSource?: boolean;
@@ -306,6 +308,7 @@ export interface Option {
 }
 
 export type Step = Effect
+  | { readonly kind: 'selfBreak'; readonly target: string; readonly element: Element }
   | { readonly kind: 'activateUltimates'; readonly source: string }
   | { readonly kind: 'skillUse'; readonly use: SkillUse }
   | { readonly kind: 'compute'; readonly run: (view: BattleView) => readonly Step[] }
@@ -416,6 +419,9 @@ export interface ToughnessRecord extends ToughnessTrace {
 }
 
 export interface Conversion {
+  /** Lower orders resolve across all targets before the next source samples its multiplier. */
+  readonly order?: number;
+  readonly multiplierAtStart?: (view: BattleView) => number;
   readonly id: string;
   readonly scope: 'hit' | 'attack';
   readonly multiplier: number;

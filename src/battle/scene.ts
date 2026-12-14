@@ -13,7 +13,7 @@ import { fallenOpening, fallenProfiles } from './profiles/fallen.js';
 import { mocTurbulence, mocTurbulenceProfiles, turbulenceOpening } from './profiles/moc-turbulence.js';
 import type { MocAhaData } from './profiles/moc-turbulence.js';
 import type { EnemyData, PlayerData, ServantData, WaveOneData } from './scene-types.js';
-import type { BattleDefinition } from './types.js';
+import type { BattleDefinition, Listener } from './types.js';
 
 const data = waveOne as WaveOneData;
 const playerOrder = [1015, 1306, 1412, 1409] as const;
@@ -45,19 +45,41 @@ export const battleScenarios = [
   { id: 'break-moc', replayId: breakMoc.version, label: '流萤队伍', location: '漆黑残响 · 12 层节点一 · 两波' },
 ] as const;
 
-function breakScenario(): BattleDefinition {
+// Apply once on actual defeat, including break and super-break. Phase transitions and
+// despawns do not publish entityDied for the attacker. Other scenarios keep their own routing.
+export const defeatEnergy: Listener = {
+  kind: 'entityDied',
+  run(event, view) {
+    if (!event.actor || !event.target || event.reason === 'summonerDied') return [];
+    const attacker = view.entities.find(e => e.definition.id === event.actor);
+    const victim = view.entities.find(e => e.definition.id === event.target);
+    if (attacker?.definition.team !== 'ally' || attacker.hp <= 0 || !attacker.definition.energyMax ||
+        victim?.definition.team !== 'enemy') return [];
+    const rate = attacker.definition.stats.sp_rate ? view.stat(event.actor, 'sp_rate') : 0;
+    return [{ kind: 'energy', entity: event.actor, source: event.actor, amount: 10 * (1 + rate) }];
+  },
+};
+
+function breakScenario(techniques: readonly string[]): BattleDefinition {
   const waves = structuredClone(breakMoc.waves) as { enemies: EnemyData[]; summons: EnemyData[] }[];
   const [first, second] = waves;
   if (!first || !second || waves.length !== 2) throw new Error('漆黑残响波次不匹配');
   const start = breakFirstWave(first.enemies, first.summons);
   const boss = blackSamWave(second.enemies, second.summons);
   const field = createBreakTurbulence(breakMoc.turbulence, waves.flatMap(w => [...w.enemies, ...w.summons]));
+  const starter = techniques.includes('firefly') ? 'firefly' : undefined;
   const party = breakMoc.players.map(build => ({ slot: build.slot, build: build as PlayerData }));
   return composeScenario(profileRegistry, {
-    id: breakMoc.version, version: 'break-2:' + inputFingerprint(breakMoc),
+    id: breakMoc.version, version: 'break-3:' + inputFingerprint(breakMoc),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
+    ...(techniques.length ? { opening: [
+      ...party.flatMap(({ build }): OpeningChoice[] => [
+        { actor: build.id, kind: 'passive' }, { actor: build.id, kind: 'equipment' }, { actor: build.id, kind: 'entry', ...(starter && build.id === 'dahlia' ? { target: starter } : {}) },
+      ]),
+      ...techniques.map(actor => technique(actor, actor === 'dahlia' ? starter : undefined)),
+    ] } : {}),
     enemies: start.entities, enemyProfiles: [...start.profiles, ...boss.profiles, field.profile],
-    fieldListeners: field.listeners, fieldOpening: field.opening,
+    fieldListeners: [...field.listeners, defeatEnergy], fieldOpening: field.opening,
     nextWaves: [{ entities: boss.entities, opening: boss.opening }],
   });
 }
@@ -128,11 +150,15 @@ function remembranceScenario(): BattleDefinition {
   });
 }
 
-export function createScenarioDefinition(id: string, { enemySteering = false } = {}): BattleDefinition {
+export function createScenarioDefinition(id: string, {
+  enemySteering = false, breakTechniques = [],
+}: { enemySteering?: boolean; breakTechniques?: readonly string[] } = {}): BattleDefinition {
   let definition: BattleDefinition;
   if (id === 'archer-moc') definition = archerScenario(true, true);
   else if (id === 'remembrance-moc') definition = remembranceScenario();
-  else if (id === 'break-moc') definition = breakScenario();
-  else throw new Error(`未知战斗场景 ${id}`);
+  else if (id === 'break-moc') {
+    if (new Set(breakTechniques).size !== breakTechniques.length) throw new Error('重复秘技');
+    definition = breakScenario(breakTechniques);
+  } else throw new Error(`未知战斗场景 ${id}`);
   return enemySteering ? { ...definition, enemySteering, version: `${definition.version}:enemy-steer-1` } : definition;
 }

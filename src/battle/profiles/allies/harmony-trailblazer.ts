@@ -117,9 +117,12 @@ function profile(data: PlayerData): EntityProfile {
     conversions(attack, target, view, provider, scope) {
       if (scope !== 'attack' || !findModifier(view, provider, dance, attack.actor) ||
           entity(view, target)?.definition.team !== 'enemy') return [];
-      const count = Math.min(5, Math.max(1, options(view, 'enemy').length));
-      const multiplier = param(ultimate, 1) * (1 + trace(data, '8006101', 5 - count));
-      return [{ id: dance, actor: attack.actor, element: attack.element, multiplier, scope,
+      const multiplierAtStart = (current: BattleView) => {
+        const count = Math.min(5, Math.max(1, options(current, 'enemy').length));
+        return param(ultimate, 1) * (1 + trace(data, '8006101', 5 - count));
+      };
+      return [{ id: dance, actor: attack.actor, element: attack.element, order: 1,
+        multiplier: param(ultimate, 1), multiplierAtStart, scope,
         acceptsPreBreak: true, coefficient: 'settlement' }];
     },
   };

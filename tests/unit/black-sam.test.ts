@@ -54,7 +54,9 @@ it('四虫死亡独立结算蛰亡语，最后一只离场时解除基因复制�
   expect(s.entities.find(e => e.definition.id === 'sam')).toMatchObject({ weaknessBroken: true, toughness: 0 });
   expect(s.modifiers.some(m => m.key === 'gene-replication' || m.key === 'natural-enemy')).toBe(false);
   expect(s.modifiers.find(m => m.key === 'sting-vulnerability')?.stacks).toBe(4);
-  expect(b.history().filter(e => e.kind === 'damage' && (e.detail as BattleDamageTrace).target === 'sam')).toHaveLength(4);
+  const damage = b.history().filter(e => e.kind === 'damage').map(e => e.detail as BattleDamageTrace);
+  expect(damage.filter(d => d.target === 'sam' && d.kind === 'regular')).toHaveLength(4);
+  expect(damage.filter(d => d.kind === 'break')).toMatchObject([{ actor: 'sam', target: 'sam', origin: { breakEffect: 0 } }]);
 });
 
 it('旋覆甲壳按攻击限制侵蚀量，荒潮到临先恢复再造成群攻伤害', () => {

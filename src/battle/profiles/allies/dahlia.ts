@@ -6,6 +6,7 @@ import { activeTrace, basic, buff, counter, duration, energyMax, entity, findMod
   living, modifierId, need, options, param, skill, trace } from './shared.js';
 
 const dancer = 'dahlia-dancer';
+const opening = 'dahlia-technique';
 const aura = 'dahlia-zone';
 const cooldown = 'dahlia-follow-up';
 const refund = 'dahlia-refund';
@@ -152,7 +153,8 @@ function profile(data: PlayerData): EntityProfile {
         if (!targets.length) return [];
         return [{ kind: 'batch', effects: targets.flatMap(target => wither(view, data, target)) },
           { kind: 'attack', attack: { actor, category: 'ultimate', label: ult.name!, element: data.element, hits: [{
-            targets, scaling: { stat: 'atk', ratio: param(ult, 0) / targets.length }, toughness: need(ult.toughness?.[1], '132103'),
+            targets, scaling: { stat: 'atk', ratio: param(ult, 0) / targets.length }, // EqualSplitInTargets divides native stance as well as ATK scaling.
+            toughness: need(ult.toughness?.[1], '132103') / targets.length,
           }] } }, ...grantEnergy(actor, ult)];
       },
     }],
@@ -167,19 +169,27 @@ function profile(data: PlayerData): EntityProfile {
       }));
     },
     afterAttack(view, attack, targets, _owner, settlement) {
-      if (!fireActor(view, attack.actor) || !targets.some(t => settlement.implantedTargets.includes(t))) return [];
+      const marker = attack.category === 'technique' && findModifier(view, owner, opening, attack.actor);
+      const effects: Effect[] = marker ? [{ kind: 'removeModifier', id: marker.id, reason: 'attackComplete' }] : [];
+      if (!fireActor(view, attack.actor) || !targets.some(t => settlement.implantedTargets.includes(t))) return effects;
       const actor = entity(view, attack.actor)!;
       const max = actor.definition.energyMax ?? 0;
       const amount = Math.min(max * trace(data, '1321103', 1), max * trace(data, '1321103', 0) - actor.energy);
-      return amount > 0 ? [{ kind: 'energy', entity: attack.actor, source: owner, amount }] : [];
+      if (amount > 0) effects.push({ kind: 'energy', entity: attack.actor, source: owner, amount });
+      return effects;
     },
     conversions(attack, target, view, _owner, scope) {
       if (entity(view, target)?.definition.team !== 'enemy') return [];
       const hit = scope === 'hit';
-      if (hit ? attack.actor !== owner || attack.category !== 'followUp' : !findModifier(view, owner, dancer, attack.actor)) return [];
-      return [{ id: hit ? 'dahlia-bounce' : dancer, scope, actor: attack.actor, element: attack.element,
-        multiplier: param(talent, hit ? 2 : 4), acceptsPreBreak: true, coefficient: 'settlement',
-        accepts: record => !hit || !record.fixed }];
+      const common = { scope, actor: attack.actor, element: attack.element, acceptsPreBreak: true, coefficient: 'settlement' as const };
+      if (hit) return attack.actor === owner && attack.category === 'followUp'
+        ? [{ ...common, id: 'dahlia-bounce', multiplier: param(talent, 2), accepts: record => !record.fixed }] : [];
+      const conversions = [];
+      if (findModifier(view, owner, dancer, attack.actor))
+        conversions.push({ ...common, id: dancer, multiplier: param(talent, 4) });
+      if (attack.category === 'technique' && view.wave === 1 && findModifier(view, owner, opening, attack.actor))
+        conversions.push({ ...common, id: opening, multiplier: param(skill(data, 'technique'), 1) });
+      return conversions;
     },
   };
 }
@@ -187,7 +197,10 @@ function profile(data: PlayerData): EntityProfile {
 export const dahliaDefinition: CharacterDefinition = {
   avatarId: 1321, form: 0, maxSupportedEidolon: 0, profiles: data => [profile(data)],
   entryParts(choice, data) {
-    if (choice.kind === 'technique') return [{ phase: 'enter', priority: -80, steps: [{ kind: 'compute', run: view => zone(view, data) }] }];
+    if (choice.kind === 'technique') return [{ phase: 'enter', priority: -80, steps: [{ kind: 'compute', run: view => [
+      ...zone(view, data),
+      ...(choice.target ? [buff(view, data.id, opening, '开战超击破', choice.target, [], { visible: false })] : []),
+    ] }] }];
     if (choice.kind !== 'entry') return undefined;
     return [{ phase: 'enter', steps: [{ kind: 'compute', run(view) {
       return [{ kind: 'energy', entity: data.id, amount: param(skill(data, 'talent'), 3) * (1 + view.stat(data.id, 'sp_rate')) },

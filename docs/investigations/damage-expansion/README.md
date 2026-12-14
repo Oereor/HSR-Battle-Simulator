@@ -1,5 +1,7 @@
 # 伤害扩展与超击破验收
 
+> 录像已到。最新结果见 [Scenario C 独立验收](scenario-c-video-verification/README.md) 和 [恢复位置](scenario-c-video-verification/handoff.md)。下文保留录像到达前的基线。
+
 [原始任务](PLANS.md) · [九项裁定](decisions.md) · [进度](progress.md) · [验证](validation-log.md) · [交接](handoff.md) · [未决](unresolved-questions.md)
 
 维护者批准的初版规则保留适用条件。Configured 指锁定配置，Observed 指可定位的实机读数，Derived 指由已知规则推导，Hypothesis 指待区分模型。合成测试验证实现，不提升实机证据等级。

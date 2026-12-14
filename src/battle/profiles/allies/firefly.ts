@@ -47,8 +47,9 @@ function technique(data: PlayerData, implant: boolean): Step {
     if (implant) return implants(view, data.id, targets, param(row, 2));
     return [{ kind: 'attack', attack: {
       actor: data.id, label: row.name ?? '焦土陨击', category: 'technique', element: data.element,
+      entryImplants: targets.filter(target => findModifier(view, data.id, 'fire-implant', target)),
       hits: [{ targets, scaling: { stat: 'atk', ratio: param(row, 1) },
-        toughness: (view.wave ?? 1) === 1 ? 0 : need(row.toughness?.[0], '1131007') }],
+        toughness: need(row.toughness?.[0], '1131007') }],
     } }];
   } };
 }
@@ -172,7 +173,7 @@ function profiles(data: PlayerData): EntityProfile[] {
       const be = view.stat(owner, 'break_dmg');
       const value = (index: number) => trace(data, '11310102', index);
       const multiplier = be >= value(1) ? value(3) : be >= value(0) ? value(2) : 0;
-      return multiplier ? [{ id: '11310102', scope, actor: owner, element: data.element, multiplier,
+      return multiplier ? [{ id: '11310102', order: 2, scope, actor: owner, element: data.element, multiplier,
         acceptsPreBreak: true, coefficient: 'settlement' }] : [];
     },
   }, {

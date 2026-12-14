@@ -101,7 +101,7 @@ describe('击破队的可移植装备', () => {
     expect(runtime.snapshot().modifiers.find(m => m.name === '溃败')?.lifetime?.turns).toBe(2);
   });
 
-  it('攻陷失败后逐击重试，成功时当段减防，持续期间跳过重复判定', () => {
+  it('攻陷失败后逐击重试，成功后下一段普通伤害享受减防，持续期间跳过重复判定', () => {
     const runtime = battle([cone(21015)], [strike(owner, [0, 0, 0])], { resistance: 0.5 });
     for (const outcome of ['no', 'yes']) {
       const window = runtime.snapshot().window!;
@@ -109,7 +109,7 @@ describe('击破队的可移植装备', () => {
       runtime.submit(window.id, outcome);
       runtime.advance();
     }
-    expect(damage(runtime).map(d => d.result.defense.reduction)).toEqual([0, 0.16, 0.16]);
+    expect(damage(runtime).map(d => d.result.defense.reduction)).toEqual([0, 0, 0.16]);
     expect(runtime.snapshot().modifiers.filter(m => m.name === '攻陷')).toHaveLength(1);
   });
 

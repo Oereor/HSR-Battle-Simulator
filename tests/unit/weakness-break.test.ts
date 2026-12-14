@@ -154,6 +154,23 @@ describe('Ordinary weakness break', () => {
     ]);
   });
 
+  it('reads live break effect for burn while preserving the original direct hit', () => {
+    const attacker = entity('ally', 'ally', {
+      natural: false, stats: { ...entity('ally', 'ally').stats, break_dmg: { mode: 'split', convertible: 1, converted: 0 } },
+    });
+    const battle = new BattleRuntime(scenario([
+      strike('fire', [{ toughness: 30 }]),
+      { kind: 'modifier', modifier: {
+        id: 'be', source: 'ally', holder: 'ally', key: 'be', name: 'Increased BE',
+        resolved: [{ id: 'be:break', source: { effectId: 'be', instanceId: 'be', entity: 'ally' },
+          target: { entity: 'ally', stat: 'break_dmg' }, layer: 'convertible', operation: 'add', value: 0.25 }],
+      } },
+    ], entity('target', 'enemy', { toughness: 30, weaknesses: ['fire'] }), attacker));
+    battle.advance();
+    const hits = damage(battle).filter(hit => hit.kind === 'break');
+    expect(hits.map(h => [h.origin.breakEffect, h.result.breakEffect])).toEqual([[1, 1], [1, 1.25]]);
+  });
+
   it('uses source snapshot and live target defense and resistance on delayed damage', () => {
     const defender = entity('target', 'enemy', {
       toughness: 30, weaknesses: ['quantum'], resistances: { quantum: 0.2 },

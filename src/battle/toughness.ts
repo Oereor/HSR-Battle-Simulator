@@ -30,7 +30,9 @@ export function planToughness(view: BattleView, defender: EntityState, actor: st
   const bypasses = view.modifiers.filter(m => m.holder === actor && m.ignoreWeakness !== undefined);
   if (bypasses.some(m => !Number.isFinite(m.ignoreWeakness) || m.ignoreWeakness! < 0 || m.ignoreWeakness! > 1))
     throw new Error('Invalid weakness bypass modifier');
-  const ratio = matched ? 1 : Math.max(bypass, ...bypasses.map(m => m.ignoreWeakness!));
+  // A broken target no longer requires elemental matching, including Fugue's remaining extra bar.
+  const brokenBefore = isBroken(defender);
+  const ratio = matched || brokenBefore ? 1 : Math.max(bypass, ...bypasses.map(m => m.ignoreWeakness!));
 
   const efficiency = fixed ? 0 : view.stat(actor, 'break_efficiency');
   const potential = maximum > 0 ? Math.max(0, base * (1 + efficiency) * ratio) : 0;
@@ -40,7 +42,6 @@ export function planToughness(view: BattleView, defender: EntityState, actor: st
   const reduce = (value: number, amount: number) => amount > 0 && value - amount <= Number.EPSILON * maximum * 4
     ? 0 : Math.max(0, value - amount);
   const after = reduce(before, available);
-  const brokenBefore = isBroken(defender);
   const brokenAfter = brokenBefore || before > 0 && after === 0;
   const extraBefore = extra?.remaining ?? 0;
   const residual = Math.max(0, available - before);

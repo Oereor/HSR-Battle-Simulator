@@ -1,0 +1,2104 @@
+[
+  {
+    "id": "impact-rocker",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1004919
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "firefly",
+      "target": "rocker",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "rocker",
+        "comparison": {
+          "kind": "display",
+          "value": 2337,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "impact-black-griffin",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1004919
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "firefly",
+      "target": "black-griffin",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "black-griffin",
+        "comparison": {
+          "kind": "display",
+          "value": 2337,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "impact-count",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1021542
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "attackCompleted",
+      "actor": "firefly",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitCount",
+        "comparison": {
+          "kind": "exact",
+          "value": 8
+        }
+      }
+    ],
+    "note": "两次普通命中，另见两组 84939、50963、50963，按跳字计数，不指定归属。"
+  },
+  {
+    "id": "impact-total",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1080001
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "attackCompleted",
+      "actor": "firefly",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "attackDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 378407,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "initial",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1152011
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "dahlia",
+      "windowKind": "decision",
+      "label": "谁在害怕康士坦丝？ · 1",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hp",
+        "entity": "firefly",
+        "comparison": {
+          "kind": "display",
+          "value": 3115,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "dahlia",
+        "comparison": {
+          "kind": "display",
+          "value": 4436,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "fugue",
+        "comparison": {
+          "kind": "display",
+          "value": 4282,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "harmony-trailblazer",
+        "comparison": {
+          "kind": "display",
+          "value": 3953,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "skillPoints",
+        "comparison": {
+          "kind": "exact",
+          "value": 4
+        }
+      },
+      {
+        "metric": "remainingAV",
+        "entity": "rocker",
+        "comparison": {
+          "kind": "display",
+          "value": 18,
+          "format": "integerCeiling"
+        }
+      },
+      {
+        "metric": "remainingAV",
+        "entity": "fugue",
+        "comparison": {
+          "kind": "display",
+          "value": 38,
+          "format": "integerCeiling"
+        }
+      },
+      {
+        "metric": "remainingAV",
+        "entity": "harmony-trailblazer",
+        "comparison": {
+          "kind": "display",
+          "value": 42,
+          "format": "integerCeiling"
+        }
+      },
+      {
+        "metric": "remainingAV",
+        "entity": "firefly",
+        "comparison": {
+          "kind": "display",
+          "value": 52,
+          "format": "integerCeiling"
+        }
+      },
+      {
+        "metric": "remainingAV",
+        "entity": "black-griffin",
+        "comparison": {
+          "kind": "display",
+          "value": 66,
+          "format": "integerCeiling"
+        }
+      },
+      {
+        "metric": "remainingAV",
+        "entity": "dahlia",
+        "comparison": {
+          "kind": "display",
+          "value": 71,
+          "format": "integerCeiling"
+        }
+      },
+      {
+        "metric": "actionOrder",
+        "comparison": {
+          "kind": "partialOrder",
+          "value": [
+            "rocker",
+            "fugue",
+            "harmony-trailblazer",
+            "firefly",
+            "black-griffin",
+            "dahlia"
+          ]
+        }
+      },
+      {
+        "metric": "energy",
+        "entity": "firefly",
+        "comparison": {
+          "kind": "unknown",
+          "reason": "圆环无精确数字"
+        }
+      }
+    ]
+  },
+  {
+    "id": "follow-part-1",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1186441
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "dahlia",
+      "target": "black-griffin",
+      "label": "谁在害怕康士坦丝？",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "black-griffin",
+        "comparison": {
+          "kind": "display",
+          "value": 240,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ],
+    "note": "左右按画面定位。标签是待验映射，录像没有显示来源名。"
+  },
+  {
+    "id": "follow-part-2",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1186441
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "dahlia",
+      "target": "black-griffin",
+      "label": "超击破 · dahlia-bounce",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "black-griffin",
+        "comparison": {
+          "kind": "display",
+          "value": 8765,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ],
+    "note": "左右按画面定位。标签是待验映射，录像没有显示来源名。"
+  },
+  {
+    "id": "follow-part-3",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1186441
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "dahlia",
+      "target": "rocker",
+      "label": "超击破 · dahlia-dancer",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "rocker",
+        "comparison": {
+          "kind": "display",
+          "value": 10518,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ],
+    "note": "左右按画面定位。标签是待验映射，录像没有显示来源名。"
+  },
+  {
+    "id": "follow-part-4",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1186441
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "dahlia",
+      "target": "rocker",
+      "label": "超击破 · fugue-talent",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "rocker",
+        "comparison": {
+          "kind": "display",
+          "value": 17530,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ],
+    "note": "左右按画面定位。标签是待验映射，录像没有显示来源名。"
+  },
+  {
+    "id": "follow-part-5",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1186441
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "dahlia",
+      "target": "black-griffin",
+      "label": "超击破 · dahlia-dancer",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "black-griffin",
+        "comparison": {
+          "kind": "display",
+          "value": 2629,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ],
+    "note": "左右按画面定位。标签是待验映射，录像没有显示来源名。"
+  },
+  {
+    "id": "follow-part-6",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1186441
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "dahlia",
+      "target": "black-griffin",
+      "label": "超击破 · fugue-talent",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "black-griffin",
+        "comparison": {
+          "kind": "display",
+          "value": 4382,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ],
+    "note": "左右按画面定位。标签是待验映射，录像没有显示来源名。"
+  },
+  {
+    "id": "follow",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1211920
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "attackCompleted",
+      "actor": "dahlia",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "attackDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 80164,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "sweep-harmony-trailblazer",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1314083
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "rocker",
+      "target": "harmony-trailblazer",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "harmony-trailblazer",
+        "comparison": {
+          "kind": "display",
+          "value": 608,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "sweep-fugue",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1314083
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "rocker",
+      "target": "fugue",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "fugue",
+        "comparison": {
+          "kind": "display",
+          "value": 886,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "sweep-dahlia",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1314083
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "rocker",
+      "target": "dahlia",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "dahlia",
+        "comparison": {
+          "kind": "display",
+          "value": 682,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "fugue",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1602045
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "fugue",
+      "occurrence": 1,
+      "windowKind": "skill"
+    },
+    "observations": [
+      {
+        "metric": "hp",
+        "entity": "firefly",
+        "comparison": {
+          "kind": "display",
+          "value": 3115,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "dahlia",
+        "comparison": {
+          "kind": "display",
+          "value": 3753,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "fugue",
+        "comparison": {
+          "kind": "display",
+          "value": 3395,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "harmony-trailblazer",
+        "comparison": {
+          "kind": "display",
+          "value": 3345,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "skillPoints",
+        "comparison": {
+          "kind": "exact",
+          "value": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "hat-window",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 1981412
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "harmony-trailblazer",
+      "windowKind": "skill",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "skillPoints",
+        "comparison": {
+          "kind": "exact",
+          "value": 4
+        }
+      },
+      {
+        "metric": "remainingAV",
+        "entity": "firefly",
+        "comparison": {
+          "kind": "display",
+          "value": 10,
+          "format": "integerCeiling"
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-25.9",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 2332409
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "attackCompleted",
+      "actor": "harmony-trailblazer",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "attackDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 2233,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "sam-window",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 3060012
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "firefly",
+      "windowKind": "skill",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "skillPoints",
+        "comparison": {
+          "kind": "exact",
+          "value": 4
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "firefly",
+        "comparison": {
+          "kind": "display",
+          "value": 3115,
+          "format": "integerTruncated"
+        }
+      }
+    ],
+    "note": "流萤首个选技窗口插入同谐主终结技后重新打开，完全燃烧后为第三次。"
+  },
+  {
+    "id": "total-37.6",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 3385414
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "attackCompleted",
+      "actor": "firefly",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "attackDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 211366,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "burning",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 3781477
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "firefly",
+      "windowKind": "skill",
+      "occurrence": 3
+    },
+    "observations": [
+      {
+        "metric": "skillPoints",
+        "comparison": {
+          "kind": "exact",
+          "value": 3
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "firefly",
+        "comparison": {
+          "kind": "display",
+          "value": 1869,
+          "format": "integerTruncated"
+        }
+      }
+    ],
+    "note": "流萤首个选技窗口插入同谐主终结技后重新打开，完全燃烧后为第三次。"
+  },
+  {
+    "id": "total-50",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 4501459
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "enhancedSkill",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 1773390,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ],
+    "note": "右上总伤害包含普通击破，使用整次行动敌方总伤。"
+  },
+  {
+    "id": "total-58",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 5220020
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "skill": "ultimate",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 579382,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ],
+    "note": "右上总伤害包含普通击破，使用整次行动敌方总伤。"
+  },
+  {
+    "id": "after-burn",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 5220020
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "inputOpened",
+      "actor": "dahlia",
+      "windowKind": "skill",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hp",
+        "entity": "firefly",
+        "comparison": {
+          "kind": "display",
+          "value": 2149,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "dahlia",
+        "comparison": {
+          "kind": "display",
+          "value": 3169,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "fugue",
+        "comparison": {
+          "kind": "display",
+          "value": 2445,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "hp",
+        "entity": "harmony-trailblazer",
+        "comparison": {
+          "kind": "display",
+          "value": 2693,
+          "format": "integerTruncated"
+        }
+      },
+      {
+        "metric": "skillPoints",
+        "comparison": {
+          "kind": "exact",
+          "value": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-65",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 5850022
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "skill": "skill",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 155744,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-70",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 6301493
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "enhancedSkill",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 2429721,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-73",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 6571520
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "requestKind": "followUp",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 190879,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-76",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 6841444
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "actionCompleted",
+      "actor": "fugue",
+      "skill": "enhancedBasic",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 81939,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-87",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 7831458
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "actionCompleted",
+      "actor": "harmony-trailblazer",
+      "skill": "skill",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 128015,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-92",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 8280004
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "skill": "skill",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 154414,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-98",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 8821519
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "enhancedSkill",
+      "occurrence": 3
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 2027280,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "griffin-lethal",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 8944435
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "hit",
+      "actor": "dahlia",
+      "target": "black-griffin",
+      "targetHpDepleted": true,
+      "requestKind": "followUp"
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "black-griffin",
+        "comparison": {
+          "kind": "display",
+          "value": 31964,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-100",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 9001445
+    },
+    "anchor": {
+      "wave": 1,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "requestKind": "followUp",
+      "occurrence": 3
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 97566,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-101",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 9091444
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "requestKind": "ability",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 409337,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "wave2",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 9181520
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "waveStarted"
+    },
+    "observations": [
+      {
+        "metric": "wave",
+        "comparison": {
+          "kind": "exact",
+          "value": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-106",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 9541503
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "enhancedSkill",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 844946,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-108",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 9721495
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "fugue",
+      "skill": "enhancedBasic",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 36307,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "sam-fugue",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 9833947
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "hit",
+      "actor": "sam",
+      "target": "fugue",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "fugue",
+        "comparison": {
+          "kind": "display",
+          "value": 760,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-126",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 11341507
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "fugue",
+      "skill": "ultimate",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 196283,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-132",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 11881479
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "enhancedSkill",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 2788345,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-144",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 12961504
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "harmony-trailblazer",
+      "skill": "skill",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 105417,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-148.9",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 13402455
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "skill": "skill",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 141090,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-155",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 13951508
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "skill": "ultimate",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 474035,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-160",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 14401507
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "enhancedSkill",
+      "occurrence": 3
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 3835010,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-162",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 14581447
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "requestKind": "followUp",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 140556,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-170.4",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 15336005
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "skill": "basic",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 52214,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-172",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 15481429
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "sam",
+      "requestKind": "ability",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 597979,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-187",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 16831450
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "harmony-trailblazer",
+      "skill": "basic",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 29949,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-190.9",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 17182435
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "enhancedSkill",
+      "occurrence": 4
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 2758917,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-192.7",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 17344477
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "requestKind": "followUp",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 171320,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-194.3",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 17488465
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "sam",
+      "requestKind": "ability",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 452354,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-195.4",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 17587481
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "sam",
+      "requestKind": "ability",
+      "occurrence": 3
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 379893,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-197.5",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 17776433
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "moc/30150",
+      "skill": "cycle",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 922195,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "sam-burn",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 17910000
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "hit",
+      "actor": "firefly",
+      "target": "sam",
+      "label": "弱点击破 · 灼烧",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "sam",
+        "comparison": {
+          "kind": "display",
+          "value": 29084,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-207",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 18631430
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "fugue",
+      "skill": "enhancedBasic",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 78264,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-211.55",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 19040990
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "skill": "skill",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 149076,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "sam-forced",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 19117480
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "hit",
+      "actor": "sam",
+      "target": "sam",
+      "label": "火击破",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "sam",
+        "comparison": {
+          "kind": "display",
+          "value": 81432,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "sting-last",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 19270447
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "hit",
+      "actor": "sting/644/5",
+      "target": "sam",
+      "label": "蛰亡语",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "hitDamage",
+        "entity": "sam",
+        "comparison": {
+          "kind": "display",
+          "value": 285691,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-217.65",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 19589910
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "skill",
+      "occurrence": 1
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 371877,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-218.55",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 19670927
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "requestKind": "followUp",
+      "occurrence": 3
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 342682,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-226",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 20341508
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "enhancedSkill",
+      "occurrence": 5
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 2594027,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-230",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 20701440
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "harmony-trailblazer",
+      "skill": "skill",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 227281,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-234",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 21061487
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "enhancedSkill",
+      "occurrence": 6
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 2072749,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-236",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 21241438
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "fugue",
+      "skill": "enhancedBasic",
+      "occurrence": 3
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 98867,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-238",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 21421478
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "moc/30150",
+      "skill": "cycle",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 475971,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-242",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 21781441
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "skill": "skill",
+      "occurrence": 3
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 141724,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-248",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 22321496
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "skill": "ultimate",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 470295,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-252",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 22681430
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "enhancedSkill",
+      "occurrence": 7
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 2072749,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-255",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 22951458
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "requestKind": "followUp",
+      "occurrence": 4
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 318985,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-259.15",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 23324952
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "harmony-trailblazer",
+      "skill": "skill",
+      "occurrence": 3
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 227741,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-268",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 24121487
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "enhancedSkill",
+      "occurrence": 8
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 2031914,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-274",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 24661470
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "dahlia",
+      "skill": "basic",
+      "occurrence": 2
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 140788,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-277",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 24931402
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "harmony-trailblazer",
+      "skill": "skill",
+      "occurrence": 4
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 197175,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "total-281",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 25291443
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "actionCompleted",
+      "actor": "firefly",
+      "skill": "enhancedSkill",
+      "occurrence": 9
+    },
+    "observations": [
+      {
+        "metric": "enemyActionDamage",
+        "comparison": {
+          "kind": "display",
+          "value": 439764,
+          "format": "integerTruncated",
+          "integerTolerance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "finish",
+    "evidence": {
+      "video": "break-moc",
+      "pts": 25741467
+    },
+    "anchor": {
+      "wave": 2,
+      "boundary": "scenarioCompleted"
+    },
+    "observations": [
+      {
+        "metric": "wave",
+        "comparison": {
+          "kind": "exact",
+          "value": 2
+        }
+      },
+      {
+        "metric": "cycle",
+        "comparison": {
+          "kind": "exact",
+          "value": 2
+        }
+      }
+    ]
+  }
+]

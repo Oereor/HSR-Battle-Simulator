@@ -172,11 +172,16 @@ export function resolveBreak(
   modifier?: Modifier,
   deferDefeat = false,
 ): { readonly detail: BreakDamageTrace; readonly facts: ReturnType<BattleState['commit']> } | undefined {
-  const { actor, target, element, attackerLevel, maxToughness, breakEffect } = origin;
+  const { actor, target, element, attackerLevel, maxToughness } = origin;
   if (!alive(state.current(), target) || (modifier && element === 'imaginary')) return;
   const view = state.view();
   const defender = entityAt(state.current(), target);
   const delayed = modifier && element !== 'imaginary' ? delayedRequest(defender, element, modifier.stacks ?? 1) : undefined;
+  // Scenario C 199s: Complete Combustion expired before the burn tick.
+  // Keep the origin snapshot for departed sources and other delayed break types.
+  const liveBurn = delayed && element === 'fire' && alive(state.current(), actor) &&
+    entityAt(state.current(), actor).definition.stats.break_dmg;
+  const breakEffect = liveBurn ? view.stat(actor, 'break_dmg') : origin.breakEffect;
   const damageContext = { actor, target, element, kind: delayed?.kind ?? 'direct',
     ...(modifier && origin.attackerModifiers ? { attackerModifiers: origin.attackerModifiers } : {}) } as const;
   const { defense, common, immediate, adjustments } = breakTerms(view, profiles, defender, damageContext);

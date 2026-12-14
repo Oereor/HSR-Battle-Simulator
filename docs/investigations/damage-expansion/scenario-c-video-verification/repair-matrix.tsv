@@ -1,0 +1,100 @@
+ID	PTS	波次	锚点	行动者	指标	对象	比较	录像	模拟	整数伤害差	Trace	联合结果	重放结果
+impact-rocker	1004919	1	hit	firefly	hitDamage	rocker	display	2337	2337.770085389038	0	104	matched	matched
+impact-black-griffin	1004919	1	hit	firefly	hitDamage	black-griffin	display	2337	2337.770085389038	0	111	matched	matched
+impact-count	1021542	1	attackCompleted	firefly	hitCount		exact	8	8		146	matched	matched
+impact-total	1080001	1	attackCompleted	firefly	attackDamage		display	378407	378407.3148647035	0	146	matched	matched
+initial	1152011	1	inputOpened	dahlia	hp	firefly	display	3115	3115.476010522475		160	matched	matched
+initial	1152011	1	inputOpened	dahlia	hp	dahlia	display	4436	4436.164825084743		160	matched	matched
+initial	1152011	1	inputOpened	dahlia	hp	fugue	display	4282	4282.618445575327		160	matched	matched
+initial	1152011	1	inputOpened	dahlia	hp	harmony-trailblazer	display	3953	3953.3379484306183		160	matched	matched
+initial	1152011	1	inputOpened	dahlia	skillPoints		exact	4	4		160	matched	matched
+initial	1152011	1	inputOpened	dahlia	remainingAV	rocker	display	18	17.935032139577594		160	matched	matched
+initial	1152011	1	inputOpened	dahlia	remainingAV	fugue	display	38	37.278194741289326		160	matched	matched
+initial	1152011	1	inputOpened	dahlia	remainingAV	harmony-trailblazer	display	42	41.14323330956169		160	matched	matched
+initial	1152011	1	inputOpened	dahlia	remainingAV	firefly	display	52	51.10593237663028		160	matched	matched
+initial	1152011	1	inputOpened	dahlia	remainingAV	black-griffin	display	66	65.7617845117845		160	matched	matched
+initial	1152011	1	inputOpened	dahlia	remainingAV	dahlia	display	71	70.9260099863822		160	matched	matched
+initial	1152011	1	inputOpened	dahlia	actionOrder		partialOrder	["rocker","fugue","harmony-trailblazer","firefly","black-griffin","dahlia"]	["rocker","fugue","harmony-trailblazer","firefly","black-griffin","dahlia"]		160	matched	matched
+initial	1152011	1	inputOpened	dahlia	energy	firefly	unknown	"圆环无精确数字"				insufficientEvidence	insufficientEvidence
+follow-part-1	1186441	1	hit	dahlia	hitDamage	black-griffin	display	240	240.7084493985533	0	236	compatibleRandomBranch	matched
+follow-part-2	1186441	1	hit	dahlia	hitDamage	black-griffin	display	8765	8765.065476015681	0	246	compatibleRandomBranch	matched
+follow-part-3	1186441	1	hit	dahlia	hitDamage	rocker	display	10518	10518.078571218815	0	255	compatibleRandomBranch	matched
+follow-part-4	1186441	1	hit	dahlia	hitDamage	rocker	display	17530	17530.130952031363	0	249	compatibleRandomBranch	matched
+follow-part-5	1186441	1	hit	dahlia	hitDamage	black-griffin	display	2629	2629.519642804704	0	258	compatibleRandomBranch	matched
+follow-part-6	1186441	1	hit	dahlia	hitDamage	black-griffin	display	4382	4382.532738007841	0	252	compatibleRandomBranch	matched
+follow	1211920	1	attackCompleted	dahlia	attackDamage		display	80164	80164.66936939397	0	259	compatibleRandomBranch	matched
+sweep-harmony-trailblazer	1314083	1	hit	rocker	hitDamage	harmony-trailblazer	display	608	608.1048745174227	0	272	compatibleRandomBranch	matched
+sweep-fugue	1314083	1	hit	rocker	hitDamage	fugue	display	886	886.8145877249984	0	277	compatibleRandomBranch	matched
+sweep-dahlia	1314083	1	hit	rocker	hitDamage	dahlia	display	682	682.206118489129	0	282	compatibleRandomBranch	matched
+fugue	1602045	1	inputOpened	fugue	hp	firefly	display	3115	3115.476010522475		311	compatibleRandomBranch	matched
+fugue	1602045	1	inputOpened	fugue	hp	dahlia	display	3753	3753.958706595614		311	compatibleRandomBranch	matched
+fugue	1602045	1	inputOpened	fugue	hp	fugue	display	3395	3395.8038578503288		311	compatibleRandomBranch	matched
+fugue	1602045	1	inputOpened	fugue	hp	harmony-trailblazer	display	3345	3345.2330739131958		311	compatibleRandomBranch	matched
+fugue	1602045	1	inputOpened	fugue	skillPoints		exact	4	4		311	compatibleRandomBranch	matched
+hat-window	1981412	1	inputOpened	harmony-trailblazer	skillPoints		exact	4	4		337	compatibleRandomBranch	matched
+hat-window	1981412	1	inputOpened	harmony-trailblazer	remainingAV	firefly	display	10	9.962699067068591		337	compatibleRandomBranch	matched
+total-25.9	2332409	1	attackCompleted	harmony-trailblazer	attackDamage		display	2233	2233.034920287654	0	419	compatibleRandomBranch	matched
+sam-window	3060012	1	inputOpened	firefly	skillPoints		exact	4	4		474	compatibleRandomBranch	matched
+sam-window	3060012	1	inputOpened	firefly	hp	firefly	display	3115	3115.476010522475		474	compatibleRandomBranch	matched
+total-37.6	3385414	1	attackCompleted	firefly	attackDamage		display	211366	211366.95006528113	0	520	compatibleRandomBranch	matched
+burning	3781477	1	inputOpened	firefly	skillPoints		exact	3	3		561	compatibleRandomBranch	matched
+burning	3781477	1	inputOpened	firefly	hp	firefly	display	1869	1869.285606313485		561	compatibleRandomBranch	matched
+total-50	4501459	1	actionCompleted	firefly	enemyActionDamage		display	1773390	1773390.582908851	0	737	compatibleRandomBranch	matched
+total-58	5220020	1	actionCompleted	dahlia	enemyActionDamage		display	579382	579382.5427428485	0	900	compatibleRandomBranch	matched
+after-burn	5220020	1	inputOpened	dahlia	hp	firefly	display	2149	2149.599768326937		917	compatibleRandomBranch	matched
+after-burn	5220020	1	inputOpened	dahlia	hp	dahlia	display	3169	3169.2106050335033		917	compatibleRandomBranch	matched
+after-burn	5220020	1	inputOpened	dahlia	hp	fugue	display	2445	2445.645371002116		917	compatibleRandomBranch	matched
+after-burn	5220020	1	inputOpened	dahlia	hp	harmony-trailblazer	display	2693	2693.6921369302427		917	compatibleRandomBranch	matched
+after-burn	5220020	1	inputOpened	dahlia	skillPoints		exact	3	3		917	compatibleRandomBranch	matched
+total-65	5850022	1	actionCompleted	dahlia	enemyActionDamage		display	155744	155744.1556797769	0	979	compatibleRandomBranch	matched
+total-70	6301493	1	actionCompleted	firefly	enemyActionDamage		display	2429721	2429721.3768413034	0	1164	compatibleRandomBranch	matched
+total-73	6571520	1	actionCompleted	dahlia	enemyActionDamage		display	190879	190879.79937476385	0	1266	compatibleRandomBranch	matched
+total-76	6841444	1	actionCompleted	fugue	enemyActionDamage		display	81939	81939.8486900374	0	1318	compatibleRandomBranch	matched
+total-87	7831458	1	actionCompleted	harmony-trailblazer	enemyActionDamage		display	128015	128015.88284032105	0	1428	compatibleRandomBranch	matched
+total-92	8280004	1	actionCompleted	dahlia	enemyActionDamage		display	154414	154414.75601879222	0	1498	compatibleRandomBranch	matched
+total-98	8821519	1	actionCompleted	firefly	enemyActionDamage		display	2027280	2027280.5340792222	0	1661	compatibleRandomBranch	matched
+griffin-lethal	8944435	1	hit	dahlia	hitDamage	black-griffin	display	31964	31964.02934373325	0	1745	compatibleRandomBranch	matched
+total-100	9001445	1	actionCompleted	dahlia	enemyActionDamage		display	97566	97566.25939398663	0	1754	compatibleRandomBranch	matched
+total-101	9091444	2	actionCompleted	firefly	enemyActionDamage		display	409337	409337.8056876771	0	1825	compatibleRandomBranch	matched
+wave2	9181520	2	waveStarted		wave		exact	2	2		1772	compatibleRandomBranch	matched
+total-106	9541503	2	actionCompleted	firefly	enemyActionDamage		display	844946	844946.3856424162	0	1920	compatibleRandomBranch	matched
+total-108	9721495	2	actionCompleted	fugue	enemyActionDamage		display	36307	36307.517094015464	0	1965	compatibleRandomBranch	matched
+sam-fugue	9833947	2	hit	sam	hitDamage	fugue	display	760	760.1267894785701	0	1982	compatibleRandomBranch	matched
+total-126	11341507	2	actionCompleted	fugue	enemyActionDamage		display	196283	196283.75667924382	0	2250	compatibleRandomBranch	matched
+total-132	11881479	2	actionCompleted	firefly	enemyActionDamage		display	2788345	2788345.580191498	0	2567	compatibleRandomBranch	matched
+total-144	12961504	2	actionCompleted	harmony-trailblazer	enemyActionDamage		display	105417	105417.03647925175	0	2775	compatibleRandomBranch	matched
+total-148.9	13402455	2	actionCompleted	dahlia	enemyActionDamage		display	141090	141090.80300512165	0	2877	compatibleRandomBranch	matched
+total-155	13951508	2	actionCompleted	dahlia	enemyActionDamage		display	474035	474035.2653902212	0	3050	compatibleRandomBranch	matched
+total-160	14401507	2	actionCompleted	firefly	enemyActionDamage		display	3835010	3835010.203928586	0	3337	compatibleRandomBranch	matched
+total-162	14581447	2	actionCompleted	dahlia	enemyActionDamage		display	140556	140556.9893126454	0	3454	compatibleRandomBranch	matched
+total-170.4	15336005	2	actionCompleted	dahlia	enemyActionDamage		display	52214	52214.400183728765	0	3538	compatibleRandomBranch	matched
+total-172	15481429	2	actionCompleted	sam	enemyActionDamage		display	597979	597979.9414139614	0	3574	compatibleRandomBranch	matched
+total-187	16831450	2	actionCompleted	harmony-trailblazer	enemyActionDamage		display	29949	29949.76072285301	0	3654	compatibleRandomBranch	matched
+total-190.9	17182435	2	actionCompleted	firefly	enemyActionDamage		display	2758917	2758918.018364175	1	3878	compatibleRandomBranch	matched
+total-192.7	17344477	2	actionCompleted	dahlia	enemyActionDamage		display	171320	171320.57589254458	0	3986	compatibleRandomBranch	matched
+total-194.3	17488465	2	actionCompleted	sam	enemyActionDamage		display	452354	452354.23962486105	0	4013	compatibleRandomBranch	matched
+total-195.4	17587481	2	actionCompleted	sam	enemyActionDamage		display	379893	379893.1392512225	0	4037	compatibleRandomBranch	matched
+total-197.5	17776433	2	actionCompleted	moc/30150	enemyActionDamage		display	922195	922195.5945659999	0	4089	compatibleRandomBranch	matched
+sam-burn	17910000	2	hit	firefly	hitDamage	sam	display	29084	29084.14066785451	0	4108	compatibleRandomBranch	matched
+total-207	18631430	2	actionCompleted	fugue	enemyActionDamage		display	78264	78264.00868106671	0	4213	compatibleRandomBranch	matched
+total-211.55	19040990	2	actionCompleted	dahlia	enemyActionDamage		display	149076	149076.42852996755	0	4300	compatibleRandomBranch	matched
+sam-forced	19117480	2	hit	sam	hitDamage	sam	display	81432	81432.74783165212	0	4323	compatibleRandomBranch	matched
+sting-last	19270447	2	hit	sting/644/5	hitDamage	sam	display	285691	285691.99660297605	0	4341	compatibleRandomBranch	matched
+total-217.65	19589910	2	actionCompleted	firefly	enemyActionDamage		display	371877	371877.30115679576	0	4418	compatibleRandomBranch	matched
+total-218.55	19670927	2	actionCompleted	dahlia	enemyActionDamage		display	342682	342682.98470900365	0	4526	compatibleRandomBranch	matched
+total-226	20341508	2	actionCompleted	firefly	enemyActionDamage		display	2594027	2594027.9627383742	0	4671	compatibleRandomBranch	matched
+total-230	20701440	2	actionCompleted	harmony-trailblazer	enemyActionDamage		display	227281	227281.68749804137	0	4769	compatibleRandomBranch	matched
+total-234	21061487	2	actionCompleted	firefly	enemyActionDamage		display	2072749	2072749.1579269571	0	4864	compatibleRandomBranch	matched
+total-236	21241438	2	actionCompleted	fugue	enemyActionDamage		display	98867	98867.42942264202	0	4904	compatibleRandomBranch	matched
+total-238	21421478	2	actionCompleted	moc/30150	enemyActionDamage		display	475971	475971.919776	0	4936	compatibleRandomBranch	matched
+total-242	21781441	2	actionCompleted	dahlia	enemyActionDamage		display	141724	141724.80049869238	0	4982	compatibleRandomBranch	matched
+total-248	22321496	2	actionCompleted	dahlia	enemyActionDamage		display	470295	470295.3846027779	0	5029	compatibleRandomBranch	matched
+total-252	22681430	2	actionCompleted	firefly	enemyActionDamage		display	2072749	2072749.1579269571	0	5126	compatibleRandomBranch	matched
+total-255	22951458	2	actionCompleted	dahlia	enemyActionDamage		display	318985	318985.53550537955	0	5221	compatibleRandomBranch	matched
+total-259.15	23324952	2	actionCompleted	harmony-trailblazer	enemyActionDamage		display	227741	227741.26052490922	0	5316	compatibleRandomBranch	matched
+total-268	24121487	2	actionCompleted	firefly	enemyActionDamage		display	2031914	2031914.6474268776	0	5445	compatibleRandomBranch	matched
+total-274	24661470	2	actionCompleted	dahlia	enemyActionDamage		display	140788	140788.57690029778	0	5515	compatibleRandomBranch	matched
+total-277	24931402	2	actionCompleted	harmony-trailblazer	enemyActionDamage		display	197175	197175.83600848372	0	5616	compatibleRandomBranch	matched
+total-281	25291443	2	actionCompleted	firefly	enemyActionDamage		display	439764	439764.55818464054	0	5704	compatibleRandomBranch	matched
+finish	25741467	2	scenarioCompleted		wave		exact	2	2		5711	compatibleRandomBranch	matched
+finish	25741467	2	scenarioCompleted		cycle		exact	2	2		5711	compatibleRandomBranch	matched

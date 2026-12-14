@@ -24,6 +24,15 @@ function observation(id: string, pts: number, observations: GameObservation['obs
 }
 
 describe('video observation comparison', () => {
+  it('applies one displayed unit only when explicitly enabled, after truncation', () => {
+    const point = { ...opening, metrics: [{ metric: 'hitDamage', value: 101.9 }] };
+    const check = (value: number, allow: boolean) => compareObservations([observation('damage', 1, [{
+      metric: 'hitDamage', comparison: { kind: 'display', format: 'integerTruncated', value,
+        ...(allow ? { integerTolerance: 1 as const } : {}) },
+    }])], [point]).counts.matched;
+    expect([check(100, false), check(100, true), check(102, true), check(99, true)]).toEqual([0, 1, 1, 0]);
+  });
+
   it('applies the observation’s display, range, order and presence semantics', () => {
     const fixture = observation('opening', 1000, [
       { metric: 'skillPoints', comparison: { kind: 'exact', value: 6 } },

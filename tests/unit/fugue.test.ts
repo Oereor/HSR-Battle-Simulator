@@ -81,11 +81,12 @@ it('队友溢出削韧扣云火昭，二次击破再次叠层与推条，整次�
   expect(state.entities[2]).toMatchObject({ toughness: 0, weaknessBroken: true, extraToughness: { maximum: 24, remaining: 0 } });
   const hits = traces(battle);
   expect(hits.filter(h => h.kind === 'regular').map(h => h.toughness.extraApplied)).toEqual([10, 14, 0]);
+  expect(hits.filter(h => h.kind === 'regular').map(h => h.toughness.potential)).toEqual([70, 30, 40]);
   const breaks = hits.filter(h => h.kind === 'break');
   expect(breaks.map(h => h.origin.layer)).toEqual(['normal', 'extra']);
   expect(breaks.map(h => h.result.breakEffect)).toEqual([expect.closeTo(0.36), expect.closeTo(0.42)]);
   expect(hits.filter(h => h.kind === 'super-break')).toMatchObject([{ actor: 'other', provider: owner,
-    result: { conversionMultiplier: 1, eligibleToughnessReduction: 35, breakEffect: expect.closeTo(0.42) } }]);
+    result: { conversionMultiplier: 1, eligibleToughnessReduction: 70, breakEffect: expect.closeTo(0.42) } }]);
   expect(battle.history().filter(e => e.label === 'timelineAdjusted').map(e => (e.detail as Fact).amount))
     .toEqual([2500, 1500, 2500, 1500]);
 });
@@ -136,5 +137,5 @@ it('高档玑星太素在击破取样前生效，超击破自身不再触发层�
   const state = battle.advance();
   expect(state.modifiers.find(m => m.name === '玑星太素')).toMatchObject({ stacks: 1, holder: 'other' });
   expect(traces(battle).filter(d => d.kind === 'break')[0]?.result.breakEffect).toBeCloseTo(0.48);
-  expect(state.entities[2]!.extraToughness?.remaining).toBe(19);
+  expect(state.entities[2]!.extraToughness?.remaining).toBe(14);
 });

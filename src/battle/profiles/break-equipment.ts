@@ -65,10 +65,12 @@ function resolution(owner: string, cone: LightConeData): EquipmentBehavior {
   const id = 'cone/21015';
   const read = parameters(id, cone.params);
   const key = 'MEquip_21015_Sub';
-  return { id, beforeHit({ attack, target }, view) {
+  // The triggering ordinary hit uses the pre-application DEF. Per-hit conversions see the debuff.
+  return { id, afterDamage({ kind, target }, attack, view) {
+    if (kind !== 'regular') return [];
     const enemy = entity(view, target);
     if (attack.actor !== owner || attack.damageKind === 'dot' || attack.damageKind === 'additional' ||
-        attack.trueDamage || enemy?.definition.team !== 'enemy' || enemy.definition.immuneToDebuffs ||
+        attack.trueDamage || !enemy?.hp || enemy.definition.team !== 'enemy' || enemy.definition.immuneToDebuffs ||
         findModifier(view, owner, key, target)) return [];
     return [{ kind: 'chance', label: `决心如汗珠般闪耀 · 攻陷 · ${target}`,
       probability: next => effectProbability(read(0),

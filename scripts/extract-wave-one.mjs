@@ -16,11 +16,21 @@ const { values: args } = parseArgs({
     scenario: { type: 'string', default: 'archer' },
     database: { type: 'string' }, upstream: { type: 'string' },
     input: { type: 'string' },
+    'check-equivalent': { type: 'boolean' },
     check: { type: 'boolean' },
   },
 });
 assert(['archer', 'remembrance', 'break'].includes(args.scenario), 'Expected --scenario archer, remembrance or break');
 const breakTeam = args.scenario === 'break';
+const equivalent = args['check-equivalent'];
+if (equivalent) {
+  assert(breakTeam && args.input && args.check, 'Use --check-equivalent with --scenario break --input file --check');
+}
+// Compare locked upstream JSON as LF even on autocrlf checkouts. Never rewrite the source.
+async function readUpstream(path) {
+  const bytes = await readFile(path);
+  return equivalent ? Buffer.from(bytes.toString('utf8').replaceAll('\r\n', '\n')) : bytes;
+}
 const remembrance = args.scenario === 'remembrance';
 const snapshotPath = args.input ? resolve(args.input) : join(simulatorRoot,
   breakTeam ? '../Codex-Prompt/Battle-Simulator-Character-Config/Enka-2026-12-14.json' : 'static/Enka.json');
@@ -157,9 +167,9 @@ const [snapshot, runtimeFile, mocFile, manifest, lock, textMapFile] = await Prom
   readFile(snapshotPath), readFile(runtimePath), readFile(mocPath),
   readJson(join(generatedRoot, 'manifest.json')),
   readJson(join(databaseRoot, 'upstream.lock.json')),
-  readFile(join(upstreamRoot, 'TextMap/TextMapCHS.json')),
+  readUpstream(join(upstreamRoot, 'TextMap/TextMapCHS.json')),
 ]);
-if (breakTeam) assert.equal(sha256(snapshot), pinned.snapshotSha256, 'Unexpected break team snapshot');
+if (breakTeam && !equivalent) assert.equal(sha256(snapshot), pinned.snapshotSha256, 'Unexpected break team snapshot');
 const textMap = JSON.parse(textMapFile.toString('utf8'));
 const runtime = JSON.parse(runtimeFile.toString('utf8'));
 assertPlayerRuntimeData(runtime);
@@ -181,7 +191,7 @@ const tableFiles = await Promise.all([
   'MonsterTemplateConfig', 'HardLevelGroup', 'EliteGroup', 'MonsterSkillConfig',
   ...(breakTeam ? ['EquipmentConfig', 'BattleEventConfig', 'StageConfig', 'ChallengeMazeConfig', 'ChallengeGroupConfig'] : []),
   ...(remembrance ? ['EquipmentConfig', 'BattleEventConfig', 'BattleEventSkillConfig', 'ElationBasicLevelDamage', 'StageConfig'] : []),
-].map(async (name) => [name, await readFile(join(upstreamRoot, 'ExcelOutput', `${name}.json`))]));
+].map(async (name) => [name, await readUpstream(join(upstreamRoot, 'ExcelOutput', `${name}.json`))]));
 const tables = Object.fromEntries(tableFiles.map(([name, file]) => [name, parseTable(file)]));
 const avatars = [...tables.AvatarConfig, ...tables.AvatarConfigLD];
 const avatarSkills = [...tables.AvatarSkillConfig, ...tables.AvatarSkillConfigLD];
@@ -377,6 +387,7 @@ function enemyData(id, marker, eliteId, hp) {
   return {
     id, monsterId: marker.monsterId, templateId: marker.monsterTemplateId, name: marker.name, rank: template.Rank,
     level: stage.level, hp: exactHp, spd, toughness, eliteId, difficulty,
+    ...(breakTeam ? { initialAgRatio: decimal(template.InitialDelayRatio, 'Initial delay ratio') } : {}),
     atk: exact(stats.attack, 'Enemy ATK'), def: exact(stats.defence, 'Enemy DEF'),
     effectRes: exact(stats.effectResistance, 'Effect RES'), effectHit: exact(stats.effectHit, 'Effect hit'),
     resistances, weaknesses: config.StanceWeakList.map((type) => type.toLowerCase()),
@@ -506,7 +517,7 @@ async function breakPayload() {
   assert.equal(stageConfig.MonsterList.length, 2);
   assert.equal(stage.waveModel.waves.length, 2);
   const abilityPath = 'Config/ConfigAbility/BattleEventAbility_2.json';
-  const abilityFile = await readFile(join(upstreamRoot, abilityPath));
+  const abilityFile = await readUpstream(join(upstreamRoot, abilityPath));
   const ability = requireOne(parseTable(abilityFile).AbilityList, row => row.Name === battleEvent.AbilityList[0],
     'Memory Turbulence ability');
   const names = new Map([[5013010, 'rocker'], [4033030, 'black-griffin'], [403205002, 'black-archer'],
@@ -547,7 +558,7 @@ async function breakPayload() {
 async function remembrancePayload() {
   const ahaAbilityPath = 'Config/ConfigAbility/BattleEvent/StageAbility_Elation.json';
   const [waveOneFile, ahaAbilityFile] = await Promise.all([
-    readFile(waveOnePath), readFile(join(upstreamRoot, ahaAbilityPath)),
+    readFile(waveOnePath), readUpstream(join(upstreamRoot, ahaAbilityPath)),
   ]);
   const waveOneFixture = JSON.parse(waveOneFile.toString('utf8'));
   assert.equal(waveOneFixture.version, waveOneVersion, 'Expected the locked first-wave fixture');
@@ -594,6 +605,11 @@ async function remembrancePayload() {
 }
 
 const payload = breakTeam ? await breakPayload() : remembrance ? await remembrancePayload() : archerPayload();
+if (equivalent) {
+  console.log('Candidate snapshot SHA-256:', payload.provenance.snapshotSha256);
+  // Only source provenance may differ. Compare all derived data against the original fixture.
+  payload.provenance.snapshotSha256 = pinned.snapshotSha256;
+}
 for (const [key, expected] of Object.entries(pinned)) {
   if (key === 'composition' || key === 'losslessJson' || (key === 'snapshotSha256' && args.input && !breakTeam)) continue;
   assert.deepEqual(payload.provenance[key], expected, `/provenance/${key} differs from ${lockPath}`);
@@ -636,7 +652,8 @@ await verifyOrWrite(outputPath, payload);
 async function verifyOrWrite(outputPath, payload) {
   const output = `${JSON.stringify(payload, null, 2)}\n`;
   if (args.check) {
-    const existing = await readFile(outputPath, 'utf8');
+    const source = await readFile(outputPath, 'utf8');
+    const existing = equivalent ? source.replaceAll('\r\n', '\n') : source;
     if (existing !== output) {
       function differences(a, b, path = '') {
         if (a === b) return [];

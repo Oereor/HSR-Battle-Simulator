@@ -1,0 +1,1799 @@
+{
+  "scenario": "break-moc",
+  "party": [
+    "firefly",
+    "dahlia",
+    "fugue",
+    "harmony-trailblazer"
+  ],
+  "coverage": "candidate",
+  "throughPts": 25741467,
+  "techniques": [
+    {
+      "actor": "harmony-trailblazer",
+      "pts": 243046
+    },
+    {
+      "actor": "fugue",
+      "pts": 360026
+    },
+    {
+      "actor": "dahlia",
+      "pts": 541481
+    },
+    {
+      "actor": "firefly",
+      "pts": 685425
+    }
+  ],
+  "choices": [
+    {
+      "id": "crit-rocker",
+      "kind": "choice",
+      "source": "observedRandom",
+      "pts": 1004919,
+      "window": {
+        "kind": "decision",
+        "label": "Δ指令-焦土陨击 · 第 1 段 · rocker · 暴击"
+      },
+      "selected": "no"
+    },
+    {
+      "id": "crit-black-griffin",
+      "kind": "choice",
+      "source": "observedRandom",
+      "pts": 1004919,
+      "window": {
+        "kind": "decision",
+        "label": "Δ指令-焦土陨击 · 第 1 段 · black-griffin · 暴击"
+      },
+      "selected": "no"
+    }
+  ],
+  "techniquePointsAtStart": 5,
+  "candidateRandomChoices": [
+    {
+      "label": "谁在害怕康士坦丝？ · 1",
+      "actor": "dahlia",
+      "occurrence": 1,
+      "selections": [
+        "rocker",
+        "no",
+        "yes",
+        "rocker",
+        "no",
+        "rocker",
+        "no",
+        "rocker",
+        "no",
+        "black-griffin",
+        "no",
+        "yes"
+      ]
+    },
+    {
+      "label": "中场馈赠的雨 · 第 1 段 · black-griffin · 暴击",
+      "actor": "harmony-trailblazer",
+      "occurrence": 1,
+      "selections": [
+        "yes",
+        "rocker",
+        "no",
+        "rocker",
+        "no",
+        "black-griffin",
+        "no",
+        "rocker",
+        "no",
+        "black-griffin",
+        "no",
+        "rocker",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-29",
+          "pts": 2341410,
+          "window": {
+            "kind": "postAction",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-30",
+          "pts": 2520018,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "ultimate",
+          "actor": "harmony-trailblazer",
+          "skill": "ultimate"
+        },
+        {
+          "id": "c-31",
+          "pts": 2880031,
+          "window": {
+            "kind": "target",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "harmony-trailblazer"
+        },
+        {
+          "id": "c-32",
+          "pts": 3268425,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-33",
+          "pts": 3268425,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "black-griffin"
+        }
+      ]
+    },
+    {
+      "label": "指令-天火轰击 · 第 1 段 · black-griffin · 暴击",
+      "actor": "firefly",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-36",
+          "pts": 3385414,
+          "window": {
+            "kind": "postAction",
+            "actor": "firefly"
+          },
+          "kind": "ultimate",
+          "actor": "firefly",
+          "skill": "ultimate"
+        },
+        {
+          "id": "c-37",
+          "pts": 3421409,
+          "window": {
+            "kind": "postAction",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-38",
+          "pts": 4208976,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "enhancedSkill"
+        },
+        {
+          "id": "c-39",
+          "pts": 4208976,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "rocker"
+        }
+      ]
+    },
+    {
+      "label": "火萤Ⅳ型-死星过载 · 第 1 段 · rocker · 暴击",
+      "actor": "firefly",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-50",
+          "pts": 4680040,
+          "window": {
+            "kind": "postAction",
+            "actor": "black-griffin"
+          },
+          "kind": "ultimate",
+          "actor": "dahlia",
+          "skill": "ultimate"
+        },
+        {
+          "id": "c-51",
+          "pts": 4861408,
+          "window": {
+            "kind": "postAction",
+            "actor": "black-griffin"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        }
+      ]
+    },
+    {
+      "label": "沉溺…飞灰邀入墓床 · 第 1 段 · rocker · 暴击",
+      "actor": "dahlia",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "yes",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-55",
+          "pts": 5689421,
+          "window": {
+            "kind": "skill",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-56",
+          "pts": 5689421,
+          "window": {
+            "kind": "target",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "black-griffin"
+        }
+      ]
+    },
+    {
+      "label": "舔舐…背叛伸出火舌 · 第 1 段 · black-griffin · 暴击",
+      "actor": "dahlia",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "yes",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-60",
+          "pts": 6004495,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "enhancedSkill"
+        },
+        {
+          "id": "c-61",
+          "pts": 6004495,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "rocker"
+        }
+      ]
+    },
+    {
+      "label": "火萤Ⅳ型-死星过载 · 第 1 段 · rocker · 暴击",
+      "actor": "firefly",
+      "occurrence": 2,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "rocker",
+        "no",
+        "rocker",
+        "no",
+        "black-griffin",
+        "no",
+        "black-griffin",
+        "no",
+        "black-griffin",
+        "yes"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-82",
+          "pts": 6742466,
+          "window": {
+            "kind": "skill",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "enhancedBasic"
+        },
+        {
+          "id": "c-83",
+          "pts": 6742466,
+          "window": {
+            "kind": "target",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "black-griffin"
+        }
+      ]
+    },
+    {
+      "label": "冉冉方炽 · 第 1 段 · black-griffin · 暴击",
+      "actor": "fugue",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-86",
+          "pts": 6841444,
+          "window": {
+            "kind": "postAction",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-87",
+          "pts": 7615487,
+          "window": {
+            "kind": "skill",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-88",
+          "pts": 7615487,
+          "window": {
+            "kind": "target",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "black-griffin"
+        }
+      ]
+    },
+    {
+      "label": "中场馈赠的雨 · 第 1 段 · black-griffin · 暴击",
+      "actor": "harmony-trailblazer",
+      "occurrence": 2,
+      "selections": [
+        "no",
+        "rocker",
+        "no",
+        "black-griffin",
+        "no",
+        "black-griffin",
+        "no",
+        "rocker",
+        "no",
+        "rocker",
+        "no",
+        "black-griffin",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-102",
+          "pts": 7831458,
+          "window": {
+            "kind": "postAction",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-103",
+          "pts": 8155511,
+          "window": {
+            "kind": "skill",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-104",
+          "pts": 8155511,
+          "window": {
+            "kind": "target",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "black-griffin"
+        }
+      ]
+    },
+    {
+      "label": "舔舐…背叛伸出火舌 · 第 1 段 · black-griffin · 暴击",
+      "actor": "dahlia",
+      "occurrence": 2,
+      "selections": [
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-107",
+          "pts": 8280004,
+          "window": {
+            "kind": "postAction",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-108",
+          "pts": 8479469,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "enhancedSkill"
+        },
+        {
+          "id": "c-109",
+          "pts": 8479469,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "rocker"
+        }
+      ]
+    },
+    {
+      "label": "火萤Ⅳ型-死星过载 · 第 1 段 · rocker · 暴击",
+      "actor": "firefly",
+      "occurrence": 3,
+      "selections": [
+        "no",
+        "no",
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-120",
+          "pts": 8821519,
+          "window": {
+            "kind": "postAction",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        }
+      ]
+    },
+    {
+      "label": "谁在害怕康士坦丝？ · 第 1 段 · black-griffin · 暴击",
+      "actor": "dahlia",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "yes"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-127",
+          "pts": 9117013,
+          "window": {
+            "kind": "postAction",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-128",
+          "pts": 9298501,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "enhancedSkill"
+        },
+        {
+          "id": "c-129",
+          "pts": 9298501,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "火萤Ⅳ型-死星过载 · 第 1 段 · sam · 暴击",
+      "actor": "firefly",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-135",
+          "pts": 9487511,
+          "window": {
+            "kind": "postAction",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-136",
+          "pts": 9541503,
+          "window": {
+            "kind": "skill",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "enhancedBasic"
+        },
+        {
+          "id": "c-137",
+          "pts": 9541503,
+          "window": {
+            "kind": "target",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "冉冉方炽 · 第 1 段 · sam · 暴击",
+      "actor": "fugue",
+      "occurrence": 1,
+      "selections": [
+        "yes"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-139",
+          "pts": 9721495,
+          "window": {
+            "kind": "postAction",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-140",
+          "pts": 9833947,
+          "window": {
+            "kind": "target",
+            "actor": "sam"
+          },
+          "kind": "choice",
+          "selected": "fugue",
+          "source": "observedRandom"
+        },
+        {
+          "id": "c-141",
+          "pts": 9901469,
+          "window": {
+            "kind": "postAction",
+            "actor": "sam"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-142",
+          "pts": 10063568,
+          "window": {
+            "kind": "target",
+            "actor": "sam"
+          },
+          "kind": "choice",
+          "selected": "firefly"
+        },
+        {
+          "id": "c-143",
+          "pts": 10171455,
+          "window": {
+            "kind": "postAction",
+            "actor": "sam"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-144",
+          "pts": 10945478,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "ultimate",
+          "actor": "fugue",
+          "skill": "ultimate"
+        }
+      ]
+    },
+    {
+      "label": "阳极照世，离火满缀 · 第 1 段 · sam · 暴击",
+      "actor": "fugue",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-150",
+          "pts": 11341507,
+          "window": {
+            "kind": "postAction",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-151",
+          "pts": 11566440,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "enhancedSkill"
+        },
+        {
+          "id": "c-152",
+          "pts": 11566440,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "sting/644/4"
+        }
+      ]
+    },
+    {
+      "label": "火萤Ⅳ型-死星过载 · 第 1 段 · sting/644/4 · 暴击",
+      "actor": "firefly",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-168",
+          "pts": 11881479,
+          "window": {
+            "kind": "postAction",
+            "actor": "firefly"
+          },
+          "kind": "ultimate",
+          "actor": "harmony-trailblazer",
+          "skill": "ultimate"
+        },
+        {
+          "id": "c-169",
+          "pts": 11881479,
+          "window": {
+            "kind": "postAction",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-170",
+          "pts": 12151504,
+          "window": {
+            "kind": "target",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "harmony-trailblazer"
+        },
+        {
+          "id": "c-171",
+          "pts": 12780014,
+          "window": {
+            "kind": "skill",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-172",
+          "pts": 12780014,
+          "window": {
+            "kind": "target",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "sting/644/1"
+        }
+      ]
+    },
+    {
+      "label": "中场馈赠的雨·弹射 1",
+      "actor": "harmony-trailblazer",
+      "occurrence": 3,
+      "selections": [
+        "sting/644/1",
+        "no",
+        "sting/644/4",
+        "no",
+        "sting/644/5",
+        "no",
+        "sam",
+        "no",
+        "sting/644/4",
+        "no",
+        "sting/644/4",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-185",
+          "pts": 13276434,
+          "window": {
+            "kind": "skill",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-186",
+          "pts": 13276434,
+          "window": {
+            "kind": "target",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "sting/644/4"
+        }
+      ]
+    },
+    {
+      "label": "舔舐…背叛伸出火舌 · 第 1 段 · sting/644/4 · 暴击",
+      "actor": "dahlia",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "yes",
+        "no",
+        "yes",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-193",
+          "pts": 13411510,
+          "window": {
+            "kind": "postAction",
+            "actor": "dahlia"
+          },
+          "kind": "ultimate",
+          "actor": "dahlia",
+          "skill": "ultimate"
+        },
+        {
+          "id": "c-194",
+          "pts": 13438429,
+          "window": {
+            "kind": "postAction",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        }
+      ]
+    },
+    {
+      "label": "沉溺…飞灰邀入墓床 · 第 1 段 · sam · 暴击",
+      "actor": "dahlia",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "yes",
+        "no",
+        "no",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-202",
+          "pts": 14149490,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "enhancedSkill"
+        },
+        {
+          "id": "c-203",
+          "pts": 14149490,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "sting/644/2"
+        }
+      ]
+    },
+    {
+      "label": "火萤Ⅳ型-死星过载 · 第 1 段 · sting/644/2 · 暴击",
+      "actor": "firefly",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "no",
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-219",
+          "pts": 14401507,
+          "window": {
+            "kind": "postAction",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        }
+      ]
+    },
+    {
+      "label": "谁在害怕康士坦丝？ · 1",
+      "actor": "dahlia",
+      "occurrence": 3,
+      "selections": [
+        "sting/644/1",
+        "no",
+        "sting/644/1",
+        "no",
+        "sting/644/1",
+        "no",
+        "sting/644/2",
+        "no",
+        "sam",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-230",
+          "pts": 14581447,
+          "window": {
+            "kind": "postAction",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-231",
+          "pts": 14761468,
+          "window": {
+            "kind": "skill",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-232",
+          "pts": 14761468,
+          "window": {
+            "kind": "target",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "firefly"
+        },
+        {
+          "id": "c-233",
+          "pts": 14941457,
+          "window": {
+            "kind": "postAction",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-234",
+          "pts": 15157457,
+          "window": {
+            "kind": "skill",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "basic"
+        },
+        {
+          "id": "c-235",
+          "pts": 15157457,
+          "window": {
+            "kind": "target",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "sting/644/2"
+        }
+      ]
+    },
+    {
+      "label": "拨弄…记忆绽开裂隙 · 第 1 段 · sting/644/2 · 暴击",
+      "actor": "dahlia",
+      "occurrence": 1,
+      "selections": [
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-237",
+          "pts": 15336005,
+          "window": {
+            "kind": "postAction",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-238",
+          "pts": 15481429,
+          "window": {
+            "kind": "postAction",
+            "actor": "sam"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-239",
+          "pts": 15661498,
+          "window": {
+            "kind": "skill",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "ultimate",
+          "actor": "harmony-trailblazer",
+          "skill": "ultimate"
+        },
+        {
+          "id": "c-240",
+          "pts": 15706527,
+          "window": {
+            "kind": "target",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "harmony-trailblazer"
+        },
+        {
+          "id": "c-241",
+          "pts": 16597442,
+          "window": {
+            "kind": "skill",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "basic"
+        },
+        {
+          "id": "c-242",
+          "pts": 16597442,
+          "window": {
+            "kind": "target",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "sting/644/5"
+        }
+      ]
+    },
+    {
+      "label": "摇摆的礼仪 · 第 1 段 · sting/644/5 · 暴击",
+      "actor": "harmony-trailblazer",
+      "occurrence": 1,
+      "selections": [
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-244",
+          "pts": 16921497,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "enhancedSkill"
+        },
+        {
+          "id": "c-245",
+          "pts": 16921497,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "火萤Ⅳ型-死星过载 · 第 1 段 · sam · 暴击",
+      "actor": "firefly",
+      "occurrence": 2,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "sam",
+        "yes",
+        "sam",
+        "no",
+        "sting/644/5",
+        "no",
+        "sting/644/5",
+        "no",
+        "sting/644/5",
+        "no",
+        "sam",
+        "sam",
+        "sam",
+        "sting/644/5"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-275",
+          "pts": 18163438,
+          "window": {
+            "kind": "target",
+            "actor": "sam"
+          },
+          "kind": "choice",
+          "selected": "harmony-trailblazer",
+          "source": "observedRandom"
+        },
+        {
+          "id": "c-276",
+          "pts": 18451465,
+          "window": {
+            "kind": "skill",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "enhancedBasic"
+        },
+        {
+          "id": "c-277",
+          "pts": 18451465,
+          "window": {
+            "kind": "target",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "sting/644/5"
+        }
+      ]
+    },
+    {
+      "label": "冉冉方炽 · 第 1 段 · sting/644/5 · 暴击",
+      "actor": "fugue",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-280",
+          "pts": 18900005,
+          "window": {
+            "kind": "skill",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-281",
+          "pts": 18900005,
+          "window": {
+            "kind": "target",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "舔舐…背叛伸出火舌 · 第 1 段 · sam · 暴击",
+      "actor": "dahlia",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-285",
+          "pts": 19351431,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-286",
+          "pts": 19351431,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "指令-天火轰击 · 第 1 段 · sam · 暴击",
+      "actor": "firefly",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-289",
+          "pts": 19531420,
+          "window": {
+            "kind": "postAction",
+            "actor": "firefly"
+          },
+          "kind": "ultimate",
+          "actor": "firefly",
+          "skill": "ultimate"
+        },
+        {
+          "id": "c-290",
+          "pts": 19531420,
+          "window": {
+            "kind": "postAction",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        }
+      ]
+    },
+    {
+      "label": "谁在害怕康士坦丝？ · 第 1 段 · sam · 暴击",
+      "actor": "dahlia",
+      "occurrence": 2,
+      "selections": [
+        "no",
+        "yes",
+        "yes",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-297",
+          "pts": 20070017,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "enhancedSkill"
+        },
+        {
+          "id": "c-298",
+          "pts": 20070017,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "火萤Ⅳ型-死星过载 · 第 1 段 · sam · 暴击",
+      "actor": "firefly",
+      "occurrence": 3,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-304",
+          "pts": 20521410,
+          "window": {
+            "kind": "skill",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-305",
+          "pts": 20521410,
+          "window": {
+            "kind": "target",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "中场馈赠的雨 · 第 1 段 · sam · 暴击",
+      "actor": "harmony-trailblazer",
+      "occurrence": 1,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-313",
+          "pts": 20791464,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "enhancedSkill"
+        },
+        {
+          "id": "c-314",
+          "pts": 20791464,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "火萤Ⅳ型-死星过载 · 第 1 段 · sam · 暴击",
+      "actor": "firefly",
+      "occurrence": 4,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-320",
+          "pts": 21151505,
+          "window": {
+            "kind": "skill",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "enhancedBasic"
+        },
+        {
+          "id": "c-321",
+          "pts": 21151505,
+          "window": {
+            "kind": "target",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "冉冉方炽 · 第 1 段 · sam · 暴击",
+      "actor": "fugue",
+      "occurrence": 2,
+      "selections": [
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-323",
+          "pts": 21601452,
+          "window": {
+            "kind": "skill",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-324",
+          "pts": 21601452,
+          "window": {
+            "kind": "target",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "舔舐…背叛伸出火舌 · 第 1 段 · sam · 暴击",
+      "actor": "dahlia",
+      "occurrence": 2,
+      "selections": [
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-326",
+          "pts": 21781441,
+          "window": {
+            "kind": "postAction",
+            "actor": "dahlia"
+          },
+          "kind": "ultimate",
+          "actor": "dahlia",
+          "skill": "ultimate"
+        },
+        {
+          "id": "c-327",
+          "pts": 21781441,
+          "window": {
+            "kind": "postAction",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        }
+      ]
+    },
+    {
+      "label": "沉溺…飞灰邀入墓床 · 第 1 段 · sam · 暴击",
+      "actor": "dahlia",
+      "occurrence": 2,
+      "selections": [
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-329",
+          "pts": 22411404,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "enhancedSkill"
+        },
+        {
+          "id": "c-330",
+          "pts": 22411404,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "火萤Ⅳ型-死星过载 · 第 1 段 · sam · 暴击",
+      "actor": "firefly",
+      "occurrence": 5,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-341",
+          "pts": 23221430,
+          "window": {
+            "kind": "skill",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-342",
+          "pts": 23221430,
+          "window": {
+            "kind": "target",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "中场馈赠的雨 · 第 1 段 · sam · 暴击",
+      "actor": "harmony-trailblazer",
+      "occurrence": 2,
+      "selections": [
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-350",
+          "pts": 23311501,
+          "window": {
+            "kind": "postAction",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "ultimate",
+          "actor": "harmony-trailblazer",
+          "skill": "ultimate"
+        },
+        {
+          "id": "c-351",
+          "pts": 23311501,
+          "window": {
+            "kind": "postAction",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "continue"
+        },
+        {
+          "id": "c-352",
+          "pts": 23491429,
+          "window": {
+            "kind": "target",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "harmony-trailblazer"
+        },
+        {
+          "id": "c-353",
+          "pts": 23761397,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "enhancedSkill"
+        },
+        {
+          "id": "c-354",
+          "pts": 23761397,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "火萤Ⅳ型-死星过载 · 第 1 段 · sam · 暴击",
+      "actor": "firefly",
+      "occurrence": 6,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-360",
+          "pts": 24211493,
+          "window": {
+            "kind": "skill",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-361",
+          "pts": 24211493,
+          "window": {
+            "kind": "target",
+            "actor": "fugue"
+          },
+          "kind": "choice",
+          "selected": "firefly"
+        },
+        {
+          "id": "c-362",
+          "pts": 24481406,
+          "window": {
+            "kind": "skill",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "basic"
+        },
+        {
+          "id": "c-363",
+          "pts": 24481406,
+          "window": {
+            "kind": "target",
+            "actor": "dahlia"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "拨弄…记忆绽开裂隙 · 第 1 段 · sam · 暴击",
+      "actor": "dahlia",
+      "occurrence": 1,
+      "selections": [
+        "yes"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-365",
+          "pts": 24751398,
+          "window": {
+            "kind": "skill",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "skill"
+        },
+        {
+          "id": "c-366",
+          "pts": 24751398,
+          "window": {
+            "kind": "target",
+            "actor": "harmony-trailblazer"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "中场馈赠的雨 · 第 1 段 · sam · 暴击",
+      "actor": "harmony-trailblazer",
+      "occurrence": 3,
+      "selections": [
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": [
+        {
+          "id": "c-374",
+          "pts": 25021417,
+          "window": {
+            "kind": "skill",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "enhancedSkill"
+        },
+        {
+          "id": "c-375",
+          "pts": 25021417,
+          "window": {
+            "kind": "target",
+            "actor": "firefly"
+          },
+          "kind": "choice",
+          "selected": "sam"
+        }
+      ]
+    },
+    {
+      "label": "火萤Ⅳ型-死星过载 · 第 1 段 · sam · 暴击",
+      "actor": "firefly",
+      "occurrence": 7,
+      "selections": [
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "afterChoices": []
+    }
+  ],
+  "note": "choices 仅含开场两次非暴击。其后为一条合法通关候选，暴击、攻陷与弹射顺序不保证唯一。每个 afterChoices 都依赖此前的全部决策。",
+  "afterRandomChoices": [
+    {
+      "id": "c-12",
+      "pts": 1666482,
+      "window": {
+        "kind": "skill",
+        "actor": "fugue"
+      },
+      "kind": "choice",
+      "selected": "skill"
+    },
+    {
+      "id": "c-13",
+      "pts": 1666482,
+      "window": {
+        "kind": "target",
+        "actor": "fugue"
+      },
+      "kind": "choice",
+      "selected": "firefly"
+    },
+    {
+      "id": "c-14",
+      "pts": 2142011,
+      "window": {
+        "kind": "skill",
+        "actor": "harmony-trailblazer"
+      },
+      "kind": "choice",
+      "selected": "skill"
+    },
+    {
+      "id": "c-15",
+      "pts": 2142011,
+      "window": {
+        "kind": "target",
+        "actor": "harmony-trailblazer"
+      },
+      "kind": "choice",
+      "selected": "black-griffin"
+    }
+  ]
+}

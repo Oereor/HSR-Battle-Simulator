@@ -166,8 +166,9 @@ async function main() {
   values.mode ??= values.functional ? 'seeded' : 'observed';
   if (values.mode !== 'observed' && values.mode !== 'seeded') throw new Error('--mode 需要 observed 或 seeded');
   const branchBudget = values.branches === undefined ? 0 : Number(values.branches);
-  if (!Number.isSafeInteger(branchBudget) || branchBudget < 0 || branchBudget > 256) {
-    throw new Error('--branches 需要 0 至 256 的整数预算');
+  const maxBranches = scenario === 'break-moc' ? 512 : 256;
+  if (!Number.isSafeInteger(branchBudget) || branchBudget < 0 || branchBudget > maxBranches) {
+    throw new Error('--branches 需要 0 至 ' + maxBranches + ' 的整数预算');
   }
   const location = (file) => new URL(`../scenarios/${scenario}/${file}`, import.meta.url);
   if (values.functional) {
@@ -222,9 +223,16 @@ async function main() {
       throw new Error(`录像操作或 PTS 无效：${operation.id}`);
     }
   }
+  if (scenario === 'break-moc' && (!Array.isArray(operations.techniques) ||
+    operations.techniques.some(({ actor, pts }, i, list) => !operations.party.includes(actor) ||
+      !Number.isSafeInteger(pts) || pts < video.firstPts || pts > video.lastPts || (i && pts <= list[i - 1].pts)))) {
+    throw new Error('录像秘技顺序或 PTS 无效');
+  }
   let definition;
   try {
-    if (engine.createScenarioDefinition) definition = engine.createScenarioDefinition(scenario, { enemySteering: values['steer-enemies'] });
+    if (engine.createScenarioDefinition) definition = engine.createScenarioDefinition(scenario, {
+      enemySteering: values['steer-enemies'], ...(scenario === 'break-moc' ? { breakTechniques: operations.techniques.map(item => item.actor) } : {}),
+    });
     else if (scenario === 'archer-moc') definition = engine.createWaveOneDefinition();
   } catch (error) {
     if (!(error instanceof Error) || scenario !== 'remembrance-moc' || error.message !== `未知战斗场景 ${scenario}`) throw error;

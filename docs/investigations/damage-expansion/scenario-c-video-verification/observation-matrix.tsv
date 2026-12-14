@@ -1,0 +1,50 @@
+ID	PTS	秒	波次	锚点	指标	对象	观测	主路径Trace	主路径值	主路径结论	预算24值	预算24结论
+impact-rocker	1004919	11.16577	1	hit	hitDamage	rocker	"{""kind"":""display"",""value"":2337,""format"":""integerTruncated""}"	101	2337.770085389038	matched	2337.770085389038	matched
+impact-black-griffin	1004919	11.16577	1	hit	hitDamage	black-griffin	"{""kind"":""display"",""value"":2337,""format"":""integerTruncated""}"	107	2337.770085389038	matched	2337.770085389038	matched
+impact-count	1021542	11.35047	1	attackCompleted	hitCount		"{""kind"":""exact"",""value"":8}"	108	2	mismatched	2	mismatched
+impact-total	1080001	12.00001	1	attackCompleted	attackDamage		"{""kind"":""display"",""value"":378407,""format"":""integerTruncated""}"	108	4675.540170778076	mismatched	4675.540170778076	mismatched
+initial	1152011	12.80012	1	inputOpened	hp	firefly	"{""kind"":""display"",""value"":3115,""format"":""integerTruncated""}"	120	3115.476010522475	matched	3115.476010522475	matched
+initial	1152011	12.80012	1	inputOpened	hp	dahlia	"{""kind"":""display"",""value"":4436,""format"":""integerTruncated""}"	120	4436.164825084743	matched	4436.164825084743	matched
+initial	1152011	12.80012	1	inputOpened	hp	fugue	"{""kind"":""display"",""value"":4282,""format"":""integerTruncated""}"	120	4282.618445575327	matched	4282.618445575327	matched
+initial	1152011	12.80012	1	inputOpened	hp	harmony-trailblazer	"{""kind"":""display"",""value"":3953,""format"":""integerTruncated""}"	120	3953.3379484306183	matched	3953.3379484306183	matched
+initial	1152011	12.80012	1	inputOpened	skillPoints		"{""kind"":""exact"",""value"":4}"	120	4	matched	4	matched
+initial	1152011	12.80012	1	inputOpened	remainingAV	rocker	"{""kind"":""display"",""value"":18,""format"":""integerCeiling""}"	120	57.3921028466483	mismatched	57.3921028466483	mismatched
+initial	1152011	12.80012	1	inputOpened	remainingAV	fugue	"{""kind"":""display"",""value"":38,""format"":""integerCeiling""}"	120	37.278194741289326	matched	37.278194741289326	matched
+initial	1152011	12.80012	1	inputOpened	remainingAV	harmony-trailblazer	"{""kind"":""display"",""value"":42,""format"":""integerCeiling""}"	120	41.14323330956169	matched	41.14323330956169	matched
+initial	1152011	12.80012	1	inputOpened	remainingAV	firefly	"{""kind"":""display"",""value"":52,""format"":""integerCeiling""}"	120	51.10593237663028	matched	51.10593237663028	matched
+initial	1152011	12.80012	1	inputOpened	remainingAV	black-griffin	"{""kind"":""display"",""value"":66,""format"":""integerCeiling""}"	120	52.60942760942761	mismatched	52.60942760942761	mismatched
+initial	1152011	12.80012	1	inputOpened	remainingAV	dahlia	"{""kind"":""display"",""value"":71,""format"":""integerCeiling""}"	120	70.9260099863822	matched	70.9260099863822	matched
+initial	1152011	12.80012	1	inputOpened	actionOrder		"{""kind"":""partialOrder"",""value"":[""rocker"",""fugue"",""harmony-trailblazer"",""firefly"",""black-griffin"",""dahlia""]}"	120	"[""fugue"",""harmony-trailblazer"",""firefly"",""black-griffin"",""rocker"",""dahlia""]"	mismatched	"[""fugue"",""harmony-trailblazer"",""firefly"",""black-griffin"",""rocker"",""dahlia""]"	mismatched
+initial	1152011	12.80012	1	inputOpened	energy	firefly	"{""kind"":""unknown"",""reason"":""圆环无精确数字""}"			insufficientEvidence		insufficientEvidence
+follow-part-1	1186441	13.18268	1	hit	hitDamage	black-griffin	"{""kind"":""display"",""value"":240,""format"":""integerTruncated""}"			unaligned		unaligned
+follow-part-2	1186441	13.18268	1	hit	hitDamage	black-griffin	"{""kind"":""display"",""value"":8765,""format"":""integerTruncated""}"			unaligned	8765.065476015681	localRandomMatch
+follow-part-3	1186441	13.18268	1	hit	hitDamage	rocker	"{""kind"":""display"",""value"":10518,""format"":""integerTruncated""}"			unaligned	10518.078571218815	localRandomMatch
+follow-part-4	1186441	13.18268	1	hit	hitDamage	rocker	"{""kind"":""display"",""value"":17530,""format"":""integerTruncated""}"			unaligned	17530.130952031363	localRandomMatch
+follow-part-5	1186441	13.18268	1	hit	hitDamage	black-griffin	"{""kind"":""display"",""value"":2629,""format"":""integerTruncated""}"			unaligned	2629.519642804704	localRandomMatch
+follow-part-6	1186441	13.18268	1	hit	hitDamage	black-griffin	"{""kind"":""display"",""value"":4382,""format"":""integerTruncated""}"			unaligned	4382.532738007841	localRandomMatch
+follow	1211920	13.46578	1	attackCompleted	attackDamage		"{""kind"":""display"",""value"":80164,""format"":""integerTruncated""}"			unaligned	80215.02792823405	mismatched
+sweep-harmony-trailblazer	1314083	14.60092	1	hit	hitDamage	harmony-trailblazer	"{""kind"":""display"",""value"":608,""format"":""integerTruncated""}"			unaligned		unaligned
+sweep-fugue	1314083	14.60092	1	hit	hitDamage	fugue	"{""kind"":""display"",""value"":886,""format"":""integerTruncated""}"			unaligned		unaligned
+sweep-dahlia	1314083	14.60092	1	hit	hitDamage	dahlia	"{""kind"":""display"",""value"":682,""format"":""integerTruncated""}"			unaligned		unaligned
+fugue	1602045	17.8005	1	inputOpened	hp	firefly	"{""kind"":""display"",""value"":3115,""format"":""integerTruncated""}"			unaligned	3115.476010522475	localRandomMatch
+fugue	1602045	17.8005	1	inputOpened	hp	dahlia	"{""kind"":""display"",""value"":3753,""format"":""integerTruncated""}"			unaligned	4436.164825084743	mismatched
+fugue	1602045	17.8005	1	inputOpened	hp	fugue	"{""kind"":""display"",""value"":3395,""format"":""integerTruncated""}"			unaligned	4282.618445575327	mismatched
+fugue	1602045	17.8005	1	inputOpened	hp	harmony-trailblazer	"{""kind"":""display"",""value"":3345,""format"":""integerTruncated""}"			unaligned	3953.3379484306183	mismatched
+fugue	1602045	17.8005	1	inputOpened	skillPoints		"{""kind"":""exact"",""value"":4}"			unaligned	4	localRandomMatch
+hat-window	1981412	22.01569	1	inputOpened	skillPoints		"{""kind"":""exact"",""value"":4}"			unaligned		unaligned
+hat-window	1981412	22.01569	1	inputOpened	remainingAV	firefly	"{""kind"":""display"",""value"":10,""format"":""integerCeiling""}"			unaligned		unaligned
+total-25.9	2332409	25.91566	1	attackCompleted	attackDamage		"{""kind"":""display"",""value"":2233,""format"":""integerTruncated""}"			unaligned		unaligned
+sam-window	3060012	34.00013	1	inputOpened	skillPoints		"{""kind"":""exact"",""value"":4}"			unaligned		unaligned
+sam-window	3060012	34.00013	1	inputOpened	hp	firefly	"{""kind"":""display"",""value"":3115,""format"":""integerTruncated""}"			unaligned		unaligned
+total-37.6	3385414	37.61571	1	attackCompleted	attackDamage		"{""kind"":""display"",""value"":211366,""format"":""integerTruncated""}"			unaligned		unaligned
+burning	3781477	42.01641	1	inputOpened	skillPoints		"{""kind"":""exact"",""value"":3}"			unaligned		unaligned
+burning	3781477	42.01641	1	inputOpened	hp	firefly	"{""kind"":""display"",""value"":1869,""format"":""integerTruncated""}"			unaligned		unaligned
+total-50	4501459	50.01621	1	attackCompleted	attackDamage		"{""kind"":""display"",""value"":1773390,""format"":""integerTruncated""}"			unaligned		unaligned
+total-58	5220020	58.00022	1	attackCompleted	attackDamage		"{""kind"":""display"",""value"":579382,""format"":""integerTruncated""}"			unaligned		unaligned
+after-burn	5220020	58.00022	1	inputOpened	hp	firefly	"{""kind"":""display"",""value"":2149,""format"":""integerTruncated""}"			unaligned		unaligned
+after-burn	5220020	58.00022	1	inputOpened	hp	dahlia	"{""kind"":""display"",""value"":3169,""format"":""integerTruncated""}"			unaligned		unaligned
+after-burn	5220020	58.00022	1	inputOpened	hp	fugue	"{""kind"":""display"",""value"":2445,""format"":""integerTruncated""}"			unaligned		unaligned
+after-burn	5220020	58.00022	1	inputOpened	hp	harmony-trailblazer	"{""kind"":""display"",""value"":2693,""format"":""integerTruncated""}"			unaligned		unaligned
+after-burn	5220020	58.00022	1	inputOpened	skillPoints		"{""kind"":""exact"",""value"":3}"			unaligned		unaligned
+wave2	9181520	102.01689	2	waveStarted	wave		"{""kind"":""exact"",""value"":2}"			unaligned		unaligned
+finish	25741467	286.0163	2	scenarioCompleted	wave		"{""kind"":""exact"",""value"":2}"			unaligned		unaligned

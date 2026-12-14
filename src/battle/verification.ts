@@ -27,7 +27,7 @@ type DisplayFormat = 'integerTruncated' | 'integerCeiling' | 'percentTruncated' 
 
 export type ObservationComparison =
   | { readonly kind: 'exact'; readonly value: Scalar }
-  | { readonly kind: 'display'; readonly value: number; readonly format: DisplayFormat }
+  | { readonly kind: 'display'; readonly value: number; readonly format: DisplayFormat; readonly integerTolerance?: 1 }
   | { readonly kind: 'range'; readonly min: number; readonly max: number }
   | { readonly kind: 'sequence' | 'partialOrder'; readonly value: readonly string[] }
   | { readonly kind: 'presence'; readonly value: boolean }
@@ -102,7 +102,10 @@ function agrees(comparison: Exclude<ObservationComparison, { kind: 'unknown' }>,
   switch (comparison.kind) {
     case 'exact':
     case 'presence': return comparison.value === actual;
-    case 'display': return typeof actual === 'number' && display(actual, comparison.format) === comparison.value;
+    case 'display': {
+      const tolerance = comparison.format === 'integerTruncated' && comparison.integerTolerance === 1 ? 1 : 0;
+      return typeof actual === 'number' && Math.abs(display(actual, comparison.format) - comparison.value) <= tolerance;
+    }
     case 'range': return typeof actual === 'number' && comparison.min <= actual && actual <= comparison.max;
     case 'sequence': return Array.isArray(actual) && comparison.value.length === actual.length &&
       comparison.value.every((item, index) => item === actual[index]);
@@ -200,6 +203,7 @@ function snapshotMetrics(snapshot: BattleSnapshot): SimulationPoint['metrics'] {
   return [
     { metric: 'skillPoints', value: snapshot.points },
     { metric: 'cumulativeAV', value: snapshot.av },
+    { metric: 'cycle', value: snapshot.cycle },
     { metric: 'actionOrder', value: snapshot.queue.map(({ entity }) => entity) },
     ...Object.entries(snapshot.fieldResources ?? {}).map(([key, value]) => ({ metric: `fieldResource:${key}`, value })),
     ...snapshot.queue.map(({ entity, remainingAV }) => ({ metric: 'remainingAV', entity, value: remainingAV })),
@@ -333,14 +337,16 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
       }
     } else if (event.kind === 'event' && attack !== undefined && (event.detail as { kind?: string }).kind === 'attackEnded') {
       boundary = 'attackCompleted';
+      // System opening attacks have no action owner in the enclosing context.
+      if (!actor) damageActor = (event.detail as Fact).actor;
       const result = attackDamage.get(attack);
       if (result) metrics.push(
         { metric: 'attackDamage', value: result.total }, { metric: 'lastHitDamage', value: result.last },
         { metric: 'hitCount', value: result.hits },
       );
       attackDamage.delete(attack);
-    } else if (encounterBoundaries.has(event.kind)) {
-      boundary = event.kind as VerificationBoundary;
+    } else if (encounterBoundaries.has(event.kind) || event.kind === 'victory') {
+      boundary = event.kind === 'victory' ? 'scenarioCompleted' : event.kind as VerificationBoundary;
       if (boundary === 'waveStarted') waveActionDamage.clear();
       const position = encounterPosition(event.detail);
       wave = position.wave ?? wave;

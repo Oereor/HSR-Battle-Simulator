@@ -149,6 +149,8 @@ function profile(data: PlayerData): EntityProfile {
       if (scope !== 'attack' || entity(view, attack.actor)?.definition.team !== 'ally' ||
           entity(view, target)?.definition.team !== 'enemy') return [];
       return [{ id: 'fugue-talent', scope, actor: attack.actor, element: attack.element,
+        // Provisional tie order from Scenario C at 99.38s and 190.9s.
+        order: -1,
         multiplier: param(talent, 0), acceptsPreBreak: true, coefficient: 'settlement' }];
     },
   };

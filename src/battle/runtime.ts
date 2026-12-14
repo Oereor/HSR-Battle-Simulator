@@ -70,6 +70,7 @@ interface AttackFrame {
   closingCount?: number;
   converted?: boolean;
   batches?: ConversionBatch[];
+  conversionSample?: { provider: string; id: string; multiplier: number };
   finishing?: boolean;
 }
 
@@ -763,6 +764,22 @@ export class BattleRuntime {
         this.recoverToughness(instruction.actor, cause);
         frame.insertion = { kind: 'turnStart' };
         return;
+      case 'selfBreak': {
+        const { target, element } = instruction;
+        const unit = entityAt(this.store.current(), target);
+        if (unit.hp <= 0 || unit.toughness <= 0 || isBroken(unit)) return;
+        this.apply(cause, [{ kind: 'depleteToughness', entity: target, source: target }]);
+        this.apply(cause, this.behaviors((behavior, view, owner) =>
+          behavior.beforeBreakDamage?.({ actor: target, target, element, kind: 'direct' }, view, owner) ?? []));
+        // TriggerStanceCountDown has no allied attacker. Use the monster's level
+        // without importing any party member's break stats, passives or kill credit.
+        const origin: BreakOrigin = { actor: target, target, element, cause, attack: cause, hit: 1,
+          layer: 'normal', attackerLevel: unit.definition.level, maxToughness: unit.definition.toughness!,
+          breakEffect: 0 };
+        const damage = this.applyBreakDamage(origin);
+        if (damage) this.finishBreakHit(origin, 'extra', damage.id);
+        return;
+      }
       case 'finishBreakHit':
         this.finishBreakHit(instruction.origin, instruction.category, instruction.damage);
         return;
@@ -878,7 +895,7 @@ export class BattleRuntime {
         if (attack.completion !== undefined && !root) throw new Error('分段攻击缺少所属行动');
         const previous = root?.deferredAttack;
         if (previous && previous.attack.actor !== attack.actor) throw new Error('分段攻击的行动者不一致');
-        const implantedTargets = previous?.implantedTargets ?? new Set<string>();
+        const implantedTargets = previous?.implantedTargets ?? new Set(attack.entryImplants);
         if (!attack.damageKind || attack.damageKind === 'skill') {
           const scope = this.frames.findLast((item): item is AbilityFrame => item.kind === 'ability' &&
             item.skillImplants?.actor === attack.actor && item.context.action === frame.context.action);
@@ -1053,10 +1070,18 @@ export class BattleRuntime {
         return conversions.filter(c => c.scope === scope).flatMap(conversion =>
           eligibleGroups(relevant, conversion).map(group => ({ provider, conversion, records: group })));
       });
-    });
+    }).sort((a, b) => (a.conversion.order ?? 0) - (b.conversion.order ?? 0));
   }
 
   private convert(frame: AttackFrame, batch: ConversionBatch): void {
+    // Snapshot once for the whole source. Earlier conversions may have removed targets.
+    const { multiplierAtStart } = batch.conversion;
+    if (multiplierAtStart) {
+      const { provider, conversion } = batch;
+      if (frame.conversionSample?.provider !== provider || frame.conversionSample.id !== conversion.id || conversion.scope === 'hit')
+        frame.conversionSample = { provider, id: conversion.id, multiplier: multiplierAtStart(this.store.view()) };
+      batch = { ...batch, conversion: { ...conversion, multiplier: frame.conversionSample.multiplier } };
+    }
     const { actor, element } = batch.conversion;
     const { target, phase } = batch.records[0]!;
     const state = this.store.current();
