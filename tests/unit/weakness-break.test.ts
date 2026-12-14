@@ -328,3 +328,40 @@ it('resolves elation from the effective punchline and excludes ordinary and brea
     damage: expect.closeTo(7535.107 * 2 * 1.1 * 1.2 * 18 / 13 * 0.5 * 0.9, 7),
   } });
 });
+
+describe('分层韧性与动态弱点', () => {
+  const layer = { kind: 'extraToughness', entity: 'target', layer: {
+    source: 'ally', maximum: 30, remaining: 30, overflow: 'discard', recovery: 'restore', onBreak: 'damageOnly',
+  } } as const;
+  it('虚拟条保留已击破状态，二次击破读取原始最大韧性且不重复基础推条', () => {
+    const battle = new BattleRuntime(scenario([layer, strike('fire', [{ toughness: 70 }, { toughness: 30 }])],
+      entity('target', 'enemy', { toughness: 60, weaknesses: ['fire'] })));
+    battle.advance();
+    const hits = damage(battle);
+    expect(hits.map(h => h.result.mitigation.toughnessMultiplier)).toEqual([0.9, 0.9, 1, 1]);
+    expect(hits[2]).toMatchObject({ toughness: { extraApplied: 30, applied: 0, brokenBefore: true } });
+    expect(hits[3]).toMatchObject({ origin: { layer: 'extra' }, result: { maxToughnessMultiplier: 1 } });
+    expect(target(battle)).toMatchObject({ weaknessBroken: true, extraToughness: { remaining: 0 } });
+    expect(battle.history().filter(e => e.label === 'toughnessBroken')).toHaveLength(2);
+  });
+  it('显式选择跨条策略，未知跨条时停止', () => {
+    for (const overflow of ['carry', 'unresolved'] as const) {
+      const battle = new BattleRuntime(scenario([{ ...layer, layer: { ...layer.layer, overflow } },
+        strike('quantum', [{ toughness: 70 }])]));
+      const snapshot = battle.advance();
+      if (overflow === 'carry') expect(target(battle).extraToughness?.remaining).toBe(20);
+      else expect(snapshot.status).toBe('blocked');
+    }
+  });
+  it('植入按实例移除且不改变抗性，固定削韧不读取效率', () => {
+    const implant = (id: string): Step => ({ kind: 'modifier', modifier: { id, key: id, holder: 'target', name: id,
+      source: 'ally', implant: 'fire' } });
+    const fixed = strike('fire', [{ toughness: 10, fixedToughness: true }]);
+    const battle = new BattleRuntime(scenario([implant('a'), implant('b'), fixed,
+      { kind: 'removeModifier', id: 'a', reason: 'test' }, fixed, { kind: 'removeModifier', id: 'b', reason: 'test' }, fixed],
+    entity('target', 'enemy', { toughness: 60, resistances: { fire: 0.3 } }),
+    entity('ally', 'ally', { stats: { ...entity('ally', 'ally').stats, break_efficiency: { mode: 'total', effective: 1 } } })));
+    battle.advance();
+    expect(damage(battle).map(h => [h.toughnessAfter, h.result.resistance.effective])).toEqual([[50, 0.3], [40, 0.3], [40, 0.3]]);
+  });
+});

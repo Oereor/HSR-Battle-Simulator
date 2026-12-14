@@ -15,6 +15,7 @@ const states: Record<BattleSnapshot['status'], string> = {
 const statNames: Readonly<Record<string, string>> = {
   hp: '生命上限', atk: '攻击力', def: '防御力', spd: '速度',
   crit_rate: '暴击率', crit_dmg: '暴击伤害', break_dmg: '击破特攻', break_efficiency: '弱点击破效率',
+  break_boost: '击破增伤', super_break_boost: '超击破增伤', elation_dmg: '欢愉度', merrymake: '增笑',
   effect_hit: '效果命中', effect_res: '效果抵抗', sp_rate: '能量恢复效率',
   heal_rate: '治疗量加成', heal_taken: '受治疗量', all_dmg: '全属性增伤',
   physical_dmg: '物理增伤', fire_dmg: '火增伤', ice_dmg: '冰增伤', thunder_dmg: '雷增伤',
@@ -202,7 +203,7 @@ function damageDetail(event: TraceEntry, entities: readonly EntityState[]): HTML
   if (damage.kind === 'regular' && damage.estimate) result.prepend(element('p', formatEstimate(damage.estimate)));
   if (damage.kind === 'regular' && damage.toughness.base > 0) {
     const raw = damage.toughness;
-    result.append(table(['基础削韧', '潜在削韧', '实际削韧'], [[toughness(raw.base), toughness(raw.potential), toughness(raw.applied)]]));
+    result.append(table(['基础削韧', '潜在削韧', '实际削韧'], [[toughness(raw.base), toughness(raw.potential), toughness(raw.applied + raw.extraApplied)]]), details('削韧明细（原始单位）', raw));
   }
   return result;
 }
@@ -553,7 +554,12 @@ export function mountBattleInspector(host: HTMLElement, source: BattleDefinition
     readings.append(element('p', `生命值 ${format(entity.hp)} / ${format(entity.maxHp)}`));
     if (definition.toughness) {
       readings.append(element('p', `韧性 ${toughness(entity.toughness)} / ${toughness(definition.toughness)}`),
-        element('p', entity.toughnessLocked ? '韧性锁定' : entity.toughness === 0 ? '弱点击破' : '韧性未击破'));
+        element('p', (entity.weaknessBroken ? '弱点击破' : '韧性未击破') + (entity.toughnessLocked ? ' · 韧性锁定' : '')));
+    }
+    const layer = entity.extraToughness;
+    if (layer) readings.append(element('p', '虚拟韧性 ' + toughness(layer.remaining) + ' / ' + toughness(layer.maximum)));
+    for (const mod of snapshot.modifiers) {
+      if (mod.holder === definition.id && mod.implant) readings.append(element('p', '植入弱点 ' + elementNames[mod.implant] + ' · ' + unitName(mod.source)));
     }
     if (definition.weaknesses?.length)
       readings.append(element('p', `弱点 ${definition.weaknesses.map((key) => elementNames[key]).join('、')}`));

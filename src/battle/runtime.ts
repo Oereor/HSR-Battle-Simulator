@@ -1,3 +1,4 @@
+import { isBroken } from './toughness.js';
 import { replayVersion } from './replay-identity.js';
 import { projectActionHistory } from './presentation.js';
 import { breakProbability, breakStatus, breakStatusName, captureBreak, resolveBreak } from './break.js';
@@ -606,7 +607,7 @@ export class BattleRuntime {
   private legal(actor: string, skill: Skill): boolean {
     if (this.inactive(actor)) return false;
     const entity = entityAt(this.store.current(), actor);
-    if (entity.definition.team === 'enemy' && entity.definition.toughness && entity.toughness === 0) return false;
+    if (entity.definition.team === 'enemy' && isBroken(entity)) return false;
     if (skill.energyCost !== undefined && entity.energy < skill.energyCost) return false;
     return (skill.legal?.(this.store.view(), actor) ?? true) &&
       (skill.targets === undefined || skill.targets(this.store.view(), actor).length > 0);
@@ -929,11 +930,13 @@ export class BattleRuntime {
       this.record('damage', frame.label, frame.id, detail);
       const steps: Instruction[] = [];
       const damageResults: BattleDamageTrace[] = [detail];
-      if (broke) {
+      const extraBroke = detail.toughness.extraApplied > 0 && detail.toughness.extraAfter === 0;
+      for (const layer of ['normal', 'extra'] as const) {
+        if (layer === 'normal' ? !broke : !extraBroke) continue;
         const state = this.store.current();
         const { actor, element, category } = frame.attack;
-        const origin = captureBreak(this.store.view(),
-          { actor, target, element, attack: frame.id, hit: number, cause: id }, entityAt(state, actor), entityAt(state, target));
+        const origin = { layer, ...captureBreak(this.store.view(),
+          { actor, target, element, attack: frame.id, hit: number, cause: id }, entityAt(state, actor), entityAt(state, target)) };
         const damage = this.applyBreakDamage(origin, undefined, defeats !== undefined);
         if (damage) {
           if (damage.hpBefore > 0 && damage.hpAfter === 0) defeats?.set(target, damage.actor);
@@ -1012,9 +1015,9 @@ export class BattleRuntime {
     const { target, actor, element } = origin;
     const state = this.store.current();
     const notify = () => this.commit(damage, (_draft, publish) => {
-      publish({ kind: 'toughnessBroken', actor, target, category, attack: origin.attack, damageId: damage });
+      publish({ kind: 'toughnessBroken', actor, target, category, attack: origin.attack, damageId: damage, breakLayer: origin.layer ?? 'normal' });
     });
-    if (!alive(state, target)) {
+    if (!alive(state, target) || origin.layer === 'extra' && entityAt(state, target).extraToughness?.onBreak === 'damageOnly') {
       notify();
       return;
     }
@@ -1071,9 +1074,14 @@ export class BattleRuntime {
   private recoverToughness(actor: string, cause: string): void {
     const entity = entityAt(this.store.current(), actor);
     const toughness = entity.definition.toughness ?? 0;
-    if (entity.hp <= 0 || this.frozenTurn || entity.toughness > 0 || toughness === 0) return;
+    if (entity.hp <= 0 || this.frozenTurn || !isBroken(entity) || toughness === 0) return;
     this.commit(cause, (draft, publish) => {
-      putEntity(draft, { ...entity, toughness });
+      const recovered = { ...entity, toughness, weaknessBroken: false };
+      const extra = entity.extraToughness;
+      if (extra?.recovery === 'unresolved') throw new Error('未确认额外韧性恢复规则');
+      if (extra?.recovery === 'restore') recovered.extraToughness = { ...extra, remaining: extra.maximum };
+      else delete recovered.extraToughness;
+      putEntity(draft, recovered);
       publish({ kind: 'toughnessChanged', target: actor, amount: toughness, reason: 'recovered' });
     });
   }

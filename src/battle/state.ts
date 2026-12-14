@@ -74,7 +74,7 @@ function createEntity(state: State, input: EntityDefinition, ratio: number): voi
   const cloned = structuredClone(input);
   const zero = { mode: 'split' as const, convertible: 0, converted: 0 };
   const definition: EntityDefinition = {
-    ...cloned, stats: { break_dmg: zero, break_efficiency: zero, all_dmg: zero, ...cloned.stats },
+    ...cloned, stats: { break_dmg: zero, break_efficiency: zero, break_boost: zero, super_break_boost: zero, merrymake: zero, elation_dmg: zero, all_dmg: zero, ...cloned.stats },
   };
   if (state.entities.has(definition.id)) throw new Error(`Duplicate entity ${definition.id}`);
   if (!Number.isFinite(definition.position ?? definition.slot)) throw new Error(`Invalid formation position for ${definition.id}`);
@@ -94,7 +94,7 @@ function createEntity(state: State, input: EntityDefinition, ratio: number): voi
   if (definition.natural !== false) state.timelineSeeds.set(definition.id, ratio);
   putEntity(state, {
     definition, hp, maxHp: hp,
-    toughness: definition.toughness ?? 0,
+    toughness: definition.toughness ?? 0, weaknessBroken: false,
     ...(definition.toughnessLocked ? { toughnessLocked: true } : {}),
     energy: bounded(definition.initialEnergy ?? 0, 0, definition.energyMax ?? 0),
     ag: ratio * FULL_AG, turns: 0, counters: {}, ...(definition.phaseHp?.length ? { phase: 1 } : {}),
@@ -202,7 +202,9 @@ export function enterPhase(state: State, id: string, publish: Publish): number {
   const definition = { ...entity.definition, stats: {
     ...entity.definition.stats, hp: { mode: 'split' as const, white: hp, convertible: hp, converted: 0 },
   } };
-  putEntity(state, { ...entity, definition, phase, hp, maxHp: hp, toughness: definition.toughness ?? 0 });
+  const next = { ...entity, definition, phase, hp, maxHp: hp, toughness: definition.toughness ?? 0, weaknessBroken: false };
+  delete next.extraToughness;
+  putEntity(state, next);
   state.timelineSeeds.set(id, 1);
   publish({ kind: 'phaseStarted', target: id, amount: phase });
   return phase;
@@ -520,6 +522,20 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     case 'depart':
       departEntity(state, effect.entity, effect.reason, publish);
       return;
+    case 'extraToughness': {
+      const entity = entityAt(state, effect.entity);
+      const layer = effect.layer;
+      if (!entity.definition.toughness || !entity.hp || entity.departed) throw new Error('无效额外韧性目标');
+      const updated = { ...entity };
+      if (layer) {
+        if (!Number.isFinite(layer.maximum) || layer.maximum <= 0 || !Number.isFinite(layer.remaining) ||
+            layer.remaining < 0 || layer.remaining > layer.maximum) throw new Error('无效额外韧性');
+        entityAt(state, layer.source);
+        updated.extraToughness = { ...layer };
+      } else delete updated.extraToughness;
+      putEntity(state, updated);
+      return;
+    }
     case 'lockToughness': {
       const entity = entityAt(state, effect.entity);
       if (entity.hp > 0) putEntity(state, { ...entity, toughnessLocked: effect.locked });
@@ -528,7 +544,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     case 'depleteToughness': {
       const entity = entityAt(state, effect.entity);
       if (entity.hp > 0 && entity.toughness > 0) {
-        putEntity(state, { ...entity, toughness: 0 });
+        putEntity(state, { ...entity, toughness: 0, weaknessBroken: true });
         publish({ kind: 'toughnessChanged', actor: effect.source, target: effect.entity,
           amount: -entity.toughness, reason: 'forcedDepletion' });
       }

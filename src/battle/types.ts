@@ -52,6 +52,8 @@ export interface EntityDefinition {
 }
 
 export interface EntityState {
+  readonly weaknessBroken?: boolean;
+  readonly extraToughness?: import('./toughness.js').ExtraToughness;
   readonly definition: EntityDefinition;
   readonly hp: number;
   readonly maxHp: number;
@@ -74,6 +76,7 @@ export interface Lifetime {
 }
 
 export interface Modifier {
+  readonly implant?: Element;
   /** Distinct instances in this holder-local group replace each other. Mixed variants require evidence. */
   readonly stacking?: { readonly policy: 'replace'; readonly group: string; readonly variant?: string };
   readonly id: string;
@@ -171,6 +174,7 @@ export interface Fact {
   readonly turn?: string;
   readonly batch?: string;
   readonly context?: ExecutionContext;
+  readonly breakLayer?: 'normal' | 'extra';
   readonly damageId?: string;
   readonly amount?: number;
   readonly nominalAmount?: number;
@@ -217,6 +221,7 @@ export type TimelineAdjustment =
   | { readonly kind: 'thawAdvance'; readonly targets: readonly TimelineTarget[] };
 
 export type Effect =
+  | { readonly kind: 'extraToughness'; readonly entity: string; readonly layer: import('./toughness.js').ExtraToughness | null }
   | { readonly kind: 'substituteTurn'; readonly entity: string }
   | { readonly kind: 'points'; readonly amount: number; readonly actor?: string }
   | { readonly kind: 'pointLimit'; readonly amount: number }
@@ -249,6 +254,7 @@ export interface Hit {
   readonly original?: readonly number[];
   readonly flat?: number;
   readonly toughness?: number;
+  readonly fixedToughness?: boolean;
   readonly ignoreWeakness?: number;
   readonly crit?: boolean;
   readonly boosts?: number;
@@ -382,13 +388,13 @@ export interface BreakDamageHookContext {
   readonly actor: string;
   readonly target: string;
   readonly element: Element;
-  readonly kind: BreakDamageResult['kind'];
+  readonly kind: BreakDamageResult['kind'] | 'super-break';
   readonly attackerModifiers?: readonly Pick<Modifier, 'key' | 'source'>[];
 }
 
 export type BreakDamageHook = (context: BreakDamageHookContext, view: BattleView, owner: string) =>
   Pick<DamageAdjustment, 'original' | 'vulnerabilities' | 'reductions' | 'defenseIgnore' | 'penetration' | 'resistanceReduction'> &
-  { readonly breakBoost?: number };
+  { readonly breakBoost?: number; readonly superBreakBoost?: number };
 
 export type DamageHook = (context: DamageHookContext, view: BattleView, owner: string) => DamageAdjustment;
 
@@ -485,6 +491,17 @@ export interface TraceEntry {
 }
 
 export interface ToughnessTrace {
+  readonly matched: boolean;
+  readonly ratio: number;
+  readonly efficiency: number;
+  readonly fixed: boolean;
+  readonly brokenBefore: boolean;
+  readonly brokenAfter: boolean;
+  readonly extraBefore: number;
+  readonly extraAfter: number;
+  readonly extraApplied: number;
+  readonly overflow: number;
+  readonly reason: 'noBar' | 'noWeakness' | 'locked' | 'broken' | 'normal' | 'lethal';
   readonly before: number;
   readonly after: number;
   readonly base: number;

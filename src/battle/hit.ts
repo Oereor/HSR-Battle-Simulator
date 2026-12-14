@@ -1,10 +1,11 @@
+import { applyToughness, planToughness } from './toughness.js';
 import { calculateElationDamage } from '../damage/special.js';
 import { calculateDamage } from '../damage/calculate.js';
 import type { Adjustment, DamageRequest } from '../damage/types.js';
 import type { StatBreakdown, StatKey } from '../stat/types.js';
-import { applyEffect, bounded, changeHp, entityAt, nextPhaseHp, putEntity } from './state.js';
+import { applyEffect, bounded, changeHp, entityAt, nextPhaseHp } from './state.js';
 import type { BattleState, FactInput } from './state.js';
-import type { Attack, BattleView, DamageAdjustment, DamageTrace, ElationDamageTrace, Element, EntityProfile, Hit, ToughnessTrace } from './types.js';
+import type { Attack, BattleView, DamageAdjustment, DamageTrace, ElationDamageTrace, Element, EntityProfile, Hit } from './types.js';
 
 export function damageTerms(...values: readonly (number | undefined)[]): Adjustment[] {
   return values.filter((value): value is number => value !== undefined && value !== 0).map((value) => ({ value }));
@@ -36,23 +37,6 @@ export function targetDamageTerms(view: BattleView, actor: string, target: strin
   return view.modifiers.flatMap(({ holder, damageTaken }) =>
     holder === target && damageTaken && (damageTaken.element === undefined || damageTaken.element === element) &&
       (damageTaken.attackerTeam === undefined || damageTaken.attackerTeam === attackerTeam) ? [damageTaken] : []);
-}
-
-function planToughness(state: BattleState, attack: Attack, hit: Hit, target: string): ToughnessTrace {
-  const defender = entityAt(state.current(), target);
-  const before = defender.toughness;
-  const base = hit.toughness ?? 0;
-  const maximum = defender.definition.toughness ?? 0;
-  if (!Number.isFinite(base) || base < 0) throw new Error('Invalid toughness damage');
-  const ratio = hit.ignoreWeakness ?? 0;
-  if (ratio < 0 || ratio > 1 || !Number.isFinite(ratio)) throw new Error('Invalid weakness bypass ratio');
-  const eligibility = defender.definition.weaknesses?.includes(attack.element) ? 1 : ratio;
-  const efficiency = readOptional(state, attack.actor, 'break_efficiency');
-  const potential = bounded(base * (1 + efficiency) * eligibility, 0, Infinity);
-  const canReduce = maximum > 0 && !defender.toughnessLocked;
-  const remaining = canReduce ? Math.max(0, before - potential) : before;
-  const after = canReduce && potential > 0 && remaining <= Number.EPSILON * maximum * 4 ? 0 : remaining;
-  return { before, after, base, potential, applied: before - after, locked: defender.toughnessLocked ?? false };
 }
 
 export function resolveHit(
@@ -87,7 +71,8 @@ export function resolveHit(
       if (behavior.hit) adjustment.push(behavior.hit({ attack, hit, target }, view, entity.definition.id));
     }
   }
-  const toughness = planToughness(state, attack, hit, target);
+  const toughness = planToughness(view, defender, attack.actor, attack.element, hit.toughness ?? 0,
+    hit.ignoreWeakness ?? 0, !!hit.fixedToughness);
   const maxToughness = defender.definition.toughness ?? 0;
   const targetTerms = targetDamageTerms(view, attack.actor, target, attack.element);
   if (hit.elation && (attack.trueDamage || hit.flat !== undefined || hit.scaling)) {
@@ -116,7 +101,7 @@ export function resolveHit(
       penetrations: damageTerms(hit.penetration, ...adjustment.map((entry) => entry.penetration)) },
     vulnerabilities: damageTerms(hit.vulnerabilities, ...[...targetTerms, ...adjustment].map((entry) => entry.vulnerabilities)),
     reductions: damageTerms(...[...targetTerms, ...adjustment].map((entry) => entry.reductions)),
-    toughness: maxToughness === 0 ? 'none' : toughness.before > 0 ? 'unbroken' : 'broken',
+    toughness: maxToughness === 0 ? 'none' : toughness.brokenBefore ? 'broken' : 'unbroken',
   };
   const calculation = hit.elation ? {
     kind: 'elation' as const, result: calculateElationDamage({
@@ -145,10 +130,7 @@ export function resolveHit(
       }, damageId, publish);
       return;
     }
-    if (toughness.applied > 0) {
-      putEntity(draft, { ...entity, toughness: toughness.after });
-      publish({ kind: 'toughnessChanged', actor: attack.actor, target, damageId, amount: -toughness.applied });
-    }
+    applyToughness(draft, publish, toughness, attack.actor, target, damageId);
     if (hit.energyOnHit !== undefined && entity.definition.team === 'ally') {
       const recipient = entity.definition.hitEnergyToSummoner ? entity.definition.summoner : target;
       if (recipient && (entityAt(draft, recipient).definition.energyMax ?? 0) > 0) applyEffect(draft, {
@@ -166,7 +148,8 @@ export function resolveHit(
       ...(settlement === 'pendingDefeat' ? { targetPendingDefeat: true } : {}),
       hpBefore: defender.hp, hpAfter: updated.hp,
       toughnessBefore: toughness.before, toughnessAfter: updated.toughness,
-      toughness: { ...toughness, after: updated.toughness, applied: toughness.before - updated.toughness },
+      toughness: updated.hp > 0 ? toughness : { ...toughness, reason: 'lethal', applied: 0, extraApplied: 0, overflow: 0,
+        after: toughness.before, extraAfter: toughness.extraBefore, brokenAfter: toughness.brokenBefore },
     },
   };
 }

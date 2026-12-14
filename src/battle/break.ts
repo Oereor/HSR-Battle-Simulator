@@ -1,3 +1,4 @@
+import { isBroken } from './toughness.js';
 import { calculateBreakDamage } from '../damage/break.js';
 import type { BreakDamageRequest } from '../damage/break.js';
 import type { ToughnessState } from '../damage/types.js';
@@ -23,6 +24,7 @@ export interface BreakOrigin {
   readonly attack: string;
   readonly hit: number;
   readonly cause: string;
+  readonly layer?: 'normal' | 'extra';
   readonly attackerLevel: number;
   readonly breakEffect: number;
   readonly maxToughness: number;
@@ -41,7 +43,7 @@ export function captureBreak(view: BattleView, input: Pick<BreakOrigin, 'actor' 
 
 export function toughnessState(entity: EntityState): ToughnessState {
   if (!entity.definition.toughness) return 'none';
-  return entity.toughness > 0 ? 'unbroken' : 'broken';
+  return isBroken(entity) ? 'broken' : 'unbroken';
 }
 
 export function effectProbability(base: number, hit: number, resistance: number, specialResistance = 0): number {
@@ -119,7 +121,7 @@ export function resolveBreak(
     breakBoosts: damageTerms(...adjustments.map((term) => term.breakBoost)),
   };
   const request: BreakDamageRequest = delayed ? { ...common, ...delayed } : {
-    ...common, kind: 'direct', element,
+    ...common, kind: 'direct', element, layer: origin.layer ?? 'normal',
     original: damageTerms(...adjustments.flatMap((term) => term.original ?? [])),
     defense: { ...common.defense, ignores: damageTerms(...adjustments.map((term) => term.defenseIgnore)) },
     resistance: { ...common.resistance, penetrations: damageTerms(...adjustments.map((term) => term.penetration)) },
