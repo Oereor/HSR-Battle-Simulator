@@ -981,10 +981,13 @@ export class BattleRuntime {
         return;
       }
     }
-    const chance = criticalChance(this.store, frame.attack.actor, hit);
+    const prevented = hit.crit !== false && this.behaviors((behavior, view, owner) =>
+      behavior.preventCritical?.(frame.attack, target, view, owner) ? [true] : []).length > 0;
+    const resolvedHit = prevented ? { ...hit, crit: false } : hit;
+    const chance = criticalChance(this.store, frame.attack.actor, resolvedHit);
     this.chance(`${frame.label} · 第 ${number} 段 · ${target} · 暴击`, chance, (critical) => {
       const id = 'damage:' + ++this.id;
-      const { detail, facts } = resolveHit(this.store, this.profiles, frame.attack, hit, target, frame.id, number, critical, id, settlement);
+      const { detail, facts } = resolveHit(this.store, this.profiles, frame.attack, resolvedHit, target, frame.id, number, critical, id, settlement);
       frame.targets.add(target);
       if (detail.hpBefore > 0 && detail.hpAfter === 0) defeats?.set(target, detail.actor);
       this.publish(facts);

@@ -436,6 +436,7 @@ export interface ClosingReduction {
 }
 
 export interface ProfileBehavior {
+  readonly preventCritical?: (attack: Attack, target: string, view: BattleView, owner: string) => boolean;
   /** Claim on first nonempty beforeHit for this owner and attack. */
   readonly beforeHitOnce?: string | ((target: string) => string);
   readonly beforeHit?: (context: DamageHookContext & { attackId: string }, view: BattleView, owner: string) => readonly Step[];
