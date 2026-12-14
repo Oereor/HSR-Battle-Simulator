@@ -1,3 +1,8 @@
+import breakMoc from './data/break-moc.json' with { type: 'json' };
+import { blackSamWave } from './profiles/black-sam.js';
+import { breakFirstWave } from './profiles/break-wave.js';
+import { createBreakTurbulence } from './profiles/break-turbulence.js';
+import { inputFingerprint } from './replay-identity.js';
 import { composeScenario } from './composition.js';
 import type { OpeningChoice } from './composition.js';
 import waveOne from './data/wave-one.json' with { type: 'json' };
@@ -35,9 +40,27 @@ const turbulence = remembrance.turbulence;
 const stageProfiles = () => mocTurbulenceProfiles(turbulence.aha, turbulence.params[1]);
 
 export const battleScenarios = [
-  { id: 'archer-moc', label: 'Archer 队伍', location: '物竞天择 · 12 层节点二 · 第一波' },
-  { id: 'remembrance-moc', label: '遐蝶队伍', location: '物竞天择 · 12 层节点二 · 至第二阶段入场' },
+  { id: 'archer-moc', replayId: data.version, label: 'Archer 队伍', location: '物竞天择 · 12 层节点二 · 第一波' },
+  { id: 'remembrance-moc', replayId: remembrance.version, label: '遐蝶队伍', location: '物竞天择 · 12 层节点二 · 至第二阶段入场' },
+  { id: 'break-moc', replayId: breakMoc.version, label: '流萤队伍', location: '漆黑残响 · 12 层节点一 · 两波' },
 ] as const;
+
+function breakScenario(): BattleDefinition {
+  const waves = structuredClone(breakMoc.waves) as { enemies: EnemyData[]; summons: EnemyData[] }[];
+  const [first, second] = waves;
+  if (!first || !second || waves.length !== 2) throw new Error('漆黑残响波次不匹配');
+  const start = breakFirstWave(first.enemies, first.summons);
+  const boss = blackSamWave(second.enemies, second.summons);
+  const field = createBreakTurbulence(breakMoc.turbulence, waves.flatMap(w => [...w.enemies, ...w.summons]));
+  const party = breakMoc.players.map(build => ({ slot: build.slot, build: build as PlayerData }));
+  return composeScenario(profileRegistry, {
+    id: breakMoc.version, version: 'break-1:' + inputFingerprint(breakMoc),
+    party, points: 3, pointLimit: 5, enemyCapacity: 5,
+    enemies: start.entities, enemyProfiles: [...start.profiles, ...boss.profiles, field.profile],
+    fieldListeners: field.listeners, fieldOpening: field.opening,
+    nextWaves: [{ entities: boss.entities, opening: boss.opening }],
+  });
+}
 
 function archerScenario(hyacineTechnique: boolean, recorded: boolean): BattleDefinition {
   const party = playerOrder.map((avatarId, index) => {
@@ -109,6 +132,7 @@ export function createScenarioDefinition(id: string, { enemySteering = false } =
   let definition: BattleDefinition;
   if (id === 'archer-moc') definition = archerScenario(true, true);
   else if (id === 'remembrance-moc') definition = remembranceScenario();
+  else if (id === 'break-moc') definition = breakScenario();
   else throw new Error(`未知战斗场景 ${id}`);
   return enemySteering ? { ...definition, enemySteering, version: `${definition.version}:enemy-steer-1` } : definition;
 }

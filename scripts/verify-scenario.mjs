@@ -1,9 +1,10 @@
 import { damageEstimates } from '../dist/headless/battle/presentation.js';
+import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { verificationExitCode } from '../dist/headless/cli/verification-exit.js';
 import { parseArgs } from 'node:util';
 
-const scenarios = new Set(['archer-moc', 'remembrance-moc']);
+const scenarios = new Set(['archer-moc', 'remembrance-moc', 'break-moc']);
 
 async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'));
@@ -149,25 +150,43 @@ function probeBranches(engine, definition, battle, budget, followingOperations, 
 async function main() {
   const { values, positionals } = parseArgs({
     options: {
-      help: { type: 'boolean' }, replay: { type: 'string' }, json: { type: 'boolean' },
-      strict: { type: 'boolean' }, mode: { type: 'string', default: 'observed' },
+      functional: { type: 'boolean' }, help: { type: 'boolean' }, replay: { type: 'string' }, json: { type: 'boolean' },
+      strict: { type: 'boolean' }, mode: { type: 'string' },
       'out-replay': { type: 'string' }, 'steer-enemies': { type: 'boolean' },
       branches: { type: 'string' }, 'out-witness': { type: 'string' },
     },
     allowPositionals: true,
   });
   if (values.help) {
-    console.log('node scripts/verify-scenario.mjs <archer-moc|remembrance-moc> [--replay file] [--out-replay file] [--out-witness file] [--mode observed|seeded] [--steer-enemies] [--branches N] [--strict] [--json]');
+    console.log('node scripts/verify-scenario.mjs <archer-moc|remembrance-moc|break-moc> [--functional] [--replay file] [--out-replay file] [--out-witness file] [--mode observed|seeded] [--steer-enemies] [--branches N] [--strict] [--json]');
     return;
   }
   const [scenario] = positionals;
-  if (positionals.length !== 1 || !scenarios.has(scenario)) throw new Error('请选择 archer-moc 或 remembrance-moc');
+  if (positionals.length !== 1 || !scenarios.has(scenario)) throw new Error('请选择 archer-moc、remembrance-moc 或 break-moc');
+  values.mode ??= values.functional ? 'seeded' : 'observed';
   if (values.mode !== 'observed' && values.mode !== 'seeded') throw new Error('--mode 需要 observed 或 seeded');
   const branchBudget = values.branches === undefined ? 0 : Number(values.branches);
   if (!Number.isSafeInteger(branchBudget) || branchBudget < 0 || branchBudget > 256) {
     throw new Error('--branches 需要 0 至 256 的整数预算');
   }
   const location = (file) => new URL(`../scenarios/${scenario}/${file}`, import.meta.url);
+  if (values.functional) {
+    if (values.mode !== 'seeded' || scenario !== 'break-moc' || branchBudget || values['out-witness'] || values['steer-enemies'] || values.strict) throw new Error('功能回放仅支持 break-moc，不支持录像验收选项');
+    const engine = await import('../dist/headless/index.js');
+    const { verify } = await import(location('functional.mjs'));
+    const { report, inputs } = verify(engine, engine.createScenarioDefinition(scenario),
+      values.replay ? await readJson(values.replay) : undefined);
+    if (values['out-replay']) await writeFile(values['out-replay'], JSON.stringify(inputs) + '\n', { flag: 'wx' });
+    console.log(JSON.stringify(report, null, values.json ? 0 : 2));
+    if (!report.deterministic || report.status !== 'victory' || report.wave !== 2) process.exitCode = 1;
+    return;
+  }
+  if (scenario === 'break-moc' && !existsSync(location('video-evidence.json'))) {
+    const message = '缺少漆黑残响录像证据，使用 --functional 运行无秘技功能测试';
+    console.log(values.json ? JSON.stringify({ scenario, status: 'unavailable', diagnostic: message }) : message);
+    process.exitCode = 2;
+    return;
+  }
   const [engine, observations, operations, video] = await Promise.all([
     import('../dist/headless/index.js'),
     readJson(location('observations.json')),
