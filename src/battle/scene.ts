@@ -54,7 +54,7 @@ function breakScenario(): BattleDefinition {
   const field = createBreakTurbulence(breakMoc.turbulence, waves.flatMap(w => [...w.enemies, ...w.summons]));
   const party = breakMoc.players.map(build => ({ slot: build.slot, build: build as PlayerData }));
   return composeScenario(profileRegistry, {
-    id: breakMoc.version, version: 'break-1:' + inputFingerprint(breakMoc),
+    id: breakMoc.version, version: 'break-2:' + inputFingerprint(breakMoc),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     enemies: start.entities, enemyProfiles: [...start.profiles, ...boss.profiles, field.profile],
     fieldListeners: field.listeners, fieldOpening: field.opening,

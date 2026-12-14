@@ -130,11 +130,13 @@ function profile(data: EnemyData, sting: EnemyData): EntityProfile {
         const hits = (index === 1 ? [1] : [0.4, 0.6]).map(p => hit(targets, param(skill, 0) * p, p));
         if (adjacent.length) hits.push(hit(adjacent, param(skill, 1), 1));
         for (let i = 0; i < minions(view).length; i++) hits.push(hit([...targets, ...adjacent], param(skill, index === 2 ? 2 : 1), 0));
-        steps.push({ kind: 'attack', attack: { actor, label: label(skill), element: 'fire', category: 'skill', hits } });
         if (index === 5) {
           const amount = Math.min(counter(view, owner, erosion), data.hp * param(shell, 1));
-          steps.push(flag(owner, instinct, 0), { kind: 'heal', source: owner, target: owner, amount });
+          // Skill05 applies ShieldRecoverMark before the first damage task.
+          steps.push({ kind: 'heal', source: owner, target: owner, amount });
         }
+        steps.push({ kind: 'attack', attack: { actor, label: label(skill), element: 'fire', category: 'skill', hits } });
+        if (index === 5) steps.push(flag(owner, instinct, 0));
         return steps;
       },
     };

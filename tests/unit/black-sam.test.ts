@@ -56,3 +56,20 @@ it('四虫死亡独立结算蛰亡语，最后一只离场时解除基因复制�
   expect(s.modifiers.find(m => m.key === 'sting-vulnerability')?.stacks).toBe(4);
   expect(b.history().filter(e => e.kind === 'damage' && (e.detail as BattleDamageTrace).target === 'sam')).toHaveLength(4);
 });
+
+it('旋覆甲壳按攻击限制侵蚀量，荒潮到临先恢复再造成群攻伤害', () => {
+  const def = battleDefinition();
+  const max = wave.enemies[0]!.hp;
+  const b = new BattleRuntime({ ...def, opening: [
+    { kind: 'attack', attack: { actor: 'ally', label: '两段', element: 'physical', category: 'basic', trueDamage: true,
+      hits: [0.02, 0.03].map(ratio => ({ targets: ['sam'], flat: max * ratio, crit: false })) } },
+    { kind: 'counter', entity: 'sam', key: 'sam-ai', amount: 7, set: true },
+  ] });
+  const state = continuePostActions(b);
+  expect(state.diagnostic).toBeUndefined();
+  expect(state.entities.find(e => e.definition.id === 'sam')?.hp).toBeCloseTo(max * 0.96);
+  const trace = b.history();
+  const heal = trace.findIndex(e => e.kind === 'event' && e.label === 'healed');
+  expect(heal).toBeGreaterThan(0);
+  expect(trace.findIndex(e => e.kind === 'damage' && (e.detail as BattleDamageTrace).actor === 'sam')).toBeGreaterThan(heal);
+});
