@@ -147,7 +147,7 @@ function interruptSecondActionOnControl(owner: string, kind: 'modifierAdded' | '
     ? cancelSecondAction(view, owner, '受控取消第二动') : [] };
 }
 
-function repeatEnemyAction(owner: string): Listener {
+export function repeatEnemyAction(owner: string): Listener {
   return {
     kind: 'skillEnded',
     run: (event, view) => {
