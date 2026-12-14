@@ -333,6 +333,17 @@ describe('分层韧性与动态弱点', () => {
   const layer = { kind: 'extraToughness', entity: 'target', layer: {
     source: 'ally', maximum: 30, remaining: 30, overflow: 'discard', recovery: 'restore', onBreak: 'damageOnly',
   } } as const;
+  it('同一段击破两条韧性时，两次状态共用削韧来源但具有独立实例', () => {
+    const both = { ...layer, layer: { ...layer.layer, overflow: 'carry', onBreak: 'standard' } } as const;
+    const battle = new BattleRuntime(scenario([both, strike('fire', [{ toughness: 90 }])],
+      entity('target', 'enemy', { toughness: 60, weaknesses: ['fire'] })));
+    const snapshot = battle.advance();
+    expect(snapshot.diagnostic).toBeUndefined();
+    expect(snapshot.modifiers.filter(m => m.key === 'weakness-break:fire')).toMatchObject([
+      { breakEffect: { layer: 'extra' } },
+    ]);
+    expect(damage(battle).filter(h => h.kind === 'break')).toHaveLength(2);
+  });
   it('虚拟条保留已击破状态，二次击破读取原始最大韧性且不重复基础推条', () => {
     const battle = new BattleRuntime(scenario([layer, strike('fire', [{ toughness: 70 }, { toughness: 30 }])],
       entity('target', 'enemy', { toughness: 60, weaknesses: ['fire'] })));

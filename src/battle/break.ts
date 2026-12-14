@@ -71,7 +71,7 @@ export function breakStatus(view: BattleView, cause: BreakOrigin, target: Entity
   const rule = elementalBreaks[element];
   const key = 'weakness-break:' + element;
   const previous = view.modifiers.find((modifier) => modifier.key === key && modifier.holder === holder && modifier.source === actor);
-  const id = key + ':' + cause.cause;
+  const id = key + ':' + cause.cause + (cause.layer === 'extra' ? ':extra' : '');
   const modifier: Modifier = {
     id, key, name: rule.label, holder, source: actor, blocksAction: rule.control,
     lifetime: { entity: holder, turns: rule.turns, firstTurn: target.turns + 1, boundary: 'start' },
