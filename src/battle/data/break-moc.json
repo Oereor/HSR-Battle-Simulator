@@ -1,0 +1,3957 @@
+{
+  "version": "moc-1037-5612-1-break",
+  "provenance": {
+    "databaseCommit": "7c14aacfafed74592ecb6cef682a8bbc35a8071c",
+    "upstreamCommit": "957e082a26122ad5a9f41d7b7746a363c7fcef25",
+    "gameVersion": "4.7.0",
+    "snapshotSha256": "7f7d7be49cf5202ba48b6e64e0d15f4a7e1a4934233752ed9bf9e0dee24e95ac",
+    "playerRuntimeSha256": "56a22f8ac0589b8fd7cabf36b12b5cb4698a31b50ceefe8ab92409d133dca4ef",
+    "mocSha256": "bc25295616fdffd6be6e29de159a56ddda2a7669152ee9cd300842710dfc1251",
+    "mode": "moc",
+    "groupId": 1037,
+    "encounterId": 5612,
+    "stageId": 30127121,
+    "difficulty": 3,
+    "slot": 1,
+    "turbulenceId": 3030150,
+    "scheduleId": 201037,
+    "schedule": {
+      "begin": "2026-12-14 04:00:00",
+      "end": "2027-01-25 04:00:00"
+    },
+    "textMapSha256": "d35c053373302d4afb0ad942710ffdf2758c84aa9f64992b5ba789c30ae3307a",
+    "tableSha256": {
+      "AvatarConfig": "58743b34a9cd522e340def25b1f284b2b4de4a2989ca303c2406b5b5ef938249",
+      "AvatarConfigLD": "cd8311ab6c4d048acc6c0dcd3008030c24a3d2e595f44eab62cbf156a27eab24",
+      "AvatarConfigEnhanced": "9dd2e9165d61d54cee0b9477464dd4f7d9880259109c18e0787c00b2fe3a01de",
+      "AvatarSkillConfig": "221ea39cfaed0be986c3cb8abcd75755eff4dbb4e8c642972942ff02db0acdea",
+      "AvatarSkillConfigLD": "19241c92055c4fa439c0e4bc5e1d383446eee74fbe3f817f0729ccbfaf4af38f",
+      "AvatarSkillTreeConfig": "cdcf4308738f09fa5be96cde3095d76d6c48b4af8cae86179da4dd5cce482f04",
+      "AvatarSkillTreeConfigLD": "ad0f4cf456905119636f339e48283b0ec7d277da9029125ccf33ca631ddb497b",
+      "AvatarRankConfig": "10b51ac3dcf99ed589863cdfe7e5d37d91f0aa9af46a891bc6a51d83699249ac",
+      "AvatarRankConfigLD": "d385230661a9b0bbcfb58ed07615d56d523ecad4021613599e8499511b649e9e",
+      "EquipmentSkillConfig": "411372179b5439ad0016a2c62e25942c3bf6746b49d71336fe3fe444aa22c61e",
+      "RelicSetSkillConfig": "f439bb6b5dcb82fb5f595c9e7813e71d241db035a3c1230e9b52155117ec50d3",
+      "RelicSetBonusValue": "11b3fbe315d0edae8b107874163ece15e124a02d5e6f61cce3a443ce7acc77c2",
+      "AvatarServantConfig": "038aba8fc5c5b4501bf32d96ff7a597aeb635e9f8ad958ba743f6adc2d486a60",
+      "AvatarServantSkillConfig": "4a74d9bccf11e8eadca238654857194ca5efbd511095cb0b27a7001fa327244e",
+      "MonsterConfig": "ffd954ecd4fdde92d9330153a7b4f1bbd6de5b70d76d3ed04f3136651942cedf",
+      "MonsterTemplateConfig": "84b63d10b655c5454598821cbcd8d2e20c16b2b57411e65b65598ab3f9eb8fb3",
+      "HardLevelGroup": "5e334f87905893193025b91918d914bc284639314d55ad1723943770cfcbe86f",
+      "EliteGroup": "e85afa75e2004bb51c47e2d1471595b592d8781f9cdd58a039d175b54c003bdf",
+      "MonsterSkillConfig": "24771d552cfaf559fb89f48cbaeeaabe64aa6d4b6f17d2f83c539eb903243b03",
+      "EquipmentConfig": "c380d8e1b31c01bcb4ff1f7f782da1ad265ed58cc9458bf0fb8ca198e407c794",
+      "BattleEventConfig": "f237732a098649b8f55a5e19bc8164af0482484701ef180e9f1c4d73c9d5db2a",
+      "StageConfig": "c5afceab57d02b581b795e5f83ba2d5a9379a53015e4f718547205ba188afea9",
+      "ChallengeMazeConfig": "d393725352faa7fe8111ee41196a3441789450eb3a68d7dd16245af5a6d9910a",
+      "ChallengeGroupConfig": "790baeb0e0a50067a0dbab553b3bfa7cb4e316bd19351abf9afa4b6c9057ae69"
+    },
+    "abilitySha256": {
+      "Config/ConfigAbility/BattleEventAbility_2.json": "961abf9f5886a9c569217876f320423b67185124c8f2ab8e92795e77e92dab01"
+    }
+  },
+  "players": [
+    {
+      "id": "firefly",
+      "avatarId": 1310,
+      "name": "流萤",
+      "level": 80,
+      "promotion": 6,
+      "eidolon": 1,
+      "form": 1,
+      "energyMax": 240,
+      "element": "fire",
+      "path": "Warrior",
+      "slot": 1,
+      "properties": [
+        {
+          "propertyType": "BaseHP",
+          "value": 814.968,
+          "source": "avatar",
+          "sourceId": "1310"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 523.908,
+          "source": "avatar",
+          "sourceId": "1310"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 776.1600000000001,
+          "source": "avatar",
+          "sourceId": "1310"
+        },
+        {
+          "propertyType": "BaseSpeed",
+          "value": 104,
+          "source": "avatar",
+          "sourceId": "1310"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05,
+          "source": "avatar",
+          "sourceId": "1310"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.5,
+          "source": "avatar",
+          "sourceId": "1310"
+        },
+        {
+          "propertyType": "BaseHP",
+          "value": 1164.2399999999998,
+          "source": "lightCone",
+          "sourceId": "23025"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 476.28,
+          "source": "lightCone",
+          "sourceId": "23025"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 529.2,
+          "source": "lightCone",
+          "sourceId": "23025"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.6,
+          "source": "lightConeAbility",
+          "sourceId": "23025"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 705.5999999999999,
+          "source": "relicMain",
+          "sourceId": "61191:1"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 19.051896,
+          "source": "relicSub",
+          "sourceId": "61191:3"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.1209600072,
+          "source": "relicSub",
+          "sourceId": "61191:5"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4.9,
+          "source": "relicSub",
+          "sourceId": "61191:7"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.11664000079999999,
+          "source": "relicSub",
+          "sourceId": "61191:12"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 352.79999999999995,
+          "source": "relicMain",
+          "sourceId": "61192:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.08640000519999999,
+          "source": "relicSub",
+          "sourceId": "61192:4"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.048600000000000004,
+          "source": "relicSub",
+          "sourceId": "61192:6"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 10.1,
+          "source": "relicSub",
+          "sourceId": "61192:7"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.05184,
+          "source": "relicSub",
+          "sourceId": "61192:12"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "61193:2"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 38.103795000000005,
+          "source": "relicSub",
+          "sourceId": "61193:1"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4.9,
+          "source": "relicSub",
+          "sourceId": "61193:7"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.1555200092,
+          "source": "relicSub",
+          "sourceId": "61193:10"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.05184,
+          "source": "relicSub",
+          "sourceId": "61193:12"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 25.032,
+          "source": "relicMain",
+          "sourceId": "61194:4"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 76.20759000000001,
+          "source": "relicSub",
+          "sourceId": "61194:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.0734400043,
+          "source": "relicSub",
+          "sourceId": "61194:4"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.08640000519999999,
+          "source": "relicSub",
+          "sourceId": "61194:5"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.1101600004,
+          "source": "relicSub",
+          "sourceId": "61194:12"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63165:2"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 21.168773,
+          "source": "relicSub",
+          "sourceId": "63165:2"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.0648000008,
+          "source": "relicSub",
+          "sourceId": "63165:9"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.1166400069,
+          "source": "relicSub",
+          "sourceId": "63165:11"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.2203200008,
+          "source": "relicSub",
+          "sourceId": "63165:12"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.648,
+          "source": "relicMain",
+          "sourceId": "63166:1"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 59.27256500000001,
+          "source": "relicSub",
+          "sourceId": "63166:3"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "63166:5"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4.3,
+          "source": "relicSub",
+          "sourceId": "63166:7"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.043200002599999995,
+          "source": "relicSub",
+          "sourceId": "63166:10"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.16,
+          "source": "relicSet",
+          "sourceId": "119:2"
+        },
+        {
+          "propertyType": "SpeedAddedRatio",
+          "value": 0.06,
+          "source": "relicSet",
+          "sourceId": "316:2"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "11310201"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "11310202"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "11310203"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2,
+          "source": "trace",
+          "sourceId": "11310204"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "11310205"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "11310206"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "11310207"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 3,
+          "source": "trace",
+          "sourceId": "11310208"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "11310209"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.107,
+          "source": "trace",
+          "sourceId": "11310210"
+        }
+      ],
+      "white": {
+        "hp": 1979.2079999999996,
+        "atk": 1000.188,
+        "def": 1305.3600000000001,
+        "spd": 104
+      },
+      "stats": {
+        "hp": 3115.476010522475,
+        "atk": 2523.492824563196,
+        "def": 1447.124957,
+        "spd": 164.472,
+        "crit_rate": 0.05,
+        "crit_dmg": 0.5648000008,
+        "break_dmg": 2.3318000020000005,
+        "effect_hit": 0.19872001179999998,
+        "effect_res": 0.2966400069
+      },
+      "skills": {
+        "basic": {
+          "id": 1131001,
+          "name": "指令-闪燃推进",
+          "description": "对指定敌方单体造成等同于装甲「萨姆」<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的火属性伤害。",
+          "level": 6,
+          "params": [
+            1
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 20,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        "skill": {
+          "id": 1131002,
+          "name": "指令-天火轰击",
+          "description": "消耗等同于自身生命上限<unbreak>#2[i]%</unbreak>的生命值固定恢复等同于自身<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>能量上限的能量，对指定敌方单体造成等同于装甲「萨姆」<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的火属性伤害。若当前生命值不足，施放战技时装甲「萨姆」的当前生命值降至1点。使自身下一次<u>行动提前</u><unbreak>#4[i]%</unbreak>。",
+          "level": 10,
+          "params": [
+            2,
+            0.4,
+            0.6,
+            0.25
+          ],
+          "toughness": [
+            60,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": 1,
+          "attackType": "BPSkill",
+          "element": "fire"
+        },
+        "ultimate": {
+          "id": 1131003,
+          "name": "火萤Ⅳ型-完全燃烧",
+          "description": "进入「完全燃烧」状态，自身行动提前<unbreak>100%</unbreak>并获得强化普攻和强化战技。「完全燃烧」状态下速度提高<color=#f29e38ff><unbreak>#3[i]</unbreak></color>点，且施放强化普攻、强化战技时自身弱点击破效率提高<unbreak>#2[i]%</unbreak>、使敌方目标受到装甲「萨姆」造成的击破伤害提高<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>，持续至本次攻击结束。\\n行动序列上出现「完全燃烧」倒计时，倒计时回合开始时装甲「萨姆」解除「完全燃烧」状态，倒计时固定拥有<unbreak>#4[i]</unbreak>速度。\\n「完全燃烧」状态下装甲「萨姆」无法施放终结技。",
+          "level": 10,
+          "params": [
+            0.2,
+            0.5,
+            60,
+            70
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 5,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "fire"
+        },
+        "talent": {
+          "id": 1131004,
+          "name": "茧式源火中枢",
+          "description": "生命值越低受到的伤害越低，生命值小于等于<unbreak>#3[i]%</unbreak>时减伤效果达到最大值，最多降低<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。「完全燃烧」状态下减伤效果维持最大值，效果抵抗提高<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>。\\n战斗开始时若能量不足<unbreak>#2[i]%</unbreak>则使其恢复至<unbreak>#2[i]%</unbreak>。当能量恢复至上限时解除自身所有<u>负面效果</u>。",
+          "level": 10,
+          "params": [
+            0.4,
+            0.5,
+            0.2,
+            0.3
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "fire"
+        },
+        "normalAttack": {
+          "id": 1131006,
+          "name": "攻击",
+          "description": "攻击敌人，进入战斗后削弱敌方目标对应属性韧性。",
+          "level": 1,
+          "params": [],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "MazeNormal",
+          "element": "fire"
+        },
+        "technique": {
+          "id": 1131007,
+          "name": "Δ指令-焦土陨击",
+          "description": "跳跃至空中并进行自由移动，持续<unbreak>#1[i]</unbreak>秒，此时施放下落攻击可以提前结束持续时间。持续时间结束后，下落并立即攻击一定范围内的所有敌人，每个波次开始时为敌方全体添加火属性弱点，持续<unbreak>#3[i]</unbreak>回合，此后对敌方全体造成等同于装甲「萨姆」<unbreak>#2[i]%</unbreak>攻击力的火属性伤害。",
+          "level": 1,
+          "params": [
+            5,
+            2,
+            2
+          ],
+          "toughness": [
+            60,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Maze",
+          "element": "fire"
+        },
+        "enhancedBasic": {
+          "id": 1131008,
+          "name": "火萤Ⅳ型-底火斩击",
+          "description": "回复等同于自身<unbreak>#2[i]%</unbreak>生命上限的生命值。对指定敌方单体造成等同于装甲「萨姆」<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的火属性伤害。",
+          "level": 6,
+          "params": [
+            2,
+            0.2
+          ],
+          "toughness": [
+            45,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        "enhancedSkill": {
+          "id": 1131009,
+          "name": "火萤Ⅳ型-死星过载",
+          "description": "回复等同于自身<unbreak>25%</unbreak>生命上限的生命值。为指定敌方单体及其相邻目标添加火属性弱点，持续2回合。对该目标造成等同于装甲「萨姆」（<unbreak>#5[f1]</unbreak>*击破特攻+<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>）攻击力的火属性伤害。同时对其相邻目标造成等同于装甲「萨姆」（<unbreak>#6[f1]</unbreak>*击破特攻+<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>）攻击力的火属性伤害。最多计算<unbreak>#7[i]%</unbreak>击破特攻。",
+          "level": 10,
+          "params": [
+            2,
+            1,
+            0,
+            0,
+            0.2,
+            0.1,
+            3.6,
+            0
+          ],
+          "toughness": [
+            90,
+            0,
+            45
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": 1,
+          "attackType": "BPSkill",
+          "element": "fire"
+        }
+      },
+      "ranks": {
+        "1131001": [
+          0.15
+        ]
+      },
+      "traceParameters": {
+        "11310001": [],
+        "11310002": [],
+        "11310003": [],
+        "11310004": [],
+        "11310007": [],
+        "11310101": [
+          0.25,
+          0.1,
+          3
+        ],
+        "11310102": [
+          1.5,
+          3,
+          1,
+          1.5
+        ],
+        "11310103": [
+          1800,
+          10,
+          0.007999999
+        ],
+        "11310201": [],
+        "11310202": [],
+        "11310203": [],
+        "11310204": [],
+        "11310205": [],
+        "11310206": [],
+        "11310207": [],
+        "11310208": [],
+        "11310209": [],
+        "11310210": []
+      },
+      "traces": [
+        {
+          "pointId": "11310001",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "11310002",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "11310003",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "11310004",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "11310007",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310101",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310102",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310103",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310201",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310202",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310203",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310204",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310205",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310206",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310207",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310208",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310209",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "11310210",
+          "rawLevel": 1
+        }
+      ],
+      "relics": [
+        {
+          "tid": "61191",
+          "type": 1,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 5,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 7,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 12,
+              "cnt": 2,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "61192",
+          "type": 2,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 2,
+              "step": 4
+            },
+            {
+              "affixId": 6,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 4,
+              "step": 7
+            },
+            {
+              "affixId": 12,
+              "cnt": 1
+            }
+          ]
+        },
+        {
+          "tid": "61193",
+          "type": 3,
+          "level": 15,
+          "mainAffixId": 2,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 10,
+              "cnt": 4,
+              "step": 4
+            },
+            {
+              "affixId": 12,
+              "cnt": 1
+            }
+          ]
+        },
+        {
+          "tid": "61194",
+          "type": 4,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 4,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 5,
+              "cnt": 2,
+              "step": 4
+            },
+            {
+              "affixId": 12,
+              "cnt": 2,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tid": "63165",
+          "type": 5,
+          "level": 15,
+          "mainAffixId": 2,
+          "subAffixes": [
+            {
+              "affixId": 2,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 9,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 11,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 12,
+              "cnt": 4,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "63166",
+          "type": 6,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 5,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 7,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 10,
+              "cnt": 1,
+              "step": 2
+            }
+          ]
+        }
+      ],
+      "lightCone": {
+        "id": 23025,
+        "rank": 1,
+        "level": 80,
+        "promotion": 6,
+        "name": "梦应归于何处",
+        "params": [
+          0.6,
+          0.24,
+          0.2,
+          2
+        ],
+        "path": "Warrior",
+        "ability": "Ability23025"
+      },
+      "relicSets": [
+        {
+          "id": 119,
+          "count": 4,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "",
+              "params": [
+                0.16
+              ]
+            },
+            {
+              "required": 4,
+              "ability": "Ability51191",
+              "params": [
+                1.5,
+                2.5,
+                0.1,
+                0.15
+              ]
+            }
+          ],
+          "thresholds": []
+        },
+        {
+          "id": 316,
+          "count": 2,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "Ability53161",
+              "params": [
+                0.06,
+                0.4,
+                1
+              ]
+            }
+          ],
+          "thresholds": []
+        }
+      ]
+    },
+    {
+      "id": "dahlia",
+      "avatarId": 1321,
+      "name": "大丽花",
+      "level": 80,
+      "promotion": 6,
+      "eidolon": 0,
+      "form": 0,
+      "energyMax": 130,
+      "element": "fire",
+      "path": "Warlock",
+      "slot": 2,
+      "properties": [
+        {
+          "propertyType": "BaseHP",
+          "value": 1086.624,
+          "source": "avatar",
+          "sourceId": "1321"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 679.1400000000001,
+          "source": "avatar",
+          "sourceId": "1321"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 606.375,
+          "source": "avatar",
+          "sourceId": "1321"
+        },
+        {
+          "propertyType": "BaseSpeed",
+          "value": 96,
+          "source": "avatar",
+          "sourceId": "1321"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05,
+          "source": "avatar",
+          "sourceId": "1321"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.5,
+          "source": "avatar",
+          "sourceId": "1321"
+        },
+        {
+          "propertyType": "BaseHP",
+          "value": 952.56,
+          "source": "lightCone",
+          "sourceId": "21015"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 476.28,
+          "source": "lightCone",
+          "sourceId": "21015"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 330.75,
+          "source": "lightCone",
+          "sourceId": "21015"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 705.5999999999999,
+          "source": "relicMain",
+          "sourceId": "61191:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "61191:4"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.034560002,
+          "source": "relicSub",
+          "sourceId": "61191:5"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.0432,
+          "source": "relicSub",
+          "sourceId": "61191:6"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.2268000012,
+          "source": "relicSub",
+          "sourceId": "61191:12"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 352.79999999999995,
+          "source": "relicMain",
+          "sourceId": "61192:1"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 55.038811,
+          "source": "relicSub",
+          "sourceId": "61192:3"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.048600000000000004,
+          "source": "relicSub",
+          "sourceId": "61192:6"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4.3,
+          "source": "relicSub",
+          "sourceId": "61192:7"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.10368,
+          "source": "relicSub",
+          "sourceId": "61192:12"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.5400000149999999,
+          "source": "relicMain",
+          "sourceId": "61193:3"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.1944000115,
+          "source": "relicSub",
+          "sourceId": "61193:4"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2.6,
+          "source": "relicSub",
+          "sourceId": "61193:7"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.0388800023,
+          "source": "relicSub",
+          "sourceId": "61193:11"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.058320000399999995,
+          "source": "relicSub",
+          "sourceId": "61193:12"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 25.032,
+          "source": "relicMain",
+          "sourceId": "61194:4"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 35.986915,
+          "source": "relicSub",
+          "sourceId": "61194:3"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.10800000629999999,
+          "source": "relicSub",
+          "sourceId": "61194:5"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.14579999999999999,
+          "source": "relicSub",
+          "sourceId": "61194:6"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.058320000399999995,
+          "source": "relicSub",
+          "sourceId": "61194:12"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63165:1"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.048600000000000004,
+          "source": "relicSub",
+          "sourceId": "63165:6"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.034560002,
+          "source": "relicSub",
+          "sourceId": "63165:10"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.1684800101,
+          "source": "relicSub",
+          "sourceId": "63165:11"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.1101600004,
+          "source": "relicSub",
+          "sourceId": "63165:12"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.648,
+          "source": "relicMain",
+          "sourceId": "63166:1"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 59.27256500000001,
+          "source": "relicSub",
+          "sourceId": "63166:2"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.12528000749999998,
+          "source": "relicSub",
+          "sourceId": "63166:4"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2.3,
+          "source": "relicSub",
+          "sourceId": "63166:7"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.034560002,
+          "source": "relicSub",
+          "sourceId": "63166:10"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.16,
+          "source": "relicSet",
+          "sourceId": "119:2"
+        },
+        {
+          "propertyType": "SpeedAddedRatio",
+          "value": 0.06,
+          "source": "relicSet",
+          "sourceId": "316:2"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1321201"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1321202"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1321203"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2,
+          "source": "trace",
+          "sourceId": "1321204"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1321205"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "1321206"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1321207"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 3,
+          "source": "trace",
+          "sourceId": "1321208"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.107,
+          "source": "trace",
+          "sourceId": "1321210"
+        }
+      ],
+      "white": {
+        "hp": 2039.184,
+        "atk": 1155.42,
+        "def": 937.125,
+        "spd": 96
+      },
+      "stats": {
+        "hp": 4436.164825084743,
+        "atk": 1732.209249789986,
+        "def": 1802.403415056875,
+        "spd": 140.99200000000002,
+        "crit_rate": 0.05,
+        "crit_dmg": 0.5,
+        "break_dmg": 1.7382800023999998,
+        "effect_res": 0.3073600124,
+        "effect_hit": 0.069120004
+      },
+      "skills": {
+        "basic": {
+          "id": 132101,
+          "name": "拨弄…记忆绽开裂隙",
+          "description": "对指定敌方单体造成等同于大丽花<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的火属性伤害。",
+          "level": 3,
+          "params": [
+            0.7
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 20,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        "skill": {
+          "id": 132102,
+          "name": "舔舐…背叛伸出火舌",
+          "description": "开启结界，持续<unbreak>#2[i]</unbreak>回合，大丽花回合开始时持续回合数减1。随后对指定敌方单体及其相邻目标造成等同于大丽花<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的火属性伤害。\\n结界持续期间，我方全体的弱点击破效率提高<unbreak>#3[i]%</unbreak>，敌方目标未处于<u>弱点击破状态</u>时承受的削韧值也能够转化为<u>超击破伤害</u>。",
+          "level": 6,
+          "params": [
+            1.2,
+            3,
+            0.5
+          ],
+          "toughness": [
+            30,
+            0,
+            30
+          ],
+          "energy": 30,
+          "energyRatio": 0.5,
+          "cost": 1,
+          "attackType": "BPSkill",
+          "element": "fire"
+        },
+        "ultimate": {
+          "id": 132103,
+          "name": "沉溺…飞灰邀入墓床",
+          "description": "使敌方全体陷入【败谢】状态，持续<unbreak>#2[i]</unbreak>回合。随后造成等同于大丽花<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的火属性伤害，由敌方全体均分。\\n【败谢】状态下，敌方目标防御力降低<color=#f29e38ff><unbreak>#3[f1]%</unbreak></color>，并且会被添加所有【共舞者】属性的弱点。",
+          "level": 10,
+          "params": [
+            3,
+            4,
+            0.18
+          ],
+          "toughness": [
+            0,
+            60,
+            0
+          ],
+          "energy": 5,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "fire"
+        },
+        "talent": {
+          "id": 132104,
+          "name": "谁在害怕康士坦丝？",
+          "description": "进入战斗时，大丽花恢复<unbreak>#4[i]</unbreak>点能量，并使自身和另一位开战的队友共同成为【共舞者】。每当场上不存在另一位【共舞者】时，使自身和击破特攻最高的队友共同成为【共舞者】。【共舞者】攻击处于<u>弱点击破状态</u>的敌方目标后，会将本次攻击的削韧值转化为1次<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>的<u>超击破伤害</u>。\\n敌方目标受到另一位【共舞者】攻击后，大丽花发动<u>追加攻击</u>，造成<unbreak>#2[i]</unbreak>次伤害，每次对敌方随机单体造成等同于大丽花<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的火属性伤害。每次对处于<u>弱点击破状态</u>的敌方目标造成伤害后，会将本次伤害的削韧值转化为1次<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的<u>超击破伤害</u>。\\n该效果每回合最多触发1次，若<u>追加攻击</u>施放前目标被消灭则对敌方随机单体发动。",
+          "level": 10,
+          "params": [
+            0.3,
+            5,
+            2,
+            35,
+            0.6
+          ],
+          "toughness": [
+            9,
+            0,
+            0
+          ],
+          "energy": 2,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "fire"
+        },
+        "normalAttack": {
+          "id": 132106,
+          "name": "攻击",
+          "description": "攻击敌人，进入战斗后削弱敌方目标对应属性韧性。",
+          "level": 1,
+          "params": [],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "MazeNormal",
+          "element": "fire"
+        },
+        "technique": {
+          "id": 132107,
+          "name": "心，是最好的坟茔",
+          "description": "使用秘技后，制造1片持续<unbreak>#1[i]</unbreak>秒的特殊领域。处于特殊领域内的敌人不会主动攻击我方目标。与处于特殊领域内的敌人进入战斗后，大丽花立即开启战技的结界，并且对处于<u>弱点击破状态</u>的敌方目标，会将开战削韧值转化为1次<unbreak>#2[i]%</unbreak>的<u>超击破伤害</u>。\\n我方制造的领域效果最多存在1个。",
+          "level": 1,
+          "params": [
+            20,
+            0.6
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Maze",
+          "element": "fire"
+        }
+      },
+      "ranks": {},
+      "traceParameters": {
+        "1321001": [],
+        "1321002": [],
+        "1321003": [],
+        "1321004": [],
+        "1321007": [],
+        "1321101": [
+          0.24,
+          1,
+          0.5,
+          3
+        ],
+        "1321102": [
+          2
+        ],
+        "1321103": [
+          0.5,
+          0.1,
+          0.3,
+          2,
+          20
+        ],
+        "1321201": [],
+        "1321202": [],
+        "1321203": [],
+        "1321204": [],
+        "1321205": [],
+        "1321206": [],
+        "1321207": [],
+        "1321208": [],
+        "1321210": []
+      },
+      "traces": [
+        {
+          "pointId": "1321001",
+          "rawLevel": 3
+        },
+        {
+          "pointId": "1321002",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1321003",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1321004",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1321007",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1321101",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1321102",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1321103",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1321201",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1321202",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1321203",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1321204",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1321205",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1321206",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1321207",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1321208",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1321210",
+          "rawLevel": 1
+        }
+      ],
+      "relics": [
+        {
+          "tid": "61191",
+          "type": 1,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 5,
+              "cnt": 1
+            },
+            {
+              "affixId": 6,
+              "cnt": 1
+            },
+            {
+              "affixId": 12,
+              "cnt": 4,
+              "step": 3
+            }
+          ]
+        },
+        {
+          "tid": "61192",
+          "type": 2,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 3,
+              "step": 2
+            },
+            {
+              "affixId": 6,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 12,
+              "cnt": 2
+            }
+          ]
+        },
+        {
+          "tid": "61193",
+          "type": 3,
+          "level": 15,
+          "mainAffixId": 3,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 5,
+              "step": 5
+            },
+            {
+              "affixId": 7,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 11,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tid": "61194",
+          "type": 4,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 5,
+              "cnt": 3,
+              "step": 1
+            },
+            {
+              "affixId": 6,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tid": "63165",
+          "type": 5,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 6,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 10,
+              "cnt": 1
+            },
+            {
+              "affixId": 11,
+              "cnt": 4,
+              "step": 7
+            },
+            {
+              "affixId": 12,
+              "cnt": 2,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tid": "63166",
+          "type": 6,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 2,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 4,
+              "cnt": 3,
+              "step": 5
+            },
+            {
+              "affixId": 7,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 10,
+              "cnt": 1
+            }
+          ]
+        }
+      ],
+      "lightCone": {
+        "id": 21015,
+        "rank": 5,
+        "level": 80,
+        "promotion": 6,
+        "name": "决心如汗珠般闪耀",
+        "params": [
+          1,
+          0.16,
+          1
+        ],
+        "path": "Warlock",
+        "ability": "Ability21015"
+      },
+      "relicSets": [
+        {
+          "id": 119,
+          "count": 4,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "",
+              "params": [
+                0.16
+              ]
+            },
+            {
+              "required": 4,
+              "ability": "Ability51191",
+              "params": [
+                1.5,
+                2.5,
+                0.1,
+                0.15
+              ]
+            }
+          ],
+          "thresholds": []
+        },
+        {
+          "id": 316,
+          "count": 2,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "Ability53161",
+              "params": [
+                0.06,
+                0.4,
+                1
+              ]
+            }
+          ],
+          "thresholds": []
+        }
+      ]
+    },
+    {
+      "id": "fugue",
+      "avatarId": 1225,
+      "name": "忘归人",
+      "level": 80,
+      "promotion": 6,
+      "eidolon": 0,
+      "form": 0,
+      "energyMax": 130,
+      "element": "fire",
+      "path": "Warlock",
+      "slot": 3,
+      "properties": [
+        {
+          "propertyType": "BaseHP",
+          "value": 1125.4319999999998,
+          "source": "avatar",
+          "sourceId": "1225"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 582.1199999999999,
+          "source": "avatar",
+          "sourceId": "1225"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 557.865,
+          "source": "avatar",
+          "sourceId": "1225"
+        },
+        {
+          "propertyType": "BaseSpeed",
+          "value": 102,
+          "source": "avatar",
+          "sourceId": "1225"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05,
+          "source": "avatar",
+          "sourceId": "1225"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.5,
+          "source": "avatar",
+          "sourceId": "1225"
+        },
+        {
+          "propertyType": "BaseHP",
+          "value": 1058.4,
+          "source": "lightCone",
+          "sourceId": "24003"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 529.2,
+          "source": "lightCone",
+          "sourceId": "24003"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 396.9,
+          "source": "lightCone",
+          "sourceId": "24003"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.4,
+          "source": "lightConeAbility",
+          "sourceId": "24003"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 705.5999999999999,
+          "source": "relicMain",
+          "sourceId": "61191:1"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2,
+          "source": "relicSub",
+          "sourceId": "61191:7"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.1555200092,
+          "source": "relicSub",
+          "sourceId": "61191:10"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.0388800023,
+          "source": "relicSub",
+          "sourceId": "61191:11"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.1231200012,
+          "source": "relicSub",
+          "sourceId": "61191:12"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 352.79999999999995,
+          "source": "relicMain",
+          "sourceId": "61192:1"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4.6,
+          "source": "relicSub",
+          "sourceId": "61192:7"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.058320000399999995,
+          "source": "relicSub",
+          "sourceId": "61192:8"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.069120004,
+          "source": "relicSub",
+          "sourceId": "61192:10"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.11664000079999999,
+          "source": "relicSub",
+          "sourceId": "61192:12"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "61193:7"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 16.935019,
+          "source": "relicSub",
+          "sourceId": "61193:3"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.1026,
+          "source": "relicSub",
+          "sourceId": "61193:6"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 7.2,
+          "source": "relicSub",
+          "sourceId": "61193:7"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.1101600004,
+          "source": "relicSub",
+          "sourceId": "61193:9"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 25.032,
+          "source": "relicMain",
+          "sourceId": "61194:4"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 80.44134500000001,
+          "source": "relicSub",
+          "sourceId": "61194:1"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.1209600072,
+          "source": "relicSub",
+          "sourceId": "61194:5"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.1209600072,
+          "source": "relicSub",
+          "sourceId": "61194:10"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.0648000008,
+          "source": "relicSub",
+          "sourceId": "61194:12"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63165:1"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.054000000000000006,
+          "source": "relicSub",
+          "sourceId": "63165:6"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.1209600072,
+          "source": "relicSub",
+          "sourceId": "63165:10"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.1123200066,
+          "source": "relicSub",
+          "sourceId": "63165:11"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.0648000008,
+          "source": "relicSub",
+          "sourceId": "63165:12"
+        },
+        {
+          "propertyType": "SPRatioBase",
+          "value": 0.19439401499999998,
+          "source": "relicMain",
+          "sourceId": "63166:2"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 40.220669,
+          "source": "relicSub",
+          "sourceId": "63166:2"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.069120004,
+          "source": "relicSub",
+          "sourceId": "63166:4"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.043200002599999995,
+          "source": "relicSub",
+          "sourceId": "63166:5"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.10800000629999999,
+          "source": "relicSub",
+          "sourceId": "63166:10"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.16,
+          "source": "relicSet",
+          "sourceId": "119:2"
+        },
+        {
+          "propertyType": "SpeedAddedRatio",
+          "value": 0.06,
+          "source": "relicSet",
+          "sourceId": "316:2"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2,
+          "source": "trace",
+          "sourceId": "1225201"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1225202"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2,
+          "source": "trace",
+          "sourceId": "1225203"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1225204"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 3,
+          "source": "trace",
+          "sourceId": "1225205"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1225206"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 3,
+          "source": "trace",
+          "sourceId": "1225207"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "1225208"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.107,
+          "source": "trace",
+          "sourceId": "1225209"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4,
+          "source": "trace",
+          "sourceId": "1225210"
+        }
+      ],
+      "white": {
+        "hp": 2183.832,
+        "atk": 1111.32,
+        "def": 954.765,
+        "spd": 102
+      },
+      "stats": {
+        "hp": 4282.618445575327,
+        "atk": 1686.7749710909359,
+        "def": 1121.216218,
+        "spd": 160.952,
+        "crit_rate": 0.1083200004,
+        "crit_dmg": 0.6101600004,
+        "break_dmg": 1.1693600036000003,
+        "effect_hit": 1.0065600339,
+        "effect_res": 0.1512000089,
+        "sp_rate": 0.19439401499999998
+      },
+      "skills": {
+        "basic": {
+          "id": 122501,
+          "name": "焕焕辰尾",
+          "description": "对指定敌方单体造成等同于忘归人<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的火属性伤害。",
+          "level": 3,
+          "params": [
+            0.7
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 20,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        "skill": {
+          "id": 122502,
+          "name": "有道祥见，衔书摇风",
+          "description": "使指定我方单体获得【狐祈】，并使自身进入【炽灼】状态，持续<unbreak>#1[i]</unbreak>回合，忘归人每回合开始时持续回合数减1，且【狐祈】仅对忘归人战技最新的施放目标生效。\\n持有【狐祈】的我方目标，击破特攻提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>，攻击没有对应属性弱点的敌人也能削减韧性，效果等同于原削韧值的<unbreak>#6[i]%</unbreak>，无法与其他无视弱点属性削韧效果叠加。\\n处于【炽灼】状态时，忘归人普攻获得强化。持有【狐祈】的我方目标每次施放攻击时，忘归人有<unbreak>#3[i]%</unbreak>的<u>基础概率</u>使受到攻击的敌方目标防御力降低<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>，持续<unbreak>#5[i]</unbreak>回合。",
+          "level": 10,
+          "params": [
+            3,
+            0.3,
+            1,
+            0.18,
+            2,
+            0.5
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 30,
+          "energyRatio": 0.5,
+          "cost": 1,
+          "attackType": "BPSkill",
+          "element": "fire"
+        },
+        "ultimate": {
+          "id": 122503,
+          "name": "阳极照世，离火满缀",
+          "description": "对敌方全体造成等同于忘归人<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的火属性伤害，本次攻击无视弱点属性削减敌方全体的韧性，击破弱点时，触发火属性的弱点击破效果。",
+          "level": 8,
+          "params": [
+            1.75
+          ],
+          "toughness": [
+            0,
+            60,
+            0
+          ],
+          "energy": 5,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "fire"
+        },
+        "talent": {
+          "id": 122504,
+          "name": "善盈后福，德气流布",
+          "description": "忘归人在场时，敌方目标会被额外附上等同于自身韧性上限<unbreak>#2[i]%</unbreak>的【云火昭】，在初始韧性被削减至0时可被继续削减【云火昭】，【云火昭】被削减至0时会再次受到弱点击破伤害。\\n忘归人在场时，我方攻击处于<u>弱点击破状态</u>的敌方目标后，会将本次攻击的削韧值转化为1次<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>的<u>超击破伤害</u>。",
+          "level": 10,
+          "params": [
+            1,
+            0.4
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "fire"
+        },
+        "normalAttack": {
+          "id": 122506,
+          "name": "攻击",
+          "description": "攻击敌人，进入战斗后削弱敌方目标对应属性韧性。",
+          "level": 1,
+          "params": [],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "MazeNormal",
+          "element": "fire"
+        },
+        "technique": {
+          "id": 122507,
+          "name": "炤炤彻旷",
+          "description": "使用秘技后使一定区域内的敌人陷入<unbreak>#1[i]</unbreak>秒的晕眩状态，晕眩状态下敌人不会主动攻击我方目标。\\n若主动攻击陷入晕眩状态的敌人，进入战斗后忘归人<u>行动提前</u><unbreak>#4[i]%</unbreak>，并有<unbreak>#2[i]%</unbreak>的<u>基础概率</u>使敌方每个单体目标陷入与忘归人战技相同的防御力降低状态，持续<unbreak>#3[i]</unbreak>回合。",
+          "level": 1,
+          "params": [
+            10,
+            1,
+            2,
+            0.4
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Maze",
+          "element": "fire"
+        },
+        "enhancedBasic": {
+          "id": 122508,
+          "name": "冉冉方炽",
+          "description": "对指定敌方单体造成等同于忘归人<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的火属性伤害，对相邻目标造成等同于忘归人<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>攻击力的火属性伤害。",
+          "level": 3,
+          "params": [
+            0.7,
+            0.35
+          ],
+          "toughness": [
+            30,
+            0,
+            15
+          ],
+          "energy": 20,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        }
+      },
+      "ranks": {},
+      "traceParameters": {
+        "1225001": [],
+        "1225002": [],
+        "1225003": [],
+        "1225004": [],
+        "1225007": [],
+        "1225101": [
+          0.15
+        ],
+        "1225102": [
+          0.3,
+          1
+        ],
+        "1225103": [
+          0.06,
+          2,
+          2,
+          2.2,
+          0.12
+        ],
+        "1225201": [],
+        "1225202": [],
+        "1225203": [],
+        "1225204": [],
+        "1225205": [],
+        "1225206": [],
+        "1225207": [],
+        "1225208": [],
+        "1225209": [],
+        "1225210": []
+      },
+      "traces": [
+        {
+          "pointId": "1225001",
+          "rawLevel": 3
+        },
+        {
+          "pointId": "1225002",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1225003",
+          "rawLevel": 8
+        },
+        {
+          "pointId": "1225004",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1225007",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225101",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225102",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225103",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225201",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225202",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225203",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225204",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225205",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225206",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225207",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225208",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225209",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1225210",
+          "rawLevel": 1
+        }
+      ],
+      "relics": [
+        {
+          "tid": "61191",
+          "type": 1,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 7,
+              "cnt": 1
+            },
+            {
+              "affixId": 10,
+              "cnt": 4,
+              "step": 4
+            },
+            {
+              "affixId": 11,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 12,
+              "cnt": 2,
+              "step": 3
+            }
+          ]
+        },
+        {
+          "tid": "61192",
+          "type": 2,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 7,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 8,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 10,
+              "cnt": 2
+            },
+            {
+              "affixId": 12,
+              "cnt": 2,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "61193",
+          "type": 3,
+          "level": 15,
+          "mainAffixId": 7,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1
+            },
+            {
+              "affixId": 6,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 9,
+              "cnt": 2,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tid": "61194",
+          "type": 4,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 5,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 10,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "63165",
+          "type": 5,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 6,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 10,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 11,
+              "cnt": 3,
+              "step": 2
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "63166",
+          "type": 6,
+          "level": 15,
+          "mainAffixId": 2,
+          "subAffixes": [
+            {
+              "affixId": 2,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 4,
+              "cnt": 2
+            },
+            {
+              "affixId": 5,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 10,
+              "cnt": 3,
+              "step": 1
+            }
+          ]
+        }
+      ],
+      "lightCone": {
+        "id": 24003,
+        "rank": 5,
+        "level": 80,
+        "promotion": 6,
+        "name": "孤独的疗愈",
+        "params": [
+          0.4,
+          0.48,
+          2,
+          6
+        ],
+        "path": "Warlock",
+        "ability": "Ability24003"
+      },
+      "relicSets": [
+        {
+          "id": 119,
+          "count": 4,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "",
+              "params": [
+                0.16
+              ]
+            },
+            {
+              "required": 4,
+              "ability": "Ability51191",
+              "params": [
+                1.5,
+                2.5,
+                0.1,
+                0.15
+              ]
+            }
+          ],
+          "thresholds": []
+        },
+        {
+          "id": 316,
+          "count": 2,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "Ability53161",
+              "params": [
+                0.06,
+                0.4,
+                1
+              ]
+            }
+          ],
+          "thresholds": []
+        }
+      ]
+    },
+    {
+      "id": "harmony-trailblazer",
+      "avatarId": 8006,
+      "name": "开拓者·同谐",
+      "level": 80,
+      "promotion": 6,
+      "eidolon": 6,
+      "form": 0,
+      "energyMax": 140,
+      "element": "imaginary",
+      "path": "Shaman",
+      "slot": 4,
+      "properties": [
+        {
+          "propertyType": "BaseHP",
+          "value": 1086.624,
+          "source": "avatar",
+          "sourceId": "8006"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 446.29200000000003,
+          "source": "avatar",
+          "sourceId": "8006"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 679.1400000000001,
+          "source": "avatar",
+          "sourceId": "8006"
+        },
+        {
+          "propertyType": "BaseSpeed",
+          "value": 105,
+          "source": "avatar",
+          "sourceId": "8006"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05,
+          "source": "avatar",
+          "sourceId": "8006"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.5,
+          "source": "avatar",
+          "sourceId": "8006"
+        },
+        {
+          "propertyType": "BaseHP",
+          "value": 1058.4,
+          "source": "lightCone",
+          "sourceId": "21056"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 476.28,
+          "source": "lightCone",
+          "sourceId": "21056"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 396.9,
+          "source": "lightCone",
+          "sourceId": "21056"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 705.5999999999999,
+          "source": "relicMain",
+          "sourceId": "61181:1"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 21.168773,
+          "source": "relicSub",
+          "sourceId": "61181:2"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.1566,
+          "source": "relicSub",
+          "sourceId": "61181:6"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 6.3,
+          "source": "relicSub",
+          "sourceId": "61181:7"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.058320000399999995,
+          "source": "relicSub",
+          "sourceId": "61181:12"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 352.79999999999995,
+          "source": "relicMain",
+          "sourceId": "61182:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.0820800049,
+          "source": "relicSub",
+          "sourceId": "61182:4"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.09720000000000001,
+          "source": "relicSub",
+          "sourceId": "61182:6"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 7.2,
+          "source": "relicSub",
+          "sourceId": "61182:7"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.0648000008,
+          "source": "relicSub",
+          "sourceId": "61182:12"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.5400000149999999,
+          "source": "relicMain",
+          "sourceId": "61183:3"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 40.220669,
+          "source": "relicSub",
+          "sourceId": "61183:3"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.0820800049,
+          "source": "relicSub",
+          "sourceId": "61183:5"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2.3,
+          "source": "relicSub",
+          "sourceId": "61183:7"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.1209600072,
+          "source": "relicSub",
+          "sourceId": "61183:11"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 25.032,
+          "source": "relicMain",
+          "sourceId": "61184:4"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.08640000519999999,
+          "source": "relicSub",
+          "sourceId": "61184:5"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.0432,
+          "source": "relicSub",
+          "sourceId": "61184:6"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.1231200012,
+          "source": "relicSub",
+          "sourceId": "61184:9"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.1123200066,
+          "source": "relicSub",
+          "sourceId": "61184:11"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63085:1"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.043200002599999995,
+          "source": "relicSub",
+          "sourceId": "63085:5"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.13499999999999998,
+          "source": "relicSub",
+          "sourceId": "63085:6"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.02592,
+          "source": "relicSub",
+          "sourceId": "63085:8"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.1641600098,
+          "source": "relicSub",
+          "sourceId": "63085:11"
+        },
+        {
+          "propertyType": "SPRatioBase",
+          "value": 0.19439401499999998,
+          "source": "relicMain",
+          "sourceId": "63086:2"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 16.935019,
+          "source": "relicSub",
+          "sourceId": "63086:2"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.1209600072,
+          "source": "relicSub",
+          "sourceId": "63086:5"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "63086:10"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "63086:11"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.16,
+          "source": "relicSet",
+          "sourceId": "118:2"
+        },
+        {
+          "propertyType": "SPRatioBase",
+          "value": 0.05,
+          "source": "relicSet",
+          "sourceId": "308:2"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "8006201"
+        },
+        {
+          "propertyType": "ImaginaryAddedRatio",
+          "value": 0.032,
+          "source": "trace",
+          "sourceId": "8006202"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "8006203"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "8006204"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "8006205"
+        },
+        {
+          "propertyType": "ImaginaryAddedRatio",
+          "value": 0.048,
+          "source": "trace",
+          "sourceId": "8006206"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "8006207"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "8006208"
+        },
+        {
+          "propertyType": "ImaginaryAddedRatio",
+          "value": 0.064,
+          "source": "trace",
+          "sourceId": "8006209"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.107,
+          "source": "trace",
+          "sourceId": "8006210"
+        }
+      ],
+      "white": {
+        "hp": 2145.0240000000003,
+        "atk": 922.572,
+        "def": 1076.04,
+        "spd": 105
+      },
+      "stats": {
+        "hp": 3953.3379484306183,
+        "atk": 1620.360160439183,
+        "def": 2162.1715651406,
+        "spd": 145.832,
+        "crit_rate": 0.07592,
+        "crit_dmg": 0.6231200012,
+        "break_dmg": 0.6561200012,
+        "effect_res": 0.5752000282,
+        "sp_rate": 0.24439401499999996,
+        "effect_hit": 0.0777600046,
+        "imaginary_dmg": 0.14400000000000002
+      },
+      "skills": {
+        "basic": {
+          "id": 800601,
+          "name": "摇摆的礼仪",
+          "description": "对指定敌方单体造成等同于开拓者<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的虚数属性伤害。",
+          "level": 4,
+          "params": [
+            0.8
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 20,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "imaginary"
+        },
+        "skill": {
+          "id": 800602,
+          "name": "中场馈赠的雨",
+          "description": "对指定敌方单体造成等同于开拓者<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的虚数属性伤害，并额外造成4次伤害。每次伤害对随机敌方单体造成等同于开拓者<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的虚数属性伤害。",
+          "level": 7,
+          "params": [
+            0.40625,
+            2
+          ],
+          "toughness": [
+            30,
+            0,
+            30
+          ],
+          "energy": 6,
+          "energyRatio": 0.5,
+          "cost": 1,
+          "attackType": "BPSkill",
+          "element": "imaginary"
+        },
+        "ultimate": {
+          "id": 800603,
+          "name": "喧嚣的舞灯巡游",
+          "description": "为我方全体附上【伴舞】效果，持续<unbreak>#1[i]</unbreak>回合，开拓者每回合开始时持续回合数减1。持有【伴舞】的我方目标击破特攻提高<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>，并且攻击处于<u>弱点击破状态</u>下的敌方目标后，会将本次攻击的削韧值转化为1次<u>超击破伤害</u>。",
+          "level": 10,
+          "params": [
+            3,
+            1,
+            0.3
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 5,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "imaginary"
+        },
+        "talent": {
+          "id": 800604,
+          "name": "全屏段的高空踏歌",
+          "description": "当有敌方目标的弱点被击破时，开拓者立即恢复<color=#f29e38ff><unbreak>#1[f1]</unbreak></color>点能量。",
+          "level": 12,
+          "params": [
+            11
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "imaginary"
+        },
+        "normalAttack": {
+          "id": 800606,
+          "name": "攻击",
+          "description": "攻击敌人，进入战斗后削弱敌方目标对应属性韧性。",
+          "level": 1,
+          "params": [],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "MazeNormal",
+          "element": "imaginary"
+        },
+        "technique": {
+          "id": 800607,
+          "name": "即刻！独奏团",
+          "description": "使用秘技后，下一次战斗开始时使我方全体的击破特攻提高<unbreak>#1[i]%</unbreak>，持续<unbreak>#2[i]</unbreak>回合。",
+          "level": 1,
+          "params": [
+            0.3,
+            2
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Maze",
+          "element": "imaginary"
+        }
+      },
+      "ranks": {
+        "800601": [
+          1
+        ],
+        "800602": [
+          0.25,
+          3
+        ],
+        "800603": [],
+        "800604": [
+          0.15
+        ],
+        "800605": [],
+        "800606": [
+          2
+        ]
+      },
+      "traceParameters": {
+        "8006001": [],
+        "8006002": [],
+        "8006003": [],
+        "8006004": [],
+        "8006007": [],
+        "8006101": [
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6
+        ],
+        "8006102": [
+          1
+        ],
+        "8006103": [
+          0.3
+        ],
+        "8006201": [],
+        "8006202": [],
+        "8006203": [],
+        "8006204": [],
+        "8006205": [],
+        "8006206": [],
+        "8006207": [],
+        "8006208": [],
+        "8006209": [],
+        "8006210": []
+      },
+      "traces": [
+        {
+          "pointId": "8006001",
+          "rawLevel": 3
+        },
+        {
+          "pointId": "8006002",
+          "rawLevel": 5
+        },
+        {
+          "pointId": "8006003",
+          "rawLevel": 8
+        },
+        {
+          "pointId": "8006004",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "8006007",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006101",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006102",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006103",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006201",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006202",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006203",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006204",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006205",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006206",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006207",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006208",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006209",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "8006210",
+          "rawLevel": 1
+        }
+      ],
+      "relics": [
+        {
+          "tid": "61181",
+          "type": 1,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 2,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 6,
+              "cnt": 3,
+              "step": 5
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 1
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tid": "61182",
+          "type": 2,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 6,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "61183",
+          "type": 3,
+          "level": 15,
+          "mainAffixId": 3,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 5,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 7,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 11,
+              "cnt": 3,
+              "step": 4
+            }
+          ]
+        },
+        {
+          "tid": "61184",
+          "type": 4,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 5,
+              "cnt": 2,
+              "step": 4
+            },
+            {
+              "affixId": 6,
+              "cnt": 1
+            },
+            {
+              "affixId": 9,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 11,
+              "cnt": 3,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "63085",
+          "type": 5,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 5,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 6,
+              "cnt": 3,
+              "step": 1
+            },
+            {
+              "affixId": 8,
+              "cnt": 1
+            },
+            {
+              "affixId": 11,
+              "cnt": 4,
+              "step": 6
+            }
+          ]
+        },
+        {
+          "tid": "63086",
+          "type": 6,
+          "level": 15,
+          "mainAffixId": 2,
+          "subAffixes": [
+            {
+              "affixId": 2,
+              "cnt": 1
+            },
+            {
+              "affixId": 5,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 10,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 11,
+              "cnt": 2,
+              "step": 2
+            }
+          ]
+        }
+      ],
+      "lightCone": {
+        "id": 21056,
+        "rank": 2,
+        "level": 80,
+        "promotion": 6,
+        "name": "追逐风的时候",
+        "params": [
+          0.18
+        ],
+        "path": "Shaman",
+        "ability": "Ability21056"
+      },
+      "relicSets": [
+        {
+          "id": 118,
+          "count": 4,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "",
+              "params": [
+                0.16
+              ]
+            },
+            {
+              "required": 4,
+              "ability": "Ability51181",
+              "params": [
+                0.3,
+                2
+              ]
+            }
+          ],
+          "thresholds": []
+        },
+        {
+          "id": 308,
+          "count": 2,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "Ability53081",
+              "params": [
+                0.05,
+                120,
+                0.4
+              ]
+            }
+          ],
+          "thresholds": [
+            {
+              "property": "Speed",
+              "threshold": 120,
+              "value": 15
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "wave": 1,
+      "enemies": [
+        {
+          "id": "rocker",
+          "monsterId": 5013010,
+          "templateId": 5013010,
+          "name": "摇滚狂徒",
+          "rank": "Elite",
+          "level": 95,
+          "hp": 4462236.7479,
+          "spd": 174.24,
+          "toughness": 360,
+          "eliteId": 166,
+          "difficulty": 3,
+          "atk": 625.5117,
+          "def": 1149.9999,
+          "effectRes": 0.3,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0,
+            "fire": 0,
+            "ice": 0.2,
+            "thunder": 0.2,
+            "wind": 0,
+            "quantum": 0.2,
+            "imaginary": 0.2
+          },
+          "weaknesses": [
+            "physical",
+            "fire",
+            "wind"
+          ],
+          "debuffRes": {},
+          "skills": {
+            "501301001": {
+              "id": 501301001,
+              "name": "左扫弦！",
+              "description": "从我方队伍左侧起横扫攻击我方3个连续目标，造成少量虚数属性伤害。",
+              "level": 1,
+              "params": [
+                2.8
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "imaginary"
+            },
+            "501301002": {
+              "id": 501301002,
+              "name": "右扫弦！",
+              "description": "从我方队伍右侧起横扫攻击我方3个连续目标，造成少量虚数属性伤害。",
+              "level": 1,
+              "params": [
+                2.8
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "imaginary"
+            },
+            "501301003": {
+              "id": 501301003,
+              "name": "演出彩排",
+              "description": "进入蓄力状态，下次行动时施放【摇滚时刻！】。阿哈时刻发动时立即解除蓄力状态，使我方获得<u>笑点</u>并使自身受到的伤害提高。",
+              "level": 1,
+              "params": [
+                6,
+                10,
+                0.4,
+                2
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            },
+            "501301004": {
+              "id": 501301004,
+              "name": "摇滚时刻！",
+              "description": "对我方全体目标造成大量虚数属性伤害。",
+              "level": 1,
+              "params": [
+                5
+              ],
+              "toughness": [],
+              "energy": 20,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "imaginary"
+            },
+            "501301005": {
+              "id": 501301005,
+              "name": "燥起来吧！",
+              "description": "若自身未处于【狂奏】状态，则使自身以外的敌方目标速度提高，若自身处于【狂奏】状态，则会对自身以外的敌方目标造成虚数属性伤害，并有概率使其陷入【<u>陶醉</u>】状态，使我方获得<u>笑点</u>。",
+              "level": 1,
+              "params": [
+                0.5,
+                0.5,
+                2,
+                1,
+                1,
+                0.1,
+                120,
+                10
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            },
+            "501301006": {
+              "id": 501301006,
+              "name": "我为乐狂",
+              "description": "阿哈时刻发动时，自身获得【狂奏】状态，使【燥起来吧！】产生更欢愉的效果。",
+              "level": 1,
+              "params": [],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            }
+          },
+          "phases": [
+            {
+              "phase": 1,
+              "hp": 4462236.7479
+            }
+          ],
+          "toughnessStatus": "static"
+        },
+        {
+          "id": "black-griffin",
+          "monsterId": 4033030,
+          "templateId": 4033030,
+          "name": "黑日狮鹫",
+          "rank": "Elite",
+          "level": 95,
+          "hp": 3718530.62325,
+          "spd": 190.08,
+          "toughness": 480,
+          "eliteId": 166,
+          "difficulty": 3,
+          "atk": 625.5117,
+          "def": 1149.9999,
+          "effectRes": 0.3,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0,
+            "fire": 0,
+            "ice": 0.2,
+            "thunder": 0.2,
+            "wind": 0.2,
+            "quantum": 0,
+            "imaginary": 0.2
+          },
+          "weaknesses": [
+            "physical",
+            "fire",
+            "quantum"
+          ],
+          "debuffRes": {},
+          "skills": {
+            "403303001": {
+              "id": 403303001,
+              "name": "黑光透射",
+              "description": "对全体我方单位造成风属性伤害，被击中目标降低生命值的一部分转化为<u>【侵蚀】</u>。",
+              "level": 1,
+              "params": [
+                3,
+                0.5,
+                0.2,
+                0,
+                0.5
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "403303002": {
+              "id": 403303002,
+              "name": "永夜颁示",
+              "description": "召唤【黑日弓手】，【黑日弓手】被消灭时，会使自身损失部分生命值。【黑日弓手】不会主动行动，自身施放攻击后，所召唤的【黑日弓手】会施放一次攻击。",
+              "level": 1,
+              "params": [
+                0.7,
+                0.8,
+                0.12
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            },
+            "403303003": {
+              "id": 403303003,
+              "name": "日蚀预言",
+              "description": "进入【死风将至】状态，下次行动施放【热寂颂歌】。",
+              "level": 1,
+              "params": [],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            },
+            "403303004": {
+              "id": 403303004,
+              "name": "热寂颂歌",
+              "description": "对全体我方单位造成风属性伤害，目标<u>【侵蚀】</u>部分的生命值越高，造成的伤害越高，并立刻失去所有<u>【侵蚀】</u>部分的生命值。",
+              "level": 1,
+              "params": [
+                4.5,
+                1
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            }
+          },
+          "phases": [
+            {
+              "phase": 1,
+              "hp": 3718530.62325
+            }
+          ],
+          "toughnessStatus": "static"
+        }
+      ],
+      "summons": [
+        {
+          "id": "black-archer",
+          "monsterId": 403205002,
+          "templateId": 4032050,
+          "name": "黑日弓手",
+          "rank": "MinionLv2",
+          "level": 95,
+          "hp": 743706.12465,
+          "spd": 204.6,
+          "toughness": 90,
+          "eliteId": 166,
+          "difficulty": 3,
+          "atk": 625.5117,
+          "def": 1149.9999,
+          "effectRes": 0.3,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0,
+            "fire": 0.2,
+            "ice": 0,
+            "thunder": 0.2,
+            "wind": 0.2,
+            "quantum": 0,
+            "imaginary": 0.2
+          },
+          "weaknesses": [
+            "physical",
+            "ice",
+            "quantum"
+          ],
+          "debuffRes": {},
+          "skills": {
+            "403205001": {
+              "id": 403205001,
+              "name": "恶潮飞矢",
+              "description": "对我方全体目标造成少量物理属性伤害。",
+              "level": 1,
+              "params": [
+                2.5
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "physical"
+            },
+            "403205002": {
+              "id": 403205002,
+              "name": "末路既定",
+              "description": "攻击对我方目标造成伤害时，被击中目标降低生命值的一部分转化为<u>【侵蚀】</u>。",
+              "level": 1,
+              "params": [
+                0.5,
+                0.2,
+                0,
+                0.5
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            }
+          },
+          "summoner": "black-griffin",
+          "eliteConfidence": "inferred"
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemies": [
+        {
+          "id": "sam",
+          "monsterId": 3024030,
+          "templateId": 3024030,
+          "name": "示死祸源：深魇蝗灾",
+          "rank": "LittleBoss",
+          "level": 95,
+          "hp": 19832163.324,
+          "spd": 190.08,
+          "toughness": 600,
+          "eliteId": 166,
+          "difficulty": 3,
+          "atk": 625.5117,
+          "def": 1149.9999,
+          "effectRes": 0.4,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0,
+            "fire": 0,
+            "ice": 0.2,
+            "thunder": 0.2,
+            "wind": 0,
+            "quantum": 0.2,
+            "imaginary": 0.2
+          },
+          "weaknesses": [
+            "physical",
+            "fire",
+            "wind"
+          ],
+          "debuffRes": {
+            "STAT_CTRL": 0.5
+          },
+          "skills": {
+            "302403001": {
+              "id": 302403001,
+              "name": "恶变鞘翅",
+              "description": "对指定我方单体目标造成少量火属性伤害。",
+              "level": 1,
+              "params": [
+                2.4,
+                0.3
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "fire"
+            },
+            "302403002": {
+              "id": 302403002,
+              "name": "饕虐外肢",
+              "description": "对指定我方单体及其相邻目标造成少量火属性伤害。",
+              "level": 1,
+              "params": [
+                2.4,
+                1.8,
+                0.3
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "fire"
+            },
+            "302403003": {
+              "id": 302403003,
+              "name": "侵掠，撕碎，进食",
+              "description": "对指定我方单体目标造成火属性伤害。",
+              "level": 1,
+              "params": [
+                3,
+                0.4
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "fire"
+            },
+            "302403004": {
+              "id": 302403004,
+              "name": "分裂，腐化，吞吃",
+              "description": "进入【基因复制】状态，使自身速度提高，召唤【幼蛰虫】并为其附加【速效进化】状态。我方可选择一名角色及其召唤的目标立即行动，并进入【天敌】状态，使其击破特攻提高。处于【速效进化】状态下的敌方目标受到不处于【天敌】状态下的我方攻击时，无法造成暴击效果。",
+              "level": 1,
+              "params": [
+                0.5,
+                0.5,
+                2,
+                2
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "fire"
+            },
+            "302403005": {
+              "id": 302403005,
+              "name": "荒潮到临，蝗灾示死",
+              "description": "对我方全体目标造成大量火属性伤害。",
+              "level": 1,
+              "params": [
+                3,
+                0.5
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "fire"
+            },
+            "302403006": {
+              "id": 302403006,
+              "name": "原始饥饿",
+              "description": "使自身召唤的【幼蛰虫】速度提高。",
+              "level": 1,
+              "params": [
+                20,
+                2
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "fire"
+            },
+            "302403007": {
+              "id": 302403007,
+              "name": "旋覆甲壳",
+              "description": "当【示死祸源：深魇蝗灾】受到攻击后，降低生命值的一部分转化为【侵蚀】。当【示死祸源：深魇蝗灾】施放【荒潮到临，蝗灾示死】时，将回复侵蚀部分的生命值。",
+              "level": 1,
+              "params": [
+                0.01,
+                0.1,
+                0.15
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "fire"
+            },
+            "302403008": {
+              "id": 302403008,
+              "name": "共生，群集，噬咬",
+              "description": "进入【基因复制】状态后使场地燃烧。召唤的【幼蛰虫】全部被消灭时解除【基因复制】。解除【基因复制】时，【示死祸源：深魇蝗灾】受到的伤害提高，并移除【侵蚀】状态。",
+              "level": 1,
+              "params": [],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "fire"
+            },
+            "302403009": {
+              "id": 302403009,
+              "name": "诸界噩兆，蚀生虫鸣",
+              "description": "进入【基因复制】状态后，每当自身施放攻击，会根据剩余【幼蛰虫】的数量额外造成少量火属性伤害。每当【幼蛰虫】施放攻击后，为【示死祸源：深魇蝗灾】附加一层【死灭本能】，当【死灭本能】叠加到一定层数时，【示死祸源：深魇蝗灾】将立即行动，施放【荒潮到临，蝗灾示死】并清除所有【死灭本能】层数。【幼蛰虫】将优先攻击处于【天敌】状态的我方角色。",
+              "level": 1,
+              "params": [
+                1,
+                5,
+                0.75,
+                0.25
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "fire"
+            },
+            "302403010": {
+              "id": 302403010,
+              "name": "",
+              "description": "",
+              "level": 1,
+              "params": [],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "fire"
+            }
+          },
+          "phases": [
+            {
+              "phase": 1,
+              "hp": 19832163.324
+            }
+          ],
+          "toughnessStatus": "runtime-unclear"
+        }
+      ],
+      "summons": [
+        {
+          "id": "sting",
+          "monsterId": 8022012,
+          "templateId": 8022012,
+          "name": "幼蛰虫",
+          "rank": "MinionLv2",
+          "level": 95,
+          "hp": 1735314.29085,
+          "spd": 174.24,
+          "toughness": 180,
+          "eliteId": 166,
+          "difficulty": 3,
+          "atk": 625.5117,
+          "def": 1149.9999,
+          "effectRes": 0.3,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0.2,
+            "fire": 0.2,
+            "ice": 0.2,
+            "thunder": 0.2,
+            "wind": 0.2,
+            "quantum": 0,
+            "imaginary": 0
+          },
+          "weaknesses": [
+            "quantum",
+            "imaginary"
+          ],
+          "debuffRes": {},
+          "skills": {
+            "802201201": {
+              "id": 802201201,
+              "name": "振翅",
+              "description": "对指定我方单体造成少量风属性伤害，并大概率使受到攻击的我方目标陷入风化状态。",
+              "level": 1,
+              "params": [
+                2,
+                1,
+                0.5,
+                3,
+                5
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "802201202": {
+              "id": 802201202,
+              "name": "次分裂",
+              "description": "繁殖出1名自身的繁衍体，该效果在2回合后可再次触发。",
+              "level": 1,
+              "params": [],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": ""
+            },
+            "802201203": {
+              "id": 802201203,
+              "name": "",
+              "description": "",
+              "level": 1,
+              "params": [
+                2,
+                1,
+                0.08
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "802201204": {
+              "id": 802201204,
+              "name": "蛰亡语",
+              "description": "受到致命攻击时，对敌方全体造成风属性伤害，并大概率使受到攻击的敌方目标受到的伤害小幅提高。",
+              "level": 1,
+              "params": [
+                0.15,
+                1,
+                0.1,
+                3,
+                10,
+                30
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            }
+          },
+          "summoner": "sam",
+          "eliteConfidence": "inferred"
+        }
+      ]
+    }
+  ],
+  "turbulence": {
+    "id": 3030150,
+    "battleEventId": 30150,
+    "params": [
+      0.5,
+      1,
+      15,
+      0.12,
+      0.02,
+      0.012
+    ],
+    "ability": "BattleEventAbility_Challenge_Month_50"
+  }
+}

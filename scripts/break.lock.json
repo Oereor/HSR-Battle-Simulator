@@ -1,0 +1,48 @@
+{
+  "databaseCommit": "7c14aacfafed74592ecb6cef682a8bbc35a8071c",
+  "upstreamCommit": "957e082a26122ad5a9f41d7b7746a363c7fcef25",
+  "gameVersion": "4.7.0",
+  "snapshotSha256": "7f7d7be49cf5202ba48b6e64e0d15f4a7e1a4934233752ed9bf9e0dee24e95ac",
+  "playerRuntimeSha256": "56a22f8ac0589b8fd7cabf36b12b5cb4698a31b50ceefe8ab92409d133dca4ef",
+  "mocSha256": "bc25295616fdffd6be6e29de159a56ddda2a7669152ee9cd300842710dfc1251",
+  "losslessJson": "4.3.1",
+  "composition": {
+    "src/stat/database-seed.ts": "5fd1bac93ff55b368a7db83b913d4ea1b3d820c67044104127e6ec41f380f47f",
+    "src/stat/evaluate.ts": "dfc4c51350c024b96828e8db2dcd6a125fadda6357def4cc50e0dc6c553d2d03"
+  },
+  "groupId": 1037,
+  "encounterId": 5612,
+  "stageId": 30127121,
+  "slot": 1,
+  "turbulenceId": 3030150,
+  "textMapSha256": "d35c053373302d4afb0ad942710ffdf2758c84aa9f64992b5ba789c30ae3307a",
+  "tableSha256": {
+    "AvatarConfig": "58743b34a9cd522e340def25b1f284b2b4de4a2989ca303c2406b5b5ef938249",
+    "AvatarConfigLD": "cd8311ab6c4d048acc6c0dcd3008030c24a3d2e595f44eab62cbf156a27eab24",
+    "AvatarConfigEnhanced": "9dd2e9165d61d54cee0b9477464dd4f7d9880259109c18e0787c00b2fe3a01de",
+    "AvatarSkillConfig": "221ea39cfaed0be986c3cb8abcd75755eff4dbb4e8c642972942ff02db0acdea",
+    "AvatarSkillConfigLD": "19241c92055c4fa439c0e4bc5e1d383446eee74fbe3f817f0729ccbfaf4af38f",
+    "AvatarSkillTreeConfig": "cdcf4308738f09fa5be96cde3095d76d6c48b4af8cae86179da4dd5cce482f04",
+    "AvatarSkillTreeConfigLD": "ad0f4cf456905119636f339e48283b0ec7d277da9029125ccf33ca631ddb497b",
+    "AvatarRankConfig": "10b51ac3dcf99ed589863cdfe7e5d37d91f0aa9af46a891bc6a51d83699249ac",
+    "AvatarRankConfigLD": "d385230661a9b0bbcfb58ed07615d56d523ecad4021613599e8499511b649e9e",
+    "EquipmentSkillConfig": "411372179b5439ad0016a2c62e25942c3bf6746b49d71336fe3fe444aa22c61e",
+    "RelicSetSkillConfig": "f439bb6b5dcb82fb5f595c9e7813e71d241db035a3c1230e9b52155117ec50d3",
+    "RelicSetBonusValue": "11b3fbe315d0edae8b107874163ece15e124a02d5e6f61cce3a443ce7acc77c2",
+    "AvatarServantConfig": "038aba8fc5c5b4501bf32d96ff7a597aeb635e9f8ad958ba743f6adc2d486a60",
+    "AvatarServantSkillConfig": "4a74d9bccf11e8eadca238654857194ca5efbd511095cb0b27a7001fa327244e",
+    "MonsterConfig": "ffd954ecd4fdde92d9330153a7b4f1bbd6de5b70d76d3ed04f3136651942cedf",
+    "MonsterTemplateConfig": "84b63d10b655c5454598821cbcd8d2e20c16b2b57411e65b65598ab3f9eb8fb3",
+    "HardLevelGroup": "5e334f87905893193025b91918d914bc284639314d55ad1723943770cfcbe86f",
+    "EliteGroup": "e85afa75e2004bb51c47e2d1471595b592d8781f9cdd58a039d175b54c003bdf",
+    "MonsterSkillConfig": "24771d552cfaf559fb89f48cbaeeaabe64aa6d4b6f17d2f83c539eb903243b03",
+    "EquipmentConfig": "c380d8e1b31c01bcb4ff1f7f782da1ad265ed58cc9458bf0fb8ca198e407c794",
+    "BattleEventConfig": "f237732a098649b8f55a5e19bc8164af0482484701ef180e9f1c4d73c9d5db2a",
+    "StageConfig": "c5afceab57d02b581b795e5f83ba2d5a9379a53015e4f718547205ba188afea9",
+    "ChallengeMazeConfig": "d393725352faa7fe8111ee41196a3441789450eb3a68d7dd16245af5a6d9910a",
+    "ChallengeGroupConfig": "790baeb0e0a50067a0dbab553b3bfa7cb4e316bd19351abf9afa4b6c9057ae69"
+  },
+  "abilitySha256": {
+    "Config/ConfigAbility/BattleEventAbility_2.json": "961abf9f5886a9c569217876f320423b67185124c8f2ab8e92795e77e92dab01"
+  }
+}
