@@ -16,7 +16,7 @@ const { values } = parseArgs({
   },
 });
 if (values.help) {
-  console.log('用法：node examples/wave-one.mjs [--scenario archer-moc|remembrance-moc] [--auto | --observed]');
+  console.log('用法：node examples/wave-one.mjs [--scenario archer-moc|remembrance-moc|break-moc] [--auto | --observed]');
   console.log('选项：--seed 1 --load replay.json --out replay.json');
   console.log('交互命令：:step 单步，:next 推进，:ult 终结技，:q 退出。');
 } else {
@@ -35,7 +35,10 @@ async function main() {
   let lastTrace = initialHistory.length;
   try {
     if (values.auto) {
-      for (let decisions = 0; decisions < 2000; decisions++) {
+      if (values.scenario === 'break-moc') {
+        const { play } = await import('../scenarios/break-moc/functional.mjs');
+        play(battle);
+      } else for (let decisions = 0; decisions < 2000; decisions++) {
         const ultimate = battle.ultimateOptions()[0];
         if (ultimate) battle.queueUltimate(ultimate.actor, ultimate.skill, battle.snapshot().window?.id);
         const snapshot = battle.snapshot();
@@ -84,7 +87,7 @@ async function main() {
     }
   } finally {
     input?.close();
-    if (values.out) await writeFile(values.out, `${JSON.stringify(battle.exportReplay(), null, 2)}\n`);
+    if (values.out) await writeFile(values.out, `${JSON.stringify(battle.exportReplay(), null, 2)}\n`, { flag: 'wx' });
   }
 }
 
@@ -123,8 +126,10 @@ function display({ status, av, cycle, wave, phase, points, pointLimit, entities,
     const { name, energyMax, team, toughness } = entity.definition;
     const energy = energyMax ? ` · 能量 ${format(entity.energy)}/${format(energyMax)}` : '';
     const stance = toughness ? ` · 韧性 ${displayToughness(entity.toughness)}/${displayToughness(toughness)}` : '';
+    const layer = entity.extraToughness;
+    const extra = layer ? ` · 虚拟韧性 ${displayToughness(layer.remaining)}/${displayToughness(layer.maximum)}` : '';
     const side = { ally: '我方', enemy: '敌方', neutral: '场地' }[team];
-    console.log(`${side} ${name} · HP ${format(entity.hp)}/${format(entity.maxHp)}${energy}${stance}`);
+    console.log(`${side} ${name} · HP ${format(entity.hp)}/${format(entity.maxHp)}${energy}${stance}${extra}`);
   }
   for (const request of requests) console.log(`${request.label} · ${request.stage} · ${request.id}`);
   if (diagnostic) console.log(diagnostic);
