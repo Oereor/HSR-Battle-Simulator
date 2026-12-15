@@ -70,6 +70,8 @@ export class Timeline {
 
   get av(): number { return asNumber(this.clock); }
 
+  get cycleRemainingAV(): number { return asNumber(subtract(this.cycleAt, this.clock)); }
+
   entityForAction(action: string): string | undefined {
     return [...this.slots.values()].find(({ id }) => id === action)?.entity;
   }

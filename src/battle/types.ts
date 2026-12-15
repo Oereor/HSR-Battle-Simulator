@@ -631,6 +631,7 @@ export interface BattleSnapshot extends Omit<BattleView, 'stat' | 'explain' | 'm
 export type ActionKind = 'natural' | 'system' | InsertKind;
 
 export interface ActionOrderProjection {
+  readonly cycleRemainingAV: number;
   readonly naturalTurn?: { readonly id: string; readonly actor: string; readonly suspended: boolean;
     readonly subsequent: readonly { readonly action: string; readonly request: string; readonly label: string }[] };
   readonly current?: { readonly context: ExecutionContext; readonly label: string; readonly phase: string };

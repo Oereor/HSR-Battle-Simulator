@@ -1396,6 +1396,7 @@ export class BattleRuntime {
         label: window?.label ?? (boundary ? '行动完成' : frame?.label ?? ''),
         phase: window?.origin ?? (boundary ? 'completed' : frame?.kind === 'attack' ? 'attack' : 'executing'),
       } } : {}),
+      cycleRemainingAV: this.store.current().timeline.cycleRemainingAV,
       suspended, pending, natural: this.store.current().timeline.project(),
     };
   }
