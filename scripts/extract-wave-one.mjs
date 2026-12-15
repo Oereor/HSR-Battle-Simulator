@@ -20,27 +20,28 @@ const { values: args } = parseArgs({
     check: { type: 'boolean' },
   },
 });
-assert(['archer', 'remembrance', 'break'].includes(args.scenario), 'Expected --scenario archer, remembrance or break');
-const breakTeam = args.scenario === 'break';
+assert(['archer', 'remembrance', 'break', 'acheron'].includes(args.scenario), 'Expected --scenario archer, remembrance, break or acheron');
+const acheron = args.scenario === 'acheron';
+const currentSeason = acheron || args.scenario === 'break';
 const equivalent = args['check-equivalent'];
 if (equivalent) {
-  assert(breakTeam && args.input && args.check, 'Use --check-equivalent with --scenario break --input file --check');
+  assert(currentSeason && args.input && args.check, 'Use --check-equivalent with --scenario break --input file --check');
 }
 // Compare locked upstream JSON as LF even on autocrlf checkouts. Never rewrite the source.
 async function readUpstream(path) {
   const bytes = await readFile(path);
-  return equivalent ? Buffer.from(bytes.toString('utf8').replaceAll('\r\n', '\n')) : bytes;
+  return equivalent || acheron ? Buffer.from(bytes.toString('utf8').replaceAll('\r\n', '\n')) : bytes;
 }
 const remembrance = args.scenario === 'remembrance';
 const snapshotPath = args.input ? resolve(args.input) : join(simulatorRoot,
-  breakTeam ? '../Codex-Prompt/Battle-Simulator-Character-Config/Enka-2026-12-14.json' : 'static/Enka.json');
+  acheron ? 'static/acheron-team-config.json' : currentSeason ? '../Codex-Prompt/Battle-Simulator-Character-Config/Enka-2026-12-14.json' : 'static/Enka.json');
 const dataRoot = join(simulatorRoot, 'src/battle/data');
 const waveOnePath = join(dataRoot, 'wave-one.json');
-const outputPath = breakTeam ? join(dataRoot, 'break-moc.json') : remembrance ? join(dataRoot, 'remembrance-moc.json') : waveOnePath;
+const outputPath = currentSeason ? join(dataRoot, args.scenario + '-moc.json') : remembrance ? join(dataRoot, 'remembrance-moc.json') : waveOnePath;
 const database = resolve(args.database ?? join(simulatorRoot, '../HSR-Database'));
 const upstreamRoot = resolve(args.upstream ?? join(simulatorRoot, '../TurnBasedGameData'));
 const generatedRoot = join(database, 'src/lib/generated');
-const lockPath = breakTeam ? 'scripts/break.lock.json' : 'scripts/scenario.lock.json';
+const lockPath = currentSeason ? 'scripts/' + args.scenario + '.lock.json' : 'scripts/scenario.lock.json';
 const pinned = JSON.parse(await readFile(join(simulatorRoot, lockPath), 'utf8'));
 // Extract tracked source only. Generated artifacts are checked separately below.
 await mkdir(join(simulatorRoot, 'dist'), { recursive: true });
@@ -50,10 +51,10 @@ const databaseRoot = sources.path;
 const archive = execFileSync('git', ['-C', database, 'archive', '--format=tar', pinned.databaseCommit,
   'api/_player', 'src/lib', 'scripts/data', 'package.json', 'upstream.lock.json'], { maxBuffer: 64 * 1024 * 1024 });
 execFileSync('tar', ['-xf', '-'], { cwd: databaseRoot, input: archive });
-const groupId = breakTeam ? pinned.groupId : 1036;
-const encounterId = breakTeam ? pinned.encounterId : 5512;
-const stageId = breakTeam ? pinned.stageId : 30126122;
-const slot = breakTeam ? pinned.slot : 2;
+const groupId = currentSeason ? pinned.groupId : 1036;
+const encounterId = currentSeason ? pinned.encounterId : 5512;
+const stageId = currentSeason ? pinned.stageId : 30126122;
+const slot = currentSeason ? pinned.slot : 2;
 const difficulty = 3;
 const wave = 1;
 const archerTeam = [
@@ -80,7 +81,14 @@ const breakPlayers = [
   { id: 'fugue', avatarId: 1225, name: '忘归人', coneId: 24003, slot: 3 },
   { id: 'harmony-trailblazer', avatarId: 8006, name: '开拓者·同谐', coneId: 21056, slot: 4 },
 ];
-const team = breakTeam ? breakPlayers : remembrance ? remembranceTeam : archerTeam;
+const acheronPlayers = [
+  { id: 'acheron', avatarId: 1308, name: '黄泉', coneId: 21044, slot: 1, specialUltimate: true,
+    skillKeys: { 130814: 'rain', 130817: 'final' } },
+  { id: 'sparkle', avatarId: 1306, name: '花火', coneId: 21018, slot: 2 },
+  { id: 'mortenax-blade', avatarId: 1507, name: '千冶·刃', coneId: 22000, slot: 3, skillKeys: { 150709: 'extraSkill' } },
+  { id: 'lingsha', avatarId: 1222, name: '灵砂', coneId: 21021, slot: 4 },
+];
+const team = acheron ? acheronPlayers : currentSeason ? breakPlayers : remembrance ? remembranceTeam : archerTeam;
 const enemyIds = [
   ['unicorn', 402302001], ['griffin', 402301001],
 ];
@@ -169,7 +177,7 @@ const [snapshot, runtimeFile, mocFile, manifest, lock, textMapFile] = await Prom
   readJson(join(databaseRoot, 'upstream.lock.json')),
   readUpstream(join(upstreamRoot, 'TextMap/TextMapCHS.json')),
 ]);
-if (breakTeam && !equivalent) assert.equal(sha256(snapshot), pinned.snapshotSha256, 'Unexpected break team snapshot');
+if (currentSeason && !equivalent) assert.equal(sha256(snapshot), pinned.snapshotSha256, 'Unexpected break team snapshot');
 const textMap = JSON.parse(textMapFile.toString('utf8'));
 const runtime = JSON.parse(runtimeFile.toString('utf8'));
 assertPlayerRuntimeData(runtime);
@@ -189,7 +197,8 @@ const tableFiles = await Promise.all([
   'AvatarRankConfig', 'AvatarRankConfigLD', 'EquipmentSkillConfig', 'RelicSetSkillConfig',
   'RelicSetBonusValue', 'AvatarServantConfig', 'AvatarServantSkillConfig', 'MonsterConfig',
   'MonsterTemplateConfig', 'HardLevelGroup', 'EliteGroup', 'MonsterSkillConfig',
-  ...(breakTeam ? ['EquipmentConfig', 'BattleEventConfig', 'StageConfig', 'ChallengeMazeConfig', 'ChallengeGroupConfig'] : []),
+  ...(acheron ? ['AvatarExRankConfig'] : []),
+  ...(currentSeason ? ['EquipmentConfig', 'BattleEventConfig', 'StageConfig', 'ChallengeMazeConfig', 'ChallengeGroupConfig'] : []),
   ...(remembrance ? ['EquipmentConfig', 'BattleEventConfig', 'BattleEventSkillConfig', 'ElationBasicLevelDamage', 'StageConfig'] : []),
 ].map(async (name) => [name, await readUpstream(join(upstreamRoot, 'ExcelOutput', `${name}.json`))]));
 const tables = Object.fromEntries(tableFiles.map(([name, file]) => [name, parseTable(file)]));
@@ -286,7 +295,7 @@ function normalizePlayer(identity, build) {
   const coneSkill = requireOne(tables.EquipmentSkillConfig,
     (row) => row.SkillID === coneId && row.Level === lightCone.superimposition,
     `Light Cone ${coneId} rank ${lightCone.superimposition}`);
-  const coneConfig = remembrance || breakTeam ? requireOne(tables.EquipmentConfig,
+  const coneConfig = remembrance || currentSeason ? requireOne(tables.EquipmentConfig,
     (row) => row.EquipmentID === coneId, `Light Cone ${coneId}`) : undefined;
   const sets = new Map();
   for (const relic of build.relics) {
@@ -329,15 +338,21 @@ function normalizePlayer(identity, build) {
   // Lower ranks can reuse the generated skills only up to the last skill level increase.
   const minimumSkillEidolon = unlocked.findLastIndex(row =>
     Object.keys(row.SkillAddLevelList ?? {}).some(id => active.SkillList.includes(Number(id)))) + 1;
+  const exRanks = acheron ? Object.fromEntries((requireOne(rawSnapshot.detailInfo.avatarDetailList,
+    row => row.avatarId === avatarId, 'Raw avatar').exRankList ?? []).map(key => {
+    const row = requireOne(tables.AvatarExRankConfig, entry =>
+      entry.PHFMCACHFIJ === key && entry.ACCJKGEKHKP === avatarId, 'Ex rank ' + key);
+    return [key, numberList(row.NNACKOBKFGE)];
+  })) : {};
   const energy = identity.specialUltimate
     ? { configuredSpNeed: active.SPNeed === undefined ? undefined : decimal(active.SPNeed, 'Configured SPNeed') }
     : { energyMax: decimal(active.SPNeed, 'Ultimate energy') };
   return {
     id, avatarId, name, level: build.level, promotion: build.promotion, eidolon: build.eidolon,
-    form, ...energy, element: avatar.DamageType.toLowerCase(),
+    form, ...energy, ...(Object.keys(exRanks).length ? { exRanks } : {}), element: avatar.DamageType.toLowerCase(),
     path: avatar.AvatarBaseType,
     ...(identity.slot === undefined ? {} : { slot: identity.slot }),
-    ...(breakTeam ? { minimumSkillEidolon } : {}),
+    ...(currentSeason ? { minimumSkillEidolon } : {}),
     properties: contributions, white, stats: result.values, skills, ranks, traceParameters,
     traces: build.traces, relics: build.relics,
     lightCone: {
@@ -374,12 +389,13 @@ function enemyData(id, marker, eliteId, hp) {
     `Monster template ${marker.monsterTemplateId}`);
   const elite = requireOne(tables.EliteGroup, (row) => row.EliteGroup === eliteId, `Elite ${eliteId}`);
   const [stats] = resolveEnemyVariantStats(template, config, [hard], elite).levels;
-  const exactHp = decimal(hp, 'Contextual HP');
+  const exactHp = hp === undefined ? exact(stats.hp, 'Template HP') : decimal(hp, 'Contextual HP');
   const spd = decimal(marker.speed.configuredValue, 'Contextual SPD');
-  const toughness = decimal(marker.toughness.internalStance.resolvedInternal, 'Contextual internal toughness');
+  const noBar = marker.toughness.internalStance.reason === 'missing-base' && !template.StanceBase;
+  const toughness = noBar ? 0 : decimal(marker.toughness.internalStance.resolvedInternal, 'Contextual internal toughness');
   assert.equal(exact(stats.hp, 'Resolved HP'), exactHp);
   assert.equal(exact(stats.speed, 'Resolved SPD'), spd);
-  assert.equal(exact(stats.toughness, 'Resolved displayed toughness') * 3, toughness);
+  if (!noBar) assert.equal(exact(stats.toughness, 'Resolved displayed toughness') * 3, toughness);
   const resistances = Object.fromEntries(elements.map((element) => [
     element, decimal(config.DamageTypeResistance?.find((entry) => entry.DamageType.toLowerCase() === element)?.Value ?? 0,
       'Configured resistance'),
@@ -387,7 +403,7 @@ function enemyData(id, marker, eliteId, hp) {
   return {
     id, monsterId: marker.monsterId, templateId: marker.monsterTemplateId, name: marker.name, rank: template.Rank,
     level: stage.level, hp: exactHp, spd, toughness, eliteId, difficulty,
-    ...(breakTeam ? { initialAgRatio: decimal(template.InitialDelayRatio, 'Initial delay ratio') } : {}),
+    ...(currentSeason ? { initialAgRatio: decimal(template.InitialDelayRatio, 'Initial delay ratio') } : {}),
     atk: exact(stats.attack, 'Enemy ATK'), def: exact(stats.defence, 'Enemy DEF'),
     effectRes: exact(stats.effectResistance, 'Effect RES'), effectHit: exact(stats.effectHit, 'Effect hit'),
     resistances, weaknesses: config.StanceWeakList.map((type) => type.toLowerCase()),
@@ -396,7 +412,8 @@ function enemyData(id, marker, eliteId, hp) {
       const row = requireOne(tables.MonsterSkillConfig, (entry) => entry.SkillID === skillId, `Enemy skill ${skillId}`);
       const params = effectiveSkillParams(row, config);
       assert(params.length >= (row.ParamList?.length ?? 0), `Invalid variant parameter override for ${skillId}`);
-      return [String(skillId), skillData(row, '', [...params])];
+      const delay = decimal(row.DelayRatio ?? 1, 'Enemy skill delay');
+      return [String(skillId), { ...skillData(row, '', [...params]), ...(acheron && delay !== 1 ? { delayRatio: delay } : {}) }];
     })),
   };
 }
@@ -413,6 +430,8 @@ function stageSummon(id, owner, monsterId) {
   assert.equal(marker.context.eliteCandidates.length, 1, 'Expected fixed summon elite context');
   assert.equal(marker.context.level, stage.level);
   assert.equal(marker.context.hardLevelGroup, difficulty);
+  if (marker.hp.reason === 'unresolved-shared-membership')
+    return { ...enemyData(id, marker, eliteCandidate.id), hpContext: marker.hp.reason };
   assert.equal(marker.hp.status, 'configured');
   return enemyData(id, marker, eliteCandidate.id, marker.hp.phases[0].maxHp);
 }
@@ -520,7 +539,8 @@ async function breakPayload() {
   const abilityFile = await readUpstream(join(upstreamRoot, abilityPath));
   const ability = requireOne(parseTable(abilityFile).AbilityList, row => row.Name === battleEvent.AbilityList[0],
     'Memory Turbulence ability');
-  const names = new Map([[5013010, 'rocker'], [4033030, 'black-griffin'], [403205002, 'black-archer'],
+  const names = acheron ? new Map([[4013010, 'claymore'], [5023020, 'eater'], [4012010, 'strongman'],
+    [4014020, 'hearse'], [4014012, 'nikadory'], [4012060, 'conquest']]) : new Map([[5013010, 'rocker'], [4033030, 'black-griffin'], [403205002, 'black-archer'],
     [3024030, 'sam'], [8022012, 'sting']]);
   const name = id => requireEntry(names.get(id), `Unexpected enemy ${id}`);
   const waves = stageConfig.MonsterList.map((slots, index) => {
@@ -543,7 +563,7 @@ async function breakPayload() {
     return { wave, enemies, summons };
   });
   return {
-    version: `moc-${groupId}-${encounterId}-${slot}-break`,
+    version: `moc-${groupId}-${encounterId}-${slot}-${args.scenario}`,
     provenance: {
       ...provenance, turbulenceId, scheduleId: season.ScheduleDataID, schedule: group.schedule,
       textMapSha256: sha256(textMapFile),
@@ -604,24 +624,24 @@ async function remembrancePayload() {
   };
 }
 
-const payload = breakTeam ? await breakPayload() : remembrance ? await remembrancePayload() : archerPayload();
+const payload = currentSeason ? await breakPayload() : remembrance ? await remembrancePayload() : archerPayload();
 if (equivalent) {
   console.log('Candidate snapshot SHA-256:', payload.provenance.snapshotSha256);
   // Only source provenance may differ. Compare all derived data against the original fixture.
   payload.provenance.snapshotSha256 = pinned.snapshotSha256;
 }
 for (const [key, expected] of Object.entries(pinned)) {
-  if (key === 'composition' || key === 'losslessJson' || (key === 'snapshotSha256' && args.input && !breakTeam)) continue;
+  if (key === 'composition' || key === 'losslessJson' || (key === 'snapshotSha256' && args.input && !currentSeason)) continue;
   assert.deepEqual(payload.provenance[key], expected, `/provenance/${key} differs from ${lockPath}`);
 }
-if (!args.input || breakTeam) {
+if (!args.input || currentSeason) {
   const skillPoints = Object.fromEntries(players.map(player => [player.avatarId,
     player.traces.filter(t => runtime.traces[t.pointId]?.skillIds.length).map(t => t.pointId)]));
   await verifyOrWrite(join(dataRoot, args.scenario + '-skill-points.json'), skillPoints);
 }
 const delta = (base, next) => Object.fromEntries(Object.entries(next)
   .filter(([key, value]) => JSON.stringify(base[key]) !== JSON.stringify(value)));
-if (!remembrance && !breakTeam && !args.input) {
+if (!remembrance && !currentSeason && !args.input) {
   const identity = team.find(item => item.id === 'cerydra');
   const build = selectedBuilds.get(identity.id);
   const base = players.find(item => item.id === identity.id);

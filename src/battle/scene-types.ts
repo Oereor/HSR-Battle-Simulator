@@ -10,6 +10,7 @@ export interface SkillData {
   readonly energy?: number;
   readonly cost?: number;
   readonly energyRatio?: number;
+  readonly delayRatio?: number;
   readonly element?: Element;
 }
 
@@ -32,6 +33,7 @@ export interface PlayerData {
     readonly bonuses: readonly { readonly required: number; readonly ability?: string; readonly params: readonly number[] }[] }[];
   readonly skills: Readonly<Record<string, SkillData>>;
   readonly traces: readonly { readonly pointId: string; readonly rawLevel: number }[];
+  readonly exRanks?: Readonly<Record<string, readonly number[]>>;
   readonly ranks: Readonly<Record<string, readonly number[]>>;
   readonly traceParameters: Readonly<Record<string, readonly number[]>>;
 }
@@ -62,6 +64,7 @@ export interface ServantData {
 }
 
 export interface EnemyData {
+  readonly phases?: readonly { readonly hp: number }[];
   readonly initialAgRatio?: number;
   readonly id: string;
   readonly monsterId: number;
