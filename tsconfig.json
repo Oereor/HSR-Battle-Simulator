@@ -12,7 +12,7 @@
     "rootDir": ".",
     "outDir": "dist",
     "types": [
-      "node"
+      "node", "svelte"
     ],
     "resolveJsonModule": true,
     "lib": [
@@ -23,6 +23,6 @@
   },
   "include": [
     "src",
-    "tests"
+    "tests", "e2e", "vite.config.ts", "playwright.config.ts"
   ]
 }

@@ -2,6 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "declaration": true,
+    "types": ["node"],
     "sourceMap": true,
     "lib": ["ES2023"],
     "rootDir": "src",

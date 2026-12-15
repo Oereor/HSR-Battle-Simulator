@@ -5,3 +5,6 @@ coverage/
 .pnpm-store/
 /static/enka-character-config.json
 /.video-evidence/
+
+/test-results/
+/playwright-report/
