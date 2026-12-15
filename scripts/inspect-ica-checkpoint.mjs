@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { BattleRuntime, createWaveOneDefinition } from '../dist/headless/index.js';
+import { BattleRuntime, createWaveOneDefinition, waveOneOpening } from '../dist/headless/index.js';
 
 const { values, positionals } = parseArgs({
   options: {
@@ -20,7 +20,8 @@ assert.ok(!compareInputs || recapPath, 'This comparison needs an Inspector repla
 const recap = recapPath ? JSON.parse(readFileSync(recapPath, 'utf8')) : undefined;
 const blueprint = recap?.battle ?? recap;
 const definition = createWaveOneDefinition({
-  hyacineTechnique: !(withoutTechnique || blueprint?.version.split(':')[1] === 'no-hyacine-technique'),
+  opening: withoutTechnique ? { ...waveOneOpening(), techniques: waveOneOpening().techniques.filter(t => t.actor !== 'hyacine') }
+    : blueprint?.opening ?? waveOneOpening(),
 });
 const battle = recap && !compareInputs
   ? BattleRuntime.replay(definition, blueprint)

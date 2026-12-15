@@ -17,6 +17,7 @@
     },
     {
       "actor": "cerydra",
+      "target": "archer",
       "name": "先手优势",
       "pts": 553636,
       "remainingPoints": 3

@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { BattleRuntime, createWaveOneDefinition } from '../../src/index.js';
+import { BattleRuntime, createWaveOneDefinition, waveOneOpening } from '../../src/index.js';
 import type { BattleReplay, BreakDamageTrace, Fact, InputWindow } from '../../src/index.js';
 
 it('clears the first wave offline and restores it from the exported decisions', () => {
@@ -70,8 +70,9 @@ function selectWindow(battle: BattleRuntime, kind: InputWindow['kind'], actor: s
   battle.submit(window!.id, selected);
 }
 
-function atSparkleBoundary(hyacineTechnique = true, griffinTarget = 'sparkle') {
-  const definition = createWaveOneDefinition({ hyacineTechnique });
+function atSparkleBoundary(includeHeal = true, griffinTarget = 'sparkle') {
+  const definition = createWaveOneDefinition({ opening: { ...waveOneOpening(),
+    techniques: waveOneOpening().techniques.filter(t => includeHeal || t.actor !== 'hyacine') } });
   const battle = new BattleRuntime(definition, { mode: 'seeded', seed: 1 });
   selectWindow(battle, 'enemy', 'griffin', '402301001');
   selectWindow(battle, 'target', 'griffin', griffinTarget);
@@ -82,7 +83,7 @@ function atSparkleBoundary(hyacineTechnique = true, griffinTarget = 'sparkle') {
   expect(snapshot.window).toMatchObject({ kind: 'postAction', actor: 'sparkle' });
   expect(snapshot.av).toBeCloseTo(37.401820475823655, 10);
   expect(snapshot.queue.find(({ entity }) => entity === 'archer')?.remainingAV).toBe(0);
-  if (hyacineTechnique) expect(snapshot.queue.find(({ entity }) => entity === 'hyacine')?.remainingAV).toBeCloseTo(5.56, 2);
+  if (includeHeal) expect(snapshot.queue.find(({ entity }) => entity === 'hyacine')?.remainingAV).toBeCloseTo(5.56, 2);
   return { battle, definition, snapshot, window: snapshot.window! };
 }
 

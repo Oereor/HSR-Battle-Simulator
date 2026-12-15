@@ -4,7 +4,8 @@ import { breakFirstWave } from './profiles/break-wave.js';
 import { createBreakTurbulence } from './profiles/break-turbulence.js';
 import { inputFingerprint } from './replay-identity.js';
 import { composeScenario } from './composition.js';
-import type { OpeningChoice } from './composition.js';
+import { openingCapabilities, openingChoices, validateOpening } from './opening.js';
+import type { OpeningConfiguration } from './opening.js';
 import waveOne from './data/wave-one.json' with { type: 'json' };
 import remembranceMoc from './data/remembrance-moc.json' with { type: 'json' };
 import { profileRegistry } from './profiles/allies.js';
@@ -17,8 +18,6 @@ import type { BattleDefinition } from './types.js';
 
 const data = waveOne as WaveOneData;
 const playerOrder = [1015, 1306, 1412, 1409] as const;
-const technique = (actor: string, target?: string): OpeningChoice =>
-  ({ kind: 'technique', actor, ...(target === undefined ? {} : { target }) });
 
 interface RemembranceData {
   readonly version: string;
@@ -45,76 +44,99 @@ export const battleScenarios = [
   { id: 'break-moc', replayId: breakMoc.version, label: '流萤队伍', location: '漆黑残响 · 12 层节点一 · 两波' },
 ] as const;
 
-function breakScenario(techniques: readonly string[]): BattleDefinition {
+export function scenarioTeam(id: string) {
+  if (id === 'archer-moc') return openingCapabilities(profileRegistry, archerParty().map(p => p.build));
+  if (id === 'remembrance-moc') return openingCapabilities(profileRegistry, remembrance.players);
+  if (id === 'break-moc') return openingCapabilities(profileRegistry, breakMoc.players as PlayerData[]);
+  throw new Error('未知战斗场景 ' + id);
+}
+
+export function openingPreset(id: string, preset: 'recorded' | 'none' = 'recorded'): OpeningConfiguration {
+  const team = scenarioTeam(id);
+  if (preset === 'none') return { techniques: [], initiation: { kind: 'entry' } };
+  if (id === 'archer-moc') return validateOpening(team, {
+    techniques: [{ actor: 'hyacine' }, { actor: 'cerydra', target: 'archer' }, { actor: 'sparkle' }, { actor: 'archer' }],
+    initiation: { kind: 'technique', actor: 'archer' },
+  });
+  if (id === 'remembrance-moc') return validateOpening(team, {
+    techniques: remembrance.opening.filter(use => use.kind === 'technique').map(({ actor }) => ({ actor })),
+    initiation: { kind: 'attack', actor: remembrance.opening.find(use => use.kind === 'attack')?.actor },
+  });
+  return validateOpening(team, {
+    techniques: ['harmony-trailblazer', 'fugue', 'dahlia', 'firefly'].map(actor => ({ actor })),
+    initiation: { kind: 'technique', actor: 'firefly' },
+  });
+}
+
+function configured(id: string, input: OpeningConfiguration, scenarioKey = id) {
+  const team = scenarioTeam(id);
+  const configuration = validateOpening(team, input);
+  return { scenarioKey, configuration, opening: openingChoices(team, configuration, id === 'archer-moc') };
+}
+
+function breakScenario(input: OpeningConfiguration): BattleDefinition {
   const waves = structuredClone(breakMoc.waves) as { enemies: EnemyData[]; summons: EnemyData[] }[];
   const [first, second] = waves;
   if (!first || !second || waves.length !== 2) throw new Error('漆黑残响波次不匹配');
   const start = breakFirstWave(first.enemies, first.summons);
   const boss = blackSamWave(second.enemies, second.summons);
   const field = createBreakTurbulence(breakMoc.turbulence, waves.flatMap(w => [...w.enemies, ...w.summons]));
-  const starter = techniques.includes('firefly') ? 'firefly' : undefined;
   const party = breakMoc.players.map(build => ({ slot: build.slot, build: build as PlayerData }));
   return composeScenario(profileRegistry, {
     id: breakMoc.version, version: 'break-3:' + inputFingerprint(breakMoc),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
-    ...(techniques.length ? { opening: [
-      ...party.flatMap(({ build }): OpeningChoice[] => [
-        { actor: build.id, kind: 'passive' }, { actor: build.id, kind: 'equipment' }, { actor: build.id, kind: 'entry', ...(starter && build.id === 'dahlia' ? { target: starter } : {}) },
-      ]),
-      ...techniques.map(actor => technique(actor, actor === 'dahlia' ? starter : undefined)),
-    ] } : {}),
+    ...configured('break-moc', input),
     enemies: start.entities, enemyProfiles: [...start.profiles, ...boss.profiles, field.profile],
     fieldListeners: field.listeners, fieldOpening: field.opening,
     nextWaves: [{ entities: boss.entities, opening: boss.opening }],
   });
 }
 
-function archerScenario(hyacineTechnique: boolean, recorded: boolean): BattleDefinition {
-  const party = playerOrder.map((avatarId, index) => {
+function archerParty() {
+  return playerOrder.map((avatarId, index) => {
     const build = data.players.find(player => player.avatarId === avatarId);
     if (!build) throw new Error(`首波配装缺少 AvatarID ${avatarId}`);
     return { build, slot: index + 1, ...(build.id === 'hyacine' ? { servant: data.servant } : {}) };
   });
-  const passive: OpeningChoice[] = party.map(({ build }) => ({ kind: 'passive', actor: build.id }));
-  const gear: OpeningChoice[] = party.map(({ build }) => ({ kind: 'equipment', actor: build.id }));
-  const actionSequence = recorded
-    ? [technique('hyacine'), technique('sparkle'), technique('archer'), technique('cerydra', 'archer')]
-    : [technique('sparkle'), ...(hyacineTechnique ? [technique('hyacine')] : []),
-      technique('archer'), technique('cerydra', 'archer')];
+}
+
+function archerScenario(input: OpeningConfiguration, recorded: boolean): BattleDefinition {
+  const party = archerParty();
   const version = [
     'wave-one-17', ...(recorded ? ['recorded-opening'] : []),
-    ...(hyacineTechnique ? [] : ['no-hyacine-technique']),
     data.provenance.upstreamCommit, data.provenance.snapshotSha256, data.provenance.mocSha256, data.provenance.playerRuntimeSha256,
   ].join(':');
   return composeScenario(profileRegistry, {
     id: data.version, version, party,
     enemies: data.enemies.map((enemy, position) => enemyDefinition(enemy, position + 1)),
     enemyProfiles: [...createEnemyProfiles(data), ...(recorded ? stageProfiles() : [])],
-    opening: [...passive, ...gear, ...actionSequence],
+    ...configured('archer-moc', input, recorded ? 'archer-moc' : 'wave-one'),
     points: 3, pointLimit: 5, enemyCapacity: 5,
     ...(recorded ? { fieldListeners: mocTurbulence(turbulence.params[0]), fieldOpening: turbulenceOpening(turbulence.aha) } : {}),
   });
 }
 
-export function createWaveOneDefinition({ hyacineTechnique = true } = {}): BattleDefinition {
-  return archerScenario(hyacineTechnique, false);
+export function waveOneOpening(): OpeningConfiguration {
+  return { techniques: [{ actor: 'sparkle' }, { actor: 'hyacine' }, { actor: 'cerydra', target: 'archer' },
+    { actor: 'archer' }], initiation: { kind: 'technique', actor: 'archer' } };
+}
+
+export function createWaveOneDefinition({ opening = waveOneOpening() }: { opening?: OpeningConfiguration } = {}): BattleDefinition {
+  return archerScenario(opening, false);
 }
 
 export function waveOneProvenance(): Readonly<Record<string, unknown>> {
   return structuredClone(data.provenance);
 }
 
-function remembranceScenario(): BattleDefinition {
-  const { players, servants, opening, waves, provenance } = remembrance;
+function remembranceScenario(input: OpeningConfiguration): BattleDefinition {
+  const { players, servants, waves, provenance } = remembrance;
   if (waves[0].fixture !== data.version) throw new Error('记忆队第一波锁定数据版本不一致');
   const party = players.map(build => {
     const servant = servants[build.id];
     if (!servant) throw new Error(`场景缺少忆灵 ${build.id}`);
     return { slot: build.slot, build, servant };
   });
-  const initialization = party.flatMap(({ build }): OpeningChoice[] => [
-    { actor: build.id, kind: 'passive' }, { actor: build.id, kind: 'equipment' },
-  ]);
   const boss = waves[1].enemies[0];
   const sprout = waves[1].summons[0];
   if (!boss || !sprout) throw new Error('场景缺少亚婆离或狂兽的胚芽');
@@ -127,7 +149,7 @@ function remembranceScenario(): BattleDefinition {
     enemyProfiles: [...createEnemyProfiles(data), ...fallenProfiles(boss, sprout),
       ...stageProfiles()],
     fieldListeners: mocTurbulence(turbulence.params[0]), fieldOpening: turbulenceOpening(turbulence.aha),
-    opening: [...initialization, ...opening],
+    ...configured('remembrance-moc', input),
     nextWaves: [{ entities: [{
       ...enemyDefinition(boss, 1), phaseHp: boss.phases.slice(1).map(phase => phase.hp), natural: false,
     }], opening: fallenOpening(boss, sprout, waves[1].summonEvent.speed) }],
@@ -136,14 +158,12 @@ function remembranceScenario(): BattleDefinition {
 }
 
 export function createScenarioDefinition(id: string, {
-  enemySteering = false, breakTechniques = [],
-}: { enemySteering?: boolean; breakTechniques?: readonly string[] } = {}): BattleDefinition {
+  enemySteering = false, opening = openingPreset(id, id === 'break-moc' ? 'none' : 'recorded'),
+}: { enemySteering?: boolean; opening?: OpeningConfiguration } = {}): BattleDefinition {
   let definition: BattleDefinition;
-  if (id === 'archer-moc') definition = archerScenario(true, true);
-  else if (id === 'remembrance-moc') definition = remembranceScenario();
-  else if (id === 'break-moc') {
-    if (new Set(breakTechniques).size !== breakTechniques.length) throw new Error('重复秘技');
-    definition = breakScenario(breakTechniques);
-  } else throw new Error(`未知战斗场景 ${id}`);
+  if (id === 'archer-moc') definition = archerScenario(opening, true);
+  else if (id === 'remembrance-moc') definition = remembranceScenario(opening);
+  else if (id === 'break-moc') definition = breakScenario(opening);
+  else throw new Error('未知战斗场景 ' + id);
   return enemySteering ? { ...definition, enemySteering, version: `${definition.version}:enemy-steer-1` } : definition;
 }

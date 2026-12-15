@@ -141,9 +141,11 @@ it('preserves registered replay identities with and without inspection parameter
     ['break-moc', [], 'd8c8c922e0396b20', 'd239c3faf8216c9f'],
     ['break-moc', techniques, 'e7c03badc852cdbf', '145407f09fbee810'],
   ] as const;
-  for (const [scenario, breakTechniques, base, steered] of cases) {
+  for (const [scenario, actors, base, steered] of cases) {
     for (const enemySteering of [false, true]) {
-      const definition = createScenarioDefinition(scenario, { enemySteering, breakTechniques });
+      const definition = createScenarioDefinition(scenario, { enemySteering, ...(actors.length ? { opening: {
+        techniques: actors.map(actor => ({ actor })), initiation: { kind: 'technique' as const, actor: 'firefly' },
+      } } : {}) });
       const replay = new BattleRuntime(definition).exportReplay();
       expect(replay.schema).toBe(2);
       expect(replay.version.endsWith(':inputs-1-' + (enemySteering ? steered : base))).toBe(true);

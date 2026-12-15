@@ -26,6 +26,7 @@
       "pts": 685425
     }
   ],
+  "entry": { "actor": "firefly", "kind": "technique", "pts": 685425 },
   "choices": [
     {
       "id": "crit-rocker",

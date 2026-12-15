@@ -51,9 +51,11 @@ it('两波功能回放从输入重建全部事件，独立录像核对开场并�
 }, 30000);
 
 it('录像秘技按顺序参与输入身份，默认场景拒绝导入录像回放', () => {
-  const breakTechniques = ['harmony-trailblazer', 'fugue', 'dahlia', 'firefly'];
-  const create = (actors: string[]) => createScenarioDefinition('break-moc', { breakTechniques: actors });
-  const battle = new BattleRuntime(create(breakTechniques), { mode: 'observed' });
+  const sequence = ['harmony-trailblazer', 'fugue', 'dahlia', 'firefly'];
+  const create = (actors: string[]) => createScenarioDefinition('break-moc', { opening: {
+    techniques: actors.map(actor => ({ actor })), initiation: { kind: 'technique', actor: 'firefly' },
+  } });
+  const battle = new BattleRuntime(create(sequence), { mode: 'observed' });
   let snapshot = battle.advance();
   for (let i = 0; i < 2; i++) {
     expect(snapshot.window?.label).toContain('暴击');
@@ -61,9 +63,9 @@ it('录像秘技按顺序参与输入身份，默认场景拒绝导入录像回�
     snapshot = battle.advance();
   }
   const replay = battle.exportReplay();
-  expect(BattleRuntime.replay(create([...breakTechniques]), replay).history()).toEqual(battle.history());
+  expect(BattleRuntime.replay(create([...sequence]), replay).history()).toEqual(battle.history());
   expect(() => BattleRuntime.replay(createScenarioDefinition('break-moc'), replay)).toThrow();
-  expect(() => BattleRuntime.replay(create(breakTechniques.toReversed()), replay)).toThrow();
+  expect(() => BattleRuntime.replay(create([...sequence.slice(0, 3).reverse(), 'firefly']), replay)).toThrow();
   expect(() => create(['firefly', 'firefly'])).toThrow('重复秘技');
 });
 

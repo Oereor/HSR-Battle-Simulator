@@ -1,10 +1,11 @@
+import { recordedOpening } from '../../scripts/recorded-opening.mjs';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { BattleRuntime, compareObservations, createScenarioDefinition, projectSimulationPoints } from '../../dist/headless/index.js';
 import operations from './operations.json' with { type: 'json' };
 import observations from './observations.json' with { type: 'json' };
 
-const definition = createScenarioDefinition(operations.scenario, { breakTechniques: operations.techniques.map(t => t.actor) });
+const definition = createScenarioDefinition(operations.scenario, { opening: recordedOpening(operations) });
 const battle = new BattleRuntime(definition, { mode: 'observed' });
 let state = battle.advance();
 function submit(choices) {

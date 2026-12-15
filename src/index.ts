@@ -18,7 +18,7 @@ export type {
 export { BattleRuntime } from './battle/runtime.js';
 export { openingCapabilities, validateOpening } from './battle/opening.js';
 export type { OpeningConfiguration, TechniqueUse, BattleInitiation, OpeningMember, TechniqueRules } from './battle/opening.js';
-export { battleScenarios, createScenarioDefinition, createWaveOneDefinition, waveOneProvenance } from './battle/scene.js';
+export { openingPreset, scenarioTeam, waveOneOpening, battleScenarios, createScenarioDefinition, createWaveOneDefinition, waveOneProvenance } from './battle/scene.js';
 export { composeBuild, composeScenario, ProfileRegistry } from './battle/composition.js';
 export { profileRegistry } from './battle/profiles/allies.js';
 export type { CharacterDefinition, OpeningChoice, PartyMember } from './battle/composition.js';

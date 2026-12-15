@@ -1,6 +1,6 @@
 import { continuePostActions } from '../fixtures/battle-input.js';
 import { describe, expect, it } from 'vitest';
-import { BattleRuntime, createWaveOneDefinition } from '../../src/index.js';
+import { BattleRuntime, createWaveOneDefinition, waveOneOpening } from '../../src/index.js';
 import waveOne from '../../src/battle/data/wave-one.json' with { type: 'json' };
 import { train } from '../../src/battle/profiles/allies/cerydra.js';
 import type { WaveOneData } from '../../src/battle/scene-types.js';
@@ -216,7 +216,8 @@ describe('第一波我方 Profile', () => {
   });
 
   it('保留小伊卡上一代的名义治疗，在重新召唤时仅移交一次', () => {
-    const definition = createWaveOneDefinition({ hyacineTechnique: false });
+    const definition = createWaveOneDefinition({ opening: { ...waveOneOpening(),
+      techniques: waveOneOpening().techniques.filter(t => t.actor !== 'hyacine') } });
     const owner = definition.entities.find(({ id }) => id === 'hyacine')!;
     const prior = 'test:ica';
     const battle = new BattleRuntime({

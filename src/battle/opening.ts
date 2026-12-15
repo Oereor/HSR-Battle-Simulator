@@ -77,15 +77,16 @@ export function validateOpening(team: readonly OpeningMember[], input: unknown):
   return { techniques, initiation };
 }
 
-export function openingChoices(team: readonly OpeningMember[], config: OpeningConfiguration): OpeningChoice[] {
+export function openingChoices(team: readonly OpeningMember[], config: OpeningConfiguration, grouped = false): OpeningChoice[] {
   const { techniques, initiation } = config;
   const context = initiation.kind === 'entry' ? {} : { starter: initiation.actor };
-  const choices: OpeningChoice[] = [
-    ...team.map(({ actor }) => ({ actor, kind: 'passive' as const })),
-    ...team.map(({ actor }) => ({ actor, kind: 'equipment' as const })),
-    ...team.filter(({ actor }) => initiation.kind !== 'attack' || actor !== initiation.actor)
-      .map(({ actor }) => ({ actor, kind: 'entry' as const, ...context })),
-  ];
+  const passive = team.map(({ actor }) => ({ actor, kind: 'passive' as const }));
+  const equipment = team.map(({ actor }) => ({ actor, kind: 'equipment' as const }));
+  const choices: OpeningChoice[] = grouped ? [...passive, ...equipment]
+    : passive.flatMap((part, i) => [part, equipment[i]!]);
+  for (const { actor } of team) {
+    if (initiation.kind !== 'attack' || actor !== initiation.actor) choices.push({ actor, kind: 'entry', ...context });
+  }
   // Keep automatic skill uses after contact without changing the recorded player sequence.
   const uses = techniques.map(use => ({ ...use, ...context, kind: 'technique' as const }));
   const deferred = (use: TechniqueUse) => team.find(m => m.actor === use.actor)?.rules?.afterAttack;

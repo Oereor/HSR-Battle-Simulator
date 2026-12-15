@@ -476,6 +476,8 @@ export interface EntityProfile extends ProfileBehavior {
 }
 
 export interface BattleDefinition {
+  readonly configuration?: import('./opening.js').OpeningConfiguration;
+  readonly scenarioKey?: string;
   readonly defeatBaseEnergy?: number;
   /** Factory-bound inputs captured by callbacks. */
   readonly inputKey?: string;

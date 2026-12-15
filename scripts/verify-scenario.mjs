@@ -1,3 +1,4 @@
+import { recordedOpening } from './recorded-opening.mjs';
 import { damageEstimates } from '../dist/headless/battle/presentation.js';
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -231,7 +232,7 @@ async function main() {
   let definition;
   try {
     if (engine.createScenarioDefinition) definition = engine.createScenarioDefinition(scenario, {
-      enemySteering: values['steer-enemies'], ...(scenario === 'break-moc' ? { breakTechniques: operations.techniques.map(item => item.actor) } : {}),
+      enemySteering: values['steer-enemies'], opening: recordedOpening(operations),
     });
     else if (scenario === 'archer-moc') definition = engine.createWaveOneDefinition();
   } catch (error) {
