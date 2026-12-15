@@ -17,7 +17,7 @@ const digestFile = join(art, 'sources.json');
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
 const write = (file, data) => writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const fixtures = ['wave-one', 'remembrance-moc', 'break-moc'].map(key => read(join(root, 'src/battle/data', key + '.json')));
+const fixtures = ['wave-one', 'remembrance-moc', 'break-moc', 'acheron-moc'].map(key => read(join(root, 'src/battle/data', key + '.json')));
 const players = fixtures.flatMap(f => f.players);
 const servants = fixtures.flatMap(f => f.servant ? [f.servant] : Object.values(f.servants ?? {}));
 const enemies = fixtures.flatMap(f => [f, ...f.waves ?? []].flatMap(w => [
@@ -73,6 +73,8 @@ function generate() {
   index.symbols.aha = index.paths.Elation;
   index.symbols['moc/30150'] = fromRes('icon/deco/IconDecoEnvBuff.png');
   index.symbols['firefly/countdown'] = fromRes('icon/deco/IconTimerDeco.png');
+  index.symbols['mortenax-blade/countdown'] = index.symbols['firefly/countdown'];
+  index.symbols.fuyuan = index.skills[122204];
   for (const { id, templateId, monsterId } of enemies) {
     const imageId = source.monsters[templateId]?.imageId;
     const image = (folder, kind) => {

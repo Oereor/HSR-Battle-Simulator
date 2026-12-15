@@ -20,6 +20,7 @@ export const effectMessages = {
 };
 
 export const partialDescriptions: Readonly<Record<string, string>> = {
+  'conquest-link': '与来源所示的敌方单位绑定。该单位死亡或离场时解除绑定。',
   'point-limit': '队伍的战技点上限提高。',
   'military-merit': '施放攻击后，刻律德菈可额外造成附加伤害。',
   peerage: '强化战技伤害。对敌方目标施放战技时可触发奇袭。',

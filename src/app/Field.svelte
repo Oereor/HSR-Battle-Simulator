@@ -12,6 +12,7 @@
 {#snippet unitCard(unit: EntityState, enemy: boolean)}
   {@const def = unit.definition}
   {@const id = def.id}
+  {@const phase = def.hpOwner ? model.units.get(def.hpOwner)?.phase : unit.phase}
   {@const name = entityName(unit)}
   {@const identified = [name,model.marker(id)].filter(Boolean).join(' · ')}
   {@const target = model.targets.has(id)}
@@ -32,7 +33,7 @@
         <strong>{name}</strong>
         {#if model.marker(id)}<small>{model.marker(id)}</small>{/if}
         {#if enemy}<small>Lv.{def.level}</small>{/if}
-        {#if unit.phase !== undefined}<small>{t('phase',{phase:unit.phase})}</small>{/if}
+        {#if phase !== undefined}<small>{t('phase',{phase})}</small>{/if}
         {#if burning}<small>{t('burning')}</small>{/if}
       </span>
       <Resources {model} {unit}/>

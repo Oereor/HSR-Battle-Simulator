@@ -12,6 +12,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   webServer: {
+    reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === '1',
     command: 'pnpm preview --host 127.0.0.1 --port 4198 --strictPort',
     url: 'http://127.0.0.1:4198',
   },

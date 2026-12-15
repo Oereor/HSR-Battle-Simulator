@@ -1,14 +1,20 @@
 <script lang="ts">
   import { formatEstimate, formatBattleNumber as format, formatBattlePercent as percent,
     formatBattleToughness as toughness } from '../../battle/presentation.js';
-  import type { BattleDamageTrace, TraceEntry } from '../../battle/types.js';
+  import type { BattleDamageTrace, Fact, TraceEntry } from '../../battle/types.js';
   import type { BattleController } from '../controller.svelte.js';
-  import { formatAV, formatStat, statNames } from '../messages.js';
-  import { messages as m } from './messages.js';
+  import { actionNames, formatAV, formatStat, statNames } from '../messages.js';
+  import { messages as m, skillCategories } from './messages.js';
   import { factors, hitLabel } from './damage.js';
 
-  let { event, model }: { event: TraceEntry; model: BattleController } = $props();
+  let { event, model, history }: { event: TraceEntry; model: BattleController; history: readonly TraceEntry[] } = $props();
   let damage = $derived(event.kind === 'damage' ? event.detail as BattleDamageTrace : undefined);
+  // Read only published facts within the selected history. An open attack may not have a closing fact yet.
+  const facts = $derived(history.filter(e => e.kind === 'event' && e.context?.action === event.context?.action)
+    .map(e => e.detail as Fact));
+  const cast = $derived(facts.find(f => f.kind === 'skillStarted' && f.skill === event.context?.skill));
+  const hit = $derived(facts.find(f => f.kind === 'damage' && f.damageId === damage?.id));
+  const attack = $derived(facts.find(f => f.kind === 'attackEnded' && f.attack === hit?.attack));
   const decimals = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 });
 </script>
 
@@ -16,6 +22,14 @@
   <h3>#{event.sequence} · {event.label}</h3>
   <p>{m.revision} {event.revision} · <span title={String(event.av)}>AV {formatAV(event.av)}</span> · {m.cause} {event.cause}</p>
   {#if damage}
+    {#if hit}
+      <p>
+        {#if event.context?.actionKind}{actionNames[event.context.actionKind]}{/if}
+        {#if cast?.category} · {m.cast} {cast.skillName ?? cast.skill}（{skillCategories[cast.category]}）{/if}
+        {#if attack?.category} · {m.attackType} {skillCategories[attack.category]}{/if}
+        {#if hit.category} · {m.damageType} {skillCategories[hit.category]}{/if}
+      </p>
+    {/if}
     {#if damage.kind === 'regular' && damage.estimate}<p>{formatEstimate(damage.estimate)}</p>{/if}
     <p>{model.name(damage.actor)} → {model.name(damage.target)} · {hitLabel(damage)}
       {#if damage.kind === 'super-break'}

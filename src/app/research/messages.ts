@@ -13,7 +13,11 @@ export const eventNames: Readonly<Record<string, string>> = {
 export const stages: Readonly<Record<string, string>> = {
   waiting: '等待', queued: '排队', preparing: '准备', targeting: '选择目标', executing: '执行中',
 };
+export const skillCategories = {
+  basic: '普攻', skill: '战技', ultimate: '终结技', followUp: '追加攻击', technique: '秘技', extra: '额外行动',
+};
 export const messages = {
+  cast: '施放技能', attackType: '攻击类别', damageType: '伤害类别',
   history: '行动历史', system: '系统', actor: '行动单位', all: '全部', randomOnly: '仅看含随机节点',
   checkpoint: '历史检查点', followAction: '跟随所选行动', latest: '定位最新行动', live: '实时状态', action: '行动',
   step: (n: number) => `第 ${n} 步`, cycle: (n: number) => `第 ${n} 轮`, points: '战技点', revision: '版本',

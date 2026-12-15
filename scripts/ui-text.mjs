@@ -14,6 +14,30 @@ export function readLossless(text) {
 // Ordered by native ReadParamList index. Unlisted arguments are deliberately
 // unavailable. In particular a summed stat cannot supply a per-stack modifier.
 const bindings = {
+  'crimson-knot': [10013081, 'parameter:baseRatio', 'parameter:stackRatio'],
+  'rainblade-resistance': [10013082, 'resistanceReduction'],
+  'thunder-core': [10013083, 'parameter:perStack', 'parameter:maxStacks'],
+  'MAvatar_Lingsha_BreakDamageUp': [10012222, 'parameter:breakVulnerability'],
+  'MAvatar_Lingsha_00_PointB3_CD': [10012223],
+  'scorching-fetters': [10015071, 'down:def', 'vulnerability'],
+  'boundless-wrath': [10015072, 'crit_rate', 'crit_dmg'],
+  'wrath-stats': [10015073, 'reduction', 'heal_taken'],
+  'ten-directions': [10015074, 'reduction'],
+  'wrath-aura': [10015076, 'all_dmg', 'stored:ultimateBoost'],
+  'wrath-aura/ally': [10015078, 'all_dmg'],
+  'wrath-aura/self': [10015079, 'all_dmg'],
+  taunt: [30020010],
+  'black-blood': [240140201, 'hpRecoveryBlockedRatio'],
+  'hearse-fear': [240140203, 'vulnerability'],
+  'chargingAction/claymore': [240130101],
+  MMonster_Heaven_StoneShield: [240130102, 'reduction'],
+  'claymore-vulnerable': [240130103, 'vulnerability'],
+  MCommon_Unstable: [220020301],
+  MCommon_Shake: [220020302],
+  MMonster_W5_Eater_00_Skill02_Ate: [250230201, 'loss:atk', 'hpRecoveryBlockedRatio'],
+  MMonster_W5_Eater_00_Skill02_Eater: [250230202, 'stored:stolen'],
+  'eater-reward': [250230203, 'atk'],
+  MCommon_DefenceRatioDown: [30010006, 'down:def'],
   'attack-to-break': [100131012, 'break_dmg'],
   'fire-implant': [10013109],
   'complete-combustion': [10013107, 'parameter:enhancedBreakEfficiency', 'spd', 'effect_res', 'parameter:enhancedBreakVulnerability'],
@@ -126,17 +150,20 @@ const bindings = {
 };
 
 function build(upstream) {
-  const data = ['wave-one', 'remembrance-moc', 'break-moc'].map(name =>
+  const data = ['wave-one', 'remembrance-moc', 'break-moc', 'acheron-moc'].map(name =>
     JSON.parse(readFileSync(resolve(root, 'src/battle/data', name + '.json'), 'utf8')));
   const { upstreamCommit, textMapSha256 } = data[2].provenance;
-  const raw = readFileSync(resolve(upstream, 'TextMap/TextMapCHS.json'));
+  assert.equal(data[3].provenance.upstreamCommit, upstreamCommit);
+  assert.equal(data[3].provenance.textMapSha256, textMapSha256);
+  const readTable = path => readFileSync(resolve(upstream, path), 'utf8').replaceAll('\r\n', '\n');
+  const raw = readTable('TextMap/TextMapCHS.json');
   assert.equal(createHash('sha256').update(raw).digest('hex'), textMapSha256);
-  const texts = JSON.parse(raw.toString('utf8'));
+  const texts = JSON.parse(raw);
   const tables = {};
   function table(name) {
-    const contents = readFileSync(resolve(upstream, 'ExcelOutput', name + '.json'));
+    const contents = readTable('ExcelOutput/' + name + '.json');
     tables[name] = createHash('sha256').update(contents).digest('hex');
-    return readLossless(contents.toString('utf8'));
+    return readLossless(contents);
   }
   const configs = ['AvatarStatusConfig', 'AvatarStatusConfigLD', 'MonsterStatusConfig', 'StatusConfig', 'StatusConfigLD'];
   const rows = new Map();

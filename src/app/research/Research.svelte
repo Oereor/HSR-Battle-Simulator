@@ -133,7 +133,7 @@
           </label>
           <button onclick={() => { pinned = undefined; }}>{m.latestEvent}</button>
         </div>
-        {#if event}<Trace {model} {event} />{:else}<p>{m.noEvent}</p>{/if}
+        {#if event}<Trace {model} {event} {history} />{:else}<p>{m.noEvent}</p>{/if}
       </section>
     {:else if model.tab === 'observations'}
       <section class="battle-evidence">

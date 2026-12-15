@@ -133,6 +133,51 @@ for (const scenario of ['archer-moc','break-moc']) {
   });
 }
 
+test('acheron-moc · recorded opening, live choices, domain, summons and replay', async ({page}) => {
+  test.setTimeout(180_000);
+  const expected = reference('acheron-moc');
+  await page.goto('/#battle');
+  await page.getByLabel('场景',{exact:true}).selectOption('acheron-moc');
+  await expect(page.locator('article.active strong')).toHaveText(['灵砂', '花火', '黄泉']);
+  await picture(page,'config-acheron');
+  await page.getByRole('button',{name:'开始战斗'}).click();
+  await page.getByRole('button',{name:/推进到输入/}).click();
+  const ally = (id: string) => page.locator(`.squad [data-entity="${id}"]`);
+  const rabbit = page.locator('.squad [data-entity^="fuyuan:"]');
+  await expect(ally('acheron')).toContainText('残梦');
+  await expect(ally('acheron')).toContainText('四相断我');
+  await expect(ally('acheron').locator('.energy')).toHaveCount(0);
+  await expect(ally('mortenax-blade')).toContainText('溢出能量');
+  await expect(rabbit).toContainText('浮元行动次数');
+  await expect(rabbit.locator('.ally-hp')).toHaveCount(0);
+  await expect(page.locator('.enemy-field')).toContainText('集真赤');
+  await picture(page,'acheron-first-wave');
+  await rabbit.locator('.info').click();
+  await expect(page.getByRole('dialog')).toContainText('召唤者 · 灵砂');
+  await page.keyboard.press('Escape');
+  let sawDomain = false;
+  let sawBoss = false;
+  for (const input of expected.inputs) {
+    if (!sawDomain && await page.locator('.rail [data-entity^="mortenax-blade/countdown/"]').count()) {
+      await ally('mortenax-blade').locator('.info').click();
+      await expect(page.getByRole('dialog')).toContainText('无量忿怒');
+      await expect(page.getByRole('dialog')).toContainText('万淬心');
+      await picture(page,'acheron-domain');
+      await page.keyboard.press('Escape');
+      sawDomain = true;
+    }
+    if (!sawBoss && await page.locator('.enemy-field [data-entity="nikadory"]').count()) {
+      await expect(page.locator('.counters')).toContainText('第 2 波');
+      await picture(page,'acheron-second-wave');
+      sawBoss = true;
+    }
+    await page.locator(input.kind === 'ultimate' ? `[data-ultimate="${input.actor}"]` : `[data-option="${input.selected}"]`).click();
+  }
+  expect(sawDomain && sawBoss).toBe(true);
+  await expect(page.locator('.battle-input')).toContainText('战斗胜利');
+  expect(await exported(page)).toEqual(expected);
+});
+
 test('four generations, separate HP, shared energy and historical input isolation', async ({page}) => {
   const replay = reference('remembrance-moc');
   await page.goto('/');

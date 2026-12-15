@@ -1,8 +1,10 @@
 {
   "avatars": {
     "1015": "icon/character/1015.png",
+    "1222": "icon/character/1222.png",
     "1225": "icon/character/1225.png",
     "1306": "icon/character/1306.png",
+    "1308": "icon/character/1308.png",
     "1310": "icon/character/1310.png",
     "1321": "icon/character/1321.png",
     "1407": "icon/character/1407.png",
@@ -10,6 +12,7 @@
     "1412": "icon/character/1412.png",
     "1413": "icon/character/1413.png",
     "1415": "icon/character/1415.png",
+    "1507": "icon/character/1507.png",
     "8006": "icon/character/8006.png"
   },
   "enemies": {
@@ -82,6 +85,48 @@
       "imageId": "8022010",
       "icon": "icons/Monster_8022010.webp",
       "figure": "figures/Monster_8022010.webp"
+    },
+    "claymore": {
+      "templateId": 4013010,
+      "monsterId": 4013010,
+      "imageId": "4013010",
+      "icon": "icons/Monster_4013010.webp",
+      "figure": "figures/Monster_4013010.webp"
+    },
+    "eater": {
+      "templateId": 5023020,
+      "monsterId": 5023020,
+      "imageId": "5023020",
+      "icon": "icons/Monster_5023020.webp",
+      "figure": "figures/Monster_5023020.webp"
+    },
+    "strongman": {
+      "templateId": 4012010,
+      "monsterId": 4012010,
+      "imageId": "4012010",
+      "icon": "icons/Monster_4012010.webp",
+      "figure": "figures/Monster_4012010.webp"
+    },
+    "hearse": {
+      "templateId": 4014020,
+      "monsterId": 4014020,
+      "imageId": "4014020",
+      "icon": "icons/Monster_4014020.webp",
+      "figure": "figures/Monster_4014020.webp"
+    },
+    "nikadory": {
+      "templateId": 4014012,
+      "monsterId": 4014012,
+      "imageId": "4014010",
+      "icon": "icons/Monster_4014010.webp",
+      "figure": "figures/Monster_4014010.webp"
+    },
+    "conquest": {
+      "templateId": 4012060,
+      "monsterId": 4012060,
+      "imageId": "4012060",
+      "icon": "icons/Monster_4012060.webp",
+      "figure": "figures/Monster_4012060.webp"
     }
   },
   "symbols": {
@@ -91,7 +136,9 @@
     "demiurge": "icon/skill/1415_memosprite_skill2.png",
     "aha": "icon/path/Elation.png",
     "moc/30150": "icon/deco/IconDecoEnvBuff.png",
-    "firefly/countdown": "icon/deco/IconTimerDeco.png"
+    "firefly/countdown": "icon/deco/IconTimerDeco.png",
+    "mortenax-blade/countdown": "icon/deco/IconTimerDeco.png",
+    "fuyuan": "icon/skill/1222_talent.png"
   },
   "skills": {
     "101501": "icon/skill/1015_basic_atk.png",
@@ -101,6 +148,12 @@
     "101506": "icon/skill/1015_basic_atk.png",
     "101507": "icon/skill/1015_technique.png",
     "101509": "icon/skill/1015_common_skip.png",
+    "122201": "icon/skill/1222_basic_atk.png",
+    "122202": "icon/skill/1222_skill.png",
+    "122203": "icon/skill/1222_ultimate.png",
+    "122204": "icon/skill/1222_talent.png",
+    "122206": "icon/skill/1222_basic_atk.png",
+    "122207": "icon/skill/1222_technique.png",
     "122501": "icon/skill/1225_basic_atk.png",
     "122502": "icon/skill/1225_skill.png",
     "122503": "icon/skill/1225_ultimate.png",
@@ -108,6 +161,16 @@
     "122506": "icon/skill/1225_basic_atk.png",
     "122507": "icon/skill/1225_technique.png",
     "122508": "icon/skill/1225_basic_atk2.png",
+    "130801": "icon/skill/1308_basic_atk.png",
+    "130802": "icon/skill/1308_skill.png",
+    "130803": "icon/skill/1308_ultimate.png",
+    "130804": "icon/skill/1308_talent.png",
+    "130806": "icon/skill/1308_basic_atk.png",
+    "130807": "icon/skill/1308_technique.png",
+    "130814": "icon/skill/1308_ultimate.png",
+    "130815": "icon/skill/1308_ultimate.png",
+    "130816": "icon/skill/1308_ultimate.png",
+    "130817": "icon/skill/1308_ultimate.png",
     "132101": "icon/skill/1321_basic_atk.png",
     "132102": "icon/skill/1321_skill.png",
     "132103": "icon/skill/1321_ultimate.png",
@@ -148,6 +211,15 @@
     "141508": "icon/skill/1415_basic_atk2.png",
     "141514": "icon/skill/1415_ultimate2.png",
     "141519": "icon/skill/1415_basic_atk.png",
+    "150701": "icon/skill/1507_basic_atk.png",
+    "150702": "icon/skill/1507_skill.png",
+    "150703": "icon/skill/1507_ultimate.png",
+    "150704": "icon/skill/1507_talent.png",
+    "150706": "icon/skill/1507_basic_atk.png",
+    "150707": "icon/skill/1507_technique.png",
+    "150708": "icon/skill/1507_basic_atk2.png",
+    "150709": "icon/skill/1507_skill.png",
+    "150714": "icon/skill/1507_ultimate2.png",
     "800601": "icon/skill/8006_basic_atk.png",
     "800602": "icon/skill/8006_skill.png",
     "800603": "icon/skill/8006_ultimate.png",

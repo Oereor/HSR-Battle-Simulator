@@ -74,6 +74,7 @@ function argument(source: string, effect: InspectionEffect, modifier?: Modifier)
   if (operation === 'parameter' && key) return effect.parameters?.[key];
   if (operation === 'stored' && key) return modifier?.values?.[key];
   if (operation === 'ignoreWeakness') return modifier?.ignoreWeakness;
+  if (operation === 'reduction') return modifier?.damageTaken?.reductions;
   if (operation === 'resistanceReduction') return modifier?.damageTaken?.resistanceReduction;
   if (operation === 'hpRecoveryBlockedRatio') return modifier?.hpRecoveryBlockedRatio;
   if (operation === 'vulnerability') return modifier?.damageTaken?.vulnerabilities ??
@@ -82,6 +83,7 @@ function argument(source: string, effect: InspectionEffect, modifier?: Modifier)
     (term.whiteRatio !== undefined) === (key !== undefined));
   if (terms?.length !== 1) return;
   const term = terms[0]!;
+  if (operation === 'loss') return term.value <= 0 ? -term.value : undefined;
   if (operation === 'down') return term.whiteRatio !== undefined && term.whiteRatio <= 0 ? -term.whiteRatio : undefined;
   return key ? term.whiteRatio : term.value;
 }
@@ -133,7 +135,9 @@ export function describeEffect(effect: InspectionEffect, snapshot: BattleSnapsho
   if (key === 'natural-enemy' && snapshot.entities.find(e => e.definition.id === subject)?.definition.summoner)
     key += '/servant';
   const caster = snapshot.entities.find(entity => entity.definition.id === effect.source);
-  if (key === 'enemy-charge' && caster) key += '/' + caster.definition.profile;
+  if (key === 'wrath-aura' && modifier?.values?.ultimateBoost === 0)
+    key += effect.holder === effect.source ? '/self' : '/ally';
+  if ((key === 'enemy-charge' || key === 'chargingAction') && caster) key += '/' + caster.definition.profile;
   const row = key && Object.hasOwn(statuses, key) ? statuses[key] : undefined;
   const scoped = modifier?.damageTaken?.element || modifier?.damageTaken?.attackerTeam;
   const rendered = row && !scoped && renderTemplate(row.template, row.sources.map(source =>
@@ -152,6 +156,9 @@ export function describeEffect(effect: InspectionEffect, snapshot: BattleSnapsho
 
 // Condensed combat-only descriptions for the checked-in character skill IDs.
 const summaries: Record<number, string> = {
+  130807: '每波获得 1 层四相断我，对敌方全体造成雷属性伤害并无视弱点削韧。',
+  150707: '嘲讽敌方全体 1 回合，自身受到的伤害降低 90%，持续 2 回合。',
+  122207: '立即召唤浮元，使敌方全体陷入醇醉，持续 2 回合。',
   101507: '对敌方全体造成量子伤害，获得 1 点充能。',
   1130607: '恢复 3 个战技点，花火恢复 20 点能量。',
   141207: '对军功持有者自动施放一次战技，不消耗战技点。',

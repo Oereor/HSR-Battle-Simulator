@@ -14,6 +14,7 @@
   const subject = $derived(model.inspections(model.selectedId!));
   const unit = $derived(subject.entity);
   const def = $derived(unit.definition);
+  const phase = $derived(def.hpOwner ? model.units.get(def.hpOwner)?.phase : unit.phase);
   const visible = $derived(subject.effects.filter(e => e.visible !== false));
   const hidden = $derived(subject.effects.filter(e => e.visible === false));
   const groups = $derived(Object.entries(effectNames).map(([kind,label]) =>
@@ -23,6 +24,9 @@
     dialog.showModal?.();
     return () => dialog.close?.();
   });
+  function identified(id: string) {
+    return [model.name(id), model.marker(id)].filter(Boolean).join(' · ');
+  }
   function label(unit: EntityState) {
     const id = unit.definition.id;
     const name = entityName(unit);
@@ -50,12 +54,18 @@
           {#if def.element}<span class="element"><Art src={elementIcon(def.element)} alt={elementNames[def.element]}/></span>{/if}
           {#if def.path}<span class="element"><Art src={pathIcon(def.path)} alt={def.path}/></span>{/if}
         </h2>
-        {#if def.summoner && def.team === 'ally'}<small>{t('owner')} · {model.name(def.summoner)}</small>{/if}
-        {#if unit.phase !== undefined}<small>{t('phase',{phase:unit.phase})}</small>{/if}
+        {#if def.summoner}
+          <small>{def.battleEvent || def.team === 'enemy' ? t('summoner') : t('owner')} · {model.name(def.summoner)}</small>
+        {/if}
+        {#if def.natural === false}<small>{t('noNaturalTurn')}</small>{/if}
+        {#if def.hpOwner}
+          <small>{t('hpOwner')} · {model.name(def.hpOwner)}</small>
+        {/if}
+        {#if phase !== undefined}<small>{t('phase',{phase})}</small>{/if}
         <Resources {unit} {model} full/>
       </div>
     </div>
-    <Attributes {subject}/>
+    {#if !def.battleEvent}<Attributes {subject}/>{/if}
     <section class="battle-target-effects">
       <h2>{t('effects')} <small>{visible.length}</small></h2>
       {#each groups as group (group.label)}
@@ -81,9 +91,9 @@
               </summary>
               <div class="terms">
                 {#if effect.dispellable === false}<p>{t('permanent')}</p>{/if}
-                <p>{t('source')} · {model.name(effect.source)}　{t('holder')} · {model.name(effect.holder)}</p>
-                <p>{t('recipients')} · {effect.recipients.map(id => model.name(id)).join('、')}</p>
-                {#if life}<p>{t('clock')} · {model.name(life.entity)} · {life.boundary === 'start' ? t('begin') : t('end')} · {t('remaining',{turns:life.turns})}</p>{/if}
+                <p>{t('source')} · {identified(effect.source)}　{t('holder')} · {identified(effect.holder)}</p>
+                <p>{t('recipients')} · {effect.recipients.map(identified).join('、')}</p>
+                {#if life}<p>{t('clock')} · {identified(life.entity)} · {life.boundary === 'start' ? t('begin') : t('end')} · {t('remaining',{turns:life.turns})}</p>{/if}
                 {#if effect.parent}<p>{t('parent')} · {effect.parent}</p>{/if}
                 {#each effect.values ?? [] as term, i (i)}
                   <p>{t('actual')} · {statNames[term.label] ?? term.label} {term.format === 'percent' ? formatBattlePercent(term.value) : formatBattleNumber(term.value)}</p>

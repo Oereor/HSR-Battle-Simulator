@@ -43,7 +43,9 @@
     {@render gauge(t('toughness'),unit.toughness,def.toughness,'tough',toughness)}
     {#if layer}{@render gauge(t('virtual'),layer.remaining,layer.maximum,'virtual',toughness)}{/if}
   {/if}
-  {@render gauge(full ? t('hp') : t('health'),unit.hp,unit.maxHp,def.team === 'enemy' ? 'foe-hp' : 'ally-hp')}
+  {#if !def.battleEvent}
+    {@render gauge(full ? t('hp') : t('health'),unit.hp,unit.maxHp,def.team === 'enemy' ? 'foe-hp' : 'ally-hp')}
+  {/if}
   {#if def.toughness && (unit.weaknessBroken || unit.toughnessLocked || full)}
     <span class="conditions">
       {unit.weaknessBroken ? t('broken') : full ? t('intact') : ''}

@@ -783,10 +783,292 @@
           "name": "蛰亡语"
         }
       }
+    },
+    "acheron": {
+      "gameId": 1308,
+      "form": 0,
+      "name": "黄泉",
+      "skills": {
+        "130815": {
+          "id": 130815,
+          "name": "啼泽雨斩"
+        },
+        "130816": {
+          "id": 130816,
+          "name": "啼泽雨斩"
+        },
+        "basic": {
+          "id": 130801,
+          "name": "三途枯榷"
+        },
+        "skill": {
+          "id": 130802,
+          "name": "八雷飞渡"
+        },
+        "ultimate": {
+          "id": 130803,
+          "name": "残梦尽染，一刀缭断"
+        },
+        "talent": {
+          "id": 130804,
+          "name": "红叶时雨，万倾一空"
+        },
+        "normalAttack": {
+          "id": 130806,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 130807,
+          "name": "四相断我"
+        },
+        "rain": {
+          "id": 130814,
+          "name": "啼泽雨斩"
+        },
+        "final": {
+          "id": 130817,
+          "name": "黄泉返渡"
+        }
+      }
+    },
+    "mortenax-blade": {
+      "gameId": 1507,
+      "form": 0,
+      "name": "千冶·刃",
+      "skills": {
+        "basic": {
+          "id": 150701,
+          "name": "残锋，掠尽"
+        },
+        "skill": {
+          "id": 150702,
+          "name": "刃下，归葬"
+        },
+        "ultimate": {
+          "id": 150703,
+          "name": "骸骨当炉，血肉即薪"
+        },
+        "talent": {
+          "id": 150704,
+          "name": "因果尽偿"
+        },
+        "normalAttack": {
+          "id": 150706,
+          "name": "断念一斩"
+        },
+        "technique": {
+          "id": 150707,
+          "name": "十方无赦"
+        },
+        "enhancedBasic": {
+          "id": 150708,
+          "name": "淬锋，断魄"
+        },
+        "extraSkill": {
+          "id": 150709,
+          "name": "刃下，归葬"
+        },
+        "enhancedUltimate": {
+          "id": 150714,
+          "name": "千冶铸一，万劫烬灭"
+        }
+      }
+    },
+    "lingsha": {
+      "gameId": 1222,
+      "form": 0,
+      "name": "灵砂",
+      "skills": {
+        "basic": {
+          "id": 122201,
+          "name": "肃香"
+        },
+        "skill": {
+          "id": 122202,
+          "name": "识烟飞彩"
+        },
+        "ultimate": {
+          "id": 122203,
+          "name": "幔亭缭霞"
+        },
+        "talent": {
+          "id": 122204,
+          "name": "烟斜雾横，氛氲化生"
+        },
+        "normalAttack": {
+          "id": 122206,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 122207,
+          "name": "流翠散云"
+        }
+      }
+    },
+    "claymore": {
+      "gameId": 4013010,
+      "name": "天谴先锋",
+      "skills": {
+        "401301001": {
+          "id": 401301001,
+          "name": "从天帷斩向黎明"
+        },
+        "401301002": {
+          "id": 401301002,
+          "name": "从黎明杀往天帷"
+        },
+        "401301003": {
+          "id": 401301003,
+          "name": "像威猛暴怒的雄狮"
+        },
+        "401301004": {
+          "id": 401301004,
+          "name": "在滔滔血海中沉溺"
+        },
+        "401301005": {
+          "id": 401301005,
+          "name": "快从坟墓中苏生"
+        },
+        "401301006": {
+          "id": 401301006,
+          "name": "城邦守护者"
+        }
+      }
+    },
+    "eater": {
+      "gameId": 5023020,
+      "name": "吞神子嗣",
+      "skills": {
+        "502302001": {
+          "id": 502302001,
+          "name": "暴食祭"
+        },
+        "502302002": {
+          "id": 502302002,
+          "name": "生贽的饱食"
+        },
+        "502302003": {
+          "id": 502302003,
+          "name": "赎愆祭"
+        },
+        "502302004": {
+          "id": 502302004,
+          "name": "群兽的飨宴"
+        },
+        "502302005": {
+          "id": 502302005,
+          "name": "神圣反刍"
+        }
+      }
+    },
+    "strongman": {
+      "gameId": 4012010,
+      "name": "天谴斗士",
+      "skills": {
+        "401201001": {
+          "id": 401201001,
+          "name": "第三轨道的冲撞"
+        },
+        "401201002": {
+          "id": 401201002,
+          "name": "城邦守护者"
+        }
+      }
+    },
+    "hearse": {
+      "gameId": 4014020,
+      "name": "颁赐者，千军首，天谴之矛",
+      "skills": {
+        "401402001": {
+          "id": 401402001,
+          "name": "受征伐者皆见灾殃"
+        },
+        "401402002": {
+          "id": 401402002,
+          "name": "殊死御侮皆临荣光"
+        },
+        "401402003": {
+          "id": 401402003,
+          "name": "天谴降，皆奠纷争昂藏"
+        },
+        "401402004": {
+          "id": 401402004,
+          "name": "畏怖溃军皆成铠仗"
+        }
+      }
+    },
+    "nikadory": {
+      "gameId": 4014012,
+      "name": "蛮神，疯王，纷争的化身",
+      "skills": {
+        "401401201": {
+          "id": 401401201,
+          "name": "曾为苍穹的雷枪"
+        },
+        "401401202": {
+          "id": 401401202,
+          "name": "撕裂大地的脊髓"
+        },
+        "401401203": {
+          "id": 401401203,
+          "name": "劈断冥河的湍流"
+        },
+        "401401204": {
+          "id": 401401204,
+          "name": "将生者掀入死水"
+        },
+        "401401205": {
+          "id": 401401205,
+          "name": "那战火漫无边际"
+        },
+        "401401206": {
+          "id": 401401206,
+          "name": "点燃高山的坟堆"
+        },
+        "401401207": {
+          "id": 401401207,
+          "name": "那矛尖刺入天帷"
+        },
+        "401401208": {
+          "id": 401401208,
+          "name": "令昼与夜都焚毁"
+        },
+        "401401209": {
+          "id": 401401209,
+          "name": "不磨不灭的灾厄"
+        },
+        "401401210": {
+          "id": 401401210,
+          "name": "千邦荡平，万军成灰"
+        },
+        "401401211": {
+          "id": 401401211,
+          "name": "城邦守护者"
+        },
+        "401401212": {
+          "id": 401401212,
+          "name": "宁战死，毋荣归"
+        }
+      }
+    },
+    "conquest": {
+      "gameId": 4012060,
+      "name": "征服或被征服",
+      "skills": {
+        "401206001": {
+          "id": 401206001,
+          "name": "它是一切败者的僭主"
+        },
+        "401206002": {
+          "id": 401206002,
+          "name": "独负此世全部的残伤"
+        }
+      }
     }
   },
   "equipment": {
     "108": "繁星璀璨的天才",
+    "110": "晨昏交界的翔鹰",
     "118": "机心戏梦的钟表匠",
     "119": "荡除蠹灾的铁骑",
     "121": "重循苦旅的司铎",
@@ -795,6 +1077,7 @@
     "127": "再创天地的救世主",
     "308": "生命的翁瓦克",
     "309": "繁星竞技场",
+    "314": "出云显世与高天神国",
     "316": "劫火莲灯铸炼宫",
     "317": "沉陆海域露莎卡",
     "319": "谧宁拾骨地",
@@ -802,8 +1085,11 @@
     "323": "永恒之地翁法罗斯",
     "21015": "决心如汗珠般闪耀",
     "21018": "舞！舞！舞！",
+    "21021": "等价交换",
+    "21044": "无边曼舞",
     "21046": "芳华待灼",
     "21056": "追逐风的时候",
+    "22000": "新手任务开始前",
     "23025": "梦应归于何处",
     "23040": "让告别，更美一些",
     "23042": "愿虹光永驻天空",
@@ -813,6 +1099,391 @@
     "24005": "记忆永不落幕"
   },
   "statuses": {
+    "crimson-knot": {
+      "id": 10013081,
+      "modifier": "MAvatar_Acheron_00_PassiveFlag01",
+      "nameHash": "9554348891276332183",
+      "descHash": "11572355851379256756",
+      "name": "集真赤",
+      "template": "被消去时，立即对敌方全体造成1次等同于黄泉<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>攻击力的雷属性伤害，每消去1层【集真赤】本次伤害倍率额外提高，最多提高至<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue01",
+        "MDF_PropertyValue02"
+      ],
+      "sources": [
+        "parameter:baseRatio",
+        "parameter:stackRatio"
+      ],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1308PassiveBuff.png"
+    },
+    "rainblade-resistance": {
+      "id": 10013082,
+      "modifier": "MAvatar_Acheron_00_AllDamageTypeResistance",
+      "nameHash": "14110243522366758146",
+      "descHash": "6992658485443417086",
+      "name": "全属性抗性降低",
+      "template": "全属性抗性降低<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>，持续至终结技结束。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "resistanceReduction"
+      ],
+      "type": "Debuff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffDamageResistanceElement.png"
+    },
+    "thunder-core": {
+      "id": 10013083,
+      "modifier": "MAvatar_Acheron_00_PointB3_DamageUp",
+      "nameHash": "17165357210690126153",
+      "descHash": "5012431778869034717",
+      "name": "雷心",
+      "template": "每层使造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，该效果最多叠加<color=#f29e38ff><unbreak>#2[i]</unbreak></color>层。",
+      "params": [
+        "MDF_PropertyValue",
+        "MDF_MaxLayer"
+      ],
+      "sources": [
+        "parameter:perStack",
+        "parameter:maxStacks"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "MAvatar_Lingsha_BreakDamageUp": {
+      "id": 10012222,
+      "modifier": "MAvatar_Lingsha_BreakDamageUp",
+      "nameHash": "6560516724389425359",
+      "descHash": "17154019406668838122",
+      "name": "醇醉",
+      "template": "受到的击破伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "parameter:breakVulnerability"
+      ],
+      "type": "Debuff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffDamageTypeTakenRatioBreakDamage.png"
+    },
+    "MAvatar_Lingsha_00_PointB3_CD": {
+      "id": 10012223,
+      "modifier": "MAvatar_Lingsha_00_PointB3_CD",
+      "nameHash": "10056706578544816464",
+      "descHash": "14283755369040923382",
+      "name": "遗爇",
+      "template": "行迹【遗爇】效果自动触发尚在冷却中。",
+      "params": [],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1222PassiveTreeCD.png"
+    },
+    "scorching-fetters": {
+      "id": 10015071,
+      "modifier": "G_MAvatar_MortenaxBlade_00_Debuff_ToEnemy",
+      "nameHash": "15496405102986313662",
+      "descHash": "3726040830309901987",
+      "name": "煞火缠身",
+      "template": "防御力降低<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>，受到的伤害提高<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue",
+        "MDF_PropertyValue2"
+      ],
+      "sources": [
+        "down:def",
+        "vulnerability"
+      ],
+      "type": "Debuff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1507Ultra01.png"
+    },
+    "boundless-wrath": {
+      "id": 10015072,
+      "modifier": "G_MAvatar_MortenaxBlade_00_Super",
+      "nameHash": "6810833401564611574",
+      "descHash": "6506165243406326631",
+      "name": "无量忿怒",
+      "template": "暴击率提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，暴击伤害提高<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>。",
+      "params": [
+        "#Skill03_P2_AddedCriticalChance",
+        "#Skill03_P3_AddedCriticalDamageRatio"
+      ],
+      "sources": [
+        "crit_rate",
+        "crit_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1507Ultra02.png"
+    },
+    "wrath-stats": {
+      "id": 10015073,
+      "modifier": "G_MAvatar_MortenaxBlade_00_PointB2",
+      "nameHash": "12479285311615425313",
+      "descHash": "16022157055654654303",
+      "name": "千锻魂",
+      "template": "受到的伤害降低<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，受到的治疗量提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue2",
+        "MDF_PropertyValue3"
+      ],
+      "sources": [
+        "reduction",
+        "heal_taken"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffDamageReduction.png"
+    },
+    "ten-directions": {
+      "id": 10015074,
+      "modifier": "MAvatar_MortenaxBlade_00_MazeSkill_DamageReduce",
+      "nameHash": "3815980046202384219",
+      "descHash": "18179343643746339505",
+      "name": "不坏身",
+      "template": "受到的伤害降低<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "#SkillMaze_P1_DamageReduce"
+      ],
+      "sources": [
+        "reduction"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffDamageReduction.png"
+    },
+    "wrath-aura": {
+      "id": 10015076,
+      "modifier": "G_MAvatar_MortenaxBlade_00_PointB3_DamageUp_Warlock_ToAllLT",
+      "nameHash": "3445202835517698988",
+      "descHash": "13975338296563312275",
+      "name": "万淬心",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，造成的终结技伤害额外提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue",
+        "MDF_PropertyValue2"
+      ],
+      "sources": [
+        "all_dmg",
+        "stored:ultimateBoost"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "wrath-aura/ally": {
+      "id": 10015078,
+      "modifier": "G_MAvatar_MortenaxBlade_00_PointB3_DamageUp_NoWarlock_ToOtherMember",
+      "nameHash": "17131006276025856395",
+      "descHash": "879197356495295152",
+      "name": "万淬心",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "wrath-aura/self": {
+      "id": 10015079,
+      "modifier": "G_MAvatar_MortenaxBlade_00_PointB3_DamageUp_NoWarlock_ToSelf",
+      "nameHash": "12422766911095723286",
+      "descHash": "5802437982232587802",
+      "name": "万淬心",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "taunt": {
+      "id": 30020010,
+      "modifier": "MCommon_CTRL_Taunt",
+      "nameHash": "3127014061225148865",
+      "descHash": "12386059842521199529",
+      "name": "嘲讽",
+      "template": "只能选择<color=#f29e38ff>%CasterName</color>为攻击目标。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonsterTaunted.png"
+    },
+    "black-blood": {
+      "id": 240140201,
+      "modifier": "Monster_W4_HearsePart_00_BlackBlood",
+      "nameHash": "10296601917480491560",
+      "descHash": "15685510453691621300",
+      "name": "受征服",
+      "template": "可回复的生命上限降低<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，通过攻击自身对应的【征服或被征服】，取回受到考验的魂灵。",
+      "params": [
+        "MDF_DirtyHPRatio"
+      ],
+      "sources": [
+        "hpRecoveryBlockedRatio"
+      ],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W4_Hearse_00_SoulOut.png"
+    },
+    "hearse-fear": {
+      "id": 240140203,
+      "modifier": "Monster_W4_Hearse_00_Sign",
+      "nameHash": "7841648472352987661",
+      "descHash": "7792010664124607611",
+      "name": "纷争赐的畏怖",
+      "template": "受到的伤害增加<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，通过消灭自身对应的【征服或被征服】解除该效果。",
+      "params": [
+        "MDF_DamageTakenUpRatio"
+      ],
+      "sources": [
+        "vulnerability"
+      ],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffDamageTakenRatio.png"
+    },
+    "chargingAction/claymore": {
+      "id": 240130101,
+      "modifier": "MModifier_Monster_W4_Claymore_00_Skill03_Aim",
+      "nameHash": "8683983344474959435",
+      "descHash": "11165870231559038199",
+      "name": "蓄力",
+      "template": "蓄力中，被击破时解除。",
+      "params": [],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUp.png"
+    },
+    "MMonster_Heaven_StoneShield": {
+      "id": 240130102,
+      "modifier": "MMonster_Heaven_StoneShield",
+      "nameHash": "12333787508029292747",
+      "descHash": "18123737050319335432",
+      "name": "战甲",
+      "template": "受到的伤害降低<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。受到攻击后减少1层【战甲】，减少到0层时，【战甲】被破坏，对自身造成大量虚数属性伤害，并使自身行动延后，使破坏【战甲】的我方单位恢复能量。【战甲】被破坏后，自身受到攻击时额外再受到少量虚数属性伤害。【战甲】在自身回合结束时恢复到最大层数。",
+      "params": [
+        "MDF_DamageResistance"
+      ],
+      "sources": [
+        "reduction"
+      ],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_Common_StoneShield.png"
+    },
+    "claymore-vulnerable": {
+      "id": 240130103,
+      "modifier": "MModifier_Monster_W4_Claymore_00_Skill04_DamageTakenUp",
+      "nameHash": "6353472360525635645",
+      "descHash": "10601239838428437511",
+      "name": "易伤",
+      "template": "受到的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_DamageTakenUpRatio"
+      ],
+      "sources": [
+        "vulnerability"
+      ],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffDamageTakenRatioElement.png"
+    },
+    "MCommon_Unstable": {
+      "id": 220020301,
+      "modifier": "MCommon_Unstable",
+      "nameHash": "654817541287752269",
+      "descHash": "2379177630730059459",
+      "name": "震荡",
+      "template": "受到攻击后，陷入【强烈震荡】状态，然后解除【震荡】状态。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffShake.png"
+    },
+    "MCommon_Shake": {
+      "id": 220020302,
+      "modifier": "MCommon_Shake",
+      "nameHash": "113781153431736796",
+      "descHash": "6401233759503959764",
+      "name": "强烈震荡",
+      "template": "行动延后，且一定回合内无法行动。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffUnStable.png"
+    },
+    "MMonster_W5_Eater_00_Skill02_Ate": {
+      "id": 250230201,
+      "modifier": "MMonster_W5_Eater_00_Skill02_Ate",
+      "nameHash": "8286378740819721036",
+      "descHash": "11138315051701253835",
+      "name": "吞噬",
+      "template": "可回复的生命上限降低<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>，<color=#f29e38ff><unbreak>#1[i]</unbreak></color>点攻击力被【%CasterName】夺取。",
+      "params": [
+        "MDF_LoseAttack",
+        "MDF_DirtyHPRatio"
+      ],
+      "sources": [
+        "loss:atk",
+        "hpRecoveryBlockedRatio"
+      ],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W5_Eater_00_Eater.png"
+    },
+    "MMonster_W5_Eater_00_Skill02_Eater": {
+      "id": 250230202,
+      "modifier": "MMonster_W5_Eater_00_Skill02_Eater",
+      "nameHash": "1256095240204758573",
+      "descHash": "17069381971265033140",
+      "name": "饱腹",
+      "template": "夺取<color=#f29e38ff><unbreak>#1[i]</unbreak></color>点攻击力，每次受到我方单位攻击后，使被自身施加【吞噬】状态的我方目标可回复的生命上限提高，并归还一定比例的攻击力。受到我方单位一定次数的攻击后、或弱点被击破时，解除自身施加的【吞噬】状态。",
+      "params": [
+        "MDF_Attack"
+      ],
+      "sources": [
+        "stored:stolen"
+      ],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W5_Eater_00_Eater.png"
+    },
+    "eater-reward": {
+      "id": 250230203,
+      "modifier": "MMonster_W5_Eater_00_Skill03_Attack",
+      "nameHash": "6180727782834364250",
+      "descHash": "16648701202786410926",
+      "name": "攻击提高",
+      "template": "攻击力提高<color=#f29e38ff><unbreak>#1[i]</unbreak></color>点。",
+      "params": [
+        "MDF_Attack"
+      ],
+      "sources": [
+        "atk"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W5_Eater_00_AttackUp.png"
+    },
+    "MCommon_DefenceRatioDown": {
+      "id": 30010006,
+      "modifier": "MCommon_DefenceRatioDown",
+      "nameHash": "7811373842686219234",
+      "descHash": "936761904777662320",
+      "name": "防御降低",
+      "template": "防御力降低<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "down:def"
+      ],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffDefenceDown.png"
+    },
     "attack-to-break": {
       "id": 100131012,
       "modifier": "MAvatar_Advanced_Sam_00_SkillTree03_BreakDamageAddedRatio_Sub",
