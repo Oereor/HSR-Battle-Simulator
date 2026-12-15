@@ -1,0 +1,2493 @@
+{
+  "upstreamCommit": "957e082a26122ad5a9f41d7b7746a363c7fcef25",
+  "textMapSha256": "d35c053373302d4afb0ad942710ffdf2758c84aa9f64992b5ba789c30ae3307a",
+  "tables": {
+    "AvatarStatusConfig": "6d757bf4a2bf9a55a55816a9f2ffbbec6a780ee3cab2912977f61de0595da9a9",
+    "AvatarStatusConfigLD": "caa893d9ccb944b7b42830def3f9f8931ba855aad168a8cd21bae7e0970401c6",
+    "MonsterStatusConfig": "6855075a17ee53478f3f52651b3fc2ef6fa9123b5e1a022b155300bea21ad404",
+    "StatusConfig": "70f1694e9b616a7bbd481b409cd63d40b93034c2f3b34e83bf665769e41788ef",
+    "StatusConfigLD": "17b589adab889d1f187f08e36e298e39594da361ff48fd0645c76dbf3e8c8dd0",
+    "EquipmentConfig": "c380d8e1b31c01bcb4ff1f7f782da1ad265ed58cc9458bf0fb8ca198e407c794",
+    "RelicSetConfig": "b07fd102a4835020ae4276f76c686398ee4ca14a3010d3853b4ad009be0f8ef5"
+  },
+  "profiles": {
+    "archer": {
+      "gameId": 1015,
+      "form": 0,
+      "name": "Archer",
+      "skills": {
+        "basic": {
+          "id": 101501,
+          "name": "干将•莫邪"
+        },
+        "skill": {
+          "id": 101502,
+          "name": "伪•螺旋剑"
+        },
+        "ultimate": {
+          "id": 101503,
+          "name": "无限剑制"
+        },
+        "talent": {
+          "id": 101504,
+          "name": "心眼（真）"
+        },
+        "normalAttack": {
+          "id": 101506,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 101507,
+          "name": "千里眼"
+        },
+        "end": {
+          "id": 101509,
+          "name": "结束"
+        }
+      }
+    },
+    "sparkle": {
+      "gameId": 1306,
+      "form": 1,
+      "name": "花火",
+      "skills": {
+        "basic": {
+          "id": 1130601,
+          "name": "独角戏"
+        },
+        "skill": {
+          "id": 1130602,
+          "name": "梦游鱼"
+        },
+        "ultimate": {
+          "id": 1130603,
+          "name": "一人千役"
+        },
+        "talent": {
+          "id": 1130604,
+          "name": "叙述性诡计"
+        },
+        "normalAttack": {
+          "id": 1130606,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 1130607,
+          "name": "不可靠叙事者"
+        }
+      }
+    },
+    "cerydra": {
+      "gameId": 1412,
+      "form": 0,
+      "name": "刻律德菈",
+      "skills": {
+        "basic": {
+          "id": 141201,
+          "name": "易位，兵贵神速"
+        },
+        "skill": {
+          "id": 141202,
+          "name": "升变，士皆可帅"
+        },
+        "ultimate": {
+          "id": 141203,
+          "name": "世事如棋，四步堪杀"
+        },
+        "talent": {
+          "id": 141204,
+          "name": "荣光属于凯撒"
+        },
+        "normalAttack": {
+          "id": 141206,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 141207,
+          "name": "先手优势"
+        }
+      }
+    },
+    "hyacine": {
+      "gameId": 1409,
+      "form": 0,
+      "name": "风堇",
+      "skills": {
+        "basic": {
+          "id": 140901,
+          "name": "当微风轻吻云沫"
+        },
+        "skill": {
+          "id": 140902,
+          "name": "爱在虹光洒落时"
+        },
+        "ultimate": {
+          "id": 140903,
+          "name": "飞入晨昏的我们"
+        },
+        "talent": {
+          "id": 140904,
+          "name": "疗愈世间的晨曦"
+        },
+        "normalAttack": {
+          "id": 140906,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 140907,
+          "name": "天气正好，万物可爱！"
+        }
+      }
+    },
+    "unicorn": {
+      "gameId": 402302001,
+      "name": "月夜天马",
+      "skills": {
+        "402302001": {
+          "id": 402302001,
+          "name": "创造月光"
+        },
+        "402302002": {
+          "id": 402302002,
+          "name": "三倍下弦月"
+        },
+        "402302003": {
+          "id": 402302003,
+          "name": "两倍上弦月"
+        },
+        "402302004": {
+          "id": 402302004,
+          "name": "六倍满月"
+        }
+      }
+    },
+    "griffin": {
+      "gameId": 402301001,
+      "name": "正阳狮鹫",
+      "skills": {
+        "402301001": {
+          "id": 402301001,
+          "name": "穿透黑暗"
+        },
+        "402301002": {
+          "id": 402301002,
+          "name": "降示黎明"
+        },
+        "402301003": {
+          "id": 402301003,
+          "name": "点亮未来"
+        },
+        "402301004": {
+          "id": 402301004,
+          "name": "赞美艾格勒"
+        }
+      }
+    },
+    "eagle": {
+      "gameId": 402201001,
+      "name": "流星铁鹰",
+      "skills": {
+        "402201001": {
+          "id": 402201001,
+          "name": "划破夜空"
+        },
+        "402201002": {
+          "id": 402201002,
+          "name": "如流星闪耀"
+        }
+      }
+    },
+    "castorice": {
+      "gameId": 1407,
+      "form": 0,
+      "name": "遐蝶",
+      "skills": {
+        "basic": {
+          "id": 140701,
+          "name": "哀悼，死海之涟漪"
+        },
+        "skill": {
+          "id": 140702,
+          "name": "缄默，幽蝶之轻抚"
+        },
+        "ultimate": {
+          "id": 140703,
+          "name": "亡喉怒哮，苏生之颂铃"
+        },
+        "talent": {
+          "id": 140704,
+          "name": "掌心淌过的荒芜"
+        },
+        "normalAttack": {
+          "id": 140706,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 140707,
+          "name": "悲鸣，赐死之先声"
+        },
+        "enhancedSkill": {
+          "id": 140709,
+          "name": "骸爪，冥龙之环拥"
+        }
+      }
+    },
+    "evernight": {
+      "gameId": 1413,
+      "form": 0,
+      "name": "长夜月",
+      "skills": {
+        "basic": {
+          "id": 141301,
+          "name": "从此岁月朦胧"
+        },
+        "skill": {
+          "id": 141302,
+          "name": "白昼悄然离去"
+        },
+        "ultimate": {
+          "id": 141303,
+          "name": "晚安，全世界无眠"
+        },
+        "talent": {
+          "id": 141304,
+          "name": "今夜与我同行"
+        },
+        "normalAttack": {
+          "id": 141306,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 141307,
+          "name": "愿有冷雨落下"
+        },
+        "enhancedSkill": {
+          "id": 141309,
+          "name": "白昼悄然离去"
+        }
+      }
+    },
+    "cyrene": {
+      "gameId": 1415,
+      "form": 0,
+      "name": "昔涟",
+      "skills": {
+        "basic": {
+          "id": 141501,
+          "name": "看，希望的起始！"
+        },
+        "skill": {
+          "id": 141502,
+          "name": "盛放吧，来世的乐土"
+        },
+        "ultimate": {
+          "id": 141503,
+          "name": "诗的「◦」誓约的「∞」"
+        },
+        "talent": {
+          "id": 141504,
+          "name": "众愿啊，汇流如歌"
+        },
+        "normalAttack": {
+          "id": 141519,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 141507,
+          "name": "西风尽头，宁谧永恒"
+        },
+        "enhancedBasic": {
+          "id": 141508,
+          "name": "向着爱与明天♪"
+        },
+        "enhancedUltimate": {
+          "id": 141514,
+          "name": "一如初见的重逢"
+        }
+      }
+    },
+    "netherwing": {
+      "gameId": 11407,
+      "name": "死龙•玻吕刻斯",
+      "skills": {
+        "1140701": {
+          "id": 1140701,
+          "name": "擘裂冥茫的爪痕"
+        },
+        "1140702": {
+          "id": 1140702,
+          "name": "燎尽黯泽的焰息"
+        },
+        "1140703": {
+          "id": 1140703,
+          "name": "月茧荫蔽的身躯"
+        },
+        "1140705": {
+          "id": 1140705,
+          "name": "震彻寂壤的怒啸"
+        },
+        "1140706": {
+          "id": 1140706,
+          "name": "灼掠幽墟的晦翼"
+        },
+        "1140710": {
+          "id": 1140710,
+          "name": "燎尽黯泽的焰息"
+        },
+        "1140711": {
+          "id": 1140711,
+          "name": "燎尽黯泽的焰息"
+        },
+        "1140712": {
+          "id": 1140712,
+          "name": "灼掠幽墟的晦翼"
+        }
+      }
+    },
+    "evey": {
+      "gameId": 11413,
+      "name": "长夜",
+      "skills": {
+        "1141301": {
+          "id": 1141301,
+          "name": "追忆，蹁跹，如雨"
+        },
+        "1141303": {
+          "id": 1141303,
+          "name": "孤独，浮游，漆黑"
+        },
+        "1141305": {
+          "id": 1141305,
+          "name": "与夜，形影，不离"
+        },
+        "1141306": {
+          "id": 1141306,
+          "name": "与你，再见，无期"
+        },
+        "1141307": {
+          "id": 1141307,
+          "name": "迷梦，流失，如露"
+        }
+      }
+    },
+    "ica": {
+      "gameId": 11409,
+      "name": "小伊卡",
+      "skills": {
+        "1140901": {
+          "id": 1140901,
+          "name": "乌云乌云快走开！"
+        },
+        "1140903": {
+          "id": 1140903,
+          "name": "牵起晴空的手"
+        },
+        "1140905": {
+          "id": 1140905,
+          "name": "展翼，奔向日辉"
+        },
+        "1140906": {
+          "id": 1140906,
+          "name": "坠落，然后飞翔"
+        }
+      }
+    },
+    "demiurge": {
+      "gameId": 11415,
+      "name": "德谬歌",
+      "skills": {
+        "1141501": {
+          "id": 1141501,
+          "name": "花与箭的舞曲"
+        },
+        "1141502": {
+          "id": 1141502,
+          "name": "此诗，献予一切生命"
+        },
+        "1141503": {
+          "id": 1141503,
+          "name": "等待，在所有的过去"
+        },
+        "1141505": {
+          "id": 1141505,
+          "name": "「你好，世界♪」"
+        },
+        "1141513": {
+          "id": 1141513,
+          "name": "献予「创世」之诗"
+        },
+        "1141514": {
+          "id": 1141514,
+          "name": "献予「浪漫」之诗"
+        },
+        "1141515": {
+          "id": 1141515,
+          "name": "献予「门径」之诗"
+        },
+        "1141516": {
+          "id": 1141516,
+          "name": "献予「纷争」之诗"
+        },
+        "1141517": {
+          "id": 1141517,
+          "name": "献予「生死」之诗"
+        },
+        "1141518": {
+          "id": 1141518,
+          "name": "献予「理性」之诗"
+        },
+        "1141519": {
+          "id": 1141519,
+          "name": "献予「天空」之诗"
+        },
+        "1141520": {
+          "id": 1141520,
+          "name": "献予「诡计」之诗"
+        },
+        "1141521": {
+          "id": 1141521,
+          "name": "献予「负世」之诗"
+        },
+        "1141522": {
+          "id": 1141522,
+          "name": "献予「海洋」之诗"
+        },
+        "1141523": {
+          "id": 1141523,
+          "name": "献予「律法」之诗"
+        },
+        "1141524": {
+          "id": 1141524,
+          "name": "献予「岁月」之诗"
+        },
+        "1141525": {
+          "id": 1141525,
+          "name": "献予「大地」之诗"
+        },
+        "1141526": {
+          "id": 1141526,
+          "name": "献予「真我」之诗"
+        }
+      }
+    },
+    "fallen": {
+      "gameId": 5034010,
+      "name": "堕神之血•亚婆离",
+      "skills": {
+        "503401001": {
+          "id": 503401001,
+          "name": "猎食标记"
+        },
+        "503401002": {
+          "id": 503401002,
+          "name": "饥饿的鸣响"
+        },
+        "503401003": {
+          "id": 503401003,
+          "name": "宏观生态系统"
+        },
+        "503401004": {
+          "id": 503401004,
+          "name": "万物于我之中"
+        },
+        "503401005": {
+          "id": 503401005,
+          "name": "集群连带应激"
+        },
+        "503401006": {
+          "id": 503401006,
+          "name": "兽瞳百相"
+        },
+        "503401007": {
+          "id": 503401007,
+          "name": "胎儿之梦"
+        },
+        "503401008": {
+          "id": 503401008,
+          "name": "血脑屏障"
+        }
+      }
+    },
+    "sprout": {
+      "gameId": 503201002,
+      "name": "狂兽的胚芽",
+      "skills": {
+        "503201001": {
+          "id": 503201001,
+          "name": "拔芽击仔"
+        },
+        "503201002": {
+          "id": 503201002,
+          "name": "前馈控制操纵"
+        }
+      }
+    },
+    "firefly": {
+      "gameId": 1310,
+      "form": 1,
+      "name": "流萤",
+      "skills": {
+        "basic": {
+          "id": 1131001,
+          "name": "指令-闪燃推进"
+        },
+        "skill": {
+          "id": 1131002,
+          "name": "指令-天火轰击"
+        },
+        "ultimate": {
+          "id": 1131003,
+          "name": "火萤Ⅳ型-完全燃烧"
+        },
+        "talent": {
+          "id": 1131004,
+          "name": "茧式源火中枢"
+        },
+        "normalAttack": {
+          "id": 1131006,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 1131007,
+          "name": "Δ指令-焦土陨击"
+        },
+        "enhancedBasic": {
+          "id": 1131008,
+          "name": "火萤Ⅳ型-底火斩击"
+        },
+        "enhancedSkill": {
+          "id": 1131009,
+          "name": "火萤Ⅳ型-死星过载"
+        }
+      }
+    },
+    "dahlia": {
+      "gameId": 1321,
+      "form": 0,
+      "name": "大丽花",
+      "skills": {
+        "basic": {
+          "id": 132101,
+          "name": "拨弄…记忆绽开裂隙"
+        },
+        "skill": {
+          "id": 132102,
+          "name": "舔舐…背叛伸出火舌"
+        },
+        "ultimate": {
+          "id": 132103,
+          "name": "沉溺…飞灰邀入墓床"
+        },
+        "talent": {
+          "id": 132104,
+          "name": "谁在害怕康士坦丝？"
+        },
+        "normalAttack": {
+          "id": 132106,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 132107,
+          "name": "心，是最好的坟茔"
+        }
+      }
+    },
+    "fugue": {
+      "gameId": 1225,
+      "form": 0,
+      "name": "忘归人",
+      "skills": {
+        "basic": {
+          "id": 122501,
+          "name": "焕焕辰尾"
+        },
+        "skill": {
+          "id": 122502,
+          "name": "有道祥见，衔书摇风"
+        },
+        "ultimate": {
+          "id": 122503,
+          "name": "阳极照世，离火满缀"
+        },
+        "talent": {
+          "id": 122504,
+          "name": "善盈后福，德气流布"
+        },
+        "normalAttack": {
+          "id": 122506,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 122507,
+          "name": "炤炤彻旷"
+        },
+        "enhancedBasic": {
+          "id": 122508,
+          "name": "冉冉方炽"
+        }
+      }
+    },
+    "harmony-trailblazer": {
+      "gameId": 8006,
+      "form": 0,
+      "name": "开拓者·同谐",
+      "skills": {
+        "basic": {
+          "id": 800601,
+          "name": "摇摆的礼仪"
+        },
+        "skill": {
+          "id": 800602,
+          "name": "中场馈赠的雨"
+        },
+        "ultimate": {
+          "id": 800603,
+          "name": "喧嚣的舞灯巡游"
+        },
+        "talent": {
+          "id": 800604,
+          "name": "全屏段的高空踏歌"
+        },
+        "normalAttack": {
+          "id": 800606,
+          "name": "攻击"
+        },
+        "technique": {
+          "id": 800607,
+          "name": "即刻！独奏团"
+        }
+      }
+    },
+    "rocker": {
+      "gameId": 5013010,
+      "name": "摇滚狂徒",
+      "skills": {
+        "501301001": {
+          "id": 501301001,
+          "name": "左扫弦！"
+        },
+        "501301002": {
+          "id": 501301002,
+          "name": "右扫弦！"
+        },
+        "501301003": {
+          "id": 501301003,
+          "name": "演出彩排"
+        },
+        "501301004": {
+          "id": 501301004,
+          "name": "摇滚时刻！"
+        },
+        "501301005": {
+          "id": 501301005,
+          "name": "燥起来吧！"
+        },
+        "501301006": {
+          "id": 501301006,
+          "name": "我为乐狂"
+        }
+      }
+    },
+    "black-griffin": {
+      "gameId": 4033030,
+      "name": "黑日狮鹫",
+      "skills": {
+        "403303001": {
+          "id": 403303001,
+          "name": "黑光透射"
+        },
+        "403303002": {
+          "id": 403303002,
+          "name": "永夜颁示"
+        },
+        "403303003": {
+          "id": 403303003,
+          "name": "日蚀预言"
+        },
+        "403303004": {
+          "id": 403303004,
+          "name": "热寂颂歌"
+        }
+      }
+    },
+    "black-archer": {
+      "gameId": 403205002,
+      "name": "黑日弓手",
+      "skills": {
+        "403205001": {
+          "id": 403205001,
+          "name": "恶潮飞矢"
+        },
+        "403205002": {
+          "id": 403205002,
+          "name": "末路既定"
+        }
+      }
+    },
+    "sam": {
+      "gameId": 3024030,
+      "name": "示死祸源：深魇蝗灾",
+      "skills": {
+        "302403001": {
+          "id": 302403001,
+          "name": "恶变鞘翅"
+        },
+        "302403002": {
+          "id": 302403002,
+          "name": "饕虐外肢"
+        },
+        "302403003": {
+          "id": 302403003,
+          "name": "侵掠，撕碎，进食"
+        },
+        "302403004": {
+          "id": 302403004,
+          "name": "分裂，腐化，吞吃"
+        },
+        "302403005": {
+          "id": 302403005,
+          "name": "荒潮到临，蝗灾示死"
+        },
+        "302403006": {
+          "id": 302403006,
+          "name": "原始饥饿"
+        },
+        "302403007": {
+          "id": 302403007,
+          "name": "旋覆甲壳"
+        },
+        "302403008": {
+          "id": 302403008,
+          "name": "共生，群集，噬咬"
+        },
+        "302403009": {
+          "id": 302403009,
+          "name": "诸界噩兆，蚀生虫鸣"
+        }
+      }
+    },
+    "sting": {
+      "gameId": 8022012,
+      "name": "幼蛰虫",
+      "skills": {
+        "802201201": {
+          "id": 802201201,
+          "name": "振翅"
+        },
+        "802201202": {
+          "id": 802201202,
+          "name": "次分裂"
+        },
+        "802201204": {
+          "id": 802201204,
+          "name": "蛰亡语"
+        }
+      }
+    }
+  },
+  "equipment": {
+    "108": "繁星璀璨的天才",
+    "118": "机心戏梦的钟表匠",
+    "119": "荡除蠹灾的铁骑",
+    "121": "重循苦旅的司铎",
+    "124": "哀歌覆国的诗人",
+    "125": "烈阳惊雷的女武神",
+    "127": "再创天地的救世主",
+    "308": "生命的翁瓦克",
+    "309": "繁星竞技场",
+    "316": "劫火莲灯铸炼宫",
+    "317": "沉陆海域露莎卡",
+    "319": "谧宁拾骨地",
+    "320": "渊思寂虑的巨树",
+    "323": "永恒之地翁法罗斯",
+    "21015": "决心如汗珠般闪耀",
+    "21018": "舞！舞！舞！",
+    "21046": "芳华待灼",
+    "21056": "追逐风的时候",
+    "23025": "梦应归于何处",
+    "23040": "让告别，更美一些",
+    "23042": "愿虹光永驻天空",
+    "23046": "理想燃烧的地狱",
+    "23049": "致长夜的星光",
+    "24003": "孤独的疗愈",
+    "24005": "记忆永不落幕"
+  },
+  "statuses": {
+    "attack-to-break": {
+      "id": 100131012,
+      "modifier": "MAvatar_Advanced_Sam_00_SkillTree03_BreakDamageAddedRatio_Sub",
+      "nameHash": "10401582570228603972",
+      "descHash": "11514299875535128906",
+      "name": "γ模组-过载核心",
+      "template": "击破特攻提高<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue2"
+      ],
+      "sources": [
+        "break_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffBreakDamage.png"
+    },
+    "fire-implant": {
+      "id": 10013109,
+      "modifier": "MAvatar_Advanced_Sam_00_Skill21_FireWeakType",
+      "nameHash": "9564556076051971834",
+      "descHash": "11288984035592367714",
+      "name": "额外火弱点",
+      "template": "被添加的额外火弱点。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffFoible.png"
+    },
+    "complete-combustion": {
+      "id": 10013107,
+      "modifier": "MAvatar_Advanced_Sam_00_PassiveSkill_RedMode",
+      "nameHash": "4146988055296088408",
+      "descHash": "6827281483818691313",
+      "name": "火萤Ⅳ型-完全燃烧",
+      "template": "施放强化普攻、强化战技时自身弱点击破效率提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>、使敌方目标受到装甲「萨姆」造成的击破伤害提高<color=#f29e38ff><unbreak>#4[f1]%</unbreak></color>。速度提高<color=#f29e38ff><unbreak>#2[i]</unbreak></color>点，效果抵抗提高<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>。",
+      "params": [
+        "MDF_FinalDamageUP",
+        "MDF_SpeedUP",
+        "MDF_StatusResistance",
+        "MDF_PropertyValue",
+        "MDF_PointB1_Times"
+      ],
+      "sources": [
+        "parameter:enhancedBreakEfficiency",
+        "spd",
+        "effect_res",
+        "parameter:enhancedBreakVulnerability"
+      ],
+      "type": "Other",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1310Ultra.png"
+    },
+    "harmony-share-recipient": {
+      "id": 10080061,
+      "modifier": "MAvatar_PlayerGirl_20_Rank04_BreakDamageBuff",
+      "nameHash": "4779384019049060477",
+      "descHash": "4288216323994486492",
+      "name": "袒护白鸽的冠冕",
+      "template": "击破特攻提高<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>。",
+      "params": [
+        "MDF_AddBreakDamageRatio"
+      ],
+      "sources": [
+        "break_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffBreakDamage.png"
+    },
+    "harmony-technique": {
+      "id": 10080063,
+      "modifier": "MAvatar_PlayerGirl_20_MazeSkill_Buff",
+      "nameHash": "14480586175613721475",
+      "descHash": "18258504442254576327",
+      "name": "即刻！独奏团",
+      "template": "击破特攻提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_BreakDamageAddedRatio"
+      ],
+      "sources": [
+        "break_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffBreakDamage.png"
+    },
+    "harmony-charge": {
+      "id": 10080064,
+      "modifier": "MAvatar_PlayerGirl_20_Rank02",
+      "nameHash": "13461255808202950431",
+      "descHash": "4593931266192727493",
+      "name": "越狱的跨洋彩虹",
+      "template": "能量恢复效率提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "sp_rate"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffSPRatioUp.png"
+    },
+    "backup-dancer": {
+      "id": 10080062,
+      "modifier": "MAvatar_PlayerGirl_20_SkillP01_ListenBreakDamage",
+      "nameHash": "17877726144722673476",
+      "descHash": "6158458448907916906",
+      "name": "伴舞",
+      "template": "击破特攻提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，并且攻击处于弱点击破状态下的敌方目标后，会将本次攻击的削韧值转化为1次超击破伤害。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "break_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon8005Ultra.png"
+    },
+    "dahlia-inspiration": {
+      "id": 10013214,
+      "modifier": "MAvatar_Constance_00_Tree01_Property",
+      "nameHash": "12998214899430433485",
+      "descHash": "3976406891176133722",
+      "name": "又一场葬礼",
+      "template": "击破特攻提高<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "break_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffBreakDamage.png"
+    },
+    "dahlia-zone": {
+      "id": 10013211,
+      "modifier": "MAvatar_Constance_00_Aura",
+      "nameHash": "16820351232685472862",
+      "descHash": "8151526227827758743",
+      "name": "舔舐…背叛伸出火舌",
+      "template": "弱点击破效率提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，敌方目标未处于弱点击破状态时承受的削韧值也能够转化为超击破伤害。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "parameter:breakEfficiency"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1321Aura.png"
+    },
+    "zone-permission": {
+      "id": 10013212,
+      "modifier": "MAvatar_Constance_00_Aura_OnEnemy",
+      "nameHash": "13340364502389738375",
+      "descHash": "15753528942057462367",
+      "name": "舔舐…背叛伸出火舌",
+      "template": "未处于弱点击破状态时承受的削韧值也能够转化为超击破伤害。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1321Aura.png"
+    },
+    "zone-efficiency": {
+      "id": 100132111,
+      "modifier": "MAvatar_Constance_00_Aura_OnTeam",
+      "nameHash": "706852592226057098",
+      "descHash": "1994909673171137370",
+      "name": "舔舐…背叛伸出火舌",
+      "template": "弱点击破效率提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "break_efficiency"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1321Aura.png"
+    },
+    "dahlia-dancer": {
+      "id": 10013218,
+      "modifier": "MAvatar_Constance_00_Dancer",
+      "nameHash": "3568811248042447613",
+      "descHash": "1838290995967606749",
+      "name": "共舞者",
+      "template": "攻击处于弱点击破状态的敌方目标后，会将本次攻击的削韧值转化为1次<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>的超击破伤害。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "parameter:superBreak"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1321Passive.png"
+    },
+    "dahlia-follow-up": {
+      "id": 10013213,
+      "modifier": "MAvatar_Constance_00_InsertCD",
+      "nameHash": "6198850644634203689",
+      "descHash": "4618912212943809764",
+      "name": "谁在害怕康士坦丝？",
+      "template": "天赋的追加攻击尚且无法触发。",
+      "params": [],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1321PassiveCD.png"
+    },
+    "implant-speed": {
+      "id": 10013216,
+      "modifier": "MAvatar_Constance_00_Tree03_Property",
+      "nameHash": "4388160427889729800",
+      "descHash": "10751040356539931204",
+      "name": "弃旧，恋新",
+      "template": "速度提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "ratio:spd"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffSpeedUp.png"
+    },
+    "wither": {
+      "id": 10013215,
+      "modifier": "MAvatar_Constance_00_Ultra_Weakness",
+      "nameHash": "1582337628987353631",
+      "descHash": "5150882797229845495",
+      "name": "败谢",
+      "template": "防御力降低<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，被添加所有【共舞者】属性的弱点。",
+      "params": [
+        "MDF_PropertyRatio",
+        "MDF_PropertyRatio2"
+      ],
+      "sources": [
+        "down:def"
+      ],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1321Ultra.png"
+    },
+    "fugue-defense": {
+      "id": 10012251,
+      "modifier": "MAvatar_Fugue_00_DefenceDown",
+      "nameHash": "3088717663497483029",
+      "descHash": "10603100652999198631",
+      "name": "有道祥见，衔书摇风",
+      "template": "防御力降低<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_DefenceDownRatio"
+      ],
+      "sources": [
+        "down:def"
+      ],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffDefenceDown.png"
+    },
+    "fugue-prayer": {
+      "id": 10012252,
+      "modifier": "MAvatar_Fugue_00_BPSkill",
+      "nameHash": "4516752891596994448",
+      "descHash": "3804034566332698638",
+      "name": "狐祈",
+      "template": "击破特攻提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。攻击没有对应属性弱点的敌人也能削减韧性，效果等同于原削韧值的<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>，无法与其他无视弱点属性削韧效果叠加。",
+      "params": [
+        "MDF_BreakDamageAdd",
+        "MDF_PropertyRatio"
+      ],
+      "sources": [
+        "break_dmg",
+        "ignoreWeakness"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1225BP01.png"
+    },
+    "fugue-scorching": {
+      "id": 10012253,
+      "modifier": "MAvatar_Fugue_00_BPSkillBuffListen",
+      "nameHash": "8669917050835869208",
+      "descHash": "2205239506776634607",
+      "name": "炽灼",
+      "template": "普攻【焕焕辰尾】强化为能造成扩散伤害的【冉冉方炽】。持有【狐祈】的我方目标每次施放攻击时，忘归人有<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>的基础概率使受到攻击的敌方目标防御力降低<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>，持续<color=#f29e38ff><unbreak>#3[i]</unbreak></color>回合。",
+      "params": [
+        "MDF_Chance",
+        "MDF_DefenceDownRatio",
+        "MDF_LifeTime"
+      ],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1225BP02.png"
+    },
+    "fugue-b2": {
+      "id": 10012258,
+      "modifier": "MAvatar_Fugue_00_PointB2_Sub",
+      "nameHash": "6940145173981075988",
+      "descHash": "8772217984571550736",
+      "name": "涂山玄设",
+      "template": "击破特攻提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyRatio_BreakDamageSelf"
+      ],
+      "sources": [
+        "break_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffBreakDamage.png"
+    },
+    "fugue-break-effect": {
+      "id": 10012259,
+      "modifier": "MAvatar_Fugue_00_PointB3_Sub",
+      "nameHash": "17618384281303227385",
+      "descHash": "13849610704380621972",
+      "name": "玑星太素",
+      "template": "每层使击破特攻提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，该效果最多叠加<color=#f29e38ff><unbreak>#2[i]</unbreak></color>层。",
+      "params": [
+        "MDF_BreakDamageAdd",
+        "#SkillTree_PointB3_P3_Layer"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffBreakDamage.png"
+    },
+    "guardian": {
+      "id": 10010152,
+      "modifier": "MAvatar_Archer_00_SkillTree03_CriticalDMG",
+      "nameHash": "2974856307354096525",
+      "descHash": "18348142449541348500",
+      "name": "守护者",
+      "template": "暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "crit_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffCriticalDamage.png"
+    },
+    "nocturne": {
+      "id": 100130612,
+      "modifier": "MAvatar_Advanced_Sparkle_Tree03",
+      "nameHash": "18320795346939256383",
+      "descHash": "13775246296348753742",
+      "name": "夜想曲",
+      "template": "攻击力提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue3"
+      ],
+      "sources": [
+        "ratio:atk"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUp.png"
+    },
+    "dreamfish": {
+      "id": 10013068,
+      "modifier": "Mavatar_Advanced_Sparkle_Skill02_CritDmgAddedRatio02",
+      "nameHash": "31556994455590171",
+      "descHash": "10723644564226678436",
+      "name": "梦游鱼",
+      "template": "暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue2",
+        "MDF_ElationRatio"
+      ],
+      "sources": [
+        "crit_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffCriticalDamage.png"
+    },
+    "illusion": {
+      "id": 100130615,
+      "modifier": "MAvatar_Advanced_Sparkle_PassiveSkill_Halo",
+      "nameHash": "10043698958152295986",
+      "descHash": "11150690513419757196",
+      "name": "幻相",
+      "template": "使敌方全体受到的伤害提高。",
+      "params": [],
+      "sources": [],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffDamageTakenRatioElement.png"
+    },
+    "illusion/recipient": {
+      "id": 100130611,
+      "modifier": "MAvatar_Advanced_Sparkle_PassiveSkill_AllDamageAddedRatio02",
+      "nameHash": "9564031345057518743",
+      "descHash": "14169293869593981418",
+      "name": "易伤",
+      "template": "受到的伤害提高<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue",
+        "MDF_DefenceAddedRatio2"
+      ],
+      "sources": [],
+      "type": "Debuff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffDamageTakenRatioElement.png"
+    },
+    "cipher": {
+      "id": 10013069,
+      "modifier": "MAvatar_Advanced_Sparkle_Skill03_PowerUp",
+      "nameHash": "1435047729401186908",
+      "descHash": "7954857306963889723",
+      "name": "谜诡",
+      "template": "触发花火天赋的易伤效果每层额外提高<color=#f29e38ff><unbreak>#2[f2]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue2",
+        "MDF_PropertyValue"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1306Ultra.png"
+    },
+    "military-merit": {
+      "id": 10014121,
+      "modifier": "MAvatar_Cerydra_00_Skill02_Target_Lv1",
+      "nameHash": "15554904513800078027",
+      "descHash": "1781234131807516080",
+      "name": "军功",
+      "template": "攻击力提高<color=#f29e38ff><unbreak>#1[i]</unbreak></color>点。施放攻击后刻律德菈额外造成1次附加伤害，剩余可触发次数为<color=#f29e38ff><unbreak>#2[i]</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue",
+        "DV_PursuedDamage_LimitCount"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1412Passive01.png"
+    },
+    "peerage": {
+      "id": 10014122,
+      "modifier": "MAvatar_Cerydra_00_Skill02_Target_Lv2",
+      "nameHash": "17924428896334939004",
+      "descHash": "13939424369342723435",
+      "name": "爵位",
+      "template": "攻击力提高<color=#f29e38ff><unbreak>#1[i]</unbreak></color>点，造成的战技伤害的暴击伤害提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>、全属性抗性穿透提高<color=#f29e38ff><unbreak>#3[f1]%</unbreak></color>。施放攻击后刻律德菈额外造成1次附加伤害，剩余可触发次数为<color=#f29e38ff><unbreak>#4[i]</unbreak></color>。对敌方目标施放战技时触发奇袭。",
+      "params": [
+        "MDF_PropertyValue",
+        "MDF_PropertyValue2",
+        "MDF_PropertyValue3",
+        "DV_PursuedDamage_LimitCount"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1412Passive02.png"
+    },
+    "advent": {
+      "id": 10014123,
+      "modifier": "MAvatar_Cerydra_00_PointB1_CriticalDamageAddedRatio_Sub",
+      "nameHash": "5313317156058519666",
+      "descHash": "11900801646023601767",
+      "name": "来者",
+      "template": "暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue2"
+      ],
+      "sources": [
+        "crit_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffCriticalDamage.png"
+    },
+    "conqueror": {
+      "id": 10014124,
+      "modifier": "MAvatar_Cerydra_00_PointB3",
+      "nameHash": "2349944017136951877",
+      "descHash": "13289506502474798255",
+      "name": "征服者",
+      "template": "速度提高<color=#f29e38ff><unbreak>#1[i]</unbreak></color>点。",
+      "params": [
+        "#SkillTree_PointB3_P2_Value"
+      ],
+      "sources": [
+        "spd"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffSpeedUp.png"
+    },
+    "sunny-day": {
+      "id": 10014099,
+      "modifier": "MAvatar_Hyacine_00_Maze_AddMaxHp",
+      "nameHash": "5026930126450103364",
+      "descHash": "5161512145118758894",
+      "name": "天气正好，万物可爱！",
+      "template": "生命上限提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "_MaxHPAdd"
+      ],
+      "sources": [
+        "ratio:hp"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffHPBoost.png"
+    },
+    "after-rain-hp": {
+      "id": 10014092,
+      "modifier": "MAvatar_Hyacine_Skill03_MaxHP_Grow",
+      "nameHash": "7609210893943828420",
+      "descHash": "12084229341117465598",
+      "name": "雨过天晴",
+      "template": "生命上限提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>+<color=#f29e38ff><unbreak>#2[i]</unbreak></color>点。",
+      "params": [
+        "MDF_PropertyValue",
+        "MDF_MaxHPValue"
+      ],
+      "sources": [
+        "ratio:hp",
+        "hp"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1409Ultra.png"
+    },
+    "storm-lull": {
+      "id": 10014094,
+      "modifier": "MAvatar_Hyacine_00_PointB3_Effect",
+      "nameHash": "14690593849618785703",
+      "descHash": "3533086763292301811",
+      "name": "暴风停歇",
+      "template": "生命上限提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，治疗量提高<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。",
+      "params": [
+        "_MaxHPAdd",
+        "_HealHPRatioAdd",
+        "_MaxCritDmgAdd"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffHPBoost.png"
+    },
+    "dawn-healing": {
+      "id": 10014095,
+      "modifier": "MAvatar_Hyacine_00_Passive_Effect",
+      "nameHash": "9147077399288815107",
+      "descHash": "2359049875794544864",
+      "name": "疗愈世间的晨曦",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_DamageAddRatioTotal"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "garden": {
+      "id": 10014096,
+      "modifier": "MServant_HyacineServant_00_Rank02SpeedUp",
+      "nameHash": "11777664922682058000",
+      "descHash": "157895552753292820",
+      "name": "请来我的庭院坐坐",
+      "template": "速度提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_SpeedUpRatio"
+      ],
+      "sources": [
+        "ratio:spd"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffSpeedUp.png"
+    },
+    "netherworld-resistance": {
+      "id": 10014071,
+      "modifier": "MAvatar_Castorice_00_Skill03_AllDamageTypeResistance",
+      "nameHash": "4836710601935121645",
+      "descHash": "13063588089122944390",
+      "name": "全属性抗性降低",
+      "template": "全属性抗性降低<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>，持续至境界结束。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "resistanceReduction"
+      ],
+      "type": "Debuff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffDamageResistanceElement.png"
+    },
+    "desolation": {
+      "id": 10014072,
+      "modifier": "MAvatar_Castorice_00_Passive_AllDamageTypeAddedRatio",
+      "nameHash": "9409605932218267839",
+      "descHash": "12021184379542963900",
+      "name": "伤害提高",
+      "template": "每层使造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，该效果最多叠加<color=#f29e38ff><unbreak>#2[i]</unbreak></color>层。",
+      "params": [
+        "MDF_PropertyValue",
+        "MDF_MaxLayer"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "netherwing-torch-speed": {
+      "id": 10014073,
+      "modifier": "MServant_Castorice_SpeedRatio",
+      "nameHash": "7318866530561676075",
+      "descHash": "6652650412246640050",
+      "name": "倒置的火炬",
+      "template": "速度提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "ratio:spd"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffSpeedUp.png"
+    },
+    "netherwing-breath-damage": {
+      "id": 10014074,
+      "modifier": "MAvatar_Castorice_00_PointB3_AllDamageTypeAddedRatio",
+      "nameHash": "277322173688423371",
+      "descHash": "14616274680193498098",
+      "name": "西风的驻足",
+      "template": "每层使造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，持续至本回合结束。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "netherwing-war-cry": {
+      "id": 10014077,
+      "modifier": "MServant_CastoriceServant_00_AllDamageTypeAddedRatio",
+      "nameHash": "14349221304075185536",
+      "descHash": "10493312563799436162",
+      "name": "震彻寂壤的怒啸",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "evernight-hp-crit": {
+      "id": 10014134,
+      "modifier": "MAvatar_Evernight_00_Passive_Buff",
+      "nameHash": "7254930704312484009",
+      "descHash": "8765941325511423659",
+      "name": "今夜与我同行",
+      "template": "暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "crit_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffCriticalDamage.png"
+    },
+    "evernight-rank-2-crit": {
+      "id": 100141315,
+      "modifier": "MAvatar_Evernight_00_Rank02_Crit",
+      "nameHash": "1605350803708451435",
+      "descHash": "17880866449973701806",
+      "name": "听，沉眠中的呓语",
+      "template": "暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "crit_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffCriticalDamage.png"
+    },
+    "evernight-trace-crit": {
+      "id": 10014138,
+      "modifier": "MAvatar_Evernight_00_PointB1_Crit",
+      "nameHash": "2242622001175763006",
+      "descHash": "4624555492966023302",
+      "name": "天黑黑，月寂寂",
+      "template": "暴击率提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "crit_rate"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffCritical.png"
+    },
+    "evernight-trace-hp-crit": {
+      "id": 100141313,
+      "modifier": "MAvatar_Evernight_00_PointB1_Buff",
+      "nameHash": "1009568125312224875",
+      "descHash": "7062856778705285876",
+      "name": "天黑黑，月寂寂",
+      "template": "暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "crit_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffCriticalDamage.png"
+    },
+    "evernight-farewell": {
+      "id": 100141312,
+      "modifier": "MServant_EvernightServant_00_DeathRattle_Speed",
+      "nameHash": "6799271776670574455",
+      "descHash": "1932768475870568756",
+      "name": "与你，再见，无期",
+      "template": "速度提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_Show"
+      ],
+      "sources": [
+        "ratio:spd"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffSpeedUp.png"
+    },
+    "evernight-ultimate": {
+      "id": 10014133,
+      "modifier": "MAvatar_Evernight_00_UltraMode",
+      "nameHash": "7583963676686641851",
+      "descHash": "17869782075605373030",
+      "name": "至暗之谜",
+      "template": "自身和忆灵免疫控制类负面状态，造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1413Ultra.png"
+    },
+    "evernight-ultimate/recipient": {
+      "id": 100141311,
+      "modifier": "MAvatar_Evernight_00_UltraMode_Debuff",
+      "nameHash": "15609790444683458967",
+      "descHash": "2853903098439694562",
+      "name": "至暗之谜",
+      "template": "受到的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "vulnerability"
+      ],
+      "type": "Debuff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1413Ultra.png"
+    },
+    "evernight-shared-crit": {
+      "id": 10014132,
+      "modifier": "MAvatar_Evernight_00_Skill02_Buff_Buff",
+      "nameHash": "14877036251225216155",
+      "descHash": "1501422530958275825",
+      "name": "白昼悄然离去",
+      "template": "暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffCriticalDamage.png"
+    },
+    "evey-damage-aura": {
+      "id": 10014131,
+      "modifier": "MServant_EvernightServant_00_PassiveBuff",
+      "nameHash": "15931227366889080837",
+      "descHash": "16110558999250513897",
+      "name": "孤独，浮游，漆黑",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "cyrene/field": {
+      "id": 100141531,
+      "modifier": "MAvatar_Cyrene_00_Skill02_Buff_Main",
+      "nameHash": "7094261549275031020",
+      "descHash": "2041056268155080051",
+      "name": "盛放吧，来世的乐土",
+      "template": "每造成1次伤害，都会再额外造成1次等同于原伤害<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>的真实伤害。",
+      "params": [
+        "MDF_BasicDamagePercentage"
+      ],
+      "sources": [
+        "stored:trueDamage"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1415Skill02.png"
+    },
+    "cyrene/future": {
+      "id": 100141513,
+      "modifier": "MAvatar_Cyrene_00_Passive_Teamate",
+      "nameHash": "13820305348273678643",
+      "descHash": "13429595213600606497",
+      "name": "未来",
+      "template": "行动时使昔涟获得【追忆】。",
+      "params": [],
+      "sources": [],
+      "type": "Other",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1415Passive3.png"
+    },
+    "cyrene/ripples": {
+      "id": 10014152,
+      "modifier": "MAvatar_Cyrene_00_Skill03",
+      "nameHash": "9394780027689814988",
+      "descHash": "14598918348669887695",
+      "name": "往昔的涟漪",
+      "template": "普攻替换为强化普攻，战技的结界效果没有持续时间，自身和德谬歌的暴击率提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "#Skill03_P3_CritChance"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1415Skill03.png"
+    },
+    "cyrene/talent-damage": {
+      "id": 10014153,
+      "modifier": "MAvatar_Cyrene_00_Passive_Sub",
+      "nameHash": "11338771082223299564",
+      "descHash": "6954837359660866727",
+      "name": "众愿啊，汇流如歌",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>。",
+      "params": [
+        "MDF_DamageIncrease"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "cyrene/triad-damage": {
+      "id": 100141529,
+      "modifier": "MAvatar_Cyrene_00_PointB3_Sub3",
+      "nameHash": "13783255887179376306",
+      "descHash": "1657503388355143584",
+      "name": "三相的因果",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_DamageIncrease"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "cyrene/gift": {
+      "id": 100141527,
+      "modifier": "MServant_CyreneServant_00_AmazingBuff_Normal",
+      "nameHash": "17379776991971406422",
+      "descHash": "6086502068663829791",
+      "name": "此诗，献予一切生命",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_IncreaseRatio"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "cyrene/gift/servant": {
+      "id": 100141540,
+      "modifier": "MServant_CyreneServant_00_AmazingBuff_Normal_Sub",
+      "nameHash": "13292816295621953223",
+      "descHash": "6938129131537817822",
+      "name": "此诗，献予一切生命",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "cyrene/castorice-poem": {
+      "id": 10014156,
+      "modifier": "MServant_CyreneServant_00_AmazingBuff_Castorice",
+      "nameHash": "1511380730513038390",
+      "descHash": "14946828950979098309",
+      "name": "献予「生死」之诗",
+      "template": "遐蝶的新蕊可以溢出至<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，召唤死龙时会消耗所有溢出【新蕊】，基于消耗的溢出值，使本次召唤的死龙触发天赋【灼掠幽墟的晦翼】的技能效果时造成的伤害倍率提高。",
+      "params": [
+        "MDF_MaxEnergy",
+        "MDF_SuicideRatioBase",
+        "MDF_EnergyRatio"
+      ],
+      "sources": [
+        "stored:capRatio"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1415Servantskil.png"
+    },
+    "cyrene/evernight-poem": {
+      "id": 100141519,
+      "modifier": "MServant_CyreneServant_00_AmazingBuff_Evernight",
+      "nameHash": "16091223790557402881",
+      "descHash": "13905905416764058432",
+      "name": "献予「岁月」之诗",
+      "template": "「长夜」施放忆灵技【迷梦，流失，如露】时造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，长夜月施放战技/终结技后，额外获得<color=#f29e38ff><unbreak>#2[i]</unbreak></color>点【忆质】。",
+      "params": [
+        "MDF_EverNightRatio",
+        "MDF_ExtraPoint"
+      ],
+      "sources": [
+        "stored:servantDamage",
+        "stored:memoria"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1415Servantskil.png"
+    },
+    "cyrene/sky-poem": {
+      "id": 10014155,
+      "modifier": "MServant_CyreneServant_00_AmazingBuff_Hyacine",
+      "nameHash": "17785641660397062124",
+      "descHash": "5943790019529126162",
+      "name": "献予「天空」之诗",
+      "template": "风堇的治疗数值计入小伊卡忆灵技的累计治疗数值额外提高，提高数值等同于本次治疗数值的<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。风堇施放战技/终结技后，消耗1层【献予「天空」之诗】。",
+      "params": [
+        "MDF_HyacineRatio"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/Avatar/Icon1415Servantskil.png"
+    },
+    "set/316/2": {
+      "id": 5531611,
+      "modifier": "MRelic_316_Sub",
+      "nameHash": "1014417337382442394",
+      "descHash": "13654514533995056603",
+      "name": "劫火莲灯铸炼宫",
+      "template": "击破特攻提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "#SkillRelic_316_2_P2_BreakDamageAddedRatio"
+      ],
+      "sources": [
+        "break_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffBreakDamage.png"
+    },
+    "set/118/4": {
+      "id": 5511811,
+      "modifier": "MRelic_118_Sub",
+      "nameHash": "17972974648884783051",
+      "descHash": "12092861596021457269",
+      "name": "机心戏梦的钟表匠",
+      "template": "击破特攻提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "#SkillRelic_118_4_P1_BreakDamageAddedRatio"
+      ],
+      "sources": [
+        "break_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffBreakDamage.png"
+    },
+    "MEquip_21015_Sub": {
+      "id": 40210151,
+      "modifier": "MEquip_21015_Sub",
+      "nameHash": "13353696381709926447",
+      "descHash": "14208789096037162156",
+      "name": "攻陷",
+      "template": "防御力降低<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "#SkillEquip_P2_DefenceDown"
+      ],
+      "sources": [
+        "down:def"
+      ],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffDefenceDown.png"
+    },
+    "MEquip_23025_Sub": {
+      "id": 40230251,
+      "modifier": "MEquip_23025_Sub",
+      "nameHash": "15232875218941722524",
+      "descHash": "3856136094863401016",
+      "name": "溃败",
+      "template": "受到装备者造成的击破伤害提高<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>，速度降低<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>。",
+      "params": [
+        "#SkillEquip_P2_BreakDamageAddedRatio",
+        "#SkillEquip_P3_SpeedDownRatio"
+      ],
+      "sources": [
+        "parameter:breakVulnerability",
+        "down:spd"
+      ],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffDamageTakenRatioElement.png"
+    },
+    "MEquip_EquipUnique_BreakExrtaAddedRatio": {
+      "id": 40210561,
+      "modifier": "MEquip_21056_Sub",
+      "nameHash": "7245168704253546699",
+      "descHash": "7715891449328775680",
+      "name": "击破伤害提高",
+      "template": "造成的击破伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "break_boost"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffBreakDamage.png"
+    },
+    "cone/24003": {
+      "id": 40240031,
+      "modifier": "MEquip_24003_DotDamageAddedRatio",
+      "nameHash": "16270873454306133549",
+      "descHash": "14100081595147419250",
+      "name": "持续伤害提高",
+      "template": "造成的持续伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>",
+      "params": [
+        "#SkillEquip_P2_DotDamageAddedRatio"
+      ],
+      "sources": [
+        "parameter:dotBoost"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffDotDamageAddedRatio.png"
+    },
+    "ideal-opening": {
+      "id": 40230461,
+      "modifier": "MEquip_23046_Buff",
+      "nameHash": "2242257946755388028",
+      "descHash": "5087028699595721046",
+      "name": "赤原猎兵",
+      "template": "攻击力提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "ratio:atk"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUp.png"
+    },
+    "ideal-skill": {
+      "id": 40230462,
+      "modifier": "MEquip_23046_Buff02",
+      "nameHash": "6385155815453143057",
+      "descHash": "15326571357398159424",
+      "name": "赤原猎兵",
+      "template": "每层使攻击力提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，该效果最多叠加<color=#f29e38ff><unbreak>#2[i]</unbreak></color>层。",
+      "params": [
+        "MDF_PropertyValue",
+        "#SkillEquip_P5_MaxLayer"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUp.png"
+    },
+    "cone-vulnerability": {
+      "id": 4023042,
+      "modifier": "MEquip_23042_AllDamageTypeTakenRatio",
+      "nameHash": "11251155270374724131",
+      "descHash": "1412976241762102109",
+      "name": "包容",
+      "template": "受到的伤害提高<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "vulnerability"
+      ],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffDamageTakenRatioElement.png"
+    },
+    "bloom": {
+      "id": 40210461,
+      "modifier": "MEquip_21046_Buff",
+      "nameHash": "18281620170577675303",
+      "descHash": "13367390969254675274",
+      "name": "暴击伤害提高",
+      "template": "暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "#SkillEquip_P2_CriticalDamageBase"
+      ],
+      "sources": [
+        "crit_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffCriticalDamage.png"
+    },
+    "netherbloom": {
+      "id": 40230401,
+      "modifier": "MEquip_23040_Main02",
+      "nameHash": "4597061965155423531",
+      "descHash": "15339961342760094849",
+      "name": "冥花",
+      "template": "造成伤害时，无视目标<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>的防御力。",
+      "params": [
+        "MDF_DefenceAddedRatio"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffIgnoreDefence.png"
+    },
+    "nightfall": {
+      "id": 40230493,
+      "modifier": "MEquip_23049_Sub2",
+      "nameHash": "300375095621730183",
+      "descHash": "10147093263232326793",
+      "name": "未眠",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_Show"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "nightfall-servant": {
+      "id": 40230493,
+      "modifier": "MEquip_23049_Sub2",
+      "nameHash": "300375095621730183",
+      "descHash": "10147093263232326793",
+      "name": "未眠",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_Show"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "memory": {
+      "id": 40240051,
+      "modifier": "MEquip_24005_Sub",
+      "nameHash": "15244538345161265632",
+      "descHash": "12562320130439916590",
+      "name": "伤害提高",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "#SkillEquip_P2_DamageAddedRatio"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "priest": {
+      "id": 5512111,
+      "modifier": "MRelic_121_Sub",
+      "nameHash": "330353634092238405",
+      "descHash": "4036025394747027622",
+      "name": "重循苦旅的司铎",
+      "template": "每层使暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，该效果最多叠加<color=#f29e38ff><unbreak>#2[i]</unbreak></color>层。",
+      "params": [
+        "#SkillRelic_121_4_P1_CriticalDamage",
+        "#SkillRelic_121_4_P3_MaxLayer"
+      ],
+      "sources": [],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffCriticalDamage.png"
+    },
+    "poet": {
+      "id": 5512411,
+      "modifier": "MRelic_124_Sub",
+      "nameHash": "2207530356801946062",
+      "descHash": "800532548346556798",
+      "name": "哀歌覆国的诗人",
+      "template": "暴击率提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_PropertyValue"
+      ],
+      "sources": [
+        "crit_rate"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffCritical.png"
+    },
+    "lushaka": {
+      "id": 5531711,
+      "modifier": "MRelic_317_Sub",
+      "nameHash": "7170505373949801238",
+      "descHash": "7587983026021481255",
+      "name": "沉陆海域露莎卡",
+      "template": "攻击力提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "#SkillRelic_317_2_P2_AttackAddedRatio"
+      ],
+      "sources": [
+        "ratio:atk"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUp.png"
+    },
+    "rainfall": {
+      "id": 5512511,
+      "modifier": "MRelic_125_Buff",
+      "nameHash": "8877751647958053429",
+      "descHash": "9608661300946963961",
+      "name": "甘霖",
+      "template": "速度提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "SkillRelic_125_4_P1_SpeedAddRatio"
+      ],
+      "sources": [
+        "ratio:spd"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffSpeedUp.png"
+    },
+    "rainfall-crit": {
+      "id": 5512512,
+      "modifier": "MRelic_125_Buff2",
+      "nameHash": "8412649030154743592",
+      "descHash": "6414583357767106655",
+      "name": "烈阳惊雷的女武神",
+      "template": "暴击伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "SkillRelic_125_4_P2_DamageAddRatio"
+      ],
+      "sources": [
+        "crit_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffCriticalDamage.png"
+    },
+    "deliverer": {
+      "id": 5512711,
+      "modifier": "MRelic_127_Sub3",
+      "nameHash": "18009978048462610706",
+      "descHash": "15210869207262672979",
+      "name": "再创天地的救世主",
+      "template": "生命上限提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "#SkillRelic_127_4_P1_HPAddedRatio"
+      ],
+      "sources": [
+        "ratio:hp"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffHPBoost.png"
+    },
+    "deliverer-hp": {
+      "id": 5512711,
+      "modifier": "MRelic_127_Sub3",
+      "nameHash": "18009978048462610706",
+      "descHash": "15210869207262672979",
+      "name": "再创天地的救世主",
+      "template": "生命上限提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "#SkillRelic_127_4_P1_HPAddedRatio"
+      ],
+      "sources": [
+        "ratio:hp"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffHPBoost.png"
+    },
+    "deliverer-damage": {
+      "id": 5512712,
+      "modifier": "MRelic_127_Sub4",
+      "nameHash": "2975598006529643939",
+      "descHash": "14114073362992039671",
+      "name": "再创天地的救世主",
+      "template": "造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "#SkillRelic_127_4_P2_DamageAddRatio"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "garden-323-spd": {
+      "id": 5532311,
+      "modifier": "MRelic_323_Sub3",
+      "nameHash": "15851384217973447561",
+      "descHash": "5681463873011605780",
+      "name": "永恒之地翁法罗斯",
+      "template": "速度提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "#SkillRelic_323_2_P2_SpeedAddRatio"
+      ],
+      "sources": [
+        "ratio:spd"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffSpeedUp.png"
+    },
+    "enemy-charge/griffin": {
+      "id": 240230102,
+      "modifier": "MMonster_W4_Griffin_SignOnAvatar",
+      "nameHash": "11578283275977106279",
+      "descHash": "5267987833813312935",
+      "name": "锁定",
+      "template": "被<color=#f29e38ff>%CasterName</color>锁定为攻击目标。",
+      "params": [],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonsterSign.png"
+    },
+    "enemy-charge/unicorn": {
+      "id": 240230202,
+      "modifier": "MMonster_W4_Unicorn_00_SignOnAvatar",
+      "nameHash": "1614586913679287787",
+      "descHash": "259582319600547894",
+      "name": "锁定",
+      "template": "被<color=#f29e38ff>%CasterName</color>锁定为攻击目标。",
+      "params": [],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonsterSign.png"
+    },
+    "eagle-brand": {
+      "id": 240230101,
+      "modifier": "MMonster_W4_Griffin_00_Debuff_Mark",
+      "nameHash": "3997229079442422243",
+      "descHash": "17400946060326657341",
+      "name": "艾格勒印记",
+      "template": "当目标再获得<color=#f29e38ff>【艾格勒印记】</color>时，会解除所有印记，受到火属性伤害并减少能量。当目标再获得<color=#f29e38ff>【欧洛尼斯印记】</color>时，会解除所有印记，受到基于自身生命上限<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>的真实伤害，减少能量并大概率陷入纠缠状态。我方任意目标在消灭敌方目标后，可解除此印记，优先解除造成致命伤害的目标。",
+      "params": [
+        "_MixedMark_LoseHpRatio"
+      ],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W4_Griffin_00_Debuff.png"
+    },
+    "oronyx-brand": {
+      "id": 240230201,
+      "modifier": "MMonster_W4_Unicorn_00_Debuff_Mark",
+      "nameHash": "1208198823058235703",
+      "descHash": "6654110405801977165",
+      "name": "欧洛尼斯印记",
+      "template": "当目标再获得<color=#f29e38ff>【欧洛尼斯印记】</color>时，会解除所有印记，受到量子属性伤害并大概率陷入纠缠状态。当目标再获得<color=#f29e38ff>【艾格勒印记】</color>时，会解除所有印记，受到基于自身生命上限<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>的真实伤害，减少能量并大概率陷入纠缠状态。施放终结技可解除此印记。",
+      "params": [
+        "_MixedMark_LoseHpRatio"
+      ],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W4_Unicorn_00_Debuff.png"
+    },
+    "wind-action": {
+      "id": 240220102,
+      "modifier": "MCommon_FastAction_Permanent",
+      "nameHash": "8475050231336600957",
+      "descHash": "8805314686622051816",
+      "name": "风行",
+      "template": "处于【风行】效果的目标在回合结束时会立即行动，因【风行】效果触发的回合无法再次触发此效果，陷入弱点击破状态后解除。",
+      "params": [],
+      "sources": [],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffFastAction.png"
+    },
+    "fallen-shield": {
+      "id": 250340102,
+      "modifier": "Monster_W5_FallenPart_00_SpecialShield",
+      "nameHash": "4106052036973005281",
+      "descHash": "9646526130164973854",
+      "name": "血脑屏障",
+      "template": "受到的所有伤害大幅降低，欢愉伤害破除【血脑屏障】的效率大幅提高。",
+      "params": [],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W5_Fallen_00_Ritual.png"
+    },
+    "fallen-sign": {
+      "id": 250340101,
+      "modifier": "Monster_W5_Fallen_00_Sign",
+      "nameHash": "11188502100522636528",
+      "descHash": "7546463820432658349",
+      "name": "标定",
+      "template": "被敌方【狂兽的胚芽】锁定为优先攻击目标。",
+      "params": [],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonsterSign.png"
+    },
+    "fallen-corrosion": {
+      "id": 250320102,
+      "modifier": "Monster_W5_Witch_00_Corrosion",
+      "nameHash": "14006918088052682180",
+      "descHash": "14312671749148312202",
+      "name": "堕神衰腐",
+      "template": "每次施放技能后减少1层，当到达<color=#f29e38ff><unbreak>#1[i]</unbreak></color>层后角色陷入【幻身】状态，持续时间结束或受到致命攻击时解除【幻身】状态。【幻身】状态下的我方角色及其召唤物离场，同时召唤【狂兽的胚芽】代替该离场角色继续战斗，【狂兽的胚芽】视为我方角色。",
+      "params": [
+        "MDF_MaxLayer"
+      ],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W5_Witch_00_Corrosion.png"
+    },
+    "sprout-slow": {
+      "id": 250320103,
+      "modifier": "Monster_W5_Witch_00_CorrosionNormal",
+      "nameHash": "11384057089247422908",
+      "descHash": "18264409142602177646",
+      "name": "衰腐",
+      "template": "速度降低<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，该效果可叠加。",
+      "params": [
+        "MDF_SpeedDownRatio"
+      ],
+      "sources": [
+        "down:spd"
+      ],
+      "type": "Debuff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W5_Witch_00_CorrosionNormal.png"
+    },
+    "fallen-black-blood": {
+      "id": 250340104,
+      "modifier": "Monster_W5_Fallen_00_BlackBlood",
+      "nameHash": "8304606759256237301",
+      "descHash": "7192596254259643264",
+      "name": "源质吞噬",
+      "template": "可回复的生命上限降低<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，该效果可叠加。",
+      "params": [
+        "MDF_DirtyHPRatio"
+      ],
+      "sources": [
+        "hpRecoveryBlockedRatio"
+      ],
+      "type": "Debuff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W5_Fallen_00_BlackBlood.png"
+    },
+    "rally-hp-v2": {
+      "id": 240320101,
+      "modifier": "MMonster_AML_Minion02_01_RallyHP_V2",
+      "nameHash": "3976403881691112608",
+      "descHash": "7337622245142141035",
+      "name": "侵蚀",
+      "template": "攻击后回复侵蚀部分的生命值，击中的目标数量越多，回复的生命值越高。通过回复生命值的方式解除侵蚀时，使自身获得【焕新】效果。",
+      "params": [],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconOtherRallyHP.png"
+    },
+    "rally-renewed": {
+      "id": 240320102,
+      "modifier": "MMonster_AML_Minion02_01_RallyHP_V2_Strongth",
+      "nameHash": "16501058981528761830",
+      "descHash": "6624695987804909860",
+      "name": "焕新",
+      "template": "下次攻击造成的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_AllDamageTypeAddedRatio"
+      ],
+      "sources": [
+        "all_dmg"
+      ],
+      "type": "Buff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconBuffAttackUpElement.png"
+    },
+    "gene-replication": {
+      "id": 230240301,
+      "modifier": "MMonster_W3_Sam_01_Enhance",
+      "nameHash": "16151060456330410399",
+      "descHash": "3128146447331115129",
+      "name": "基因复制",
+      "template": "速度提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。",
+      "params": [
+        "MDF_SpeedUpRatio"
+      ],
+      "sources": [
+        "ratio:spd"
+      ],
+      "type": "Buff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W3_Sam_01_Enhance.png"
+    },
+    "chitin-cracked": {
+      "id": 230240302,
+      "modifier": "MMonster_W3_Sam_01_TakenDamage",
+      "nameHash": "255914613619485318",
+      "descHash": "6320954256273331603",
+      "name": "易伤",
+      "template": "受到的伤害提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。当自身从弱点击破状态恢复时，该效果解除。",
+      "params": [
+        "MDF_DamageTakenUpRatio_PerLayer"
+      ],
+      "sources": [
+        "vulnerability"
+      ],
+      "type": "Debuff",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDeBuffDamageTakenRatioElement.png"
+    },
+    "natural-enemy": {
+      "id": 230240304,
+      "modifier": "MMonster_W3_Sam_01_Skill04Target",
+      "nameHash": "5376237623597988826",
+      "descHash": "9198349261055039550",
+      "name": "天敌",
+      "template": "击破特攻提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，攻击处于【速效进化】状态的敌方目标时，无视【速效进化】的无法造成暴击效果。【幼蛰虫】将优先攻击处于【天敌】状态的我方角色。",
+      "params": [
+        "MDF_BreakDamageAddedRatioBase"
+      ],
+      "sources": [
+        "break_dmg"
+      ],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W3_Sam_01_PickupTarget.png"
+    },
+    "natural-enemy/servant": {
+      "id": 230240305,
+      "modifier": "MMonster_W3_Sam_01_Skill04TargetServant",
+      "nameHash": "6739984119105780820",
+      "descHash": "2597130205021098676",
+      "name": "天敌",
+      "template": "击破特攻提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>，攻击处于【速效进化】状态的敌方目标时，无视【速效进化】的无法造成暴击效果。",
+      "params": [
+        "MDF_BreakDamageAddedRatioBase"
+      ],
+      "sources": [
+        "break_dmg"
+      ],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W3_Sam_01_PickupTarget.png"
+    },
+    "rapid-evolution": {
+      "id": 230240306,
+      "modifier": "MMonster_W3_Sam_01_Skill04UnselectableMark",
+      "nameHash": "7126288528756327125",
+      "descHash": "16693361847539141711",
+      "name": "速效进化",
+      "template": "被不处于【天敌】状态下的我方目标攻击时，无法造成暴击。",
+      "params": [],
+      "sources": [],
+      "type": "Other",
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconMonster_W3_Sam_01_MinionEnhance.png"
+    },
+    "sting-wind-shear": {
+      "id": 30020003,
+      "modifier": "MCommon_DOT_Poison",
+      "nameHash": "4678139347174563974",
+      "descHash": "18409683726847787462",
+      "name": "风化",
+      "template": "一定回合内，每回合开始时受到风属性伤害。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDotPoison.png"
+    },
+    "weakness-break:physical": {
+      "id": 30020020,
+      "modifier": "MCommon_Element_Bleed",
+      "nameHash": "13279283565088295234",
+      "descHash": "3640377176057306324",
+      "name": "裂伤",
+      "template": "一定回合内，每回合开始时受到物理属性伤害。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDotLaceration.png"
+    },
+    "weakness-break:ice": {
+      "id": 30020021,
+      "modifier": "MCommon_Element_Frozen",
+      "nameHash": "2555246128456225299",
+      "descHash": "16815853707402463452",
+      "name": "冻结",
+      "template": "一定回合内不能行动，且每回合开始时受到额外的冰属性附加伤害。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDotFrozen.png"
+    },
+    "weakness-break:fire": {
+      "id": 30020022,
+      "modifier": "MCommon_Element_Burn",
+      "nameHash": "3294446473139377617",
+      "descHash": "5336096779586216420",
+      "name": "灼烧",
+      "template": "一定回合内，每回合开始时受到火属性伤害。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDotBurn.png"
+    },
+    "weakness-break:wind": {
+      "id": 30020023,
+      "modifier": "MCommon_Element_Poison",
+      "nameHash": "15396821348428027946",
+      "descHash": "262843073753309432",
+      "name": "风化",
+      "template": "一定回合内，每回合开始时受到风属性伤害。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDotPoison.png"
+    },
+    "weakness-break:thunder": {
+      "id": 30020024,
+      "modifier": "MCommon_Element_Electric",
+      "nameHash": "15848051865709089219",
+      "descHash": "1785452100086714810",
+      "name": "触电",
+      "template": "一定回合内，每回合开始时受到雷属性伤害。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDotElectric.png"
+    },
+    "weakness-break:imaginary": {
+      "id": 30020025,
+      "modifier": "MCommon_Element_Confine",
+      "nameHash": "11610653795036534397",
+      "descHash": "10951152132299877019",
+      "name": "禁锢",
+      "template": "行动延后，同时速度降低。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDotCage.png"
+    },
+    "weakness-break:quantum": {
+      "id": 30020026,
+      "modifier": "MCommon_Element_Entangle",
+      "nameHash": "1663817109115055484",
+      "descHash": "8020714720521070414",
+      "name": "纠缠",
+      "template": "行动延后，下个回合开始时受到量子属性附加伤害。\\n纠缠状态下的目标每次受到攻击后，都会使该附加伤害提高，该效果最多叠加5层。",
+      "params": [],
+      "sources": [],
+      "type": "Debuff",
+      "canDispel": true,
+      "iconPath": "SpriteOutput/BuffIcon/Inlevel/IconDotTangle.png"
+    }
+  }
+}

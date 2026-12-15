@@ -136,6 +136,14 @@ function profile(data: PlayerData): EntityProfile {
   };
   return {
     id: owner, listeners: () => listeners(data),
+    inspection(source, subject, view) {
+      const partner = findModifier(view, source, dancer, subject);
+      const zone = findModifier(view, source, aura, subject);
+      return { parameters: [
+        ...(partner ? [{ modifier: partner.id, values: { superBreak: param(talent, 4) } }] : []),
+        ...(zone ? [{ modifier: zone.id, values: { breakEfficiency: param(row, 2) } }] : []),
+      ] };
+    },
     skills: [basic(data), {
       id: 'skill', category: 'skill', name: row.name!, targets: view => options(view, 'enemy'),
       legal: view => view.points >= cost, pay: () => [{ kind: 'points', actor: owner, amount: -cost }],

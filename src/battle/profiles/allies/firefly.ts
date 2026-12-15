@@ -107,6 +107,12 @@ function profiles(data: PlayerData): EntityProfile[] {
   const cost = need(standard.cost, '1131002');
   return [{
     id: owner,
+    inspection(source, subject, view) {
+      const effect = findModifier(view, source, mode, subject);
+      return effect ? { parameters: [{ modifier: effect.id, values: {
+        enhancedBreakEfficiency: param(ultimate, 1), enhancedBreakVulnerability: param(ultimate, 0),
+      } }] } : {};
+    },
     skills: [{ ...basic(data), legal: view => !burning(view) }, {
       id: 'skill', name: standard.name ?? '天火轰击', category: 'skill', copyable: true,
       legal: view => !burning(view) && view.points >= cost, targets: view => options(view, 'enemy'),

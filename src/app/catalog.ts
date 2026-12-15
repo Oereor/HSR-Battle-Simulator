@@ -1,0 +1,151 @@
+import data from './catalog.generated.json' with { type: 'json' };
+import type { InspectionEffect, InspectionValue } from '../battle/inspection.js';
+import type { BattleSnapshot, EntityState } from '../battle/types.js';
+import { formatBattlePercent } from '../battle/presentation.js';
+import { elementNames, statNames } from './messages.js';
+import { effectMessages as m, partialDescriptions } from './catalogMessages.js';
+
+type Modifier = BattleSnapshot['modifiers'][number];
+type Profile = { name: string; gameId: number; skills: Record<string, { name: string; id: number }> };
+const profiles: Readonly<Record<string, Profile>> = data.profiles;
+const statuses: Readonly<Record<string, (typeof data.statuses)[keyof typeof data.statuses]>> = data.statuses;
+const equipment: Readonly<Record<string, string>> = data.equipment;
+const commandKeys: Readonly<Record<string, Record<string, string>>> = {
+  sprout: { bite: '503201001', heal: '503201002' },
+  sam: { Skill01Pre: '302403001', Skill01: '302403001', Skill02: '302403002', Skill03: '302403003',
+    Skill04: '302403004', Skill05: '302403005', Skill06: '302403006' },
+  evey: { 'servant-normal': '1141301', 'servant-skill': '1141307' },
+  netherwing: { basic: '1140701', skill: '1140702', continue: '1140702' },
+  ica: { skill: '1140901' },
+  demiurge: { basic: '1141501', skill: '1141502', story: '1141501' },
+};
+
+function profile({ definition: unit }: EntityState) {
+  if (!Object.hasOwn(profiles, unit.profile)) return;
+  const row = profiles[unit.profile];
+  return unit.avatarId !== undefined && row?.gameId !== unit.avatarId ? undefined : row;
+}
+
+export function entityName(entity: EntityState): string {
+  return profile(entity)?.name ?? entity.definition.name;
+}
+
+function skillEntry(entity: EntityState, skillId: string) {
+  const key = commandKeys[entity.definition.profile]?.[skillId] ?? skillId;
+  const skills = profile(entity)?.skills;
+  return skills && Object.hasOwn(skills, key) ? skills[key] : undefined;
+}
+
+export function skillGameId(entity: EntityState, skillId: string): number | undefined {
+  return skillEntry(entity, skillId)?.id;
+}
+
+export function skillName(entity: EntityState, skillId: string, fallback: string): string {
+  return skillEntry(entity, skillId)?.name ?? fallback;
+}
+
+export function equipmentName(id: string): string | undefined {
+  return Object.hasOwn(equipment, id) ? equipment[id] : undefined;
+}
+
+const decimal = (places: number, percent: boolean) => new Intl.NumberFormat('zh-CN', {
+  style: percent ? 'percent' : 'decimal', minimumFractionDigits: places, maximumFractionDigits: places,
+  roundingMode: 'trunc', signDisplay: 'negative',
+});
+const integers = [decimal(0, false), decimal(1, false), decimal(2, false)];
+const ratios = [decimal(0, true), decimal(1, true), decimal(2, true)];
+
+/** Plain text only. Reject unsupported markup, tokens and missing arguments as a unit. */
+export function renderTemplate(template: string, params: readonly (number | undefined)[], caster?: string): string | undefined {
+  const plain = template.replace(/<color=#[a-f0-9]{6,8}>|<\/color>|<\/?unbreak>/gi, '').replaceAll('\\n', '\n');
+  const text = plain.replace(/#(\d+)\[(i|f[12])\](%?)/g, (token, index: string, format: string, unit: string) => {
+    const value = params[Number(index) - 1];
+    if (value === undefined || !Number.isFinite(value)) return token;
+    const places = format === 'i' ? 0 : Number(format.slice(1));
+    return (unit ? ratios : integers)[places]!.format(value);
+  });
+  if (/[<>#{}]/.test(text) || /%[a-zA-Z]/.test(text.replaceAll('%CasterName', ''))) return;
+  if (text.includes('%CasterName')) return caster ? text.replaceAll('%CasterName', () => caster) : undefined;
+  return text;
+}
+
+function argument(source: string, effect: InspectionEffect, modifier?: Modifier) {
+  const [operation, key] = source.split(':');
+  if (operation === 'parameter' && key) return effect.parameters?.[key];
+  if (operation === 'stored' && key) return modifier?.values?.[key];
+  if (operation === 'ignoreWeakness') return modifier?.ignoreWeakness;
+  if (operation === 'resistanceReduction') return modifier?.damageTaken?.resistanceReduction;
+  if (operation === 'hpRecoveryBlockedRatio') return modifier?.hpRecoveryBlockedRatio;
+  if (operation === 'vulnerability') return modifier?.damageTaken?.vulnerabilities ??
+    effect.values?.find(term => term.label === m.vulnerability)?.value;
+  const terms = effect.values?.filter(term => term.label === (key ?? source) &&
+    (term.whiteRatio !== undefined) === (key !== undefined));
+  if (terms?.length !== 1) return;
+  const term = terms[0]!;
+  if (operation === 'down') return term.whiteRatio !== undefined && term.whiteRatio <= 0 ? -term.whiteRatio : undefined;
+  return key ? term.whiteRatio : term.value;
+}
+
+function contribution(term: InspectionValue): string {
+  const label = statNames[term.label] ?? term.label;
+  const delta = term.whiteRatio ?? term.value;
+  const value = term.whiteRatio !== undefined || term.format === 'percent'
+    ? formatBattlePercent(Math.abs(delta)) : integers[1]!.format(Math.abs(delta));
+  if (delta === 0) return m.unchanged(label);
+  if (m.alreadyQualified(label)) return m.value(label, value);
+  return delta < 0 ? m.decrease(label, value) : m.increase(label, value);
+}
+
+function fallback(key: string, effect: InspectionEffect, snapshot: BattleSnapshot, modifier?: Modifier) {
+  if (key === 'illusion/recipient') {
+    const [base, extra] = effect.values ?? [];
+    if (base && extra) return m.conditional(formatBattlePercent(base.value), formatBattlePercent(extra.value));
+  }
+  if (key === 'evernight-shared-crit' && effect.values?.length === 2) {
+    const [direct, converted] = effect.values;
+    if (direct && converted) return m.sharedCrit(formatBattlePercent(direct.value), formatBattlePercent(converted.value));
+  }
+  const clauses: string[] = [];
+  const source = snapshot.entities.find(entity => entity.definition.id === effect.source);
+  if (key === 'MEquip_23025_Sub') clauses.push(m.target(source ? entityName(source) : m.source));
+  if (modifier?.implant) clauses.push(m.implant(elementNames[modifier.implant]));
+  if (key === 'sprout-feedback' && modifier?.values?.damageBoost !== undefined)
+    clauses.push(m.increase(m.boost, formatBattlePercent(modifier.values.damageBoost)));
+  if (effect.description) clauses.push(effect.description);
+  else if (Object.hasOwn(partialDescriptions, key)) clauses.push(partialDescriptions[key]!);
+  clauses.push(...(effect.values ?? []).map(contribution));
+  if (modifier?.damageTaken) {
+    const { element, attackerTeam } = modifier.damageTaken;
+    if (element || attackerTeam)
+      clauses.push(m.scoped(element ? m.element(elementNames[element]) : '', attackerTeam ? m.teams[attackerTeam] : ''));
+  }
+  return clauses.join('') || m.unknown;
+}
+
+export function describeEffect(effect: InspectionEffect, snapshot: BattleSnapshot, subject: string) {
+  const modifier = snapshot.modifiers.find(entry => entry.id === effect.id);
+  let key = effect.key ?? modifier?.key;
+  if (!key && effect.parent) {
+    const parent = snapshot.modifiers.find(entry => entry.id === effect.parent && entry.source === effect.source);
+    if (parent) key = parent.key + '/recipient';
+  }
+  const effectKey = key;
+  if (key === 'natural-enemy' && snapshot.entities.find(e => e.definition.id === subject)?.definition.summoner)
+    key += '/servant';
+  const caster = snapshot.entities.find(entity => entity.definition.id === effect.source);
+  if (key === 'enemy-charge' && caster) key += '/' + caster.definition.profile;
+  const row = key && Object.hasOwn(statuses, key) ? statuses[key] : undefined;
+  const scoped = modifier?.damageTaken?.element || modifier?.damageTaken?.attackerTeam;
+  const rendered = row && !scoped && renderTemplate(row.template, row.sources.map(source =>
+    argument(source, effect, modifier)), caster ? entityName(caster) : undefined);
+  // Enhanced Firefly's extra break buff has no slot in the official ultimate template.
+  const additional = key === 'complete-combustion'
+    ? effect.values?.filter(term => term.label === 'break_dmg').map(contribution).join('') ?? ''
+    : key === 'MEquip_23025_Sub' ? m.immediateBreakOnly : '';
+  return {
+    effectKey, officialTemplate: Boolean(rendered),
+    name: row?.name ?? effect.name,
+    description: rendered ? rendered + additional : fallback(key ?? '', effect, snapshot, modifier),
+    ...(row ? { statusId: row.id, iconPath: row.iconPath } : {}),
+  };
+}

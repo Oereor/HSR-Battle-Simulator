@@ -50,7 +50,10 @@ function dream(owner: string, cone: LightConeData): EquipmentBehavior {
   const id = 'cone/23025';
   const read = parameters(id, cone.params);
   const key = 'MEquip_23025_Sub';
-  return { id, beforeBreakDamage({ actor, target, kind }, view) {
+  return { id, inspection(source, subject, view) {
+    const effect = findModifier(view, source, key, subject);
+    return effect ? { parameters: [{ modifier: effect.id, values: { breakVulnerability: read(1) } }] } : {};
+  }, beforeBreakDamage({ actor, target, kind }, view) {
     if (actor !== owner || !isImmediateBreak(kind) || entity(view, target)?.definition.team !== 'enemy') return [];
     return [buff(view, owner, key, '溃败', target, [{ stat: 'spd', operation: 'whiteRatio', amount: -read(2) }], {
       values: { debuff: 1 }, lifetime: duration(view, target, read(3)),
@@ -86,7 +89,10 @@ function resolution(owner: string, cone: LightConeData): EquipmentBehavior {
 function healing(owner: string, cone: LightConeData): EquipmentBehavior {
   const id = 'cone/24003';
   const read = parameters(id, cone.params);
-  return { id, skillUse: [{ id, before: (view, use) => use.actor === owner && use.category === 'ultimate'
+  return { id, inspection(source, subject, view) {
+    const effect = findModifier(view, source, id, subject);
+    return effect ? { parameters: [{ modifier: effect.id, values: { dotBoost: read(1) } }] } : {};
+  }, skillUse: [{ id, before: (view, use) => use.actor === owner && use.category === 'ultimate'
     ? [buff(view, owner, id, '孤独的疗愈', owner, [], { lifetime: duration(view, owner, read(2)) })] : [] }],
   hit: ({ attack }, view) => attack.actor === owner && attack.damageKind === 'dot' && findModifier(view, owner, id, owner)
     ? { boosts: read(1) } : {},

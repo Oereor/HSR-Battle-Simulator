@@ -20,12 +20,19 @@ export interface InspectedAttribute {
 }
 
 export interface InspectionValue {
+  /** Original resolved coefficient. The value below remains the actual stat delta. */
+  readonly whiteRatio?: number;
   readonly label: string;
   readonly value: number;
   readonly format?: 'percent' | 'number';
 }
 
 export interface InspectionEffect {
+  /** Stable effect identity when the projection is backed by a modifier. */
+  readonly key?: string;
+  readonly dispellable?: false;
+  /** Source-scoped coefficients, distinct from applied stat deltas. */
+  readonly parameters?: Readonly<Record<string, number>>;
   readonly id: string;
   readonly name: string;
   readonly kind: 'buff' | 'debuff' | 'other';
@@ -51,6 +58,10 @@ export interface InspectionResource {
 }
 
 export interface InspectionContribution {
+  readonly parameters?: readonly {
+    readonly modifier: string;
+    readonly values: Readonly<Record<string, number>>;
+  }[];
   readonly effects?: readonly InspectionEffect[];
   readonly resources?: readonly InspectionResource[];
 }
@@ -82,8 +93,9 @@ function inspectModifier(modifier: Modifier, attributes: readonly InspectedAttri
   const damage = modifier.damageTaken;
   const recipients = new Set(modifier.inspection?.recipients ?? [modifier.holder]);
   for (const stat of [...modifier.resolved ?? [], ...modifier.live ?? []]) recipients.add(stat.target.entity);
-  const values: InspectionValue[] = statTerms.map(({ target, amount }) => ({
-    label: target.stat, value: amount, format: numericStats.has(target.stat) ? 'number' : 'percent',
+  const values: InspectionValue[] = statTerms.map(term => ({
+    ...(term.kind === 'resolved' && term.operation === 'whiteRatio' ? { whiteRatio: term.value } : {}),
+    label: term.target.stat, value: term.amount, format: numericStats.has(term.target.stat) ? 'number' : 'percent',
   }));
   if (damage?.vulnerabilities !== undefined) values.push({ label: '易伤', value: damage.vulnerabilities, format: 'percent' });
   if (damage?.reductions !== undefined) values.push({ label: '免伤', value: damage.reductions, format: 'percent' });
@@ -96,6 +108,7 @@ function inspectModifier(modifier: Modifier, attributes: readonly InspectedAttri
     damage?.vulnerabilities || damage?.resistanceReduction ? 'debuff' :
     damage?.reductions || damage?.resistanceBoost || statTerms.some(({ amount }) => amount > 0) ? 'buff' : 'other');
   return {
+    key: modifier.key, ...(modifier.dispellable === false ? { dispellable: false } : {}),
     id: modifier.id, name: modifier.name, source: modifier.source, holder: modifier.holder,
     kind, recipients: [...recipients], ...(values.length ? { values } : {}),
     ...(modifier.inspection?.description === undefined ? {} : { description: modifier.inspection.description }),
@@ -124,10 +137,18 @@ export function projectEntityInspection(view: BattleView, entity: EntityState,
     resources.push({ id: 'energy-panel', name: '面板能量上限', holder: id, value: panelEnergyMax });
   }
   for (const { definition } of view.entities) {
-    const inspection = profiles.get(definition.profile)?.inspection?.(definition.id, id, view);
-    if (!inspection) continue;
-    for (const effect of inspection.effects ?? []) effects.set(effect.id, effect);
-    resources.push(...inspection.resources ?? []);
+    const profile = profiles.get(definition.profile);
+    if (!profile) continue;
+    for (const behavior of [profile, ...profile.behaviors ?? []]) {
+      const inspection = behavior.inspection?.(definition.id, id, view);
+      if (!inspection) continue;
+      for (const effect of inspection.effects ?? []) effects.set(effect.id, effect);
+      resources.push(...inspection.resources ?? []);
+      for (const { modifier, values } of inspection.parameters ?? []) {
+        const effect = effects.get(modifier);
+        if (effect?.source === definition.id) effects.set(modifier, { ...effect, parameters: values });
+      }
+    }
   }
   return { revision: view.revision, entity, attributes, effects: [...effects.values()], resources };
 }

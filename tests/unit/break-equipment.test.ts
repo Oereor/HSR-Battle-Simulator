@@ -97,7 +97,13 @@ describe('击破队的可移植装备', () => {
   it('溃败影响本次击破，后续直伤不受益', () => {
     const runtime = battle([cone(23025)], [strike(), strike(ally, [0])]);
     expect(damage(runtime).map(d => d.result.vulnerability.sum)).toEqual([0, 0.24, 0]);
-    expect(runtime.inspectEntity(target).attributes.find(a => a.effective.ref.stat === 'spd')?.effective.value).toBe(80);
+    const inspection = runtime.inspectEntity(target);
+    expect(inspection.attributes.find(a => a.effective.ref.stat === 'spd')?.effective.value).toBe(80);
+    expect(inspection.effects.find(e => e.key === 'MEquip_23025_Sub')).toMatchObject({
+      source: owner,
+      parameters: { breakVulnerability: 0.24 },
+      values: [{ label: 'spd', value: -20, whiteRatio: -0.2 }],
+    });
     expect(runtime.snapshot().modifiers.find(m => m.name === '溃败')?.lifetime?.turns).toBe(2);
   });
 
