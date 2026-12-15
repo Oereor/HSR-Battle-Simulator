@@ -12,7 +12,8 @@ CLI、Inspector 和外部策略使用同一 Headless Runtime。BattleState 在�
 
 | 模块 | 数据和职责 |
 | --- | --- |
-| [BattleController](../src/app/controller.svelte.ts) | 每个挂载点持有一个当前 Runtime。单步、推进、提交和终结技入队统一刷新实时快照。重新开战和回放导入在新实例通过校验后才替换当前会话 |
+| [OpeningController](../src/app/opening.svelte.ts) | 默认网页入口只创建配置草稿。通过注册表读取能力，开始时校验配置并创建战斗会话。返回时从生效定义复制草稿并释放会话。[配置契约及验收](investigations/opening/report.md) |
+| [BattleController](../src/app/controller.svelte.ts) | 每个战斗会话持有一个 Runtime。单步、推进、提交和终结技入队统一刷新实时快照。重新开战和回放导入在新实例通过校验后才替换当前会话 |
 | [Timeline](../src/app/Timeline.svelte) 与 [Field](../src/app/Field.svelte) | 从展示快照读取 actionOrder 和阵型。轮次剩余 AV 来自 Timeline 精确时钟。按召唤者关联忆灵，同时保留不占阵型槽的忆灵检查入口 |
 | [Controls](../src/app/Controls.svelte) | 只读 live 的窗口和战技点。窗口选项和 ultimateOptions 决定可操作项。提交使用窗口和选项原 ID，连发的结束选项不需要对应单位 |
 | [Inspector](../src/app/Inspector.svelte) | 用实例 ID 和当前检查点读取 inspectEntity。每个展示快照独立缓存检查结果。白值、蓝字和有效值分别格式化，面板不反推战斗计算 |

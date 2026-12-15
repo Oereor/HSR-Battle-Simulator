@@ -49,7 +49,7 @@ TypeScript 调用方可以导入 `DamageRequest` 和 `DamageResult`。解析 JSO
 
 `BattleRuntime.step()` 和 `advance()` 返回同一状态机的快照，包括实时行动序列和合法输入窗口。用 `queueUltimate(actor, skill, window.id)` 在当前窗口排入终结技。行动后窗口允许多笔入队，再用 `submit(window.id, 'continue')` 开始调度。无窗口的单步执行位置可省略窗口 ID。用 `actionHistory()` 查行动、伤害及检查点 ID，用 `checkpoint(id)` 和 `inspect(entity, id)` 读取当时的状态及属性贡献。完整底层记录通过 `history()` 读取。
 
-当前 Archer 规则为 `wave-one-17`，四忆灵为 `remembrance-32`，流萤队为 `break-3`。回放 schema 为 2，版本字段同时绑定有效输入指纹。参见[加固验收与兼容边界](docs/investigations/architecture-hardening/report.md)。常规敌方阵型容量为五，敌人阵亡或离场时释放位置。旧输入需要在生成它的规则版本上重放。具体操作见首波验收。 [行动序列规格](docs/design/action-order.md) · [首波验收](docs/first-wave-verification.md)
+当前 Archer 规则为 `wave-one-17`，四忆灵为 `remembrance-32`，流萤队为 `break-3`。回放 Schema 为 3，版本字段同时绑定有效输入指纹。参见[加固验收与兼容边界](docs/investigations/architecture-hardening/report.md)。常规敌方阵型容量为五，敌人阵亡或离场时释放位置。旧输入需要在生成它的规则版本上重放。具体操作见首波验收。 [行动序列规格](docs/design/action-order.md) · [首波验收](docs/first-wave-verification.md)
 
 ### 战斗内属性
 
@@ -75,13 +75,13 @@ CLI 接收一个请求 JSON 文件，在标准输出写入完整结果。输入�
 
 ## Web 战斗模拟器
 
-运行 `pnpm dev`，或在构建后运行 `pnpm preview`。根路径和 `#battle` 直接进入战场，`#damage` 打开单次伤害验证。两个工具在同一页面切换，保留各自的操作进度。
+运行 `pnpm dev`，或在构建后运行 `pnpm preview`。根路径和 `#battle` 打开[开战配置](docs/investigations/opening/report.md)，`#damage` 打开单次伤害验证。两个工具在同一页面切换，保留各自的操作进度。
 
 ![流萤强化形态与双韧性](docs/investigations/game-inspired-ui/screenshots/combustion.webp)
 
-1. 在左上角选择队伍，点击「推进到输入」。在操作区选技能，再点带准星的单位或目标按钮。连发可用「结束连发」收尾。可用的终结技会出现在角色卡和操作区，行动后可以排入多次，再点击「继续」。
+1. 选择队伍，按需修改录像预设、目标、秘技顺序、开战方式和随机设置。点击「开始战斗」，再点击「推进到输入」。在操作区选技能，再点带准星的单位或目标按钮。连发可用「结束连发」收尾。可用的终结技会出现在角色卡和操作区，行动后可以排入多次，再点击「继续」。
 2. 点单位旁的 `i` 或左侧行动序列查看状态，不会提交目标。抽屉顶部可换人，按 Esc 关闭。「完整属性」可展开每项来源，「单位诊断」保留内部状态与精确值。
-3. 「战斗设置」可更换种子或选择「游戏观察」，重新开战生效。取消「提交后推进到下一输入」即可逐步推进，也能在两个输入窗口之间排入终结技。
+3. 「战斗设置」中的「重新开战」沿用当前配置。点击「返回配置」可修改秘技、种子及决策模式，当前战斗会话随之结束。取消「提交后推进到下一输入」即可逐步推进，也能在两个输入窗口之间排入终结技。
 4. 底部可展开行动历史、伤害分析、结算轨迹、实机观测和回放交换。查看历史时，战场显示历史检查点，操作区仍显示实时战技点和实时选项。使用「返回实时」退出历史。回放可读取原始 Replay 或含 `battle` 与 `observations` 的交换包。
 
 「单次伤害验证」预载 **6480** 理论示例。各乘区使用百分数，填 `20` 表示 20%。支持输入实测伤害、核对原始结果和导入导出请求或实测记录 JSON。详见[游戏内验证指南](docs/game-verification.md)。

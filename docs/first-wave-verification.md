@@ -16,7 +16,7 @@ node examples/wave-one.mjs --observed
 pnpm dev
 ```
 
-在浏览器打开 Vite 页面，选择「战斗检查器」。战斗开始前分别确认四人满 HP、半能量、队伍 3 战技点。按花火、刻律德菈、风堇、Archer 的顺序使用秘技进战。先核对 Archer 群攻和光锥攻击力加成，再核对刻律德菈自动战技施加军功。风堇第一次战技或终结技时核对小伊卡的出现时点。
+在浏览器打开 Vite 页面，选择 Archer 队伍。战斗开始前分别确认四人满 HP、半能量、队伍 3 战技点。使用录像预设，依次启用风堇、刻律德菈、花火、Archer 的秘技，目标选择 Archer，点击「开始战斗」。先核对 Archer 群攻和光锥攻击力加成，再核对刻律德菈自动战技施加军功。风堇第一次战技或终结技时核对小伊卡的出现时点。
 
 逐节点核对行动者、战技点、能量、属性、状态、HP、韧性和伤害。顶部始终是实时控制。单击左栏行动检查右栏的历史状态。行动完成与自然回合结束分别有检查点。登记观察时核对窗口下方的状态锚点。用「推进」到下一输入窗口，或用「单步」检查结算轨迹。按游戏中实际发生的技能、目标和随机结果作选择，敌方操作也从窗口列出的合法候选中选取。将游戏可见读数和显示精度记入观察区，点击对应伤害或快照定位差异。窗口输入和游戏读数分别保存，读数用于比较。 [单次伤害实测记录方法](game-verification.md)
 
@@ -89,7 +89,7 @@ node scripts/inspect-ica-checkpoint.mjs --without-hyacine-technique --griffin-fi
 
 ## 工程验收
 
-兼容首波入口和有场地事件的 `--scenario archer-moc` 录像观察入口均使用 `wave-one-11` 与 Schema 2。录像观察入口的版本带 `recorded-opening`。`node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40` 对照录像输入和首波清除检查点。 [首波回归](../tests/integration/wave-one.test.ts) · [组合式运行时验收](investigations/composable-runtime/README.md)
+兼容首波入口和有场地事件的 `--scenario archer-moc` 录像观察入口均使用 `wave-one-17` 与 Schema 3。录像观察入口的版本带 `recorded-opening`。`node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40` 对照录像输入和首波清除检查点。 [首波回归](../tests/integration/wave-one.test.ts) · [组合式运行时验收](investigations/composable-runtime/README.md)
 
 ### 旧版本验收记录
 
