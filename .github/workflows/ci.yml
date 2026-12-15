@@ -29,3 +29,13 @@ jobs:
           pnpm damage examples/basic-damage.json
           pnpm damage examples/additional-damage.json
           pnpm damage examples/bleed.json
+      - name: Compare CLI replays, full checkpoints and traces with the UI migration baseline
+        run: |
+          for id in archer-moc remembrance-moc break-moc; do
+            node examples/wave-one.mjs --scenario "$id" --auto --out "$RUNNER_TEMP/$id.json" > /dev/null
+          done
+          node scripts/check-ui-replays.mjs "$RUNNER_TEMP"
+      - run: pnpm check:assets
+      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: pnpm test:browser
+      - run: node scripts/verify-scenario.mjs break-moc --functional

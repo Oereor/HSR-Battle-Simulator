@@ -1,0 +1,35 @@
+{
+  "archer-moc": {
+    "status": "waveCleared",
+    "inputs": 78,
+    "events": 3619,
+    "replay": "63b8634de62ed7e3def449b9095218572b74b46720848edc02c7210efc98c1e2",
+    "trace": "45aab80dbb520e2371894d7e4c8eec684fc55f426ebbc90469bf182922c51443",
+    "checkpoints": "acb40a817d612f463b93903081f1aa78115fa21acc71378b922b88494814e376",
+    "final": "91f2f2a90b6c56f29dcd49eebedb3028e88212a298f352e6e20961c52115c7e0",
+    "count": 159,
+    "fullCheckpoints": "c64ba28da5797220dc88481d0914a793568fcf9e16b8fac3f16dcaf3ae0bcf83"
+  },
+  "remembrance-moc": {
+    "status": "scenarioCompleted",
+    "inputs": 118,
+    "events": 15694,
+    "replay": "e7daa6d4aee0ad6a8048d676650ca21361ca59c69855d7b1a9724766b20c257d",
+    "trace": "3bd9e1465d5b0c51f6afbaa6eea7382c93185398d66f5780aa6502962527a533",
+    "checkpoints": "ab34550aefa36d077035dc8842f3ebd8069ca867a831181b179f9e6443950c49",
+    "final": "ae07d060ece4d3ed794781e7cad8fc889dcd16a64cc8eaa319e4b2f8a6a82a29",
+    "count": 277,
+    "fullCheckpoints": "79dc43319c6839dc21ab2e32991c0a9013af5e38c33f9419d324d5ad51caaf51"
+  },
+  "break-moc": {
+    "status": "victory",
+    "inputs": 124,
+    "events": 6356,
+    "replay": "fe1bd96bda9c5f0bd7aa4cb07c3cd795a3d6bb65a4cdd79914e458615372d76a",
+    "trace": "5e6ab79159d38ce3a2dcc905ff508653a4b8ad7030d32244d62d9fe58a1f9033",
+    "checkpoints": "f5348bd4466c635aeff71ea9025a321a0c00b260210288ae9c0107735c6c1a6a",
+    "final": "3f540b8d26811c606fbf530f44e87d1c54b3def1157af17b58dc682c605e2c97",
+    "count": 261,
+    "fullCheckpoints": "ee03d6ea79dcd4a94a576c3b2d7e3b40b86f8e423d052ffcd4f7b5e4a0336f50"
+  }
+}
