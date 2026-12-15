@@ -120,7 +120,10 @@ export interface BattleOptions {
 }
 
 export interface BattleReplay {
-  readonly schema: 2;
+  readonly schema: 3;
+  readonly scenarioKey: string | null;
+  readonly opening: import('./opening.js').OpeningConfiguration | null;
+  readonly enemySteering: boolean;
   readonly scenario: string;
   readonly version: string;
   readonly mode: Mode;
@@ -367,17 +370,21 @@ export class BattleRuntime {
 
   exportReplay(): BattleReplay {
     return structuredClone({
-      schema: 2, scenario: this.definition.id, version: replayVersion(this.definition), mode: this.mode, seed: this.seed,
+      schema: 3, scenarioKey: this.definition.scenarioKey ?? null, opening: this.definition.configuration ?? null,
+      enemySteering: this.definition.enemySteering ?? false, scenario: this.definition.id, version: replayVersion(this.definition), mode: this.mode, seed: this.seed,
       budget: this.budget, end: this.tick, endTrace: this.trace.length, endStatus: this.status, endPosition: this.position(), inputs: this.inputs,
     });
   }
 
   static replay(definition: BattleDefinition, replay: BattleReplay): BattleRuntime {
-    // Constructor defaults apply only to new battles. Schema 2 stores resolved options.
+    if (replay.schema !== 3) throw new Error('不支持此回放版本，请重新生成 Schema 3 回放');
     if (typeof replay.mode !== 'string' || typeof replay.seed !== 'number' || typeof replay.budget !== 'number') {
       throw new Error('回放缺少有效执行参数 mode、seed 或 budget');
     }
-    if (replay.schema !== 2 || replay.scenario !== definition.id || replay.version !== replayVersion(definition) ||
+    if (replay.scenarioKey !== (definition.scenarioKey ?? null) ||
+      replay.enemySteering !== (definition.enemySteering ?? false) ||
+      !sameReplayValue(replay.opening, definition.configuration ?? null) ||
+      replay.scenario !== definition.id || replay.version !== replayVersion(definition) ||
       !Number.isSafeInteger(replay.end) || replay.end < 0 || replay.end > replay.budget + 1 || !Array.isArray(replay.inputs)) {
       throw new Error('回放场景、版本或执行范围不匹配');
     }

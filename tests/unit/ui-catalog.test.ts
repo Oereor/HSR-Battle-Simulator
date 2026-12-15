@@ -136,10 +136,10 @@ it('projects only active, source-matched profile parameters without touching the
 it('preserves registered replay identities with and without inspection parameters', () => {
   const techniques = ['harmony-trailblazer', 'fugue', 'dahlia', 'firefly'];
   const cases = [
-    ['archer-moc', [], 'c418fa3e13bff030', 'b7d05d3c89b9da51'],
-    ['remembrance-moc', [], '9d78ac740ee19280', 'f0d2a9cfec783f67'],
-    ['break-moc', [], 'd8c8c922e0396b20', 'd239c3faf8216c9f'],
-    ['break-moc', techniques, 'e7c03badc852cdbf', '145407f09fbee810'],
+    ['archer-moc', [], '3b5f67c10d8fc29d', '49aee81036763c20'],
+    ['remembrance-moc', [], '70d299d54a063be0', '26197cee72254075'],
+    ['break-moc', [], '51c2e26f720a906e', 'ef8e6fab352f5117'],
+    ['break-moc', techniques, '682e6f915f710381', '644e4afa9b69b3f6'],
   ] as const;
   for (const [scenario, actors, base, steered] of cases) {
     for (const enemySteering of [false, true]) {
@@ -147,7 +147,7 @@ it('preserves registered replay identities with and without inspection parameter
         techniques: actors.map(actor => ({ actor })), initiation: { kind: 'technique' as const, actor: 'firefly' },
       } } : {}) });
       const replay = new BattleRuntime(definition).exportReplay();
-      expect(replay.schema).toBe(2);
+      expect(replay.schema).toBe(3);
       expect(replay.version.endsWith(':inputs-1-' + (enemySteering ? steered : base))).toBe(true);
     }
   }

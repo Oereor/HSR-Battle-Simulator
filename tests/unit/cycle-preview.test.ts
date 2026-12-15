@@ -9,7 +9,7 @@ it('captures the authoritative cycle clock in live and historical action order w
   const live = battle.advance();
   expect(live.actionOrder.cycleRemainingAV).toBeCloseTo(150 - live.av, 10);
   const replay = battle.exportReplay();
-  expect(replay.version).toMatch(/:inputs-1-c418fa3e13bff030$/);
+  expect(replay.version).toMatch(/:inputs-1-3b5f67c10d8fc29d$/);
   const opening = battle.checkpoint('checkpoint:system:opening');
   expect(opening?.snapshot.actionOrder.cycleRemainingAV).toBe(150);
   expect(battle.exportReplay()).toEqual(replay);

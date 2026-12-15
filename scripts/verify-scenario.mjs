@@ -251,6 +251,8 @@ async function main() {
   let steered;
   if (values.replay) {
     const replay = await readJson(values.replay);
+    if (replay.scenarioKey !== scenario) throw new Error('回放场景不匹配');
+    definition = engine.definitionForReplay(replay);
     battle = engine.BattleRuntime.replay(definition, replay);
     mode = replay.mode;
   } else {

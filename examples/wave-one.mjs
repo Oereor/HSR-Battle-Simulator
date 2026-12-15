@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
-import { BattleRuntime, createScenarioDefinition, createWaveOneDefinition } from '../dist/headless/index.js';
+import { BattleRuntime, definitionForReplay, createScenarioDefinition, createWaveOneDefinition } from '../dist/headless/index.js';
 import { damageEstimates, formatBattleNumber as format, formatBattleToughness as displayToughness, summarizeAttackDamage } from '../dist/headless/battle/presentation.js';
 
 const { values } = parseArgs({
@@ -25,8 +25,10 @@ if (values.help) {
 
 async function main() {
   if (values.auto && values.observed) throw new Error('观测模式需使用交互输入');
-  const definition = values.scenario ? createScenarioDefinition(values.scenario) : createWaveOneDefinition();
   const load = values.load && JSON.parse(await readFile(values.load, 'utf8'));
+  const definition = load ? definitionForReplay(load.battle ?? load)
+    : values.scenario ? createScenarioDefinition(values.scenario) : createWaveOneDefinition();
+  if (values.scenario && definition.scenarioKey !== values.scenario) throw new Error('回放场景不匹配');
   const battle = load
     ? BattleRuntime.replay(definition, load.battle ?? load)
     : new BattleRuntime(definition, { mode: values.observed ? 'observed' : 'seeded', seed: Number(values.seed) });

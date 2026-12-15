@@ -30,7 +30,8 @@ export function inputFingerprint(value: unknown): string {
 export function replayVersion(definition: BattleDefinition): string {
   const { points, pointLimit, worldLevel, entities, opening, profiles, fieldListeners, enemyCapacity,
     enemySteering = false, nextWaves, stopAfterPhase, inputKey } = definition;
-  const key = inputFingerprint({ points, pointLimit, worldLevel, entities, opening, profiles,
+  const key = inputFingerprint({ configuration: definition.configuration, scenarioKey: definition.scenarioKey,
+    points, pointLimit, worldLevel, entities, opening, profiles,
     // Include the effective default listener in its original dispatch position.
     fieldListeners: [...(fieldListeners ?? []), defeatEnergy(definition.defeatBaseEnergy)],
     defeatBaseEnergy: definition.defeatBaseEnergy === 10 ? undefined : definition.defeatBaseEnergy,

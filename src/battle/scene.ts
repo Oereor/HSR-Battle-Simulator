@@ -167,3 +167,11 @@ export function createScenarioDefinition(id: string, {
   else throw new Error('未知战斗场景 ' + id);
   return enemySteering ? { ...definition, enemySteering, version: `${definition.version}:enemy-steer-1` } : definition;
 }
+
+export function definitionForReplay(replay: import('./runtime.js').BattleReplay): BattleDefinition {
+  if (replay.schema !== 3) throw new Error('不支持此回放版本，请重新生成 Schema 3 回放');
+  const { scenarioKey, opening, enemySteering } = replay;
+  if (!scenarioKey || !opening || typeof enemySteering !== 'boolean') throw new Error('回放缺少场景或开战配置');
+  if (scenarioKey === 'wave-one' && !enemySteering) return createWaveOneDefinition({ opening });
+  return createScenarioDefinition(scenarioKey, { opening, enemySteering });
+}
