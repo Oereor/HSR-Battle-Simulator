@@ -12,7 +12,7 @@ function run(opening: OpeningConfiguration, scenario = id) {
   return { battle, state: battle.checkpoint('checkpoint:system:opening')!.snapshot };
 }
 
-it('declares 11 supported techniques and reproduces the three recorded orders and starters', () => {
+it('declares 14 supported techniques and reproduces the four recorded orders and starters', () => {
   const actors = new Set<string>();
   for (const scene of battleScenarios) {
     const team = scenarioTeam(scene.id);
@@ -32,7 +32,7 @@ it('declares 11 supported techniques and reproduces the three recorded orders an
       expect(BattleRuntime.replay(definitionForReplay(replay),replay).history()).toEqual(battle.history());
     }
   }
-  expect(actors.size).toBe(11);
+  expect(actors.size).toBe(14);
 });
 
 it('rejects illegal actors, targets, initiators, repeats and field conflicts', () => {

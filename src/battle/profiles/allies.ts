@@ -1,3 +1,6 @@
+import { acheronDefinition } from './allies/acheron.js';
+import { mortenaxBladeDefinition } from './allies/mortenax-blade.js';
+import { lingshaProfiles, lingshaPassive, lingshaOpening } from './allies/lingsha.js';
 import { dahliaDefinition } from './allies/dahlia.js';
 import { fireflyDefinition } from './allies/firefly.js';
 import { fugueDefinition } from './allies/fugue.js';
@@ -19,6 +22,9 @@ export function requireServant(servant: ServantData | undefined, owner: string):
 }
 
 export const profileRegistry = new ProfileRegistry([
+  acheronDefinition, mortenaxBladeDefinition,
+  { openingRules: {}, avatarId: 1222, form: 0, maxSupportedEidolon: 0, profiles: lingshaProfiles,
+    passive: lingshaPassive, technique: lingshaOpening },
   dahliaDefinition, fireflyDefinition, fugueDefinition, harmonyTrailblazerDefinition,
   { openingRules: { initiates: true }, avatarId: 1015, form: 0, maxSupportedEidolon: 1, profiles: data => [archerProfile(data)],
     passive: archerPassive, technique: archerOpening },

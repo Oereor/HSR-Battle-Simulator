@@ -16,7 +16,7 @@ const { values } = parseArgs({
   },
 });
 if (values.help) {
-  console.log('用法：node examples/wave-one.mjs [--scenario archer-moc|remembrance-moc|break-moc] [--auto | --observed]');
+  console.log('用法：node examples/wave-one.mjs [--scenario archer-moc|remembrance-moc|break-moc|acheron-moc] [--auto | --observed]');
   console.log('选项：--seed 1 --load replay.json --out replay.json');
   console.log('交互命令：:step 单步，:next 推进，:ult 终结技，:q 退出。');
 } else {
@@ -37,8 +37,8 @@ async function main() {
   let lastTrace = initialHistory.length;
   try {
     if (values.auto) {
-      if (values.scenario === 'break-moc') {
-        const { play } = await import('../scenarios/break-moc/functional.mjs');
+      if (values.scenario === 'break-moc' || values.scenario === 'acheron-moc') {
+        const { play } = await import(`../scenarios/${values.scenario}/functional.mjs`);
         play(battle);
       } else for (let decisions = 0; decisions < 2000; decisions++) {
         const ultimate = battle.ultimateOptions()[0];

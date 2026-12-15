@@ -1,3 +1,6 @@
+import acheronMoc from './data/acheron-moc.json' with { type: 'json' };
+import { acheronFirstWave } from './profiles/acheron-wave.js';
+import { hearseWave } from './profiles/hearse.js';
 import breakMoc from './data/break-moc.json' with { type: 'json' };
 import { blackSamWave } from './profiles/black-sam.js';
 import { breakFirstWave } from './profiles/break-wave.js';
@@ -41,12 +44,14 @@ const stageProfiles = () => mocTurbulenceProfiles(turbulence.aha, turbulence.par
 export const battleScenarios = [
   { id: 'archer-moc', replayId: data.version, label: 'Archer 队伍', location: '物竞天择 · 12 层节点二 · 第一波' },
   { id: 'remembrance-moc', replayId: remembrance.version, label: '遐蝶队伍', location: '物竞天择 · 12 层节点二 · 至第二阶段入场' },
+  { id: 'acheron-moc', replayId: acheronMoc.version, label: '黄泉队伍', location: '漆黑残响 · 12 层节点二 · 两波' },
   { id: 'break-moc', replayId: breakMoc.version, label: '流萤队伍', location: '漆黑残响 · 12 层节点一 · 两波' },
 ] as const;
 
 export function scenarioTeam(id: string) {
   if (id === 'archer-moc') return openingCapabilities(profileRegistry, archerParty().map(p => p.build));
   if (id === 'remembrance-moc') return openingCapabilities(profileRegistry, remembrance.players);
+  if (id === 'acheron-moc') return openingCapabilities(profileRegistry, acheronMoc.players as PlayerData[]);
   if (id === 'break-moc') return openingCapabilities(profileRegistry, breakMoc.players as PlayerData[]);
   throw new Error('未知战斗场景 ' + id);
 }
@@ -54,6 +59,10 @@ export function scenarioTeam(id: string) {
 export function openingPreset(id: string, preset: 'recorded' | 'none' = 'recorded'): OpeningConfiguration {
   const team = scenarioTeam(id);
   if (preset === 'none') return { techniques: [], initiation: { kind: 'entry' } };
+  if (id === 'acheron-moc') return validateOpening(team, {
+    techniques: ['lingsha', 'sparkle', 'acheron'].map(actor => ({ actor })),
+    initiation: { kind: 'technique', actor: 'acheron' },
+  });
   if (id === 'archer-moc') return validateOpening(team, {
     techniques: [{ actor: 'hyacine' }, { actor: 'cerydra', target: 'archer' }, { actor: 'sparkle' }, { actor: 'archer' }],
     initiation: { kind: 'technique', actor: 'archer' },
@@ -78,18 +87,19 @@ function configured(id: string, input: OpeningConfiguration, scenarioKey = id) {
   return { scenarioKey, configuration, opening: openingChoices(team, configuration, id === 'archer-moc') };
 }
 
-function breakScenario(input: OpeningConfiguration): BattleDefinition {
-  const waves = structuredClone(breakMoc.waves) as { enemies: EnemyData[]; summons: EnemyData[] }[];
+function seasonScenario(id: 'break-moc' | 'acheron-moc', input: OpeningConfiguration): BattleDefinition {
+  const fixture = id === 'break-moc' ? breakMoc : acheronMoc;
+  const waves = structuredClone(fixture.waves) as { enemies: EnemyData[]; summons: EnemyData[] }[];
   const [first, second] = waves;
   if (!first || !second || waves.length !== 2) throw new Error('漆黑残响波次不匹配');
-  const start = breakFirstWave(first.enemies, first.summons);
-  const boss = blackSamWave(second.enemies, second.summons);
-  const field = createBreakTurbulence(breakMoc.turbulence, waves.flatMap(w => [...w.enemies, ...w.summons]));
-  const party = breakMoc.players.map(build => ({ slot: build.slot, build: build as PlayerData }));
+  const start = (id === 'break-moc' ? breakFirstWave : acheronFirstWave)(first.enemies, first.summons);
+  const boss = (id === 'break-moc' ? blackSamWave : hearseWave)(second.enemies, second.summons);
+  const field = createBreakTurbulence(fixture.turbulence, waves.flatMap(w => [...w.enemies, ...w.summons]));
+  const party = fixture.players.map(build => ({ slot: build.slot, build: build as PlayerData }));
   return composeScenario(profileRegistry, {
-    id: breakMoc.version, version: 'break-3:' + inputFingerprint(breakMoc),
+    id: fixture.version, version: (id === 'break-moc' ? 'break-3:' : 'acheron-2:') + inputFingerprint(fixture),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
-    ...configured('break-moc', input),
+    ...configured(id, input),
     enemies: start.entities, enemyProfiles: [...start.profiles, ...boss.profiles, field.profile],
     fieldListeners: field.listeners, fieldOpening: field.opening,
     nextWaves: [{ entities: boss.entities, opening: boss.opening }],
@@ -167,7 +177,7 @@ export function createScenarioDefinition(id: string, {
   let definition: BattleDefinition;
   if (id === 'archer-moc') definition = archerScenario(opening, true);
   else if (id === 'remembrance-moc') definition = remembranceScenario(opening);
-  else if (id === 'break-moc') definition = breakScenario(opening);
+  else if (id === 'break-moc' || id === 'acheron-moc') definition = seasonScenario(id, opening);
   else throw new Error('未知战斗场景 ' + id);
   return enemySteering ? { ...definition, enemySteering, version: `${definition.version}:enemy-steer-1` } : definition;
 }

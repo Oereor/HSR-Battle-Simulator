@@ -1,5 +1,7 @@
 import wave from './data/wave-one.json' with { type: 'json' };
 import memory from './data/remembrance-moc.json' with { type: 'json' };
+import acheron from './data/acheron-moc.json' with { type: 'json' };
+import acheronPoints from './data/acheron-skill-points.json' with { type: 'json' };
 import breakTeam from './data/break-moc.json' with { type: 'json' };
 import breakPoints from './data/break-skill-points.json' with { type: 'json' };
 import low from './data/castorice-75.json' with { type: 'json' };
@@ -13,12 +15,12 @@ import { coneIsEligible } from './profiles/equipment.js';
 // Only generated records supply coefficients. Keep the catalogue independent of
 // mutable imports used by callers, and never return references to its records.
 type TrustedBuild = PlayerData & { readonly minimumSkillEidolon?: number };
-const originals = structuredClone([...wave.players, ...memory.players, ...breakTeam.players]) as TrustedBuild[];
+const originals = structuredClone([...wave.players, ...memory.players, ...breakTeam.players, ...acheron.players]) as TrustedBuild[];
 const servants = structuredClone(Object.entries(memory.servants).map(([id, data]) => ({
   avatarId: originals.find(p => p.id === id)!.avatarId, data: data as ServantData,
 })));
 servants.push({ avatarId: originals.find(p => p.id === 'hyacine')!.avatarId, data: structuredClone(wave.servant) as ServantData });
-const points: Record<number, string[]> = structuredClone({ ...wavePoints, ...memoryPoints, ...breakPoints });
+const points: Record<number, string[]> = structuredClone({ ...wavePoints, ...memoryPoints, ...breakPoints, ...acheronPoints });
 const owner = originals.find(p => p.avatarId === variants.avatarId)!;
 const dragon = originals.find(p => p.id === 'castorice')!;
 const catalogue = structuredClone([...originals,
@@ -38,7 +40,7 @@ export function verifiedBuild(input: PlayerData, servant?: ServantData): PlayerD
   function stale(field: string): never {
     throw new Error(`养成快照不一致或未生成 ${input.id}/${field}，请使用锁定配置重新生成`);
   }
-  const base = catalogue.find(p => p.avatarId === input.avatarId && p.form === input.form &&
+  const base = catalogue.find(p => p.avatarId === input.avatarId && p.form === input.form && equal(p.exRanks, input.exRanks) &&
     input.eidolon >= (p.minimumSkillEidolon ?? 0) &&
     p.level === input.level && p.promotion === input.promotion && p.path === input.path &&
     p.element === input.element && p.energyMax === input.energyMax && equal(p.skills, input.skills) &&
