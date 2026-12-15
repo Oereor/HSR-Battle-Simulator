@@ -1,0 +1,266 @@
+import { effectProbability } from '../break.js';
+import { energyGain } from '../energy.js';
+import { formationNeighbors, formationTargets } from '../formation.js';
+import type { EnemyData } from '../scene-types.js';
+import type { BattleView, Effect, EntityProfile, Hit, Listener, Skill, Step } from '../types.js';
+import { armorBehavior } from './acheron-wave.js';
+import { aggroTargets } from './aggro.js';
+import { buff, counter, duration, entity, findModifier, modifierId, options, param } from './allies/shared.js';
+import { enemyDefinition, repeatEnemyAction } from './enemies.js';
+
+const link = 'conquest-link';
+const blood = 'black-blood';
+const fear = 'hearse-fear';
+const flag = 'AIFlag';
+const set = (entity: string, key: string, amount: number): Effect => ({ kind: 'counter', entity, key, amount, set: true });
+function row(data: EnemyData, index: number) {
+  const skill = data.skills[data.monsterId * 100 + index];
+  if (!skill?.name) throw new Error('缺少技能 ' + data.monsterId + '/' + index);
+  return { ...skill, name: skill.name };
+}
+
+export function hearseWave(enemies: readonly EnemyData[], summons: readonly EnemyData[]) {
+  const main = enemies[0];
+  const titan = summons.find(s => s.monsterId === 4014012);
+  const soul = summons.find(s => s.monsterId === 4012060);
+  if (!main || main.monsterId !== 4014020 || main.phases?.length !== 2 || !titan || !soul)
+    throw new Error('天谴之矛关联配置不完整');
+  const boss = main.id;
+  const warrior = titan.id;
+  const part = row(soul, 1);
+  const summon = row(main, 1);
+  const phase = (v: BattleView) => entity(v, boss)?.phase ?? 1;
+  const spirits = (v: BattleView) => v.entities.filter(e => e.definition.summoner === boss && e.hp > 0);
+  const clear = (v: BattleView, reason = 'released'): Effect[] => spirits(v).map(e =>
+    ({ kind: 'depart', entity: e.definition.id, reason }));
+  const bound = (v: BattleView, id: string) => v.modifiers.find(m => m.key === link && m.source === id)?.holder;
+  function cap(v: BattleView, id: string, target: string, remaining: number) {
+    return buff(v, id, blood, '受征服', target, [], {
+      hpRecoveryBlockedRatio: param(summon, 0) * remaining, dispellable: false,
+    });
+  }
+  function bind(v: BattleView): Step[] {
+    const team = formationTargets(v.entities, 'ally', 'leftToRight').filter(e => !e.definition.summoner);
+    const hp = soul!.hp * (phase(v) === 2 ? param(part, 4) : 1);
+    return [...clear(v), ...team.flatMap(({ definition: d }, i): Step[] => {
+      const id = soul!.id + '/' + v.revision + '/' + i;
+      const slot = [1, 2, 4, 5][i]!;
+      const def = enemyDefinition({ ...soul!, hp }, slot, id, boss);
+      return [{ kind: 'spawn', entity: { ...def, natural: false } },
+      buff(v, id, link, '征服或被征服', d.id, [], { dispellable: false }),
+      cap(v, id, d.id, 1)];
+    })];
+  }
+
+  const spirit: EntityProfile = {
+    id: soul.id, skills: [],
+    hit({ attack, target }, v, owner) {
+      const holder = bound(v, owner);
+      return target === owner && holder && (attack.actor === holder || entity(v, attack.actor)?.definition.summoner === holder)
+        ? { vulnerabilities: param(part, 0) } : {};
+    },
+    listeners: id => {
+      const release = (v: BattleView): Effect[] => v.modifiers.filter(m =>
+        m.source === id && [link, blood, fear].includes(m.key)).map(m =>
+        ({ kind: 'removeModifier', id: m.id, reason: 'released' }));
+      return [
+        { kind: 'hpChanged', run(e, v) {
+          const holder = bound(v, id);
+          const unit = entity(v, id);
+          return e.target === id && unit?.hp && holder ? [cap(v, id, holder, unit.hp / unit.maxHp)] : [];
+        } },
+        { kind: 'entityDeparted', run: (e, v) => e.target === id && e.reason !== 'absorbed' ? release(v) : [] },
+        { kind: 'entityDied', run(e, v) {
+          if (e.target !== id) return [];
+          const root = entity(v, boss);
+          const effects = release(v);
+          if (root?.hp && e.reason !== 'summonerDied') effects.push({
+            kind: 'adjustHp', includeInTotal: true, target: boss, source: id, amount: -root.maxHp * param(part, phase(v) === 1 ? 2 : 3),
+          });
+          return effects;
+        } },
+      ];
+    },
+  };
+
+  const purge = (v: BattleView, keys: string[]): Effect[] => v.modifiers
+    .filter(m => keys.includes(m.key)).map(m => ({ kind: 'removeModifier', id: m.id, reason: 'resolved' }));
+  const confine = (target: string, chance: number, delay: number): Step => ({
+    kind: 'chance', label: '禁锢 · ' + target,
+    probability(v) {
+      const unit = entity(v, target);
+      if (!unit?.hp || unit.definition.immuneToDebuffs || unit.definition.immuneToControl ||
+          v.modifiers.some(m => m.holder === target && m.immuneToControl)) return 0;
+      return effectProbability(chance, v.stat(warrior, 'effect_hit'),
+        unit.definition.stats.effect_res ? v.stat(target, 'effect_res') : 0);
+    },
+    success: v => [{ kind: 'modifier', modifier: {
+      id: modifierId(v, warrior, 'MCommon_Confine', target), source: warrior, holder: target,
+      key: 'MCommon_Confine', name: '禁锢', values: { control: 1, debuff: 1 },
+      blocksAction: true, lifetime: duration(v, target, 1),
+    } }, { kind: 'advanceBatch', targets: [{ entity: target, ratio: -delay }] }],
+  });
+  const command = (n: number): Effect => ({
+    kind: 'enqueue', request: { actor: boss, skill: String(row(main!, n).id), kind: 'ability',
+      label: row(main!, n).name, priority: 'afterUltimate', phase: 'actionEnd', acrossWave: 'cancel' },
+  });
+  const brave = 'nikadory-brave';
+  const shell = 'nikadory-shield';
+  const stone = 'MMonster_Heaven_StoneShield';
+  const charging = row(titan, 9);
+  const armor = row(titan, 11);
+  const glory = row(titan, 12);
+  const layers = (v: BattleView, id: string, key: string) => findModifier(v, warrior, key, id)?.stacks ?? 0;
+  function honor(v: BattleView, target: string): Effect {
+    const stacks = Math.min(param(glory, 1), layers(v, target, brave) + 1);
+    return buff(v, warrior, brave, '荣耀', target, [
+      { stat: 'all_dmg', amount: stacks * param(glory, 0) },
+      { stat: 'sp_rate', amount: stacks * param(glory, 2) },
+    ], { stacks, dispellable: false });
+  }
+  function shield(v: BattleView, stacks: number): Effect {
+    return buff(v, warrior, shell, '泰坦神躯', warrior, [
+      { stat: 'all_dmg', amount: param(glory, 3) },
+    ], { stacks, dispellable: false, damageTaken: { reductions: param(charging, 2) } });
+  }
+  const controller: EntityProfile = {
+    id: boss,
+    skills: [1, 2, 4, 3].map((n): Skill => {
+      const script = row(main, n);
+      return { id: String(script.id), name: script.name, insertOnly: true, category: 'skill',
+        plan(v) {
+          if (n === 1) return [...bind(v), ...(phase(v) === 2 ? [command(2)] : [])];
+          if (n === 2) return spirits(v).flatMap(unit => {
+            const id = unit.definition.id;
+            const holder = bound(v, id);
+            return holder ? [buff(v, id, fear, '纷争赐的畏怖', holder, [], {
+              damageTaken: { vulnerabilities: param(script, 0) }, dispellable: false,
+            })] : [];
+          });
+          if (n === 4) return [
+            set(boss, 'absorbed', spirits(v).length), ...clear(v, 'absorbed'),
+            ...v.modifiers.filter(m => m.holder === warrior && (m.blocksAction || m.values?.control))
+              .map((m): Effect => ({ kind: 'removeModifier', id: m.id, reason: 'dispelled' })),
+            { kind: 'restoreToughness', entity: warrior },
+            { kind: 'lockToughness', entity: warrior, locked: true }, command(3),
+          ];
+          const absorbed = counter(v, boss, 'absorbed');
+          const ratio = param(script, 0) - param(script, 3) * (4 - absorbed) + (absorbed === 4 ? param(script, 4) : 0);
+          const targets = options(v, 'ally');
+          return [{ kind: 'attack', attack: { actor: warrior, category: 'skill', label: script.name,
+            element: 'imaginary', hits: [0.1, 0.1, 0.1, 0.7].flatMap(share => targets.map(({ id }) => ({
+              targets: [id], scaling: { entity: id, stat: 'hp' as const, ratio: ratio * share },
+              defenseIgnore: 1, crit: false, energyOnHit: script.energy! * share,
+            }))) } },
+            ...v.modifiers.filter(m => m.key === fear).map(m => confine(m.holder, param(script, 1), param(script, 2))),
+            ...purge(v, [link, fear, blood]), set(boss, 'absorbed', 0),
+            { kind: 'lockToughness', entity: warrior, locked: false }];
+        } };
+    }),
+    listeners: () => [
+      { kind: 'phaseDepleted', run: (e, v) => e.target === boss ? clear(v) : [] },
+      { kind: 'phaseStarted', run: (e, v) => e.target === boss
+        ? [set(warrior, flag, 1), set(boss, 'linked-turns', 0), ...purge(v, [shell, brave]), ...clear(v)] : [] },
+    ],
+  };
+
+  // Monster_W4_Nikadory_00_AI, WithHearse branch. OneMore indicates that a second action is still available.
+  function next(v: BattleView): [number, number] {
+    const state = counter(v, warrior, flag) || 1;
+    const oneMore = counter(v, warrior, 'extraActionTurn') !== entity(v, warrior)?.turns;
+    if (phase(v) === 1) {
+      if (state === 4 && oneMore) return [4, 4];
+      return ([[4, 2], [6, 3], [8, 4], [9, 5], [10, 6], [2, 1]] as [number, number][])[state - 1]!;
+    }
+    if (state === 2 && oneMore) return [4, 2];
+    if (state === 4 && oneMore) return [6, 4];
+    if (state === 6 && oneMore) return [2, 6];
+    return ([[8, 2], [9, 3], [10, 4], [2, 5], [4, 6], [6, 1]] as [number, number][])[state - 1]!;
+  }
+  function execute(v: BattleView, n: number): Step[] {
+    const skill = row(titan!, n);
+    const attack = (hits: Hit[]): Step => ({ kind: 'attack', attack: {
+      actor: warrior, category: 'skill', label: skill.name, element: 'imaginary', hits,
+    } });
+    const hit = (targets: string[], ratio: number, share: number): Hit => ({
+      targets, scaling: { stat: 'atk', ratio }, crit: false, energyOnHit: skill.energy! * share,
+    });
+    if (n === 4 || n === 2) return [{
+      kind: 'choose', input: 'random', label: skill.name, options: view => aggroTargets(view, warrior), onEmpty: () => [],
+      select(target, view) {
+        if (n === 4) return [attack([0.4, 0.6].map(r => hit([target], param(skill, 0) * r, r)))];
+        return [attack([hit([target], param(skill, 0), 1),
+          hit(formationNeighbors(view.entities, 'ally', target).map(e => e.definition.id), param(skill, 1), 1)])];
+      },
+    }];
+    if (n === 8) {
+      const bounce = row(titan!, 7);
+      // Skill14_Phase02 uses Skill04[2]. Only the first retarget reads TauntOrRandomEnemy.
+      return [attack(Array.from({ length: param(bounce, 2) }, (_, index) => ({
+        ...hit([], param(bounce, 0), 1), randomTarget: {
+          label: skill.name + ' · ' + (index + 1),
+          options(view, previous) {
+            if (!index) return aggroTargets(view, warrior);
+            const pool = options(view, 'ally');
+            return pool.length > 1 ? pool.filter(o => o.id !== previous) : pool;
+          },
+        },
+      })))];
+    }
+    const all = options(v, 'ally').map(o => o.id);
+    if (n === 6) return [attack(Array.from({ length: 5 }, () => hit(all, param(row(titan!, 5), 1) / 5, 0.2)))];
+    if (n === 9) return [
+      attack([hit(all, param(skill, 0), 1)]),
+      ...purge(v, [stone]), shield(v, param(charging, 1)), ...all.map(id => honor(v, id)),
+    ];
+    return [attack([hit(all, param(skill, 0) / all.length, 1)]),
+      ...(layers(v, warrior, shell) ? all.map(id => confine(id, param(glory, 4), param(glory, 5))) : []),
+      ...purge(v, [brave, shell])];
+  }
+  const linked: Listener = { kind: 'turnEnded', run(e, v) {
+    if (e.actor !== warrior || !entity(v, boss)?.hp) return [];
+    const turns = counter(v, boss, 'linked-turns') + 1;
+    const commands = turns % 2 === 1 ? [command(phase(v) === 2 && turns % 4 === 3 ? 4 : 1)] : [];
+    const delay = counter(v, warrior, 'chargingAction') ? charging.delayRatio ?? 1 : 1;
+    const cost: Effect[] = delay === 1 ? [] : [{
+      kind: 'advanceBatch', targets: [{ entity: warrior, ratio: 1 - delay }],
+    }];
+    return [...cost, set(boss, 'linked-turns', turns), ...commands];
+  } };
+  const fighter: EntityProfile = {
+    id: warrior, autoSelectSkill: true, behaviors: [armorBehavior(armor)],
+    skillUse: [{ id: brave, before(v, use) {
+      const type = use.gameplayType ?? use.category;
+      return (type === 'skill' || type === 'ultimate') && layers(v, use.actor, brave)
+        ? [honor(v, use.actor)] : [];
+    } }],
+    afterAttack(v, attack, targets) {
+      const current = layers(v, warrior, shell);
+      if (!current || !targets.includes(warrior) || entity(v, attack.actor)?.definition.team !== 'ally') return [];
+      const remaining = current - (layers(v, attack.actor, brave) || 1);
+      if (remaining > 0) return [shield(v, remaining)];
+      return [...purge(v, [shell]),
+        buff(v, warrior, stone, '战甲', warrior, [], { stacks: 0, dispellable: false }),
+        { kind: 'advanceBatch', targets: [{ entity: warrior, ratio: -param(armor, 1) }] },
+        ...options(v, 'ally').flatMap(({ id }) => energyGain(v, {
+          affected: id, origin: 'external', source: warrior, scaling: 'base',
+          amount: (entity(v, id)?.definition.energyMax ?? 0) * param(charging, 3),
+        })),
+        { kind: 'fixedDamage', source: warrior, target: warrior, amount: v.stat(warrior, 'hp') * param(armor, 2) }];
+    },
+    listeners: () => [repeatEnemyAction(warrior), linked],
+    skills: [2, 4, 6, 8, 9, 10].map(n => ({
+      id: String(row(titan, n).id), name: row(titan, n).name, category: 'skill',
+      enemyAi: v => next(v)[0] === n,
+      plan: v => [set(warrior, flag, next(v)[1]), set(warrior, 'chargingAction', Number(n === 9)), ...execute(v, n)],
+    })),
+  };
+  return {
+    entities: [
+      { ...enemyDefinition(main, 3), natural: false, selectable: false, occupiesFormation: false,
+        phaseHp: main.phases.slice(1).map(p => p.hp) },
+      { ...enemyDefinition(titan, 3), hpOwner: boss, phaseEntryAgRatio: 0 },
+    ],
+    profiles: [controller, fighter, spirit], opening: [] as Step[],
+  };
+}

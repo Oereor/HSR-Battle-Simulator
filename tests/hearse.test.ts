@@ -1,0 +1,91 @@
+import { expect, it } from 'vitest';
+import locked from '../src/battle/data/acheron-moc.json' with { type: 'json' };
+import { actionDamageEntry } from '../src/battle/presentation.js';
+import { BattleRuntime } from '../src/battle/runtime.js';
+import { hearseWave } from '../src/battle/profiles/hearse.js';
+import { BattleState, changeHp, enterPhase, entityAt } from '../src/battle/state.js';
+import type { EnemyData } from '../src/battle/scene-types.js';
+import type { BattleDefinition, EntityDefinition, Fact, Step } from '../src/battle/types.js';
+
+const wave = locked.waves[1]!;
+const kit = hearseWave(wave.enemies as EnemyData[], wave.summons as EnemyData[]);
+const stat = (value: number) => ({ mode: 'split' as const, white: value, convertible: value, converted: 0 });
+const members = [1, 2, 3, 4].map((slot): EntityDefinition => ({
+  id: 'unit' + slot, profile: 'unit', slot, team: 'ally', level: 80, name: 'unit',
+  stats: { hp: stat(100000), atk: stat(100), def: stat(1500), spd: stat(100 - slot) },
+}));
+const fixture: BattleDefinition = {
+  id: 'linked', version: '1', points: 3, pointLimit: 5, enemyCapacity: 5,
+  entities: [...members, ...kit.entities], opening: [],
+  profiles: [...kit.profiles, { id: 'unit', skills: [{ id: 'wait', category: 'basic', name: 'wait', plan: () => [] }] }],
+};
+
+it('keeps one HP pool while tracing each cause and discards overkill on phase entry', () => {
+  const s = new BattleState(fixture);
+  const hp = entityAt(s.current(), 'hearse').hp;
+  const events = s.commit('hit', (d, emit) => {
+    changeHp(d, 'nikadory', -hp * 0.9, 'unit1', emit, 'damage');
+    changeHp(d, 'hearse', -hp * 0.135, 'soul', emit, 'adjustment');
+  });
+  expect(events.filter(e => e.kind === 'phaseDepleted').map(e => e.target)).toEqual(['hearse']);
+  expect(events.filter(e => e.hp?.kind === 'synchronization').map(e => e.target)).toEqual(['hearse','nikadory']);
+  s.commit('enter', (d, emit) => enterPhase(d, 'hearse', emit));
+  for (const id of ['hearse', 'nikadory']) expect(entityAt(s.current(), id)).toMatchObject({ hp, phase: 2 });
+  expect(s.current().timeline.project()[0]).toMatchObject({ remainingAV: 0, actions: [{ entity: 'nikadory' }] });
+  expect(() => new BattleState({ ...fixture, entities: fixture.entities.map(d => d.hpOwner ?
+    { ...d, stats: { ...d.stats, hp: stat(1) } } : d) })).toThrow('Invalid shared HP');
+});
+
+it('lets the fighter attack twice before binding the party in mirrored order', () => {
+  const battle = new BattleRuntime(fixture);
+  const s = battle.advance();
+  expect(s.status, s.diagnostic).toBe('waiting');
+  const moves = battle.history().filter(e => e.label === 'skillStarted').map(e => (e.detail as Fact).skill);
+  expect(moves).toEqual(['401401204','401401206','401402001']);
+  const adds = s.entities.filter(e => e.definition.profile === 'conquest');
+  expect(adds.map(e => e.definition.slot)).toEqual([1,2,4,5]);
+  for (const [index, add] of adds.entries()) {
+    expect(add.definition.natural).toBe(false);
+    expect(add.definition.weaknesses).toEqual(wave.summons[1]!.weaknesses);
+    expect(s.modifiers.find(m => m.source === add.definition.id && m.key === 'black-blood'))
+      .toMatchObject({ holder: 'unit' + (4-index), hpRecoveryBlockedRatio: 0.5 });
+  }
+});
+
+it('applies two independent 13.5% losses and releases only the corresponding partners', () => {
+  const opening: Step[] = [{ kind: 'enqueue', request: {
+    kind: 'ability', label: 'bind', actor: 'hearse', skill: '401402001',
+  } }];
+  const battle = new BattleRuntime({ ...fixture, opening, profiles: [...kit.profiles, {
+    id: 'unit', skills: [{ id: 'test', category: 'basic', name: 'test', plan: v =>
+      v.entities.filter(e => e.definition.profile === 'conquest').slice(0,2).map(e => ({
+        kind: 'adjustHp', target: e.definition.id, source: 'unit1', amount: -e.maxHp,
+      })) }],
+  }], entities: fixture.entities.map(e => e.id === 'unit1' ? { ...e, initialAgRatio: 0 } : e) });
+  const w = battle.advance().window!;
+  battle.submit(w.id, 'test');
+  const next = battle.advance();
+  expect(next.status, next.diagnostic).toBe('waiting');
+  const facts = battle.history().filter(e => e.label === 'hpChanged').map(e => e.detail as Fact);
+  const losses = facts.filter(e => e.target === 'hearse' && e.actor?.startsWith('conquest/'));
+  expect(losses).toHaveLength(2);
+  const linked = battle.history().filter(e => e.label === 'hpChanged').flatMap(e => actionDamageEntry(e) ?? []);
+  expect(linked.map(e => e.target)).toEqual(['hearse', 'hearse']);
+  for (const hit of linked) expect(hit.amount).toBeCloseTo(wave.enemies[0]!.hp * 0.135);
+  for (const loss of losses) expect(loss.amount).toBeCloseTo(-wave.enemies[0]!.hp * 0.135);
+});
+
+it('retargets ten times in Skill14 and excludes the previous target when another is alive', () => {
+  const battle = new BattleRuntime(fixture, { mode: 'observed' });
+  const targets: string[] = [];
+  for (let step = 0; step < 80 && targets.length < 10; step++) {
+    const w = battle.advance().window!;
+    if (w.label.startsWith('令昼与夜都焚毁')) {
+      expect(w.options).toHaveLength(targets.length ? 3 : 4);
+      expect(w.options.map(o => o.id)).not.toContain(targets.at(-1));
+      targets.push(w.options[0]!.id);
+    }
+    battle.submit(w.id, w.options[0]!.id);
+  }
+  expect(targets).toHaveLength(10);
+});
