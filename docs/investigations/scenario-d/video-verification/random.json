@@ -1,0 +1,11 @@
+[
+  {"frame":510,"pts":765007,"attack":"四相断我","crit":{"claymore":true,"eater":true}},
+  {"frame":1249,"pts":1873434,"attack":"残锋，掠尽","crit":{"claymore":true}},
+  {"frame":1650,"pts":2475067,"attack":"八雷飞渡","parts":[1,2,3],"criticalCount":{"claymore":2,"eater":3},"order":"unordered"},
+  {"frame":1737,"pts":2605552,"attack":"八雷飞渡","part":4,"crit":{"claymore":true,"eater":true}},
+  {"frame":2048,"pts":3072014,"attack":"啼泽雨斩","slash":1,"crit":{"claymore":[true,true,true],"eater":[true]}},
+  {"frame":2084,"pts":3125975,"attack":"啼泽雨斩","slash":2,"crit":{"claymore":[true,false,null]}},
+  {"frame":2097,"pts":3145507,"attack":"啼泽雨斩","slash":2,"area":true,"crit":{"claymore":true,"eater":true}},
+  {"frame":2128,"pts":3191943,"attack":"啼泽雨斩","slash":3,"crit":{"claymore":false}},
+  {"frame":2139,"pts":3208497,"attack":"啼泽雨斩","slash":3,"area":true,"crit":{"claymore":true,"eater":true}}
+]

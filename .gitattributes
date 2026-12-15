@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Keep the recorded proof and search fingerprint reproducible on Windows.
+docs/investigations/scenario-d/video-verification/*.json text eol=lf
+scripts/search-observed.mjs text eol=lf

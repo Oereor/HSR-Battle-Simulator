@@ -1,0 +1,1379 @@
+{
+  "party": [
+    "acheron",
+    "sparkle",
+    "mortenax-blade",
+    "lingsha"
+  ],
+  "techniques": [
+    {
+      "actor": "lingsha"
+    },
+    {
+      "actor": "sparkle"
+    },
+    {
+      "actor": "acheron"
+    }
+  ],
+  "entry": {
+    "actor": "acheron",
+    "kind": "technique"
+  },
+  "coverage": "two-wave",
+  "choices": [
+    {
+      "pts": 990052,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 990052,
+      "kind": "target",
+      "id": "acheron",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 1170061,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 1620011,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 1800015,
+      "kind": "skill",
+      "id": "basic",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 1800015,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 2430047,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "acheron"
+    },
+    {
+      "pts": 2430047,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "acheron"
+    },
+    {
+      "pts": 2664058,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 2790029,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 2790029,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 2881511,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "acheron"
+    },
+    {
+      "pts": 3105001,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "acheron"
+    },
+    {
+      "pts": 3186063,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "acheron"
+    },
+    {
+      "pts": 3690118,
+      "kind": "ultimate",
+      "actor": "mortenax-blade",
+      "id": "ultimate"
+    },
+    {
+      "pts": 3690118,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 3780033,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 4320041,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 4320041,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 4320041,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 4410046,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 4726438,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "lingsha"
+    },
+    {
+      "pts": 4860003,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 5112061,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "lingsha"
+    },
+    {
+      "pts": 5112061,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 5112061,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 5445003,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 5644424,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 5644424,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 5850060,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "acheron"
+    },
+    {
+      "pts": 5894999,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "acheron"
+    },
+    {
+      "pts": 5985051,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "acheron"
+    },
+    {
+      "pts": 6192016,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 6192016,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 7020097,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "acheron"
+    },
+    {
+      "pts": 7020097,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "acheron"
+    },
+    {
+      "pts": 7156426,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 7380031,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 7560055,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 7696436,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 7830043,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 7965033,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 7965033,
+      "kind": "target",
+      "id": "acheron",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 8010060,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 8236429,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "lingsha"
+    },
+    {
+      "pts": 8460015,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 8550032,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "acheron"
+    },
+    {
+      "pts": 8550032,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "acheron"
+    },
+    {
+      "pts": 8821511,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 8821511,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 8821511,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "acheron"
+    },
+    {
+      "pts": 8821511,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "acheron"
+    },
+    {
+      "pts": 8821511,
+      "kind": "target",
+      "id": "claymore",
+      "actor": "acheron"
+    },
+    {
+      "pts": 9270003,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 9451507,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 9451507,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 9810025,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 10125021,
+      "kind": "ultimate",
+      "id": "enhancedUltimate",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 10125021,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 10728018,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 10800045,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 11070046,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 11241005,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 11286022,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 11431408,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 11431408,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 11431408,
+      "kind": "target",
+      "id": "eater",
+      "actor": "acheron"
+    },
+    {
+      "pts": 11431408,
+      "kind": "target",
+      "id": "eater",
+      "actor": "acheron"
+    },
+    {
+      "pts": 11431408,
+      "kind": "target",
+      "id": "eater",
+      "actor": "acheron"
+    },
+    {
+      "pts": 11971495,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 12151413,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 12331488,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 12331488,
+      "kind": "target",
+      "id": "acheron",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 12331488,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 12556494,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "acheron"
+    },
+    {
+      "pts": 12556494,
+      "kind": "target",
+      "id": "eater",
+      "actor": "acheron"
+    },
+    {
+      "pts": 12871497,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 12871497,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 13230041,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 13411410,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 13482021,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 13591411,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 13680083,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "lingsha"
+    },
+    {
+      "pts": 13771406,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 13950031,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 14041414,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 14310037,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 14319002,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 14319002,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 14580026,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 14580026,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 14580026,
+      "kind": "target",
+      "id": "eater",
+      "actor": "acheron"
+    },
+    {
+      "pts": 14580026,
+      "kind": "target",
+      "id": "eater",
+      "actor": "acheron"
+    },
+    {
+      "pts": 14580026,
+      "kind": "target",
+      "id": "eater",
+      "actor": "acheron"
+    },
+    {
+      "pts": 15112472,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 15210033,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 15210033,
+      "kind": "target",
+      "id": "acheron",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 15301477,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 15570028,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "acheron"
+    },
+    {
+      "pts": 15570028,
+      "kind": "target",
+      "id": "eater",
+      "actor": "acheron"
+    },
+    {
+      "pts": 15840029,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 15840029,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 16291401,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 16561396,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 16561396,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 16650032,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 16921405,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 17109032,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 17109032,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 17326415,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "lingsha"
+    },
+    {
+      "pts": 17326415,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 17820027,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 18001481,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 18001481,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 18181458,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 18181458,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 18181458,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 18181458,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 18181458,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 18720022,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 18901394,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 18901394,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 19126464,
+      "kind": "ultimate",
+      "id": "enhancedUltimate",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 19126464,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 19621383,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 19800014,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 19800014,
+      "kind": "target",
+      "id": "acheron",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 20071452,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "acheron"
+    },
+    {
+      "pts": 20071452,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 20430017,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "lingsha"
+    },
+    {
+      "pts": 20701448,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 20701448,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 20880013,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 20970007,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 21060017,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 21601395,
+      "kind": "ultimate",
+      "id": "enhancedUltimate",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 21601395,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 22141392,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 22320007,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 22320007,
+      "kind": "target",
+      "id": "acheron",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 22501394,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 22636387,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "acheron"
+    },
+    {
+      "pts": 22636387,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 22861455,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 22861455,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 23581460,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 23581460,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 23581460,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 23696990,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 23813989,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 24391469,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "lingsha"
+    },
+    {
+      "pts": 24526473,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 24660021,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 24841384,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "lingsha"
+    },
+    {
+      "pts": 24841384,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 25291390,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 25381364,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 25471366,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 25516366,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 25516366,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 25741441,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 25831359,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 26101422,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 26101422,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 26101422,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 26281436,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 26461441,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 26820002,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 26911372,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "acheron"
+    },
+    {
+      "pts": 26911372,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 27091361,
+      "kind": "ultimate",
+      "id": "enhancedUltimate",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 27091361,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 28081443,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 28441448,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 28441448,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 28441448,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 28441448,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 28621360,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 28621360,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 28621360,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 28621360,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 28808920,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 28889962,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 29161372,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 29431355,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 29521363,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 29521363,
+      "kind": "target",
+      "id": "acheron",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 29791358,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 30060007,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "acheron"
+    },
+    {
+      "pts": 30060007,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 30151429,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 30151429,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 30601357,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 30871362,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "lingsha"
+    },
+    {
+      "pts": 30961408,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 31231413,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 31303415,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 31591426,
+      "kind": "ultimate",
+      "id": "enhancedUltimate",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 31591426,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 31591426,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 31591426,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 31951368,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 32221419,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "lingsha"
+    },
+    {
+      "pts": 32221419,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 32581418,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 32581418,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 32581418,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 32759985,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 32849947,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 33121409,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 33301367,
+      "kind": "ultimate",
+      "id": "enhancedUltimate",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 33301367,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 33841349,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 34075349,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 34075349,
+      "kind": "target",
+      "id": "acheron",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 34381407,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "acheron"
+    },
+    {
+      "pts": 34381407,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 35191352,
+      "kind": "ultimate",
+      "id": "enhancedUltimate",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 35191352,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 35641363,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 35641363,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 35641363,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 35909894,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 35999956,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 36361412,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 36361412,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 36990017,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "lingsha"
+    },
+    {
+      "pts": 37261408,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 38017329,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 38017329,
+      "kind": "target",
+      "id": "mortenax-blade",
+      "actor": "sparkle"
+    },
+    {
+      "pts": 38206337,
+      "kind": "skill",
+      "id": "skill",
+      "actor": "acheron"
+    },
+    {
+      "pts": 38206337,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 38656335,
+      "kind": "skill",
+      "id": "basic",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 38656335,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 38971402,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "acheron"
+    },
+    {
+      "pts": 38971402,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 38971402,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 38971402,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 38971402,
+      "kind": "target",
+      "id": "nikadory",
+      "actor": "acheron"
+    },
+    {
+      "pts": 39691386,
+      "kind": "ultimate",
+      "id": "ultimate",
+      "actor": "mortenax-blade"
+    },
+    {
+      "pts": 39691386,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 39871401,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 40051326,
+      "kind": "postAction",
+      "id": "continue"
+    },
+    {
+      "pts": 40141325,
+      "kind": "postAction",
+      "id": "continue"
+    }
+  ]
+}
