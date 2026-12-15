@@ -90,7 +90,7 @@ CLI 接收一个请求 JSON 文件，在标准输出写入完整结果。输入�
 
 ## 验证与文档
 
-用 `node examples/wave-one.mjs --scenario archer-moc` 选择 Archer 录像场景，或用 `--scenario remembrance-moc` 选择遐蝶队伍。流萤队使用 `--scenario break-moc`。三个场景共用 Headless Runtime、战斗检查器和回放校验。执行 `node scripts/verify-scenario.mjs <场景>` 可以比较已录入的录像观察。录像及原始 Enka 文件用于本地提取。 [实施和验收记录](docs/investigations/composable-runtime/README.md)
+用 `node examples/wave-one.mjs --scenario archer-moc` 选择 Archer 录像场景，或用 `--scenario remembrance-moc` 选择遐蝶队伍。流萤队使用 `--scenario break-moc`。黄泉与千冶·刃使用 `--scenario acheron-moc`，见 [节点二研究与录像验收](docs/investigations/scenario-d/README.md)。四个场景共用 Headless Runtime、战斗检查器和回放校验。执行 `node scripts/verify-scenario.mjs <场景>` 可以比较已录入的录像观察。录像及原始 Enka 文件用于本地提取。 [实施和验收记录](docs/investigations/composable-runtime/README.md)
 
 ```sh
 pnpm typecheck
@@ -121,4 +121,6 @@ pnpm test:browser
 ```sh
 node examples/wave-one.mjs --scenario break-moc --auto
 node scripts/verify-scenario.mjs break-moc --functional
+node scripts/verify-scenario.mjs acheron-moc --functional
+node scripts/verify-scenario.mjs acheron-moc --branches 7 --json
 ```
