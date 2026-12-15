@@ -77,8 +77,7 @@ function profiles(data: PlayerData): EntityProfile[] {
       plan(view, actor, target) {
         if (!target) return [];
         const adjacent = isSkill ? formationNeighbors(view.entities, 'enemy', target).map(e => e.definition.id) : [];
-        const heal = view.stat(owner, 'hp') * (isSkill ? 0.25 : param(row, 1)) *
-          (1 + view.stat(owner, 'heal_rate')) * (1 + view.stat(owner, 'heal_taken'));
+        const heal = view.stat(owner, 'hp') * (isSkill ? 0.25 : param(row, 1));
         const effect = isSkill ? Math.min(param(row, 6), view.stat(owner, 'break_dmg')) : 0;
         const hits: Hit[] = [];
         for (const part of split) {
@@ -92,7 +91,7 @@ function profiles(data: PlayerData): EntityProfile[] {
         const key = isSkill ? overdrive : enhanced;
         return [
           buff(view, owner, key, label, owner, [{ stat: 'break_efficiency', amount: param(ultimate, 1) }]),
-          { kind: 'heal', source: actor, target: actor, amount: heal },
+          { kind: 'heal', source: actor, target: actor, amount: heal, scaling: 'base' },
           ...(isSkill ? implants(view, actor, [target, ...adjacent], 2) : []),
           { kind: 'attack', attack: { actor, label, category: isSkill ? 'skill' : 'basic', element: data.element,
             hits, followUpTarget: target } },

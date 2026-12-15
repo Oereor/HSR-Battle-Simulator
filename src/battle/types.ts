@@ -18,6 +18,9 @@ export interface EntityDefinition {
   readonly avatarId?: number;
   readonly path?: string;
   readonly element?: Element;
+  /** A selectable damage receiver whose HP belongs to another entity. */
+  readonly hpOwner?: string;
+  readonly phaseEntryAgRatio?: number;
   readonly phaseHp?: readonly number[];
   readonly id: string;
   readonly name: string;
@@ -45,6 +48,8 @@ export interface EntityDefinition {
   readonly energyOwner?: 'summoner';
   readonly initialEnergy?: number;
   readonly natural?: boolean;
+  readonly battleEvent?: boolean;
+  readonly trackEnergyOverflow?: boolean;
   /** Natural action gauge on wave change. Retained actors reset unless explicitly preserved. */
   readonly waveProgress?: 'reset' | 'preserve';
   readonly naturalActionResource?: string;
@@ -98,6 +103,9 @@ export interface Modifier {
   readonly immuneToControl?: boolean;
   readonly dispellable?: false;
   readonly breakEffect?: BreakOrigin;
+  readonly reviveRatio?: number;
+  /** Runs on the first lethal attack hit, before death removes the target's statuses. */
+  readonly beforeLethalHit?: (view: BattleView, attacker: string) => readonly Effect[];
   readonly hpFloorRatio?: number;
   readonly hpRecoveryBlockedRatio?: number;
   readonly hpShield?: number;
@@ -159,12 +167,13 @@ export interface BattleView {
 }
 
 export interface Fact {
+  readonly excludeFromTotal?: boolean;
   readonly gain?: EnergyGainTrace;
   readonly id: string;
   readonly revision: number;
   readonly cause: string;
   readonly kind: 'battleStarted' | 'turnStarted' | 'turnEnded' | 'skillStarted' | 'skillEnded' |
-    'attackEnded' | 'damage' | 'fixedDamage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'hpChanged' | 'healed' |
+    'attackEnded' | 'damage' | 'fixedDamage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'energyOverflow' | 'hpChanged' | 'healed' |
     'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken' |
     'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded' | 'entityDeparted' | 'toughnessChanged' | 'agChanged' | 'timelineAdjusted' | 'actionStarted' | 'actionCompleted' | 'actionSkipped' | 'resourceChanged' |
     'waveClearing' | 'waveStarted' | 'phaseStarted' | 'phaseDepleted' | 'cycleStarted';
@@ -193,6 +202,7 @@ export interface Fact {
 }
 
 export interface HpChange {
+  readonly includeInTotal?: boolean;
   readonly kind: 'damage' | 'fixedDamage' | 'cost' | 'healing' | 'maxHp' | 'recoveryLimit' | 'adjustment' | 'synchronization' | 'summonerDeath';
   readonly before: number;
   readonly after: number;
@@ -237,16 +247,19 @@ export type Effect =
   | { readonly kind: 'fieldResource'; readonly key: string; readonly amount: number; readonly source?: string }
   | { readonly kind: 'counter'; readonly entity: string; readonly key: string; readonly amount: number;
       readonly set?: boolean; readonly min?: number; readonly max?: number; readonly resource?: { readonly source?: string } }
-  | { readonly kind: 'heal'; readonly source: string; readonly target: string; readonly amount: number }
-  | { readonly kind: 'adjustHp'; readonly source: string; readonly target: string; readonly amount: number }
+  | { readonly kind: 'heal'; readonly source: string; readonly target: string; readonly amount: number;
+      /** Omit for already resolved HP restoration. Base heals read both rates at settlement. */
+      readonly scaling?: 'base'; readonly bonus?: number }
+  | { readonly kind: 'adjustHp'; readonly includeInTotal?: boolean; readonly source: string; readonly target: string; readonly amount: number }
   | { readonly kind: 'syncHp'; readonly source: string; readonly target: string }
   | { readonly kind: 'loseHp'; readonly source: string; readonly target: string; readonly amount: number;
     readonly floor?: number; readonly consumeShield?: boolean }
-  | { readonly kind: 'fixedDamage'; readonly source: string; readonly target: string; readonly amount: number }
+  | { readonly kind: 'fixedDamage'; readonly includeOverkill?: boolean; readonly excludeFromTotal?: boolean; readonly source: string; readonly target: string; readonly amount: number }
   | { readonly kind: 'modifier'; readonly modifier: Modifier }
   | { readonly kind: 'removeModifier'; readonly id: string; readonly reason: string }
   | TimelineAdjustment
   | { readonly kind: 'depart'; readonly entity: string; readonly reason: string }
+  | { readonly kind: 'restoreToughness'; readonly entity: string }
   | { readonly kind: 'lockToughness'; readonly entity: string; readonly locked: boolean }
   | { readonly kind: 'depleteToughness'; readonly entity: string; readonly source: string }
   | { readonly kind: 'spawn'; readonly entity: EntityDefinition; readonly ratio?: number }
@@ -257,7 +270,7 @@ export type Effect =
 export interface Hit {
   readonly elation?: { readonly skillMultiplier: number; readonly effectivePunchline: number };
   readonly targets: readonly string[];
-  readonly randomTarget?: { readonly label: string; readonly options: (view: BattleView) => readonly Option[] };
+  readonly randomTarget?: { readonly label: string; readonly options: (view: BattleView, previous?: string) => readonly Option[] };
   readonly scaling?: { readonly stat: StatKey; readonly ratio: number; readonly entity?: string };
   readonly original?: readonly number[];
   readonly flat?: number;
@@ -283,6 +296,8 @@ export interface DamageEstimate {
 }
 
 export interface Attack {
+  /** Overrides only damage classification, never attack hooks or scheduling. */
+  readonly damageCategory?: SkillCategory;
   readonly estimate?: DamageEstimate;
   readonly actor: string;
   readonly label: string;
@@ -298,12 +313,13 @@ export interface Attack {
   /** Damage attached to a hit may finish resolving even if that hit depleted its target. */
   readonly allowDepletedTarget?: boolean;
   /** Settle defeats after the segment's hits and any attached damage callbacks. */
-  readonly deferDefeat?: boolean;
+  readonly deferDefeat?: boolean | 'chain';
   /** Segments share an attack until the action finishes or a chainEnd segment lands. */
   readonly completion?: 'action' | 'chainEnd';
 }
 
 export interface Option {
+  readonly weight?: number;
   readonly id: string;
   readonly label: string;
 }
@@ -326,6 +342,7 @@ export type Step = Effect
 export type GameplaySkillType = SkillCategory | 'servant';
 
 export interface Skill {
+  readonly insertOnly?: boolean;
   readonly gameplayType?: GameplaySkillType;
   readonly id: string;
   readonly name: string;
@@ -443,6 +460,7 @@ export interface ClosingReduction {
 }
 
 export interface ProfileBehavior {
+  readonly onNaturalStart?: (view: BattleView, owner: string) => readonly Step[];
   readonly preventCritical?: (attack: Attack, target: string, view: BattleView, owner: string) => boolean;
   /** Claim on first nonempty beforeHit for this owner and attack. */
   readonly beforeHitOnce?: string | ((target: string) => string);
@@ -460,11 +478,14 @@ export interface ProfileBehavior {
   readonly activateUltimate?: (view: BattleView, owner: string, source: string) => readonly Step[];
   readonly afterDamage?: (detail: BattleDamageTrace, attack: Attack, view: BattleView, owner: string) => readonly Step[];
   /** Once at full attack closure. Pending targets belong only to the current protected damage segment. */
+  readonly afterAttackWhileDying?: boolean;
   readonly afterAttack?: (view: BattleView, attack: Attack, targets: readonly string[], owner: string,
     settlement: { readonly attackId: string; readonly implantedTargets: readonly string[]; readonly pendingDefeats: readonly string[] }) => readonly Step[];
 }
 
 export interface EntityProfile extends ProfileBehavior {
+  /** A turn-start request is the entire natural action. Its next gauge is immediately adjustable. */
+  readonly naturalActionByRequest?: boolean;
   /** Factory-bound inputs captured by callbacks. */
   readonly inputKey?: string;
   /** Only actors without natural turns may opt into a skill-driven duration clock. */
@@ -626,7 +647,7 @@ export interface BattleSnapshot extends Omit<BattleView, 'stat' | 'explain' | 'm
   readonly actionOrder: ActionOrderProjection;
   readonly frames: readonly { readonly id: string; readonly label: string; readonly position: number;
     readonly context: ExecutionContext }[];
-  readonly modifiers: readonly Omit<Modifier, 'resolved' | 'live' | 'listeners' | 'onRemove'>[];
+  readonly modifiers: readonly Omit<Modifier, 'resolved' | 'live' | 'listeners' | 'onRemove' | 'beforeLethalHit'>[];
   readonly diagnostic?: string;
 }
 

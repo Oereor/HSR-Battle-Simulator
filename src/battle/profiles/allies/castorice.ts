@@ -238,10 +238,8 @@ function explosion(data: PlayerData, servant: ServantData, actor: string, active
       dragonStrike(data, actor, row, hits, active ? 'chainEnd' : 'afterDefeat'),
       { kind: 'compute', run(next) {
         const amount = next.stat(data.id, 'hp') * param(row, 2) + param(row, 3);
-        const outgoing = entity(next, actor)?.definition.stats.heal_rate ? next.stat(actor, 'heal_rate') : 0;
         return living(next, 'ally').filter(member => member.definition.id !== actor && isFormationTarget(member)).map(({ definition }) => ({
-          kind: 'heal', source: actor, target: definition.id,
-          amount: amount * (1 + outgoing) * (1 + (definition.stats.heal_taken ? next.stat(definition.id, 'heal_taken') : 0)),
+          kind: 'heal', source: actor, target: definition.id, scaling: 'base', amount,
         }));
       } },
       { kind: 'compute', run(next) {

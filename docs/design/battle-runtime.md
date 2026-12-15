@@ -145,3 +145,10 @@ definition.version 标识规则和数据来源。导出时 version 字符串追�
 同一 AttackFrame 的连续片段共享 records。每个目标各段记录弱点、效率、潜在值、实际值、跨条传递、额外损失、权限来源与前后状态。attackEnded.toughnessRecords 保存包括未转化和致死段的完整账本。beforeHit 在随机目标确定后执行，beforeHitOnce 以行为来源和攻击身份占用非空结果。beforeBreakDamage 在即时击破取样前执行。直接致死不提交削韧。真实击破使用 layer 和独立伤害 ID 标识，额外条耗尽不会把真实状态翻回未击破。
 
 逐段转化在本段击破与命中后处理完毕后、下一段前执行。closingReductions 只接受本攻击目标，独立提交削韧后再关闭整次转化，最后进入既有攻击结束与阵亡流程。无多余零伤害命中。conversions 按目标、作用域和来源独立声明，保留 provider、伤害 actor、倍率、属性和记录。死亡或阶段失效后不继续命中。settlement 读取转化时状态，before 为按命中前状态分组的对照。支持范围及未决细节见[配置研究](../investigations/damage-expansion/toughness-research.md)。
+
+## 节点二的执行与生命周期
+
+- 技能选择与支付走 Skill.legal / pay。黄泉没有常规能量池，残梦、四相及集真赤分别跟随角色、角色与敌方目标。计数变化可由 resourceChanged 和检查点追溯。负面刷新和叠层依赖施加结果，同一行动去重。
+- 千冶·刃的自动施技以额外回合入队，按入队顺序与终结技竞争，执行前复检资格。施放类型为战技，攻击与伤害另有追击语义。见 [专项报告](../investigations/scenario-d/mechanics/blade.md)。
+- 普通召唤物独立排程。natural、selectable、occupiesFormation 和 summoner 分别约束自然行动、选取、阵型和归属。跨波重置行动值。HP 容器以 hpOwner 表达，镜像同步、上限截断、伤害、主动消耗和关联调整保留各自原因。详见 [生命关系](../investigations/scenario-d/mechanics/hearse.md)。
+- 历史可按偏移增量读取。录像搜索使用同一 BattleRuntime 的 observed 窗口并校验完整 Replay，脚本只负责输入、排序和比较，不参与技能结算。功能回放与录像证据分开存放。

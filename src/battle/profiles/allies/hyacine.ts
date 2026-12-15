@@ -1,6 +1,6 @@
 import { icaHealing } from './poems.js';
 import { createStatSeedFromPropertyContributions } from '../../../stat/database-seed.js';
-import type { LiveContribution, StatKey } from '../../../stat/types.js';
+import type { LiveContribution } from '../../../stat/types.js';
 import { formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
 import type { PlayerData, SkillData, WaveOneData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Listener, RequestWindow, Step } from '../../types.js';
@@ -19,17 +19,11 @@ function ica(view: BattleView, data: PlayerData) {
   return living(view, 'ally').find(entry => entry.definition.summoner === data.id && entry.definition.profile === 'ica');
 }
 
-function stat(view: BattleView, id: string, key: StatKey): number {
-  return entity(view, id)?.definition.stats[key] ? view.stat(id, key) : 0;
-}
-
 function healing(view: BattleView, data: PlayerData, source: string, target: string, ratio: number, flat: number): Effect[] {
   const defender = entity(view, target);
   if (!defender?.hp || defender.departed || !entity(view, source)?.hp) return [];
   const criticalHp = defender.hp <= defender.maxHp * trace(data, '1409101', 1) ? trace(data, '1409101', 2) : 0;
-  const outgoing = stat(view, source, 'heal_rate') + criticalHp;
-  return [{ kind: 'heal', source, target,
-    amount: (view.stat(data.id, 'hp') * ratio + flat) * (1 + outgoing) * (1 + stat(view, target, 'heal_taken')) }];
+  return [{ kind: 'heal', source, target, scaling: 'base', bonus: criticalHp, amount: view.stat(data.id, 'hp') * ratio + flat }];
 }
 
 function healTarget(data: PlayerData, source: string, target: string, ratio: number, flat: number): Step {

@@ -63,6 +63,7 @@ interface AttackFrame {
   position: number;
   targetIndex: number;
   selectedTarget?: string;
+  previousRandomTarget?: string;
   preparedTarget?: string;
   readonly records: ToughnessRecord[];
   readonly implantedTargets: Set<string>;
@@ -247,6 +248,7 @@ export class BattleRuntime {
         delete visible.live;
         delete visible.listeners;
         delete visible.onRemove;
+        delete visible.beforeLethalHit;
         return visible;
       }),
       ...(this.pending ? { window: this.pending.window } : {}),
@@ -297,8 +299,8 @@ export class BattleRuntime {
     this.checkpointsByAction.set(action, id);
   }
 
-  history(): readonly TraceEntry[] {
-    return structuredClone(this.trace);
+  history(from = 0): readonly TraceEntry[] {
+    return structuredClone(from ? this.trace.slice(from) : this.trace);
   }
 
   ultimateOptions(): readonly UltimateOption[] {
@@ -538,8 +540,12 @@ export class BattleRuntime {
   private random(label: string, options: readonly Option[], select: Selection, probability?: number): void {
     const id = `decision:${++this.id}`;
     if (options.length === 0) throw new Error(`没有合法随机结果：${label}`);
-    const distribution = options.map(({ id, label }) => ({ id, label,
-      probability: options.length === 1 ? 1 : probability === undefined ? 1 / options.length : id === 'yes' ? probability : 1 - probability }));
+    const weighted = options.some(option => option.weight !== undefined);
+    const total = options.reduce((sum, o) => sum + (o.weight ?? 1), 0);
+    if (!Number.isFinite(total) || options.some(o => (o.weight ?? 1) <= 0) || weighted && probability !== undefined)
+      throw new Error('随机权重必须为有限正数，且不能与二元概率混用');
+    const distribution = options.map(({ id, label, weight }) => ({ id, label,
+      probability: options.length === 1 ? 1 : probability === undefined ? (weight ?? 1) / total : id === 'yes' ? probability : 1 - probability }));
     if (options.length === 1) {
       const selected = options[0]!.id;
       this.record('decision', label, id, { selected, options, probability, distribution });
@@ -555,7 +561,9 @@ export class BattleRuntime {
     }
     this.randomState = (Math.imul(this.randomState, 1664525) + 1013904223) >>> 0;
     const roll = this.randomState / 0x100000000;
-    const selected = probability === undefined ? options[Math.floor(roll * options.length)]!.id : roll < probability ? 'yes' : 'no';
+    let cursor = roll * total;
+    const selected = weighted ? (options.find(option => (cursor -= option.weight ?? 1) < 0) ?? options.at(-1)!).id :
+      probability === undefined ? options[Math.floor(roll * options.length)]!.id : roll < probability ? 'yes' : 'no';
     this.record('decision', label, id, { selected, options, probability, distribution, roll });
     select(selected);
   }
@@ -682,7 +690,7 @@ export class BattleRuntime {
     }
     const profile = this.profile(entity.definition.profile);
     const legal = profile.skills
-      .filter((skill) => (skill.category === 'basic' || skill.category === 'skill') && this.legal(actor, skill));
+      .filter((skill) => !skill.insertOnly && (skill.category === 'basic' || skill.category === 'skill') && this.legal(actor, skill));
     const isEnemy = entity.definition.team === 'enemy';
     const aiOptions = isEnemy ? legal.filter(skill => skill.enemyAi?.(this.store.view(), actor) ?? true) : legal;
     const steering = isEnemy && natural && this.definition.enemySteering === true && aiOptions.length !== legal.length;
@@ -922,7 +930,8 @@ export class BattleRuntime {
           entanglements: previous?.entanglements ?? this.store.view().modifiers
             .filter(({ breakEffect }) => breakEffect?.element === 'quantum').map(({ id }) => id),
           ...(previous ? { hitOffset: (previous.hitOffset ?? 0) + previous.attack.hits.length } : {}),
-          ...(attack.deferDefeat ? { pendingDefeats: new Map() } : {}),
+          ...(attack.deferDefeat || previous?.attack.deferDefeat === 'chain'
+            ? { pendingDefeats: previous?.pendingDefeats ?? new Map() } : {}),
         };
         if (root) {
           if (attack.completion === 'chainEnd') delete root.deferredAttack;
@@ -952,7 +961,8 @@ export class BattleRuntime {
       const context = this.execution();
       if (!frame.finishing && frame.attack.completion !== 'action' && this.closeToughness(frame)) return;
       if (!frame.finishing && frame.attack.completion !== 'action' && this.attackCallbacks(frame, context)) return;
-      const defeats = frame.pendingDefeats;
+      const defeats = frame.attack.completion === 'action' && frame.attack.deferDefeat === 'chain'
+        ? undefined : frame.pendingDefeats;
       if (defeats?.size) this.commit(frame.id, (draft, publish) => {
         for (const [target, source] of defeats) settleDefeat(draft, target, source, publish);
       }, { ...context, hit: (frame.hitOffset ?? 0) + frame.attack.hits.length });
@@ -967,9 +977,13 @@ export class BattleRuntime {
     }
     if (hit.randomTarget && frame.targetIndex === 0) {
       frame.targetIndex++;
-      const candidates = hit.randomTarget.options(this.store.view()).filter(option => alive(this.store.current(), option.id));
+      const batch = frame.attack.allowDepletedTarget
+        ? this.frames.findLast((entry): entry is AttackFrame => entry.kind === 'attack' && !!entry.pendingDefeats)
+        : undefined;
+      const candidates = hit.randomTarget.options(this.store.view(), frame.previousRandomTarget).filter(option =>
+        alive(this.store.current(), option.id) || batch?.pendingDefeats?.has(option.id));
       if (candidates.length > 0) {
-        this.random(hit.randomTarget.label, candidates, (id) => { frame.selectedTarget = id; });
+        this.random(hit.randomTarget.label, candidates, (id) => { frame.selectedTarget = id; frame.previousRandomTarget = id; });
         return;
       }
     }
@@ -1054,7 +1068,8 @@ export class BattleRuntime {
     const extraBroke = trace.extraApplied > 0 && trace.extraAfter === 0;
     for (const layer of ['normal', 'extra'] as const) {
       if (layer === 'normal' ? !broke : !extraBroke) continue;
-      if (!alive(this.store.current(), target)) continue;
+      if (!alive(this.store.current(), target) &&
+          !(frame.attack.deferDefeat === 'chain' && defeats?.has(target))) continue;
       this.apply(id, this.behaviors((behavior, view, owner) =>
         behavior.beforeBreakDamage?.({ actor, target, element, kind: 'direct' }, view, owner) ?? []));
       const state = this.store.current();
@@ -1145,7 +1160,7 @@ export class BattleRuntime {
 
   private closeDeferredAttack(attack: AttackFrame, context: ExecutionContext, parent: AbilityFrame): void {
     const scope = { ...context, attack: attack.id, rootAttack: attack.id };
-    if (this.behaviors(behavior => behavior.conversions || behavior.closingReductions ? [true] : []).length) {
+    if (attack.pendingDefeats?.size || this.behaviors(behavior => behavior.conversions || behavior.closingReductions ? [true] : []).length) {
       this.frames.push({ ...attack, context: scope, attack: { ...attack.attack, completion: 'chainEnd' } });
       return;
     }
@@ -1158,10 +1173,10 @@ export class BattleRuntime {
     const targets = [...frame.targets];
     const settlement = { attackId: frame.id, implantedTargets: [...frame.implantedTargets], pendingDefeats: [...(frame.pendingDefeats?.keys() ?? [])] };
     const callbacks = view.entities.flatMap(({ hp, departed, definition }) => {
-      if (hp <= 0 || departed) return [];
+      if (departed || (hp <= 0 && !frame.pendingDefeats?.has(definition.id))) return [];
       const profile = this.profile(definition.profile);
       return [profile, ...(profile.behaviors ?? [])].flatMap(behavior =>
-        behavior.afterAttack?.(view, frame.attack, targets, definition.id, settlement) ?? []);
+        hp <= 0 && !behavior.afterAttackWhileDying ? [] : behavior.afterAttack?.(view, frame.attack, targets, definition.id, settlement) ?? []);
     });
     if (callbacks.length === 0) return false;
     frame.finishing = true;
@@ -1236,7 +1251,9 @@ export class BattleRuntime {
     const turns = entityAt(state, actor).turns;
     const due = [...state.modifiers.values()].filter(({ lifetime }) =>
       lifetime?.entity === actor && lifetime.boundary === 'start' && (lifetime.firstTurn ?? 0) <= turns);
+    const profile = this.profile(entityAt(state, actor).definition.profile);
     this.push('自然回合开始结算', [
+      ...[profile, ...(profile.behaviors ?? [])].flatMap(b => b.onNaturalStart?.(this.store.view(), actor) ?? []),
       ...due.filter(({ breakEffect }) => breakEffect && breakEffect.element !== 'imaginary')
         .map(({ id }): Instruction => ({ kind: 'tickBreakStatus', modifier: id })),
       { kind: 'expireTurnStart', actor, modifiers: due.map(({ id }) => id) },
@@ -1506,6 +1523,7 @@ export class BattleRuntime {
         draft.timeline.move(next.at);
         if (draft.timeline.begin(actor) !== action) throw new Error('自然行动已失效');
         const entity = entityAt(draft, actor);
+        if (this.profile(entity.definition.profile).naturalActionByRequest) draft.timeline.unlock(actor);
         putEntity(draft, { ...entity, turns: entity.turns + 1 });
         draft.active = actor;
         publish({ kind: 'turnStarted', actor, turn });

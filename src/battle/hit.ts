@@ -4,7 +4,7 @@ import { calculateElationDamage } from '../damage/special.js';
 import { calculateDamage } from '../damage/calculate.js';
 import type { Adjustment, DamageRequest } from '../damage/types.js';
 import type { StatBreakdown, StatKey } from '../stat/types.js';
-import { applyEffect, bounded, changeHp, entityAt } from './state.js';
+import { applyAttackDamage, applyEffect, bounded, entityAt } from './state.js';
 import type { BattleState, FactInput } from './state.js';
 import type { Attack, BattleView, DamageAdjustment, DamageTrace, ElationDamageTrace, Element, EntityProfile, Hit } from './types.js';
 
@@ -118,12 +118,13 @@ export function resolveHit(
   const { result } = calculation;
   const facts = state.commit(damageId, (draft, publish) => {
     const event: FactInput = {
-      kind: 'damage', actor: attack.actor, target, category: attack.category, amount: result.damage, damageId, attack: attackId,
+      kind: 'damage', actor: attack.actor, target, category: attack.damageCategory ?? attack.category, amount: result.damage, damageId, attack: attackId,
     };
     publish(event);
-    changeHp(draft, target, -result.damage, attack.actor, publish, 'damage', -result.damage, true, settlement === 'deferred');
+    applyAttackDamage(draft, target, result.damage, attack.actor, publish, settlement === 'deferred',
+      attack.damageKind === 'additional' || attack.damageKind === 'dot' ? undefined : view);
     const entity = entityAt(draft, target);
-    if (entity.hp <= 0) return;
+    if (entity.hp <= 0 && attack.deferDefeat !== 'chain') return;
     applyToughness(draft, publish, toughness, attack.actor, target, damageId);
     if (hit.energyOnHit !== undefined && entity.definition.team === 'ally') {
       for (const effect of energyGain(view, { origin: 'hit', affected: target, amount: hit.energyOnHit,
@@ -140,7 +141,7 @@ export function resolveHit(
       ...(settlement === 'pendingDefeat' ? { targetPendingDefeat: true } : {}),
       hpBefore: defender.hp, hpAfter: updated.hp,
       toughnessBefore: toughness.before, toughnessAfter: updated.toughness,
-      toughness: updated.hp > 0 ? toughness : { ...toughness, reason: 'lethal', applied: 0, extraApplied: 0, overflow: 0,
+      toughness: updated.hp > 0 || attack.deferDefeat === 'chain' ? toughness : { ...toughness, reason: 'lethal', applied: 0, extraApplied: 0, overflow: 0,
         after: toughness.before, extraAfter: toughness.extraBefore, brokenAfter: toughness.brokenBefore },
     },
   };

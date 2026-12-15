@@ -12,6 +12,7 @@ export interface OpeningPart {
 }
 
 export interface CharacterDefinition {
+  readonly trackEnergyOverflow?: boolean;
   readonly openingRules?: import('./opening.js').TechniqueRules;
   readonly entryParts?: (choice: OpeningChoice, build: PlayerData, servant?: ServantData, worldLevel?: number) => readonly OpeningPart[] | undefined;
   readonly avatarId: number;
@@ -137,6 +138,7 @@ export function composeBuild(registry: ProfileRegistry, input: PartyMember, worl
   const entity: EntityDefinition = {
     id: data.id, name: data.name, profile: data.id, team: 'ally', slot: member.slot, avatarId: data.avatarId,
     path: data.path, element: data.element, level: data.level, ...energy,
+    ...(definition.trackEnergyOverflow ? { trackEnergyOverflow: true } : {}),
     stats: { ...defaults, ...createStatSeedFromPropertyContributions(data.id, data.properties).stats },
   };
   function openingSteps(choice: OpeningChoice): readonly Step[] {
@@ -162,7 +164,7 @@ export function composeBuild(registry: ProfileRegistry, input: PartyMember, worl
   return {
     entity,
     inputKey: inputFingerprint({ avatarId: data.avatarId, form: data.form, level: data.level,
-      promotion: data.promotion, eidolon: data.eidolon, ranks: data.ranks, lightCone: data.lightCone,
+      promotion: data.promotion, eidolon: data.eidolon, ranks: data.ranks, ...(data.exRanks ? { exRanks: data.exRanks } : {}), lightCone: data.lightCone,
       relics: data.relics, sets: data.relicSets.filter(set => set.count > 0).map(set => ({
         id: set.id, bonuses: set.bonuses.filter(b => b.required <= set.count),
       })), skills: data.skills, traces: data.traces.map(t => [t, data.traceParameters[t.pointId]]),

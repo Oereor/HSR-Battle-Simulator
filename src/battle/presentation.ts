@@ -3,7 +3,7 @@ import type { ActionHistoryRow, ActionKind, BattleDamageTrace, DamageEstimate, E
 const numbers = new Intl.NumberFormat('zh-CN', {
   maximumFractionDigits: 0, roundingMode: 'trunc', signDisplay: 'negative',
 });
-const resourceFacts = new Set<Fact['kind']>(['pointsSpent', 'pointsGained', 'energyChanged', 'hpChanged', 'toughnessChanged',
+const resourceFacts = new Set<Fact['kind']>(['pointsSpent', 'pointsGained', 'energyChanged', 'energyOverflow', 'hpChanged', 'toughnessChanged',
   'timelineAdjusted', 'resourceChanged']);
 const percentages = new Intl.NumberFormat('zh-CN', {
   style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1,
@@ -20,8 +20,13 @@ export function actionDamageEntry(event: TraceEntry): { target: string; amount: 
     const { target, result } = event.detail as BattleDamageTrace;
     return { target, amount: result.damage };
   }
+  if (event.kind === 'event' && event.label === 'hpChanged') {
+    const { target, hp, amount } = event.detail as Fact;
+    if (target && hp?.includeInTotal && amount !== undefined && amount < 0) return { target, amount: -amount };
+  }
   if (event.kind === 'event' && event.label === 'fixedDamage') {
-    const { target, amount } = event.detail as Fact;
+    const { target, amount, excludeFromTotal } = event.detail as Fact;
+    if (excludeFromTotal) return undefined;
     if (target !== undefined && amount !== undefined) return { target, amount };
   }
   return undefined;

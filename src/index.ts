@@ -42,3 +42,4 @@ export type { CalculationKind, DamageCategory, SuperBreakDamageRequest, SuperBre
   ElationDamageRequest, ElationDamageResult } from './damage/special.js';
 export { isBroken, hasWeakness } from './battle/toughness.js';
 export type { ExtraToughness } from './battle/toughness.js';
+export { actionDamageEntry } from './battle/presentation.js';

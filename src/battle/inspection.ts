@@ -119,6 +119,8 @@ function inspectModifier(modifier: Modifier, attributes: readonly InspectedAttri
   };
 }
 
+import { recoverableHp } from './state.js';
+
 export function projectEntityInspection(view: BattleView, entity: EntityState,
   profiles: ReadonlyMap<string, EntityProfile>): EntityInspection {
   const { id, energyMax, panelEnergyMax } = entity.definition;
@@ -131,6 +133,8 @@ export function projectEntityInspection(view: BattleView, entity: EntityState,
     effects.set(modifier.id, inspectModifier(modifier, attributes));
   }
   const resources: InspectionResource[] = [];
+  const cap = recoverableHp(view.modifiers, entity);
+  if (cap < entity.maxHp) resources.push({ id: 'recoverable-hp', name: '可回复生命上限', value: cap, holder: id, max: entity.maxHp });
   if (energyMax !== undefined && energyMax > 0) {
     resources.push({ id: 'energy', name: '能量', holder: id, value: entity.energy, max: energyMax });
   } else if (panelEnergyMax !== undefined) {

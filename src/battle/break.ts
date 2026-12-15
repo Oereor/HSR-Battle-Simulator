@@ -5,7 +5,7 @@ import { calculateBreakDamage } from '../damage/break.js';
 import type { BreakDamageRequest } from '../damage/break.js';
 import type { ToughnessState } from '../damage/types.js';
 import { damageTerms, getDefense, targetDamageTerms } from './hit.js';
-import { alive, bounded, changeHp, entityAt } from './state.js';
+import { alive, applyAttackDamage, bounded, entityAt } from './state.js';
 import type { BattleState } from './state.js';
 import type { BattleView, BreakDamageTrace, Effect, Element, EntityProfile, EntityState, Modifier } from './types.js';
 
@@ -120,9 +120,10 @@ function breakTerms(view: BattleView, profiles: ReadonlyMap<string, EntityProfil
 
 function commitDamage(state: BattleState, id: string, actor: string, target: string, damage: number,
   deferDefeat: boolean, attack?: string) {
+  const attackView = attack ? state.view() : undefined;
   return state.commit(id, (draft, publish) => {
     publish({ kind: 'damage', actor, target, damageId: id, amount: damage, ...(attack ? { attack } : {}) });
-    changeHp(draft, target, -damage, actor, publish, 'damage', -damage, true, deferDefeat);
+    applyAttackDamage(draft, target, damage, actor, publish, deferDefeat, attackView);
   });
 }
 
@@ -173,7 +174,7 @@ export function resolveBreak(
   deferDefeat = false,
 ): { readonly detail: BreakDamageTrace; readonly facts: ReturnType<BattleState['commit']> } | undefined {
   const { actor, target, element, attackerLevel, maxToughness } = origin;
-  if (!alive(state.current(), target) || (modifier && element === 'imaginary')) return;
+  if ((!alive(state.current(), target) && !deferDefeat) || (modifier && element === 'imaginary')) return;
   const view = state.view();
   const defender = entityAt(state.current(), target);
   const delayed = modifier && element !== 'imaginary' ? delayedRequest(defender, element, modifier.stacks ?? 1) : undefined;
