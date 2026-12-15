@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
+import { OpeningController } from '../../src/app/opening.svelte.js';
 import { BattleController } from '../../src/app/controller.svelte.js';
 import { t, formatStat } from '../../src/app/messages.js';
 import { battleScenarios, createScenarioDefinition } from '../../src/battle/scene.js';
@@ -82,4 +83,43 @@ it('preserves the distinction between an observation decision, a selectable targ
   model.restart('archer-moc');
   expect(model.error).toContain('种子');
   expect(model.battle.exportReplay()).toEqual(before);
+});
+
+it('starts only explicitly and isolates drafts, replay configuration, selections and pending actions', () => {
+  const setup = new OpeningController();
+  expect(setup.session).toBeUndefined();
+  setup.select('break-moc');
+  setup.seed = -1;
+  setup.start();
+  expect(setup.session).toBeUndefined();
+  setup.seed = 35;
+  setup.start();
+  const model = setup.session!;
+  model.advance();
+  const replay = model.battle.exportReplay();
+  model.inspect('firefly');
+  model.selectHistory(undefined,'checkpoint:system:opening');
+  model.restart();
+  expect(model.checkpoint).toBeUndefined();
+  expect(model.drawer).toBe(false);
+  expect(model.live.window).toBeUndefined();
+  expect(model.battle.exportReplay().opening).toEqual(replay.opening);
+  setup.configure();
+  expect(setup.session).toBeUndefined();
+  setup.select('break-moc','none');
+  setup.start();
+  const next = setup.session!;
+  expect(next.battle).not.toBe(model.battle);
+  expect(next.battle.exportReplay().opening?.techniques).toHaveLength(0);
+  const before = next.battle;
+  expect(() => next.importReplay({...replay,opening:setup.draft},[])).toThrow();
+  expect(next.battle).toBe(before);
+  next.importReplay(replay,[]);
+  expect(next.battle.exportReplay()).toEqual(replay);
+  setup.configure();
+  expect(setup.draft).toEqual(replay.opening);
+  setup.select('remembrance-moc');
+  setup.start();
+  expect(setup.session!.observations).toEqual([]);
+  expect(setup.session!.live.window).toBeUndefined();
 });

@@ -8,7 +8,7 @@ async function picture(page: Page, name: string) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   if (process.env.UI_SCREENSHOTS) await page.screenshot({
     path: process.env.UI_SCREENSHOTS + '/' + name + '.png',
-    fullPage: name === 'width-390' || name === 'remembrance',
+    fullPage: name.startsWith('config') || name === 'width-390' || name === 'remembrance',
   });
 }
 
@@ -16,6 +16,8 @@ test('navigation, keyboard inspection and legal input', async ({page}) => {
 
   await page.goto('/');
   await expect(page.locator('.sim')).toBeVisible();
+  await picture(page,'config-archer');
+  await page.getByRole('button',{name:'开始战斗'}).click();
   await picture(page,'opening');
   await page.getByText('推进到输入',{exact:false}).click();
   await picture(page,'archer');
@@ -63,6 +65,8 @@ for (const scenario of ['archer-moc','break-moc']) {
     const expected = reference(scenario);
     await page.goto('/#battle');
     await page.getByLabel('场景',{exact:true}).selectOption(scenario);
+    if (scenario === 'break-moc') await page.getByRole('button',{name:'无秘技'}).click();
+    await page.getByRole('button',{name:'开始战斗'}).click();
     await page.getByText('推进到输入',{exact:false}).click();
     if (scenario === 'break-moc') {
       await expect(page.locator('.virtual')).not.toHaveCount(0);
@@ -133,6 +137,7 @@ test('four generations, separate HP, shared energy and historical input isolatio
   const replay = reference('remembrance-moc');
   await page.goto('/');
   await page.getByLabel('场景',{exact:true}).selectOption('remembrance-moc');
+  await page.getByRole('button',{name:'开始战斗'}).click();
   await page.getByText('推进到输入',{exact:false}).click();
   await expect(page.locator('.squad [data-entity="evernight:evey:1"]')).toHaveCount(1);
   for (const input of replay.inputs.slice(0,3)) {
@@ -155,11 +160,13 @@ test('four generations, separate HP, shared energy and historical input isolatio
   }
   await expect(page.locator('.battle-input')).toContainText('已到达场景验收终点');
   expect(await exported(page)).toEqual(replay);
+  await page.getByRole('button',{name:'返回配置'}).click();
   await page.getByLabel('场景',{exact:true}).selectOption('archer-moc');
+  await page.getByRole('button',{name:'开始战斗'}).click();
   if (!(await page.getByLabel('回放 JSON').isVisible())) await page.locator('[data-tab=replay]').click();
   await page.getByLabel('回放 JSON').fill(JSON.stringify(replay));
   await page.getByRole('button',{name:'读取回放'}).click();
-  await expect(page.getByLabel('场景',{exact:true})).toHaveValue('remembrance-moc');
+  await expect(page.locator('.brand')).toContainText('遐蝶队伍');
   await expect(page.locator('.counters')).toContainText('第 2 阶段');
   await page.locator('[data-tab=history]').click();
   const checkpoint = page.getByLabel('历史检查点',{exact:true});
@@ -187,6 +194,8 @@ test('four generations, separate HP, shared energy and historical input isolatio
 test('desktop and narrow viewport layouts', async ({page}) => {
   await page.goto('/');
   await page.getByLabel('场景',{exact:true}).selectOption('break-moc');
+  await page.getByRole('button',{name:'无秘技'}).click();
+  await page.getByRole('button',{name:'开始战斗'}).click();
   await page.getByText('推进到输入',{exact:false}).click();
   for (const [width,height] of [[1920,1080],[1280,720],[820,960],[390,844]] as const) {
     await page.setViewportSize({width,height});
@@ -200,11 +209,12 @@ test('desktop and narrow viewport layouts', async ({page}) => {
 test('observation mode, explicit steps, historical anchor and rejected replay', async ({page}) => {
   await page.goto('/');
   await page.getByLabel('场景',{exact:true}).selectOption('remembrance-moc');
-  await page.getByRole('button',{name:'战斗设置'}).click();
   await page.getByLabel('决策模式').selectOption('observed');
   await page.getByLabel('种子',{exact:true}).fill('35');
+  await page.getByRole('button',{name:'开始战斗'}).click();
+  await page.getByRole('button',{name:'战斗设置'}).click();
   await page.getByLabel('提交后推进到下一输入').uncheck();
-  await page.getByRole('button',{name:'重新开战'}).click();
+  await page.keyboard.press('Escape');
   await page.getByRole('button',{name:/单步/}).click();
   await page.getByRole('button',{name:/推进到输入/}).click();
   await expect(page.locator('.choices button')).toHaveCount(2);
@@ -227,4 +237,53 @@ test('observation mode, explicit steps, historical anchor and rejected replay', 
   await page.getByRole('button',{name:'读取回放'}).click();
   await expect(page.getByRole('alert')).toContainText('版本');
   await expect(page.locator('.past')).toBeVisible();
+});
+
+test('opening choices, restart, return and same-scene replay', async ({page}) => {
+  await page.goto('/');
+  const click = (name: string) => page.getByRole('button',{name, exact:true}).click();
+  await expect(page.locator('.stage')).toHaveCount(0);
+  await page.getByLabel('秘技目标').selectOption('sparkle');
+  await click('上移刻律德菈');
+  await click('开始战斗');
+  const custom = await exported(page);
+  expect(custom.opening.techniques[0]).toEqual({actor:'cerydra',target:'sparkle'});
+  await click('返回配置');
+  await expect(page.getByLabel('秘技目标')).toHaveValue('sparkle');
+  await page.getByLabel('场景',{exact:true}).selectOption('remembrance-moc');
+  await picture(page,'config-remembrance');
+  await page.getByLabel('场景',{exact:true}).selectOption('break-moc');
+  for (const [width,height] of [[390,844],[820,960],[1440,900]] as const) {
+    await page.setViewportSize({width,height});
+    await picture(page,'config-' + width);
+  }
+  await click('开始战斗');
+  await page.getByRole('button',{name:/推进到输入/}).click();
+  await expect(page.locator('.implant')).not.toHaveCount(0);
+  await picture(page,'technique-break');
+  await page.locator('.enemy-field [data-entity=black-griffin] .info').click();
+  await page.locator('.effect-heading').filter({hasText:'额外火弱点'}).first().scrollIntoViewIfNeeded();
+  await picture(page,'technique-implant');
+  await page.keyboard.press('Escape');
+  await page.locator('.squad [data-entity=firefly] .info').click();
+  await expect(page.getByRole('dialog')).toContainText('击破特攻');
+  await page.locator('.effect-heading').filter({hasText:'弃旧，恋新'}).first().scrollIntoViewIfNeeded();
+  await picture(page,'technique-firefly');
+  await page.keyboard.press('Escape');
+  const replay = await exported(page);
+  await click('战斗设置');
+  await click('重新开战');
+  const initial = await exported(page);
+  expect(initial.opening).toEqual(replay.opening);
+  expect(initial.end).toBe(0);
+  await click('返回配置');
+  await click('无秘技');
+  await click('开始战斗');
+  await page.locator('[data-tab=replay]').click();
+  await page.getByLabel('回放 JSON').fill(JSON.stringify(replay));
+  await click('读取回放');
+  await expect(page.locator('.implant')).not.toHaveCount(0);
+  await picture(page,'replay-restored');
+  await click('返回配置');
+  await expect(page.locator('article.active')).toHaveCount(4);
 });

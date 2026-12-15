@@ -41,6 +41,19 @@ assert.equal(throughPts, Math.max(...observations.map(o => o.evidence.pts)));
 const points = projectSimulationPoints(restored);
 const report = compareObservations(observations, primary, [points], { primaryIsPrefix: true });
 const history = battle.history();
+const contacts = history.filter(e => e.label === 'attackEnded' &&
+  e.detail.actor === 'firefly' && e.detail.category === 'technique');
+assert.equal(contacts.length, 2);
+assert.ok(contacts[0].detail.targets.includes('black-griffin'));
+assert.ok(contacts[1].detail.targets.includes('sam'));
+for (const contact of contacts) {
+  for (const target of contact.detail.targets) {
+    const hit = history.find(e => e.kind === 'damage' && e.detail.kind === 'regular' &&
+      e.detail.attack === contact.detail.attack && e.detail.target === target);
+    assert.equal(hit.detail.toughness.base, 60);
+    assert.ok(hit.detail.toughness.implants.length);
+  }
+}
 const death = history.find(e => e.label === 'entityDied' && e.detail.target === 'black-griffin');
 assert.equal(death.detail.actor, 'dahlia');
 const reward = history.find(e => e.sequence > death.sequence && e.label === 'energyChanged');

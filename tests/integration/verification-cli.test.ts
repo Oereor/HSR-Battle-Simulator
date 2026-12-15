@@ -14,7 +14,7 @@ it('只导出满足全部已知观测的同一条合法回放，保护已有文�
     mkdirSync(join(root, source), { recursive: true });
     mkdirSync(join(root, 'scripts'));
     symlinkSync(resolve('dist'), join(root, 'dist'), 'junction');
-    for (const file of [script, join(source, 'video-evidence.json'), join(source, 'operations.json')]) {
+    for (const file of [script, 'scripts/recorded-opening.mjs', join(source, 'video-evidence.json'), join(source, 'operations.json')]) {
       copyFileSync(file, join(root, file));
     }
     const observations = join(source, 'observations.json');
