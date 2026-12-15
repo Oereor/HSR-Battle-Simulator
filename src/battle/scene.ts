@@ -107,7 +107,7 @@ function archerParty() {
 function archerScenario(input: OpeningConfiguration, recorded: boolean): BattleDefinition {
   const party = archerParty();
   const version = [
-    'wave-one-17', ...(recorded ? ['recorded-opening'] : []),
+    'wave-one-18', ...(recorded ? ['recorded-opening'] : []),
     data.provenance.upstreamCommit, data.provenance.snapshotSha256, data.provenance.mocSha256, data.provenance.playerRuntimeSha256,
   ].join(':');
   return composeScenario(profileRegistry, {

@@ -27,7 +27,27 @@ export function sparkleOpening(data: PlayerData): Step[] {
 
 function listeners(data: PlayerData): Listener[] {
   const talent = skill(data, 'talent');
+  // Halo.SubModifierList includes unselectable enemies. Only a new recipient
+  // gets a debuff event. Stack and duration changes belong to the parent.
+  const recipients = (view: BattleView, beforeSkillUse = false): Effect[] => {
+    const aura = findModifier(view, data.id, 'illusion', data.id);
+    if (!aura) return [];
+    return living(view, 'enemy')
+      .filter(({ definition }) => !findModifier(view, data.id, 'illusion/recipient', definition.id))
+      .map(({ definition }) => buff(view, data.id, 'illusion/recipient', '易伤', definition.id, [], {
+        parent: aura.id, dispellable: false,
+        values: { debuff: 1, ...(beforeSkillUse ? { beforeSkillUse: 1 } : {}) },
+      }));
+  };
   return [
+    {
+      kind: 'modifierAdded', run(event, view) {
+        const aura = event.modifier;
+        // BP payment precedes CallBackBefore_OnListenBeforeSkillUse.
+        return aura?.source === data.id && aura.key === 'illusion' ? recipients(view, true) : [];
+      },
+    },
+    { kind: 'phaseStarted', run: (_, view) => recipients(view) },
     {
       kind: 'pointsSpent', run(event, view) {
         if (!event.actor || !event.amount || entity(view, event.actor)?.definition.team !== 'ally') return [];
@@ -66,8 +86,9 @@ function listeners(data: PlayerData): Listener[] {
     {
       kind: 'entitySpawned', run(event, view) {
         const target = event.target ?? event.actor;
+        if (target && entity(view, target)?.definition.team === 'enemy') return recipients(view);
         return target && activeTrace(data, '11306103') && findModifier(view, data.id, 'point-limit', data.id) &&
-          entity(view, target)?.definition.team === 'ally' ? [attackAura(data, view, target)] : [];
+          !entity(view, target)?.definition.battleEvent && entity(view, target)?.definition.team === 'ally' ? [attackAura(data, view, target)] : [];
       },
     },
   ];
@@ -82,7 +103,8 @@ export function sparkleProfile(data: PlayerData): EntityProfile {
     const stacks = aura?.stacks ?? 0;
     return { aura, base: stacks * param(talent, 1), cipherBonus: stacks * param(ultimate, 2) };
   };
-  const vulnerabilityAgainst = (view: BattleView, actor: string, snapshot?: BreakDamageHookContext['attackerModifiers']): number => {
+  const vulnerabilityAgainst = (view: BattleView, actor: string, target: string, snapshot?: BreakDamageHookContext['attackerModifiers']): number => {
+    if (!findModifier(view, data.id, 'illusion/recipient', target)) return 0;
     const { base, cipherBonus } = vulnerability(view);
     if (entity(view, actor)?.definition.team !== 'ally') return base;
     const hasCipher = snapshot?.some(({ key, source }) => key === 'cipher' && source === data.id)
@@ -135,20 +157,21 @@ export function sparkleProfile(data: PlayerData): EntityProfile {
     hit: ({ attack, target }, view) => {
       if (!affects(view, target)) return {};
       return {
-        vulnerabilities: vulnerabilityAgainst(view, attack.actor),
+        vulnerabilities: vulnerabilityAgainst(view, attack.actor, target),
         penetration: dreamfishPenetration(view, attack.actor),
       };
     },
     breakDamage: ({ actor, target, kind, attackerModifiers }, view) => affects(view, target) ? {
-      vulnerabilities: vulnerabilityAgainst(view, actor, attackerModifiers),
+      vulnerabilities: vulnerabilityAgainst(view, actor, target, attackerModifiers),
       ...(kind === 'direct' ? { penetration: dreamfishPenetration(view, actor) } : {}),
     } : {},
     inspection: (_owner, subject, view) => {
       if (entity(view, subject)?.definition.team !== 'enemy') return {};
       const { aura, base, cipherBonus } = vulnerability(view);
-      if (!aura) return {};
+      const recipient = findModifier(view, data.id, 'illusion/recipient', subject);
+      if (!aura || !recipient) return {};
       return { effects: [{
-        id: `${aura.id}/${subject}`, name: '易伤', kind: 'debuff', source: data.id, holder: subject,
+        id: recipient.id, key: recipient.key, name: '易伤', kind: 'debuff', dispellable: false, source: data.id, holder: subject,
         recipients: [subject], parent: aura.id,
         ...(aura.stacks === undefined ? {} : { stacks: aura.stacks }),
         ...(aura.lifetime === undefined ? {} : { lifetime: aura.lifetime }),

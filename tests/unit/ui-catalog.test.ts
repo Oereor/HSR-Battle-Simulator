@@ -136,7 +136,7 @@ it('projects only active, source-matched profile parameters without touching the
 it('preserves registered replay identities with and without inspection parameters', () => {
   const techniques = ['harmony-trailblazer', 'fugue', 'dahlia', 'firefly'];
   const cases = [
-    ['archer-moc', [], '3b5f67c10d8fc29d', '49aee81036763c20'],
+    ['archer-moc', [], '2b0943641c700739', 'e8e8601b76db2ab0'],
     ['remembrance-moc', [], '70d299d54a063be0', '26197cee72254075'],
     ['break-moc', [], '51c2e26f720a906e', 'ef8e6fab352f5117'],
     ['break-moc', techniques, '682e6f915f710381', '644e4afa9b69b3f6'],

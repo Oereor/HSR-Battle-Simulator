@@ -1,3 +1,4 @@
+import { energyGain } from '../energy.js';
 import { hasWeakness } from '../toughness.js';
 import { breakCones, breakSets } from './break-equipment.js';
 import { isFormationTarget } from '../formation.js';
@@ -135,7 +136,7 @@ function genius(owner: string, values: readonly number[]): EquipmentBehavior {
 function arena(owner: string, values: readonly number[]): EquipmentBehavior {
   const id = 'set/309/2';
   const read = params(values, id);
-  return { id, hit: ({ attack }, view) => attack.actor === owner && (attack.category === 'basic' || attack.category === 'skill') &&
+  return { id, hit: ({ attack }, view) => attack.actor === owner && ['basic', 'skill'].includes(attack.damageCategory ?? attack.category) &&
     view.stat(owner, 'crit_rate') >= read(1) ? { boosts: read(2) } : {} };
 }
 
@@ -148,7 +149,7 @@ function priestEffect(owner: string, values: readonly number[], view: BattleView
 
 function priest(owner: string, values: readonly number[]): EquipmentBehavior {
   const id = 'set/121/4';
-  return { id, skillUse: [{ id, after: (view, use) => use.actor === owner && use.target &&
+  return { id, skillUse: [{ id, before: (view, use) => use.actor === owner && use.target &&
     (use.category === 'skill' || use.category === 'ultimate') && entity(view, use.target)?.definition.team === 'ally'
     ? [priestEffect(owner, values, view, use.target)] : [] }] };
 }
@@ -186,7 +187,7 @@ function giantTree(owner: string, values: readonly number[]): EquipmentBehavior 
   return {
     id, opening: [{ kind: 'compute', run: view => [contribution(view, owner)] }],
     listeners: () => [{ kind: 'entitySpawned', run: (event, view) => event.target &&
-      entity(view, event.target)?.definition.summoner === owner ? [contribution(view, event.target)] : [] }],
+      !entity(view, event.target)?.definition.battleEvent && entity(view, event.target)?.definition.summoner === owner ? [contribution(view, event.target)] : [] }],
   };
 }
 
@@ -214,7 +215,7 @@ function warrior(owner: string, values: readonly number[]): EquipmentBehavior {
   }, {
     kind: 'entitySpawned', run(event, view) {
       const parent = findModifier(view, owner, 'rainfall', owner);
-      return parent && event.target && entity(view, event.target)?.definition.team === 'ally'
+      return parent && event.target && !entity(view, event.target)?.definition.battleEvent && entity(view, event.target)?.definition.team === 'ally'
         ? [cover(view, event.target, parent.id)] : [];
     },
   }] };
@@ -278,7 +279,7 @@ function night(owner: string, cone: LightConeData): EquipmentBehavior {
       { kind: 'entityDeparted', run: restoreEnergy },
       { kind: 'entitySpawned', run(event, view) {
         const marker = findModifier(view, owner, key, owner);
-        return marker && event.target && entity(view, event.target)?.definition.summoner === owner
+        return marker && event.target && !entity(view, event.target)?.definition.battleEvent && entity(view, event.target)?.definition.summoner === owner
           ? [cover(view, event.target, marker.id)] : [];
       } },
     ],
@@ -319,7 +320,7 @@ function poet(owner: string, values: readonly number[]): EquipmentBehavior {
     } }],
     listeners: () => [{ kind: 'entitySpawned', run(event, view) {
       const amount = findModifier(view, owner, 'poet', owner)?.values?.amount;
-      return event.target && amount && entity(view, event.target)?.definition.summoner === owner
+      return event.target && amount && !entity(view, event.target)?.definition.battleEvent && entity(view, event.target)?.definition.summoner === owner
         ? [apply(view, event.target, amount)] : [];
     } }],
   };
@@ -338,7 +339,7 @@ function bone(owner: string, values: readonly number[]): EquipmentBehavior {
   return { id, opening: [{ kind: 'compute', run: view => contribution(view, owner) }],
     listeners: () => [
       { kind: 'entitySpawned', run: (event, view) => event.target &&
-        entity(view, event.target)?.definition.summoner === owner ? contribution(view, event.target) : [] },
+        !entity(view, event.target)?.definition.battleEvent && entity(view, event.target)?.definition.summoner === owner ? contribution(view, event.target) : [] },
       { kind: 'hpChanged', run: (event, view) => event.target === owner && event.hp?.kind === 'maxHp'
         ? living(view, 'ally').filter(member => member.definition.id === owner || member.definition.summoner === owner)
           .flatMap(({ definition }) => contribution(view, definition.id)) : [] },
@@ -368,7 +369,7 @@ function deliverer(owner: string, values: readonly number[]): EquipmentBehavior 
   } }], listeners: () => [{ kind: 'entitySpawned', run(event, view) {
     const root = findModifier(view, owner, key, owner);
     const target = event.target ? entity(view, event.target)?.definition : undefined;
-    if (!root || target?.team !== 'ally') return [];
+    if (!root || target?.team !== 'ally' || target.battleEvent) return [];
     return [cover(view, target.id, root.id), ...(target.summoner === owner
       ? [buff(view, owner, 'deliverer-hp', '再创天地的救世主', target.id, health, { parent: root.id })] : [])];
   } }] };
@@ -382,8 +383,8 @@ function garden(owner: string, values: readonly number[]): EquipmentBehavior {
     buff(view, owner, 'garden-323-spd', '永恒之地翁法罗斯', target,
       [{ stat: 'spd', amount: read(1), operation: 'whiteRatio' }], { parent });
   return { id, listeners: () => [{ kind: 'entitySpawned', run(event, view) {
-    if (!event.target || entity(view, event.target)?.definition.team !== 'ally') return [];
-    if (entity(view, event.target)?.definition.summoner === owner) {
+    if (!event.target || entity(view, event.target)?.definition.battleEvent || entity(view, event.target)?.definition.team !== 'ally') return [];
+    if (!entity(view, event.target)?.definition.battleEvent && entity(view, event.target)?.definition.summoner === owner) {
       const parent = modifierId(view, owner, key, event.target);
       return [
         buff(view, owner, key, '永恒之地翁法罗斯', event.target, [], { visible: false }),
@@ -395,11 +396,60 @@ function garden(owner: string, values: readonly number[]): EquipmentBehavior {
   } }] };
 }
 
+function reduced(view: BattleView, target: string, stat: 'def' | 'spd') {
+  return view.modifiers.some(m => m.holder === target &&
+    m.resolved?.some(term => term.target.entity === target && term.target.stat === stat && term.value < 0));
+}
+
+function boundless(owner: string, cone: LightConeData): EquipmentBehavior {
+  const id = 'cone/21044';
+  return { id, hit: ({ attack, target }, view) => attack.actor === owner &&
+    (reduced(view, target, 'spd') || reduced(view, target, 'def'))
+    ? { critDamage: params(cone.params, id)(1) } : {} };
+}
+
+function tutorial(owner: string, cone: LightConeData): EquipmentBehavior {
+  const id = 'cone/22000';
+  return { id, afterAttack: (view, attack, targets) =>
+    attack.actor === owner && targets.some(target => reduced(view, target, 'def'))
+      ? energyGain(view, { origin: 'equipment', affected: owner, source: owner,
+        amount: params(cone.params, id)(1), scaling: 'base' }) : [] };
+}
+
+function exchange(owner: string, cone: LightConeData): EquipmentBehavior {
+  const id = 'cone/21021';
+  const read = params(cone.params, id);
+  return { id, onNaturalStart: () => [{
+    kind: 'choose', input: 'random', label: '等价交换',
+    options: view => living(view, 'ally').flatMap(({ definition: d, energy }) =>
+      d.id !== owner && !d.summoner && d.energyMax && energy < d.energyMax * read(0)
+        ? [{ id: d.id, label: d.name }] : []),
+    onEmpty: () => [],
+    select: (affected, view) => energyGain(view, { origin: 'equipment', affected, source: owner,
+      amount: read(1), scaling: 'base' }),
+  }] };
+}
+
+function eagle(owner: string, values: readonly number[]): EquipmentBehavior {
+  const id = 'set/110/4';
+  return { id, skillUse: [{ id, after: (_, use) => use.actor === owner && use.category === 'ultimate'
+    ? [{ kind: 'advanceBatch', targets: [{ entity: owner, ratio: params(values, id)(0) }] }] : [] }] };
+}
+
+function izumo(owner: string, values: readonly number[]): EquipmentBehavior {
+  const id = 'set/314/2';
+  return { id, opening: [{ kind: 'compute', run(view) {
+    const path = entity(view, owner)?.definition.path;
+    return path && living(view, 'ally').some(({ definition: d }) => d.id !== owner && !d.summoner && d.path === path)
+      ? [buff(view, owner, id, '出云显世与高天神国', owner, [{ stat: 'crit_rate', amount: params(values, id)(1) }])] : [];
+  } }] };
+}
+
 const cones: Readonly<Record<number, ConeFactory>> = {
-  ...breakCones, 21018: dance, 21046: bloom, 23040: farewell, 23042: healingCone, 23046: idealHell, 23049: night, 24005: memory,
+  ...breakCones, 21021: exchange, 21044: boundless, 22000: tutorial, 21018: dance, 21046: bloom, 23040: farewell, 23042: healingCone, 23046: idealHell, 23049: night, 24005: memory,
 };
 const sets: Readonly<Record<string, SetFactory>> = {
-  ...breakSets, '108/4': genius, '121/4': priest, '125/4': warrior, '308/2': vonwacq,
+  ...breakSets, '110/4': eagle, '314/2': izumo, '108/4': genius, '121/4': priest, '125/4': warrior, '308/2': vonwacq,
   '124/4': poet, '127/4': deliverer, '309/2': arena, '317/2': lushaka, '319/2': bone,
   '320/2': giantTree, '323/2': garden,
 };
