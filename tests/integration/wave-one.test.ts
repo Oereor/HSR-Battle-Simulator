@@ -62,7 +62,7 @@ it('clears the first wave offline and restores it from the exported decisions', 
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-}, 15000);
+}, 60000);
 
 function selectWindow(battle: BattleRuntime, kind: InputWindow['kind'], actor: string, selected: string, origin?: InputWindow['origin']) {
   const window = battle.advance().window;

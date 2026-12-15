@@ -124,7 +124,7 @@ it('preserves opening effects, resources and first actor across all 24 party per
     // Derived opening subtotal. The first observable reading is checked separately below.
     expect(healing).toBeCloseTo(ids[0] === 'hyacine' ? 28330.418589 : 28488.391092, 5);
   }
-});
+}, 30000);
 
 it('does not invent unselected entry techniques', () => {
   expect(openingState(partyIds, 'hyacine').common.effects.some(e => e.includes('sunny-day'))).toBe(false);

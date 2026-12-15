@@ -39,3 +39,5 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium --only-shell
       - run: pnpm test:browser
       - run: node scripts/verify-scenario.mjs break-moc --functional
+      - run: node scripts/verify-scenario.mjs acheron-moc --functional
+      - run: node scripts/verify-scenario.mjs acheron-moc --strict --branches 7
