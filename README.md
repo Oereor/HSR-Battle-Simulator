@@ -73,11 +73,20 @@ pnpm damage examples/bleed.json
 
 CLI 接收一个请求 JSON 文件，在标准输出写入完整结果。输入错误写入标准错误，并返回非零退出码。需要在脚本中直接调用时，可运行 `node dist/headless/cli/damage.js <request.json>`。
 
-## Web 验证工具
+## Web 战斗模拟器
 
-运行 `pnpm dev` 开发网页，或在构建后运行 `pnpm preview` 查看生产构建。页面预载 **6480** 理论示例。编辑各乘区并点击「计算伤害」。网页用百分数输入，填 `20` 表示 20%。
+运行 `pnpm dev`，或在构建后运行 `pnpm preview`。根路径和 `#battle` 直接进入战场，`#damage` 打开单次伤害验证。两个工具在同一页面切换，保留各自的操作进度。
 
-打开「战斗检查器」可按单位与行动类型筛选历史。选中行动后，右侧展示该历史检查点，顶部保留实时执行控制。填写游戏实测伤害即可查看误差。展开「原始计算结果（JSON）」查看未格式化的结果。展开「JSON 导入与导出」，粘贴请求或实测记录后可导入，也可生成并复制完整记录 JSON。 [游戏内验证指南](docs/game-verification.md)
+![流萤强化形态与双韧性](docs/investigations/game-inspired-ui/screenshots/combustion.webp)
+
+1. 在左上角选择队伍，点击「推进到输入」。在操作区选技能，再点带准星的单位或目标按钮。连发可用「结束连发」收尾。可用的终结技会出现在角色卡和操作区，行动后可以排入多次，再点击「继续」。
+2. 点单位旁的 `i` 或左侧行动序列查看状态，不会提交目标。抽屉顶部可换人，按 Esc 关闭。「完整属性」可展开每项来源，「单位诊断」保留内部状态与精确值。
+3. 「战斗设置」可更换种子或选择「游戏观察」，重新开战生效。取消「提交后推进到下一输入」即可逐步推进，也能在两个输入窗口之间排入终结技。
+4. 底部可展开行动历史、伤害分析、结算轨迹、实机观测和回放交换。查看历史时，战场显示历史检查点，操作区仍显示实时战技点和实时选项。使用「返回实时」退出历史。回放可读取原始 Replay 或含 `battle` 与 `observations` 的交换包。
+
+「单次伤害验证」预载 **6480** 理论示例。各乘区使用百分数，填 `20` 表示 20%。支持输入实测伤害、核对原始结果和导入导出请求或实测记录 JSON。详见[游戏内验证指南](docs/game-verification.md)。
+
+[战场与验收截图](docs/investigations/game-inspired-ui/report.md) · [素材来源及许可](docs/investigations/game-inspired-ui/assets.md) · [状态文本与覆盖](docs/investigations/game-inspired-ui/catalog.md)
 
 ## 验证与文档
 
@@ -88,7 +97,12 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
+pnpm check:assets
+pnpm exec playwright install chromium --only-shell
+pnpm test:browser
 ```
+
+`pnpm typecheck` 同时运行 TypeScript 和 Svelte 检查。浏览器验收会自动启动本地生产预览，使用端口 4198。可用 `CHROMIUM_PATH` 指定本地 Chromium 可执行文件，用 `UI_SCREENSHOTS=test-results/review pnpm test:browser` 保存检查截图。日常构建和运行使用仓库内的精简图片与文本，无需访问上游仓库。
 
 - [当前架构与公共接口](docs/architecture.md)
 - [游戏实测记录模板](examples/observation-template.json)
@@ -102,7 +116,7 @@ pnpm build
 
 ### 漆黑残响功能回放
 
-运行 `pnpm build:headless` 后，以下命令按固定种子 1、无秘技、默认能量和 3 战技点推进两波。第一条列出伤害与终局，第二条验证输入重放和完整事件序列。录像未提供时，去掉 `--functional` 会返回 unavailable 和退出码 2。详见[阶段报告与待验范围](docs/investigations/damage-expansion/progress.md)。
+运行 `pnpm build:headless` 后，以下命令按固定种子 1、无秘技、默认能量和 3 战技点推进两波。第一条列出伤害与终局，第二条验证输入重放和完整事件序列。去掉 `--functional` 可单独核对仓库收录的录像读数。两种验证的证据范围见[本轮验收报告](docs/investigations/game-inspired-ui/report.md)。
 
 ```sh
 node examples/wave-one.mjs --scenario break-moc --auto

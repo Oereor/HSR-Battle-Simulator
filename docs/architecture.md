@@ -6,6 +6,27 @@ CLI、Inspector 和外部策略使用同一 Headless Runtime。BattleState 在�
 
 `BattleDefinition.enemyCapacity` 可为场景声明敌方阵型容量。阵型层计算在场名额与相邻关系，Profile 按空间生成召唤效果。BattleState 在初始化和原子提交时校验容量。Inspector 使用同一阵型占位规则显示实时或历史检查点中的单位，行动槽位取自运行时投影。
 
+## 战斗网页
+
+根路径和 `#battle` 由 [main.ts](../src/app/main.ts) 懒加载战斗模块。`#damage` 继续使用独立的 DOM 计算器。两个视图各挂载一次，切换时只改变可见性。[mountBattleInspector](../src/app/battle.ts) 接收单个 BattleDefinition 或注册表、场景工厂与可选初始场景。Svelte 5 负责局部更新，Vite 编译组件。Headless 从独立的 tsconfig 构建，公共入口不会导入网页、Svelte 或图片索引。
+
+| 模块 | 数据和职责 |
+| --- | --- |
+| [BattleController](../src/app/controller.svelte.ts) | 每个挂载点持有一个当前 Runtime。单步、推进、提交和终结技入队统一刷新实时快照。重新开战和回放导入在新实例通过校验后才替换当前会话 |
+| [Timeline](../src/app/Timeline.svelte) 与 [Field](../src/app/Field.svelte) | 从展示快照读取 actionOrder 和阵型。轮次剩余 AV 来自 Timeline 精确时钟。按召唤者关联忆灵，同时保留不占阵型槽的忆灵检查入口 |
+| [Controls](../src/app/Controls.svelte) | 只读 live 的窗口和战技点。窗口选项和 ultimateOptions 决定可操作项。提交使用窗口和选项原 ID，连发的结束选项不需要对应单位 |
+| [Inspector](../src/app/Inspector.svelte) | 用实例 ID 和当前检查点读取 inspectEntity。每个展示快照独立缓存检查结果。白值、蓝字和有效值分别格式化，面板不反推战斗计算 |
+| [研究工具](../src/app/research/Research.svelte) | 按需读取 actionHistory 和 history。选择完整行动保留该行动的后续回调，显式检查点截断到对应节点。实测锚点独立保存，交换包内的 battle 仍经 Runtime 严格重放 |
+
+控制器用 `$state.raw` 存放快照，以替换对象触发更新。展示快照由 `checkpoint?.snapshot ?? live` 决定，行动序列、单位、状态与检查详情共享这一视图。查看历史期间战场不提供目标或终结技提交入口。独立操作区可继续推进实时战斗。召唤代次按实例区分，同名单位的位置编号只帮助辨认。
+
+### 展示数据与更新
+
+- [站点文案](../src/app/messages.ts)提供键及占位符类型检查。未知键回显键名，缺失参数保留占位符。研究工具和状态替代说明各自集中维护，单次计算器保留已有表单文案。
+- [游戏文本](../src/app/catalog.ts)按 Profile、技能键和稳定效果键查找生成目录。检查投影可附带白值比例、来源限定参数和明确的不可解除标记。参数取自对应版本视图，状态可见性、计时、分类和实际贡献仍由 Runtime 提供。模板只输出转义文本。
+- [图像解析](../src/app/art.ts)使用稳定的资源 ID。[Art](../src/app/Art.svelte)负责加载失败时的替代图。常规构建只读取已提交的精简目录。上游更新顺序及授权见[资源清单](investigations/game-inspired-ui/assets.md)和[状态覆盖核对](investigations/game-inspired-ui/catalog.md)。
+- [回归脚本](../scripts/check-ui-replays.mjs)核对输入、事件、完整检查点和终局。新增只读字段需单独测试，不能通过重写回放版本或调宽误差规避校验。
+
 ## 单次伤害计算
 
 `src/index.ts` 是公共入口。核心使用纯 TypeScript 计算一次命中，按固定顺序返回各乘区和最终理论伤害。CLI 在 Node.js 中读写 JSON，Vite 页面负责表单、单位转换、实测对比和记录交换。两者均调用同一公共入口。Headless 构建只编译公共入口、核心与 CLI，可独立于网页使用。
