@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { battleScenarios } from '../battle/scene.js';
   import { tick } from 'svelte';
   import { tabs, type BattleController } from './controller.svelte.js';
   import { t, formatAV, waveLabel, states } from './messages.js';
@@ -8,7 +9,7 @@
   import Inspector from './Inspector.svelte';
   import Research from './research/Research.svelte';
 
-  let { model }: { model: BattleController } = $props();
+  let { model, configure }: { model: BattleController; configure?: () => void } = $props();
   const displayed = $derived(model.snapshot);
   let settings = $state(false);
   let dock: HTMLElement;
@@ -34,7 +35,9 @@
         <path stroke="currentColor" stroke-width="2" d="M4 41 44 7"/>
       </svg>
       <div>
-        {#if model.registry}
+        {#if configure}
+          <h1>{model.definition.scenarioKey && battleScenarios.find(s => s.id === model.scenario)?.label}</h1>
+        {:else if model.registry}
           <select aria-label={t('scene')} value={model.scenario} onchange={e => {
             model.restart(e.currentTarget.value);
             e.currentTarget.value = model.scenario;
@@ -42,7 +45,7 @@
             {#each model.registry.scenarios as scene (scene.id)}<option value={scene.id}>{scene.label}</option>{/each}
           </select>
         {:else}<h1>{t('battle')}</h1>{/if}
-        <small class="battle-location">{model.location ?? t('battle')}</small>
+        <small class="battle-location">{model.location ?? battleScenarios.find(s => s.id === model.scenario)?.location ?? t('battle')}</small>
       </div>
     </div>
     <div class="counters">
@@ -50,6 +53,7 @@
       <span title={String(displayed.av)}>{t('av')} <b>{formatAV(displayed.av)}</b></span>
     </div>
     <div class="utilities">
+      {#if configure}<button onclick={configure}>{t('configure')}</button>{/if}
       <a href="#damage">{t('damageTool')} ↗</a>
       <button aria-expanded={settings} onclick={() => settings = !settings}>
         <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -59,11 +63,15 @@
     </div>
     {#if settings}
       <div class="setup">
+        {#if configure}
+          <small>{t(model.mode)} · {t('seed')} {model.seed}</small>
+        {:else}
         <label>{t('mode')}<select bind:value={model.mode}>
           <option value="seeded">{t('seeded')}</option><option value="observed">{t('observed')}</option>
         </select></label>
         <label>{t('seed')}<input type="number" min="0" max="4294967295" bind:value={model.seed}/></label>
         <small>{t('setup')}</small>
+        {/if}
         <button class="gold" onclick={() => { model.restart(); if (!model.error) settings = false; }}>{t('restart')}</button>
         <label class="auto"><input type="checkbox" bind:checked={model.auto}/>{t('automatic')}</label>
       </div>

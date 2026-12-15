@@ -149,3 +149,24 @@ export function describeEffect(effect: InspectionEffect, snapshot: BattleSnapsho
     ...(row ? { statusId: row.id, iconPath: row.iconPath } : {}),
   };
 }
+
+// Condensed combat-only descriptions for the checked-in character skill IDs.
+const summaries: Record<number, string> = {
+  101507: '对敌方全体造成量子伤害，获得 1 点充能。',
+  1130607: '恢复 3 个战技点，花火恢复 20 点能量。',
+  141207: '对军功持有者自动施放一次战技，不消耗战技点。',
+  140907: '回复全队生命，生命上限提高 20%，持续 2 回合。',
+  140707: '进入冥茫，场景攻击召唤死龙并消耗队友生命。',
+  141307: '提高全队忆灵暴击伤害，获得 1 点忆质。',
+  141507: '进战时展开战技结界。特殊领域仅可存在一个。',
+  1131007: '每波植入火弱点 2 回合，攻击全体并造成 20 点基础削韧。',
+  132107: '展开战技结界，将开战削韧转化为超击破伤害。领域互斥。',
+  122507: '行动提前 40%，逐个判定敌方减防，持续 2 回合。',
+  800607: '全队击破特攻提高 30%，持续 2 回合。',
+};
+
+export function openingText(actor: string) {
+  const profile = profiles[actor];
+  const skill = profile?.skills.technique;
+  return { name: profile?.name ?? actor, skill: skill?.name, id: skill?.id, summary: skill && summaries[skill.id] };
+}

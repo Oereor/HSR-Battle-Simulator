@@ -1,6 +1,7 @@
 /* Immutable per snapshot. The inspection memo is private to its projection, never a reactive input. */
 /* eslint-disable svelte/prefer-svelte-reactivity */
 import { formationOccupants } from '../battle/formation.js';
+import { definitionForReplay } from '../battle/scene.js';
 import { BattleRuntime } from '../battle/runtime.js';
 import type { BattleReplay } from '../battle/runtime.js';
 import type { BattleCheckpoint, BattleDefinition, BattleSnapshot, EntityState, Mode, UltimateOption } from '../battle/types.js';
@@ -87,13 +88,15 @@ export class BattleController {
   actor = $derived(this.snapshot.actionOrder.current?.context.actor ?? this.snapshot.active);
   location = $derived(this.registry?.scenarios.find(s => s.id === this.scenario)?.location);
 
-  constructor(source: BattleDefinition | BattleInspectorScenarios) {
+  constructor(source: BattleDefinition | BattleInspectorScenarios, options: { mode: Mode; seed: number } = { mode: 'seeded', seed: 1 }) {
+    this.mode = options.mode;
+    this.seed = options.seed;
     if ('createDefinition' in source) {
       this.registry = source;
       this.definition = source.createDefinition(source.initialScenario ?? source.scenarios[0]!.id);
     } else this.definition = source;
-    this.battle = new BattleRuntime(this.definition);
-    this.scenario = this.key(this.definition.id);
+    this.battle = new BattleRuntime(this.definition, options);
+    this.scenario = this.definition.scenarioKey ?? this.key(this.definition.id);
     this.refresh();
   }
 
@@ -138,8 +141,9 @@ export class BattleController {
   private replace(definition: BattleDefinition, battle: BattleRuntime, observations: Observation[]) {
     this.battle = battle;
     this.definition = definition;
-    this.scenario = this.key(definition.id);
+    this.scenario = definition.scenarioKey ?? this.key(definition.id);
     this.session++;
+    if (definition.scenarioKey && !this.registry) this.tab = undefined;
     this.explicitCheckpoint = false;
     this.selectedId = this.checkpoint = this.actionId = undefined;
     this.observations = observations;
@@ -152,14 +156,18 @@ export class BattleController {
     try {
       if (this.seed === undefined || !Number.isSafeInteger(this.seed) || this.seed < 0 || this.seed > 4294967295)
         throw new Error(t('invalidSeed'));
-      const definition = this.registry?.createDefinition(id) ?? this.definition;
+      const definition = id === this.scenario ? this.definition : this.registry?.createDefinition(id) ?? this.definition;
       this.replace(definition, new BattleRuntime(definition, {mode: this.mode, seed: this.seed}), []);
     } catch (error) { this.error = String(error); }
   }
 
   importReplay(replay: BattleReplay, observations: Observation[]) {
-    const definition = this.registry && replay.scenario !== this.definition.id
+    const definition = this.definition.scenarioKey && this.definition.scenarioKey !== 'wave-one'
+      ? definitionForReplay(replay)
+      : this.registry && replay.scenario !== this.definition.id
       ? this.registry.createDefinition(this.key(replay.scenario)) : this.definition;
+    if (this.definition.scenarioKey !== 'wave-one' && definition.scenarioKey === 'wave-one')
+      throw new Error('此回放属于独立首波研究场景');
     const battle = BattleRuntime.replay(definition, replay);
     this.mode = replay.mode;
     this.seed = replay.seed;

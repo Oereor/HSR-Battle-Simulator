@@ -51,3 +51,7 @@ export function effectIcon(iconPath: string | undefined, stat?: string): string 
   const property = stat ?? (name && lookup(statusProperties, name));
   return property ? url(lookup(art.properties, property)) : undefined;
 }
+
+export function openingArt(avatar: number, technique?: number) {
+  return { avatar: url(lookup(art.avatars, avatar)), icon: technique ? url(lookup(art.skills, technique)) : undefined };
+}

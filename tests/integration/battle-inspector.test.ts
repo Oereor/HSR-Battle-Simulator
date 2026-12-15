@@ -2,6 +2,7 @@
 
 import { flushSync } from 'svelte';
 import { expect, it } from 'vitest';
+import { createWaveOneDefinition } from '../../src/battle/scene.js';
 import { mountBattleInspector } from '../../src/app/battle.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { Attack, BattleDefinition, EntityDefinition } from '../../src/battle/types.js';
@@ -220,7 +221,7 @@ it('keeps the live multi-ultimate window usable while inspecting and recording a
 
 it('shows three actual Eagles in the live and historical first-wave formation and timeline', () => {
   const host = document.createElement('div');
-  mountBattleInspector(host);
+  mountBattleInspector(host, createWaveOneDefinition());
   for (const text of ['推进到输入', '穿透黑暗', '花火', '降示黎明']) {
     click(host, text);
   }

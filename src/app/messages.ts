@@ -47,6 +47,12 @@ export function waveLabel({ wave, phase }: BattleSnapshot): string {
 }
 
 const zhCN = {
+  openingTitle: '开战配置', configure: '返回配置', startBattle: '开始战斗', preset: '录像配置', noTechniques: '无秘技',
+  techniques: '秘技顺序', initiation: '开战方式', direct: '直接进战', fieldAttack: '{name} · 场景攻击',
+  contact: '{name} · 秘技攻击', lockedLast: '攻击开战 · 固定末位', unavailable: '暂未支持', enable: '启用{name}',
+  up: '上移{name}', down: '下移{name}', techniqueTarget: '秘技目标', orderHelp: '按使用顺序排列，进战效果依技能规则结算。',
+  entryHelp: '直接进战不计算普攻伤害与削韧。', runSettings: '战斗设置', readyCount: '已启用 {count} 项',
+  attackHelp: '仅结算已有的场景入场效果。', techniqueHelp: '攻击型秘技自动排在最后，仅攻击一次。',
   battle: '战斗模拟器', damageTool: '单次伤害验证', settings: '战斗设置', tools: '工具', scene: '场景', cycle: '第 {cycle} 轮',
   seed: '种子', mode: '决策模式', seeded: '固定种子', observed: '游戏观察', restart: '重新开战', automatic: '提交后推进到下一输入',
   next: '下一个检查点', step: '单步', advance: '推进到输入', points: '战技点', waiting: '等待请求', queued: '排入', insert: '插入',
