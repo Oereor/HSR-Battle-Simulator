@@ -157,7 +157,7 @@ function profile(data: PlayerData): EntityProfile {
 }
 
 export const fugueDefinition: CharacterDefinition = {
-  openingRules: {  },
+  openingRules: {},
   avatarId: 1225, form: 0, maxSupportedEidolon: 0,
   profiles: data => [profile(data)], passive, technique,
   entryParts: (choice, data) => choice.kind === 'technique'

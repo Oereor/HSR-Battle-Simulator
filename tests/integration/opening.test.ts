@@ -60,6 +60,9 @@ it('binds even deferred usage order and targets to the replay identity', () => {
   const changed = { ...opening, techniques: opening.techniques.map(t => t.target ? {...t,target:'sparkle'} : t) };
   const {battle} = run(opening,key);
   const replay = battle.exportReplay();
+  const bound = definitionForReplay(replay).configuration!;
+  expect(Object.isFrozen(bound)).toBe(true);
+  expect(Object.isFrozen(bound.techniques[0])).toBe(true);
   expect(run(changed,key).state.modifiers).toContainEqual(expect.objectContaining({key:'military-merit',holder:'sparkle'}));
   for (const value of [reordered,changed]) {
     const edited = {...replay, opening:value};

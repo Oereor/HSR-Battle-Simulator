@@ -176,8 +176,10 @@ async function main() {
     if (values.mode !== 'seeded' || scenario !== 'break-moc' || branchBudget || values['out-witness'] || values['steer-enemies'] || values.strict) throw new Error('功能回放仅支持 break-moc，不支持录像验收选项');
     const engine = await import('../dist/headless/index.js');
     const { verify } = await import(location('functional.mjs'));
-    const { report, inputs } = verify(engine, engine.createScenarioDefinition(scenario),
-      values.replay ? await readJson(values.replay) : undefined);
+    const replay = values.replay ? await readJson(values.replay) : undefined;
+    if (replay && replay.scenarioKey !== scenario) throw new Error('回放场景不匹配');
+    const definition = replay ? engine.definitionForReplay(replay) : engine.createScenarioDefinition(scenario);
+    const { report, inputs } = verify(engine, definition, replay);
     if (values['out-replay']) await writeFile(values['out-replay'], JSON.stringify(inputs) + '\n', { flag: 'wx' });
     console.log(JSON.stringify(report, null, values.json ? 0 : 2));
     if (!report.deterministic || report.status !== 'victory' || report.wave !== 2) process.exitCode = 1;

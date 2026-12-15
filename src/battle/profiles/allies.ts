@@ -22,7 +22,7 @@ export const profileRegistry = new ProfileRegistry([
   dahliaDefinition, fireflyDefinition, fugueDefinition, harmonyTrailblazerDefinition,
   { openingRules: { initiates: true }, avatarId: 1015, form: 0, maxSupportedEidolon: 1, profiles: data => [archerProfile(data)],
     passive: archerPassive, technique: archerOpening },
-  { openingRules: {  }, avatarId: 1306, form: 1, maxSupportedEidolon: 0, profiles: data => [sparkleProfile(data)],
+  { openingRules: {}, avatarId: 1306, form: 1, maxSupportedEidolon: 0, profiles: data => [sparkleProfile(data)],
     passive: sparklePassive, technique: sparkleOpening },
   { openingRules: { target: 'party', afterAttack: true }, avatarId: 1412, form: 0, maxSupportedEidolon: 0, profiles: data => [cerydraProfile(data)],
     passive: data => [cerydraPassive(data)],
@@ -30,7 +30,7 @@ export const profileRegistry = new ProfileRegistry([
       if (!target) throw new Error('先手优势需要场景指定合法目标');
       return [cerydraOpening(data, target)];
     } },
-  { openingRules: {  }, avatarId: 1409, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => hyacineProfiles(data, requireServant(servant, data.id)),
+  { openingRules: {}, avatarId: 1409, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => hyacineProfiles(data, requireServant(servant, data.id)),
     entryParts: (choice, data) => choice.kind === 'technique'
       ? [{ phase: 'enter', priority: -80, steps: hyacineOpening(data) }] : undefined,
     passive: hyacinePassive },
@@ -42,7 +42,7 @@ export const profileRegistry = new ProfileRegistry([
       if (choice.kind === 'attack') return castoriceEntryParts(data, requireServant(servant, data.id), true, worldLevel);
       return undefined;
     } },
-  { openingRules: {  }, avatarId: 1413, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => evernightProfiles(data, requireServant(servant, data.id)),
+  { openingRules: {}, avatarId: 1413, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => evernightProfiles(data, requireServant(servant, data.id)),
     entryParts(choice, data, servant) {
       if (choice.kind === 'passive') return evernightEntryParts(data, requireServant(servant, data.id));
       if (choice.kind === 'technique') return [{ phase: 'enter', priority: -80, steps: evernightTechnique(data) }];

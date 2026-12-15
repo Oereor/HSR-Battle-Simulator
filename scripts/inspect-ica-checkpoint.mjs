@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { BattleRuntime, createWaveOneDefinition, waveOneOpening } from '../dist/headless/index.js';
+import { BattleRuntime, createWaveOneDefinition, definitionForReplay, waveOneOpening } from '../dist/headless/index.js';
 
 const { values, positionals } = parseArgs({
   options: {
@@ -19,10 +19,11 @@ const compareInputs = values['reapply-choices'] || withoutTechnique || griffinFi
 assert.ok(!compareInputs || recapPath, 'This comparison needs an Inspector replay for the input choices');
 const recap = recapPath ? JSON.parse(readFileSync(recapPath, 'utf8')) : undefined;
 const blueprint = recap?.battle ?? recap;
-const definition = createWaveOneDefinition({
-  opening: withoutTechnique ? { ...waveOneOpening(), techniques: waveOneOpening().techniques.filter(t => t.actor !== 'hyacine') }
-    : blueprint?.opening ?? waveOneOpening(),
-});
+const sourceOpening = blueprint?.opening ?? waveOneOpening();
+const opening = withoutTechnique
+  ? { ...sourceOpening, techniques: sourceOpening.techniques.filter(t => t.actor !== 'hyacine') }
+  : sourceOpening;
+const definition = blueprint ? definitionForReplay({ ...blueprint, opening }) : createWaveOneDefinition({ opening });
 const battle = recap && !compareInputs
   ? BattleRuntime.replay(definition, blueprint)
   : new BattleRuntime(definition, blueprint ?? { mode: 'seeded', seed: 1 });

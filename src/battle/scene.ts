@@ -71,6 +71,10 @@ export function openingPreset(id: string, preset: 'recorded' | 'none' = 'recorde
 function configured(id: string, input: OpeningConfiguration, scenarioKey = id) {
   const team = scenarioTeam(id);
   const configuration = validateOpening(team, input);
+  configuration.techniques.forEach(use => Object.freeze(use));
+  Object.freeze(configuration.techniques);
+  Object.freeze(configuration.initiation);
+  Object.freeze(configuration);
   return { scenarioKey, configuration, opening: openingChoices(team, configuration, id === 'archer-moc') };
 }
 
