@@ -4,6 +4,7 @@ coverage/
 .DS_Store
 .pnpm-store/
 /static/enka-character-config.json
+/static/acheron-team-config.json
 /.video-evidence/
 
 /test-results/
