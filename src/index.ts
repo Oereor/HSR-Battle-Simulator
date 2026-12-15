@@ -16,6 +16,8 @@ export type {
   StatSeed, StatSeedSource, StatSnapshot, StatTarget, StatView, TotalStatSeed, WhiteStatKey,
 } from './stat/types.js';
 export { BattleRuntime } from './battle/runtime.js';
+export { openingCapabilities, validateOpening } from './battle/opening.js';
+export type { OpeningConfiguration, TechniqueUse, BattleInitiation, OpeningMember, TechniqueRules } from './battle/opening.js';
 export { battleScenarios, createScenarioDefinition, createWaveOneDefinition, waveOneProvenance } from './battle/scene.js';
 export { composeBuild, composeScenario, ProfileRegistry } from './battle/composition.js';
 export { profileRegistry } from './battle/profiles/allies.js';

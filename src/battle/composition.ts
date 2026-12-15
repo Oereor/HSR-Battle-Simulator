@@ -12,6 +12,7 @@ export interface OpeningPart {
 }
 
 export interface CharacterDefinition {
+  readonly openingRules?: import('./opening.js').TechniqueRules;
   readonly entryParts?: (choice: OpeningChoice, build: PlayerData, servant?: ServantData, worldLevel?: number) => readonly OpeningPart[] | undefined;
   readonly avatarId: number;
   readonly form: number;
@@ -54,6 +55,7 @@ export interface PartyMember {
 }
 
 export interface OpeningChoice {
+  readonly starter?: string;
   readonly actor: string;
   readonly kind: 'passive' | 'equipment' | 'technique' | 'attack' | 'entry';
   readonly target?: string;

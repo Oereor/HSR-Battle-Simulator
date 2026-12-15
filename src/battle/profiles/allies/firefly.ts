@@ -191,6 +191,7 @@ function profiles(data: PlayerData): EntityProfile[] {
 }
 
 export const fireflyDefinition: CharacterDefinition = {
+  openingRules: { initiates: true },
   avatarId: 1310, form: 1, maxSupportedEidolon: 1, profiles, passive,
   entryParts: (choice, data) => choice.kind === 'technique' ? [
     { phase: 'enter', priority: -80, steps: [technique(data, true),

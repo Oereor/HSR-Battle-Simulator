@@ -20,21 +20,21 @@ export function requireServant(servant: ServantData | undefined, owner: string):
 
 export const profileRegistry = new ProfileRegistry([
   dahliaDefinition, fireflyDefinition, fugueDefinition, harmonyTrailblazerDefinition,
-  { avatarId: 1015, form: 0, maxSupportedEidolon: 1, profiles: data => [archerProfile(data)],
+  { openingRules: { initiates: true }, avatarId: 1015, form: 0, maxSupportedEidolon: 1, profiles: data => [archerProfile(data)],
     passive: archerPassive, technique: archerOpening },
-  { avatarId: 1306, form: 1, maxSupportedEidolon: 0, profiles: data => [sparkleProfile(data)],
+  { openingRules: {  }, avatarId: 1306, form: 1, maxSupportedEidolon: 0, profiles: data => [sparkleProfile(data)],
     passive: sparklePassive, technique: sparkleOpening },
-  { avatarId: 1412, form: 0, maxSupportedEidolon: 0, profiles: data => [cerydraProfile(data)],
+  { openingRules: { target: 'party', afterAttack: true }, avatarId: 1412, form: 0, maxSupportedEidolon: 0, profiles: data => [cerydraProfile(data)],
     passive: data => [cerydraPassive(data)],
     technique(data, _servant, target) {
       if (!target) throw new Error('先手优势需要场景指定合法目标');
       return [cerydraOpening(data, target)];
     } },
-  { avatarId: 1409, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => hyacineProfiles(data, requireServant(servant, data.id)),
+  { openingRules: {  }, avatarId: 1409, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => hyacineProfiles(data, requireServant(servant, data.id)),
     entryParts: (choice, data) => choice.kind === 'technique'
       ? [{ phase: 'enter', priority: -80, steps: hyacineOpening(data) }] : undefined,
     passive: hyacinePassive },
-  { avatarId: 1407, form: 0, maxSupportedEidolon: 0,
+  { openingRules: { fieldAttack: true, requiresAttack: true }, avatarId: 1407, form: 0, maxSupportedEidolon: 0,
     profiles: (data, servant, worldLevel) => castoriceProfiles(data, requireServant(servant, data.id), worldLevel),
     enter: (data, servant, worldLevel) => castoriceEntry(data, requireServant(servant, data.id), false, worldLevel),
     entryParts(choice, data, servant, worldLevel) {
@@ -42,13 +42,13 @@ export const profileRegistry = new ProfileRegistry([
       if (choice.kind === 'attack') return castoriceEntryParts(data, requireServant(servant, data.id), true, worldLevel);
       return undefined;
     } },
-  { avatarId: 1413, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => evernightProfiles(data, requireServant(servant, data.id)),
+  { openingRules: {  }, avatarId: 1413, form: 0, maxSupportedEidolon: 2, profiles: (data, servant) => evernightProfiles(data, requireServant(servant, data.id)),
     entryParts(choice, data, servant) {
       if (choice.kind === 'passive') return evernightEntryParts(data, requireServant(servant, data.id));
       if (choice.kind === 'technique') return [{ phase: 'enter', priority: -80, steps: evernightTechnique(data) }];
       return undefined;
     } },
-  { avatarId: 1415, form: 0, maxSupportedEidolon: 0, profiles: (data, servant) => cyreneProfiles(data, requireServant(servant, data.id)),
+  { openingRules: { exclusiveGroup: 'field' }, avatarId: 1415, form: 0, maxSupportedEidolon: 0, profiles: (data, servant) => cyreneProfiles(data, requireServant(servant, data.id)),
     entryParts: (choice, data) => choice.kind === 'technique'
       ? [{ phase: 'enter', priority: -80, steps: cyreneTechnique(data) }] : undefined,
     passive: (data, servant) => cyrenePassive(data, requireServant(servant, data.id)) },

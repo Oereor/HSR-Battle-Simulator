@@ -204,16 +204,17 @@ function profile(data: PlayerData): EntityProfile {
 }
 
 export const dahliaDefinition: CharacterDefinition = {
+  openingRules: { exclusiveGroup: 'field' },
   avatarId: 1321, form: 0, maxSupportedEidolon: 0, profiles: data => [profile(data)],
   entryParts(choice, data) {
     if (choice.kind === 'technique') return [{ phase: 'enter', priority: -80, steps: [{ kind: 'compute', run: view => [
       ...zone(view, data),
-      ...(choice.target ? [buff(view, data.id, opening, '开战超击破', choice.target, [], { visible: false })] : []),
+      ...(choice.starter ? [buff(view, data.id, opening, '开战超击破', choice.starter, [], { visible: false })] : []),
     ] }] }];
     if (choice.kind !== 'entry') return undefined;
     return [{ phase: 'enter', steps: [{ kind: 'compute', run(view) {
       return [...energyGain(view, { affected: data.id, origin: 'talent', scaling: 'base', amount: param(skill(data, 'talent'), 3) }),
-        ...partners(view, data.id, choice.target), ...inspire(view, data, trace(data, '1321101', 1))];
+        ...partners(view, data.id, choice.starter), ...inspire(view, data, trace(data, '1321101', 1))];
     } }] }];
   },
 };

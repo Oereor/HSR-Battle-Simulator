@@ -129,6 +129,7 @@ function profile(data: PlayerData): EntityProfile {
 }
 
 export const harmonyTrailblazerDefinition: CharacterDefinition = {
+  openingRules: {  },
   avatarId: 8006, form: 0, maxSupportedEidolon: 6,
   profiles: data => [profile(data)], passive, technique,
   entryParts: (choice, data) => choice.kind === 'technique'
