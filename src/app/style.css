@@ -90,3 +90,6 @@ pre { overflow: auto; max-height: 24rem; background: #f3f6f7; padding: .65rem; b
   .term { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .term button { grid-column: 2; justify-self: end; }
 }
+.app-views { display:flex; gap:1.6rem; padding:1rem max(1rem, (100% - 1160px)/2); background:#112033 }
+.app-views a { color:#ced9ed; text-decoration:none }
+.app-views [aria-current=page] { color:#efd392 }

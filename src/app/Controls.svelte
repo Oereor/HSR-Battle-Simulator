@@ -1,0 +1,72 @@
+<script lang="ts">
+  import { t, states } from './messages.js';
+  import type { BattleController } from './controller.svelte.js';
+  import { skillIcon, portrait } from './art.js';
+  import { skillName, entityName } from './catalog.js';
+  import Art from './Art.svelte';
+  let { model }: { model: BattleController } = $props();
+  const live = $derived(model.live);
+  const input = $derived(live.window);
+  const actor = $derived(live.entities.find(e => e.definition.id === input?.actor));
+  const steering = $derived(input?.aiOptions);
+</script>
+
+<section class="controls" aria-label={t('live')}>
+  {#if model.checkpoint}<small class="warning">{t('historyHint')}</small>{/if}
+  <div class="battle-progress">
+    <span>{t('points')}</span>
+    <span class="pips" aria-hidden="true">
+      {#each Array.from({length: Math.min(20, live.pointLimit)}).keys() as index (index)}<i class:on={index < live.points}></i>{/each}
+    </span>
+    <strong>{live.points} / {live.pointLimit}</strong>
+  </div>
+  <div class="battle-input" aria-live="polite">
+    {#if input}
+      {#if model.checkpoint && input.kind === 'target' && actor}<small>{entityName(actor)}</small>{/if}
+      <h3>{input.kind === 'target' ? t('target') + ' · ' : ''}{input.label}</h3>
+      <div class="choices" class:targets={input.kind === 'target'}>
+        {#each input.options as option (input.id + '/' + option.id)}
+          {@const skill = actor && (input.kind === 'skill' || input.kind === 'enemy')}
+          {@const unit = input.kind === 'target' && live.entities.find(e => e.definition.id === option.id)}
+          {@const label = skill && actor ? skillName(actor, option.id, option.label) : unit ? entityName(unit) : option.label}
+          {@const category = actor && skill && model.definition.profiles.find(p => p.id === actor.definition.profile)?.skills.find(s => s.id === option.id)?.category}
+          <button class:gold={input.kind === 'postAction'} data-option={option.id}
+            onclick={() => model.submit(input.id, option.id)}>
+            {#if skill && actor}<span class="skill-icon"><Art src={input.kind === 'enemy' ? portrait(actor) : skillIcon(actor,option.id)} alt="" kind="skill"/></span>
+            {:else if unit}<span class="skill-icon"><Art src={portrait(unit)} alt=""/></span>{/if}
+            <span>
+              {#if steering}<small>{steering.includes(option.id) ? t('ai') : t('manual')}</small>
+              {:else if category === 'basic' || category === 'skill'}<small>{t(category)}</small>
+              {:else if unit && model.liveMarkers.has(option.id)}<small>{model.liveMarkers.get(option.id)}</small>{/if}
+              <span>{label}</span>
+            </span>
+          </button>
+        {/each}
+      </div>
+    {:else if live.status !== 'running'}<h3>{states[live.status]}</h3>{/if}
+    {#if model.ultimates.length}
+      <div class="ultimates">
+        {#each model.ultimates as option (option.actor + '/' + option.skill)}
+          <button data-ultimate={option.actor} onclick={() => model.queue(option,input?.id)}>
+            {input?.ultimate === 'interrupt' ? t('insert') : t('queued')} {option.label}
+          </button>
+        {/each}
+      </div>
+    {/if}
+    {#if input?.kind === 'postAction' && live.actionOrder.pending.length}
+      <small>{t('waiting')} · {live.actionOrder.pending.map(p => p.label).join('、')}</small>
+    {/if}
+  </div>
+  <div class="advance">
+    <button title={t('next')} disabled={live.status !== 'running'} onclick={() => model.advance(true)}>▷ {t('step')}</button>
+    {#if !input}
+      {#if live.status === 'running'}
+        <button class="gold" onclick={() => model.advance()}>{t('advance')} <span aria-hidden="true">▸▸</span></button>
+      {:else}
+        <button class="gold" onclick={() => model.restart()}>{t('restart')}</button>
+      {/if}
+    {:else}
+      <label class="auto"><input type="checkbox" bind:checked={model.auto}/>{t('automatic')}</label>
+    {/if}
+  </div>
+</section>

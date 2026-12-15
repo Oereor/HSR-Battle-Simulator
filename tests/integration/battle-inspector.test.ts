@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { flushSync } from 'svelte';
 import { expect, it } from 'vitest';
 import { mountBattleInspector } from '../../src/app/battle.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
@@ -27,50 +28,70 @@ const definition: BattleDefinition = {
 };
 
 function buttonByText(host: HTMLElement, label: string): HTMLButtonElement {
-  const node = [...host.querySelectorAll('button')].find((button) => button.textContent === label);
+  flushSync();
+  const buttons = [...host.querySelectorAll('button')];
+  const node = buttons.find(button => button.textContent?.trim() === label)
+    ?? buttons.find(button => button.matches('.choices button') && button.textContent?.trim().endsWith(label))
+    ?? buttons.find(button => button.textContent?.trim().startsWith(label + ' '));
   if (!node) throw new Error(`Missing control ${label}`);
   return node;
 }
 
+function click(host: HTMLElement, label: string) {
+  flushSync(() => buttonByText(host, label).click());
+}
+
+function tab(host: HTMLElement, name: string) {
+  const button = host.querySelector<HTMLButtonElement>(`[data-tab="${name}"]`)!;
+  if (button.getAttribute('aria-expanded') !== 'true') flushSync(() => button.click());
+}
+
+function inspect(host: HTMLElement, id: string) {
+  flushSync(() => host.querySelector<HTMLButtonElement>(`.combatant[data-entity="${id}"] .info`)!.click());
+}
+
 function field<T extends HTMLInputElement | HTMLTextAreaElement>(host: HTMLElement, label: string): T {
-  const node = [...host.querySelectorAll('label')].find((item) => item.firstChild?.textContent === label)
-    ?.querySelector<T>('input,textarea');
-  if (!node) throw new Error(`Missing field ${label}`);
-  return node;
+  return host.querySelector<T>(`[aria-label="${label}"]`)!;
 }
 
 function dropdown(host: HTMLElement, label: string): HTMLSelectElement {
-  const node = [...host.querySelectorAll('label')].find((item) => item.firstChild?.textContent === label)?.querySelector('select');
-  if (!node) throw new Error(`Missing dropdown ${label}`);
-  return node;
+  return host.querySelector<HTMLSelectElement>(`select[aria-label="${label}"]`)!;
 }
 
 function select(dropdown: HTMLSelectElement, value: string): void {
   dropdown.value = value;
-  dropdown.dispatchEvent(new Event('change'));
+  flushSync(() => dropdown.dispatchEvent(new Event('change', { bubbles: true })));
 }
 
 it('uses runtime windows and keeps game observations separate from replay inputs', () => {
   const host = document.createElement('div');
   mountBattleInspector(host, definition);
-  expect(host.querySelector('.battle-unit[aria-pressed=true]')?.textContent).toContain('测试队员');
+  expect(host.querySelector('.squad .battle-unit')?.textContent).toContain('测试队员');
+  inspect(host,'ally');
   expect(host.querySelector('.battle-inspect')?.textContent).toContain('生命上限');
 
-  buttonByText(host, '推进到输入').click();
+  click(host, '×');
+  click(host, '推进到输入');
   expect(buttonByText(host, '测试普攻')).toBeInstanceOf(HTMLButtonElement);
+  tab(host, 'observations');
   field<HTMLInputElement>(host, '游戏读数').value = '97';
-  buttonByText(host, '登记读数').click();
+  click(host, '登记读数');
   expect(host.querySelector('.battle-evidence')?.textContent).toContain('首次记录差异');
-  expect(host.querySelector('.battle-unit[aria-pressed=true]')?.textContent).toContain('HP 100 / 100');
+  expect(host.querySelector('.squad .battle-unit')?.textContent).toContain('HP 100 / 100');
 
-  buttonByText(host, '生成回放').click();
+  tab(host, 'replay');
+  click(host, '生成回放');
   const transfer = JSON.parse(field<HTMLTextAreaElement>(host, '回放 JSON').value);
   expect(transfer.battle.inputs).toEqual([]);
   expect(transfer.observations).toEqual([expect.objectContaining({ metric: 'hp', observed: 97, simulated: 100 })]);
-  buttonByText(host, '重新开战').click();
+  click(host, '战斗设置');
+  click(host, '重新开战');
+  tab(host, 'observations');
   expect(host.querySelector('.battle-evidence')?.textContent).not.toContain('首次记录差异');
-  buttonByText(host, '读取回放').click();
+  tab(host, 'replay');
+  click(host, '读取回放');
   expect(buttonByText(host, '测试普攻')).toBeInstanceOf(HTMLButtonElement);
+  tab(host, 'observations');
   expect(host.querySelector('.battle-evidence')?.textContent).toContain('首次记录差异');
 });
 
@@ -98,14 +119,17 @@ it('shows per-target and total damage for each attack, truncating only after sum
   });
   const readRow = (selector: string, name: string) =>
     [...host.querySelectorAll(`${selector} tbody tr`)].find((row) => row.firstElementChild?.textContent === name);
-  expect(readRow('.battle-inspect', '暴击率')?.children[5]?.textContent).toBe('29.9%');
-  expect(readRow('.battle-inspect', '速度')?.children[5]?.textContent).toBe('120');
-  buttonByText(host, '推进到输入').click();
+  inspect(host,'ally');
+  expect(host.querySelector('[data-stat=crit_rate] summary b')?.textContent?.trim()).toBe('29.9%');
+  expect(host.querySelector('[data-stat=spd] summary b')?.textContent?.trim()).toBe('120');
+  click(host,'×');
+  click(host, '推进到输入');
+  tab(host,'damage');
   expect(readRow('.battle-attack-damage', '总伤害')?.lastElementChild?.textContent).toBe('0');
 
   const picker = host.querySelector<HTMLSelectElement>('.battle-attack-damage select')!;
   picker.value = picker.options[2]!.value;
-  picker.dispatchEvent(new Event('change'));
+  select(picker,picker.value);
   expect(readRow('.battle-attack-damage', '测试敌人')?.lastElementChild?.textContent).toBe('3');
   expect(readRow('.battle-attack-damage', '第二个敌人')?.lastElementChild?.textContent).toBe('1');
   expect(readRow('.battle-attack-damage', '总伤害')?.lastElementChild?.textContent).toBe('5');
@@ -127,19 +151,20 @@ it('shows independent break damage with precise factors and displayed toughness'
       hits: [{ targets: ['enemy'], flat: 100, toughness: 480, crit: false }],
     } }],
   });
-  buttonByText(host, '推进到输入').click();
-  expect(host.querySelector('.battle-overview')?.textContent).toContain('韧性 0 / 160');
+  click(host, '推进到输入');
+  expect(host.querySelector('.enemy-field')?.textContent).toContain('韧性 0 / 160');
+  tab(host,'damage');
   const attackOptions = Array.from(host.querySelectorAll('.battle-attack-damage select option'))
     .map((option) => option.textContent);
   expect(attackOptions).toHaveLength(3);
   expect(attackOptions[1]).toContain('量子击破');
   expect(attackOptions[2]).toContain('普通命中');
-  const tracePicker = [...host.querySelectorAll('.battle-records label')]
-    .find((label) => label.firstChild?.textContent === '检查点')?.querySelector('select');
+  tab(host,'trace');
+  const tracePicker = dropdown(host,'检查点');
   const breakEntry = tracePicker && [...tracePicker.options].find((option) => option.textContent?.includes('量子击破'));
   if (!tracePicker || !breakEntry) throw new Error('缺少独立击破的轨迹选项');
   tracePicker.value = breakEntry.value;
-  tracePicker.dispatchEvent(new Event('change'));
+  select(tracePicker,tracePicker.value);
   const detail = host.querySelector('.battle-trace-detail');
   expect(detail?.textContent).toContain('"elementMultiplier": 0.5');
   expect(detail?.textContent).toContain('"maxToughnessMultiplier": 4.5');
@@ -167,47 +192,51 @@ it('keeps the live multi-ultimate window usable while inspecting and recording a
       actor('enemy', 'enemy'),
     ],
   });
-  for (const text of ['推进到输入', '测试普攻', '推进到输入']) buttonByText(host, text).click();
+  for (const text of ['推进到输入', '测试普攻']) click(host, text);
   expect(host.querySelector('.battle-input h3')?.textContent).toContain('行动后');
+  tab(host, 'history');
   const historyButton = host.querySelector<HTMLButtonElement>('.battle-history [data-selected=false] .battle-row-action')!;
-  historyButton.click();
+  flushSync(() => historyButton.click());
   expect(host.querySelector('.battle-detail-heading')?.textContent).toContain('历史检查点');
+  tab(host, 'observations');
   field<HTMLInputElement>(host, '游戏读数').value = '99';
-  buttonByText(host, '登记读数').click();
-  buttonByText(host, '排入 测试队员 · 测试终结技').click();
-  buttonByText(host, '排入 第二队员 · 测试终结技').click();
+  click(host, '登记读数');
+  click(host, '排入 测试队员 · 测试终结技');
+  click(host, '排入 第二队员 · 测试终结技');
   expect(host.querySelector('.battle-detail-heading')?.textContent).toContain('历史检查点');
   expect(host.querySelector('.battle-input')?.textContent).toContain('等待请求');
   expect(host.querySelector('.battle-progress')?.textContent).toContain('2 / 5');
-  buttonByText(host, '生成回放').click();
+  tab(host, 'replay');
+  click(host, '生成回放');
   const saved = JSON.parse(field<HTMLTextAreaElement>(host, '回放 JSON').value);
   expect(saved.observations).toEqual([expect.objectContaining({ checkpoint: 'checkpoint:system:opening', simulated: 100 })]);
   expect(saved.battle.inputs.slice(-2).map((input: { window: { id: string } }) => input.window.id))
     .toEqual([saved.battle.endPosition.window.id, saved.battle.endPosition.window.id]);
-  buttonByText(host, '读取回放').click();
-  buttonByText(host, '继续').click();
-  buttonByText(host, '推进到输入').click();
+  tab(host, 'replay');
+  click(host, '读取回放');
+  click(host, '继续');
   expect(host.querySelector('.battle-progress')?.textContent).toContain('4 / 5');
 });
 
 it('shows three actual Eagles in the live and historical first-wave formation and timeline', () => {
   const host = document.createElement('div');
   mountBattleInspector(host);
-  for (const text of ['推进到输入', '穿透黑暗', '推进到输入', '花火', '推进到输入', '降示黎明', '推进到输入']) {
-    buttonByText(host, text).click();
+  for (const text of ['推进到输入', '穿透黑暗', '花火', '降示黎明']) {
+    click(host, text);
   }
-  const cards = () => [...host.querySelectorAll('.battle-unit-group.enemy .battle-unit strong')].map(({ textContent }) => textContent);
-  const eagleSlots = () => [...host.querySelectorAll('.battle-order > table:first-of-type tbody tr')]
-    .filter((row) => row.firstElementChild?.textContent?.startsWith('流星铁鹰'));
+  const cards = () => [...host.querySelectorAll('.enemy-field .battle-unit strong')].map(({ textContent }) => textContent);
+  const eagleSlots = () => [...host.querySelectorAll('.natural .turn strong')]
+    .filter((row) => row.textContent?.startsWith('流星铁鹰'));
   const expectSummons = () => {
-    expect(cards()).toEqual(['月夜天马', '正阳狮鹫', '流星铁鹰', '流星铁鹰', '流星铁鹰']);
+    expect(cards()).toEqual(['流星铁鹰', '流星铁鹰', '月夜天马', '正阳狮鹫', '流星铁鹰']);
     expect(eagleSlots()).toHaveLength(3);
   };
   expectSummons();
-  buttonByText(host, '进战').click();
+  tab(host,'history');
+  click(host, '进战');
   expect(cards()).toEqual(['月夜天马', '正阳狮鹫']);
   expect(eagleSlots()).toHaveLength(0);
-  buttonByText(host, '降示黎明').click();
+  click(host, '降示黎明');
   expect(host.querySelector('.battle-detail-heading')?.textContent).toContain('历史检查点');
   expectSummons();
 });
@@ -223,14 +252,15 @@ it('filters defeated enemies from the unit panel while keeping earlier checkpoin
         plan: () => [{ kind: 'loseHp', source: 'ally', target: defeated.id, amount: 100 }] }],
     } : profile),
   });
-  const enemies = () => [...host.querySelectorAll('.battle-unit-group.enemy .battle-unit strong')].map(({ textContent }) => textContent);
-  const slots = () => [...host.querySelectorAll('.battle-order > table:first-of-type tbody tr')]
-    .map((row) => row.firstElementChild?.textContent);
-  for (const text of ['推进到输入', '测试普攻', '推进到输入']) buttonByText(host, text).click();
+  const enemies = () => [...host.querySelectorAll('.enemy-field .battle-unit strong')].map(({ textContent }) => textContent);
+  const slots = () => [...host.querySelectorAll('.natural .turn strong')]
+    .map((row) => row.textContent);
+  for (const text of ['推进到输入', '测试普攻']) click(host, text);
   expect(enemies()).toEqual(['存活敌人']);
   const hasDefeatedSlot = () => slots().some((name) => name?.startsWith('测试敌人'));
   expect(hasDefeatedSlot()).toBe(false);
-  buttonByText(host, '进战').click();
+  tab(host,'history');
+  click(host, '进战');
   expect(enemies()).toEqual(['测试敌人', '存活敌人']);
   expect(hasDefeatedSlot()).toBe(true);
 });
@@ -268,11 +298,13 @@ it('keeps the selected input checkpoint, resources and enemy effects tied to one
     ],
   };
   mountBattleInspector(host, battleDefinition);
-  buttonByText(host, '推进到输入').click();
+  click(host, '推进到输入');
+  tab(host,'history');
   const checkpoints = dropdown(host, '历史检查点');
   const early = [...checkpoints.options].find((option) => option.value.startsWith('checkpoint:window:'))?.value;
   expect(early).toBeDefined();
-  for (const label of ['测试普攻', '推进到输入']) buttonByText(host, label).click();
+  for (const label of ['测试普攻']) click(host, label);
+  inspect(host,'ally');
   const picker = dropdown(host, '检查目标');
   const targetPanel = host.querySelector('.battle-inspect')!;
   select(picker, 'servant:1');
@@ -287,14 +319,15 @@ it('keeps the selected input checkpoint, resources and enemy effects tied to one
   select(picker, 'enemy');
   expect(targetPanel.textContent).toContain('生命值 100 / 100');
   expect(targetPanel.textContent).toContain('韧性 20 / 20');
-  expect(targetPanel.textContent).toContain('弱点 冰');
+  expect(targetPanel.querySelector('.weaknesses')?.textContent).toMatch(/弱点\s+冰/);
   expect(targetPanel.querySelector('.battle-target-effects')?.textContent?.match(/剩余 \d+ 回合/g)).toEqual(['剩余 2 回合']);
   expect(targetPanel.textContent).toContain('余量 8');
-  expect(targetPanel.querySelector('.battle-target-effects')?.textContent).toContain('敌方易伤 · 易伤 18.0%');
+  expect(targetPanel.querySelector('.battle-target-effects')?.textContent).toContain('敌方易伤');
+  expect(targetPanel.querySelector('.battle-target-effects')?.textContent).toContain('易伤 18.0%');
   expect(targetPanel.querySelector('.battle-target-effects')?.textContent).not.toContain('内部标记');
   expect(targetPanel.textContent).toContain('内部持续效果');
   expect(buttonByText(host, '测试普攻')).toBeInstanceOf(HTMLButtonElement);
-  buttonByText(host, '实时状态').click();
+  click(host, '实时状态');
   expect(targetPanel.textContent).toContain('生命值 80 / 100');
   expect(targetPanel.querySelector('.battle-target-effects')?.textContent).not.toContain('敌方易伤');
 
@@ -326,14 +359,17 @@ it('selects a registered scenario when importing its replay and preserves strict
   select(scenario, alternate.id);
   expect(host.querySelector('.battle-progress')?.textContent).toContain('1 / 5');
   expect(host.querySelector('.battle-location')?.textContent).toBe('测试关卡');
-  buttonByText(host, '生成回放').click();
+  tab(host, 'replay');
+  click(host, '生成回放');
   const transfer = JSON.parse(field<HTMLTextAreaElement>(host, '回放 JSON').value);
   select(scenario, definition.id);
-  buttonByText(host, '读取回放').click();
+  tab(host, 'replay');
+  click(host, '读取回放');
   expect(scenario.value).toBe(alternate.id);
   expect(host.querySelector('.battle-progress')?.textContent).toContain('1 / 5');
   field<HTMLTextAreaElement>(host, '回放 JSON').value = JSON.stringify({ ...transfer, battle: { ...transfer.battle, version: 'old' } });
-  buttonByText(host, '读取回放').click();
+  tab(host, 'replay');
+  click(host, '读取回放');
   expect(host.querySelector('[role="alert"]')?.textContent).toContain('版本');
   expect(scenario.value).toBe(alternate.id);
 });
@@ -346,10 +382,12 @@ it('真实场景的注册名与旧回放标识分离，跨场景导入仍展示�
   expect(scenario.value).toBe('archer-moc');
   select(scenario, 'break-moc');
   expect(scenario.value).toBe('break-moc');
-  buttonByText(host, '生成回放').click();
+  tab(host, 'replay');
+  click(host, '生成回放');
   select(scenario, 'remembrance-moc');
   expect(scenario.value).toBe('remembrance-moc');
-  buttonByText(host, '读取回放').click();
+  tab(host, 'replay');
+  click(host, '读取回放');
   expect(scenario.value).toBe('break-moc');
   expect(host.querySelector('.battle-location')?.textContent).toContain('漆黑残响');
   expect(host.textContent).toContain('流萤');

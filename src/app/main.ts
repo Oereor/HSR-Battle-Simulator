@@ -7,12 +7,12 @@ import { createEditor } from './editor.js';
 import { emptyObservation, parseImport } from './record.js';
 import type { ObservationFields, ValidationRecord } from './record.js';
 import { format, renderBreakdown, renderComparison } from './result.js';
-import './battle.css';
+import { t } from './messages.js';
 
 export function mountCalculator(host: HTMLElement): void {
   const page = element('main');
   const header = element('header', undefined, 'page-header');
-  header.append(element('h1', '单次伤害验证'), element('p', '输入一次命中的参数，核对各乘区与游戏实测。'));
+  header.append(element('h1', t('damageTool')), element('p', '输入一次命中的参数，核对各乘区与游戏实测。'));
   const grid = element('div', undefined, 'workspace');
   const inputColumn = element('section', undefined, 'input-column');
   const resultColumn = element('aside', undefined, 'result-column');
@@ -181,10 +181,10 @@ if (app) mountViews(app);
 
 function mountViews(host: HTMLElement): void {
   const nav = element('nav', undefined, 'app-views');
-  nav.setAttribute('aria-label', '工具');
-  const calculatorLink = element('a', '单次伤害验证');
+  nav.setAttribute('aria-label', t('tools'));
+  const calculatorLink = element('a', t('damageTool'));
   calculatorLink.href = '#damage';
-  const battleLink = element('a', '战斗检查器');
+  const battleLink = element('a', t('battle'));
   battleLink.href = '#battle';
   nav.append(calculatorLink, battleLink);
   const calculator = element('div');
@@ -195,7 +195,9 @@ function mountViews(host: HTMLElement): void {
   mountCalculator(calculator);
 
   function showView(): void {
-    const isBattle = location.hash === '#battle';
+    const isBattle = location.hash !== '#damage';
+    nav.hidden = isBattle;
+    document.title = t(isBattle ? 'battle' : 'damageTool') + ' · HSR Battle Simulator';
     calculator.hidden = isBattle;
     inspector.hidden = !isBattle;
     calculatorLink.setAttribute('aria-current', isBattle ? 'false' : 'page');
