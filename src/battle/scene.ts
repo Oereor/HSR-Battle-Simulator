@@ -97,7 +97,7 @@ function seasonScenario(id: 'break-moc' | 'acheron-moc', input: OpeningConfigura
   const field = createBreakTurbulence(fixture.turbulence, waves.flatMap(w => [...w.enemies, ...w.summons]));
   const party = fixture.players.map(build => ({ slot: build.slot, build: build as PlayerData }));
   return composeScenario(profileRegistry, {
-    id: fixture.version, version: (id === 'break-moc' ? 'break-3:' : 'acheron-2:') + inputFingerprint(fixture),
+    id: fixture.version, version: (id === 'break-moc' ? 'break-3:' : 'acheron-3:') + inputFingerprint(fixture),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     ...configured(id, input),
     enemies: start.entities, enemyProfiles: [...start.profiles, ...boss.profiles, field.profile],

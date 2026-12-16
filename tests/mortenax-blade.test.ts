@@ -16,8 +16,9 @@ function unit(id: string, team: 'ally' | 'enemy', slot: number): EntityDefinitio
       all_dmg: zero, heal_taken: zero, crit_rate: zero, crit_dmg: zero, sp_rate: zero },
   };
 }
-function fixture(actions: Step[], opening: Step[] = [], energy = 160, otherWarlock = true): BattleDefinition {
-  const members = [{ ...unit(owner, 'ally', 2), initialEnergy: energy, energyMax: 160, trackEnergyOverflow: true, path: 'Warlock' },
+function fixture(actions: Step[], opening: Step[] = [], energy = 160, otherWarlock = true, rate = 0): BattleDefinition {
+  const self = unit(owner, 'ally', 2);
+  const members = [{ ...self, stats: { ...self.stats, sp_rate: { ...zero, convertible: rate } }, initialEnergy: energy, energyMax: 160, trackEnergyOverflow: true, path: 'Warlock' },
     { ...unit('other', 'ally', 1), path: otherWarlock ? 'Warlock' : 'Shaman' },
     unit('a', 'enemy', 1), unit('b', 'enemy', 2)];
   return { id: 'blade', version: '1', entities: members, points: 3, pointLimit: 5,
@@ -77,7 +78,7 @@ it('结界逐攻击充能，自身及受击各计一次，多目标多段不重�
 
 it.each([true, false])('战技与大招按入队先后执行，先排大招 %s', earlier => {
   const request: Step = { kind: 'enqueue', request: { actor: owner, skill: 'enhancedUltimate', kind: 'ultimate', label: '提前排入' } };
-  const def = fixture([stack(8), ...(earlier ? [request] : []), strike()]);
+  const def = fixture([power(155), stack(8), ...(earlier ? [request] : []), strike()]);
   const { battle, state, events, self } = run(def, !earlier);
   const casts = events.filter(e => e.kind === 'skillStarted' && e.actor === owner);
   expect(casts.map(e => e.skill)).toEqual(['ultimate', ...(earlier ? ['enhancedUltimate', 'extraSkill'] : ['extraSkill', 'enhancedUltimate'])]);
@@ -131,9 +132,9 @@ it('追击按终结技伤害结算时，万淬心只检查伤害身份', () => {
 });
 
 it('额外战技回能分开记账，溢出充能触发下一次仍按次扣除', () => {
-  const { events, self } = run(fixture([power(-150), stack(16), strike()]));
+  const { events, self } = run(fixture([power(5), stack(16), strike()]));
   expect(events.filter(e => e.kind === 'energyChanged' && e.gain).map(e => [e.gain!.origin, e.amount]))
-    .toEqual([['talent', 25], ['skill', 30], ['talent', 25], ['skill', 30]]);
+    .toEqual([['skill', 5], ['talent', 25], ['skill', 30], ['talent', 25], ['skill', 30]]);
   expect(self.energy).toBe(120);
   expect(self.hp).toBe(6000);
   expect(self.counters['wrath-charge']).toBe(1);
@@ -205,4 +206,36 @@ it('额外战技结束后由普通追击响应，父自然回合只结算一次'
     .toEqual(['刃下，归葬', '反应追击']);
   expect(events.filter(e => e.kind === 'turnEnded' && e.actor === 'other')).toHaveLength(1);
   expect(self.counters['wrath-charge']).toBe(2);
+});
+
+it.each([[0, 0], [37, 0.25], [80, 0.5]] as const)('首大储能 %i、效率加成 %f，拒绝提前强化大招', (stock, rate) => {
+  const base = 5 * (1 + rate);
+  const def = fixture([power(160 - base - stock + 12)], stock ? [power(stock)] : [], 160, true, rate);
+  const battle = new BattleRuntime(def);
+  const first = battle.advance();
+  expect(battle.ultimateOptions().map(o => o.skill)).toEqual(['ultimate']);
+  battle.queueUltimate(owner, 'ultimate', first.window!.id);
+  const after = battle.advance();
+  const changes = () => facts(battle).filter(e => e.kind === 'energyChanged' && e.target === owner).map(e => e.amount);
+  expect(changes()).toEqual([-160, base, ...(stock ? [stock] : [])]);
+  expect(after.entities.find(e => e.definition.id === owner)?.energy).toBe(base + stock);
+  expect(battle.inspectEntity(owner).resources.find(r => r.id === 'overflow-energy')?.value).toBe(0);
+  expect(battle.ultimateOptions()).toEqual([]);
+  const before = [battle.exportReplay(), battle.history()];
+  expect(() => battle.queueUltimate(owner, 'enhancedUltimate', after.window!.id)).toThrow(/不能排入/);
+  expect([battle.exportReplay(), battle.history()]).toEqual(before);
+  expect(battle.snapshot()).toEqual(after);
+  let s = after;
+  for (let i = 0; i < 6 && !battle.ultimateOptions().length; i++) {
+    battle.submit(s.window!.id, s.window!.options[0]!.id);
+    s = battle.advance();
+  }
+  expect(battle.ultimateOptions().map(o => o.skill)).toEqual(['enhancedUltimate']);
+  battle.queueUltimate(owner, 'enhancedUltimate', s.window!.id);
+  for (let i = 0; i < 8 && changes().at(-1) !== 12; i++) {
+    s = battle.advance();
+    if (s.window?.kind === 'postAction') battle.submit(s.window.id, 'continue');
+  }
+  expect(changes().slice(-3)).toEqual([-160, base, 12]);
+  expect(battle.inspectEntity(owner).resources.find(r => r.id === 'overflow-energy')?.value).toBe(0);
 });

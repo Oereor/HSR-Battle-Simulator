@@ -118,8 +118,7 @@ function profiles(data: PlayerData): EntityProfile[] {
         { parent: id, values: { aggroRatio: trace(data, '1507102', 0) },
           damageTaken: { reductions: trace(data, '1507102', 1) } })] : []),
       ...living(view, 'ally').flatMap(e => aura(view, e.definition.id, id)),
-      // Skill03's explicit AddRatio=1 refills the gauge. Independent SPBase credit is unresolved (see blade.md).
-      { kind: 'energy', entity: owner, source: owner, amount: energyMax(data) },
+      ...grantEnergy(owner, ultimate),
       { kind: 'compute', run: tryExtra },
     ];
   }

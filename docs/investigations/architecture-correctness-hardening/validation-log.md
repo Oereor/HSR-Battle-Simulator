@@ -4,3 +4,5 @@ Darwin arm64，Node 26.5.0，pnpm 11.9.0。日志位于 .video-evidence/hardenin
 pnpm install --frozen-lockfile、typecheck、lint、build、build:headless、build:ui、check:assets、test 全通过（55 文件 529 项）。test:browser 沙箱端口 EPERM，授权后默认缺 Chromium 1234，改用 CHROMIUM_PATH 指定已有 1243。
 四队 examples/wave-one.mjs --scenario ID --auto --out 导出，再用 BattleRuntime.replay 计算 verification/base.txt，依次为终局、输入和轨迹条数、Replay、history、完整检查点数组、终局 JSON SHA256。
 scripts/check-ui-replays.mjs 通过。verify-scenario.mjs --functional C/D 通过，D --strict --branches 7 和 --strict --replay 历史见证通过。初探 --json --branches 7 的 A/B/C 分别退出 1/2/2，另按历史预算验证。pnpm damage 五个伤害样例通过，observation-template 是观测模板，作为伤害请求正确拒绝。
+
+CHROMIUM_PATH 1243 重跑基线 8/8。pnpm exec vitest run tests/mortenax-blade.test.ts 初次发现额外战技测试也依赖回满，显式补 5 后 16/16。D --functional seed 1 从 207 输入 AV 733.59 变为 193 输入 AV 688.23，均两波胜利。--strict --branches 7 首次差异 2731 帧，--resume 再搜 64 分支未解决。追踪旧输入，首大后不再生成仅因刃满能出现的窗口，浮元随机提示与状态检查偏移。未改观测。
