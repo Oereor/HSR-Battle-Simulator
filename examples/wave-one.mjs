@@ -26,6 +26,7 @@ if (values.help) {
 async function main() {
   if (values.auto && values.observed) throw new Error('观测模式需使用交互输入');
   const load = values.load && JSON.parse(await readFile(values.load, 'utf8'));
+  if (values.load !== undefined && (!load || typeof load !== 'object' || Array.isArray(load))) throw new Error('无效回放');
   const definition = load ? definitionForReplay(load.battle ?? load)
     : values.scenario ? createScenarioDefinition(values.scenario) : createWaveOneDefinition();
   if (values.scenario && definition.scenarioKey !== values.scenario) throw new Error('回放场景不匹配');

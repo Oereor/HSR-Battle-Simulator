@@ -25,7 +25,7 @@ export interface TechniqueRules {
 export function openingCapabilities(registry: ProfileRegistry, players: readonly PlayerData[]) {
   return players.map(player => {
     const rules = registry.character(player).openingRules;
-    return { actor: player.id, avatarId: player.avatarId, rules,
+    return { actor: player.id, avatarId: player.avatarId, rules: rules && { ...rules },
       targets: rules?.target === 'party' ? players.map(p => p.id) : [] };
   });
 }

@@ -46,3 +46,20 @@ it('只导出满足全部已知观测的同一条合法回放，保护已有文�
     rmSync(root, { recursive: true, force: true });
   }
 }, 30_000);
+
+it('显式提供 null Replay 不得退回自动模拟或搜索', () => {
+  const root = mkdtempSync(join(tmpdir(), 'invalid-replay-'));
+  try {
+    const file = join(root, 'null.json');
+    writeFileSync(file, 'null');
+    for (const args of [['examples/wave-one.mjs', '--auto', '--load'],
+      ['scripts/verify-scenario.mjs', 'acheron-moc', '--functional', '--replay'],
+      ['scripts/verify-scenario.mjs', 'acheron-moc', '--replay']]) {
+      const result = spawnSync(process.execPath, [...args, file], { encoding: 'utf8' });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('回放');
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

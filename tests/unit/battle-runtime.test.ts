@@ -374,3 +374,17 @@ it('retains numeric modifier parameters even when named like presentation fields
   expect(battle.advance().modifiers[0]!.values?.label).toBe(1);
   expect(() => BattleRuntime.replay(make(2), battle.exportReplay())).toThrow(/版本/);
 });
+
+it('rejects ambiguous identities and invalid energy before any action', () => {
+  const base = scenario([]);
+  const p = base.profiles[0]!;
+  const skill = p.skills[0]!;
+  for (const value of [-1, Infinity, NaN]) {
+    expect(() => new BattleRuntime({ ...base, profiles: [{ ...p, skills: [{ ...skill, energyCost: value }] }] }))
+      .toThrow(/energy cost/);
+    expect(() => new BattleRuntime({ ...base, entities: [actor('ally', 'ally', { energyMax: value })] }))
+      .toThrow(/energy maximum/);
+  }
+  expect(() => new BattleRuntime({ ...base, profiles: [{ ...p, skills: [skill, { ...skill, category: 'ultimate' }] }] }))
+    .toThrow(/duplicate skill/);
+});

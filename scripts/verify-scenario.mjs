@@ -162,6 +162,7 @@ async function main() {
     console.log('node scripts/verify-scenario.mjs <archer-moc|remembrance-moc|break-moc|acheron-moc> [--functional] [--replay file] [--out-replay file] [--out-witness file] [--mode observed|seeded] [--steer-enemies] [--branches N] [--resume file] [--strict] [--json]');
     return;
   }
+  if (values.replay !== undefined && !values.replay.trim()) throw new Error('回放路径不能为空');
   const [scenario] = positionals;
   if (positionals.length !== 1 || !scenarios.has(scenario)) throw new Error('请选择 archer-moc、remembrance-moc、break-moc 或 acheron-moc');
   values.mode ??= values.functional ? 'seeded' : 'observed';
@@ -186,7 +187,7 @@ async function main() {
     const engine = await import('../dist/headless/index.js');
     const { verify } = await import(location('functional.mjs'));
     const replay = values.replay ? await readJson(values.replay) : undefined;
-    if (replay && replay.scenarioKey !== scenario) throw new Error('回放场景不匹配');
+    if (values.replay && (!replay || replay.scenarioKey !== scenario)) throw new Error('回放场景不匹配');
     const definition = replay ? engine.definitionForReplay(replay) : engine.createScenarioDefinition(scenario);
     const { report, inputs } = verify(engine, definition, replay);
     if (values['out-replay']) await writeFile(values['out-replay'], JSON.stringify(inputs) + '\n', { flag: 'wx' });

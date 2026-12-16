@@ -1,3 +1,4 @@
+import { skillEligible, validateSkills } from './eligibility.js';
 import { defeatEnergy } from './energy.js';
 import type { ClosingReduction, ToughnessRecord, ToughnessTrace, Conversion } from './types.js';
 import type { ConversionBatch } from './break.js';
@@ -210,6 +211,7 @@ export class BattleRuntime {
     this.randomState = this.seed;
     for (const profile of definition.profiles) {
       if (this.profiles.has(profile.id)) throw new Error(`Duplicate profile ${profile.id}`);
+      validateSkills(profile);
       this.profiles.set(profile.id, profile);
     }
     for (const entity of definition.entities) this.profile(entity.profile);
@@ -310,7 +312,7 @@ export class BattleRuntime {
     return this.store.view().entities.flatMap((entity) => {
       const { id: actor, team, profile } = entity.definition;
       if (team !== 'ally' || this.inactive(actor) || reserved.has(actor)) return [];
-      return this.profile(profile).skills.filter((skill) => skill.category === 'ultimate' && this.legal(actor, skill))
+      return this.profile(profile).skills.filter((skill) => skill.category === 'ultimate' && !skill.insertOnly && this.legal(actor, skill))
         .map(({ id: skill, name }) => ({ actor, skill, label: `${entity.definition.name} · ${name}` }));
     });
   }
@@ -511,7 +513,7 @@ export class BattleRuntime {
   }
 
   private open(kind: InputWindow['kind'], label: string, options: readonly Option[], select: Selection, policy: InputPolicy, actor?: string, boundContext?: ExecutionContext) {
-    if (options.length === 0 || new Set(options.map(({ id }) => id)).size !== options.length) {
+    if (options.length === 0 || options.some(o => typeof o.id !== 'string' || !o.id.trim()) || new Set(options.map(({ id }) => id)).size !== options.length) {
       throw new Error(`没有有效且唯一的输入选项：${label}`);
     }
     const frame = this.frames.at(-1);
@@ -641,13 +643,8 @@ export class BattleRuntime {
     return !alive(state, actor) || [...state.modifiers.values()].some((m) => m.holder === actor && m.blocksAction);
   }
 
-  private legal(actor: string, skill: Skill): boolean {
-    if (this.inactive(actor)) return false;
-    const entity = entityAt(this.store.current(), actor);
-    if (entity.definition.team === 'enemy' && isBroken(entity)) return false;
-    if (skill.energyCost !== undefined && entity.energy < skill.energyCost) return false;
-    return (skill.legal?.(this.store.view(), actor) ?? true) &&
-      (skill.targets === undefined || skill.targets(this.store.view(), actor).length > 0);
+  private legal(actor: string, skill: Skill, execution?: Intent): boolean {
+    return skillEligible(this.store.view(), entityAt(this.store.current(), actor), skill, execution);
   }
 
   private prepare(actor: string, skill: Skill, frame: AbilityFrame): void {
@@ -815,8 +812,7 @@ export class BattleRuntime {
       case 'startSkill': {
         const { actor, skill, target } = instruction.intent;
         const request = this.currentRequest(frame.context.request);
-        if (!this.legal(actor, skill) || request && !this.requestEligible(request) ||
-          target !== undefined && !skill.targets?.(this.store.view(), actor).some(({ id }) => id === target)) {
+        if (!this.legal(actor, skill, instruction.intent) || request && !this.requestEligible(request)) {
           if (request) this.cancelRequest(request, '技能或目标不再合法');
           else throw new Error(`技能或目标不再合法：${skill.name}`);
           return;

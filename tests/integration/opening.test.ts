@@ -152,3 +152,11 @@ it('caps the entry energy gain and exposes uncertain defense rolls in observatio
   const seeded = new BattleRuntime(uncertain,{mode:'seeded',seed:41});
   expect(seeded.advance()).toEqual(new BattleRuntime(uncertain,{mode:'seeded',seed:41}).advance());
 });
+
+it('开战能力副本不能修改下一次构建的权威规则', () => {
+  const rules = scenarioTeam('acheron-moc').find(m => m.actor === 'sparkle')!.rules!;
+  Object.assign(rules, { maxUses: 2 });
+  expect(() => createScenarioDefinition('acheron-moc', { opening: {
+    techniques: [{ actor: 'sparkle' }, { actor: 'sparkle' }], initiation: { kind: 'entry' },
+  } })).toThrow(/重复秘技/);
+});

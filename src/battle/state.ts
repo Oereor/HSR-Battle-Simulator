@@ -71,6 +71,8 @@ export function putEntity(state: State, entity: EntityState): void {
 }
 
 function createEntity(state: State, input: EntityDefinition, ratio: number): void {
+  if (input.energyMax !== undefined && (!Number.isFinite(input.energyMax) || input.energyMax < 0))
+    throw new Error('Invalid energy maximum: ' + input.id);
   const cloned = structuredClone(input);
   const zero = { mode: 'split' as const, convertible: 0, converted: 0 };
   const definition: EntityDefinition = {

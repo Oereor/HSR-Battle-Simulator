@@ -31,7 +31,7 @@ export function readExchange(text: string): { replay: BattleReplay; observations
       typeof record.metric !== 'string' || !Object.hasOwn(metrics, record.metric) ||
       typeof record.revision !== 'number' || !Number.isSafeInteger(record.revision) || record.revision < 0 ||
       typeof record.sequence !== 'number' || !Number.isSafeInteger(record.sequence) || record.sequence < 0 ||
-      typeof record.subject !== 'string' || !Number.isFinite(record.observed) || !Number.isFinite(record.simulated))
+      typeof record.subject !== 'string' || typeof record.observed !== 'number' || record.observed < 0 || !Number.isFinite(record.observed) || !Number.isFinite(record.simulated))
       throw new Error(m.invalidObservation);
     return record as Observation;
   });

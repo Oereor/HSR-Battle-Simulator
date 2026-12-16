@@ -33,7 +33,9 @@ export class ProfileRegistry {
     for (const definition of definitions) {
       const key = `${definition.avatarId}/${definition.form}`;
       if (this.characters.has(key)) throw new Error(`重复角色定义 ${key}`);
-      this.characters.set(key, definition);
+      this.characters.set(key, Object.freeze({ ...definition,
+        ...(definition.openingRules ? { openingRules: Object.freeze({ ...definition.openingRules }) } : {}),
+      }));
     }
   }
 
