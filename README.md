@@ -124,3 +124,10 @@ node scripts/verify-scenario.mjs break-moc --functional
 node scripts/verify-scenario.mjs acheron-moc --functional
 node scripts/verify-scenario.mjs acheron-moc --branches 7 --json
 ```
+
+### 架构和合法性检查
+
+- `pnpm audit:architecture` 输出模块边与循环、扇入扇出。用 `pnpm check:architecture` 执行规则和反例测试。新增例外需明确源与目标、理由及回归用例。
+- `pnpm test:invariants` 覆盖全角色负例与四场景状态，`pnpm test:properties` 执行固定预算模型和游走，二者均随 `pnpm test` 运行。高预算本地使用 `pnpm test:explore`。
+- 随机失败见 test-results 下的场景 failure.json。使用相同命令及环境变量 HSR_SEED、HSR_PATH，按失败场景筛选重放；默认种子 150703。
+- [架构强化记录](docs/investigations/architecture-correctness-hardening/README.md) 包含最新 acheron-3 见证。旧版录像研究保留原版本。

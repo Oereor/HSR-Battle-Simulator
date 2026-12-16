@@ -1,0 +1,92 @@
+{
+  "modules": 107,
+  "edges": 502,
+  "valueCycles": [],
+  "cyclesIncludingTypes": [
+    [
+      "battle/break.ts",
+      "battle/composition.ts",
+      "battle/energy.ts",
+      "battle/formation.ts",
+      "battle/hit.ts",
+      "battle/inspection.ts",
+      "battle/opening.ts",
+      "battle/phase.ts",
+      "battle/profiles/break-equipment.ts",
+      "battle/profiles/equipment.ts",
+      "battle/profiles/queries.ts",
+      "battle/replay-identity.ts",
+      "battle/scene-types.ts",
+      "battle/state.ts",
+      "battle/timeline.ts",
+      "battle/toughness.ts",
+      "battle/types.ts"
+    ]
+  ],
+  "fanIn": [
+    {
+      "file": "battle/types.ts",
+      "in": 61,
+      "out": 9
+    },
+    {
+      "file": "battle/scene-types.ts",
+      "in": 32,
+      "out": 2
+    },
+    {
+      "file": "battle/profiles/queries.ts",
+      "in": 26,
+      "out": 4
+    },
+    {
+      "file": "battle/formation.ts",
+      "in": 20,
+      "out": 1
+    },
+    {
+      "file": "app/messages.ts",
+      "in": 15,
+      "out": 3
+    },
+    {
+      "file": "battle/profiles/skill-steps.ts",
+      "in": 15,
+      "out": 6
+    }
+  ],
+  "fanOut": [
+    {
+      "file": "index.ts",
+      "in": 5,
+      "out": 21
+    },
+    {
+      "file": "battle/scene.ts",
+      "in": 5,
+      "out": 19
+    },
+    {
+      "file": "battle/profiles/allies.ts",
+      "in": 2,
+      "out": 17
+    },
+    {
+      "file": "battle/progression.ts",
+      "in": 1,
+      "out": 13
+    },
+    {
+      "file": "battle/runtime.ts",
+      "in": 5,
+      "out": 13
+    },
+    {
+      "file": "battle/profiles/acheron-wave.ts",
+      "in": 2,
+      "out": 10
+    }
+  ],
+  "violations": [],
+  "unresolved": []
+}

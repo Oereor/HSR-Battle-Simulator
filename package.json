@@ -26,6 +26,8 @@
     "ui:text": "node scripts/ui-text.mjs",
     "ui:assets": "node scripts/ui-assets.mjs",
     "check:assets": "node scripts/ui-assets.mjs --check",
+    "audit:architecture": "node scripts/audit/graph.mjs",
+    "check:architecture": "node --test scripts/audit/graph.test.mjs && node scripts/audit/graph.mjs --check",
     "test:invariants": "vitest run tests/integration/invariants.test.ts tests/integration/legality.test.ts",
     "test:properties": "vitest run tests/integration/properties.test.ts",
     "test:explore": "node scripts/explore.mjs"

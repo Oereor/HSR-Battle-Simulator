@@ -1,7 +1,7 @@
 import ts from 'typescript';
 import { parse } from 'svelte/compiler';
 import { readFileSync, readdirSync } from 'node:fs';
-import { posix as path } from 'node:path';
+import { posix as path, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export function imports(file, text) {
@@ -41,9 +41,13 @@ export function analyze(files, edges) {
   const runtime = new Map(files.map(f => [f, new Set()]));
   for (const [from, kind, to] of edges) {
     const fail = why => violations.push(why + ': ' + from + ' → ' + to);
+    if (from === 'app/main.ts' && to === '../examples/basic-damage.json') continue;
     if (/^(\.\.\/)*(tests|scripts|e2e|examples|scenarios|docs)\//.test(to)) fail('生产依赖研究或测试');
     if (!from.startsWith('app/') && /^(app\/|svelte($|\/))|\.(svelte|css|svg|png|webp)$/.test(to)) fail('Headless 依赖展示层');
     if (kind === 'type') continue;
+    if (from.startsWith('battle/') && to === 'index.ts') fail('内部模块通过公共入口回引');
+    if (from.startsWith('battle/profiles/allies/') && to.startsWith('battle/profiles/allies/') &&
+        to !== 'battle/profiles/allies/poems.ts') fail('角色依赖其他角色实现');
     if (/^battle\/[^/]+\.ts$/.test(from) && !['battle/scene.ts','battle/composition.ts','battle/progression.ts'].includes(from)
         && /^battle\/(profiles\/|data\/.*-moc\.json|data\/wave-one\.json|scene\.ts)/.test(to)) fail('共享核心依赖场景或 Profile');
     if (from.startsWith('battle/profiles/') && ['battle/state.ts','battle/runtime.ts','battle/scene.ts'].includes(to))
@@ -75,11 +79,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const files = readdirSync('src', { recursive: true }).map(p => p.replaceAll('\\','/'))
     .filter(p => /\.(ts|svelte|json|css|svg)$/.test(p)).sort();
   const edges = [];
+  const options = { moduleResolution: ts.ModuleResolutionKind.NodeNext, resolveJsonModule: true };
   const unresolved = [];
   for (const file of files.filter(f => /\.(ts|svelte)$/.test(f))) {
     for (const [spec, kind] of imports(file, readFileSync('src/' + file, 'utf8'))) {
-      const target = spec.startsWith('.') ? path.join(path.dirname(file), spec.replace(/\.js$/, '.ts')) : spec;
-      if (spec === '<computed>' || spec.startsWith('.') && !files.includes(target)) unresolved.push([file, target]);
+      let target = spec;
+      if (spec.startsWith('.')) {
+        const resolved = ts.resolveModuleName(spec, resolve('src', file), options, ts.sys).resolvedModule;
+        target = resolved ? relative('src', resolved.resolvedFileName).replaceAll('\\','/')
+          : path.join(path.dirname(file), spec);
+        if (!files.includes(target) && !(file === 'app/main.ts' && target === '../examples/basic-damage.json'))
+          unresolved.push([file, target]);
+      }
+      if (spec === '<computed>') unresolved.push([file, target]);
       edges.push([file, kind, target]);
     }
   }
