@@ -54,3 +54,4 @@
 - `b48ac80 feat(replay): search and verify the two-wave Acheron recording`
 - `ce9f2b5 ci: verify Acheron replays and allow for slower regression runners`
 - 本文所在提交 `docs(scenario): document the Acheron investigation and validation results`
+历史 acheron-2 见证与说明见下文。当前版本请从 ../architecture-correctness-hardening/verification 使用 acheron-3-witness.json，见同目录报告。

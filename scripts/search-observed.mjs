@@ -145,16 +145,29 @@ export async function search(scenario, values) {
   const random = await read(new URL('../docs/investigations/scenario-d/video-verification/random.json', import.meta.url));
   const actions = await read(new URL('../docs/investigations/scenario-d/video-verification/actions.json', import.meta.url));
   checkInputs(actions, operations);
+  // Schema 3 action identities survive the energy correction. Old windows and choices
+  // are evidence anchors and search hints only, never accepted as current inputs.
+  const historical = await read(new URL('../docs/investigations/scenario-d/video-verification/witness.json', import.meta.url));
+  const manual = historical.inputs.filter(i => !['decision', 'avTie'].includes(i.window.kind));
+  const hints = new Map();
+  for (const i of historical.inputs) {
+    if (!['decision', 'avTie'].includes(i.window.kind)) continue;
+    const action = i.context.action;
+    if (!hints.has(action)) hints.set(action, []);
+    hints.get(action).push(i.selected);
+  }
+  assert.equal(manual.length, operations.choices.length);
   const initialCycles = observations.find(row => row.hourglass !== undefined).hourglass;
   const checks = [...anchors.damage.map(([label, n, frame, length]) => [label, n, frame, 0, length]), ...anchors.groups];
   const definition = createScenarioDefinition(scenario, { opening: recordedOpening(operations) });
   assert.deepEqual(definition.entities.filter(e => e.team === 'ally').map(e => e.id), operations.party);
   const budget = Number(values.branches ?? 128);
   const resume = values.resume;
-  const key = digest([new BattleRuntime(definition).exportReplay().version, operations, anchors, observations, random, actions,
+  const key = digest([new BattleRuntime(definition).exportReplay().version, historical, operations, anchors, observations, random, actions,
     await readFile(new URL(import.meta.url), 'utf8')]);
   assert(Number.isSafeInteger(budget) && budget > 0, '分支预算须为正整数');
-  let input = values.replay && await read(values.replay);
+  let input = values.replay === undefined ? undefined : await read(values.replay);
+  if (values.replay !== undefined) assert(input && typeof input === 'object' && !Array.isArray(input), '无效回放');
   if (input) {
     assert.equal(input.mode, 'observed');
     BattleRuntime.replay(definition, input);
@@ -177,6 +190,9 @@ export async function search(scenario, values) {
   for (let trial = 0; trial < budget && (input ? trial === 0 : data.frontier.length) && !data.solution; trial++) {
     const path = input ? [] : data.frontier.pop();
     const selected = [];
+    const offsets = new Map();
+    let submitted = 0;
+    let omitted = 0;
     const battle = new BattleRuntime(definition, { mode: 'observed' });
     let cursor = 0;
     const history = [];
@@ -185,8 +201,8 @@ export async function search(scenario, values) {
     let damageCount = 0;
     let failure;
     for (;;) {
-      const state = battle.advance();
-      const w = state.window;
+      const live = battle.advance();
+      const w = live.window;
       const events = battle.history(history.length);
       history.push(...events);
       const result = evaluate(events);
@@ -194,8 +210,17 @@ export async function search(scenario, values) {
       for (const f of result.completed) verified.add(f);
       failure = result.failure;
       if (failure) break;
-      if (state.status === 'blocked') throw new Error(state.diagnostic);
-      for (const anchor of anchors.states.filter(o => o.before === cursor && (o.terminal ? !w : w &&
+      if (live.status === 'blocked') throw new Error(live.diagnostic);
+      // A postAction Continue is a simulator acknowledgement. If no ultimate is
+      // available the same action still has a checkpoint, but no input window.
+      const prior = manual[cursor];
+      const boundary = prior?.kind === 'continue' && operations.choices[cursor]?.kind === 'postAction' &&
+        (w?.kind !== 'postAction' || w.context.action !== prior.context.action)
+        ? history.findLast(e => e.kind === 'checkpoint' && e.label === 'action' &&
+          e.context.action === prior.context.action && e.context.actor === prior.context.actor &&
+          e.context.skill === prior.context.skill) : undefined;
+      const state = boundary ? battle.checkpoint(boundary.cause).snapshot : live;
+      for (const anchor of anchors.states.filter(o => o.before === cursor && (o.terminal ? !w && !boundary : boundary ? !o.decision : w &&
         (o.decision ? w.kind === 'decision' && w.label.startsWith(o.decision) : !['decision','avTie'].includes(w.kind))))) {
         const key = 'state/' + anchor.frame;
         if (verified.has(key)) continue;
@@ -235,6 +260,11 @@ export async function search(scenario, values) {
         verified.add(key);
       }
       if (failure) break;
+      if (boundary) {
+        cursor++;
+        omitted++;
+        continue;
+      }
       if (cursor === operations.choices.length && damageCount === checks.length &&
         verified.size === checks.length + anchors.states.length) {
         const missed = checkActions(actions, history, state);
@@ -251,7 +281,7 @@ export async function search(scenario, values) {
           assert(probability > 0 && probability <= 1);
           logProbability += Math.log(probability);
         }
-        data.solution = { replay, logProbability, frames: [...new Set([...verified].map(f => Number(String(f).split('/').at(-1))))].sort((a,b) => a-b),
+        data.solution = { replay, omitted, logProbability, frames: [...new Set([...verified].map(f => Number(String(f).split('/').at(-1))))].sort((a,b) => a-b),
           decisions: decisions.length, critical: decisions.filter(e => e.label.endsWith('暴击')).length,
           trace: digest(history), finalState: digest(state), status: state.status, cycles: state.cycle, av: state.av };
         break;
@@ -264,7 +294,11 @@ export async function search(scenario, values) {
       }
       if (w.kind === 'decision' || w.kind === 'avTie') {
         const ids = w.options.map(o => o.id);
-        const next = input ? input.inputs[selected.length + cursor]?.selected : path[selected.length];
+        const action = w.context.action;
+        const offset = offsets.get(action) ?? 0;
+        offsets.set(action, offset + 1);
+        const hint = hints.get(action)?.[offset];
+        const next = input ? input.inputs[selected.length + submitted]?.selected : path[selected.length];
         if (next === undefined && !input) {
           // Explore balanced bounces first. Keep every alternative, including unlikely critical outcomes.
           if (w.label.includes('弹射') && ids.length > 1) {
@@ -278,6 +312,10 @@ export async function search(scenario, values) {
             const at = ids.indexOf(order[index % order.length]);
             if (at > 0) ids.unshift(...ids.splice(at, 1));
           }
+          // Spawn revisions may change. Prefer the same slot only if it exists.
+          const preferred = ids.findIndex(id => id === hint ||
+            (id.startsWith('conquest/') && hint?.startsWith('conquest/') && id.split('/')[2] === hint.split('/')[2]));
+          if (preferred > 0) ids.unshift(...ids.splice(preferred, 1));
           for (const id of ids.slice(1).reverse()) data.frontier.push([...selected, id]);
         }
         if (input) assert(next !== undefined, '回放没有覆盖随机窗口');
@@ -294,6 +332,7 @@ export async function search(scenario, values) {
         battle.submit(w.id, op.id);
       else { failure = { reason: 'operation-' + cursor, op, window: w.label }; break; }
       cursor++;
+      submitted++;
     }
     if (input) {
       assert(data.solution, JSON.stringify(failure));
