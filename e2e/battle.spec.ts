@@ -159,6 +159,7 @@ test('acheron-moc · recorded opening, live choices, domain, summons and replay'
   let sawBoss = false;
   for (const input of expected.inputs) {
     if (!sawDomain && await page.locator('.rail [data-entity^="mortenax-blade/countdown/"]').count()) {
+      await expect(page.locator('[data-ultimate="mortenax-blade"]')).toHaveCount(0);
       await ally('mortenax-blade').locator('.info').click();
       await expect(page.getByRole('dialog')).toContainText('无量忿怒');
       await expect(page.getByRole('dialog')).toContainText('万淬心');
