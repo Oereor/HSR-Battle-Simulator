@@ -21,6 +21,7 @@
 |P3-16 合理|Controls.svelte:8、Field.svelte:18 历史检查时仍显示独立实时控件|保留 live 提交，e2e 历史卡牌隔离|
 |P3-17 风险|scene.ts RemembranceData 双重断言，原生 JSON 元组长度未静态证明；progression 与 composition 处理配装和版本|保留受控静态数据入口，执行数据、波次、Replay 身份测试；不开放任意队伍|
 |P3-18 合理|runtime startSkill、hit 与 modifier 时钟分别消费技能、攻击、伤害、行动身份，回调候选逐次提交|保留，额外战技与追击反例、事件哈希|
+|P1-19 正确性|hearse execute n=9 预生成荣耀，命中致死后错误施加到灵砂|已改为命中后复查，hearse.test 中 1 HP 反例|
+|P1-20 正确性|runtime random 单候选与 seeded 绕过窗口 ID 校验|validateOptions 统一候选检查，双模式负例|
 
 时间轴推进、命中、击破、清波、嵌套通知依赖执行栈和当前提交，不能用 tick 代替 action。队伍互操作优先走 SkillUse、Effect 和事件；刻律德菈复制与 Archer 手动连发计数、召唤代次、虚拟韧性和结界到期分别见角色矩阵。随机探索不作为机制证据。保留历史研究脚本及旧数据，未以静态未引用作为删除依据。
-|P1-19 正确性|hearse execute n=9 预生成荣耀，命中致死后错误施加到灵砂|已改为命中后复查，hearse.test 中 1 HP 反例|

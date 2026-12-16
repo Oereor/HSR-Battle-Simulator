@@ -1,11 +1,22 @@
-0 基线进行中，1–9 待实施。起点 8a664ec。
-0 基线已采集。1 进行中。
+# 状态
 
-96880ca 记录基线。1 已修复，旧操作的第 16 个（零基）继续窗口消失。下一步让取证脚本在原行动检查点核对这些读数。
-1 完成，D 已重建。2 审计进行中。
-2 完成，见 audits/findings.md。3 优先定义、公共输入和事件反例。
-3 已完成技能与能量定义校验，隔离开战规则，CLI 和观测导入拒绝无效数据。下一步整理共享查询及场景。
-3–4 已完成。下一步性质与边界测试。
-5 新增14角色矩阵、四场景状态及事件检查、fast-check 支付模型与随机游走。默认 seed 150703。
-6 已启用 CI 模块边界与故意违规测试，固定预算性质和不变量由 pnpm test 运行。
-7 删除旧引擎缺场景的不可达回退。保留原证据、有效样例、wave-one、动态入口。8–9 执行最终回归。
+Phase 0–9 当前可实施单元完成。无进行中的源码变更。待补证见 unresolved-questions.md。交付文档为下列提交之后的收尾提交，含自身的精确清单用 git log --reverse --oneline 8a664ec..HEAD。
+
+## 工作单元
+
+- 96880ca docs: establish hardening milestones and four replay baselines
+- ada76cc fix(profile): grant Blade base ultimate energy before fixed overflow refund
+- 726f869 fix(verification): align retired Continue windows to action checkpoints and recover Scenario D
+- b0a497d docs(audit): inventory runtime contracts and capture typed and runtime dependency graphs
+- d2cbbf5 fix(profile): isolate Acheron debuff credit across suspended actions
+- 246deef test(verification): preserve independent prefix search and frontier recovery
+- 2c93718 fix(runtime): share skill eligibility and reject ambiguous profiles and malformed inputs
+- a4b3ada refactor(battle): move shared profile capabilities and centralize scenario registration
+- c163cb2 fix(enemy): recheck recipients of Glory after lethal group damage
+- fcfce56 test(legality): exercise all profiles, model payments and verify full battle invariants
+- 7f7c411 build(architecture): enforce module boundaries and test graph violations in CI
+- 8f573ef chore(verification): drop obsolete fallback to pre-registry builds
+- 5d83f36 test(ui): verify enhanced ultimate is absent after opening Blade domain
+- 244456a fix(runtime): enforce unique random identities before automatic selection
+- 4fe8430 build(architecture): diagnose indirect coupling through barrel exports
+- 8177b11 test(verification): make four-scene trajectory and checkpoint digests reproducible

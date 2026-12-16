@@ -1,5 +1,7 @@
 # Scenario D · 漆黑残响 12 下
 
+**当前 acheron-3** 的 [新见证](../architecture-correctness-hardening/verification/acheron-3-witness.json) 通过全部 325 项约束。以下结果保留 acheron-2 历史版本。
+
 **两波共同见证已通过。** [witness.json](video-verification/witness.json) 在同一条合法路径上通过 325 项约束并获胜。用 [复现命令](handoff.md) 独立加载后，完整事件轨迹及最终状态哈希一致。录像第 26881 帧结束战斗，本次消耗 4 轮。第 27121 帧的 3 轮为历史最佳。
 
 参见 [计划](PLANS.md)、[进度](progress.md)、[裁定](decisions.md)、[待确认](unresolved-questions.md)、[验证](validation-log.md)、[交接](handoff.md)。
@@ -25,7 +27,7 @@
 14. **UI**　[四张截图、资源来源及浏览器步骤](mechanics/ui.md)。复用既有布局与回退图标，网页功能回放与录像路径分开核验。
 15. **CI**　[验证日志](validation-log.md)。55 个测试文件、529 项通过，Playwright 8 项通过。工作流增加功能与严格录像验收。
 16. **清理**　统一伤害总数计算入口，增量读取历史。保留旧基线逐项校验和版本保护。无原始配置、视频、截帧缓存、搜索前沿、临时调试脚本进入交付文件。现有 Vite 包体告警、未覆盖机制与旧录像差异仍保留。
-17. **未决**　[后续验证](unresolved-questions.md)。刃首开结界回满的额外储能按维护者意见延后，单空位选边及濒死手选仍为解释性假设。
+17. **未决**　[后续验证](unresolved-questions.md)。首大回满候选现已否定，单空位选边及濒死手选仍为解释性假设。
 18. **提交**　共 13 个本地提交，未 push。见下方清单。
 
 |角色|普攻 / 战技 / 终结技 / 天赋|光锥及叠影|特殊项|
@@ -54,4 +56,3 @@
 - `b48ac80 feat(replay): search and verify the two-wave Acheron recording`
 - `ce9f2b5 ci: verify Acheron replays and allow for slower regression runners`
 - 本文所在提交 `docs(scenario): document the Acheron investigation and validation results`
-历史 acheron-2 见证与说明见下文。当前版本请从 ../architecture-correctness-hardening/verification 使用 acheron-3-witness.json，见同目录报告。

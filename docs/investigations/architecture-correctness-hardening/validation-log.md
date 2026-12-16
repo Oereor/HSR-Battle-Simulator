@@ -15,3 +15,17 @@ pnpm test:properties 6/6，矩阵 15/15，完整场景 4/4。初次控制反例�
 8–9 浏览器新增刃首开结界后按钮不可用断言，CHROMIUM_PATH 1243，8/8。四队终点与最终哈希见 verification/final.txt。
 P1-20 runtime.random 的 seeded 和单候选不经过 open，重复或空 ID 可产生含混轨迹。已统一入口校验并拒绝无效概率；两个模式均在记录前停机，battle-runtime 27/27。
 复现四组 SHA256 可用 node scripts/audit/replay-digests.mjs DIR。已对最终导出执行，diff 无差异。
+
+## 最终复核
+
+- pnpm install --frozen-lockfile、typecheck、lint、build、build:headless、build:ui、check:assets 成功。Vite 仍给出大分块提示。最终 pnpm test 59 文件 567/567，pnpm test:browser 8/8。浏览器系手动指定本机已装的 Chromium headless shell 1243。
+- pnpm audit:architecture、check:architecture（含 3 个故意违规/解析用例）、test:invariants（19）、test:properties（6）、test:explore（6）通过。seed 150703，常规每队 5 条、最多 32 步，本地每队 20 条、最多 100 步，另含固定前缀与独立支付模型。无未归档的性质失败。
+- pnpm damage examples 下 basic-damage、additional-damage、bleed、super-break、elation 五个 JSON 成功。四场景 auto 导出成功，check-ui-replays.mjs 旧三队全轨迹与检查点校验通过。C/D --functional 均成功。verify-scenario.mjs 使用 --json --branches 7 的 A/B/C 探索仍分别退出 1/2/2，D 成功。详细口径见 report.md。
+- Node 26.5.0 不接受 --experimental-transform-types，strip-only 也不支持参数属性。改用本地 Node 24.19.0。TurnBasedGameData 957e082a 与 Database 对象 7c14aacf 在场。D 原件 LF SHA 607e6b06… 和原 CRLF 锁 cb781737… 不同，严格字节 --check 如期拒绝。仅在内存恢复 CRLF 后 SHA 相同。采用下列等价验证，两份均通过，未改输入、锁或生成数据。
+
+```sh
+node --experimental-transform-types scripts/extract-wave-one.mjs --scenario acheron --input static/acheron-team-config.json --check --check-equivalent
+node --experimental-transform-types scripts/extract-wave-one.mjs --scenario break --input ../Codex-Prompt/Battle-Simulator-Character-Config/Enka-2026-12-14.json --check --check-equivalent
+```
+
+旧 A v15/v16、B v30/v31（含 verified）、C v2 本地文件均为 Schema 2，直接导入按既有契约拒绝。D 旧 Schema 3 在基线通过，当前按版本拒绝。历史源码与原始见证仍在。未使用原始录像重新读帧。

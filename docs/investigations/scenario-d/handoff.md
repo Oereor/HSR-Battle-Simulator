@@ -1,6 +1,6 @@
 # 恢复入口
 
-在 HSR-Battle-Simulator 执行 git status -sb，先读 progress、decisions 和 unresolved-questions。仅在本仓库写入，不 push。原始数据来自同级目录。由 scripts/extract-wave-one.mjs 和 scripts/verify-scenario.mjs 追踪提取与回放。已交付 [两波见证](video-verification/witness.json) 和 [报告](video-verification/report.json)。还原流程如下。
+在 HSR-Battle-Simulator 执行 git status -sb，先读 progress、decisions 和 unresolved-questions。仅在本仓库写入，不 push。原始数据来自同级目录。由 scripts/extract-wave-one.mjs 和 scripts/verify-scenario.mjs 追踪提取与回放。已交付 [两波见证](video-verification/witness.json) 和 [报告](video-verification/report.json)。旧见证需在 8a664ec 使用。以下命令使用修正后的新见证。
 
 ## 在模拟器根目录运行
 
@@ -8,7 +8,7 @@
 pnpm install --frozen-lockfile
 pnpm build:headless
 node scripts/verify-scenario.mjs acheron-moc --functional
-node scripts/verify-scenario.mjs acheron-moc --strict --replay docs/investigations/scenario-d/video-verification/witness.json --json
+node scripts/verify-scenario.mjs acheron-moc --strict --replay docs/investigations/architecture-correctness-hardening/verification/acheron-3-witness.json --json
 ```
 
 直接回放检查 325 项约束以及操作、随机结果、两波胜利和重放一致性。直接回放不会重做已经排除的六条分支，搜索统计以 report.json 为准。若需要重新生成搜索前沿，使用新的本地文件名。
