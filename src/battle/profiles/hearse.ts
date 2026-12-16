@@ -211,7 +211,7 @@ export function hearseWave(enemies: readonly EnemyData[], summons: readonly Enem
     if (n === 6) return [attack(Array.from({ length: 5 }, () => hit(all, param(row(titan!, 5), 1) / 5, 0.2)))];
     if (n === 9) return [
       attack([hit(all, param(skill, 0), 1)]),
-      ...purge(v, [stone]), shield(v, param(charging, 1)), ...all.map(id => honor(v, id)),
+      ...purge(v, [stone]), shield(v, param(charging, 1)), { kind: 'compute', run: current => all.filter(id => entity(current, id)?.hp).map(id => honor(current, id)) },
     ];
     return [attack([hit(all, param(skill, 0) / all.length, 1)]),
       ...(layers(v, warrior, shell) ? all.map(id => confine(id, param(glory, 4), param(glory, 5))) : []),

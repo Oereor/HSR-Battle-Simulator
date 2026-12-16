@@ -12,7 +12,7 @@ const kit = hearseWave(wave.enemies as EnemyData[], wave.summons as EnemyData[])
 const stat = (value: number) => ({ mode: 'split' as const, white: value, convertible: value, converted: 0 });
 const members = [1, 2, 3, 4].map((slot): EntityDefinition => ({
   id: 'unit' + slot, profile: 'unit', slot, team: 'ally', level: 80, name: 'unit',
-  stats: { hp: stat(100000), atk: stat(100), def: stat(1500), spd: stat(100 - slot) },
+  stats: { all_dmg: { mode: 'split', convertible: 0, converted: 0 }, sp_rate: { mode: 'split', convertible: 0, converted: 0 }, hp: stat(100000), atk: stat(100), def: stat(1500), spd: stat(100 - slot) },
 }));
 const fixture: BattleDefinition = {
   id: 'linked', version: '1', points: 3, pointLimit: 5, enemyCapacity: 5,
@@ -88,4 +88,15 @@ it('retargets ten times in Skill14 and excludes the previous target when another
     battle.submit(w.id, w.options[0]!.id);
   }
   expect(targets).toHaveLength(10);
+});
+
+it('蓄力群攻击倒角色后只向仍存活的受击者授予荣耀', () => {
+  const battle = new BattleRuntime({ ...fixture,
+    entities: fixture.entities.map(e => e.id === 'unit4' ? { ...e, stats: { ...e.stats, hp: stat(1) } } : e),
+    opening: [{ kind: 'enqueue', request: { actor: 'nikadory', kind: 'extraAction', skill: '401401209', label: '蓄力' } }],
+  });
+  const s = battle.advance();
+  expect(s.diagnostic).toBeUndefined();
+  expect(s.entities.find(e => e.definition.id === 'unit4')?.hp).toBe(0);
+  expect(s.modifiers.filter(m => m.name === '荣耀').map(m => m.holder).sort()).toEqual(['unit1','unit2','unit3']);
 });
