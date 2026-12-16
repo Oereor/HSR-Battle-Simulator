@@ -1,7 +1,7 @@
 import { energyGain } from '../energy.js';
 import { elationLevelBase } from '../../damage/break-levels.js';
 import { inputFingerprint } from '../replay-identity.js';
-import { entity, options } from './allies/shared.js';
+import { entity, options } from './queries.js';
 import type { BattleView, EntityProfile, Listener, Step } from '../types.js';
 
 export const punchline = 'moc/30149/punchline';

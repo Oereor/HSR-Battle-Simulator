@@ -41,40 +41,71 @@ const remembrance = remembranceMoc as unknown as RemembranceData;
 const turbulence = remembrance.turbulence;
 const stageProfiles = () => mocTurbulenceProfiles(turbulence.aha, turbulence.params[1]);
 
-export const battleScenarios = [
-  { id: 'archer-moc', replayId: data.version, label: 'Archer 队伍', location: '物竞天择 · 12 层节点二 · 第一波' },
-  { id: 'remembrance-moc', replayId: remembrance.version, label: '遐蝶队伍', location: '物竞天择 · 12 层节点二 · 至第二阶段入场' },
-  { id: 'acheron-moc', replayId: acheronMoc.version, label: '黄泉队伍', location: '漆黑残响 · 12 层节点二 · 两波' },
-  { id: 'break-moc', replayId: breakMoc.version, label: '流萤队伍', location: '漆黑残响 · 12 层节点一 · 两波' },
-] as const;
+interface ScenarioRegistration {
+  readonly info: { readonly id: string; readonly replayId: string; readonly label: string; readonly location: string };
+  readonly players: () => readonly PlayerData[];
+  readonly opening: OpeningConfiguration;
+  readonly defaultPreset: 'none' | 'recorded';
+  readonly build: (opening: OpeningConfiguration) => BattleDefinition;
+}
+
+const registry = [
+  {
+    info: { id: 'archer-moc', replayId: data.version, label: 'Archer 队伍', location: '物竞天择 · 12 层节点二 · 第一波' },
+    players: () => archerParty().map(p => p.build), defaultPreset: 'recorded',
+    opening: {
+      techniques: [{ actor: 'hyacine' }, { actor: 'cerydra', target: 'archer' }, { actor: 'sparkle' }, { actor: 'archer' }],
+      initiation: { kind: 'technique', actor: 'archer' },
+    },
+    build: opening => archerScenario(opening, true),
+  },
+  {
+    info: { id: 'remembrance-moc', replayId: remembrance.version, label: '遐蝶队伍', location: '物竞天择 · 12 层节点二 · 至第二阶段入场' },
+    players: () => remembrance.players, defaultPreset: 'recorded',
+    opening: {
+      techniques: remembrance.opening.filter(use => use.kind === 'technique').map(({ actor }) => ({ actor })),
+      initiation: { kind: 'attack', actor: remembrance.opening.find(use => use.kind === 'attack')?.actor ?? '' },
+    },
+    build: remembranceScenario,
+  },
+  {
+    info: { id: 'acheron-moc', replayId: acheronMoc.version, label: '黄泉队伍', location: '漆黑残响 · 12 层节点二 · 两波' },
+    players: () => acheronMoc.players as PlayerData[], defaultPreset: 'recorded',
+    opening: {
+      techniques: ['lingsha', 'sparkle', 'acheron'].map(actor => ({ actor })),
+      initiation: { kind: 'technique', actor: 'acheron' },
+    },
+    build: opening => seasonScenario('acheron-moc', opening),
+  },
+  {
+    info: { id: 'break-moc', replayId: breakMoc.version, label: '流萤队伍', location: '漆黑残响 · 12 层节点一 · 两波' },
+    players: () => breakMoc.players as PlayerData[], defaultPreset: 'none',
+    opening: {
+      techniques: ['harmony-trailblazer', 'fugue', 'dahlia', 'firefly'].map(actor => ({ actor })),
+      initiation: { kind: 'technique', actor: 'firefly' },
+    },
+    build: opening => seasonScenario('break-moc', opening),
+  },
+] as const satisfies readonly ScenarioRegistration[];
+
+export const battleScenarios = Object.freeze([Object.freeze(registry[0].info),
+  ...registry.slice(1).map(entry => Object.freeze(entry.info))] as const);
+
+function registration(id: string) {
+  const entry = registry.find(entry => entry.info.id === id);
+  if (!entry) throw new Error('未知战斗场景 ' + id);
+  return entry;
+}
 
 export function scenarioTeam(id: string) {
-  if (id === 'archer-moc') return openingCapabilities(profileRegistry, archerParty().map(p => p.build));
-  if (id === 'remembrance-moc') return openingCapabilities(profileRegistry, remembrance.players);
-  if (id === 'acheron-moc') return openingCapabilities(profileRegistry, acheronMoc.players as PlayerData[]);
-  if (id === 'break-moc') return openingCapabilities(profileRegistry, breakMoc.players as PlayerData[]);
-  throw new Error('未知战斗场景 ' + id);
+  return openingCapabilities(profileRegistry, registration(id).players());
 }
 
 export function openingPreset(id: string, preset: 'recorded' | 'none' = 'recorded'): OpeningConfiguration {
-  const team = scenarioTeam(id);
+  const entry = registration(id);
   if (preset === 'none') return { techniques: [], initiation: { kind: 'entry' } };
-  if (id === 'acheron-moc') return validateOpening(team, {
-    techniques: ['lingsha', 'sparkle', 'acheron'].map(actor => ({ actor })),
-    initiation: { kind: 'technique', actor: 'acheron' },
-  });
-  if (id === 'archer-moc') return validateOpening(team, {
-    techniques: [{ actor: 'hyacine' }, { actor: 'cerydra', target: 'archer' }, { actor: 'sparkle' }, { actor: 'archer' }],
-    initiation: { kind: 'technique', actor: 'archer' },
-  });
-  if (id === 'remembrance-moc') return validateOpening(team, {
-    techniques: remembrance.opening.filter(use => use.kind === 'technique').map(({ actor }) => ({ actor })),
-    initiation: { kind: 'attack', actor: remembrance.opening.find(use => use.kind === 'attack')?.actor },
-  });
-  return validateOpening(team, {
-    techniques: ['harmony-trailblazer', 'fugue', 'dahlia', 'firefly'].map(actor => ({ actor })),
-    initiation: { kind: 'technique', actor: 'firefly' },
-  });
+  if (preset !== 'recorded') throw new Error('未知开战预设');
+  return validateOpening(scenarioTeam(id), entry.opening);
 }
 
 function configured(id: string, input: OpeningConfiguration, scenarioKey = id) {
@@ -172,13 +203,10 @@ function remembranceScenario(input: OpeningConfiguration): BattleDefinition {
 }
 
 export function createScenarioDefinition(id: string, {
-  enemySteering = false, opening = openingPreset(id, id === 'break-moc' ? 'none' : 'recorded'),
+  enemySteering = false, opening = openingPreset(id, registration(id).defaultPreset),
 }: { enemySteering?: boolean; opening?: OpeningConfiguration } = {}): BattleDefinition {
-  let definition: BattleDefinition;
-  if (id === 'archer-moc') definition = archerScenario(opening, true);
-  else if (id === 'remembrance-moc') definition = remembranceScenario(opening);
-  else if (id === 'break-moc' || id === 'acheron-moc') definition = seasonScenario(id, opening);
-  else throw new Error('未知战斗场景 ' + id);
+  if (typeof enemySteering !== 'boolean') throw new Error('敌方控制选项必须为布尔值');
+  const definition = registration(id).build(opening);
   return enemySteering ? { ...definition, enemySteering, version: `${definition.version}:enemy-steer-1` } : definition;
 }
 

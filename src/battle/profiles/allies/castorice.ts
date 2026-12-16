@@ -3,7 +3,8 @@ import type { EntityStatSeed } from '../../../stat/types.js';
 import { formationNeighbors, formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
 import type { PlayerData, ServantData, SkillData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Hit, Listener, Step } from '../../types.js';
-import { activeTrace, basic, buff, counter, duration, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from './shared.js';
+import { activeTrace, buff, counter, duration, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from '../queries.js';
+import { basic } from '../skill-steps.js';
 
 const newbud = 'newbud';
 const overflow = 'newbud-overflow';

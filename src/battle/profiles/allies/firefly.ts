@@ -3,8 +3,8 @@ import type { CharacterDefinition } from '../../composition.js';
 import { formationNeighbors } from '../../formation.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Hit, Skill, Step } from '../../types.js';
-import { activeTrace, attack, basic, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier,
-  grantEnergy, modifierId, need, options, param, rank, skill, trace } from './shared.js';
+import { activeTrace, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier, modifierId, need, options, param, rank, skill, trace } from '../queries.js';
+import { attack, basic, grantEnergy } from '../skill-steps.js';
 
 const mode = 'complete-combustion';
 const enhanced = 'combustion-attack';

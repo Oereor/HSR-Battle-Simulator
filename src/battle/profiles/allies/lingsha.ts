@@ -4,8 +4,8 @@ import { isFormationTarget } from '../../formation.js';
 import type { PlayerData, SkillData } from '../../scene-types.js';
 import { hasWeakness } from '../../toughness.js';
 import type { BattleView, Effect, EntityProfile, Listener, Option, Step } from '../../types.js';
-import { activeTrace, attack, basic, buff, counter, duration, energyMax, entity, findModifier, grantEnergy,
-  living, modifierId, options, param, skill, trace } from './shared.js';
+import { activeTrace, buff, counter, duration, energyMax, entity, findModifier, living, modifierId, options, param, skill, trace } from '../queries.js';
+import { attack, basic, grantEnergy } from '../skill-steps.js';
 
 const actions = 'fuyuan-actions';
 const generation = 'fuyuan-generation';

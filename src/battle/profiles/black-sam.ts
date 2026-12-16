@@ -3,7 +3,7 @@ import { availableEnemySlots, formationNeighbors } from '../formation.js';
 import { inputFingerprint } from '../replay-identity.js';
 import type { EnemyData, SkillData } from '../scene-types.js';
 import type { BattleView, Effect, EntityDefinition, EntityProfile, Hit, Skill, Step } from '../types.js';
-import { buff, counter, duration, entity, findModifier, living, options, param } from './allies/shared.js';
+import { buff, counter, duration, entity, findModifier, living, options, param } from './queries.js';
 import { enemyDefinition } from './enemies.js';
 
 const state = 'sam-ai';

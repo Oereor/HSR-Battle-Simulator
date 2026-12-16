@@ -1,6 +1,7 @@
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Listener, Step } from '../../types.js';
-import { activeTrace, attack, basic, buff, chooseLivingEnemy, counter, duration, energyMax, entity, grantEnergy, options, param, pointLimitAura, rank, skill, trace } from './shared.js';
+import { activeTrace, buff, counter, duration, energyMax, entity, options, param, pointLimitAura, rank, skill, trace } from '../queries.js';
+import { attack, basic, chooseLivingEnemy, grantEnergy } from '../skill-steps.js';
 
 function resetCircuit(actor: string): Effect[] {
   return ['circuit-attacks', 'circuit-manual'].map(key => ({

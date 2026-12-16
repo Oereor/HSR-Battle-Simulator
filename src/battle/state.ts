@@ -1,3 +1,4 @@
+import { awaitingPhase, nextPhaseHp } from './phase.js';
 import { evaluateStats } from '../stat/evaluate.js';
 import type { StatFrame } from '../stat/types.js';
 import { countEnemyOccupants } from './formation.js';
@@ -244,14 +245,6 @@ export function settleDefeat(state: State, id: string, source: string, publish: 
       changeHp(state, child.definition.id, -child.hp, child.definition.id, publish, 'summonerDeath');
     }
   }
-}
-
-export function awaitingPhase(entity: EntityState, owner: EntityState): boolean {
-  return !entity.departed && !owner.departed && entity.hp === 0 && owner.hp === 0 && nextPhaseHp(owner) !== undefined;
-}
-
-export function nextPhaseHp(entity: EntityState): number | undefined {
-  return entity.definition.phaseHp?.[(entity.phase ?? 1) - 1];
 }
 
 export function enterPhase(state: State, id: string, publish: Publish): number {

@@ -2,8 +2,8 @@ import { energyGain } from '../../energy.js';
 import type { CharacterDefinition } from '../../composition.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Hit, Step } from '../../types.js';
-import { basic, buff, duration, energyMax, entity, findModifier, grantEnergy, living, modifierId, need,
-  options, param, rank, skill, trace } from './shared.js';
+import { buff, duration, energyMax, entity, findModifier, living, modifierId, need, options, param, rank, skill, trace } from '../queries.js';
+import { basic, grantEnergy } from '../skill-steps.js';
 
 const dance = 'backup-dancer';
 const sharing = 'harmony-share';

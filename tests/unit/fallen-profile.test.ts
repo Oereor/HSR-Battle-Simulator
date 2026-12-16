@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { countEnemyOccupants } from '../../src/battle/formation.js';
 import { fallenOpening, fallenProfiles } from '../../src/battle/profiles/fallen.js';
 import { enemyDefinition } from '../../src/battle/profiles/enemies.js';
-import { cleanDebuffs } from '../../src/battle/profiles/allies/shared.js';
+import { cleanDebuffs } from '../../src/battle/profiles/queries.js';
 import { composeEquipment } from '../../src/battle/profiles/equipment.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { projectSimulationPoints } from '../../src/battle/verification.js';

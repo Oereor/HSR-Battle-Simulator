@@ -4,8 +4,9 @@ import type { LiveContribution } from '../../../stat/types.js';
 import { formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
 import type { PlayerData, SkillData, WaveOneData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Listener, RequestWindow, Step } from '../../types.js';
-import { cleanDebuffs } from './shared.js';
-import { activeTrace, basic, buff, counter, duration, energyMax, entity, findModifier, grantEnergy, living, modifierId, options, param, rank, skill, trace } from './shared.js';
+import { cleanDebuffs } from '../queries.js';
+import { activeTrace, buff, counter, duration, energyMax, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from '../queries.js';
+import { basic, grantEnergy } from '../skill-steps.js';
 
 type Servant = WaveOneData['servant'];
 

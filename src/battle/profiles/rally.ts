@@ -1,6 +1,6 @@
 import type { SkillData } from '../scene-types.js';
 import type { BattleView, Effect, Listener } from '../types.js';
-import { buff, entity, param } from './allies/shared.js';
+import { buff, entity, param } from './queries.js';
 
 const rally = 'rally-hp-v2';
 const renewed = 'rally-renewed';

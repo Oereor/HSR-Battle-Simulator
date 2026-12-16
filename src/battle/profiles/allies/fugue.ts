@@ -3,8 +3,8 @@ import type { CharacterDefinition } from '../../composition.js';
 import { formationNeighbors } from '../../formation.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Step } from '../../types.js';
-import { activeTrace, basic, buff, counter, duration, energyMax, entity, findModifier, grantEnergy,
-  living, modifierId, need, options, param, skill, trace } from './shared.js';
+import { activeTrace, buff, counter, duration, energyMax, entity, findModifier, living, modifierId, need, options, param, skill, trace } from '../queries.js';
+import { basic, grantEnergy } from '../skill-steps.js';
 
 const scorching = 'fugue-scorching';
 const prayer = 'fugue-prayer';

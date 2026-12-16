@@ -5,7 +5,7 @@ import type { EnemyData } from '../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Hit, Listener, Skill, Step } from '../types.js';
 import { armorBehavior } from './acheron-wave.js';
 import { aggroTargets } from './aggro.js';
-import { buff, counter, duration, entity, findModifier, modifierId, options, param } from './allies/shared.js';
+import { buff, counter, duration, entity, findModifier, modifierId, options, param } from './queries.js';
 import { enemyDefinition, repeatEnemyAction } from './enemies.js';
 
 const link = 'conquest-link';

@@ -2,7 +2,8 @@ import type { CharacterDefinition } from '../../composition.js';
 import { formationNeighbors } from '../../formation.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Hit, Listener, Modifier, Option, Step } from '../../types.js';
-import { activeTrace, basic, buff, counter, duration, entity, findModifier, need, options, param, skill, trace } from './shared.js';
+import { activeTrace, buff, counter, duration, entity, findModifier, need, options, param, skill, trace } from '../queries.js';
+import { basic } from '../skill-steps.js';
 
 const dream = 'slashed-dream';
 const spare = 'quadrivalent-ascendance';

@@ -3,8 +3,8 @@ import { createStatSeedFromPropertyContributions } from '../../../stat/database-
 import { formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
 import type { PlayerData, ServantData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, EntityState, Listener, Modifier, Step } from '../../types.js';
-import { activeTrace, attack, basic, buff, cleanDebuffs, counter, energyMax, entity, findModifier, grantEnergy,
-  living, modifierId, options, param, rank, skill, trace } from './shared.js';
+import { activeTrace, buff, cleanDebuffs, counter, energyMax, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from '../queries.js';
+import { attack, basic, grantEnergy } from '../skill-steps.js';
 
 const remembrance = 'memoria';
 const charges = 'evernight-darkest-riddle';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import scene from '../../src/battle/data/acheron-moc.json' with { type: 'json' };
 import other from '../../src/battle/data/break-moc.json' with { type: 'json' };
-import { buff } from '../../src/battle/profiles/allies/shared.js';
+import { buff } from '../../src/battle/profiles/queries.js';
 import { composeEquipment } from '../../src/battle/profiles/equipment.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { PlayerData } from '../../src/battle/scene-types.js';

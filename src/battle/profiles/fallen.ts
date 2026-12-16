@@ -3,7 +3,8 @@ import { availableEnemySlots, formationOccupants, formationPosition } from '../f
 import type { EnemyData, SkillData } from '../scene-types.js';
 import type { BattleView, Effect, EntityDefinition, EntityProfile, Skill, Step } from '../types.js';
 import { enemyDefinition } from './enemies.js';
-import { attack, buff, counter, duration, entity, findModifier, modifierId, options, param } from './allies/shared.js';
+import { buff, counter, duration, entity, findModifier, modifierId, options, param } from './queries.js';
+import { attack } from './skill-steps.js';
 
 const ritual = 'fallen-ritual';
 const shield = 'fallen-shield';

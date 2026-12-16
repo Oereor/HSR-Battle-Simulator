@@ -160,3 +160,8 @@ it('开战能力副本不能修改下一次构建的权威规则', () => {
     techniques: [{ actor: 'sparkle' }, { actor: 'sparkle' }], initiation: { kind: 'entry' },
   } })).toThrow(/重复秘技/);
 });
+
+it('拒绝外部无效预设和非布尔敌方控制', () => {
+  expect(() => Reflect.apply(openingPreset, undefined, [id, 'missing'])).toThrow(/预设/);
+  expect(() => Reflect.apply(createScenarioDefinition, undefined, [id, { enemySteering: 'false' }])).toThrow(/布尔/);
+});

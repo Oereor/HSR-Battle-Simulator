@@ -1,6 +1,7 @@
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, BreakDamageHookContext, Effect, EntityProfile, Listener, Step } from '../../types.js';
-import { activeTrace, basic, buff, counter, duration, energyMax, entity, findModifier, grantEnergy, living, modifierId, options, param, pointLimitAura, skill, trace } from './shared.js';
+import { activeTrace, buff, counter, duration, energyMax, entity, findModifier, living, modifierId, options, param, pointLimitAura, skill, trace } from '../queries.js';
+import { basic, grantEnergy } from '../skill-steps.js';
 
 function attackAura(data: PlayerData, view: BattleView, target: string): Effect {
   return buff(view, data.id, 'nocturne', '夜想曲', target,

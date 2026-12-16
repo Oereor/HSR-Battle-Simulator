@@ -1,3 +1,4 @@
+import { nextPhaseHp } from './phase.js';
 import { skillEligible, validateSkills } from './eligibility.js';
 import { defeatEnergy } from './energy.js';
 import type { ClosingReduction, ToughnessRecord, ToughnessTrace, Conversion } from './types.js';
@@ -11,7 +12,7 @@ import { criticalChance, resolveHit } from './hit.js';
 import { isFormationTarget } from './formation.js';
 import { inspectAttributes, projectEntityInspection } from './inspection.js';
 import type { BattleCheckpointSummary, EntityInspection } from './inspection.js';
-import { activeRequest, alive, applyEffect, BattleState, bounded, enterPhase, entityAt, nextPhaseHp, putEntity,
+import { activeRequest, alive, applyEffect, BattleState, bounded, enterPhase, entityAt, putEntity,
   consumeModifierTurn, settleDefeat, updateRequest } from './state.js';
 import type { Publish, RequestRecord, State } from './state.js';
 import type {

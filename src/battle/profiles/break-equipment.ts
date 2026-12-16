@@ -4,7 +4,7 @@ import { effectProbability } from '../break.js';
 import type { LightConeData } from '../scene-types.js';
 import { hasWeakness } from '../toughness.js';
 import type { BattleView, Effect } from '../types.js';
-import { buff, duration, entity, findModifier, living, modifierId, need } from './allies/shared.js';
+import { buff, duration, entity, findModifier, living, modifierId, need } from './queries.js';
 import type { EquipmentBehavior } from './equipment.js';
 
 function parameters(id: string, values: readonly number[]) {

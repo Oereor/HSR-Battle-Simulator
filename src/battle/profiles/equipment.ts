@@ -4,7 +4,7 @@ import { breakCones, breakSets } from './break-equipment.js';
 import { isFormationTarget } from '../formation.js';
 import type { LightConeData, PlayerData } from '../scene-types.js';
 import type { BattleView, Effect, Fact, ProfileBehavior, SkillUse, Step } from '../types.js';
-import { buff, counter, duration, entity, findModifier, living, modifierId, need } from './allies/shared.js';
+import { buff, counter, duration, entity, findModifier, living, modifierId, need } from './queries.js';
 
 export interface EquipmentBehavior extends ProfileBehavior {
   readonly id: string;

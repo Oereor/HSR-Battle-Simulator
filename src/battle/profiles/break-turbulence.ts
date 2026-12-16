@@ -1,7 +1,7 @@
 import { inputFingerprint } from '../replay-identity.js';
 import type { EnemyData } from '../scene-types.js';
 import type { BattleView, EntityProfile, Listener, Step } from '../types.js';
-import { entity, need, options } from './allies/shared.js';
+import { entity, need, options } from './queries.js';
 
 interface Turbulence {
   readonly id: number;

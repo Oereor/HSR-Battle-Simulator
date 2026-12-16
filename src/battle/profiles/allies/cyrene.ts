@@ -2,8 +2,8 @@ import { lifePoem, nightPoem, skyPoem, skyBeneficiary, icaHealing, type PoemValu
 import type { SplitStatSeed } from '../../../stat/types.js';
 import type { PlayerData, ServantData, SkillData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, EntityState, Listener, Modifier, Step } from '../../types.js';
-import { activeTrace, basic, buff, cleanDebuffs, counter, duration, entity, findModifier, living,
-  modifierId, options, param, skill, trace } from './shared.js';
+import { activeTrace, buff, cleanDebuffs, counter, duration, entity, findModifier, living, modifierId, options, param, skill, trace } from '../queries.js';
+import { basic } from '../skill-steps.js';
 
 const future = 'cyrene/future';
 const realm = 'cyrene/field';

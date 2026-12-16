@@ -6,7 +6,7 @@ import type { EnemyData, SkillData } from '../scene-types.js';
 import { isBroken } from '../toughness.js';
 import type { BattleView, Effect, EntityProfile, Listener, Option, Skill, Step } from '../types.js';
 import { aggroTargets } from './aggro.js';
-import { buff, counter, duration, entity, findModifier, need, options, param } from './allies/shared.js';
+import { buff, counter, duration, entity, findModifier, need, options, param } from './queries.js';
 import { enemyDefinition, repeatEnemyAction } from './enemies.js';
 
 const flag = 'AIFlag';

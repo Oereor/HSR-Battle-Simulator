@@ -1,6 +1,7 @@
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Listener, Step } from '../../types.js';
-import { activeTrace, attack, basic, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier, grantEnergy, living, modifierId, options, param, skill, trace } from './shared.js';
+import { activeTrace, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier, living, modifierId, options, param, skill, trace } from '../queries.js';
+import { attack, basic, grantEnergy } from '../skill-steps.js';
 
 export function meritTarget(view: BattleView, source: string): string | undefined {
   const target = view.modifiers.find(entry => entry.source === source && entry.key === 'military-merit')?.holder;

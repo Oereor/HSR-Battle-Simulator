@@ -3,7 +3,8 @@ import { availableEnemySlots, formationNeighbors, formationOccupants, formationP
 import waveOne from '../../src/battle/data/wave-one.json' with { type: 'json' };
 import { enemyDefinition } from '../../src/battle/profiles/enemies.js';
 import { FULL_AG } from '../../src/battle/timeline.js';
-import { chooseLivingEnemy, options } from '../../src/battle/profiles/allies/shared.js';
+import { options } from '../../src/battle/profiles/queries.js';
+import { chooseLivingEnemy } from '../../src/battle/profiles/skill-steps.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { createWaveOneDefinition } from '../../src/battle/scene.js';
 import { BattleState } from '../../src/battle/state.js';

@@ -1,10 +1,10 @@
 import type { CharacterDefinition } from '../../composition.js';
 import { energyGain } from '../../energy.js';
-import { awaitingPhase, nextPhaseHp } from '../../state.js';
+import { awaitingPhase, nextPhaseHp } from '../../phase.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Hit, Skill, Step } from '../../types.js';
-import { activeTrace, attack, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier,
-  grantEnergy, living, modifierId, need, options, param, skill, trace } from './shared.js';
+import { activeTrace, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier, living, modifierId, need, options, param, skill, trace } from '../queries.js';
+import { attack, grantEnergy } from '../skill-steps.js';
 
 const domain = 'boundless-wrath';
 const charge = 'wrath-charge';

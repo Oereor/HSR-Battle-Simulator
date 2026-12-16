@@ -1,5 +1,5 @@
 import type { BattleView, Option } from '../types.js';
-import { entity, options } from './allies/shared.js';
+import { entity, options } from './queries.js';
 
 // AvatarPromotionConfig.BaseAggro, grouped by AvatarConfig.AvatarBaseType.
 const baseAggro: Readonly<Record<string, number>> = {

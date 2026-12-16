@@ -9,3 +9,4 @@ CHROMIUM_PATH 1243 重跑基线 8/8。pnpm exec vitest run tests/mortenax-blade.
 D 严格搜索 --branches 7 首条路径成功，--strict --replay 独立复核同 SHA。55 个继续映射至行动检查点，1182 输入，1183 次随机裁定，325 约束，282 战斗帧，4 轮 AV 566.761688。观测含充能，无直接普通能量或储能，后者依赖裁定和合成反例。
 tests/acheron.test.ts 修复前 2 失败，修复后 9 通过。清理插入行动锁改变提交 revision，重新生成本轮临时见证，仍匹配 325 项。
 全量首次 535/536，历史提示太早命中使前沿恢复测试失去反例。改为仅在首次消失窗口之后参考旧随机排序。--strict --branches 7 重得同一见证，保留前六条剪枝路径。
+3 定向四文件 36/36。4 pnpm build:headless 后四队逐条重放，diff pre-refactor.txt 与重构后四组哈希无差异。

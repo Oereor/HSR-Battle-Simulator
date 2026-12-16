@@ -3,7 +3,7 @@ import { availableEnemySlots, formationOccupants, isFormationTarget } from '../f
 import { inputFingerprint } from '../replay-identity.js';
 import type { EnemyData } from '../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Skill, Step } from '../types.js';
-import { buff, counter, duration, entity, findModifier, need, options, param } from './allies/shared.js';
+import { buff, counter, duration, entity, findModifier, need, options, param } from './queries.js';
 import { enemyDefinition, repeatEnemyAction } from './enemies.js';
 
 const sequence = 'AIFlag';
