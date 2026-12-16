@@ -241,17 +241,9 @@ async function main() {
       !Number.isSafeInteger(pts) || pts < video.firstPts || pts > video.lastPts || (i && pts <= list[i - 1].pts)))) {
     throw new Error('录像秘技顺序或 PTS 无效');
   }
-  let definition;
-  try {
-    if (engine.createScenarioDefinition) definition = engine.createScenarioDefinition(scenario, {
-      enemySteering: values['steer-enemies'], opening: recordedOpening(operations),
-    });
-    else if (scenario === 'archer-moc') definition = engine.createWaveOneDefinition();
-  } catch (error) {
-    if (!(error instanceof Error) || scenario !== 'remembrance-moc' || error.message !== `未知战斗场景 ${scenario}`) throw error;
-    return reportUnavailable(scenario, video, observations, error.message, values);
-  }
-  if (!definition) return reportUnavailable(scenario, video, observations, 'Headless 场景定义尚未提供', values);
+  let definition = engine.createScenarioDefinition(scenario, {
+    enemySteering: values['steer-enemies'], opening: recordedOpening(operations),
+  });
   const party = definition.entities.filter(({ team, summoner }) => team === 'ally' && summoner === undefined)
     .toSorted((left, right) => left.slot - right.slot).map(({ id }) => id);
   if (JSON.stringify(party) !== JSON.stringify(operations.party)) {
@@ -301,20 +293,6 @@ async function main() {
     if (index === undefined) throw new Error('没有可导出的联合见证回放');
     await writeFile(values['out-witness'], JSON.stringify(witnessReplays.get(index), null, 2) + '\n', { encoding: 'utf8', flag: 'wx' });
   }
-}
-
-function reportUnavailable(scenario, sources, observations, diagnostic, values) {
-  const known = observations.flatMap(item => item.observations).filter(metric => metric.comparison.kind !== 'unknown').length;
-  const total = observations.reduce((count, item) => count + item.observations.length, 0);
-  return printReport({
-    scenario, sources, status: 'unavailable', diagnostic,
-    counts: { matched: 0, mismatched: 0, compatibleRandomBranch: 0, localRandomMatch: 0, insufficientEvidence: total - known, unsupportedMetric: known, unaligned: 0 },
-    results: observations.flatMap(item => item.observations.map(metric => ({
-      id: item.id, evidence: item.evidence, anchor: item.anchor, ...metric,
-      outcome: metric.comparison.kind === 'unknown' ? 'insufficientEvidence' : 'unsupportedMetric',
-      reason: metric.comparison.kind === 'unknown' ? metric.comparison.reason : diagnostic,
-    }))),
-  }, values);
 }
 
 function printReport(report, { json, strict }) {
