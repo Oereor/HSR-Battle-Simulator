@@ -24,3 +24,9 @@ test('reject forbidden runtime edges while allowing type-only cycles', () => {
   assert.equal(cycle('type').cyclesIncludingTypes.length, 1);
   assert.equal(cycle('value').violations.length, 1);
 });
+
+test('indirect equipment to character dependency through re-export', () => {
+  const files = ['battle/profiles/equipment.ts', 'bridge.ts', 'battle/profiles/allies/a.ts'];
+  const report = analyze(files, [[files[0], 'value', files[1]], [files[1], 'export', files[2]]]);
+  assert.deepEqual(report.violations, ['间接跨层依赖: ' + files.join(' → ')]);
+});

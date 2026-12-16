@@ -56,6 +56,24 @@ export function analyze(files, edges) {
     if (runtime.has(to)) runtime.get(from).add(to);
   }
   for (const [from,,to] of edges) if (graph.has(to)) graph.get(from).add(to);
+  // Do not let a helper or re-export hide the dependency from its caller.
+  const roots = ['battle/runtime.ts', 'battle/state.ts', 'battle/timeline.ts', 'battle/eligibility.ts'];
+  for (const start of files) {
+    const core = roots.includes(start);
+    const equipment = /\/[^/]*equipment\.ts$/.test(start);
+    if (!core && !equipment) continue;
+    const seen = new Set([start]);
+    const paths = [[start]];
+    for (const chain of paths) {
+      for (const next of runtime.get(chain.at(-1))) {
+        if (seen.has(next)) continue;
+        seen.add(next);
+        const blocked = core ? /^battle\/(profiles\/|scene\.ts|data\/)/.test(next) : /^battle\/profiles\/allies[./]/.test(next);
+        if (blocked && chain.length > 1) violations.push('间接跨层依赖: ' + [...chain, next].join(' → '));
+        if (!blocked) paths.push([...chain, next]);
+      }
+    }
+  }
   // Mutual reachability identifies each strongly connected component once.
   function cycles(map) {
     const closure = new Map();
