@@ -388,3 +388,13 @@ it('rejects ambiguous identities and invalid energy before any action', () => {
   expect(() => new BattleRuntime({ ...base, profiles: [{ ...p, skills: [skill, { ...skill, category: 'ultimate' }] }] }))
     .toThrow(/duplicate skill/);
 });
+
+it.each(['seeded', 'observed'] as const)('rejects ambiguous random candidates before selection in %s mode', mode => {
+  for (const ids of [['duplicate', 'duplicate'], ['']]) {
+    const battle = new BattleRuntime(scenario([{ kind: 'choose', input: 'random', label: 'invalid',
+      options: () => ids.map(id => ({ id, label: id })), select: () => [{ kind: 'points', amount: 1 }],
+    }]), { mode });
+    expect(battle.advance()).toMatchObject({ status: 'blocked', points: 3 });
+    expect(battle.history().some(e => e.kind === 'decision')).toBe(false);
+  }
+});

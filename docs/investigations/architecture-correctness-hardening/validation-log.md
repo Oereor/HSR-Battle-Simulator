@@ -13,3 +13,4 @@ tests/acheron.test.ts 修复前 2 失败，修复后 9 通过。清理插入行�
 D seed 1 每次优先首个终结技、否则首项，177 输入后曾 blocked Inactive modifier holder lingsha。修复后 185 输入正常 defeat。hearse 5/5。重新生成最终 D 见证，新增 compute 改变 tick，终局哈希不变。
 pnpm test:properties 6/6，矩阵 15/15，完整场景 4/4。初次控制反例未等开场提交，现等待显式窗口；遐蝶和长夜月均为零费。
 8–9 浏览器新增刃首开结界后按钮不可用断言，CHROMIUM_PATH 1243，8/8。四队终点与最终哈希见 verification/final.txt。
+P1-20 runtime.random 的 seeded 和单候选不经过 open，重复或空 ID 可产生含混轨迹。已统一入口校验并拒绝无效概率；两个模式均在记录前停机，battle-runtime 27/27。

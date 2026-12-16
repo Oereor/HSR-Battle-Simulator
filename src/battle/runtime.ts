@@ -20,6 +20,13 @@ import type {
   Listener, Mode, Modifier, Option, RequestPriority, Skill, SkillCopy, SkillUse, Step, TraceEntry, UltimateOption,
 } from './types.js';
 
+function validateOptions(label: string, options: readonly Option[]) {
+  if (!options.length || options.some(o => typeof o.id !== 'string' || !o.id.trim()) ||
+      new Set(options.map(o => o.id)).size !== options.length) {
+    throw new Error(`没有有效且唯一的输入选项：${label}`);
+  }
+}
+
 interface Intent { readonly actor: string; readonly skill: Skill; readonly target?: string }
 type Instruction = Step
   | { readonly kind: 'selectSkill'; readonly actor: string; readonly natural?: boolean }
@@ -514,9 +521,7 @@ export class BattleRuntime {
   }
 
   private open(kind: InputWindow['kind'], label: string, options: readonly Option[], select: Selection, policy: InputPolicy, actor?: string, boundContext?: ExecutionContext) {
-    if (options.length === 0 || options.some(o => typeof o.id !== 'string' || !o.id.trim()) || new Set(options.map(({ id }) => id)).size !== options.length) {
-      throw new Error(`没有有效且唯一的输入选项：${label}`);
-    }
+    validateOptions(label, options);
     const frame = this.frames.at(-1);
     const resume = this.frames.some((entry) => entry.kind === 'attack' || entry.exclusive) ? undefined : policy.resume;
     if (resume && frame?.kind === 'ability' && this.store.current().requests
@@ -543,12 +548,15 @@ export class BattleRuntime {
   private random(label: string, options: readonly Option[], select: Selection, probability?: number): void {
     const id = `decision:${++this.id}`;
     if (options.length === 0) throw new Error(`没有合法随机结果：${label}`);
+    // Seeded and singleton choices bypass open(), but still need unambiguous identities.
+    if (this.mode === 'seeded' || options.length === 1) validateOptions(label, options);
     const weighted = options.some(option => option.weight !== undefined);
     const total = options.reduce((sum, o) => sum + (o.weight ?? 1), 0);
     if (!Number.isFinite(total) || options.some(o => (o.weight ?? 1) <= 0) || weighted && probability !== undefined)
       throw new Error('随机权重必须为有限正数，且不能与二元概率混用');
     const distribution = options.map(({ id, label, weight }) => ({ id, label,
       probability: options.length === 1 ? 1 : probability === undefined ? (weight ?? 1) / total : id === 'yes' ? probability : 1 - probability }));
+    if (distribution.some(o => !(o.probability > 0 && o.probability <= 1))) throw new Error('无效随机概率');
     if (options.length === 1) {
       const selected = options[0]!.id;
       this.record('decision', label, id, { selected, options, probability, distribution });
