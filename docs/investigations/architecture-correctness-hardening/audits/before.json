@@ -1,0 +1,101 @@
+{
+  "modules": 104,
+  "edges": 476,
+  "valueCycles": [],
+  "cyclesIncludingTypes": [
+    [
+      "battle/break.ts",
+      "battle/composition.ts",
+      "battle/energy.ts",
+      "battle/formation.ts",
+      "battle/hit.ts",
+      "battle/inspection.ts",
+      "battle/opening.ts",
+      "battle/profiles/allies/shared.ts",
+      "battle/profiles/break-equipment.ts",
+      "battle/profiles/equipment.ts",
+      "battle/replay-identity.ts",
+      "battle/scene-types.ts",
+      "battle/state.ts",
+      "battle/timeline.ts",
+      "battle/toughness.ts",
+      "battle/types.ts"
+    ]
+  ],
+  "fanIn": [
+    {
+      "file": "battle/types.ts",
+      "in": 58,
+      "out": 9
+    },
+    {
+      "file": "battle/scene-types.ts",
+      "in": 31,
+      "out": 2
+    },
+    {
+      "file": "battle/profiles/allies/shared.ts",
+      "in": 25,
+      "out": 5
+    },
+    {
+      "file": "battle/formation.ts",
+      "in": 19,
+      "out": 1
+    },
+    {
+      "file": "app/messages.ts",
+      "in": 15,
+      "out": 3
+    },
+    {
+      "file": "battle/energy.ts",
+      "in": 14,
+      "out": 1
+    }
+  ],
+  "fanOut": [
+    {
+      "file": "index.ts",
+      "in": 5,
+      "out": 21
+    },
+    {
+      "file": "battle/scene.ts",
+      "in": 5,
+      "out": 19
+    },
+    {
+      "file": "battle/profiles/allies.ts",
+      "in": 2,
+      "out": 17
+    },
+    {
+      "file": "battle/progression.ts",
+      "in": 1,
+      "out": 13
+    },
+    {
+      "file": "battle/runtime.ts",
+      "in": 5,
+      "out": 11
+    },
+    {
+      "file": "battle/profiles/acheron-wave.ts",
+      "in": 2,
+      "out": 10
+    }
+  ],
+  "violations": [
+    "生产依赖研究或测试: app/main.ts → ../examples/basic-damage.json",
+    "Profile 绕过领域接口: battle/profiles/allies/mortenax-blade.ts → battle/state.ts",
+    "装备依赖角色: battle/profiles/break-equipment.ts → battle/profiles/allies/shared.ts",
+    "装备依赖角色: battle/profiles/equipment.ts → battle/profiles/allies/shared.ts"
+  ],
+  "unresolved": [
+    [
+      "app/main.ts",
+      "../examples/basic-damage.json"
+    ]
+  ]
+}
