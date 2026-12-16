@@ -11,3 +11,4 @@ tests/acheron.test.ts 修复前 2 失败，修复后 9 通过。清理插入行�
 全量首次 535/536，历史提示太早命中使前沿恢复测试失去反例。改为仅在首次消失窗口之后参考旧随机排序。--strict --branches 7 重得同一见证，保留前六条剪枝路径。
 3 定向四文件 36/36。4 pnpm build:headless 后四队逐条重放，diff pre-refactor.txt 与重构后四组哈希无差异。
 D seed 1 每次优先首个终结技、否则首项，177 输入后曾 blocked Inactive modifier holder lingsha。修复后 185 输入正常 defeat。hearse 5/5。重新生成最终 D 见证，新增 compute 改变 tick，终局哈希不变。
+pnpm test:properties 6/6，矩阵 15/15，完整场景 4/4。初次控制反例未等开场提交，现等待显式窗口；遐蝶和长夜月均为零费。

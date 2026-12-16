@@ -25,7 +25,10 @@
     "test:browser": "playwright test",
     "ui:text": "node scripts/ui-text.mjs",
     "ui:assets": "node scripts/ui-assets.mjs",
-    "check:assets": "node scripts/ui-assets.mjs --check"
+    "check:assets": "node scripts/ui-assets.mjs --check",
+    "test:invariants": "vitest run tests/integration/invariants.test.ts tests/integration/legality.test.ts",
+    "test:properties": "vitest run tests/integration/properties.test.ts",
+    "test:explore": "node scripts/explore.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",
@@ -33,6 +36,7 @@
     "@types/node": "^22.0.0",
     "eslint": "10.9.1",
     "eslint-plugin-svelte": "3.23.0",
+    "fast-check": "^4.11.0",
     "jsdom": "^29.1.1",
     "svelte": "5.57.0",
     "svelte-check": "4.7.6",

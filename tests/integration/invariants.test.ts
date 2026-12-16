@@ -1,0 +1,32 @@
+import inputs from '../fixtures/functional-inputs.json' with { type: 'json' };
+import { it, expect } from 'vitest';
+import { BattleRuntime, battleScenarios, createScenarioDefinition } from '../../src/index.js';
+import { checkSnapshot, checkTrace } from './invariants.js';
+
+for (const { id } of battleScenarios) {
+  it(id + ' 逐窗检查状态与事件，终局拒绝输入', () => {
+    const definition = createScenarioDefinition(id);
+    const battle = new BattleRuntime(definition);
+    for (const input of inputs[id]) {
+      if (Array.isArray(input) && input[2] === 'immediate') {
+        battle.queueUltimate(input[0]!, input[1]!);
+        continue;
+      }
+      const state = battle.advance();
+      checkSnapshot(state);
+      const w = state.window!;
+      if (Array.isArray(input)) battle.queueUltimate(input[0]!, input[1]!, w.id);
+      else battle.submit(w.id, input);
+    }
+    const s = battle.advance();
+    checkSnapshot(s);
+    expect(s.status).toBe(id === 'archer-moc' ? 'waveCleared' : id === 'remembrance-moc' ? 'scenarioCompleted' : 'victory');
+    checkTrace(battle.history());
+    const replay = battle.exportReplay();
+    expect(() => battle.submit('stale', 'continue')).toThrow();
+    expect(() => battle.queueUltimate(definition.entities[0]!.id, 'ultimate')).toThrow();
+    expect(battle.advance()).toEqual(s);
+    expect(battle.step()).toEqual(s);
+    expect(battle.exportReplay()).toEqual(replay);
+  }, 60000);
+}
