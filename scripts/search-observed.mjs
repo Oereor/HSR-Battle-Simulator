@@ -297,7 +297,7 @@ export async function search(scenario, values) {
         const action = w.context.action;
         const offset = offsets.get(action) ?? 0;
         offsets.set(action, offset + 1);
-        const hint = hints.get(action)?.[offset];
+        const hint = omitted ? hints.get(action)?.[offset] : undefined;
         const next = input ? input.inputs[selected.length + submitted]?.selected : path[selected.length];
         if (next === undefined && !input) {
           // Explore balanced bounces first. Keep every alternative, including unlikely critical outcomes.
