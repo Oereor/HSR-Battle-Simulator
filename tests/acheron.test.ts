@@ -137,3 +137,21 @@ describe('黄泉', () => {
     expect(BattleRuntime.replay(definition, battle.exportReplay()).history()).toEqual(battle.history());
   });
 });
+
+it.each([true, false])('插入行动独立计算负面次数，外层此前已触发 %s', before => {
+  const base = setup();
+  const interrupt: Step = { kind: 'choose', input: 'player', label: '暂停', ultimateWindow: 'interrupt',
+    options: () => [{ id: 'resume', label: '继续' }], select: () => [testDebuff('a')] };
+  const battle = new BattleRuntime({ ...base, profiles: base.profiles.map(p => p.id === actor ? {
+    ...p, skills: [{ id: 'outer', name: '外层', category: 'basic',
+      plan: () => [...(before ? [testDebuff('a')] : []), interrupt] }],
+  } : p.id === 'ally' ? { ...p, skills: [{ id: 'inner', name: '插入', category: 'ultimate',
+    plan: () => before ? [] : [testDebuff('a')] }] } : p) });
+  submit(battle, 'outer');
+  const pause = battle.advance().window!;
+  battle.queueUltimate('ally', 'inner', pause.id);
+  if (battle.advance().window?.kind === 'postAction') submit(battle, 'continue');
+  submit(battle, 'resume');
+  battle.advance();
+  expect(count(battle, dream)).toBe(before ? 6 : 7);
+});

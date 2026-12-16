@@ -11,6 +11,11 @@ const special = 'rainblade-active';
 const redirection = 'pending-crimson-knot';
 const used = 'ex-rank-attacks';
 const debuffLock = 'debuff-triggered';
+// Attached requests keep the same action. A standalone interruption gets its own lock.
+function actionLock(event: Fact) {
+  const context = event.context;
+  return context?.parentAction && context.actionKind !== 'system' ? debuffLock + '/' + context.action : debuffLock;
+}
 const resistance = 'rainblade-resistance';
 const exRank = '130801';
 const all = (view: BattleView) => options(view, 'enemy').map(target => target.id);
@@ -121,8 +126,8 @@ function reactions(data: PlayerData): Listener[] {
   const onStack = (event: Fact, view: BattleView): Effect[] => {
     const m = event.modifier;
     if (!m || event.reason || m.values?.beforeSkillUse || !debuff(m) || entity(view, m.holder)?.definition.team !== 'enemy' ||
-        !event.context?.action || counter(view, actor, special) || counter(view, actor, debuffLock)) return [];
-    return [set(actor, debuffLock, 1), ...gain(data, view, 1, m.source)];
+        !event.context?.action || counter(view, actor, special) || counter(view, actor, actionLock(event))) return [];
+    return [set(actor, actionLock(event), 1), ...gain(data, view, 1, m.source)];
   };
   const redirect = (view: BattleView): Effect[] => {
     if (!counter(view, actor, redirection) || !all(view).length) return [];
@@ -131,8 +136,11 @@ function reactions(data: PlayerData): Listener[] {
   };
   return [
     { kind: 'modifierAdded', run: onStack }, { kind: 'modifierChanged', run: onStack },
-    { kind: 'actionStarted', run: () => [set(actor, debuffLock, 0)] },
-    { kind: 'actionCompleted', run: (_, view) => redirect(view) },
+    { kind: 'actionStarted', run: event => actionLock(event) === debuffLock ? [set(actor, debuffLock, 0)] : [] },
+    { kind: 'actionCompleted', run: (event, view) => {
+      const key = actionLock(event);
+      return key === debuffLock || !counter(view, actor, key) ? redirect(view) : [{ kind: 'clearCounter', entity: actor, key }, ...redirect(view)];
+    } },
     { kind: 'waveStarted', run: (_, view) => [set(actor, debuffLock, 0), ...redirect(view)] },
     { kind: 'turnStarted', run: event => event.actor === actor && limit ? [set(actor, used, 0)] : [] },
     { kind: 'attackEnded', run(event, view) {

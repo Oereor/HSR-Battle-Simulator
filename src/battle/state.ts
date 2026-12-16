@@ -479,6 +479,13 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
         amount: after - before, resource: { key: effect.key, before, after, requested } });
       return;
     }
+    case 'clearCounter': {
+      const entity = entityAt(state, effect.entity);
+      const counters = { ...entity.counters };
+      delete counters[effect.key];
+      putEntity(state, { ...entity, counters });
+      return;
+    }
     case 'counter': {
       const entity = entityAt(state, effect.entity);
       const before = entity.counters[effect.key] ?? 0;

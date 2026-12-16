@@ -245,6 +245,7 @@ export type Effect =
   | { readonly kind: 'pointLimit'; readonly amount: number }
   | { readonly kind: 'energy'; readonly gain?: EnergyGainTrace; readonly entity: string; readonly amount: number; readonly source?: string }
   | { readonly kind: 'fieldResource'; readonly key: string; readonly amount: number; readonly source?: string }
+  | { readonly kind: 'clearCounter'; readonly entity: string; readonly key: string }
   | { readonly kind: 'counter'; readonly entity: string; readonly key: string; readonly amount: number;
       readonly set?: boolean; readonly min?: number; readonly max?: number; readonly resource?: { readonly source?: string } }
   | { readonly kind: 'heal'; readonly source: string; readonly target: string; readonly amount: number;
