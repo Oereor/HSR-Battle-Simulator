@@ -103,7 +103,7 @@ it('跨波时解除可驱散控制，跳过不可解除控制与离场成员，�
   const battle = new BattleRuntime({ ...def, opening: [...def.opening,
     ...['a','c'].map(holder => ({ kind: 'modifier' as const, modifier: {
       id: holder + '/control', key: 'control', name: '控制', holder, source: holder,
-      blocksAction: true, dispellable: holder === 'a',
+      blocksAction: true, ...(holder === 'c' ? { dispellable: false as const } : {}),
     } })),
     { kind: 'depart', entity: 'd', reason: 'leave' },
   ] });

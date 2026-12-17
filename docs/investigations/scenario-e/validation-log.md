@@ -35,3 +35,4 @@ E8.1 恢复 17 项通过。共享部件测试最初在死亡清除修饰符后�
 E8.2 elation、elation-scenario、sparxie、legality 共 34 项通过。E9 frozen 安装成功（pnpm 自身更新检查网络警告），build 通过。verify-scenario --functional 仅支持 C/D，均通过。A/B/E 用 invariants 与 CLI。A/B/C 默认观察缺分支，按历史命令重跑中，D completeWitness。
 E9 旧证据 verify-scenario.mjs --json。A/B --steer-enemies --branches 256，C --branches 271。A incomplete 90 matched、26 localRandomMatch、1 mismatched 小伊卡 129093.24781212742，退出 1，历史差异保留。B/C alternative 分别 31+163、16+82，各一条证据不足，无错配。D 默认运行 completeWitness 283 观察 325 约束，非穷举。
 E10 授盾改动后 pnpm build、typecheck、lint、test 70 文件 644 项、check:architecture 通过。
+ce5fca9 后缓存 Chromium 1243 运行 pnpm test:browser，10/10，53.7 秒。火花互动陷阱可继续或选目标，历史选择信号溢出后打开逐击诊断。E10.1 观测卡 V01–31 已落盘。

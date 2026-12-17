@@ -364,3 +364,28 @@ test('elation-moc · live party, recovery bar and two-wave replay', async ({page
   await page.getByRole('button',{name:'读取回放'}).click();
   await expect(page.locator('.battle-input')).toContainText('战斗胜利');
 });
+
+test('elation-moc · Sparxie internal choice and historical damage inspection', async ({page}) => {
+  const expected = reference('elation-moc');
+  await page.goto('/#battle');
+  await page.getByLabel('场景',{exact:true}).selectOption('elation-moc');
+  await page.getByRole('button',{name:'无秘技'}).click();
+  await page.getByRole('button',{name:'开始战斗'}).click();
+  await page.getByText('推进到输入',{exact:false}).click();
+  for (const input of expected.inputs) {
+    if (input.context.actor === 'sparxie' && input.window?.kind === 'skill') break;
+    if (input.kind !== 'choice') throw new Error('Unexpected opening');
+    await page.locator(`[data-option="${input.selected}"]`).click();
+  }
+  await page.locator('[data-option=skill]').click();
+  await expect(page.locator('[data-option=continue]')).toBeVisible();
+  await expect(page.locator('[data-option=celestial]')).toBeVisible();
+  await expect(page.locator('[data-option=skill]')).toHaveCount(0);
+  await page.locator('[data-option=celestial]').click();
+  await page.locator('[data-tab=history]').click();
+  await page.locator('.battle-row-action').filter({hasText:'信号溢出'}).click();
+  await expect(page.locator('.past')).toContainText('历史检查点');
+  await page.locator('.damage-link').click();
+  await page.locator('.battle-attack-damage button').first().click();
+  await expect(page.locator('.battle-trace-detail')).toBeVisible();
+});
