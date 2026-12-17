@@ -1,3 +1,4 @@
+import elation from './data/elation-moc.json' with { type: 'json' };
 import wave from './data/wave-one.json' with { type: 'json' };
 import memory from './data/remembrance-moc.json' with { type: 'json' };
 import acheron from './data/acheron-moc.json' with { type: 'json' };
@@ -15,12 +16,12 @@ import { coneIsEligible } from './profiles/equipment.js';
 // Only generated records supply coefficients. Keep the catalogue independent of
 // mutable imports used by callers, and never return references to its records.
 type TrustedBuild = PlayerData & { readonly minimumSkillEidolon?: number };
-const originals = structuredClone([...wave.players, ...memory.players, ...breakTeam.players, ...acheron.players]) as TrustedBuild[];
+const originals = structuredClone([...wave.players, ...memory.players, ...breakTeam.players, ...acheron.players, ...elation.players]) as TrustedBuild[];
 const servants = structuredClone(Object.entries(memory.servants).map(([id, data]) => ({
   avatarId: originals.find(p => p.id === id)!.avatarId, data: data as ServantData,
 })));
 servants.push({ avatarId: originals.find(p => p.id === 'hyacine')!.avatarId, data: structuredClone(wave.servant) as ServantData });
-const points: Record<number, string[]> = structuredClone({ ...wavePoints, ...memoryPoints, ...breakPoints, ...acheronPoints });
+const points: Record<number, string[]> = structuredClone({ ...wavePoints, ...memoryPoints, ...breakPoints, ...acheronPoints, ...elation.skillPoints });
 const owner = originals.find(p => p.avatarId === variants.avatarId)!;
 const dragon = originals.find(p => p.id === 'castorice')!;
 const catalogue = structuredClone([...originals,

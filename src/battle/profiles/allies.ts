@@ -15,6 +15,10 @@ import { cyrenePassive, cyreneProfiles, cyreneTechnique } from './allies/cyrene.
 import { evernightEntryParts, evernightProfiles, evernightTechnique } from './allies/evernight.js';
 import { hyacineOpening, hyacinePassive, hyacineProfiles } from './allies/hyacine.js';
 import { sparkleOpening, sparklePassive, sparkleProfile } from './allies/sparkle.js';
+import { silverWolf, silverPassive } from './allies/silver-wolf-lv999.js';
+import { sparxieOpening, sparxieProfile } from './allies/sparxie.js';
+import { pearlProfile, pearlTechnique } from './allies/pearl.js';
+import { aeonAhaProfile } from './allies/aeon-aha.js';
 
 export function requireServant(servant: ServantData | undefined, owner: string): ServantData {
   if (!servant) throw new Error(`缺少忆灵数据 ${owner}`);
@@ -58,4 +62,11 @@ export const profileRegistry = new ProfileRegistry([
     entryParts: (choice, data) => choice.kind === 'technique'
       ? [{ phase: 'enter', priority: -80, steps: cyreneTechnique(data) }] : undefined,
     passive: (data, servant) => cyrenePassive(data, requireServant(servant, data.id)) },
+  { openingRules: {}, avatarId: 1506, form: 0, maxSupportedEidolon: 2, profiles: data => [silverWolf(data)],
+    passive: silverPassive },
+  { openingRules: {}, avatarId: 1501, form: 0, maxSupportedEidolon: 2, profiles: data => [sparxieProfile(data)],
+    technique: sparxieOpening },
+  { openingRules: { target: 'party' }, avatarId: 1503, form: 0, maxSupportedEidolon: 2,
+    profiles: data => [pearlProfile(data)], technique: (data, _servant, target) => pearlTechnique(data, target) },
+  { openingRules: {}, avatarId: 1511, form: 0, maxSupportedEidolon: 2, profiles: data => [aeonAhaProfile(data)] },
 ], verifiedBuild);

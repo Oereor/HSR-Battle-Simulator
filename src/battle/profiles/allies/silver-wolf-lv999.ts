@@ -1,0 +1,145 @@
+import type { PlayerData } from '../../scene-types.js';
+import type { BattleView, Effect, EntityProfile, Hit, Step } from '../../types.js';
+import { certifiedBanger, pointsFor, punchline } from '../elation.js';
+import { buff, counter, entity, living, options, param, rank, skill, trace } from '../queries.js';
+
+const score = 'hidden-score';
+const mode = 'invincible-player';
+const streak = 'box-triggers';
+const enemies = (v: BattleView) => options(v, 'enemy').map(o => o.id);
+const set = (entity: string, key: string, amount: number): Effect => ({ kind:'counter', entity, key, amount, set:true });
+
+export function silverWolf(data: PlayerData): EntityProfile {
+  const actor = data.id;
+  const talent = skill(data,'talent'), ult = skill(data,'ultimate'), enhanced = skill(data,'enhancedBasic');
+  const active = (v: BattleView) => counter(v,actor,mode) > 0;
+  const total = (v: BattleView) => counter(v,actor,score);
+  const tier = (v: BattleView) => v.modifiers.find(m=>m.values?.ascension)?.values?.ascension ?? 0;
+  const cap = (v: BattleView) => param(talent,0) + ([param(talent,1),360,999][tier(v)] ?? 0);
+  const gain = (v: BattleView, amount: number): Effect => ({kind:'counter',entity:actor,key:score,amount,max:cap(v),resource:{source:actor}});
+  const points = (amount: number): Effect => ({kind:'fieldResource',key:punchline,source:actor,amount});
+  const extra = (): Effect => ({ kind:'enqueue',request:{kind:'extra',actor,label:'是机制，不是BUG',acrossWave:'retain'} });
+  const bonus = (v: BattleView, targets: string[]): Hit[] => certifiedBanger(v,actor) ? [
+    {targets,elation:{skillMultiplier:param(talent,2),effectivePunchline:certifiedBanger(v,actor)}}] : [];
+
+  function box(fixed?: number): Step {
+    return {kind:'compute',run(v) {
+      const targets = enemies(v);
+      if (!targets.length) return [];
+      const last = counter(v,actor,'last-box');
+      const weight = (n:number, base:number) => last === n ? 0.01 * base : base;
+      const p = v.points <= 1 ? 10 : v.points >= v.pointLimit ? 0.001 : v.points >= 4 ? 0.1 : 1;
+      const h = total(v) < param(talent,0) ? 10 : total(v) >= cap(v) ? 0.001 : total(v) >= 2*param(talent,0) ? 0.1 : 1;
+      const label = '头号补给盲盒';
+      return [set(actor,'box-damage',0), {kind:'attack',attack:{actor,label,element:data.element,category:'extra',damageKind:'additional',
+        hits:[{targets,elation:{skillMultiplier:param(ult,2)/targets.length,effectivePunchline:fixed ?? certifiedBanger(v,actor)}}]}},
+      {kind:'choose',input:'random',label,options:()=>['超超超大剑','爆爆爆炸蛋','怪怪怪味豆'].map((name,i)=>({
+        id:String(i+1),label:name,weight:weight(i+1,[1,p,h][i]!)})),
+        select(id,current) {
+          const target = living(current,'enemy').filter(e=>enemies(current).includes(e.definition.id)).sort((a,b)=>b.hp-a.hp)[0];
+          const result: Step[] = [set(actor,'last-box',Number(id))];
+          if (id==='1' && target) result.push({kind:'attack',attack:{actor,label:'超超超大剑',element:data.element,category:'extra',
+            trueDamage:true,damageKind:'additional',hits:[{targets:[target.definition.id],crit:false,flat:counter(current,actor,'box-damage')*param(ult,4)}]}});
+          if (id==='2') result.push({kind:'points',actor,amount:param(ult,6)});
+          if (id==='3') result.push(points(param(ult,5)));
+          return result;
+        }}];
+    }};
+  }
+
+  function salvo(start: number): Step {
+    return {kind:'compute',run(v) {
+      const targets = enemies(v);
+      if (!targets.length) return [{kind:'enqueue',request:{kind:'extra',actor,label:'狼尊时刻·续射',
+        acrossWave:'retain',eligible:next=>enemies(next).length>0,steps:[salvo(start)]}}];
+      const count = param(enhanced,2), boxes = param(enhanced,4);
+      const size = Math.floor(count/(boxes+1));
+      const end = Math.min(count,start+size);
+      const echo = certifiedBanger(v,actor);
+      const make = (ratio:number) => echo ? {elation:{skillMultiplier:ratio,effectivePunchline:echo}} :
+        {scaling:{stat:'atk' as const,ratio}};
+      const hits: Hit[] = start === count ? [{targets,...make(param(enhanced,3)/targets.length)}] :
+        Array.from({length:end-start},(_,i)=>({targets:[],randomTarget:{label:'狼尊时刻 '+(start+i+1),options:next=>options(next,'enemy')},
+          toughness:(enhanced.toughness?.[0] ?? 0)/count,...make(param(enhanced,0)/count)}));
+      const steps:Step[] = [{kind:'attack',attack:{actor,label:enhanced.name!,category:'basic',element:data.element,hits}}];
+      if (start < count) {
+        if (end < count) steps.push(box());
+        steps.push(salvo(end));
+      } else steps.push({kind:'compute',run(next) {
+        const remaining = counter(next,actor,mode)-1;
+        return remaining > 0 ? [set(actor,mode,remaining)] : [set(actor,mode,0),
+          set(actor,score,data.eidolon ? Math.floor(total(next)*rank(data,'150601',0)) : 0),
+          {kind:'removeModifier',id:next.modifiers.find(m=>m.key===mode && m.holder===actor)!.id,reason:'completed'}];
+      }});
+      return steps;
+    }};
+  }
+
+  return {id:actor, listeners:()=>[
+    {kind:'resourceChanged',run(e,v) {
+      if (e.resource?.key===punchline && (e.amount??0)>0) return [gain(v,e.amount!)];
+      if (e.resource?.key!==score || e.target!==actor) return [];
+      const rate = param(talent,3);
+      const old = v.modifiers.find(m=>m.key===score && m.holder===actor)?.values?.crit ?? 0;
+      const crit = Math.min(total(v)*rate,Math.max(0,1-v.stat(actor,'crit_rate')+old));
+      const effects:Effect[] = [buff(v,actor,score,'隐藏分',actor,[{stat:'crit_rate',amount:crit},
+        {stat:'crit_dmg',amount:Math.max(0,total(v)-crit/rate)*param(talent,5)}],{values:{crit},stacks:total(v)})];
+      if (data.eidolon>=2 && active(v)) {
+        const threshold = rank(data,'150602',0);
+        const n = Math.floor(total(v)/threshold)-Math.floor(e.resource.before/threshold);
+        if (n>0) effects.push({kind:'counter',entity:actor,key:mode,amount:n},...Array.from({length:n},extra));
+      }
+      return effects;
+    }},
+    {kind:'pointsSpent',run(e,v) {
+      if (!active(v) || !certifiedBanger(v,actor)) return [];
+      return Array.from({length:e.amount??0},():Effect=>({kind:'enqueue',request:{actor,label:'头号补给盲盒',kind:'ability',
+        acrossWave:'retain',steps:[{kind:'chance',label:'补给',probability:next=>param(ult,3)**counter(next,actor,streak),
+          success:()=>[{kind:'counter',entity:actor,key:streak,amount:1},box()]}]}}));
+    }},
+    {kind:'modifierAdded',run(e,v) {
+      return e.target===actor && e.modifier?.key==='elation/echo' && tier(v) ?
+        [gain(v,Math.floor((e.modifier.stacks??0)*tier(v)*0.2))] : [];
+    }},
+  ],
+  afterDamage(detail,a) { return a.actor===actor && a.label==='头号补给盲盒'
+    ? [{kind:'counter',entity:actor,key:'box-damage',amount:detail.result.damage}] : []; },
+  hit({attack,target},v) {
+    if (!active(v)) return {};
+    return { ...(data.eidolon && entity(v,target)?.definition.team==='enemy' ? {vulnerabilities:rank(data,'150601',1)} : {}),
+      ...(attack.actor===actor && attack.category==='basic' ? {original:[Math.min(param(enhanced,6),Math.floor(total(v)/param(enhanced,5)))*param(enhanced,7)]} : {}) };
+  },
+  skills:[
+    {id:'basic',name:skill(data,'basic').name!,category:'basic',legal:v=>!active(v),targets:v=>options(v,'enemy'),
+      plan:(v,_,target)=>[{kind:'attack',attack:{actor,label:skill(data,'basic').name!,category:'basic',element:data.element,
+        hits:[{targets:[target!],scaling:{stat:'atk',ratio:param(skill(data,'basic'),0)},toughness:30},...bonus(v,[target!])]}},{kind:'points',actor,amount:1}]},
+    {id:'skill',name:skill(data,'skill').name!,category:'skill',legal:v=>!active(v)&&v.points>0,
+      pay:()=>[{kind:'points',actor,amount:-1}],plan:v=>[points(param(skill(data,'skill'),1)),{kind:'attack',attack:{actor,
+        label:skill(data,'skill').name!,category:'skill',element:data.element,hits:[{targets:enemies(v),scaling:{stat:'atk',ratio:param(skill(data,'skill'),0)},
+          toughness:skill(data,'skill').toughness![1]!},...bonus(v,enemies(v))]}}]},
+    {id:'ultimate',name:ult.name!,category:'ultimate',legal:v=>!active(v)&&total(v)>=param(ult,0),
+      targets:()=>[{id:actor,label:data.name}],plan(v) {
+        const n = data.eidolon>=2 ? Math.floor(total(v)/rank(data,'150602',0)) : 0;
+        return [set(actor,mode,param(talent,4)+n),set(actor,streak,0),
+          {kind:'modifier',modifier:{id:mode+'/'+v.revision,key:mode,holder:actor,source:actor,name:'无敌玩家',immuneToControl:true}},
+          gain(v,trace(data,'1506103',0)),{kind:'advanceBatch',targets:[{entity:actor,ratio:1}]},...Array.from({length:n},extra)];
+      }},
+    {id:'enhancedBasic',name:enhanced.name!,category:'basic',legal:active,plan:()=>[salvo(0)]},
+    {id:'elation',name:skill(data,'elation').name!,category:'elation',insertOnly:true,plan(v,_,__,progress) {
+      const p=pointsFor(v,progress), row=skill(data,'enhancedElation');
+      const steps:Step[]=active(v)?[set(actor,streak,0),{kind:'attack',attack:{actor,label:row.name!,category:'elation',element:data.element,
+        hits:Array.from({length:param(row,1)},()=>({targets:[],toughness:row.toughness![0]!,randomTarget:{label:row.name!,options:next=>options(next,'enemy')},
+          elation:{skillMultiplier:param(row,0),effectivePunchline:p}}))}}]:[gain(v,param(skill(data,'elation'),0))];
+      for (const i of [0,1]) if (p>=trace(data,'1506102',i)) steps.push(gain(v,trace(data,'1506102',i+2)));
+      return steps;
+    }},
+    {id:'technique',name:skill(data,'technique').name!,category:'technique',insertOnly:true,plan:()=>[box(param(skill(data,'technique'),0))]},
+  ]};
+}
+
+export function silverPassive(data:PlayerData):Step[] {
+  const actor=data.id, key='1506101';
+  return [{kind:'compute',run:v=>[buff(v,actor,key,'假结局速通攻略',actor,[],{live:[{id:key,source:{instanceId:key,effectId:key},
+    target:{entity:actor,stat:'elation_dmg'},stage:'afterConversion',reads:[{entity:actor,stat:'spd',view:'effective'}],
+    evaluate:([spd])=>spd!<trace(data,key,0)?0:trace(data,key,1)+Math.min(trace(data,key,4),Math.floor(spd!-trace(data,key,0)))*trace(data,key,3)}]})]}];
+}
