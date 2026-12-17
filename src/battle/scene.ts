@@ -13,6 +13,7 @@ import waveOne from './data/wave-one.json' with { type: 'json' };
 import remembranceMoc from './data/remembrance-moc.json' with { type: 'json' };
 import elationMoc from './data/elation-moc.json' with { type: 'json' };
 import { profileRegistry } from './profiles/allies.js';
+import { pearlCaps } from './profiles/allies/pearl.js';
 import { elationWaveOne } from './profiles/elation-enemies.js';
 import { elationOpening, neutralProfile, type Performer } from './profiles/elation.js';
 import { pamKingWave } from './profiles/pam-king.js';
@@ -169,6 +170,7 @@ function elationScenario(input: OpeningConfiguration): BattleDefinition {
   const bossWave = pamKingWave(boss, nanny, elation.pamEvents);
   const priority: Readonly<Record<number, number>> = { 1503: 104, 1501: 144, 1506: 999, 1511: Number.MAX_SAFE_INTEGER };
   const performers: Performer[] = elation.players.map(player => ({ actor: player.id, skill: 'elation',
+    ...(player.avatarId === 1503 ? { permanentCap: pearlCaps(player) } : {}),
     priority: priority[player.avatarId] ?? player.slot, ...(player.avatarId === 1511 ? { last: true } : {}) }));
   const field = createBreakTurbulence(elation.turbulence,
     elation.waves.flatMap(w => [...w.enemies, ...w.summons]), neutralProfile(performers));

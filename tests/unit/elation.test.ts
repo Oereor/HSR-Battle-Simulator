@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { BattleState } from '../../src/battle/state.js';
+import { permanentEcho } from '../../src/battle/profiles/elation.js';
+import { pearlCaps } from '../../src/battle/profiles/allies/pearl.js';
+import data from '../../src/battle/data/elation-moc.json' with { type: 'json' };
+import type { PlayerData } from '../../src/battle/scene-types.js';
 import { elationOpening, instant, neutralProfile, pointsFor, punchline, rankedSpeed } from '../../src/battle/profiles/elation.js';
 import type { BattleDefinition, EntityDefinition, EntityProfile, Step } from '../../src/battle/types.js';
 
@@ -61,6 +65,21 @@ it('fixed instant uses its own points and preserves gains', () => {
   expect(state.status,state.diagnostic).toBe('waiting');
   expect(state.entities.slice(0,4).map(e=>e.counters.read)).toEqual([20,20,20,20]);
   expect(state.fieldResources?.[punchline]).toBe(65);
+});
+
+it.each([[0,50],[1,75],[2,75]] as const)('isolates permanent echo at ascension %i', (ascension, cap) => {
+  const limits = pearlCaps(data.players.find(p => p.id === 'pearl') as PlayerData);
+  const state = new BattleState(scenario());
+  state.effects('temporary', [{ kind: 'modifier', modifier: { id: 'temp', name: 'temp', key: 'elation/echo',
+    source: 'b', holder: 'a', stacks: 60, values: { ascension } } }]);
+  const add = (amount: number) => {
+    state.effects('echo', [permanentEcho(state.view(), 'a', amount, limits)]);
+    return state.view().modifiers.find(m => m.id === 'elation/echo/a/permanent')?.stacks;
+  };
+  expect(add(20)).toBe(20);
+  expect(add(100)).toBe(cap);
+  expect(add(-5)).toBe(cap - 5);
+  expect(state.view().modifiers.find(m => m.id === 'temp')?.stacks).toBe(60);
 });
 
 it('reorders live speeds without changing AG', () => {

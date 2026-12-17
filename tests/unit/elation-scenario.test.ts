@@ -30,5 +30,10 @@ it('opens with one shared Aha action-bar actor and the team minimum punchline', 
   expect(state.diagnostic).toBeUndefined();
   expect(state.entities.filter(entity => entity.definition.id === 'aha')).toHaveLength(1);
   expect(state.fieldResources?.[punchline]).toBe(1);
+  const pearl = state.modifiers.filter(m => m.holder === 'pearl' && m.key === 'elation/echo');
+  expect(pearl).toHaveLength(1);
+  expect(pearl[0]?.id).toBe('elation/echo/pearl/permanent');
+  expect(pearl[0]?.lifetime).toBeUndefined();
+  expect(pearl[0]?.stacks).toBeGreaterThanOrEqual(20);
   expect(state.window).toBeDefined();
 });

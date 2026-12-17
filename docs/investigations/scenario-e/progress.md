@@ -34,3 +34,5 @@ E6.2/E9.1 首次默认种子功能路径第 48 个输入后缺 alloy-nanny Profi
 - 当前 HEAD 仍为 `9c1e63b`，分支 main ahead 2，无新增 commit、无 push。工作区除原有 Scenario E 改动外新增 `src/battle/scene.ts`、`tests/integration/invariants.test.ts`、`tests/unit/elation-scenario.test.ts` 及相关 ELA-D014/015 文档。保留所有修改。
 
 2026-12-17 已恢复。main 代码检查点 95932d0，未 push。4321c02 第一波、ad3d0f8 帕姆王、95932d0 共享阿哈和双波集成。旧三项失败已修复。默认种子 84 次合法输入到第二波第二阶段胜利，序列化重放一致，终局拒绝额外输入。仅功能验证。
+
+E5.3 真珠开场、阿哈时刻、技能与抵御共用永久池，按 150304 / 150329 配置读取上限，临时层隔离。抵御零头及超额抵御仍待核实。

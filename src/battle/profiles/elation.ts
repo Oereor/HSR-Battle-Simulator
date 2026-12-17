@@ -12,7 +12,7 @@ export interface Performer {
   readonly skill: string;
   readonly priority: number;
   readonly last?: boolean;
-  readonly permanentCap?: number;
+  readonly permanentCap?: Readonly<Record<number, number>>;
 }
 
 export function rankedSpeed(values: readonly number[]): number {
@@ -34,15 +34,25 @@ export function pointsFor(view: BattleView, progress?: CompoundProgress): number
     m.key === 'elation/temporary' ? n + (m.stacks ?? 0) : n, 0);
 }
 
+export function permanentEcho(view: BattleView, holder: string, amount: number,
+  limits: Readonly<Record<number, number>>): Effect {
+  const level = view.modifiers.find(m => m.values?.ascension)?.values?.ascension ?? 0;
+  const cap = limits[level] ?? limits[0];
+  if (cap === undefined) throw new Error('Missing permanent echo cap');
+  const id = echo + '/' + holder + '/permanent';
+  const previous = view.modifiers.find(m => m.id === id)?.stacks ?? 0;
+  return { kind: 'modifier', modifier: { id, source: neutral, holder, key: echo, name: '好活当赏',
+    stacks: Math.min(cap, Math.max(0, previous + amount)) } };
+}
+
 function award(view: BattleView, members: readonly Performer[], recipients: readonly string[], points: number, id: string): Effect[] {
   return cast(view).flatMap(({ definition: { id: holder } }): Effect[] => {
     if (!recipients.includes(holder) || !points) return [];
     const limit = members.find(m => m.actor === holder)?.permanentCap;
-    const cap = limit && view.modifiers.some(m => m.values?.ascension) ? 75 : limit;
+    if (limit) return [permanentEcho(view, holder, points, limit)];
     return [{ kind: 'modifier', modifier: {
-      id: echo + '/' + holder + '/' + (cap ? 'permanent' : id), key: echo, holder, source: neutral,
-      name: '好活当赏', stacks: cap ? Math.min(cap, certifiedBanger(view, holder) + points) : points,
-      ...(cap ? {} : { lifetime: { entity: holder, turns: 2 } }),
+      id: echo + '/' + holder + '/' + id, key: echo, holder, source: neutral,
+      name: '好活当赏', stacks: points, lifetime: { entity: holder, turns: 2 },
     } }];
   });
 }

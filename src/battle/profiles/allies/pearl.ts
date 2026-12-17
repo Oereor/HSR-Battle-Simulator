@@ -2,7 +2,7 @@ import { energyGain } from '../../energy.js';
 import { inputFingerprint } from '../../replay-identity.js';
 import type { PlayerData, SkillData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Step } from '../../types.js';
-import { certifiedBanger, neutral, punchline } from '../elation.js';
+import { certifiedBanger, permanentEcho, punchline } from '../elation.js';
 import { activeTrace, buff, counter, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from '../queries.js';
 import { attack, basic, grantEnergy } from '../skill-steps.js';
 
@@ -23,12 +23,13 @@ function ascended(v: BattleView, data: Build) {
   return level ? data.ascension?.find(row => row.level === level) : undefined;
 }
 
+export function pearlCaps(data: Build): Readonly<Record<number, number>> {
+  return { 0: param(skill(data, 'talent'), 2),
+    ...Object.fromEntries((data.ascension ?? []).map(row => [row.level, param(row, 0)])) };
+}
+
 function award(v: BattleView, data: Build, amount: number): Effect {
-  const holder = data.id;
-  const raised = ascended(v, data);
-  const cap = raised ? param(raised, 0) : param(skill(data, 'talent'), 2);
-  return { kind: 'modifier', modifier: { id: echo + '/' + holder + '/permanent', source: neutral, holder,
-    key: echo, name: '好活当赏', stacks: Math.min(cap, Math.max(0, certifiedBanger(v, holder) + amount)) } };
+  return permanentEcho(v, data.id, amount, pearlCaps(data));
 }
 
 function learn(v: BattleView, data: Build, target: string, stacks: number): Effect[] {
