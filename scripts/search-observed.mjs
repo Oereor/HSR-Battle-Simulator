@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { readFile, writeFile, rename } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { actionDamageEntry, BattleRuntime, createScenarioDefinition } from '../dist/headless/index.js';
 import { recordedOpening } from './recorded-opening.mjs';
-
-const read = async file => JSON.parse(await readFile(file, 'utf8'));
-const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+import { digest, read, saveCheckpoint } from './search-checkpoint.mjs';
 const sorted = values => values.toSorted((a, b) => a - b);
 const matches = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -184,8 +181,7 @@ export async function search(scenario, values) {
   }
   const save = async () => {
     if (!resume) return;
-    await writeFile(resume + '.tmp', JSON.stringify(data));
-    await rename(resume + '.tmp', resume);
+    await saveCheckpoint(resume, data);
   };
   for (let trial = 0; trial < budget && (input ? trial === 0 : data.frontier.length) && !data.solution; trial++) {
     const path = input ? [] : data.frontier.pop();
