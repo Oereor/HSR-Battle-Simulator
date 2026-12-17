@@ -16,6 +16,7 @@ import { profileRegistry } from './profiles/allies.js';
 import { pearlCaps } from './profiles/allies/pearl.js';
 import { elationWaveOne } from './profiles/elation-enemies.js';
 import { elationOpening, neutralProfile, type Performer } from './profiles/elation.js';
+import { gluttony } from './profiles/gluttony.js';
 import { pamKingWave } from './profiles/pam-king.js';
 import { mocTurbulence, mocTurbulenceProfiles, turbulenceOpening, type MocAhaData } from './profiles/moc-turbulence.js';
 import { createEnemyProfiles, enemyDefinition } from './profiles/enemies.js';
@@ -161,15 +162,13 @@ function seasonScenario(id: 'break-moc' | 'acheron-moc', input: OpeningConfigura
   });
 }
 
-// StageMonsterInvasionParam 3, see ELA-D018. Only applied to the designated stage target.
-const invasion = { threshold: 1 - 0.6, normal: 1, elation: 3 };
-
 function elationScenario(input: OpeningConfiguration): BattleDefinition {
   const [first, second] = elation.waves;
   const boss = second.enemies[0];
   const nanny = second.summons[0];
   if (!boss || !nanny) throw new Error('场景缺少帕姆王或合金保姆数据');
   const firstWave = elationWaveOne(first.enemies, first.summons);
+  const invasion = gluttony(boss.id, 3);
   const bossWave = pamKingWave(boss, nanny, elation.pamEvents);
   const priority: Readonly<Record<number, number>> = { 1503: 104, 1501: 144, 1506: 999, 1511: Number.MAX_SAFE_INTEGER };
   const performers: Performer[] = elation.players.map(player => ({ actor: player.id, skill: 'elation',
@@ -189,8 +188,7 @@ function elationScenario(input: OpeningConfiguration): BattleDefinition {
     fieldListeners: field.listeners,
     fieldOpening: [...elationOpening(performers, 94), ...field.opening],
     nextWaves: [{ entities: bossWave.entities, opening: [...bossWave.opening,
-      { kind: 'modifier', modifier: { id: 'invasion/' + boss.id, key: 'gluttony', name: '贪饕污染 Lv.3',
-        source: boss.id, holder: boss.id, dispellable: false, repeatRecovery: invasion } }] }],
+      { kind: 'modifier', modifier: invasion }] }],
   });
 }
 

@@ -1,3 +1,4 @@
+import { damageCredit } from './recovery.js';
 import { calculateSuperBreakDamage } from '../damage/special.js';
 import type { BreakDamageHookContext, Conversion, SuperBreakDamageTrace, ToughnessRecord } from './types.js';
 import { isBroken } from './toughness.js';
@@ -121,10 +122,12 @@ function breakTerms(view: BattleView, profiles: ReadonlyMap<string, EntityProfil
 function commitDamage(state: BattleState, id: string, actor: string, target: string, damage: number,
   deferDefeat: boolean, attack?: string) {
   const attackView = attack ? state.view() : undefined;
-  return state.commit(id, (draft, publish) => {
-    publish({ kind: 'damage', actor, target, damageId: id, amount: damage, ...(attack ? { attack } : {}) });
+  const credit = damageCredit(state.current().modifiers.values(), entityAt(state.current(), target), damage, false);
+  const facts = state.commit(id, (draft, publish) => {
+    publish({ kind: 'damage', actor, target, damageId: id, amount: credit.creditedDamage ?? damage, ...(attack ? { attack } : {}) });
     applyAttackDamage(draft, target, damage, actor, publish, deferDefeat, attackView, attack);
   });
+  return { facts, credit };
 }
 
 export interface ConversionBatch {
@@ -155,10 +158,10 @@ export function resolveConversion(state: BattleState, profiles: ReadonlyMap<stri
     superBreakBoosts: damageTerms(superBoost.value, ...adjustments.map(term => term.superBreakBoost)),
     toughness: coefficient === 'settlement' ? toughnessState(defender) : first.brokenBefore ? 'broken' : 'unbroken',
   });
-  const facts = commitDamage(state, id, actor, target, result.damage, deferDefeat, attack);
+  const { facts, credit } = commitDamage(state, id, actor, target, result.damage, deferDefeat, attack);
   const detail: SuperBreakDamageTrace = {
     id, kind: 'super-break', attack, provider, conversion: conversion.id, scope, coefficient, records,
-    actor, target, reads: [effect, boost, superBoost, defense], result,
+    actor, target, ...credit, reads: [effect, boost, superBoost, defense], result,
     hpBefore: defender.hp, hpAfter: entityAt(state.current(), target).hp,
     toughnessBefore: defender.toughness, toughnessAfter: defender.toughness,
   };
@@ -193,11 +196,11 @@ export function resolveBreak(
     original: damageTerms(...adjustments.flatMap(term => term.original ?? [])),
   };
   const result = calculateBreakDamage(request);
-  const facts = commitDamage(state, id, actor, target, result.damage, deferDefeat, modifier ? undefined : origin.attack);
+  const { facts, credit } = commitDamage(state, id, actor, target, result.damage, deferDefeat, modifier ? undefined : origin.attack);
   return {
     detail: {
       id, kind: 'break', origin, ...(modifier ? { modifier: modifier.id } : {}),
-      actor, target, reads: [defense], result,
+      actor, target, ...credit, reads: [defense], result,
       hpBefore: defender.hp, hpAfter: entityAt(state.current(), target).hp,
       toughnessBefore: defender.toughness, toughnessAfter: defender.toughness,
     }, facts,

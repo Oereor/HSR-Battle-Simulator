@@ -115,7 +115,8 @@ export interface Modifier {
   /** Last-phase rescue at the attack boundary. Once active, convert damage into additional HP loss. */
   readonly repeatRecovery?: {
     readonly threshold: number; readonly normal: number; readonly elation: number;
-    readonly active?: boolean; readonly pendingAttack?: string;
+    readonly single: number; readonly multiple: number; readonly interrupt: boolean;
+    readonly originalMaxHp?: number; readonly pendingAttack?: string;
   };
   readonly hpShield?: number;
   readonly damageTaken?: TargetDamageAdjustment;
@@ -635,6 +636,8 @@ interface DamageIdentity {
   readonly actor: string;
   readonly target: string;
   readonly reads: readonly StatBreakdown[];
+  /** Damage credited after an optional life-bar cap. Formula output remains in result. */
+  readonly creditedDamage?: number;
   readonly hpBefore: number;
   readonly hpAfter: number;
   readonly toughnessBefore: number;

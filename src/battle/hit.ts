@@ -1,3 +1,4 @@
+import { damageCredit } from './recovery.js';
 import { energyGain } from './energy.js';
 import { applyToughness, planToughness } from './toughness.js';
 import { calculateElationDamage } from '../damage/special.js';
@@ -116,9 +117,10 @@ export function resolveHit(
     attackerLevel: attacker.definition.level, defense: { base: 0 }, resistance: { base: 0 }, toughness: 'none',
   } : request) };
   const { result } = calculation;
+  const credit = damageCredit(view.modifiers, defender, result.damage, !!hit.elation);
   const facts = state.commit(damageId, (draft, publish) => {
     const event: FactInput = {
-      kind: 'damage', actor: attack.actor, target, category: attack.damageCategory ?? attack.category, amount: result.damage, damageId, attack: attackId,
+      kind: 'damage', actor: attack.actor, target, category: attack.damageCategory ?? attack.category, amount: credit.creditedDamage ?? result.damage, damageId, attack: attackId,
     };
     publish(event);
     applyAttackDamage(draft, target, result.damage, attack.actor, publish, settlement === 'deferred',
@@ -137,7 +139,7 @@ export function resolveHit(
   return {
     facts, detail: {
       ...(attack.estimate ? { estimate: attack.estimate } : {}),
-      id: damageId, ...calculation, attack: attackId, hit: hitNumber, actor: attack.actor, target, reads,
+      id: damageId, ...credit, ...calculation, attack: attackId, hit: hitNumber, actor: attack.actor, target, reads,
       ...(settlement === 'pendingDefeat' ? { targetPendingDefeat: true } : {}),
       hpBefore: defender.hp, hpAfter: updated.hp,
       toughnessBefore: toughness.before, toughnessAfter: updated.toughness,

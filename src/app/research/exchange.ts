@@ -48,7 +48,8 @@ export function observation(
   let simulated: number | undefined;
   if (metric === 'cut') {
     if (event?.kind === 'damage') {
-      simulated = (event.detail as BattleDamageTrace).result.damage;
+      const hit = event.detail as BattleDamageTrace;
+      simulated = hit.creditedDamage ?? hit.result.damage;
       subject = event.label;
     }
   } else if (metric === 'av' || metric === 'points') {

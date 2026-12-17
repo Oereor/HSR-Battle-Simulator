@@ -53,7 +53,7 @@
               <tr>
                 <td><button onclick={() => showTrace(hit.sequence)}>#{hit.sequence} · {hitLabel(hit.detail)}</button></td>
                 <td title={hit.detail.target}>{model.name(hit.detail.target)}</td>
-                <td title={String(hit.detail.result.damage)}>{format(hit.detail.result.damage)}</td>
+                <td title={String(hit.detail.creditedDamage ?? hit.detail.result.damage)}>{format(hit.detail.creditedDamage ?? hit.detail.result.damage)}</td>
               </tr>
             {/each}
           </tbody>

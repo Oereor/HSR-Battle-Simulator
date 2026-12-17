@@ -45,3 +45,6 @@ E6.3 verified 功能检查点，pnpm test 70 文件 631 项，包含五场景与
 b3b5afd E6.3。E7.3 in-progress，Inspection 展示阈值与灰血，使用浏览器验证 87 次选择。
 E7.3 implemented 初版，CLI --auto 种子 1 路径为 86 次（与 87 步 fixture 独立）。启动类型、构建及浏览器。
 E6.3b in-progress 维护者提供 BWiki 2026-12-08 详细数值机制。优先核对独立血条、溢出与等级。保留 E7.3 进行中改动。
+E6.3b implemented 独立等级工厂、按阶段重建 HP、I 立即/II–III 锁血、分离理论与统计。开始专项复测。
+E6.3b 12/12 含实际 Runtime 多段、无首杀能量及截断统计。E8/E9 in-progress 启动工程验证。
+b291700 E7.3 双波基本展示 verified。E6.3b verified，见 D019 及 validation-log。

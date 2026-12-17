@@ -23,3 +23,14 @@ ELA-D017 维护者提供无星神★阿哈的三张截图。图一条内 x≈132
 Observed · BattleEventAbility_ChallengePeakBattle.json:28078–28160 的 DNILHDGHLGL、IJJGPIPMNAE 目标是 ParamEntity（新生怪物），读取索引 0–4。没有显式读取 MazeBuff.ParamList 的指令。此前把能力选择与五个实参来源等同的结论撤回。MDF_Param3/4 对应哈希 1985997378/1582712851。
 Inferred · 对照 Audit 05-context-expression/hash-probe.md，OnHPChange 先以 CurrentHP 减负 DamageData 还原受击前 H。AQAAAAEBAwECBAEDAQIEAAEBAgIFEAIR 的两个分支分别为 -DamageData × r 和 H × r / (1+r)，末尾 10 02 11 结合溢出裁定解释为二者取小。AQABAQAAAQIQAgUR 为该值除以 max(1,MaxHP)。故普通等量、标记 40% 同时支持 InvasionID 3 的 P3=1、1-P1=.4，候选欢愉 P4=3 为额外流失（三倍灰血、总计四倍），不是实测倍率。MazeBuff 的 .5 与 .65 均不符。P2/P5 治疗公式尚待证，复活按 D016 封顶。
 Observed · Avatar_Nihilux_10_Ability.json:5203 Nihilux_CalcCurrentDamageConvertDirtyHPRatio 要求伤害、持有者存活或濒死、实际攻击者 TeamLight、排除 BattleEvent。OnBeforeMortallyWonded 通过 External 传值，OnHPChange 单独增加 Property。按 1511601 已解锁参数 25% 原伤实际损失、跨阶段最多 10%，不对内部流失递归，叠加精确截断仍待证。
+
+## ELA-D019 · 2026-12-17 BWiki 交叉核对
+已读 [详细数值机制，oldid 108845](https://wiki.biligame.com/sr/index.php?title=贪饕污染&oldid=108845)。社区例 100 万余量受 500 万时，II 普通为 50+50 万，III 欢愉为 25+75 万。灰血同步流失不计伤害，暂时离场仅为作者猜测。I 首次立即回复不中断，II/III 锁血中断，均无击杀。与 957e082a ExcelOutput/StageMonsterInvasionParam.json 逐行一致：
+|等级|P1 压制线|P2 单阶段|P3 普通|P4 欢愉|P5 多阶段|
+|---|---|---|---|---|---|
+|I|40%|20%|1|1|40%|
+|II|40%|40%|1|1|72%|
+|III|60%|80%|1|3|144%|
+
+GlobalModifier_Common_Gluttony.json:16926–17115 先取 P2，多阶段改 P5，读取 BaseHP、HPDelta、HPConvert，按比例调整后 HealByTargetMaxHP(1)。D016 的 100% 指新条。此前 b3b5afd 复用了旧上限，应修正。D018 的两个 min 分支与两例一致。Wiki 写“超过”，维护者 D016 含等号，需核查边界。
+原生 17151、17709 的 MDF_Param1 LessEqual 确认等号停止复活，优先于社区“超过”措辞。

@@ -120,7 +120,7 @@ function inspectModifier(modifier: Modifier, attributes: readonly InspectedAttri
   };
 }
 
-import { recoverableHp } from './state.js';
+import { canRecover, recoverableHp } from './recovery.js';
 
 export function projectEntityInspection(view: BattleView, entity: EntityState,
   profiles: ReadonlyMap<string, EntityProfile>): EntityInspection {
@@ -155,8 +155,8 @@ export function projectEntityInspection(view: BattleView, entity: EntityState,
       }
     }
   }
-  const rule = view.modifiers.find(m => m.holder === id && m.repeatRecovery?.active)?.repeatRecovery;
+  const rule = view.modifiers.find(m => m.holder === id && m.repeatRecovery?.originalMaxHp !== undefined)?.repeatRecovery;
   return { revision: view.revision, entity, attributes,
-    ...(rule ? { recoveryMarker: { ratio: rule.threshold, available: cap > entity.maxHp * rule.threshold + 1e-8 } } : {}),
+    ...(rule ? { recoveryMarker: { ratio: rule.threshold, available: canRecover(cap, entity.maxHp, rule.threshold) } } : {}),
     effects: [...effects.values()], resources };
 }

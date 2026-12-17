@@ -1,3 +1,5 @@
+import { canRecover, recoverableHp, splitLoss } from './recovery.js';
+export { recoverableHp } from './recovery.js';
 import { allocatePayment } from './payment.js';
 import { awaitingPhase, nextPhaseHp } from './phase.js';
 import { evaluateStats } from '../stat/evaluate.js';
@@ -133,14 +135,6 @@ export function removeModifier(state: State, id: string, reason: string, publish
   }
 }
 
-export function recoverableHp(modifiers: Iterable<Modifier>, entity: EntityState): number {
-  let blocked = 0;
-  for (const modifier of modifiers) {
-    if (modifier.holder === entity.definition.id) blocked += modifier.hpRecoveryBlockedRatio ?? 0;
-  }
-  return Math.min(entity.maxHp, Math.max(1, entity.maxHp * (1 - blocked)));
-}
-
 export function changeHp(state: State, id: string, amount: number, source: string, publish: Publish,
   kind: HpChange['kind'] = 'damage', requested = amount, consumeShield = kind === 'damage' || kind === 'fixedDamage',
   deferDefeat = false, excludeFromTotal = false, includeOverkill = false, attack?: string, elation = false): number {
@@ -175,13 +169,13 @@ export function changeHp(state: State, id: string, amount: number, source: strin
       if (m.repeatRecovery && nextPhaseHp(entity) === undefined) rescue = m;
     }
     const conversion = rescue?.repeatRecovery;
-    if (rescue && conversion?.active) {
+    if (rescue && conversion?.originalMaxHp !== undefined) {
       const ratio = elation ? conversion.elation : conversion.normal;
       // Cap both portions proportionally. Overkill never enters the next bar.
       const available = entity.hp - floor;
-      const lethal = entity.hp - hp >= available / (1 + ratio);
-      converted = (lethal ? available / (1 + ratio) : entity.hp - hp) * ratio;
-      hp = lethal ? floor : hp - converted;
+      const loss = splitLoss(entity.hp - hp, available, ratio);
+      converted = loss.converted;
+      hp = loss.depleted ? floor : hp - converted;
       blockRecovery(state, rescue, converted / entity.maxHp, publish);
     }
     for (const m of state.modifiers.values()) {
@@ -207,18 +201,19 @@ export function changeHp(state: State, id: string, amount: number, source: strin
     ...(absorbed > 0 ? { absorbed } : {}),
     ...(kind === 'healing' ? { overflow: requested - change } : {}) };
   if (kind === 'fixedDamage' && absorbed - change > 0) {
-    publish({ kind: 'fixedDamage', ...(excludeFromTotal ? { excludeFromTotal } : {}), actor: source, target: id, amount: includeOverkill ? -requested : absorbed - change - converted, hp: hpDetail });
+    publish({ kind: 'fixedDamage', ...(excludeFromTotal ? { excludeFromTotal } : {}), actor: source, target: id, amount: includeOverkill && !converted ? -requested : absorbed - change - converted, hp: hpDetail });
   }
   if (change !== 0) publish({ kind: 'hpChanged', actor: source, target: id, amount: change + converted, hp: hpDetail });
   if (converted > 0) publish({ kind: 'hpChanged', actor: source, target: id, amount: -converted,
     hp: { kind: 'convertedLoss', before: hp + converted, after: hp, requested: -converted } });
-  if (hp === 0 && rescue?.repeatRecovery && (!rescue.repeatRecovery.active ||
-      recoverableHp(state.modifiers.values(), entity) > entity.maxHp * rescue.repeatRecovery.threshold + 1e-8)) {
+  if (hp === 0 && rescue?.repeatRecovery && (rescue.repeatRecovery.originalMaxHp === undefined ||
+      canRecover(recoverableHp(state.modifiers.values(), entity), entity.maxHp, rescue.repeatRecovery.threshold))) {
     const current = state.modifiers.get(rescue.id)!;
-    const pending = { ...current, repeatRecovery: { ...rescue.repeatRecovery, pendingAttack: attack ?? '' } };
+    const pendingAttack = rescue.repeatRecovery.interrupt ? attack ?? '' : '';
+    const pending = { ...current, repeatRecovery: { ...rescue.repeatRecovery, pendingAttack } };
     state.modifiers.set(current.id, pending);
     publish({ kind: 'modifierChanged', actor: current.source, target: id, modifier: pending });
-    if (!attack) finishRecovery(state, '', publish);
+    if (!pendingAttack) finishRecovery(state, '', publish);
     return change;
   }
   if (hp === 0 && !deferDefeat) settleDefeat(state, id, source, publish, kind === 'summonerDeath');
@@ -235,11 +230,25 @@ export function finishRecovery(state: State, attack: string, publish: Publish): 
   for (const m of state.modifiers.values()) {
     if (m.repeatRecovery?.pendingAttack !== attack) continue;
     const entity = entityAt(state, m.holder);
-    const { threshold, normal, elation } = m.repeatRecovery;
-    const updated = { ...m, repeatRecovery: { threshold, normal, elation, active: true } };
+    const { threshold, normal, elation, single, multiple, interrupt, originalMaxHp } = m.repeatRecovery;
+    const updated = { ...m, repeatRecovery: { threshold, normal, elation, single, multiple, interrupt,
+      originalMaxHp: originalMaxHp ?? entity.maxHp } };
     state.modifiers.set(m.id, updated);
-    const after = recoverableHp(state.modifiers.values(), entity);
-    putEntity(state, { ...entity, hp: after });
+    let bar = entity;
+    if (originalMaxHp === undefined) {
+      const factor = entity.definition.phaseHp?.length ? multiple : single;
+      const stats = entity.definition.stats;
+      const seed = stats.hp!;
+      const hp = seed.mode === 'total' ? { ...seed, effective: seed.effective * factor } : {
+        ...seed, ...(seed.white === undefined ? {} : { white: seed.white * factor }),
+        convertible: seed.convertible * factor, converted: seed.converted * factor,
+      };
+      bar = { ...entity, definition: { ...entity.definition, stats: { ...stats, hp } }, maxHp: entity.maxHp * factor };
+      putEntity(state, bar);
+      bar = { ...bar, maxHp: panel(state).read({ entity: m.holder, stat: 'hp', view: 'effective' }) };
+    }
+    const after = recoverableHp(state.modifiers.values(), bar);
+    putEntity(state, { ...bar, hp: after });
     publish({ kind: 'modifierChanged', actor: m.source, target: m.holder, modifier: updated });
     const hp = { kind: 'healing' as const, before: 0, after, requested: after, overflow: 0 };
     publish({ kind: 'hpChanged', actor: m.holder, target: m.holder, amount: after, hp });
@@ -639,7 +648,8 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
         throw new Error(`Invalid HP floor for ${modifier.id}`);
       }
       const recovery = modifier.repeatRecovery;
-      if (recovery && (recipient.definition.hpOwner || recovery.pendingAttack !== undefined ||
+      if (recovery && (recipient.definition.hpOwner || recovery.pendingAttack !== undefined || recovery.originalMaxHp !== undefined ||
+          ![recovery.single, recovery.multiple].every(n => Number.isFinite(n) && n > 0) ||
           ![recovery.threshold, recovery.normal, recovery.elation].every(n => Number.isFinite(n) && n >= 0) ||
           recovery.threshold > 1 || [...state.modifiers.values()].some(m =>
             m.holder === modifier.holder && m.id !== modifier.id && m.repeatRecovery))) {

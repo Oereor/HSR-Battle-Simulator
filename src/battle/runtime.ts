@@ -482,7 +482,7 @@ export class BattleRuntime {
   private recordDamage(label: string, cause: string, detail: BattleDamageTrace): void {
     const current = this.compoundFrame(this.execution().compound);
     if (current && !('trueDamage' in detail && detail.trueDamage)) {
-      current.damage += detail.result.damage;
+      current.damage += detail.creditedDamage ?? detail.result.damage;
       current.hpLoss += Math.max(0, detail.hpBefore - detail.hpAfter);
     }
     this.record('damage', label, cause, detail);

@@ -17,8 +17,8 @@ export const formatBattlePercent = (value: number): string => percentages.format
 
 export function actionDamageEntry(event: TraceEntry): { target: string; amount: number } | undefined {
   if (event.kind === 'damage') {
-    const { target, result } = event.detail as BattleDamageTrace;
-    return { target, amount: result.damage };
+    const { target, result, creditedDamage } = event.detail as BattleDamageTrace;
+    return { target, amount: creditedDamage ?? result.damage };
   }
   if (event.kind === 'event' && event.label === 'hpChanged') {
     const { target, hp, amount } = event.detail as Fact;
@@ -55,8 +55,9 @@ export function summarizeAttackDamage(history: readonly TraceEntry[]) {
       };
       attacks.set(attack, summary);
     }
-    summary.targets.set(target, (summary.targets.get(target) ?? 0) + result.damage);
-    summary.total += result.damage;
+    const amount = damage.creditedDamage ?? result.damage;
+    summary.targets.set(target, (summary.targets.get(target) ?? 0) + amount);
+    summary.total += amount;
     summary.lastSequence = event.sequence;
   }
   return [...attacks.values()];

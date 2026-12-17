@@ -307,7 +307,7 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
       target = damage.target;
       damageActor = damage.actor;
       targetHpDepleted = damage.hpBefore > 0 && damage.hpAfter === 0;
-      metrics.push({ metric: 'hitDamage', entity: target, value: damage.result.damage },
+      metrics.push({ metric: 'hitDamage', entity: target, value: (damage.creditedDamage ?? damage.result.damage) },
         { metric: 'hp', entity: target, value: damage.hpAfter }, { metric: 'toughness', entity: target, value: damage.toughnessAfter });
       if (damage.kind === 'super-break') metrics.push(
         { metric: 'conversion', entity: target, value: damage.conversion },
@@ -318,7 +318,7 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
         { metric: 'appliedToughness', entity: target, value: damage.toughness.applied + damage.toughness.extraApplied });
       if (damage.kind !== 'break') {
         const previous = attackDamage.get(damage.attack);
-        const last = damage.result.damage;
+        const last = (damage.creditedDamage ?? damage.result.damage);
         attackDamage.set(damage.attack, { total: (previous?.total ?? 0) + last, last, hits: (previous?.hits ?? 0) + 1 });
       }
     } else if (event.kind === 'event' && (event.label === 'fixedDamage' || event.label === 'healed')) {

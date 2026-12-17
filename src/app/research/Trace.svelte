@@ -48,6 +48,9 @@
               <td>{toughness(damage.toughnessBefore)} → {toughness(damage.toughnessAfter)}</td></tr>
           </tbody>
         </table>
+        {#if damage.creditedDamage !== undefined}
+          <p>{m.damage} · {format(damage.creditedDamage)}</p>
+        {/if}
         <dl>
           <div><dt>{m.base}</dt><dd>{decimals.format(damage.kind === 'regular' ? damage.result.base.damage : damage.result.baseDamage)}</dd></div>
           {#each factors(damage) as [label, multiplier] (label)}

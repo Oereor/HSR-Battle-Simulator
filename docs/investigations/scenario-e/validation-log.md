@@ -28,3 +28,6 @@ E6.3 初版 typecheck 通过。invariants -t elation-moc 原 84 步结束 waitin
 E6.3 verified 功能检查点，pnpm test 70 文件 631 项，包含五场景与 87 步 Replay。pnpm typecheck、lint、check:architecture、git diff --check 通过。
 E7.3 typecheck、build:ui 通过。Playwright 首次 localhost EPERM，获准运行后发现默认浏览器版本缺失，改用本机缓存 CHROMIUM_PATH。
 E7.3 缓存 chromium_headless_shell 1243 下 Playwright -g elation-moc 1/1 通过，CLI 86 步选择、Inspector、灰血、复活标志和回放；lint 通过。新血条规则接入后需复测。
+E6.3b 初测 87 步通过，等号样例旧的 1000 起始命中不足以清空改为 1250 的原条，修正测试。
+E6.3b 9/9，typecheck、lint、check:architecture、build:ui、build:headless、CLI 86 输入胜利、87 步 invariants 通过。pnpm test:browser 使用 CHROMIUM_PATH 指向本机 shell 1243，9/9 通过。两张 verification/elation-*.png 已目视检查，Boss 上限 23,568,151，灰条与 40% 标记、队伍资源可见。
+E6.3b 全量 pnpm test 70 文件 639 项通过，含 gluttony 12 项。pnpm typecheck、lint、build（headless + UI，既有大块体积提醒）、check:architecture、audit:architecture、check:assets、test:invariants 24、test:properties 7、test:explore 7 均通过。浏览器 9 项在最后调整高级诊断的统计显示前运行。
