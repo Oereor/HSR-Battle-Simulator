@@ -11,6 +11,7 @@ const profiles: Readonly<Record<string, Profile>> = data.profiles;
 const statuses: Readonly<Record<string, (typeof data.statuses)[keyof typeof data.statuses]>> = data.statuses;
 const equipment: Readonly<Record<string, string>> = data.equipment;
 const commandKeys: Readonly<Record<string, Record<string, string>>> = {
+  'aeon-aha': { 'envoy-attack': 'skill' },
   sprout: { bite: '503201001', heal: '503201002' },
   sam: { Skill01Pre: '302403001', Skill01: '302403001', Skill02: '302403002', Skill03: '302403003',
     Skill04: '302403004', Skill05: '302403005', Skill06: '302403006' },

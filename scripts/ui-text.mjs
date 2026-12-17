@@ -150,7 +150,7 @@ const bindings = {
 };
 
 function build(upstream) {
-  const data = ['wave-one', 'remembrance-moc', 'break-moc', 'acheron-moc'].map(name =>
+  const data = ['wave-one', 'remembrance-moc', 'break-moc', 'acheron-moc', 'elation-moc'].map(name =>
     JSON.parse(readFileSync(resolve(root, 'src/battle/data', name + '.json'), 'utf8')));
   const { upstreamCommit, textMapSha256 } = data[2].provenance;
   assert.equal(data[3].provenance.upstreamCommit, upstreamCommit);
