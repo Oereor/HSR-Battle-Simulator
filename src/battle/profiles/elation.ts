@@ -85,7 +85,14 @@ export function instant(members: readonly Performer[], fixed?: number): Step {
 
 export function neutralProfile(members: readonly Performer[]): EntityProfile {
   const performers = structuredClone(members);
-  return { id: neutral, inputKey: inputFingerprint(performers), autoSelectSkill: true, skills: [
+  return { id: neutral, inputKey: inputFingerprint(performers), autoSelectSkill: true,
+    inspection: (owner, subject, view) => {
+      const raised = view.modifiers.some(m => m.values?.ascension);
+      if (owner === subject) return { resources: [{ id: punchline, holder: owner,
+        name: raised ? '爽点' : '笑点', value: pointsFor(view) }] };
+      return performers.some(p => p.actor === subject) ? { resources: [{ id: echo, holder: subject,
+        name: raised ? '绝活共赏' : '好活当赏', value: certifiedBanger(view, subject) }] } : {};
+    }, skills: [
     { id: 'instant', name: '阿哈时刻', category: 'skill', plan: () => [instant(performers)] },
   ] };
 }

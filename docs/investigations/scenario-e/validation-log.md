@@ -26,3 +26,5 @@ pnpm exec vitest run tests/unit/break-turbulence.test.ts 6/6。初版在笑点�
 E6.3 初版 typecheck 通过。invariants -t elation-moc 原 84 步结束 waiting，须追加合法输入并验证。
 区分 convertedLoss 与原伤，保留待复活 AG 后 gluttony 4/4 与 typecheck 通过。首版 93 步在新调度下有非法选项，重取 84 步后续。
 E6.3 verified 功能检查点，pnpm test 70 文件 631 项，包含五场景与 87 步 Replay。pnpm typecheck、lint、check:architecture、git diff --check 通过。
+E7.3 typecheck、build:ui 通过。Playwright 首次 localhost EPERM，获准运行后发现默认浏览器版本缺失，改用本机缓存 CHROMIUM_PATH。
+E7.3 缓存 chromium_headless_shell 1243 下 Playwright -g elation-moc 1/1 通过，CLI 86 步选择、Inspector、灰血、复活标志和回放；lint 通过。新血条规则接入后需复测。

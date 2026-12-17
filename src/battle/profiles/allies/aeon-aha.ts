@@ -32,6 +32,9 @@ export function aeonAhaProfile(data: PlayerData & { readonly ascension?: readonl
   const teamBuff = (view: BattleView, target: string) => buff(view, actor, 'aha-rank1', '增笑', target,
     [{ stat: 'merrymake', amount: need(rank?.[1], '151101/1') }], { parent: modifierId(view, actor, 'aha-aura', actor) });
   return { id: actor, inputKey: inputFingerprint(data),
+    inspection: (owner, subject, v) => owner === subject ? {
+      resources: [{ id: wish, name: '愿力', value: counter(v, owner, wish), max: param(talent, 10), holder: owner }],
+    } : {},
     listeners: () => [
       { kind: 'battleStarted', run(_, v) {
         const effects: Effect[] = [];

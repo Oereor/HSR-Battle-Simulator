@@ -75,7 +75,10 @@ export function silverWolf(data: PlayerData): EntityProfile {
     }};
   }
 
-  return {id:actor, listeners:()=>[
+  return {id:actor, inspection: (owner, subject, v) => owner === subject ? {
+      resources: [{ id: score, name: '隐藏分', value: total(v), max: cap(v), holder: owner }],
+    } : {},
+    listeners:()=>[
     {kind:'resourceChanged',run(e,v) {
       if (e.resource?.key===punchline && (e.amount??0)>0) return [gain(v,e.amount!)];
       if (e.resource?.key!==score || e.target!==actor) return [];

@@ -333,3 +333,34 @@ test('opening choices, restart, return and same-scene replay', async ({page}) =>
   await click('返回配置');
   await expect(page.locator('article.active')).toHaveCount(4);
 });
+
+test('elation-moc · live party, recovery bar and two-wave replay', async ({page}) => {
+  const expected = reference('elation-moc');
+  await page.goto('/#battle');
+  await page.getByLabel('场景',{exact:true}).selectOption('elation-moc');
+  await page.getByRole('button',{name:'无秘技'}).click();
+  await page.getByRole('button',{name:'开始战斗'}).click();
+  await page.getByText('推进到输入',{exact:false}).click();
+  for (const name of ['隐藏分','爆点','愿力','美学底本']) await expect(page.locator('.squad')).toContainText(name);
+  await expect(page.locator('.rail [data-entity=aha]').first()).toBeVisible();
+  await picture(page,'elation-party');
+  let observed = false;
+  for (const input of expected.inputs) {
+    const boss = page.locator('.enemy-field [data-entity=pam-king]');
+    if (!observed && await boss.locator('.recovery-marker').count()) {
+      await expect(boss.locator('.blocked-hp')).toBeVisible();
+      await expect(boss.locator('.recovery-marker')).toHaveAttribute('title',/40%/);
+      await picture(page,'elation-recovery');
+      await boss.locator('.info').click();
+      await expect(page.getByRole('dialog')).toContainText('可回复生命上限');
+      await page.keyboard.press('Escape');
+      observed = true;
+    }
+    await page.locator(input.kind === 'ultimate' ? `[data-ultimate="${input.actor}"]` : `[data-option="${input.selected}"]`).click();
+  }
+  expect(observed).toBe(true);
+  await expect(page.locator('.battle-input')).toContainText('战斗胜利');
+  expect(await exported(page)).toEqual(expected);
+  await page.getByRole('button',{name:'读取回放'}).click();
+  await expect(page.locator('.battle-input')).toContainText('战斗胜利');
+});

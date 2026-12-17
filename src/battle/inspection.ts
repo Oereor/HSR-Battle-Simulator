@@ -68,6 +68,7 @@ export interface InspectionContribution {
 
 export interface EntityInspection {
   readonly revision: number;
+  readonly recoveryMarker?: { readonly ratio: number; readonly available: boolean };
   readonly entity: EntityState;
   readonly attributes: readonly InspectedAttribute[];
   readonly effects: readonly InspectionEffect[];
@@ -154,5 +155,8 @@ export function projectEntityInspection(view: BattleView, entity: EntityState,
       }
     }
   }
-  return { revision: view.revision, entity, attributes, effects: [...effects.values()], resources };
+  const rule = view.modifiers.find(m => m.holder === id && m.repeatRecovery?.active)?.repeatRecovery;
+  return { revision: view.revision, entity, attributes,
+    ...(rule ? { recoveryMarker: { ratio: rule.threshold, available: cap > entity.maxHp * rule.threshold + 1e-8 } } : {}),
+    effects: [...effects.values()], resources };
 }

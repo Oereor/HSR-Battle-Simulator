@@ -9,14 +9,25 @@
   const def = $derived(unit.definition);
   const layer = $derived(unit.extraToughness);
   const implants = $derived(model.snapshot.modifiers.filter(m => m.holder === def.id && m.implant));
-  const resources = $derived(model.inspections(def.id).resources);
+  const inspection = $derived(model.inspections(def.id));
+  const resources = $derived(inspection.resources);
+  const cap = $derived(resources.find(r => r.id === 'recoverable-hp'));
+  const marker = $derived(inspection.recoveryMarker);
 </script>
 
 {#snippet gauge(label: string, value: number, max: number | undefined, color: string, format = fmt)}
   <span class="gauge {color}" title={label + ' ' + value + (max === undefined ? '' : ' / ' + max)}>
     <span><span>{label}</span> {format(value)}{max === undefined ? '' : ' / ' + format(max)}</span>
     {#if max !== undefined && max > 0}
-      <span class="track"><i style:width={Math.min(100,Math.max(0,value/max*100)) + '%'}></i></span>
+      <span class="track"><i style:width={Math.min(100,Math.max(0,value/max*100)) + '%'}></i>
+        {#if color === 'foe-hp'}
+          {#if cap}<span class="blocked-hp" title={cap.name + ' ' + fmt(cap.value)} style:left={cap.value/max*100 + '%'}></span>{/if}
+          {#if marker}
+            <span class="recovery-marker" class:closed={!marker.available} style:left={marker.ratio*100 + '%'}
+              title={t('recoveryThreshold') + ' ' + fmt(marker.ratio*100) + '%' + (marker.available ? '' : ' · ' + t('recoveryClosed'))}></span>
+          {/if}
+        {/if}
+      </span>
     {/if}
   </span>
 {/snippet}
@@ -53,7 +64,7 @@
     </span>
   {/if}
   {#each resources as res (res.holder + '/' + res.id)}
-    {#if full || res.id !== 'energy-panel'}
+    {#if full || (res.id !== 'energy-panel' && (res.id !== 'recoverable-hp' || def.team !== 'enemy'))}
       {@render gauge(res.name,res.value,res.max,res.id === 'energy' ? 'energy' : 'special')}
       {#if full && (res.holder !== def.id || res.description)}
         <small>{res.holder !== def.id ? model.name(res.holder) : ''} {res.description ?? ''}</small>

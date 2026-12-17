@@ -96,7 +96,10 @@ body:has(.sim):has(.app-views[hidden]) { background:#0b1220 }
 .gauge>span:first-child>span { color:#bccce3 }
 .track { display:block; height:5px; overflow:hidden; border-radius:2px; background:#060e1c99; outline:1px solid #d7e6ff21 }
 .track i { background:#83dbc0; display:block; height:100% }
-.foe-hp .track { height:7px }
+.foe-hp .track { height:7px; position:relative }
+.blocked-hp { position:absolute; inset:0 0 0 auto; background:#a6acb9 }
+.recovery-marker { position:absolute; top:0; height:100%; width:3px; transform:skew(-20deg); background:#fff; box-shadow:0 0 5px 2px #ea4097 }
+.recovery-marker.closed { background:#393441; box-shadow:none }
 .foe-hp i { background:linear-gradient(90deg,#d25256,#ff8a77) }
 .tough i { background:#f6f2df }
 .virtual .track { height:5px }

@@ -89,7 +89,10 @@ export function pearlProfile(data: Build): EntityProfile {
     ({ kind: 'attack', attack: { actor: owner, category: 'extra', label, damageKind: 'additional',
       element: ice ? data.element : entity(v, owner)?.definition.element ?? data.element,
       hits: [{ targets, elation: { skillMultiplier: ratio, effectivePunchline: certifiedBanger(v, owner) } }] } });
-  return { id: actor, inputKey: inputFingerprint(data), skills: [
+  return { id: actor, inputKey: inputFingerprint(data), inspection: (owner, subject, v) => owner === subject ? {
+      resources: [{ id: mark, name: '美学底本', value: model(v, owner)?.stacks ?? 0, holder: owner }],
+    } : {},
+    skills: [
     { ...normal, legal: v => !model(v, actor) },
     ...['enhancedBasic', '150310'].map(key => {
       const row = skill(data, key);

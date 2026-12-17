@@ -115,7 +115,10 @@ export function sparxieProfile(data: Build): EntityProfile {
     const row = raised(data, view);
     return row ? param(row, 0) : 0;
   };
-  return { id: actor, inputKey: inputFingerprint(data), skills: [
+  return { id: actor, inputKey: inputFingerprint(data), inspection: (owner, subject, v) => owner === subject ? {
+      resources: [{ id: token, name: '爆点', value: counter(v, owner, token), holder: owner }],
+    } : {},
+    skills: [
     basic(data),
     { id: 'skill', name: standard.name!, category: 'skill', managesUses: true,
       legal: v => !!quotePayment(v, actor, standard.cost!, token, 'first'), plan: v => trap(data, v, 1) },

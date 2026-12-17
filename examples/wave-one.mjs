@@ -16,7 +16,7 @@ const { values } = parseArgs({
   },
 });
 if (values.help) {
-  console.log('用法：node examples/wave-one.mjs [--scenario archer-moc|remembrance-moc|break-moc|acheron-moc] [--auto | --observed]');
+  console.log('用法：node examples/wave-one.mjs [--scenario archer-moc|remembrance-moc|break-moc|acheron-moc|elation-moc] [--auto | --observed]');
   console.log('选项：--seed 1 --load replay.json --out replay.json');
   console.log('交互命令：:step 单步，:next 推进，:ult 终结技，:q 退出。');
 } else {
