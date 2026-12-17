@@ -5,6 +5,7 @@ coverage/
 .pnpm-store/
 /static/enka-character-config.json
 /static/acheron-team-config.json
+/static/sw999-team-config.json
 /.video-evidence/
 
 /test-results/
