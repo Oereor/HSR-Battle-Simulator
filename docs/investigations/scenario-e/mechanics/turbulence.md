@@ -13,4 +13,4 @@ Maintainer-confirmed · 2026-12-17 维护者确认场地 30150 中的阿哈与�
 - 场景只生成共享中立阿哈，由 Elation Runtime 提供实时派生速度、笑点驱动的自然行动与阿哈时刻。
 - 30150 由 createBreakTurbulence 组合到 neutralProfile。普攻增伤，按普攻使用累计有上限的段数。cycleStarted 请求 insertOnly 的 cycle，每段按随机目标白值生命和阶级系数造成真伤，完成后清空段数。自然技能 instant 使用动态笑点。旧场景的 30149 不参与本场。
 
-Unknown · 自然阿哈时刻和 cycle-start 场地反应同一调度边界下的优先级、多个请求并发及是否消耗共享笑点，需由现有请求排队契约和新增合成测试验证；不能据 Maintainer-confirmed 身份关系直接推断时序。
+E6.4 合成验证通过。共享阿哈在 AV 150 同刻按现有 Timeline 先自然行动再换轮，AV 180 时先结算场地。两例均只执行一次场地攻击和一次阿哈时刻，AG、笑点、段数与回放一致。实机同刻优先级仍待确认。

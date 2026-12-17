@@ -20,3 +20,5 @@ After adding `elation-moc` registration and scenario assembly: focused group `el
 95932d0 · 上次 pnpm test 69 文件 622 项及 lint、typecheck、check:architecture、check:assets 通过。本次 git diff --check 和 pnpm exec vitest run tests/unit/elation-scenario.test.ts tests/unit/pam-labor.test.ts tests/unit/elation-enemies.test.ts tests/integration/invariants.test.ts 通过（4 文件 28 项）。
 
 E5.3 真珠修复后 elation.test.ts 6 项、elation-scenario 与 invariants 7 项通过。类型、架构、目标 ESLint 通过。
+
+pnpm exec vitest run tests/unit/break-turbulence.test.ts 6/6。初版在笑点入列前设置 spawn ratio，实际触发 AV 200 平局，改为取得资格后用 advanceBatch 安排同刻。E6.4 合成验证通过。共享阿哈在 AV 150 同刻按现有 Timeline 先自然行动再换轮，AV 180 时先结算场地。两例均只执行一次场地攻击和一次阿哈时刻，AG、笑点、段数与回放一致。实机同刻优先级仍待确认。

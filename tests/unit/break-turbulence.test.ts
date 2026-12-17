@@ -5,6 +5,7 @@ import type { EnemyData } from '../../src/battle/scene-types.js';
 import type { BattleDefinition, DamageTrace, EntityDefinition, GameplaySkillType, Step } from '../../src/battle/types.js';
 import { createBreakTurbulence, turbulenceCount } from '../../src/battle/profiles/break-turbulence.js';
 import { enemyDefinition } from '../../src/battle/profiles/enemies.js';
+import { elationOpening, neutralProfile, punchline } from '../../src/battle/profiles/elation.js';
 
 const enemies = data.waves.flatMap(w => [...w.enemies, ...w.summons]) as EnemyData[];
 const byId = (id: string) => enemies.find(e => e.id === id)!;
@@ -31,6 +32,34 @@ function fixture(steps: Step[], targets: string[], speed = 50): BattleDefinition
 function hits(runtime: BattleRuntime) {
   return runtime.history().filter(event => event.kind === 'damage').map(e => e.detail as DamageTrace);
 }
+
+it.each([0.75, 0.9])('共享阿哈在换轮同刻或稍后自然行动，场地反应不重置行动条 %s', ratio => {
+  const base = fixture([], ['rocker']);
+  const members = [{ actor: owner, skill: 'perform', priority: 1 }];
+  const field = createBreakTurbulence(data.turbulence, enemies, neutralProfile(members));
+  const definition: BattleDefinition = { ...base,
+    entities: base.entities.map(e => e.id === owner ? { ...e, path: 'Elation' } : e),
+    profiles: [field.profile, ...base.profiles.slice(1).map(p => p.id !== owner ? p : {
+      ...p, skills: [...p.skills, { id: 'perform', name: '参演', category: 'elation' as const,
+        insertOnly: true, plan: () => [] }],
+    })],
+    fieldListeners: field.listeners,
+    opening: [...elationOpening(members, 40),
+      { kind: 'advanceBatch', targets: [{ entity: 'aha', ratio: 1 - ratio }] },
+      ...field.opening, basic(), { kind: 'fieldResource', key: punchline, amount: 9 }],
+  };
+  const runtime = new BattleRuntime(definition);
+  const state = runtime.advance();
+  expect(state.av, state.diagnostic).toBe(200);
+  expect(state.entities.find(e => e.definition.id === 'aha')?.ag).toBe(10000 * ratio);
+  expect(state.fieldResources).toMatchObject({ [turbulenceCount]: 0, [punchline]: 1 });
+  expect(hits(runtime)).toHaveLength(1);
+  const events = runtime.history().filter(e => e.kind === 'compoundCompleted' || e.kind === 'cycle');
+  expect(events.map(e => e.kind)).toEqual(ratio === 0.75 ?
+    ['compoundCompleted', 'cycle'] : ['cycle', 'compoundCompleted']);
+  expect(state.modifiers.filter(m => m.stacks === 10)).toHaveLength(1);
+  expect(BattleRuntime.replay(definition, runtime.exportReplay()).history()).toEqual(runtime.history());
+});
 
 it('区分普攻伤害与施放分类，多段普攻只加一层，附伤与战技不享受普攻增伤', () => {
   const targets = ['rocker-instance'];
