@@ -107,7 +107,7 @@ export function resolveHit(
   };
   const calculation = hit.elation ? {
     kind: 'elation' as const, result: calculateElationDamage({
-      kind: 'elation', element: attack.element, attackerLevel: attacker.definition.level, ...hit.elation,
+      kind: 'elation', element: attack.element, attackerLevel: attacker.definition.level, ...hit.elation, original: request.original ?? [],
       elation: read(attack.actor, 'elation_dmg'), merrymake: read(attack.actor, 'merrymake'),
       defense: request.defense, resistance: request.resistance, toughness: request.toughness,
       vulnerabilities: request.vulnerabilities ?? [], reductions: request.reductions ?? [], critical: request.critical,

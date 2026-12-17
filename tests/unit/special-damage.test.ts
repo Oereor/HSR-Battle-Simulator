@@ -47,3 +47,8 @@ it('拒绝越界、乘区污染与缺失等级', () => {
   for (const extra of [{ breakBoosts: [] }, { boosts: [] }, { effectivePunchline: -1 }, { attackerLevel: 101 }])
     expect(() => elation({ ...joy, ...extra })).toThrow();
 });
+
+it('applies original damage factors to Elation independently of boosts', () => {
+  expect(elation({ ...joy, original: [{ value: 1.3 }, { value: 1.1 }] }).damage).toBeCloseTo(7535.107 * 1.43);
+  expect(() => elation({ ...joy, original: [{ value: NaN }] })).toThrow();
+});

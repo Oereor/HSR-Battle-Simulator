@@ -1,7 +1,7 @@
 import { elements } from './break.js';
 import type { BreakDamageRequest } from './break.js';
 import { breakLevelBase, elationLevelBase } from './break-levels.js';
-import { additiveMultiplier, calculateCritical, calculateDefense, calculateMitigation, calculateResistance, finite } from './calculate.js';
+import { additiveMultiplier, calculateCritical, calculateDefense, calculateMitigation, calculateResistance, finite, originalMultiplier } from './calculate.js';
 import type { Adjustment, DamageKind, DamageRequest } from './types.js';
 import { adjustments, assertLevel, DamageError, fields, number, option, validateCritical, validateDefense, validateResistance } from './validation.js';
 
@@ -39,6 +39,7 @@ export interface SuperBreakDamageRequest extends Common {
 
 export interface ElationDamageRequest extends Common {
   readonly kind: 'elation';
+  readonly original?: readonly Adjustment[];
   readonly skillMultiplier: number;
   readonly elation: number;
   readonly merrymake: number;
@@ -95,7 +96,8 @@ export function calculateSuperBreakDamage(request: SuperBreakDamageRequest) {
 
 export function assertElationDamageRequest(input: unknown): asserts input is ElationDamageRequest {
   const keys = ['skillMultiplier', 'elation', 'merrymake', 'effectivePunchline'];
-  const data = validate(input, 'elation', [...keys, 'critical']);
+  const data = validate(input, 'elation', [...keys, 'critical', 'original']);
+  adjustments(data, 'original', 'request');
   for (const key of keys) number(data[key], 'request.' + key, 'nonnegative');
   validateCritical(data.critical);
 }
@@ -105,12 +107,13 @@ export function calculateElationDamage(request: ElationDamageRequest) {
   const { kind, element, attackerLevel, skillMultiplier, effectivePunchline, elation, merrymake } = request;
   const levelBase = elationLevelBase(attackerLevel);
   if (levelBase === undefined) throw new DamageError('request.attackerLevel', 'missing elation level');
+  const original = originalMultiplier(request.original);
   const baseDamage = levelBase * skillMultiplier;
   const punchlineMultiplier = 1 + 5 * (effectivePunchline / (effectivePunchline + 240));
   const critical = calculateCritical('skill', request.critical);
-  return { kind, element, levelBase, skillMultiplier, baseDamage, effectivePunchline, punchlineMultiplier,
+  return { kind, element, levelBase, ...(request.original?.length ? { original } : {}), skillMultiplier, baseDamage, effectivePunchline, punchlineMultiplier,
     elationMultiplier: 1 + elation, merrymakeMultiplier: 1 + merrymake, critical,
-    ...targetZones(request, baseDamage * (1 + elation) * (1 + merrymake) * punchlineMultiplier * critical.multiplier) };
+    ...targetZones(request, baseDamage * original.multiplier * (1 + elation) * (1 + merrymake) * punchlineMultiplier * critical.multiplier) };
 }
 
 export type SuperBreakDamageResult = ReturnType<typeof calculateSuperBreakDamage>;
