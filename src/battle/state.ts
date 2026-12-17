@@ -1,3 +1,4 @@
+import { allocatePayment } from './payment.js';
 import { awaitingPhase, nextPhaseHp } from './phase.js';
 import { evaluateStats } from '../stat/evaluate.js';
 import type { StatFrame } from '../stat/types.js';
@@ -88,6 +89,9 @@ function createEntity(state: State, input: EntityDefinition, ratio: number): voi
   if (!Number.isFinite(definition.toughness ?? 0) || (definition.toughness ?? 0) < 0) {
     throw new Error(`Invalid toughness for ${definition.id}`);
   }
+  const initial = definition.initialToughness;
+  if (initial !== undefined && (!Number.isFinite(initial) || initial <= 0 || initial > (definition.toughness ?? 0)))
+    throw new Error('Invalid initial toughness for ' + definition.id);
   if (definition.team === 'ally' && (definition.toughness ?? 0) > 0) {
     throw new Error(`Ordinary toughness is only supported for enemies: ${definition.id}`);
   }
@@ -102,7 +106,7 @@ function createEntity(state: State, input: EntityDefinition, ratio: number): voi
   if (definition.natural !== false) state.timelineSeeds.set(definition.id, ratio);
   putEntity(state, {
     definition, hp, maxHp: hp,
-    toughness: definition.toughness ?? 0, weaknessBroken: false,
+    toughness: initial ?? definition.toughness ?? 0, weaknessBroken: false,
     ...(definition.toughnessLocked ? { toughnessLocked: true } : {}),
     energy: bounded(definition.initialEnergy ?? 0, 0, definition.energyMax ?? 0),
     ag: ratio * FULL_AG, turns: 0, counters: {}, ...(definition.phaseHp?.length ? { phase: 1 } : {}),
@@ -433,6 +437,19 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       throw new Error(effect.reason);
     case 'points': {
       if (!Number.isSafeInteger(effect.amount)) throw new Error('Skill points require integer changes');
+      if (effect.substitute) {
+        if (!effect.actor) throw new Error('Missing payment actor');
+        const actor = entityAt(state, effect.actor);
+        const payment = allocatePayment(actor, state.points, -effect.amount, effect.substitute);
+        if (!payment) throw new Error('Invalid or insufficient skill point payment');
+        const { key, ordinary, substituted, sequence } = payment;
+        state.points -= ordinary;
+        putEntity(state, { ...actor, paymentSequence: sequence });
+        if (substituted) applyEffect(state, { kind: 'counter', key, amount: -substituted,
+          entity: effect.actor, resource: { source: effect.actor } }, cause, publish, context);
+        publish({ kind: 'pointsSpent', actor: effect.actor, amount: -effect.amount, payment });
+        return;
+      }
       const before = state.points;
       if (before + effect.amount < 0) throw new Error('Insufficient skill points');
       state.points = bounded(before + effect.amount, 0, state.pointLimit);
@@ -468,10 +485,12 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     case 'fieldResource': {
       const before = state.fieldResources.get(effect.key) ?? 0;
       const requested = before + effect.amount;
-      const after = bounded(requested, 0, Infinity);
+      const floor = effect.floor ?? 0;
+      if (!Number.isFinite(floor) || floor < 0) throw new Error('Invalid field resource floor');
+      const after = bounded(requested, floor, Infinity);
       state.fieldResources.set(effect.key, after);
       publish({ kind: 'resourceChanged', ...(effect.source ? { actor: effect.source } : {}),
-        amount: after - before, resource: { key: effect.key, before, after, requested } });
+        amount: after - before, resource: { key: effect.key, before, after, requested, ...(effect.reason ? { reason: effect.reason } : {}) } });
       return;
     }
     case 'clearCounter': {
@@ -664,7 +683,11 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       publish({ kind: 'entitySpawned', target: effect.entity.id });
       return;
     case 'enqueue': {
-      const { request } = effect;
+      const original = effect.request;
+      // Independent actions cannot inherit the attack boundary of a compound member.
+      const defer = context?.compound && typeof original.phase === 'object' &&
+        (original.kind !== 'ability' || original.skill !== undefined);
+      const request = defer ? { ...original, phase: 'open' as const } : original;
       entityAt(state, request.actor);
       const sequence = ++state.id;
       state.requests.push({

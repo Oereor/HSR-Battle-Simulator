@@ -4,7 +4,8 @@ import { inputFingerprint } from '../replay-identity.js';
 import { entity, options } from './queries.js';
 import type { BattleView, EntityProfile, Listener, Step } from '../types.js';
 
-export const punchline = 'moc/30149/punchline';
+import { punchline } from './elation.js';
+export { punchline };
 
 export interface MocAhaData {
   readonly eventId: number;

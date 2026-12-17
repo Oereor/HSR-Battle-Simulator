@@ -7,7 +7,7 @@ import type { InspectionContribution, InspectionEffect } from './inspection.js';
 
 export type Element = 'physical' | 'fire' | 'ice' | 'thunder' | 'wind' | 'quantum' | 'imaginary';
 export type Team = 'ally' | 'enemy' | 'neutral';
-export type SkillCategory = 'basic' | 'skill' | 'ultimate' | 'followUp' | 'extra' | 'technique';
+export type SkillCategory = 'elation' | 'basic' | 'skill' | 'ultimate' | 'followUp' | 'extra' | 'technique';
 export type InsertKind = 'followUp' | 'ultimate' | 'extra' | 'extraAction' | 'ability' | 'recast';
 export type RequestPriority = 'reaction' | 'chain' | 'standard' | 'afterUltimate';
 export type RequestStage = 'queued' | 'preparing' | 'targeting' | 'executing' | 'completed' | 'cancelled';
@@ -35,6 +35,7 @@ export interface EntityDefinition {
   readonly level: number;
   readonly stats: EntityStatSeed['stats'];
   readonly toughness?: number;
+  readonly initialToughness?: number;
   readonly toughnessLocked?: boolean;
   readonly immuneToDebuffs?: boolean;
   readonly immuneToControl?: boolean;
@@ -58,6 +59,7 @@ export interface EntityDefinition {
 }
 
 export interface EntityState {
+  readonly paymentSequence?: number;
   readonly weaknessBroken?: boolean;
   readonly extraToughness?: import('./toughness.js').ExtraToughness;
   readonly definition: EntityDefinition;
@@ -172,7 +174,7 @@ export interface Fact {
   readonly id: string;
   readonly revision: number;
   readonly cause: string;
-  readonly kind: 'battleStarted' | 'turnStarted' | 'turnEnded' | 'skillStarted' | 'skillEnded' |
+  readonly kind: 'compoundEnded' | 'battleStarted' | 'turnStarted' | 'turnEnded' | 'skillStarted' | 'skillEnded' |
     'attackEnded' | 'damage' | 'fixedDamage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'energyOverflow' | 'hpChanged' | 'healed' |
     'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken' |
     'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded' | 'entityDeparted' | 'toughnessChanged' | 'agChanged' | 'timelineAdjusted' | 'actionStarted' | 'actionCompleted' | 'actionSkipped' | 'resourceChanged' |
@@ -196,7 +198,8 @@ export interface Fact {
   readonly amount?: number;
   readonly nominalAmount?: number;
   readonly hp?: HpChange;
-  readonly resource?: { readonly key: string; readonly before: number; readonly after: number; readonly requested: number };
+  readonly payment?: Payment;
+  readonly resource?: { readonly key: string; readonly before: number; readonly after: number; readonly requested: number; readonly reason?: string };
   readonly reason?: string;
   readonly modifier?: Modifier;
 }
@@ -238,13 +241,26 @@ export type TimelineAdjustment =
   | { readonly kind: 'breakDelay'; readonly targets: readonly TimelineTarget[]; readonly reason: 'base' | 'quantum' | 'imaginary' }
   | { readonly kind: 'thawAdvance'; readonly targets: readonly TimelineTarget[] };
 
+export interface Substitute {
+  readonly key: string;
+  readonly priority: 'first' | 'last';
+  readonly sequence: number;
+}
+
+export interface Payment {
+  readonly key: string;
+  readonly ordinary: number;
+  readonly substituted: number;
+  readonly sequence: number;
+}
+
 export type Effect =
   | { readonly kind: 'extraToughness'; readonly entity: string; readonly layer: import('./toughness.js').ExtraToughness | null }
   | { readonly kind: 'substituteTurn'; readonly entity: string }
-  | { readonly kind: 'points'; readonly amount: number; readonly actor?: string }
+  | { readonly kind: 'points'; readonly amount: number; readonly actor?: string; readonly substitute?: Substitute }
   | { readonly kind: 'pointLimit'; readonly amount: number }
   | { readonly kind: 'energy'; readonly gain?: EnergyGainTrace; readonly entity: string; readonly amount: number; readonly source?: string }
-  | { readonly kind: 'fieldResource'; readonly key: string; readonly amount: number; readonly source?: string }
+  | { readonly kind: 'fieldResource'; readonly reason?: string; readonly floor?: number; readonly key: string; readonly amount: number; readonly source?: string }
   | { readonly kind: 'clearCounter'; readonly entity: string; readonly key: string }
   | { readonly kind: 'counter'; readonly entity: string; readonly key: string; readonly amount: number;
       readonly set?: boolean; readonly min?: number; readonly max?: number; readonly resource?: { readonly source?: string } }
@@ -325,7 +341,22 @@ export interface Option {
   readonly label: string;
 }
 
-export type Step = Effect
+export interface CompoundProgress {
+  readonly id: string;
+  readonly completed: readonly string[];
+  readonly damage: number;
+  readonly hpLoss: number;
+  readonly currentDamage: () => number;
+}
+
+export interface CompoundAction {
+  readonly kind: 'compound';
+  readonly label: string;
+  readonly members: readonly { readonly actor: string; readonly skill: string }[];
+  readonly finish: (view: BattleView, progress: CompoundProgress) => readonly Step[];
+}
+
+export type Step = Effect | CompoundAction
   | { readonly kind: 'selfBreak'; readonly target: string; readonly element: Element }
   | { readonly kind: 'activateUltimates'; readonly source: string }
   | { readonly kind: 'skillUse'; readonly use: SkillUse }
@@ -352,7 +383,7 @@ export interface Skill {
   /** Selection policy for enemy turns. Skill and target legality are checked separately. */
   readonly enemyAi?: (view: BattleView, actor: string) => boolean;
   readonly targets?: (view: BattleView, actor: string) => readonly Option[];
-  readonly plan: (view: BattleView, actor: string, target?: string) => readonly Step[];
+  readonly plan: (view: BattleView, actor: string, target?: string, compound?: CompoundProgress) => readonly Step[];
   readonly energyCost?: number;
   /** Skill plans such as a manually extended chain submit each use themselves. */
   readonly managesUses?: boolean;
@@ -524,6 +555,7 @@ export interface BattleWave {
 }
 
 export interface ExecutionContext {
+  readonly compound?: string;
   readonly turn?: string;
   readonly naturalTurn?: string;
   readonly naturalActor?: string;

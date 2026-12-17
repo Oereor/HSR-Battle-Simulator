@@ -16,7 +16,7 @@ import { activeRequest, alive, applyEffect, BattleState, bounded, enterPhase, en
   consumeModifierTurn, settleDefeat, updateRequest } from './state.js';
 import type { Publish, RequestRecord, State } from './state.js';
 import type {
-  ActionOrderProjection, Attack, BattleCheckpoint, BattleDamageTrace, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, BreakDamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
+  CompoundAction, CompoundProgress, ActionOrderProjection, Attack, BattleCheckpoint, BattleDamageTrace, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, BreakDamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
   Listener, Mode, Modifier, Option, RequestPriority, Skill, SkillCopy, SkillUse, Step, TraceEntry, UltimateOption,
 } from './types.js';
 
@@ -29,6 +29,8 @@ function validateOptions(label: string, options: readonly Option[]) {
 
 interface Intent { readonly actor: string; readonly skill: Skill; readonly target?: string }
 type Instruction = Step
+  | { readonly kind: 'member'; readonly actor: string; readonly skill: string }
+  | { readonly kind: 'settleCompound' }
   | { readonly kind: 'selectSkill'; readonly actor: string; readonly natural?: boolean }
   | { readonly kind: 'settleTurnStart'; readonly actor: string }
   | { readonly kind: 'tickBreakStatus'; readonly modifier: string }
@@ -53,7 +55,8 @@ interface AbilityFrame {
   resume?: Instruction;
   exclusive?: boolean;
   requestRoot?: string;
-  actionRoot?: 'natural' | 'inserted';
+  actionRoot?: 'natural' | 'inserted' | 'member';
+  compound?: { definition: CompoundAction; completed: string[]; damage: number; hpLoss: number };
   started?: boolean;
   deferredAttack?: AttackFrame;
   skillImplants?: { actor: string; targets: Set<string> };
@@ -465,6 +468,26 @@ export class BattleRuntime {
     return entry;
   }
 
+  private compoundFrame(id?: string) {
+    if (!id) return;
+    return this.frames.findLast((frame): frame is AbilityFrame => frame.kind === 'ability' && frame.id === id)?.compound;
+  }
+
+  private progress(id?: string): CompoundProgress | undefined {
+    const current = this.compoundFrame(id);
+    if (id && current) return { id, completed: [...current.completed], damage: current.damage, hpLoss: current.hpLoss, currentDamage: () => current.damage };
+    return undefined;
+  }
+
+  private recordDamage(label: string, cause: string, detail: BattleDamageTrace): void {
+    const current = this.compoundFrame(this.execution().compound);
+    if (current && !('trueDamage' in detail && detail.trueDamage)) {
+      current.damage += detail.result.damage;
+      current.hpLoss += Math.max(0, detail.hpBefore - detail.hpAfter);
+    }
+    this.record('damage', label, cause, detail);
+  }
+
   private publish(facts: readonly Fact[], context = this.execution()): void {
     for (const input of facts) {
       const fact = { ...input, context: input.context && Object.keys(input.context).length ? input.context : context };
@@ -838,7 +861,7 @@ export class BattleRuntime {
             actor, skill: skill.id, category: skill.category, gameplayType: skill.gameplayType ?? skill.category,
             ...(target === undefined ? {} : { target }), ...(skill.pay ? { pay: skill.pay } : {}),
             ...(skill.copyable ? { copyable: true } : {}),
-            execute: (view, use) => skill.plan(view, actor, use.target),
+            execute: (view, use) => skill.plan(view, actor, use.target, this.progress(frame.context.compound)),
           },
         } : { kind: 'compute', run: view => skill.plan(view, actor, target) };
         this.push(skill.name, [execute, { kind: 'finishSkill', intent: instruction.intent }]);
@@ -882,6 +905,40 @@ export class BattleRuntime {
       case 'compute': {
         const steps = instruction.run(this.store.view());
         if (steps.length > 0) this.push('规则', steps);
+        return;
+      }
+      case 'compound': {
+        if (frame.context.compound || new Set(instruction.members.map(m => m.actor)).size !== instruction.members.length)
+          throw new Error('重复或嵌套复合行动');
+        const outer = this.push(instruction.label, [
+          ...instruction.members.map(member => ({ ...member, kind: 'member' as const })),
+          { kind: 'settleCompound' },
+        ]);
+        outer.context = { ...outer.context, compound: outer.id };
+        outer.exclusive = true;
+        outer.compound = { definition: instruction, completed: [], damage: 0, hpLoss: 0 };
+        this.record('compoundStarted', instruction.label, outer.id, instruction.members);
+        return;
+      }
+      case 'member': {
+        const { actor } = instruction;
+        if (!this.livingEnemy() || this.inactive(actor)) return;
+        const skill = this.profile(entityAt(this.store.current(), actor).definition.profile).skills
+          .find(s => s.id === instruction.skill && s.insertOnly);
+        if (!skill) throw new Error('缺少自动参演技能');
+        if (!this.legal(actor, skill)) return;
+        const child = this.push(skill.name, [{ kind: 'prepareSkill', actor, skill }], {
+          compound: frame.id, actor, action: frame.id + '/' + frame.position, actionKind: 'extraAction',
+          ...(frame.context.action ? { parentAction: frame.context.action } : {}),
+        });
+        child.actionRoot = 'member';
+        this.record('actionPlanned', skill.name, frame.id);
+        return;
+      }
+      case 'settleCompound': {
+        const summary = this.progress(frame.id)!;
+        this.record('compoundSettling', frame.label, frame.id, { completed: summary.completed, damage: summary.damage, hpLoss: summary.hpLoss });
+        this.push(frame.label, frame.compound!.definition.finish(this.store.view(), summary));
         return;
       }
       case 'call':
@@ -1038,7 +1095,7 @@ export class BattleRuntime {
       frame.targets.add(target);
       if (detail.hpBefore > 0 && detail.hpAfter === 0) defeats?.set(target, detail.actor);
       this.publish(facts);
-      this.record('damage', frame.label, frame.id, detail);
+      this.recordDamage(frame.label, frame.id, detail);
       const steps: Instruction[] = [];
       const damageResults: BattleDamageTrace[] = [detail];
       this.accountReduction(frame, detail.toughness, number, target, frame.attack.actor, frame.attack.element, id, steps, damageResults, defeats);
@@ -1125,7 +1182,7 @@ export class BattleRuntime {
     const { detail, facts } = resolveConversion(this.store, this.profiles, id, batch, !!frame.pendingDefeats);
     if (detail.hpAfter === 0) frame.pendingDefeats?.set(target, actor);
     this.publish(facts);
-    this.record('damage', '超击破 · ' + batch.conversion.id, frame.id, detail);
+    this.recordDamage('超击破 · ' + batch.conversion.id, frame.id, detail);
     const after = this.behaviors((behavior, view, owner) => behavior.afterDamage?.(detail, frame.attack, view, owner) ?? []);
     if (after.length) this.push('超击破后', after, this.execution());
   }
@@ -1222,7 +1279,7 @@ export class BattleRuntime {
     if (!resolved) return;
     this.publish(resolved.facts);
     const label = modifier ? '弱点击破 · ' + modifier.name : breakElements[origin.element] + '击破';
-    this.record('damage', label, modifier?.id ?? origin.cause, resolved.detail);
+    this.recordDamage(label, modifier?.id ?? origin.cause, resolved.detail);
     return resolved.detail;
   }
 
@@ -1327,7 +1384,7 @@ export class BattleRuntime {
   private beginRequest(entry: RequestRecord | undefined, cause: string, intent?: Intent, context = this.execution()): void {
     const root = this.frames.findLast((frame): frame is AbilityFrame => frame.kind === 'ability' &&
       frame.actionRoot !== undefined && frame.context.action === context.action &&
-      (entry ? frame.requestRoot === entry.id : frame.actionRoot === 'natural'));
+      (entry ? frame.requestRoot === entry.id : frame.actionRoot === 'natural' || frame.actionRoot === 'member'));
     if (root) root.started = true;
     this.commit(cause, (draft, publish) => {
       if (entry) {
@@ -1562,6 +1619,13 @@ export class BattleRuntime {
         this.frames.at(-1)?.context.action !== context.action) {
       this.checkpointDue = { boundary: 'wave', action: context.action };
     }
+    if (frame.compound) this.commit(frame.id, (_draft, publish) => publish({
+      kind: 'compoundEnded', reason: frame.label, ...(context.actor ? { actor: context.actor } : {}),
+    }), context);
+    if (frame.compound) this.record('compoundCompleted', frame.label, frame.id, {
+      completed: [...frame.compound.completed], damage: frame.compound.damage, hpLoss: frame.compound.hpLoss,
+    }, context);
+    if (frame.actionRoot === 'member' && frame.started) this.compoundFrame(context.compound)!.completed.push(context.actor!);
     if (frame.requestRoot) this.finishRequest(frame.requestRoot, context);
     const parent = this.frames.at(-1);
     if (frame.actionRoot && frame.started) {
@@ -1691,6 +1755,12 @@ export class BattleRuntime {
         return;
       }
       const insertion = !frame ? { kind: 'idle' } as const : frame.kind === 'ability' ? frame.insertion : undefined;
+      // Only resume between members, after all hit, defeat and action callbacks drain.
+      if (frame?.kind === 'ability' && frame.compound && frame.steps[frame.position]?.kind === 'member' &&
+          !this.livingEnemy() && this.definition.nextWaves?.[this.store.current().wave - 1] &&
+          ![...this.store.current().entities.values()].some(e => !e.departed && !e.hp && nextPhaseHp(e) !== undefined)) {
+        if (this.drainWaveEnd() || this.advanceEncounter()) return;
+      }
       if (!frame && this.drainWaveEnd()) return;
       if (!frame && this.store.current().active === undefined && this.advanceEncounter()) return;
       if (insertion && this.request(insertion)) return;

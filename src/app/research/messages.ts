@@ -14,7 +14,7 @@ export const stages: Readonly<Record<string, string>> = {
   waiting: '等待', queued: '排队', preparing: '准备', targeting: '选择目标', executing: '执行中',
 };
 export const skillCategories = {
-  basic: '普攻', skill: '战技', ultimate: '终结技', followUp: '追加攻击', technique: '秘技', extra: '额外行动',
+  elation: '欢愉技', basic: '普攻', skill: '战技', ultimate: '终结技', followUp: '追加攻击', technique: '秘技', extra: '额外行动',
 };
 export const messages = {
   cast: '施放技能', attackType: '攻击类别', damageType: '伤害类别',
