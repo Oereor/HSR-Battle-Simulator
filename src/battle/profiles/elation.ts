@@ -74,9 +74,13 @@ export function instant(members: readonly Performer[], fixed?: number): Step {
         const amount = fixed ?? current.fieldResources?.[punchline] ?? 0;
         return [{ kind: 'batch', effects: [
           ...award(current, members, progress.completed, amount, progress.id),
-          fixed !== undefined ? { kind: 'removeModifier', id: marker, reason: 'completed' } :
-            { kind: 'fieldResource', key: punchline, amount: -amount, floor: cast(current).length ? 1 : 0,
+          ...(fixed !== undefined ? [
+            { kind: 'removeModifier' as const, id: marker, reason: 'completed' },
+            { kind: 'fieldResource' as const, key: punchline, amount: cast(current).length, reason: 'gain', source: neutral },
+          ] : [
+            { kind: 'fieldResource' as const, key: punchline, amount: -amount, floor: cast(current).length ? 1 : 0,
               reason: 'settlement', source: neutral },
+          ]),
         ] }];
       },
     }];
@@ -93,7 +97,11 @@ export function neutralProfile(members: readonly Performer[]): EntityProfile {
       return performers.some(p => p.actor === subject) ? { resources: [{ id: echo, holder: subject,
         name: raised ? '绝活共赏' : '好活当赏', value: certifiedBanger(view, subject) }] } : {};
     }, skills: [
-    { id: 'instant', name: '阿哈时刻', category: 'skill', plan: () => [instant(performers)] },
+    { id: 'instant', name: '阿哈时刻', category: 'skill', plan: view => {
+      const entry = view.modifiers.find(m => m.holder === neutral && m.key === 'elation/entry');
+      return entry ? [{ kind: 'removeModifier', id: entry.id, reason: 'completed' },
+        instant(performers, entry.values!.points!)] : [instant(performers)];
+    } },
   ] };
 }
 
@@ -112,7 +120,7 @@ export function elationOpening(members: readonly Performer[], base = 80): Step[]
           stage: 'afterConversion', reads: ids.map(id => ({ entity: id, stat: 'spd', view: 'effective' })),
           evaluate: rankedSpeed }] } },
       ...award(view, members, ids, 20, 'opening'),
-      { kind: 'fieldResource', key: punchline, amount: 0, floor: ids.length ? 1 : 0, reason: 'opening' },
+      { kind: 'fieldResource', key: punchline, amount: ids.length, reason: 'opening', source: neutral },
     ] }];
   } }];
 }

@@ -16,7 +16,7 @@ import { profileRegistry } from './profiles/allies.js';
 import { pearlCaps } from './profiles/allies/pearl.js';
 import { elationWaveOne } from './profiles/elation-enemies.js';
 import { elationOpening, neutralProfile, type Performer } from './profiles/elation.js';
-import { gluttony } from './profiles/gluttony.js';
+import { gluttony, gluttonySupport } from './profiles/gluttony.js';
 import { pamKingWave } from './profiles/pam-king.js';
 import { mocTurbulence, mocTurbulenceProfiles, turbulenceOpening, type MocAhaData } from './profiles/moc-turbulence.js';
 import { createEnemyProfiles, enemyDefinition } from './profiles/enemies.js';
@@ -169,6 +169,7 @@ function elationScenario(input: OpeningConfiguration): BattleDefinition {
   if (!boss || !nanny) throw new Error('场景缺少帕姆王或合金保姆数据');
   const firstWave = elationWaveOne(first.enemies, first.summons);
   const invasion = gluttony(boss.id, 3);
+  const support = gluttonySupport(3);
   const bossWave = pamKingWave(boss, nanny, elation.pamEvents);
   const priority: Readonly<Record<number, number>> = { 1503: 104, 1501: 144, 1506: 999, 1511: Number.MAX_SAFE_INTEGER };
   const performers: Performer[] = elation.players.map(player => ({ actor: player.id, skill: 'elation',
@@ -179,13 +180,13 @@ function elationScenario(input: OpeningConfiguration): BattleDefinition {
   const party = elation.players.map(build => ({ slot: build.slot, build }));
   return composeScenario(profileRegistry, {
     id: elation.version,
-    version: ['elation-30150', elation.provenance.upstreamCommit, inputFingerprint(elation), inputFingerprint(input)].join(':'),
-    inputKey: inputFingerprint({ turbulence: elation.turbulence, pamEvents: elation.pamEvents, invasion }),
+    version: ['elation-30150', elation.provenance.upstreamCommit, inputFingerprint(elation), inputFingerprint(support.identity), inputFingerprint(input)].join(':'),
+    inputKey: inputFingerprint({ turbulence: elation.turbulence, pamEvents: elation.pamEvents, invasion, support: support.identity }),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     ...configured('elation-moc', input),
     enemies: first.enemies.map((enemy, position) => enemyDefinition(enemy, position + 1)),
     enemyProfiles: [...firstWave, ...bossWave.profiles, field.profile],
-    fieldListeners: field.listeners,
+    fieldListeners: [support.listener, ...field.listeners],
     fieldOpening: [...elationOpening(performers, 94), ...field.opening],
     nextWaves: [{ entities: bossWave.entities, opening: [...bossWave.opening,
       { kind: 'modifier', modifier: invasion }] }],

@@ -35,3 +35,9 @@ Observed · Avatar_Nihilux_10_Ability.json:5203 Nihilux_CalcCurrentDamageConvert
 GlobalModifier_Common_Gluttony.json:16926–17115 先取 P2，多阶段改 P5，读取 BaseHP、HPDelta、HPConvert，按比例调整后 HealByTargetMaxHP(1)。D016 的 100% 指新条。此前 b3b5afd 复用了旧上限，应修正。D018 的两个 min 分支与两例一致。Wiki 写“超过”，维护者 D016 含等号，需核查边界。
 原生 17151、17709 的 MDF_Param1 LessEqual 确认等号停止复活，优先于社区“超过”措辞。
 E8.1 共享容器由宿主决定压制与复活，部件盾先结算。无攻击边界立即恢复，锁血期间固定溢出不计。盲盒和昔涟派生伤害读取 creditedDamage。以上为引擎一致性选择，未实测。
+
+## E16 活动援助（ELA-D023）
+
+4.7.0 ExcelOutput/ActivityVoracityInvasionBuf.json 将进度 0、40%、70% 对应到 MazeBuff 3034011–13。TextMapCHS 9905413150512513645、12744334972497679885 给出「阿哈帮大忙了」及五项属性顺序。Config/ConfigAbility/BattleEventAbility_ChallengePeakBattle.json:28751 的 ChallengePeakBattle_GluttonyAbility_BUFF_LV3 在 OnListenCharacterCreate 检查 ParamEntity 为 TeamLight。Config/ConfigGlobalModifier/GlobalModifier_Common_Gluttony.json:27750 的 MCommon_Gluttony_BUFF_LV3 依次 StackProperty AttackDelta、DefenceDelta、HPDelta、SpeedDelta、CriticalDamageBase。I/II 为 150、120、300、0/8、15%，III 为 300、240、600、12、30%。活动援助与污染复活不是同一配置。
+
+Q-E003 确认本关援助。帧 648/652/656 的当前生命分别按站位读为 3517、3882、3879、4176，快照满血截断为 2917、3282、3279、3576。只有 III 能达到这些血量。未从录像推算活动精确进度。场地显式选择档位并计入 Replay 身份，不由 InvasionID 推断。

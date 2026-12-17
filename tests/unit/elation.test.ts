@@ -36,7 +36,7 @@ function scenario(fixed?: number): BattleDefinition {
       return e.actor === 'a' && e.attack ? [{ kind: 'enqueue', request: { actor: 'a', label: 'deferred',
         kind: 'followUp', phase: { afterAttack: e.attack }, steps: [{ kind: 'points', amount: 1 }] } }] : [];
     } }],
-    opening: [...elationOpening(members), { kind: 'fieldResource', key: punchline, amount: 39 },
+    opening: [...elationOpening(members), { kind: 'fieldResource', key: punchline, amount: 36 },
       ...(fixed === undefined ? [] : [instant(members, fixed)])],
   };
 }
@@ -64,7 +64,7 @@ it('fixed instant uses its own points and preserves gains', () => {
   const state = new BattleRuntime({...def,entities:def.entities.map(e=>({...e,initialAgRatio:0.1}))}).advance();
   expect(state.status,state.diagnostic).toBe('waiting');
   expect(state.entities.slice(0,4).map(e=>e.counters.read)).toEqual([20,20,20,20]);
-  expect(state.fieldResources?.[punchline]).toBe(65);
+  expect(state.fieldResources?.[punchline]).toBe(69);
 });
 
 it.each([[0,50],[1,75],[2,75]] as const)('isolates permanent echo at ascension %i', (ascension, cap) => {

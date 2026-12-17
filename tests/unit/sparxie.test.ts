@@ -54,7 +54,7 @@ describe('Sparxie', () => {
     expect(() => battle.submit(next.window!.id, 'continue')).toThrow();
     expect(battle.advance()).toEqual(next);
     battle.submit(next.window!.id, 'enemy');
-    battle.advance();
+    expect(battle.advance().points).toBe(1);
     expect(battle.history().filter(e => e.label === 'pointsSpent')).toHaveLength(1);
     expect(battle.history().filter(e => e.kind === 'damage')).toHaveLength(1);
   });

@@ -36,3 +36,5 @@ Observed · TextMapCHS 7518821223469069166 指向 151129 Lv2（E2）；Lv1 仅�
 
 implemented · allies/aeon-aha.ts（秘技由场景接，负债由生命值实现接）。tests/unit/aeon-aha.test.ts 3/3 和两文件 ESLint 通过。合成覆盖 E1 开场与增笑、速度门槛、令使选择、愿力门槛与累计、时刻末位伤害含本人、固定不消费与普通返还。待证：精确分段与令使附加伤害边界、星神临终清场目标、普通返还取整。护盾授予事件尚未接入。
 E10 补充 1511102。友方新增或刷新 hpShield 与治疗共享次数，扣盾事件不触发，终结技重置。刷新是否算新授予待录像。
+
+E16 · Avatar_Nihilux_10_Ability.json:1106–1145 的 PointB1 追加指定 IsIndirect，OverrideAttacker、OverrideDamagePropertySource 与元素均读 AbilityTargetEntity。用令使自身好活当赏，不额外触发 attackEnded。帧 968 战技追击合计 176249，帧 1136 可见终结技标题，1260 合计 1581211。五次弹射目标仍是候选。

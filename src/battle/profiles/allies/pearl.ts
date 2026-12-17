@@ -180,7 +180,7 @@ export function pearlProfile(data: Build): EntityProfile {
         { kind: 'removeModifier', id: bonus.id, reason: 'completed' }];
       if (raised) effects.push({ kind: 'fieldResource', source: actor, key: punchline, reason: 'retained',
         amount: Math.floor(points.stacks! * param(raised, 2)) },
-      { kind: 'modifier', modifier: { ...bonus, name: '好活当赏', id: request + '/retained',
+      { kind: 'modifier', modifier: { ...bonus, name: '好活当赏', id: request + '/retained', values: { retained: 1 },
         stacks: Math.floor(bonus.stacks! * param(raised, 1)), lifetime: { entity: target, turns: 2 } } });
       return effects;
     } },

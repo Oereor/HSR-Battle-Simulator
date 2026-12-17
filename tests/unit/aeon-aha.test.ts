@@ -65,3 +65,13 @@ it('友方授盾与治疗共用愿力触发上限，自己授盾不计', () => {
   expect(run(shield('ally'), { kind: 'heal', source: 'ally', target: actor, amount: 10 })
     .state.entities[0]?.counters.wish).toBe(6);
 });
+
+it('uses the envoy as the indirect attacker and reads its own Certified Banger', () => {
+  const { runtime } = run({ kind: 'modifier', modifier: {
+    id: 'ally-echo', key: 'elation/echo', name: '好活当赏', source: actor, holder: 'ally', stacks: 13,
+  } }, { kind: 'compute', run(v) {
+    return profile.skills.find(s => s.id === 'skill')!.plan(v, actor, 'ally');
+  } });
+  const hit = runtime.history().find(e => e.kind === 'damage' && e.label === '令使附加伤害');
+  expect(hit?.detail).toMatchObject({ actor: 'ally', result: { effectivePunchline: 13 } });
+});

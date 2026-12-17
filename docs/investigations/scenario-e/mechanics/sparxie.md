@@ -50,3 +50,5 @@ Observed：Config/ConfigCharacter/Avatar/Avatar_Sparxie_00_Config.json 的 Dynam
 
 E5.2 implemented，部分 verified。src/battle/profiles/allies/sparxie.ts 导出 sparxieProfile 与 sparxieOpening。tests/unit/sparxie.test.ts 4 项通过，含无支付拒绝、爆点、6 小后强制大、21 次欢愉伤害及 E1/E2 结束触发。tsc --noEmit 与两文件 ESLint 通过。首轮失败因测试缺少 split 属性、随机选项应为 no、外层会发一次 skillStarted，已修正。直播链使用 managesUses，仅收尾发布强化普攻 skillUse。爆点优先及转换取整属候选；仍需核验升格、临时强制中奖、额外回合调度、队友属性投影与实机差分。
 E5.2 补充 verified。活动 aha-arrival.values.ascension 选择 29 档位，应用全队无视防御、欢愉技倍率及大奖额外爽点。新增封顶测试，5 测及 ESLint 通过。
+
+E16 · 150108 Lv6 BPAdd.Value=1，BPNeed=-1。首次互动按原始帧 688–816 的笑点和战技点逐步核对，15 次中第 3、5、9 次大奖。帧 816–824 战技点 0，828–832 为 1。强化普攻内部 skillUse 开始只回一次，不改支付费用和礼物保底。

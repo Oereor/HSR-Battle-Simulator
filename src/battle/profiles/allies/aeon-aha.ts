@@ -12,6 +12,13 @@ const threshold = 'aha-threshold';
 const aid = 'aha-aid';
 const enemies = (view: BattleView) => options(view, 'enemy').map(o => o.id);
 
+export function aeonTechnique(data: PlayerData): Step[] {
+  const row = skill(data, 'technique');
+  return [{ kind: 'modifier', modifier: { id: 'elation/entry', key: 'elation/entry', holder: neutral,
+    source: data.id, name: row.name!, values: { points: param(row, 0) }, dispellable: false } },
+  { kind: 'enqueue', request: { kind: 'extra', actor: neutral, skill: 'instant', label: row.name! } }];
+}
+
 export function aeonAhaProfile(data: PlayerData & { readonly ascension?: readonly SkillData[] }): EntityProfile {
   const actor = data.id;
   const basic = skill(data, 'basic');
@@ -111,9 +118,9 @@ export function aeonAhaProfile(data: PlayerData & { readonly ascension?: readonl
             label: cast.name!, hits: [hit(v, targets, param(cast, 1), cast.toughness![1]!)] } }];
           const ally = v.modifiers.find(m => m.source === actor && m.key === envoy)?.holder;
           if (ally && activeTrace(data, '1511101')) {
-            steps.push({ kind: 'attack', attack: { actor, category: 'followUp', damageKind: 'additional',
+            steps.push({ kind: 'attack', attack: { actor: ally, category: 'followUp', damageKind: 'additional',
               element: entity(v, ally)?.definition.element ?? data.element, label: '令使附加伤害',
-              hits: [hit(v, targets, trace(data, '1511101', 0), 0)] } },
+              hits: [hit(v, targets, trace(data, '1511101', 0), 0, certifiedBanger(v, ally))] } },
             { kind: 'points', actor, amount: trace(data, '1511101', 2) });
           }
           return steps;

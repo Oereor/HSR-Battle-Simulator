@@ -80,7 +80,9 @@ function finish(data: PlayerData, target: string, count: number): Step {
           randomTarget: { label: '幕后花手', options: v => options(v, 'enemy').filter(o => allowed.has(o.id)) },
           elation: { effectivePunchline: echo, skillMultiplier: param(talent, 0) } });
       }
-      return [{ kind: 'attack', attack: { actor, label: row.name!, category: 'basic', element: data.element, hits } },
+      // AvatarSkillConfig 150108 BPAdd=1, once when the enhanced basic starts.
+      return [{ kind: 'points', actor, amount: 1 },
+        { kind: 'attack', attack: { actor, label: row.name!, category: 'basic', element: data.element, hits } },
         ...grantEnergy(actor, row)];
     },
   } };

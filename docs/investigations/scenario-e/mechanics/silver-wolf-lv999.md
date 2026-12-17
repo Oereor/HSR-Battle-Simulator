@@ -32,6 +32,7 @@
 - GlobalTemplates 的 SilverWolf999_00_ModifySP 读取 MaxSpecialSP、CurrentSpecialSP 和 CurExtraSpecialSP。正向分支先补主体再写溢出，负向分支先扣溢出。Skill03_Phase02 包含 ModifyProperty、IncludeTaskListTemplate、AddModifier 和 ModifyActionDelay。
 - GlobalModifiers 的 MAvatar_SilverWolf999_00_Ultra_Aura 在 OnListenBpChange 下有 LoopExecuteTaskList 与 TurnInsertAbility。ItemInsertCheck 后缀的 Modifier 在 OnWaveMonster、OnListenInsertAbilityFinish 等边界重新调用模板。Skill11_Entry、Skill11_Item1/2/3_Prepare、Skill11_End_Phase02 与独立的 Item_Insert 有不同入口。SilverWolf999_00_Item3_AfterBox 按存活敌人数计算拆分，DamageByAttackProperty 取 ByElationDamage，CustomName 为 SilverWolf999_00_Item_Damage。
 - Skill04_Phase02 和 Skill41_Phase02 对应普通和强化欢愉技。LevelUpSkillID 1506420 同时提升 150620 和 150621。1506001 同时提升 150601、08、10、12、18。普通和强化欢愉技不可合并为同一个伤害动作。
+- E16 · `StageAbility_Maze_Silwolf_Modifier` 的 OnEnterBattle（−55）插入 `Avatar_SilverWolf999_00_MazeSkill_Insert`。该动作直接执行 Item3（怪怪怪味豆）动画、`SilverWolf999_00_Item3_AfterBox` 及 Item3_Finish，绕过普通盲盒选种。AfterBox 在伤害之前执行与 Skill11_Item3 相同的 `JDOLDFECMPL` 加笑点。临时 `_M_SilverWolf999_00_MazeSkillOverrideEP` 为盲盒伤害覆盖固定点值，技能文案独立给出 99。固定盲盒只消耗合法暴击随机选择，普通战斗盲盒仍保留选种。
 
 ## Derived · 接口和测试
 
@@ -39,3 +40,11 @@
 - 结界内按有效支付点数逐点判定，初始 1，成功乘 0.2，强化欢愉技重置。独立插入等待外层屏障，强化普攻自带的三次盲盒属于技能内阶段。强化普攻为 100 段总倍率 2.4、最后一击 1.0 均分，清场需保留余段与剩余盒数，另获额外回合续射。此处与阿哈时刻同一外层上下文续演的调度语义不同。
 - Unknown：继续追踪 Skill11_Phase02 引用模板的停顿段号、抽盒种类权重、跨波次延长状态计时、真伤汇总口径和升格取整。最小验证为 E2 进入强化后用爆点支付两次，记录分值、盒子出现顺序，清波后逐段核对剩余弹射。
 E5.1 implementation in-progress。Ability 13900–14351 Item2Chance 战技点 ≤1 ×10、已满 ×0.001、≥4 ×0.1，Item3Chance 按隐藏分同型变化，抽后同类乘 0.01；Skill11 TDF_MaxShootCount 按剩余次数和盒数取整，暂定 25 段一组。初始等权、盒子真伤口径与续射时序候选。
+
+## E16 逐段复核，取代此前 25 段假设
+
+Avatar_SilverWolf999_00_Ability.json:7771–7887 先分配 CriticalChanceScore，余分转换暴伤。AQAAAAEBAwECBRABEQ== 与 TDF_MaxShootCount 同一除法后函数，结合 150604 逐点描述和 176249 观察推导向上取整，未证明所有表达式精度。Skill03_Phase02:864 迁移溢出，消耗基础 60，1506103 加 20。Rank02_SumScore:12232 以变身时当前分初始化，只累加增加量。E2 按消耗后的分数跨阈值处理，封顶溢出仍待证。150629 按实际档位读上限、转分、暴伤。
+
+Skill11_Shoot_TotalCount 与 TDF_MaxShootCount:14495–14589，按总段数/盒数向上取整，末段取余。100 段为 34、34、32，每组后开盒，末尾均分一击。共用一次攻击边界，原伤害系数按 150608 的 1 + 层数 × 0.15。150610/12/18 各自 ShowStanceList[1] 均为 30，原生 Item_Damage:2219/2906/3861/13519 的 StanceValue 哈希 1182064154 对应群体字段。150608 收尾群体削韧 30。E1 易伤与强化原伤害适用本次直接击破，光锥及遗器仅欢愉无视不进入击破。第五个累计仍差一，见录像差异。跨波与 150606 场景普攻削韧仍待证。
+
+Q-E005 · Avatar_SilverWolf999_00_Ability.json 第 11414–11438 行 IsDuringSkill11.OnBeforeHitAll 按 CurScore 修改 Attacker_BaseDamageMultiRatio，未限定 basic。强化期间银狼为来源的附伤共用此项，盒不重复加成，真伤除外。弹射 deferDefeat chain 保留归零事实，选敌排除零 HP，至终击回调后结算分裂。独立盒致死时序未证。
