@@ -26,6 +26,9 @@ type MetricValue = Scalar | readonly string[];
 type DisplayFormat = 'integerTruncated' | 'integerCeiling' | 'percentTruncated' | 'toughnessDisplayed';
 
 export type ObservationComparison =
+  | { readonly kind: 'oneOf'; readonly values: readonly number[]; readonly format?: DisplayFormat }
+  | { readonly kind: 'digitPattern'; readonly pattern: string; readonly format: DisplayFormat }
+  | { readonly kind: 'change'; readonly from: SemanticAnchor; readonly direction: 'increase' | 'decrease' | 'same' }
   | { readonly kind: 'exact'; readonly value: Scalar }
   | { readonly kind: 'display'; readonly value: number; readonly format: DisplayFormat; readonly integerTolerance?: 1 }
   | { readonly kind: 'range'; readonly min: number; readonly max: number }
@@ -100,6 +103,17 @@ function display(value: number, format: DisplayFormat): number {
 
 function agrees(comparison: Exclude<ObservationComparison, { kind: 'unknown' }>, actual: MetricValue): boolean {
   switch (comparison.kind) {
+    case 'change': return typeof actual === 'number' && (comparison.direction === 'increase' ? actual > 0 :
+      comparison.direction === 'decrease' ? actual < 0 : actual === 0);
+    case 'oneOf': return typeof actual === 'number' && Number.isFinite(actual) &&
+      comparison.values.includes(comparison.format ? display(actual, comparison.format) : actual);
+    case 'digitPattern': {
+      if (typeof actual !== 'number' || !Number.isFinite(actual) || !/^[0-9?]+$/.test(comparison.pattern) ||
+          !/[0-9]/.test(comparison.pattern)) return false;
+      const shown = String(display(actual, comparison.format));
+      return /^\d+$/.test(shown) && shown.length === comparison.pattern.length &&
+        [...comparison.pattern].every((c, i) => c === '?' || c === shown[i]);
+    }
     case 'exact':
     case 'presence': return comparison.value === actual;
     case 'display': {
@@ -162,6 +176,14 @@ export function compareObservations(observations: readonly GameObservation[], po
         const available = paths.flatMap((_, index) => {
           const point = locations[index];
           const actual = point && read(point, metric);
+          if (point && comparison.kind === 'change') {
+            const path = paths[index]!;
+            const before = findPoint(comparison.from, path);
+            const start = before && read(before, metric);
+            if (!before || path.indexOf(before) >= path.indexOf(point) ||
+                typeof start !== 'number' || typeof actual !== 'number') return [];
+            return [{ index, point, actual: actual - start }];
+          }
           return point && actual !== undefined ? [{ index, point, actual }] : [];
         });
         const contradicted = new Set(available.filter(({ actual }) => !agrees(comparison, actual)).map(({ index }) => index));
@@ -303,6 +325,7 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
       }
     } else if (event.kind === 'damage') {
       boundary = 'hit';
+      if (action !== undefined) metrics.push({ metric: 'actionDamageToDate', value: actionDamageToDate.get(action) ?? 0 });
       const damage = event.detail as BattleDamageTrace;
       target = damage.target;
       damageActor = damage.actor;
