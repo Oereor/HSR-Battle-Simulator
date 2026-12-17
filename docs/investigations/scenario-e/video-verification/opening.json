@@ -1,0 +1,28 @@
+{
+  "scenario": "elation-moc",
+  "party": [
+    "silver-wolf-lv999",
+    "sparxie",
+    "aeon-aha",
+    "pearl"
+  ],
+  "techniques": [
+    {
+      "actor": "silver-wolf-lv999"
+    },
+    {
+      "actor": "pearl",
+      "target": "silver-wolf-lv999"
+    },
+    {
+      "actor": "aeon-aha"
+    },
+    {
+      "actor": "sparxie"
+    }
+  ],
+  "entry": {
+    "actor": "silver-wolf-lv999",
+    "kind": "fieldBasic"
+  }
+}

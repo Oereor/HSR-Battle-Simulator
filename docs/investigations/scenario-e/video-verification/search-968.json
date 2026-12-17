@@ -1,0 +1,4421 @@
+{
+  "key": "1e2e4f51c1c33ae8e65918769847216613b9c844fd15619ab3b9b282e0942639",
+  "parent": "cbd192646d300b2e24a801f5b9bbcc7c97c1fecd15d7bf0b577defe556c9a6cc",
+  "through": 968,
+  "completeWitness": false,
+  "exhaustive": false,
+  "otherRoots": [
+    [
+      "yes",
+      "no",
+      "yes",
+      "yes"
+    ],
+    [
+      "no",
+      "yes",
+      "yes",
+      "yes"
+    ],
+    [
+      "no",
+      "no",
+      "yes",
+      "yes"
+    ]
+  ],
+  "pending": [
+    {
+      "before": 4,
+      "select": "no"
+    },
+    {
+      "before": 5,
+      "select": "no"
+    },
+    {
+      "before": 6,
+      "select": "celestial"
+    },
+    {
+      "before": 7,
+      "select": "no"
+    },
+    {
+      "before": 8,
+      "select": "celestial"
+    },
+    {
+      "before": 9,
+      "select": "no"
+    },
+    {
+      "before": 10,
+      "select": "celestial"
+    },
+    {
+      "before": 11,
+      "select": "no"
+    },
+    {
+      "before": 12,
+      "select": "celestial"
+    },
+    {
+      "before": 13,
+      "select": "no"
+    },
+    {
+      "before": 14,
+      "select": "celestial"
+    },
+    {
+      "before": 15,
+      "select": "no"
+    },
+    {
+      "before": 16,
+      "select": "celestial"
+    },
+    {
+      "before": 17,
+      "select": "no"
+    },
+    {
+      "before": 18,
+      "select": "reveler"
+    },
+    {
+      "before": 19,
+      "select": "no"
+    },
+    {
+      "before": 20,
+      "select": "reveler"
+    },
+    {
+      "before": 21,
+      "select": "no"
+    },
+    {
+      "before": 22,
+      "select": "reveler"
+    },
+    {
+      "before": 23,
+      "select": "no"
+    },
+    {
+      "before": 24,
+      "select": "reveler"
+    },
+    {
+      "before": 25,
+      "select": "no"
+    },
+    {
+      "before": 26,
+      "select": "reveler"
+    },
+    {
+      "before": 27,
+      "select": "no"
+    },
+    {
+      "before": 28,
+      "select": "reveler"
+    },
+    {
+      "before": 29,
+      "select": "no"
+    },
+    {
+      "before": 30,
+      "select": "reveler"
+    },
+    {
+      "before": 31,
+      "select": "no"
+    },
+    {
+      "before": 32,
+      "select": "reveler"
+    },
+    {
+      "before": 33,
+      "select": "no"
+    },
+    {
+      "before": 34,
+      "select": "reveler"
+    },
+    {
+      "before": 35,
+      "select": "no"
+    },
+    {
+      "before": 36,
+      "select": "reveler"
+    },
+    {
+      "before": 37,
+      "select": "no"
+    },
+    {
+      "before": 38,
+      "select": "reveler"
+    },
+    {
+      "before": 39,
+      "select": "no"
+    },
+    {
+      "before": 40,
+      "select": "reveler"
+    },
+    {
+      "before": 41,
+      "select": "no"
+    },
+    {
+      "before": 42,
+      "select": "reveler"
+    },
+    {
+      "before": 43,
+      "select": "no"
+    },
+    {
+      "before": 44,
+      "select": "reveler"
+    },
+    {
+      "before": 45,
+      "select": "no"
+    },
+    {
+      "before": 46,
+      "select": "no"
+    },
+    {
+      "before": 47,
+      "select": "no"
+    },
+    {
+      "before": 48,
+      "select": "no"
+    },
+    {
+      "before": 49,
+      "select": "no"
+    },
+    {
+      "before": 50,
+      "select": "no"
+    },
+    {
+      "before": 51,
+      "select": "no"
+    },
+    {
+      "before": 77,
+      "select": "no"
+    },
+    {
+      "before": 78,
+      "select": "yes"
+    },
+    {
+      "before": 79,
+      "select": "no"
+    },
+    {
+      "before": 80,
+      "select": "no"
+    },
+    {
+      "before": 81,
+      "select": "celestial"
+    },
+    {
+      "before": 82,
+      "select": "no"
+    },
+    {
+      "before": 83,
+      "select": "celestial"
+    },
+    {
+      "before": 84,
+      "select": "no"
+    },
+    {
+      "before": 85,
+      "select": "celestial"
+    },
+    {
+      "before": 86,
+      "select": "no"
+    },
+    {
+      "before": 87,
+      "select": "celestial"
+    },
+    {
+      "before": 88,
+      "select": "no"
+    },
+    {
+      "before": 89,
+      "select": "celestial"
+    },
+    {
+      "before": 90,
+      "select": "no"
+    },
+    {
+      "before": 91,
+      "select": "celestial"
+    },
+    {
+      "before": 92,
+      "select": "no"
+    },
+    {
+      "before": 93,
+      "select": "celestial"
+    },
+    {
+      "before": 94,
+      "select": "no"
+    },
+    {
+      "before": 95,
+      "select": "reveler"
+    },
+    {
+      "before": 96,
+      "select": "no"
+    },
+    {
+      "before": 97,
+      "select": "reveler"
+    },
+    {
+      "before": 98,
+      "select": "no"
+    },
+    {
+      "before": 99,
+      "select": "reveler"
+    },
+    {
+      "before": 100,
+      "select": "no"
+    },
+    {
+      "before": 101,
+      "select": "reveler"
+    },
+    {
+      "before": 102,
+      "select": "yes"
+    },
+    {
+      "before": 103,
+      "select": "reveler"
+    },
+    {
+      "before": 104,
+      "select": "yes"
+    },
+    {
+      "before": 105,
+      "select": "reveler"
+    },
+    {
+      "before": 106,
+      "select": "yes"
+    },
+    {
+      "before": 107,
+      "select": "reveler"
+    },
+    {
+      "before": 108,
+      "select": "yes"
+    },
+    {
+      "before": 109,
+      "select": "reveler"
+    },
+    {
+      "before": 110,
+      "select": "yes"
+    },
+    {
+      "before": 116,
+      "select": "no"
+    },
+    {
+      "before": 117,
+      "select": "no"
+    }
+  ],
+  "counts": {
+    "matched": 57,
+    "mismatched": 0,
+    "compatibleRandomBranch": 0,
+    "localRandomMatch": 0,
+    "insufficientEvidence": 0,
+    "unsupportedMetric": 0,
+    "unaligned": 0
+  },
+  "readings": [
+    [
+      "436/fieldResource:moc/30149/punchline//0",
+      7
+    ],
+    [
+      "436/actionDamage//1",
+      150156.88158101286
+    ],
+    [
+      "436/hitDamage/celestial/25",
+      75078.44079050643
+    ],
+    [
+      "436/hitDamage/reveler/26",
+      75078.44079050643
+    ],
+    [
+      "652/hp/silver-wolf-lv999/2",
+      3517.6559999999995
+    ],
+    [
+      "652/hp/sparxie/3",
+      3882.0597141934577
+    ],
+    [
+      "652/hp/aeon-aha/4",
+      3879.440868513617
+    ],
+    [
+      "652/hp/pearl/5",
+      4176.341911686417
+    ],
+    [
+      "652/fieldResource:moc/30149/punchline//6",
+      16
+    ],
+    [
+      "652/counter:hidden-score/silver-wolf-lv999/7",
+      51
+    ],
+    [
+      "652/skillPoints//8",
+      5
+    ],
+    [
+      "652/counter:wish/aeon-aha/9",
+      6
+    ],
+    [
+      "652/counter:sparxie/explosion/sparxie/10",
+      4
+    ],
+    [
+      "652/remainingAV/aeon-aha/11",
+      17.122114923635365
+    ],
+    [
+      "652/remainingAV/pearl/12",
+      31.274107124241603
+    ],
+    [
+      "652/remainingAV/silver-wolf-lv999/13",
+      49.942067202045635
+    ],
+    [
+      "652/remainingAV/celestial/14",
+      52.60942760942761
+    ],
+    [
+      "652/remainingAV/aha/15",
+      60.389026106175976
+    ],
+    [
+      "652/remainingAV/reveler/16",
+      63.13131313131313
+    ],
+    [
+      "688/fieldResource:moc/30149/punchline//27",
+      17
+    ],
+    [
+      "688/skillPoints//28",
+      5
+    ],
+    [
+      "696/fieldResource:moc/30149/punchline//29",
+      18
+    ],
+    [
+      "696/skillPoints//30",
+      5
+    ],
+    [
+      "700/fieldResource:moc/30149/punchline//31",
+      20
+    ],
+    [
+      "700/skillPoints//32",
+      7
+    ],
+    [
+      "712/fieldResource:moc/30149/punchline//33",
+      21
+    ],
+    [
+      "712/skillPoints//34",
+      7
+    ],
+    [
+      "720/fieldResource:moc/30149/punchline//35",
+      23
+    ],
+    [
+      "720/skillPoints//36",
+      8
+    ],
+    [
+      "728/fieldResource:moc/30149/punchline//37",
+      24
+    ],
+    [
+      "728/skillPoints//38",
+      7
+    ],
+    [
+      "740/fieldResource:moc/30149/punchline//39",
+      25
+    ],
+    [
+      "740/skillPoints//40",
+      6
+    ],
+    [
+      "744/fieldResource:moc/30149/punchline//41",
+      26
+    ],
+    [
+      "744/skillPoints//42",
+      5
+    ],
+    [
+      "756/fieldResource:moc/30149/punchline//43",
+      28
+    ],
+    [
+      "756/skillPoints//44",
+      6
+    ],
+    [
+      "764/fieldResource:moc/30149/punchline//45",
+      29
+    ],
+    [
+      "764/skillPoints//46",
+      5
+    ],
+    [
+      "776/fieldResource:moc/30149/punchline//47",
+      30
+    ],
+    [
+      "776/skillPoints//48",
+      4
+    ],
+    [
+      "784/fieldResource:moc/30149/punchline//49",
+      31
+    ],
+    [
+      "784/skillPoints//50",
+      3
+    ],
+    [
+      "792/fieldResource:moc/30149/punchline//51",
+      32
+    ],
+    [
+      "792/skillPoints//52",
+      2
+    ],
+    [
+      "804/fieldResource:moc/30149/punchline//53",
+      33
+    ],
+    [
+      "804/skillPoints//54",
+      1
+    ],
+    [
+      "816/fieldResource:moc/30149/punchline//17",
+      34
+    ],
+    [
+      "816/skillPoints//18",
+      0
+    ],
+    [
+      "816/counter:sparxie/explosion/sparxie/19",
+      0
+    ],
+    [
+      "816/counter:hidden-score/silver-wolf-lv999/20",
+      69
+    ],
+    [
+      "816/fieldResource:moc/30149/punchline//55",
+      34
+    ],
+    [
+      "816/skillPoints//56",
+      0
+    ],
+    [
+      "844/actionDamage//21",
+      485643.7742770925
+    ],
+    [
+      "868/skillPoints//22",
+      1
+    ],
+    [
+      "884/skillPoints//23",
+      0
+    ],
+    [
+      "968/actionDamage//24",
+      176249.10078955325
+    ]
+  ],
+  "replay": {
+    "schema": 3,
+    "scenarioKey": "elation-moc",
+    "opening": {
+      "techniques": [
+        {
+          "actor": "silver-wolf-lv999"
+        },
+        {
+          "actor": "pearl",
+          "target": "silver-wolf-lv999"
+        },
+        {
+          "actor": "aeon-aha"
+        },
+        {
+          "actor": "sparxie"
+        }
+      ],
+      "initiation": {
+        "kind": "attack",
+        "actor": "silver-wolf-lv999"
+      }
+    },
+    "enemySteering": false,
+    "scenario": "moc-1037-5612-3-elation",
+    "version": "elation-30150:957e082a26122ad5a9f41d7b7746a363c7fcef25:ec9a83803df11f64:2f7f4bcfe6b95b69:e29cd8e6b8b66196:inputs-1-f5cf5fc2b95a88f3",
+    "mode": "observed",
+    "seed": 1,
+    "budget": 100000,
+    "end": 1945,
+    "endTrace": 1088,
+    "endStatus": "waiting",
+    "endPosition": {
+      "tick": 1945,
+      "revision": 305,
+      "trace": 1088,
+      "context": {
+        "naturalTurn": "turn:1",
+        "naturalActor": "aeon-aha",
+        "turn": "turn:1",
+        "action": "insertedAction:7",
+        "actionKind": "followUp",
+        "actor": "aeon-aha",
+        "request": "request:7",
+        "requestKind": "followUp",
+        "skill": "envoy-attack",
+        "frame": "frame:434",
+        "position": 2
+      },
+      "window": {
+        "id": "window:455",
+        "kind": "postAction",
+        "options": [
+          "continue"
+        ]
+      },
+      "ultimates": [
+        {
+          "actor": "silver-wolf-lv999",
+          "skill": "ultimate"
+        }
+      ]
+    },
+    "inputs": [
+      {
+        "tick": 356,
+        "revision": 46,
+        "trace": 114,
+        "context": {
+          "action": "system:opening",
+          "actionKind": "system",
+          "parentFrame": "frame:17",
+          "frame": "attack:19",
+          "position": 0,
+          "attack": "attack:19",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:21",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 365,
+        "revision": 47,
+        "trace": 121,
+        "context": {
+          "action": "system:opening",
+          "actionKind": "system",
+          "parentFrame": "frame:17",
+          "frame": "attack:19",
+          "position": 0,
+          "attack": "attack:19",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:25",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 411,
+        "revision": 57,
+        "trace": 145,
+        "context": {
+          "action": "insertedAction:4",
+          "actionKind": "ability",
+          "actor": "silver-wolf-lv999",
+          "request": "request:4",
+          "requestKind": "ability",
+          "parentFrame": "frame:32",
+          "skill": "technique",
+          "frame": "attack:34",
+          "position": 0,
+          "attack": "attack:34",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:36",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 423,
+        "revision": 59,
+        "trace": 154,
+        "context": {
+          "action": "insertedAction:4",
+          "actionKind": "ability",
+          "actor": "silver-wolf-lv999",
+          "request": "request:4",
+          "requestKind": "ability",
+          "parentFrame": "frame:32",
+          "skill": "technique",
+          "frame": "attack:34",
+          "position": 0,
+          "attack": "attack:34",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:41",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 539,
+        "revision": 77,
+        "trace": 197,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 0,
+          "attack": "attack:62",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:64",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 549,
+        "revision": 78,
+        "trace": 205,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 0,
+          "attack": "attack:62",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:68",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 560,
+        "revision": 79,
+        "trace": 213,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 1,
+          "attack": "attack:62",
+          "hit": 2
+        },
+        "window": {
+          "id": "window:72",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 561,
+        "revision": 79,
+        "trace": 216,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 1,
+          "attack": "attack:62",
+          "hit": 2
+        },
+        "window": {
+          "id": "window:74",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 572,
+        "revision": 80,
+        "trace": 224,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 2,
+          "attack": "attack:62",
+          "hit": 3
+        },
+        "window": {
+          "id": "window:78",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 573,
+        "revision": 80,
+        "trace": 227,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 2,
+          "attack": "attack:62",
+          "hit": 3
+        },
+        "window": {
+          "id": "window:80",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 584,
+        "revision": 81,
+        "trace": 235,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 3,
+          "attack": "attack:62",
+          "hit": 4
+        },
+        "window": {
+          "id": "window:84",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 585,
+        "revision": 81,
+        "trace": 238,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 3,
+          "attack": "attack:62",
+          "hit": 4
+        },
+        "window": {
+          "id": "window:86",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 596,
+        "revision": 82,
+        "trace": 246,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 4,
+          "attack": "attack:62",
+          "hit": 5
+        },
+        "window": {
+          "id": "window:90",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 597,
+        "revision": 82,
+        "trace": 249,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 4,
+          "attack": "attack:62",
+          "hit": 5
+        },
+        "window": {
+          "id": "window:92",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 608,
+        "revision": 83,
+        "trace": 257,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 5,
+          "attack": "attack:62",
+          "hit": 6
+        },
+        "window": {
+          "id": "window:96",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 609,
+        "revision": 83,
+        "trace": 260,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 5,
+          "attack": "attack:62",
+          "hit": 6
+        },
+        "window": {
+          "id": "window:98",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 620,
+        "revision": 84,
+        "trace": 268,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 6,
+          "attack": "attack:62",
+          "hit": 7
+        },
+        "window": {
+          "id": "window:102",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 621,
+        "revision": 84,
+        "trace": 271,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 6,
+          "attack": "attack:62",
+          "hit": 7
+        },
+        "window": {
+          "id": "window:104",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 632,
+        "revision": 85,
+        "trace": 279,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 7,
+          "attack": "attack:62",
+          "hit": 8
+        },
+        "window": {
+          "id": "window:108",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 633,
+        "revision": 85,
+        "trace": 282,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 7,
+          "attack": "attack:62",
+          "hit": 8
+        },
+        "window": {
+          "id": "window:110",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 644,
+        "revision": 86,
+        "trace": 290,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 8,
+          "attack": "attack:62",
+          "hit": 9
+        },
+        "window": {
+          "id": "window:114",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 645,
+        "revision": 86,
+        "trace": 293,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 8,
+          "attack": "attack:62",
+          "hit": 9
+        },
+        "window": {
+          "id": "window:116",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 656,
+        "revision": 87,
+        "trace": 301,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 9,
+          "attack": "attack:62",
+          "hit": 10
+        },
+        "window": {
+          "id": "window:120",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 657,
+        "revision": 87,
+        "trace": 304,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 9,
+          "attack": "attack:62",
+          "hit": 10
+        },
+        "window": {
+          "id": "window:122",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 668,
+        "revision": 88,
+        "trace": 312,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 10,
+          "attack": "attack:62",
+          "hit": 11
+        },
+        "window": {
+          "id": "window:126",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 669,
+        "revision": 88,
+        "trace": 315,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 10,
+          "attack": "attack:62",
+          "hit": 11
+        },
+        "window": {
+          "id": "window:128",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 680,
+        "revision": 89,
+        "trace": 323,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 11,
+          "attack": "attack:62",
+          "hit": 12
+        },
+        "window": {
+          "id": "window:132",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 681,
+        "revision": 89,
+        "trace": 326,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 11,
+          "attack": "attack:62",
+          "hit": 12
+        },
+        "window": {
+          "id": "window:134",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 692,
+        "revision": 90,
+        "trace": 334,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 12,
+          "attack": "attack:62",
+          "hit": 13
+        },
+        "window": {
+          "id": "window:138",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 693,
+        "revision": 90,
+        "trace": 337,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 12,
+          "attack": "attack:62",
+          "hit": 13
+        },
+        "window": {
+          "id": "window:140",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 704,
+        "revision": 91,
+        "trace": 345,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 13,
+          "attack": "attack:62",
+          "hit": 14
+        },
+        "window": {
+          "id": "window:144",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 705,
+        "revision": 91,
+        "trace": 348,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 13,
+          "attack": "attack:62",
+          "hit": 14
+        },
+        "window": {
+          "id": "window:146",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 716,
+        "revision": 92,
+        "trace": 356,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 14,
+          "attack": "attack:62",
+          "hit": 15
+        },
+        "window": {
+          "id": "window:150",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 717,
+        "revision": 92,
+        "trace": 359,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 14,
+          "attack": "attack:62",
+          "hit": 15
+        },
+        "window": {
+          "id": "window:152",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 728,
+        "revision": 93,
+        "trace": 367,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 15,
+          "attack": "attack:62",
+          "hit": 16
+        },
+        "window": {
+          "id": "window:156",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 729,
+        "revision": 93,
+        "trace": 370,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 15,
+          "attack": "attack:62",
+          "hit": 16
+        },
+        "window": {
+          "id": "window:158",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 740,
+        "revision": 94,
+        "trace": 378,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 16,
+          "attack": "attack:62",
+          "hit": 17
+        },
+        "window": {
+          "id": "window:162",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 741,
+        "revision": 94,
+        "trace": 381,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 16,
+          "attack": "attack:62",
+          "hit": 17
+        },
+        "window": {
+          "id": "window:164",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 752,
+        "revision": 95,
+        "trace": 389,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 17,
+          "attack": "attack:62",
+          "hit": 18
+        },
+        "window": {
+          "id": "window:168",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 753,
+        "revision": 95,
+        "trace": 392,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 17,
+          "attack": "attack:62",
+          "hit": 18
+        },
+        "window": {
+          "id": "window:170",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 764,
+        "revision": 96,
+        "trace": 400,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 18,
+          "attack": "attack:62",
+          "hit": 19
+        },
+        "window": {
+          "id": "window:174",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 765,
+        "revision": 96,
+        "trace": 403,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 18,
+          "attack": "attack:62",
+          "hit": 19
+        },
+        "window": {
+          "id": "window:176",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 776,
+        "revision": 97,
+        "trace": 411,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 19,
+          "attack": "attack:62",
+          "hit": 20
+        },
+        "window": {
+          "id": "window:180",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 777,
+        "revision": 97,
+        "trace": 414,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 19,
+          "attack": "attack:62",
+          "hit": 20
+        },
+        "window": {
+          "id": "window:182",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 788,
+        "revision": 98,
+        "trace": 422,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 20,
+          "attack": "attack:62",
+          "hit": 21
+        },
+        "window": {
+          "id": "window:186",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 789,
+        "revision": 98,
+        "trace": 425,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 20,
+          "attack": "attack:62",
+          "hit": 21
+        },
+        "window": {
+          "id": "window:188",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 808,
+        "revision": 101,
+        "trace": 436,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "attack:62",
+          "skill": "elation",
+          "frame": "attack:192",
+          "position": 0,
+          "attack": "attack:192",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:194",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 817,
+        "revision": 102,
+        "trace": 443,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "attack:62",
+          "skill": "elation",
+          "frame": "attack:192",
+          "position": 0,
+          "attack": "attack:192",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:198",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 924,
+        "revision": 117,
+        "trace": 478,
+        "context": {
+          "compound": "frame:50",
+          "actor": "aeon-aha",
+          "action": "frame:50/4",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:210",
+          "skill": "elation",
+          "frame": "attack:213",
+          "position": 0,
+          "attack": "attack:213",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:215",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 933,
+        "revision": 118,
+        "trace": 485,
+        "context": {
+          "compound": "frame:50",
+          "actor": "aeon-aha",
+          "action": "frame:50/4",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:210",
+          "skill": "elation",
+          "frame": "attack:213",
+          "position": 0,
+          "attack": "attack:213",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:219",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 951,
+        "revision": 121,
+        "trace": 495,
+        "context": {
+          "compound": "frame:50",
+          "actor": "aeon-aha",
+          "action": "frame:50/4",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "attack:213",
+          "skill": "elation",
+          "frame": "attack:223",
+          "position": 0,
+          "attack": "attack:223",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:225",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 960,
+        "revision": 122,
+        "trace": 502,
+        "context": {
+          "compound": "frame:50",
+          "actor": "aeon-aha",
+          "action": "frame:50/4",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "attack:213",
+          "skill": "elation",
+          "frame": "attack:223",
+          "position": 0,
+          "attack": "attack:223",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:229",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1076,
+        "revision": 140,
+        "trace": 553,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:49",
+          "frame": "frame:240",
+          "position": 1
+        },
+        "window": {
+          "id": "window:241",
+          "kind": "skill",
+          "options": [
+            "basic",
+            "skill"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "skill"
+      },
+      {
+        "tick": 1100,
+        "revision": 144,
+        "trace": 565,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:244",
+          "skill": "skill",
+          "frame": "frame:245",
+          "position": 2
+        },
+        "window": {
+          "id": "window:247",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "no"
+      },
+      {
+        "tick": 1117,
+        "revision": 149,
+        "trace": 576,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:244",
+          "skill": "skill",
+          "frame": "frame:245",
+          "position": 3
+        },
+        "window": {
+          "id": "window:249",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1132,
+        "revision": 152,
+        "trace": 584,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:245",
+          "skill": "skill",
+          "frame": "frame:250",
+          "position": 2
+        },
+        "window": {
+          "id": "window:252",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "no"
+      },
+      {
+        "tick": 1149,
+        "revision": 157,
+        "trace": 595,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:245",
+          "skill": "skill",
+          "frame": "frame:250",
+          "position": 3
+        },
+        "window": {
+          "id": "window:254",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1164,
+        "revision": 160,
+        "trace": 603,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:250",
+          "skill": "skill",
+          "frame": "frame:255",
+          "position": 2
+        },
+        "window": {
+          "id": "window:257",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1182,
+        "revision": 165,
+        "trace": 615,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:250",
+          "skill": "skill",
+          "frame": "frame:255",
+          "position": 3
+        },
+        "window": {
+          "id": "window:259",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1222,
+        "revision": 168,
+        "trace": 628,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:255",
+          "skill": "skill",
+          "frame": "frame:260",
+          "position": 2
+        },
+        "window": {
+          "id": "window:262",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "no"
+      },
+      {
+        "tick": 1239,
+        "revision": 173,
+        "trace": 639,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:255",
+          "skill": "skill",
+          "frame": "frame:260",
+          "position": 3
+        },
+        "window": {
+          "id": "window:264",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1245,
+        "revision": 175,
+        "trace": 644,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:260",
+          "skill": "skill",
+          "frame": "frame:265",
+          "position": 2
+        },
+        "window": {
+          "id": "window:267",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1263,
+        "revision": 180,
+        "trace": 656,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:260",
+          "skill": "skill",
+          "frame": "frame:265",
+          "position": 3
+        },
+        "window": {
+          "id": "window:269",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1269,
+        "revision": 182,
+        "trace": 661,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:265",
+          "skill": "skill",
+          "frame": "frame:270",
+          "position": 2
+        },
+        "window": {
+          "id": "window:272",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "no"
+      },
+      {
+        "tick": 1286,
+        "revision": 187,
+        "trace": 672,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:265",
+          "skill": "skill",
+          "frame": "frame:270",
+          "position": 3
+        },
+        "window": {
+          "id": "window:274",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1292,
+        "revision": 189,
+        "trace": 677,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:270",
+          "skill": "skill",
+          "frame": "frame:275",
+          "position": 2
+        },
+        "window": {
+          "id": "window:277",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [],
+        "kind": "choice",
+        "selected": "no"
+      },
+      {
+        "tick": 1309,
+        "revision": 194,
+        "trace": 688,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:270",
+          "skill": "skill",
+          "frame": "frame:275",
+          "position": 3
+        },
+        "window": {
+          "id": "window:279",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1315,
+        "revision": 196,
+        "trace": 693,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:275",
+          "skill": "skill",
+          "frame": "frame:280",
+          "position": 2
+        },
+        "window": {
+          "id": "window:282",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "no"
+      },
+      {
+        "tick": 1332,
+        "revision": 201,
+        "trace": 704,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:275",
+          "skill": "skill",
+          "frame": "frame:280",
+          "position": 3
+        },
+        "window": {
+          "id": "window:284",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1338,
+        "revision": 203,
+        "trace": 709,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:280",
+          "skill": "skill",
+          "frame": "frame:285",
+          "position": 2
+        },
+        "window": {
+          "id": "window:287",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1356,
+        "revision": 208,
+        "trace": 721,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:280",
+          "skill": "skill",
+          "frame": "frame:285",
+          "position": 3
+        },
+        "window": {
+          "id": "window:289",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1379,
+        "revision": 215,
+        "trace": 734,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:285",
+          "skill": "skill",
+          "frame": "frame:290",
+          "position": 3
+        },
+        "window": {
+          "id": "window:292",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1402,
+        "revision": 222,
+        "trace": 747,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:290",
+          "skill": "skill",
+          "frame": "frame:293",
+          "position": 3
+        },
+        "window": {
+          "id": "window:295",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1425,
+        "revision": 229,
+        "trace": 760,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:293",
+          "skill": "skill",
+          "frame": "frame:296",
+          "position": 3
+        },
+        "window": {
+          "id": "window:298",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1448,
+        "revision": 236,
+        "trace": 773,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:296",
+          "skill": "skill",
+          "frame": "frame:299",
+          "position": 3
+        },
+        "window": {
+          "id": "window:301",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1471,
+        "revision": 243,
+        "trace": 786,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:299",
+          "skill": "skill",
+          "frame": "frame:302",
+          "position": 3
+        },
+        "window": {
+          "id": "window:304",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler",
+            "continue"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "continue"
+      },
+      {
+        "tick": 1494,
+        "revision": 250,
+        "trace": 799,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:302",
+          "skill": "skill",
+          "frame": "frame:305",
+          "position": 3
+        },
+        "window": {
+          "id": "window:307",
+          "kind": "target",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 1504,
+        "revision": 251,
+        "trace": 803,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 0,
+          "attack": "attack:311",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:313",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1515,
+        "revision": 252,
+        "trace": 811,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 1,
+          "attack": "attack:311",
+          "hit": 2
+        },
+        "window": {
+          "id": "window:317",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "no"
+      },
+      {
+        "tick": 1526,
+        "revision": 253,
+        "trace": 819,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 2,
+          "attack": "attack:311",
+          "hit": 3
+        },
+        "window": {
+          "id": "window:321",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1536,
+        "revision": 254,
+        "trace": 826,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 3,
+          "attack": "attack:311",
+          "hit": 4
+        },
+        "window": {
+          "id": "window:325",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1546,
+        "revision": 255,
+        "trace": 833,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 4,
+          "attack": "attack:311",
+          "hit": 5
+        },
+        "window": {
+          "id": "window:329",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 1547,
+        "revision": 255,
+        "trace": 836,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 4,
+          "attack": "attack:311",
+          "hit": 5
+        },
+        "window": {
+          "id": "window:331",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1558,
+        "revision": 256,
+        "trace": 844,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 5,
+          "attack": "attack:311",
+          "hit": 6
+        },
+        "window": {
+          "id": "window:335",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 1559,
+        "revision": 256,
+        "trace": 847,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 5,
+          "attack": "attack:311",
+          "hit": 6
+        },
+        "window": {
+          "id": "window:337",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1570,
+        "revision": 257,
+        "trace": 855,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 6,
+          "attack": "attack:311",
+          "hit": 7
+        },
+        "window": {
+          "id": "window:341",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 1571,
+        "revision": 257,
+        "trace": 858,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 6,
+          "attack": "attack:311",
+          "hit": 7
+        },
+        "window": {
+          "id": "window:343",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1582,
+        "revision": 258,
+        "trace": 866,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 7,
+          "attack": "attack:311",
+          "hit": 8
+        },
+        "window": {
+          "id": "window:347",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 1583,
+        "revision": 258,
+        "trace": 869,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 7,
+          "attack": "attack:311",
+          "hit": 8
+        },
+        "window": {
+          "id": "window:349",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1594,
+        "revision": 259,
+        "trace": 877,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 8,
+          "attack": "attack:311",
+          "hit": 9
+        },
+        "window": {
+          "id": "window:353",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 1595,
+        "revision": 259,
+        "trace": 880,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 8,
+          "attack": "attack:311",
+          "hit": 9
+        },
+        "window": {
+          "id": "window:355",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1606,
+        "revision": 260,
+        "trace": 888,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 9,
+          "attack": "attack:311",
+          "hit": 10
+        },
+        "window": {
+          "id": "window:359",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 1607,
+        "revision": 260,
+        "trace": 891,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 9,
+          "attack": "attack:311",
+          "hit": 10
+        },
+        "window": {
+          "id": "window:361",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1618,
+        "revision": 261,
+        "trace": 899,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 10,
+          "attack": "attack:311",
+          "hit": 11
+        },
+        "window": {
+          "id": "window:365",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "reveler"
+      },
+      {
+        "tick": 1619,
+        "revision": 261,
+        "trace": 902,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 10,
+          "attack": "attack:311",
+          "hit": 11
+        },
+        "window": {
+          "id": "window:367",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1630,
+        "revision": 262,
+        "trace": 910,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 11,
+          "attack": "attack:311",
+          "hit": 12
+        },
+        "window": {
+          "id": "window:371",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 1631,
+        "revision": 262,
+        "trace": 913,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 11,
+          "attack": "attack:311",
+          "hit": 12
+        },
+        "window": {
+          "id": "window:373",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1642,
+        "revision": 263,
+        "trace": 921,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 12,
+          "attack": "attack:311",
+          "hit": 13
+        },
+        "window": {
+          "id": "window:377",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 1643,
+        "revision": 263,
+        "trace": 924,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 12,
+          "attack": "attack:311",
+          "hit": 13
+        },
+        "window": {
+          "id": "window:379",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1654,
+        "revision": 264,
+        "trace": 932,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 13,
+          "attack": "attack:311",
+          "hit": 14
+        },
+        "window": {
+          "id": "window:383",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 1655,
+        "revision": 264,
+        "trace": 935,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 13,
+          "attack": "attack:311",
+          "hit": 14
+        },
+        "window": {
+          "id": "window:385",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1666,
+        "revision": 265,
+        "trace": 943,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 14,
+          "attack": "attack:311",
+          "hit": 15
+        },
+        "window": {
+          "id": "window:389",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 1667,
+        "revision": 265,
+        "trace": 946,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 14,
+          "attack": "attack:311",
+          "hit": 15
+        },
+        "window": {
+          "id": "window:391",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "no"
+      },
+      {
+        "tick": 1678,
+        "revision": 266,
+        "trace": 954,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 15,
+          "attack": "attack:311",
+          "hit": 16
+        },
+        "window": {
+          "id": "window:395",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 1679,
+        "revision": 266,
+        "trace": 957,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 15,
+          "attack": "attack:311",
+          "hit": 16
+        },
+        "window": {
+          "id": "window:397",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "no"
+      },
+      {
+        "tick": 1690,
+        "revision": 267,
+        "trace": 965,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 16,
+          "attack": "attack:311",
+          "hit": 17
+        },
+        "window": {
+          "id": "window:401",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 1691,
+        "revision": 267,
+        "trace": 968,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 16,
+          "attack": "attack:311",
+          "hit": 17
+        },
+        "window": {
+          "id": "window:403",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "no"
+      },
+      {
+        "tick": 1702,
+        "revision": 268,
+        "trace": 976,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 17,
+          "attack": "attack:311",
+          "hit": 18
+        },
+        "window": {
+          "id": "window:407",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 1703,
+        "revision": 268,
+        "trace": 979,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 17,
+          "attack": "attack:311",
+          "hit": 18
+        },
+        "window": {
+          "id": "window:409",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "no"
+      },
+      {
+        "tick": 1714,
+        "revision": 269,
+        "trace": 987,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 18,
+          "attack": "attack:311",
+          "hit": 19
+        },
+        "window": {
+          "id": "window:413",
+          "kind": "decision",
+          "options": [
+            "celestial",
+            "reveler"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "celestial"
+      },
+      {
+        "tick": 1715,
+        "revision": 269,
+        "trace": 990,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:309",
+          "skill": "skill",
+          "frame": "attack:311",
+          "position": 18,
+          "attack": "attack:311",
+          "hit": 19
+        },
+        "window": {
+          "id": "window:415",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "no"
+      },
+      {
+        "tick": 1771,
+        "revision": 276,
+        "trace": 1008,
+        "context": {
+          "parentAction": "insertedAction:5",
+          "turn": "extraTurn:6",
+          "action": "insertedAction:6",
+          "actionKind": "extra",
+          "actor": "sparxie",
+          "request": "request:6",
+          "requestKind": "extra",
+          "parentFrame": "frame:49",
+          "skill": "skill",
+          "frame": "frame:240",
+          "position": 2
+        },
+        "window": {
+          "id": "window:420",
+          "kind": "postAction",
+          "options": [
+            "continue"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "continue",
+        "selected": "continue"
+      },
+      {
+        "tick": 1783,
+        "revision": 279,
+        "trace": 1016,
+        "context": {
+          "turn": "extraTurn:5",
+          "action": "insertedAction:5",
+          "actionKind": "extra",
+          "actor": "aha",
+          "request": "request:5",
+          "requestKind": "extra",
+          "skill": "instant",
+          "frame": "frame:45",
+          "position": 2
+        },
+        "window": {
+          "id": "window:421",
+          "kind": "postAction",
+          "options": [
+            "continue"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "continue",
+        "selected": "continue"
+      },
+      {
+        "tick": 1797,
+        "revision": 282,
+        "trace": 1023,
+        "context": {
+          "turn": "turn:1",
+          "naturalTurn": "turn:1",
+          "naturalActor": "aeon-aha",
+          "actor": "aeon-aha",
+          "action": "natural:3",
+          "actionKind": "natural",
+          "frame": "frame:422",
+          "position": 2
+        },
+        "window": {
+          "id": "window:424",
+          "kind": "skill",
+          "options": [
+            "basic",
+            "skill"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "skill"
+      },
+      {
+        "tick": 1798,
+        "revision": 282,
+        "trace": 1025,
+        "context": {
+          "turn": "turn:1",
+          "naturalTurn": "turn:1",
+          "naturalActor": "aeon-aha",
+          "actor": "aeon-aha",
+          "action": "natural:3",
+          "actionKind": "natural",
+          "parentFrame": "frame:422",
+          "frame": "frame:425",
+          "position": 1
+        },
+        "window": {
+          "id": "window:426",
+          "kind": "target",
+          "options": [
+            "silver-wolf-lv999",
+            "sparxie",
+            "pearl"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "silver-wolf-lv999"
+      },
+      {
+        "tick": 1874,
+        "revision": 294,
+        "trace": 1050,
+        "context": {
+          "turn": "turn:1",
+          "naturalTurn": "turn:1",
+          "naturalActor": "aeon-aha",
+          "actor": "aeon-aha",
+          "action": "natural:3",
+          "actionKind": "natural",
+          "skill": "skill",
+          "frame": "frame:422",
+          "position": 3
+        },
+        "window": {
+          "id": "window:433",
+          "kind": "postAction",
+          "options": [
+            "continue"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "continue",
+        "selected": "continue"
+      },
+      {
+        "tick": 1888,
+        "revision": 296,
+        "trace": 1057,
+        "context": {
+          "naturalTurn": "turn:1",
+          "naturalActor": "aeon-aha",
+          "turn": "turn:1",
+          "action": "insertedAction:7",
+          "actionKind": "followUp",
+          "actor": "aeon-aha",
+          "request": "request:7",
+          "requestKind": "followUp",
+          "parentFrame": "frame:437",
+          "skill": "envoy-attack",
+          "frame": "attack:439",
+          "position": 0,
+          "attack": "attack:439",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:441",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      },
+      {
+        "tick": 1897,
+        "revision": 297,
+        "trace": 1064,
+        "context": {
+          "naturalTurn": "turn:1",
+          "naturalActor": "aeon-aha",
+          "turn": "turn:1",
+          "action": "insertedAction:7",
+          "actionKind": "followUp",
+          "actor": "aeon-aha",
+          "request": "request:7",
+          "requestKind": "followUp",
+          "parentFrame": "frame:437",
+          "skill": "envoy-attack",
+          "frame": "attack:439",
+          "position": 0,
+          "attack": "attack:439",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:445",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": [
+          {
+            "actor": "silver-wolf-lv999",
+            "skill": "ultimate"
+          }
+        ],
+        "kind": "choice",
+        "selected": "yes"
+      }
+    ]
+  }
+}

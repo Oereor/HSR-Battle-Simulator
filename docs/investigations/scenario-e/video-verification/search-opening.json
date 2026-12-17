@@ -1,0 +1,1223 @@
+{
+  "key": "9eef193d901e6870a8dbb6e89d77fe1aa34c61a19684a2e99859557fb4e59b62",
+  "examined": 16,
+  "frontier": [],
+  "failures": [
+    {
+      "choices": [
+        "yes",
+        "yes",
+        "yes",
+        "no"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          93599.49837132113,
+          "mismatched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击"
+    },
+    {
+      "choices": [
+        "yes",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          93599.49837132113,
+          "mismatched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击"
+    },
+    {
+      "choices": [
+        "yes",
+        "yes",
+        "no",
+        "no"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          37042.1151616294,
+          "mismatched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击"
+    },
+    {
+      "choices": [
+        "yes",
+        "no",
+        "yes",
+        "no"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          93599.49837132113,
+          "mismatched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击"
+    },
+    {
+      "choices": [
+        "yes",
+        "no",
+        "no",
+        "yes"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          93599.49837132113,
+          "mismatched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击"
+    },
+    {
+      "choices": [
+        "yes",
+        "no",
+        "no",
+        "no"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          37042.1151616294,
+          "mismatched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击"
+    },
+    {
+      "choices": [
+        "no",
+        "yes",
+        "yes",
+        "no"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          93599.49837132113,
+          "mismatched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击"
+    },
+    {
+      "choices": [
+        "no",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          93599.49837132113,
+          "mismatched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击"
+    },
+    {
+      "choices": [
+        "no",
+        "yes",
+        "no",
+        "no"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          37042.1151616294,
+          "mismatched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击"
+    },
+    {
+      "choices": [
+        "no",
+        "no",
+        "yes",
+        "no"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          93599.49837132113,
+          "mismatched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击"
+    },
+    {
+      "choices": [
+        "no",
+        "no",
+        "no",
+        "yes"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          93599.49837132113,
+          "mismatched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击"
+    },
+    {
+      "choices": [
+        "no",
+        "no",
+        "no",
+        "no"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          37042.1151616294,
+          "mismatched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击"
+    }
+  ],
+  "matches": [
+    {
+      "choices": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          150156.88158101286,
+          "matched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击",
+      "replay": {
+        "schema": 3,
+        "scenarioKey": "elation-moc",
+        "opening": {
+          "techniques": [
+            {
+              "actor": "silver-wolf-lv999"
+            },
+            {
+              "actor": "pearl",
+              "target": "silver-wolf-lv999"
+            },
+            {
+              "actor": "aeon-aha"
+            },
+            {
+              "actor": "sparxie"
+            }
+          ],
+          "initiation": {
+            "kind": "attack",
+            "actor": "silver-wolf-lv999"
+          }
+        },
+        "enemySteering": false,
+        "scenario": "moc-1037-5612-3-elation",
+        "version": "elation-30150:957e082a26122ad5a9f41d7b7746a363c7fcef25:ec9a83803df11f64:2f7f4bcfe6b95b69:e29cd8e6b8b66196:inputs-1-47de719310e77e55",
+        "mode": "observed",
+        "seed": 1,
+        "budget": 100000,
+        "end": 537,
+        "endTrace": 195,
+        "endStatus": "waiting",
+        "endPosition": {
+          "tick": 537,
+          "revision": 77,
+          "trace": 195,
+          "context": {
+            "compound": "frame:50",
+            "actor": "sparxie",
+            "action": "frame:50/2",
+            "actionKind": "extraAction",
+            "parentAction": "insertedAction:5",
+            "parentFrame": "frame:60",
+            "skill": "elation",
+            "frame": "attack:62",
+            "position": 0,
+            "attack": "attack:62",
+            "hit": 1
+          },
+          "window": {
+            "id": "window:64",
+            "kind": "decision",
+            "options": [
+              "yes",
+              "no"
+            ]
+          },
+          "ultimates": []
+        },
+        "inputs": [
+          {
+            "tick": 356,
+            "revision": 46,
+            "trace": 114,
+            "context": {
+              "action": "system:opening",
+              "actionKind": "system",
+              "parentFrame": "frame:17",
+              "frame": "attack:19",
+              "position": 0,
+              "attack": "attack:19",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:21",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "yes"
+          },
+          {
+            "tick": 365,
+            "revision": 47,
+            "trace": 121,
+            "context": {
+              "action": "system:opening",
+              "actionKind": "system",
+              "parentFrame": "frame:17",
+              "frame": "attack:19",
+              "position": 0,
+              "attack": "attack:19",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:25",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "yes"
+          },
+          {
+            "tick": 411,
+            "revision": 57,
+            "trace": 145,
+            "context": {
+              "action": "insertedAction:4",
+              "actionKind": "ability",
+              "actor": "silver-wolf-lv999",
+              "request": "request:4",
+              "requestKind": "ability",
+              "parentFrame": "frame:32",
+              "skill": "technique",
+              "frame": "attack:34",
+              "position": 0,
+              "attack": "attack:34",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:36",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "yes"
+          },
+          {
+            "tick": 422,
+            "revision": 59,
+            "trace": 153,
+            "context": {
+              "action": "insertedAction:4",
+              "actionKind": "ability",
+              "actor": "silver-wolf-lv999",
+              "request": "request:4",
+              "requestKind": "ability",
+              "parentFrame": "frame:32",
+              "skill": "technique",
+              "frame": "attack:34",
+              "position": 0,
+              "attack": "attack:34",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:41",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "yes"
+          }
+        ]
+      }
+    },
+    {
+      "choices": [
+        "yes",
+        "no",
+        "yes",
+        "yes"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          150156.88158101286,
+          "matched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击",
+      "replay": {
+        "schema": 3,
+        "scenarioKey": "elation-moc",
+        "opening": {
+          "techniques": [
+            {
+              "actor": "silver-wolf-lv999"
+            },
+            {
+              "actor": "pearl",
+              "target": "silver-wolf-lv999"
+            },
+            {
+              "actor": "aeon-aha"
+            },
+            {
+              "actor": "sparxie"
+            }
+          ],
+          "initiation": {
+            "kind": "attack",
+            "actor": "silver-wolf-lv999"
+          }
+        },
+        "enemySteering": false,
+        "scenario": "moc-1037-5612-3-elation",
+        "version": "elation-30150:957e082a26122ad5a9f41d7b7746a363c7fcef25:ec9a83803df11f64:2f7f4bcfe6b95b69:e29cd8e6b8b66196:inputs-1-47de719310e77e55",
+        "mode": "observed",
+        "seed": 1,
+        "budget": 100000,
+        "end": 537,
+        "endTrace": 195,
+        "endStatus": "waiting",
+        "endPosition": {
+          "tick": 537,
+          "revision": 77,
+          "trace": 195,
+          "context": {
+            "compound": "frame:50",
+            "actor": "sparxie",
+            "action": "frame:50/2",
+            "actionKind": "extraAction",
+            "parentAction": "insertedAction:5",
+            "parentFrame": "frame:60",
+            "skill": "elation",
+            "frame": "attack:62",
+            "position": 0,
+            "attack": "attack:62",
+            "hit": 1
+          },
+          "window": {
+            "id": "window:64",
+            "kind": "decision",
+            "options": [
+              "yes",
+              "no"
+            ]
+          },
+          "ultimates": []
+        },
+        "inputs": [
+          {
+            "tick": 356,
+            "revision": 46,
+            "trace": 114,
+            "context": {
+              "action": "system:opening",
+              "actionKind": "system",
+              "parentFrame": "frame:17",
+              "frame": "attack:19",
+              "position": 0,
+              "attack": "attack:19",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:21",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "yes"
+          },
+          {
+            "tick": 365,
+            "revision": 47,
+            "trace": 121,
+            "context": {
+              "action": "system:opening",
+              "actionKind": "system",
+              "parentFrame": "frame:17",
+              "frame": "attack:19",
+              "position": 0,
+              "attack": "attack:19",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:25",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "no"
+          },
+          {
+            "tick": 411,
+            "revision": 57,
+            "trace": 145,
+            "context": {
+              "action": "insertedAction:4",
+              "actionKind": "ability",
+              "actor": "silver-wolf-lv999",
+              "request": "request:4",
+              "requestKind": "ability",
+              "parentFrame": "frame:32",
+              "skill": "technique",
+              "frame": "attack:34",
+              "position": 0,
+              "attack": "attack:34",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:36",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "yes"
+          },
+          {
+            "tick": 422,
+            "revision": 59,
+            "trace": 153,
+            "context": {
+              "action": "insertedAction:4",
+              "actionKind": "ability",
+              "actor": "silver-wolf-lv999",
+              "request": "request:4",
+              "requestKind": "ability",
+              "parentFrame": "frame:32",
+              "skill": "technique",
+              "frame": "attack:34",
+              "position": 0,
+              "attack": "attack:34",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:41",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "yes"
+          }
+        ]
+      }
+    },
+    {
+      "choices": [
+        "no",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          150156.88158101286,
+          "matched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击",
+      "replay": {
+        "schema": 3,
+        "scenarioKey": "elation-moc",
+        "opening": {
+          "techniques": [
+            {
+              "actor": "silver-wolf-lv999"
+            },
+            {
+              "actor": "pearl",
+              "target": "silver-wolf-lv999"
+            },
+            {
+              "actor": "aeon-aha"
+            },
+            {
+              "actor": "sparxie"
+            }
+          ],
+          "initiation": {
+            "kind": "attack",
+            "actor": "silver-wolf-lv999"
+          }
+        },
+        "enemySteering": false,
+        "scenario": "moc-1037-5612-3-elation",
+        "version": "elation-30150:957e082a26122ad5a9f41d7b7746a363c7fcef25:ec9a83803df11f64:2f7f4bcfe6b95b69:e29cd8e6b8b66196:inputs-1-47de719310e77e55",
+        "mode": "observed",
+        "seed": 1,
+        "budget": 100000,
+        "end": 537,
+        "endTrace": 195,
+        "endStatus": "waiting",
+        "endPosition": {
+          "tick": 537,
+          "revision": 77,
+          "trace": 195,
+          "context": {
+            "compound": "frame:50",
+            "actor": "sparxie",
+            "action": "frame:50/2",
+            "actionKind": "extraAction",
+            "parentAction": "insertedAction:5",
+            "parentFrame": "frame:60",
+            "skill": "elation",
+            "frame": "attack:62",
+            "position": 0,
+            "attack": "attack:62",
+            "hit": 1
+          },
+          "window": {
+            "id": "window:64",
+            "kind": "decision",
+            "options": [
+              "yes",
+              "no"
+            ]
+          },
+          "ultimates": []
+        },
+        "inputs": [
+          {
+            "tick": 356,
+            "revision": 46,
+            "trace": 114,
+            "context": {
+              "action": "system:opening",
+              "actionKind": "system",
+              "parentFrame": "frame:17",
+              "frame": "attack:19",
+              "position": 0,
+              "attack": "attack:19",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:21",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "no"
+          },
+          {
+            "tick": 365,
+            "revision": 47,
+            "trace": 121,
+            "context": {
+              "action": "system:opening",
+              "actionKind": "system",
+              "parentFrame": "frame:17",
+              "frame": "attack:19",
+              "position": 0,
+              "attack": "attack:19",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:25",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "yes"
+          },
+          {
+            "tick": 411,
+            "revision": 57,
+            "trace": 145,
+            "context": {
+              "action": "insertedAction:4",
+              "actionKind": "ability",
+              "actor": "silver-wolf-lv999",
+              "request": "request:4",
+              "requestKind": "ability",
+              "parentFrame": "frame:32",
+              "skill": "technique",
+              "frame": "attack:34",
+              "position": 0,
+              "attack": "attack:34",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:36",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "yes"
+          },
+          {
+            "tick": 422,
+            "revision": 59,
+            "trace": 153,
+            "context": {
+              "action": "insertedAction:4",
+              "actionKind": "ability",
+              "actor": "silver-wolf-lv999",
+              "request": "request:4",
+              "requestKind": "ability",
+              "parentFrame": "frame:32",
+              "skill": "technique",
+              "frame": "attack:34",
+              "position": 0,
+              "attack": "attack:34",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:41",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "yes"
+          }
+        ]
+      }
+    },
+    {
+      "choices": [
+        "no",
+        "no",
+        "yes",
+        "yes"
+      ],
+      "actual": [
+        [
+          "fieldResource:moc/30149/punchline",
+          7,
+          "matched"
+        ],
+        [
+          "actionDamage",
+          150156.88158101286,
+          "matched"
+        ]
+      ],
+      "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击",
+      "replay": {
+        "schema": 3,
+        "scenarioKey": "elation-moc",
+        "opening": {
+          "techniques": [
+            {
+              "actor": "silver-wolf-lv999"
+            },
+            {
+              "actor": "pearl",
+              "target": "silver-wolf-lv999"
+            },
+            {
+              "actor": "aeon-aha"
+            },
+            {
+              "actor": "sparxie"
+            }
+          ],
+          "initiation": {
+            "kind": "attack",
+            "actor": "silver-wolf-lv999"
+          }
+        },
+        "enemySteering": false,
+        "scenario": "moc-1037-5612-3-elation",
+        "version": "elation-30150:957e082a26122ad5a9f41d7b7746a363c7fcef25:ec9a83803df11f64:2f7f4bcfe6b95b69:e29cd8e6b8b66196:inputs-1-47de719310e77e55",
+        "mode": "observed",
+        "seed": 1,
+        "budget": 100000,
+        "end": 537,
+        "endTrace": 195,
+        "endStatus": "waiting",
+        "endPosition": {
+          "tick": 537,
+          "revision": 77,
+          "trace": 195,
+          "context": {
+            "compound": "frame:50",
+            "actor": "sparxie",
+            "action": "frame:50/2",
+            "actionKind": "extraAction",
+            "parentAction": "insertedAction:5",
+            "parentFrame": "frame:60",
+            "skill": "elation",
+            "frame": "attack:62",
+            "position": 0,
+            "attack": "attack:62",
+            "hit": 1
+          },
+          "window": {
+            "id": "window:64",
+            "kind": "decision",
+            "options": [
+              "yes",
+              "no"
+            ]
+          },
+          "ultimates": []
+        },
+        "inputs": [
+          {
+            "tick": 356,
+            "revision": 46,
+            "trace": 114,
+            "context": {
+              "action": "system:opening",
+              "actionKind": "system",
+              "parentFrame": "frame:17",
+              "frame": "attack:19",
+              "position": 0,
+              "attack": "attack:19",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:21",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "no"
+          },
+          {
+            "tick": 365,
+            "revision": 47,
+            "trace": 121,
+            "context": {
+              "action": "system:opening",
+              "actionKind": "system",
+              "parentFrame": "frame:17",
+              "frame": "attack:19",
+              "position": 0,
+              "attack": "attack:19",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:25",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "no"
+          },
+          {
+            "tick": 411,
+            "revision": 57,
+            "trace": 145,
+            "context": {
+              "action": "insertedAction:4",
+              "actionKind": "ability",
+              "actor": "silver-wolf-lv999",
+              "request": "request:4",
+              "requestKind": "ability",
+              "parentFrame": "frame:32",
+              "skill": "technique",
+              "frame": "attack:34",
+              "position": 0,
+              "attack": "attack:34",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:36",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "yes"
+          },
+          {
+            "tick": 422,
+            "revision": 59,
+            "trace": 153,
+            "context": {
+              "action": "insertedAction:4",
+              "actionKind": "ability",
+              "actor": "silver-wolf-lv999",
+              "request": "request:4",
+              "requestKind": "ability",
+              "parentFrame": "frame:32",
+              "skill": "technique",
+              "frame": "attack:34",
+              "position": 0,
+              "attack": "attack:34",
+              "hit": 1
+            },
+            "window": {
+              "id": "window:41",
+              "kind": "decision",
+              "options": [
+                "yes",
+                "no"
+              ]
+            },
+            "ultimates": [],
+            "kind": "choice",
+            "selected": "yes"
+          }
+        ]
+      }
+    }
+  ],
+  "best": {
+    "choices": [
+      "yes",
+      "yes",
+      "yes",
+      "yes"
+    ],
+    "actual": [
+      [
+        "fieldResource:moc/30149/punchline",
+        7,
+        "matched"
+      ],
+      [
+        "actionDamage",
+        150156.88158101286,
+        "matched"
+      ]
+    ],
+    "end": "信号溢出：好戏返场！ · 第 1 段 · celestial · 暴击",
+    "comparable": 2,
+    "difference": 0.8815810128580779,
+    "replay": {
+      "schema": 3,
+      "scenarioKey": "elation-moc",
+      "opening": {
+        "techniques": [
+          {
+            "actor": "silver-wolf-lv999"
+          },
+          {
+            "actor": "pearl",
+            "target": "silver-wolf-lv999"
+          },
+          {
+            "actor": "aeon-aha"
+          },
+          {
+            "actor": "sparxie"
+          }
+        ],
+        "initiation": {
+          "kind": "attack",
+          "actor": "silver-wolf-lv999"
+        }
+      },
+      "enemySteering": false,
+      "scenario": "moc-1037-5612-3-elation",
+      "version": "elation-30150:957e082a26122ad5a9f41d7b7746a363c7fcef25:ec9a83803df11f64:2f7f4bcfe6b95b69:e29cd8e6b8b66196:inputs-1-47de719310e77e55",
+      "mode": "observed",
+      "seed": 1,
+      "budget": 100000,
+      "end": 537,
+      "endTrace": 195,
+      "endStatus": "waiting",
+      "endPosition": {
+        "tick": 537,
+        "revision": 77,
+        "trace": 195,
+        "context": {
+          "compound": "frame:50",
+          "actor": "sparxie",
+          "action": "frame:50/2",
+          "actionKind": "extraAction",
+          "parentAction": "insertedAction:5",
+          "parentFrame": "frame:60",
+          "skill": "elation",
+          "frame": "attack:62",
+          "position": 0,
+          "attack": "attack:62",
+          "hit": 1
+        },
+        "window": {
+          "id": "window:64",
+          "kind": "decision",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "ultimates": []
+      },
+      "inputs": [
+        {
+          "tick": 356,
+          "revision": 46,
+          "trace": 114,
+          "context": {
+            "action": "system:opening",
+            "actionKind": "system",
+            "parentFrame": "frame:17",
+            "frame": "attack:19",
+            "position": 0,
+            "attack": "attack:19",
+            "hit": 1
+          },
+          "window": {
+            "id": "window:21",
+            "kind": "decision",
+            "options": [
+              "yes",
+              "no"
+            ]
+          },
+          "ultimates": [],
+          "kind": "choice",
+          "selected": "yes"
+        },
+        {
+          "tick": 365,
+          "revision": 47,
+          "trace": 121,
+          "context": {
+            "action": "system:opening",
+            "actionKind": "system",
+            "parentFrame": "frame:17",
+            "frame": "attack:19",
+            "position": 0,
+            "attack": "attack:19",
+            "hit": 1
+          },
+          "window": {
+            "id": "window:25",
+            "kind": "decision",
+            "options": [
+              "yes",
+              "no"
+            ]
+          },
+          "ultimates": [],
+          "kind": "choice",
+          "selected": "yes"
+        },
+        {
+          "tick": 411,
+          "revision": 57,
+          "trace": 145,
+          "context": {
+            "action": "insertedAction:4",
+            "actionKind": "ability",
+            "actor": "silver-wolf-lv999",
+            "request": "request:4",
+            "requestKind": "ability",
+            "parentFrame": "frame:32",
+            "skill": "technique",
+            "frame": "attack:34",
+            "position": 0,
+            "attack": "attack:34",
+            "hit": 1
+          },
+          "window": {
+            "id": "window:36",
+            "kind": "decision",
+            "options": [
+              "yes",
+              "no"
+            ]
+          },
+          "ultimates": [],
+          "kind": "choice",
+          "selected": "yes"
+        },
+        {
+          "tick": 422,
+          "revision": 59,
+          "trace": 153,
+          "context": {
+            "action": "insertedAction:4",
+            "actionKind": "ability",
+            "actor": "silver-wolf-lv999",
+            "request": "request:4",
+            "requestKind": "ability",
+            "parentFrame": "frame:32",
+            "skill": "technique",
+            "frame": "attack:34",
+            "position": 0,
+            "attack": "attack:34",
+            "hit": 1
+          },
+          "window": {
+            "id": "window:41",
+            "kind": "decision",
+            "options": [
+              "yes",
+              "no"
+            ]
+          },
+          "ultimates": [],
+          "kind": "choice",
+          "selected": "yes"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "scenario": "elation-moc",
+  "status": "partialPrefix",
+  "completeWitness": false,
+  "coverage": {
+    "wavesIndexed": 2,
+    "lastActionSample": {
+      "frame": 5316,
+      "pts": 19722150
+    },
+    "actionSamples": 43,
+    "independentReadings": 57,
+    "maintainerConfirmedInputs": 3,
+    "terminalVideoResult": {
+      "victory": true,
+      "nodeCyclesSpent": 0
+    },
+    "humanReviewItems": 5
+  },
+  "openingSearch": {
+    "checkpoint": "search-box-supreme.json",
+    "examined": 16,
+    "pending": 0,
+    "exhaustiveThroughCheckpoint": true,
+    "matchingPrefixes": 4,
+    "legalDisplayedTotals": [
+      37042,
+      93599,
+      150156
+    ]
+  },
+  "functionalReplay": {
+    "result": "victory",
+    "wave": 2,
+    "pamKingPhase": 2,
+    "deterministicRoundTrip": true
+  },
+  "prefix": {
+    "through": 1464,
+    "pts": 5451030,
+    "inputs": 202,
+    "checkpoint": "search-supreme.json",
+    "parent": "search-968-supreme.json",
+    "matched": 64,
+    "includesRepeatedBoundaryChecks": true,
+    "exhaustive": false,
+    "otherOpeningRoots": 3,
+    "envoyAlternatives": 84,
+    "salvoAlternatives": 118,
+    "throughPrefix": 77,
+    "firstCandidateMismatch": [
+      "1480/actionDamageToDate",
+      3053516,
+      3053517.194928975,
+      "mismatched"
+    ],
+    "laterResultsAreDiagnostic": true,
+    "untested": "later waves, reservations, alternative allocations and UI focus",
+    "diagnosticThrough": 1624
+  }
+}

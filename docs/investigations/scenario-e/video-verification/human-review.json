@@ -1,0 +1,107 @@
+[
+  {
+    "id": "Q-E001",
+    "time": "00:36",
+    "windowSeconds": [
+      36.2,
+      36.6
+    ],
+    "frame": 880,
+    "pts": 3285990,
+    "wave": 1,
+    "question": "星神★阿哈的第一位令使是谁？",
+    "answer": "银狼LV.999。画面 HUD 中也有此标识；银狼LV.999 头像上方有一个红色的标记，表示她是令使。",
+    "actor": "aeon-aha",
+    "action": "skill",
+    "target": "silver-wolf-lv999",
+    "confidence": "maintainer-confirmed"
+  },
+  {
+    "id": "Q-E002",
+    "time": "00:04",
+    "windowSeconds": [
+      4,
+      9
+    ],
+    "frame": 116,
+    "pts": 429750,
+    "question": "真珠秘技的美学底本进战持有者是否为银狼LV.999？",
+    "answer": "正确。",
+    "actor": "pearl",
+    "action": "technique",
+    "target": "silver-wolf-lv999",
+    "confidence": "maintainer-confirmed"
+  },
+  {
+    "id": "Q-E003",
+    "time": "00:27",
+    "windowSeconds": [
+      26.8,
+      27.2
+    ],
+    "frame": 652,
+    "pts": 2415510,
+    "wave": 1,
+    "question": "银狼与真珠配装是否与 Enka 一致，有无战前增益？",
+    "answer": "一致。请你先尝试查找一些别的可能。",
+    "followUp": "哦我知道了，这是本关因贪饕污染获得的「阿哈帮大忙了」，我之前漏了说。",
+    "confidence": "maintainer-confirmed"
+  },
+  {
+    "id": "Q-E004",
+    "time": "01:01",
+    "windowSeconds": [
+      59.2,
+      62
+    ],
+    "frame": 1480,
+    "pts": 5510340,
+    "wave": 1,
+    "actor": "silver-wolf-lv999",
+    "action": "enhancedBasic",
+    "question": "第三个盲盒前后右上蓝色总伤，帧 1480–1492 和 1496–1536，能否确认？",
+    "confidence": "maintainer-confirmed",
+    "answer": "第一个盲盒前是 568874，盲盒后是 1196309；第二个盲盒前是 1765183，盲盒后是 2518105；第三个盲盒前是 3053516，盲盒后是 3685981；最后一击之后是 4770436。",
+    "followUp": "我注意到第三次盲盒恰好对敌方造成了虚数击破，击破伤害为 5029。你是否将此纳入考虑？"
+  },
+  {
+    "id": "Q-E005",
+    "wave": 1,
+    "frame": 1448,
+    "pts": 5391720,
+    "time": "00:59–01:07",
+    "source": "维护者主动补充，摘要",
+    "answer": "第三盒前左侧乐变化天人已为 0 HP。Supreme 表示有敌方 HP 降到零，首次在第二盒前，再次在下一额外回合第一盒前。分裂镜头仅展示天人及分裂体。",
+    "samples": [
+      [
+        1448,
+        5391720
+      ],
+      [
+        1452,
+        5406480
+      ],
+      [
+        1456,
+        5421330
+      ],
+      [
+        1460,
+        5436270
+      ],
+      [
+        1608,
+        5984730
+      ],
+      [
+        1612,
+        5999490
+      ],
+      [
+        1616,
+        6014250
+      ]
+    ],
+    "inference": "先天人归零，第三盒击破仍在场的醉于盛会的此刻，下一轮此刻归零。跳字未直接标明归零者。"
+  }
+]

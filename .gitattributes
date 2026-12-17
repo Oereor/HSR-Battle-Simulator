@@ -4,3 +4,8 @@
 # Keep the recorded proof and search fingerprint reproducible on Windows.
 docs/investigations/scenario-d/video-verification/*.json text eol=lf
 scripts/search-observed.mjs text eol=lf
+docs/investigations/scenario-e/video-verification/*.json text eol=lf
+scripts/recorded-opening.mjs text eol=lf
+scripts/search-checkpoint.mjs text eol=lf
+scripts/search-verified-prefix.mjs text eol=lf
+scripts/verify-elation-*.mjs text eol=lf
