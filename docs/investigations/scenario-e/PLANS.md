@@ -18,3 +18,5 @@
 |E10.1–3|§15 观测卡；清理并回归；§17 对照报告及交接|
 
 恢复步骤见 README。未知账户、站位、录像需求见 unresolved-questions。仅提交独立已验证单元。
+
+E8–E10 功能检查点 bfaefb9。覆盖、留项与结果详见 functional-report.md。实机差分未开始。
