@@ -20,9 +20,10 @@ const { values: args } = parseArgs({
     check: { type: 'boolean' },
   },
 });
-assert(['archer', 'remembrance', 'break', 'acheron'].includes(args.scenario), 'Expected --scenario archer, remembrance, break or acheron');
+assert(['archer', 'remembrance', 'break', 'acheron', 'elation'].includes(args.scenario), 'Expected --scenario archer, remembrance, break, acheron or elation');
 const acheron = args.scenario === 'acheron';
-const currentSeason = acheron || args.scenario === 'break';
+const elation = args.scenario === 'elation';
+const currentSeason = elation || acheron || args.scenario === 'break';
 const equivalent = args['check-equivalent'];
 if (equivalent) {
   assert(currentSeason && args.input && args.check, 'Use --check-equivalent with --scenario break --input file --check');
@@ -30,11 +31,11 @@ if (equivalent) {
 // Compare locked upstream JSON as LF even on autocrlf checkouts. Never rewrite the source.
 async function readUpstream(path) {
   const bytes = await readFile(path);
-  return equivalent || acheron ? Buffer.from(bytes.toString('utf8').replaceAll('\r\n', '\n')) : bytes;
+  return equivalent || elation || acheron ? Buffer.from(bytes.toString('utf8').replaceAll('\r\n', '\n')) : bytes;
 }
 const remembrance = args.scenario === 'remembrance';
 const snapshotPath = args.input ? resolve(args.input) : join(simulatorRoot,
-  acheron ? 'static/acheron-team-config.json' : currentSeason ? '../Codex-Prompt/Battle-Simulator-Character-Config/Enka-2026-12-14.json' : 'static/Enka.json');
+  elation ? 'static/sw999-team-config.json' : acheron ? 'static/acheron-team-config.json' : currentSeason ? '../Codex-Prompt/Battle-Simulator-Character-Config/Enka-2026-12-14.json' : 'static/Enka.json');
 const dataRoot = join(simulatorRoot, 'src/battle/data');
 const waveOnePath = join(dataRoot, 'wave-one.json');
 const outputPath = currentSeason ? join(dataRoot, args.scenario + '-moc.json') : remembrance ? join(dataRoot, 'remembrance-moc.json') : waveOnePath;
@@ -88,7 +89,13 @@ const acheronPlayers = [
   { id: 'mortenax-blade', avatarId: 1507, name: '千冶·刃', coneId: 22000, slot: 3, skillKeys: { 150709: 'extraSkill' } },
   { id: 'lingsha', avatarId: 1222, name: '灵砂', coneId: 21021, slot: 4 },
 ];
-const team = acheron ? acheronPlayers : currentSeason ? breakPlayers : remembrance ? remembranceTeam : archerTeam;
+const elationPlayers = [
+  { id: 'silver-wolf-lv999', avatarId: 1506, name: '银狼LV.999', coneId: 23057, slot: 1, specialUltimate: true },
+  { id: 'sparxie', avatarId: 1501, name: '火花', coneId: 23053, slot: 2, unbound: [150110] },
+  { id: 'pearl', avatarId: 1503, name: '真珠', coneId: 23054, slot: 4 },
+  { id: 'aeon-aha', avatarId: 1511, name: '星神★阿哈', coneId: 21064, slot: 3, specialUltimate: true },
+];
+const team = elation ? elationPlayers : acheron ? acheronPlayers : currentSeason ? breakPlayers : remembrance ? remembranceTeam : archerTeam;
 const enemyIds = [
   ['unicorn', 402302001], ['griffin', 402301001],
 ];
@@ -177,7 +184,7 @@ const [snapshot, runtimeFile, mocFile, manifest, lock, textMapFile] = await Prom
   readJson(join(databaseRoot, 'upstream.lock.json')),
   readUpstream(join(upstreamRoot, 'TextMap/TextMapCHS.json')),
 ]);
-if (currentSeason && !equivalent) assert.equal(sha256(snapshot), pinned.snapshotSha256, 'Unexpected break team snapshot');
+if (currentSeason && !equivalent) assert.equal(sha256(snapshot), pinned.snapshotSha256, 'Unexpected team snapshot');
 const textMap = JSON.parse(textMapFile.toString('utf8'));
 const runtime = JSON.parse(runtimeFile.toString('utf8'));
 assertPlayerRuntimeData(runtime);
@@ -197,7 +204,8 @@ const tableFiles = await Promise.all([
   'AvatarRankConfig', 'AvatarRankConfigLD', 'EquipmentSkillConfig', 'RelicSetSkillConfig',
   'RelicSetBonusValue', 'AvatarServantConfig', 'AvatarServantSkillConfig', 'MonsterConfig',
   'MonsterTemplateConfig', 'HardLevelGroup', 'EliteGroup', 'MonsterSkillConfig',
-  ...(acheron ? ['AvatarExRankConfig'] : []),
+  ...(elation ? ['ChallengeMazeTierce', 'BattleEventSkillConfig'] : []),
+  ...(acheron || elation ? ['AvatarExRankConfig'] : []),
   ...(currentSeason ? ['EquipmentConfig', 'BattleEventConfig', 'StageConfig', 'ChallengeMazeConfig', 'ChallengeGroupConfig'] : []),
   ...(remembrance ? ['EquipmentConfig', 'BattleEventConfig', 'BattleEventSkillConfig', 'ElationBasicLevelDamage', 'StageConfig'] : []),
 ].map(async (name) => [name, await readUpstream(join(upstreamRoot, 'ExcelOutput', `${name}.json`))]));
@@ -209,6 +217,7 @@ const rankRows = [...tables.AvatarRankConfig, ...tables.AvatarRankConfigLD];
 const playableSkillKeys = {
   Skill01: 'basic', Skill02: 'skill', Skill03: 'ultimate',
   SkillP01: 'talent', SkillMaze: 'technique', Skill21: 'enhancedSkill',
+  ...(elation ? { Skill04: 'elation', Skill41: 'enhancedElation' } : {}),
   Skill11: 'enhancedBasic', Skill31: 'enhancedUltimate',
 };
 
@@ -320,7 +329,12 @@ function normalizePlayer(identity, build) {
   for (const [stat, expected] of Object.entries(result.values))
     assert.equal(frame.read({ entity: id, stat, view: 'effective' }), expected,
       `Effective ${stat} mismatch for ${avatarId}`);
-  const skills = Object.fromEntries(active.SkillList.map((skillId) => {
+  const ascension = elation ? avatarSkills.filter(row => row.SkillID === avatarId * 100 + 29)
+    .map(row => skillData(row, avatar.DamageType)) : [];
+  const unboundSkills = avatarSkills.filter(row => identity.unbound?.includes(row.SkillID))
+    .map(row => skillData(row, avatar.DamageType));
+  const bound = active.SkillList.filter(id => !identity.unbound?.includes(id) && !ascension.some(row => row.id === id));
+  const skills = Object.fromEntries(bound.map((skillId) => {
     const row = skillRow(build, avatarSkills, skillId);
     const key = identity.skillKeys?.[skillId] ?? playableSkillKeys[row.SkillTriggerKey] ??
       (row.AttackType === 'MazeNormal' ? 'normalAttack' : String(skillId));
@@ -338,7 +352,7 @@ function normalizePlayer(identity, build) {
   // Lower ranks can reuse the generated skills only up to the last skill level increase.
   const minimumSkillEidolon = unlocked.findLastIndex(row =>
     Object.keys(row.SkillAddLevelList ?? {}).some(id => active.SkillList.includes(Number(id)))) + 1;
-  const exRanks = acheron ? Object.fromEntries((requireOne(rawSnapshot.detailInfo.avatarDetailList,
+  const exRanks = acheron || elation ? Object.fromEntries((requireOne(rawSnapshot.detailInfo.avatarDetailList,
     row => row.avatarId === avatarId, 'Raw avatar').exRankList ?? []).map(key => {
     const row = requireOne(tables.AvatarExRankConfig, entry =>
       entry.PHFMCACHFIJ === key && entry.ACCJKGEKHKP === avatarId, 'Ex rank ' + key);
@@ -353,6 +367,7 @@ function normalizePlayer(identity, build) {
     path: avatar.AvatarBaseType,
     ...(identity.slot === undefined ? {} : { slot: identity.slot }),
     ...(currentSeason ? { minimumSkillEidolon } : {}),
+    ...(elation ? { ascension, unboundSkills } : {}),
     properties: contributions, white, stats: result.values, skills, ranks, traceParameters,
     traces: build.traces, relics: build.relics,
     lightCone: {
@@ -390,9 +405,9 @@ function enemyData(id, marker, eliteId, hp) {
   const elite = requireOne(tables.EliteGroup, (row) => row.EliteGroup === eliteId, `Elite ${eliteId}`);
   const [stats] = resolveEnemyVariantStats(template, config, [hard], elite).levels;
   const exactHp = hp === undefined ? exact(stats.hp, 'Template HP') : decimal(hp, 'Contextual HP');
-  const spd = decimal(marker.speed.configuredValue, 'Contextual SPD');
-  const noBar = marker.toughness.internalStance.reason === 'missing-base' && !template.StanceBase;
-  const toughness = noBar ? 0 : decimal(marker.toughness.internalStance.resolvedInternal, 'Contextual internal toughness');
+  const spd = marker.speed ? decimal(marker.speed.configuredValue, 'Contextual SPD') : exact(stats.speed, 'Summon SPD');
+  const noBar = marker.toughness?.internalStance.reason === 'missing-base' && !template.StanceBase;
+  const toughness = !marker.toughness ? exact(stats.toughness, 'Summon toughness') * 3 : noBar ? 0 : decimal(marker.toughness.internalStance.resolvedInternal, 'Contextual internal toughness');
   assert.equal(exact(stats.hp, 'Resolved HP'), exactHp);
   assert.equal(exact(stats.speed, 'Resolved SPD'), spd);
   if (!noBar) assert.equal(exact(stats.toughness, 'Resolved displayed toughness') * 3, toughness);
@@ -413,7 +428,7 @@ function enemyData(id, marker, eliteId, hp) {
       const params = effectiveSkillParams(row, config);
       assert(params.length >= (row.ParamList?.length ?? 0), `Invalid variant parameter override for ${skillId}`);
       const delay = decimal(row.DelayRatio ?? 1, 'Enemy skill delay');
-      return [String(skillId), { ...skillData(row, '', [...params]), ...(acheron && delay !== 1 ? { delayRatio: delay } : {}) }];
+      return [String(skillId), { ...skillData(row, '', [...params]), ...((acheron || elation) && delay !== 1 ? { delayRatio: delay } : {}) }];
     })),
   };
 }
@@ -528,7 +543,10 @@ async function breakPayload() {
   assert.equal(group.schedule.begin, '2026-12-14 04:00:00');
   assert.equal(maze.GroupID, groupId);
   assert.equal(maze.Floor, 12);
-  assert.deepEqual(maze[`EventIDList${slot}`], [stageId]);
+  if (elation) {
+    const tierce = requireOne(tables.ChallengeMazeTierce, row => row.DLCKKJFMJOB === encounterId, 'Third node');
+    assert.deepEqual(tierce.HFIAAGAKFMD, [stageId]);
+  } else assert.deepEqual(maze[`EventIDList${slot}`], [stageId]);
   assert.equal(maze.MazeBuffID, turbulenceId);
   assert.equal(season.MazeBuffID, turbulenceId);
   assert.equal(stageConfig.Level, stage.level);
@@ -539,7 +557,8 @@ async function breakPayload() {
   const abilityFile = await readUpstream(join(upstreamRoot, abilityPath));
   const ability = requireOne(parseTable(abilityFile).AbilityList, row => row.Name === battleEvent.AbilityList[0],
     'Memory Turbulence ability');
-  const names = acheron ? new Map([[4013010, 'claymore'], [5023020, 'eater'], [4012010, 'strongman'],
+  const names = elation ? new Map([[5023010, 'celestial'], [3003050, 'reveler'], [5014020, 'pam-king'],
+    [5012120, 'alloy-nanny']]) : acheron ? new Map([[4013010, 'claymore'], [5023020, 'eater'], [4012010, 'strongman'],
     [4014020, 'hearse'], [4014012, 'nikadory'], [4012060, 'conquest']]) : new Map([[5013010, 'rocker'], [4033030, 'black-griffin'], [403205002, 'black-archer'],
     [3024030, 'sam'], [8022012, 'sting']]);
   const name = id => requireEntry(names.get(id), `Unexpected enemy ${id}`);
@@ -560,6 +579,17 @@ async function breakPayload() {
       ...stageSummon(name(target.monsterId), owner, target.monsterId),
       summoner: name(owner.monsterId), eliteConfidence: target.context.confidence,
     })));
+    if (elation && wave === 1) {
+      // These deaths resolve CustomValues, not the normal summon list.
+      const root = requireOne(tables.MonsterConfig, row => row.MonsterID === 5023010, 'Celestial');
+      for (const [index, id] of ['celestial-start', 'celestial-end'].entries()) {
+        const monsterId = requireOne(root.CustomValues, row => row.BFLIFKBEOPJ === 'SummonID' + (index + 1), id).MNDFOPKBHKP;
+        const monsterTemplateId = requireOne(tables.MonsterConfig, row => row.MonsterID === monsterId, id).MonsterTemplateID;
+        const template = requireOne(tables.MonsterTemplateConfig, row => row.MonsterTemplateID === monsterTemplateId, id);
+        summons.push({ ...enemyData(id, { monsterId, monsterTemplateId, name: localized(textMap, template.MonsterName) },
+          stageConfig.EliteGroup), summoner: index ? 'celestial-start' : 'celestial', eliteConfidence: 'inferred' });
+      }
+    }
     return { wave, enemies, summons };
   });
   return {
@@ -625,6 +655,20 @@ async function remembrancePayload() {
 }
 
 const payload = currentSeason ? await breakPayload() : remembrance ? await remembrancePayload() : archerPayload();
+const skillPoints = Object.fromEntries(players.map(player => [player.avatarId,
+  player.traces.filter(t => runtime.traces[t.pointId]?.skillIds.length).map(t => t.pointId)]));
+if (elation) {
+  payload.skillPoints = skillPoints;
+  const event = id => {
+    const data = requireOne(tables.BattleEventConfig, row => row.BattleEventID === id, 'Battle event ' + id);
+    const property = value => decimal(requireOne(data.OverrideProperty, p => p.PropertyType === value, value).Value, value);
+    assert(data.HardLevel);
+    return { id, hp: property('BaseHP') * decimal(hard.HPRatio), speed: property('BaseSpeed') * decimal(hard.SpeedRatio) };
+  };
+  const skill = id => skillData(requireOne(tables.BattleEventSkillConfig, row => row.SkillID === id, 'Battle event skill ' + id), 'Quantum');
+  payload.pamEvents = { order: event(20033), helper: event(20032),
+    basic: skill(2003201), enhanced: skill(2003202), talent: skill(2003203) };
+}
 if (equivalent) {
   console.log('Candidate snapshot SHA-256:', payload.provenance.snapshotSha256);
   // Only source provenance may differ. Compare all derived data against the original fixture.
@@ -634,9 +678,7 @@ for (const [key, expected] of Object.entries(pinned)) {
   if (key === 'composition' || key === 'losslessJson' || (key === 'snapshotSha256' && args.input && !currentSeason)) continue;
   assert.deepEqual(payload.provenance[key], expected, `/provenance/${key} differs from ${lockPath}`);
 }
-if (!args.input || currentSeason) {
-  const skillPoints = Object.fromEntries(players.map(player => [player.avatarId,
-    player.traces.filter(t => runtime.traces[t.pointId]?.skillIds.length).map(t => t.pointId)]));
+if (!elation && (!args.input || currentSeason)) {
   await verifyOrWrite(join(dataRoot, args.scenario + '-skill-points.json'), skillPoints);
 }
 const delta = (base, next) => Object.fromEntries(Object.entries(next)
@@ -673,7 +715,7 @@ async function verifyOrWrite(outputPath, payload) {
   const output = `${JSON.stringify(payload, null, 2)}\n`;
   if (args.check) {
     const source = await readFile(outputPath, 'utf8');
-    const existing = equivalent ? source.replaceAll('\r\n', '\n') : source;
+    const existing = equivalent || elation ? source.replaceAll('\r\n', '\n') : source;
     if (existing !== output) {
       function differences(a, b, path = '') {
         if (a === b) return [];

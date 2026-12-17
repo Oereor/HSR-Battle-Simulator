@@ -1,0 +1,4964 @@
+{
+  "version": "moc-1037-5612-3-elation",
+  "provenance": {
+    "databaseCommit": "7c14aacfafed74592ecb6cef682a8bbc35a8071c",
+    "upstreamCommit": "957e082a26122ad5a9f41d7b7746a363c7fcef25",
+    "gameVersion": "4.7.0",
+    "snapshotSha256": "717856c32d9739b678d6e9b00e22043af15a9e62fa38a335b5f4095c5bc31eaa",
+    "playerRuntimeSha256": "56a22f8ac0589b8fd7cabf36b12b5cb4698a31b50ceefe8ab92409d133dca4ef",
+    "mocSha256": "bc25295616fdffd6be6e29de159a56ddda2a7669152ee9cd300842710dfc1251",
+    "mode": "moc",
+    "groupId": 1037,
+    "encounterId": 5612,
+    "stageId": 30127123,
+    "difficulty": 3,
+    "slot": 3,
+    "turbulenceId": 3030150,
+    "scheduleId": 201037,
+    "schedule": {
+      "begin": "2026-12-14 04:00:00",
+      "end": "2027-01-25 04:00:00"
+    },
+    "textMapSha256": "d35c053373302d4afb0ad942710ffdf2758c84aa9f64992b5ba789c30ae3307a",
+    "tableSha256": {
+      "AvatarConfig": "58743b34a9cd522e340def25b1f284b2b4de4a2989ca303c2406b5b5ef938249",
+      "AvatarConfigLD": "cd8311ab6c4d048acc6c0dcd3008030c24a3d2e595f44eab62cbf156a27eab24",
+      "AvatarConfigEnhanced": "9dd2e9165d61d54cee0b9477464dd4f7d9880259109c18e0787c00b2fe3a01de",
+      "AvatarSkillConfig": "221ea39cfaed0be986c3cb8abcd75755eff4dbb4e8c642972942ff02db0acdea",
+      "AvatarSkillConfigLD": "19241c92055c4fa439c0e4bc5e1d383446eee74fbe3f817f0729ccbfaf4af38f",
+      "AvatarSkillTreeConfig": "cdcf4308738f09fa5be96cde3095d76d6c48b4af8cae86179da4dd5cce482f04",
+      "AvatarSkillTreeConfigLD": "ad0f4cf456905119636f339e48283b0ec7d277da9029125ccf33ca631ddb497b",
+      "AvatarRankConfig": "10b51ac3dcf99ed589863cdfe7e5d37d91f0aa9af46a891bc6a51d83699249ac",
+      "AvatarRankConfigLD": "d385230661a9b0bbcfb58ed07615d56d523ecad4021613599e8499511b649e9e",
+      "EquipmentSkillConfig": "411372179b5439ad0016a2c62e25942c3bf6746b49d71336fe3fe444aa22c61e",
+      "RelicSetSkillConfig": "f439bb6b5dcb82fb5f595c9e7813e71d241db035a3c1230e9b52155117ec50d3",
+      "RelicSetBonusValue": "11b3fbe315d0edae8b107874163ece15e124a02d5e6f61cce3a443ce7acc77c2",
+      "AvatarServantConfig": "038aba8fc5c5b4501bf32d96ff7a597aeb635e9f8ad958ba743f6adc2d486a60",
+      "AvatarServantSkillConfig": "4a74d9bccf11e8eadca238654857194ca5efbd511095cb0b27a7001fa327244e",
+      "MonsterConfig": "ffd954ecd4fdde92d9330153a7b4f1bbd6de5b70d76d3ed04f3136651942cedf",
+      "MonsterTemplateConfig": "84b63d10b655c5454598821cbcd8d2e20c16b2b57411e65b65598ab3f9eb8fb3",
+      "HardLevelGroup": "5e334f87905893193025b91918d914bc284639314d55ad1723943770cfcbe86f",
+      "EliteGroup": "e85afa75e2004bb51c47e2d1471595b592d8781f9cdd58a039d175b54c003bdf",
+      "MonsterSkillConfig": "24771d552cfaf559fb89f48cbaeeaabe64aa6d4b6f17d2f83c539eb903243b03",
+      "ChallengeMazeTierce": "570c995bc51a53566c96a29147ccd8d1516d78e91a130215bd8f8e2f839a39b2",
+      "BattleEventSkillConfig": "99f3f012e40cb429294874420ef3d37f5277ed7ec1a42bcc059f1f6cfa7c5685",
+      "AvatarExRankConfig": "52f888862c028538b3df6b79c433698de8452dddcc1dec158b88bf4087ad2b44",
+      "EquipmentConfig": "c380d8e1b31c01bcb4ff1f7f782da1ad265ed58cc9458bf0fb8ca198e407c794",
+      "BattleEventConfig": "f237732a098649b8f55a5e19bc8164af0482484701ef180e9f1c4d73c9d5db2a",
+      "StageConfig": "c5afceab57d02b581b795e5f83ba2d5a9379a53015e4f718547205ba188afea9",
+      "ChallengeMazeConfig": "d393725352faa7fe8111ee41196a3441789450eb3a68d7dd16245af5a6d9910a",
+      "ChallengeGroupConfig": "790baeb0e0a50067a0dbab553b3bfa7cb4e316bd19351abf9afa4b6c9057ae69"
+    },
+    "abilitySha256": {
+      "Config/ConfigAbility/BattleEventAbility_2.json": "961abf9f5886a9c569217876f320423b67185124c8f2ab8e92795e77e92dab01"
+    }
+  },
+  "players": [
+    {
+      "id": "silver-wolf-lv999",
+      "avatarId": 1506,
+      "name": "银狼LV.999",
+      "level": 80,
+      "promotion": 6,
+      "eidolon": 2,
+      "form": 0,
+      "configuredSpNeed": 60,
+      "element": "imaginary",
+      "path": "Elation",
+      "slot": 1,
+      "minimumSkillEidolon": 0,
+      "ascension": [
+        {
+          "id": 150629,
+          "name": "欢愉万相★全息幻象",
+          "description": "当<color=#cb2f2f><u>「欢愉」命途升格</u></color>时，【隐藏分】达到上限后可溢出至<color=#f29e38ff><unbreak>#1[i]</unbreak></color>，暴击伤害提高<unbreak>#3[i]%</unbreak>，每获得1点【<u>绝活共赏</u>】，同时获得相当于该点数<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>的【隐藏分】。",
+          "level": 1,
+          "params": [
+            360,
+            0.2,
+            0.4
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "imaginary"
+        },
+        {
+          "id": 150629,
+          "name": "欢愉万相★全息幻象",
+          "description": "当<color=#cb2f2f><u>「欢愉」命途升格</u></color>时，【隐藏分】达到上限后可溢出至<color=#f29e38ff><unbreak>#1[i]</unbreak></color>，暴击伤害提高<unbreak>#3[i]%</unbreak>，每获得1点【<u>绝活共赏</u>】，同时获得相当于该点数<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>的【隐藏分】。",
+          "level": 2,
+          "params": [
+            999,
+            0.4,
+            0.4
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "imaginary"
+        }
+      ],
+      "unboundSkills": [],
+      "properties": [
+        {
+          "propertyType": "BaseHP",
+          "value": 1047.816,
+          "source": "avatar",
+          "sourceId": "1506"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 388.08000000000004,
+          "source": "avatar",
+          "sourceId": "1506"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 654.885,
+          "source": "avatar",
+          "sourceId": "1506"
+        },
+        {
+          "propertyType": "BaseSpeed",
+          "value": 110,
+          "source": "avatar",
+          "sourceId": "1506"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05,
+          "source": "avatar",
+          "sourceId": "1506"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.5,
+          "source": "avatar",
+          "sourceId": "1506"
+        },
+        {
+          "propertyType": "BaseHP",
+          "value": 1164.2399999999998,
+          "source": "lightCone",
+          "sourceId": "23057"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 476.28,
+          "source": "lightCone",
+          "sourceId": "23057"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 529.2,
+          "source": "lightCone",
+          "sourceId": "23057"
+        },
+        {
+          "propertyType": "SpeedAddedRatio",
+          "value": 0.18,
+          "source": "lightConeAbility",
+          "sourceId": "23057"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 705.5999999999999,
+          "source": "relicMain",
+          "sourceId": "61291:1"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 21.168773,
+          "source": "relicSub",
+          "sourceId": "61291:2"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 6.9,
+          "source": "relicSub",
+          "sourceId": "61291:7"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.23328000159999998,
+          "source": "relicSub",
+          "sourceId": "61291:9"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.0388800023,
+          "source": "relicSub",
+          "sourceId": "61291:10"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 352.79999999999995,
+          "source": "relicMain",
+          "sourceId": "61292:1"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 19.051896,
+          "source": "relicSub",
+          "sourceId": "61292:3"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.043200002599999995,
+          "source": "relicSub",
+          "sourceId": "61292:5"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4.6,
+          "source": "relicSub",
+          "sourceId": "61292:7"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.11988000099999999,
+          "source": "relicSub",
+          "sourceId": "61292:8"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.324,
+          "source": "relicMain",
+          "sourceId": "61293:4"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 19.051896,
+          "source": "relicSub",
+          "sourceId": "61293:3"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2,
+          "source": "relicSub",
+          "sourceId": "61293:7"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.2268000012,
+          "source": "relicSub",
+          "sourceId": "61293:9"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.08640000519999999,
+          "source": "relicSub",
+          "sourceId": "61293:11"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 25.032,
+          "source": "relicMain",
+          "sourceId": "61294:4"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.0734400043,
+          "source": "relicSub",
+          "sourceId": "61294:5"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.0550800002,
+          "source": "relicSub",
+          "sourceId": "61294:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.2203200008,
+          "source": "relicSub",
+          "sourceId": "61294:9"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.0388800023,
+          "source": "relicSub",
+          "sourceId": "61294:10"
+        },
+        {
+          "propertyType": "ThunderAddedRatio",
+          "value": 0.388803015,
+          "source": "relicMain",
+          "sourceId": "63255:7"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 16.935019,
+          "source": "relicSub",
+          "sourceId": "63255:3"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4,
+          "source": "relicSub",
+          "sourceId": "63255:7"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.09072000079999999,
+          "source": "relicSub",
+          "sourceId": "63255:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.11664000079999999,
+          "source": "relicSub",
+          "sourceId": "63255:9"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.5400000149999999,
+          "source": "relicMain",
+          "sourceId": "63256:5"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 38.103792,
+          "source": "relicSub",
+          "sourceId": "63256:3"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 6.9,
+          "source": "relicSub",
+          "sourceId": "63256:7"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.11664000079999999,
+          "source": "relicSub",
+          "sourceId": "63256:9"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.058320000399999995,
+          "source": "relicSub",
+          "sourceId": "63256:12"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.16,
+          "source": "relicSet",
+          "sourceId": "129:2"
+        },
+        {
+          "propertyType": "ElationDamageAddedRatioBase",
+          "value": 0.08,
+          "source": "relicSet",
+          "sourceId": "325:2"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.026999999,
+          "source": "trace",
+          "sourceId": "1506201"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2,
+          "source": "trace",
+          "sourceId": "1506202"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.026999999,
+          "source": "trace",
+          "sourceId": "1506203"
+        },
+        {
+          "propertyType": "ElationDamageAddedRatioBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1506204"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1506205"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 3,
+          "source": "trace",
+          "sourceId": "1506206"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1506207"
+        },
+        {
+          "propertyType": "ElationDamageAddedRatioBase",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "1506208"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4,
+          "source": "trace",
+          "sourceId": "1506209"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1506210"
+        }
+      ],
+      "white": {
+        "hp": 2212.0559999999996,
+        "atk": 864.36,
+        "def": 1184.085,
+        "spd": 110
+      },
+      "stats": {
+        "hp": 2917.6559999999995,
+        "atk": 1339.147729364084,
+        "def": 1916.633520761275,
+        "spd": 188.23199999999997,
+        "crit_rate": 0.8266800000000002,
+        "crit_dmg": 1.5736800051999997,
+        "effect_hit": 0.0777600046,
+        "effect_res": 0.08640000519999999,
+        "thunder_dmg": 0.388803015,
+        "break_dmg": 0.058320000399999995,
+        "elation_dmg": 0.18
+      },
+      "skills": {
+        "150610": {
+          "id": 150610,
+          "name": "超超超大剑",
+          "description": "",
+          "level": 6,
+          "params": [],
+          "toughness": [
+            0,
+            30,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "imaginary"
+        },
+        "150612": {
+          "id": 150612,
+          "name": "爆爆爆炸蛋",
+          "description": "",
+          "level": 6,
+          "params": [],
+          "toughness": [
+            0,
+            30,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "imaginary"
+        },
+        "150618": {
+          "id": 150618,
+          "name": "怪怪怪味豆",
+          "description": "",
+          "level": 6,
+          "params": [],
+          "toughness": [
+            0,
+            30,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "imaginary"
+        },
+        "basic": {
+          "id": 150601,
+          "name": "拳头硬了！",
+          "description": "对指定敌方单体造成等同于「银狼LV.<unbreak>999</unbreak>」<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的虚数属性伤害。",
+          "level": 6,
+          "params": [
+            1
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "imaginary"
+        },
+        "skill": {
+          "id": 150602,
+          "name": "Shoot属性大爆发",
+          "description": "获得<unbreak>#2[i]</unbreak>个<u>笑点</u>，对敌方全体造成等同于「银狼LV.<unbreak>999</unbreak>」<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的虚数属性伤害。",
+          "level": 10,
+          "params": [
+            1.6,
+            5
+          ],
+          "toughness": [
+            0,
+            30,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": 1,
+          "attackType": "BPSkill",
+          "element": "imaginary"
+        },
+        "ultimate": {
+          "id": 150603,
+          "name": "无敌玩家，启动！",
+          "description": "进入【无敌玩家】状态并且<u>行动提前</u><unbreak>100%</unbreak>。\\n【无敌玩家】状态下展开结界。「银狼LV.<unbreak>999</unbreak>」持有【<u>好活当赏</u>】时，结界内我方目标每消耗1个战技点，有概率触发1次「银狼LV.<unbreak>999</unbreak>」的【<u>头号补给盲盒</u>】：造成<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的虚数属性<u>欢愉伤害</u>，由敌方全体均分，并随机触发1种效果：\\n【超超超大剑】：对生命值最高的敌方目标额外造成等同于本次总伤害值<unbreak>#5[i]%</unbreak>的<u>真实伤害</u>；\\n【爆爆爆炸蛋】：恢复<unbreak>#7[i]</unbreak>个战技点；\\n【怪怪怪味豆】：获得<unbreak>#6[i]</unbreak>个<u>笑点</u>。\\n触发该效果的初始<u>固定概率</u>为<unbreak>100%</unbreak>，成功触发后下一次触发的<u>固定概率</u>降低至当前概率的<unbreak>#4[i]%</unbreak>。若触发前目标被消灭则对新入场的敌方目标触发。",
+          "level": 10,
+          "params": [
+            60,
+            0,
+            0.9,
+            0.2,
+            0.2,
+            3,
+            2
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "imaginary"
+        },
+        "talent": {
+          "id": 150604,
+          "name": "有我在，把把都是顺风局",
+          "description": "【隐藏分】达到<unbreak>#1[i]</unbreak>点后可激活终结技，达到上限后还可溢出<unbreak>#2[i]</unbreak>点。\\n获得<u>笑点</u>时，「银狼LV.<unbreak>999</unbreak>」获得等量【隐藏分】。每点【隐藏分】使暴击率提高<color=#f29e38ff><unbreak>#4[f2]%</unbreak></color>。暴击率达到<unbreak>100%</unbreak>后，其余每点【隐藏分】改为使暴击伤害提高<color=#f29e38ff><unbreak>#6[f2]%</unbreak></color>。\\n【无敌玩家】状态下，「银狼LV.<unbreak>999</unbreak>」免疫<u>控制类负面状态</u>，无法施放终结技，拥有强化普攻和强化欢愉技，完整施放<unbreak>#5[i]</unbreak>次强化普攻后退出【无敌玩家】状态。退出【无敌玩家】状态时【隐藏分】会被清空。\\n持有【<u>好活当赏</u>】时，施放普攻、战技对受到攻击的敌方目标造成<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的虚数属性<u>欢愉伤害</u>，强化普攻的技能伤害改为相同倍率的<u>欢愉伤害</u>。",
+          "level": 10,
+          "params": [
+            60,
+            240,
+            0.4,
+            0.0039999997,
+            3,
+            0.007999999
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "imaginary"
+        },
+        "normalAttack": {
+          "id": 150606,
+          "name": "攻击",
+          "description": "攻击敌人，进入战斗后削弱敌方目标对应属性韧性。",
+          "level": 1,
+          "params": [],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "MazeNormal",
+          "element": "imaginary"
+        },
+        "technique": {
+          "id": 150607,
+          "name": "朋友，这才是T0级秘技",
+          "description": "召唤【怪怪怪味豆】，再次使用则解除召唤。使用秘技不消耗秘技点，秘技点为0时解除召唤且无法使用秘技。\\n【怪怪怪味豆】会使一定范围内的普通敌人陷入恐惧状态，同时自动搜寻并攻击普通敌人，消耗1个秘技点立即将其消灭，不会进入战斗。\\n【怪怪怪味豆】在场时，进入战斗后每个波次开始时触发1次【怪怪怪味豆】对应的【<u>头号补给盲盒</u>】，本次造成的<u>欢愉伤害</u>固定计入<unbreak>#1[i]</unbreak>点【<u>好活当赏</u>】。",
+          "level": 1,
+          "params": [
+            99
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Maze",
+          "element": "imaginary"
+        },
+        "enhancedBasic": {
+          "id": 150608,
+          "name": "奖励关：「狼尊时刻」",
+          "description": "造成总计等同于「银狼LV.<unbreak>999</unbreak>」<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的虚数属性伤害，均分为<unbreak>#3[i]</unbreak>段伤害弹射至敌方随机单体。每弹射一定段数，暂停弹射并触发1次【<u>头号补给盲盒</u>】，总计可触发<unbreak>#5[i]</unbreak>次。\\n若对场上所有敌方造成了致命伤害则结束本次技能，当存在可攻击的敌方目标后获得1个<u>额外回合</u>并基于剩余弹射段数和【<u>头号补给盲盒</u>】次数再次施放。每回合首次触发该效果时，使自身所有<u>增益效果</u>延长1回合。\\n上述伤害全部结算后发动最后一击，造成等同于「银狼LV.<unbreak>999</unbreak>」<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>攻击力的虚数属性伤害，由敌方全体均分。\\n强化普攻无法恢复战技点。每拥有<unbreak>#6[i]</unbreak>点【隐藏分】，强化普攻期间造成的伤害提高原伤害的<unbreak>#8[i]%</unbreak>，最多叠加<unbreak>#7[i]</unbreak>层。",
+          "level": 6,
+          "params": [
+            2.4,
+            0,
+            100,
+            1,
+            3,
+            60,
+            2,
+            0.15
+          ],
+          "toughness": [
+            30,
+            30,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "imaginary"
+        },
+        "elation": {
+          "id": 150620,
+          "name": "殿堂级操作回放",
+          "description": "获得<unbreak>#1[i]</unbreak>点【隐藏分】。",
+          "level": 10,
+          "params": [
+            15
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "ElationDamage",
+          "element": "imaginary"
+        },
+        "enhancedElation": {
+          "id": 150621,
+          "name": "崩坏级伤害演示",
+          "description": "造成<unbreak>#2[i]</unbreak>次伤害，每次对敌方随机单体造成<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>的虚数属性<u>欢愉伤害</u>。将触发【<u>头号补给盲盒</u>】的<u>固定概率</u>重置为初始值。",
+          "level": 10,
+          "params": [
+            0.9,
+            6
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "ElationDamage",
+          "element": "imaginary"
+        }
+      },
+      "ranks": {
+        "150601": [
+          0.2,
+          0.2
+        ],
+        "150602": [
+          120
+        ]
+      },
+      "traceParameters": {
+        "1506001": [],
+        "1506002": [],
+        "1506003": [],
+        "1506004": [],
+        "1506007": [],
+        "1506101": [
+          160,
+          0.5,
+          1,
+          0.02,
+          100
+        ],
+        "1506102": [
+          20,
+          40,
+          20,
+          20
+        ],
+        "1506103": [
+          20
+        ],
+        "1506201": [],
+        "1506202": [],
+        "1506203": [],
+        "1506204": [],
+        "1506205": [],
+        "1506206": [],
+        "1506207": [],
+        "1506208": [],
+        "1506209": [],
+        "1506210": [],
+        "1506420": []
+      },
+      "traces": [
+        {
+          "pointId": "1506001",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1506002",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1506003",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1506004",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1506007",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506101",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506102",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506103",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506201",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506202",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506203",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506204",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506205",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506206",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506207",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506208",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506209",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506210",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1506420",
+          "rawLevel": 10
+        }
+      ],
+      "relics": [
+        {
+          "tid": "61291",
+          "type": 1,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 2,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 9,
+              "cnt": 4,
+              "step": 4
+            },
+            {
+              "affixId": 10,
+              "cnt": 1,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tid": "61292",
+          "type": 2,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 5,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 7,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 8,
+              "cnt": 4,
+              "step": 5
+            }
+          ]
+        },
+        {
+          "tid": "61293",
+          "type": 3,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 1
+            },
+            {
+              "affixId": 9,
+              "cnt": 4,
+              "step": 3
+            },
+            {
+              "affixId": 11,
+              "cnt": 2,
+              "step": 4
+            }
+          ]
+        },
+        {
+          "tid": "61294",
+          "type": 4,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 5,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 8,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 9,
+              "cnt": 4,
+              "step": 2
+            },
+            {
+              "affixId": 10,
+              "cnt": 1,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tid": "63255",
+          "type": 5,
+          "level": 15,
+          "mainAffixId": 7,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 2
+            },
+            {
+              "affixId": 8,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 9,
+              "cnt": 2,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "63256",
+          "type": 6,
+          "level": 15,
+          "mainAffixId": 5,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 9,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 1
+            }
+          ]
+        }
+      ],
+      "lightCone": {
+        "id": 23057,
+        "rank": 1,
+        "level": 80,
+        "promotion": 6,
+        "name": "欢迎来到银河城",
+        "params": [
+          0.18,
+          0.2,
+          20,
+          3
+        ],
+        "path": "Elation",
+        "ability": "Ability23057"
+      },
+      "relicSets": [
+        {
+          "id": 129,
+          "count": 4,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "",
+              "params": [
+                0.16
+              ]
+            },
+            {
+              "required": 4,
+              "ability": "Ability51291",
+              "params": [
+                0.1,
+                5,
+                0.01,
+                10
+              ]
+            }
+          ],
+          "thresholds": []
+        },
+        {
+          "id": 325,
+          "count": 2,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "Ability53251",
+              "params": [
+                0.08,
+                0.4,
+                0.8,
+                0.2,
+                0.32
+              ]
+            }
+          ],
+          "thresholds": []
+        }
+      ]
+    },
+    {
+      "id": "sparxie",
+      "avatarId": 1501,
+      "name": "火花",
+      "level": 80,
+      "promotion": 6,
+      "eidolon": 2,
+      "form": 0,
+      "energyMax": 160,
+      "element": "fire",
+      "path": "Elation",
+      "slot": 2,
+      "minimumSkillEidolon": 0,
+      "ascension": [
+        {
+          "id": 150129,
+          "name": "欢愉万相★兔子戏法",
+          "description": "当<color=#cb2f2f><u>「欢愉」命途升格</u></color>时，欢愉技的伤害倍率提高原倍率的<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>，我方目标造成伤害时无视敌方目标<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>防御力，每持有<unbreak>#2[i]</unbreak>点【<u>绝活共赏</u>】，【红红火火】触发时额外提供<unbreak>#3[i]</unbreak>点<u>爽点</u>，最多额外提供<color=#f29e38ff><unbreak>#4[i]</unbreak></color>点。",
+          "level": 1,
+          "params": [
+            0.15,
+            10,
+            1,
+            8,
+            0.5
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "fire"
+        },
+        {
+          "id": 150129,
+          "name": "欢愉万相★兔子戏法",
+          "description": "当<color=#cb2f2f><u>「欢愉」命途升格</u></color>时，欢愉技的伤害倍率提高原倍率的<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>，我方目标造成伤害时无视敌方目标<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>防御力，每持有<unbreak>#2[i]</unbreak>点【<u>绝活共赏</u>】，【红红火火】触发时额外提供<unbreak>#3[i]</unbreak>点<u>爽点</u>，最多额外提供<color=#f29e38ff><unbreak>#4[i]</unbreak></color>点。",
+          "level": 2,
+          "params": [
+            0.2,
+            10,
+            1,
+            12,
+            1.2
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "fire"
+        }
+      ],
+      "unboundSkills": [
+        {
+          "id": 150110,
+          "name": "百花齐放，胜者独享！",
+          "description": "",
+          "level": 1,
+          "params": [
+            0.5,
+            0.25
+          ],
+          "toughness": [
+            30,
+            0,
+            15
+          ],
+          "energy": 40,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        {
+          "id": 150110,
+          "name": "百花齐放，胜者独享！",
+          "description": "",
+          "level": 2,
+          "params": [
+            0.6,
+            0.3
+          ],
+          "toughness": [
+            30,
+            0,
+            15
+          ],
+          "energy": 40,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        {
+          "id": 150110,
+          "name": "百花齐放，胜者独享！",
+          "description": "",
+          "level": 3,
+          "params": [
+            0.7,
+            0.35
+          ],
+          "toughness": [
+            30,
+            0,
+            15
+          ],
+          "energy": 40,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        {
+          "id": 150110,
+          "name": "百花齐放，胜者独享！",
+          "description": "",
+          "level": 4,
+          "params": [
+            0.8,
+            0.4
+          ],
+          "toughness": [
+            30,
+            0,
+            15
+          ],
+          "energy": 40,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        {
+          "id": 150110,
+          "name": "百花齐放，胜者独享！",
+          "description": "",
+          "level": 5,
+          "params": [
+            0.9,
+            0.45
+          ],
+          "toughness": [
+            30,
+            0,
+            15
+          ],
+          "energy": 40,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        {
+          "id": 150110,
+          "name": "百花齐放，胜者独享！",
+          "description": "",
+          "level": 6,
+          "params": [
+            1,
+            0.5
+          ],
+          "toughness": [
+            30,
+            0,
+            15
+          ],
+          "energy": 40,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        {
+          "id": 150110,
+          "name": "百花齐放，胜者独享！",
+          "description": "",
+          "level": 7,
+          "params": [
+            1.1,
+            0.55
+          ],
+          "toughness": [
+            30,
+            0,
+            15
+          ],
+          "energy": 40,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        {
+          "id": 150110,
+          "name": "百花齐放，胜者独享！",
+          "description": "",
+          "level": 8,
+          "params": [
+            1.2,
+            0.6
+          ],
+          "toughness": [
+            30,
+            0,
+            15
+          ],
+          "energy": 40,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        {
+          "id": 150110,
+          "name": "百花齐放，胜者独享！",
+          "description": "",
+          "level": 9,
+          "params": [
+            1.3,
+            0.65
+          ],
+          "toughness": [
+            30,
+            0,
+            15
+          ],
+          "energy": 40,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        {
+          "id": 150110,
+          "name": "百花齐放，胜者独享！",
+          "description": "",
+          "level": 10,
+          "params": [
+            1.4,
+            0.7
+          ],
+          "toughness": [
+            30,
+            0,
+            15
+          ],
+          "energy": 40,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        }
+      ],
+      "properties": [
+        {
+          "propertyType": "BaseHP",
+          "value": 1047.816,
+          "source": "avatar",
+          "sourceId": "1501"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 640.332,
+          "source": "avatar",
+          "sourceId": "1501"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 460.845,
+          "source": "avatar",
+          "sourceId": "1501"
+        },
+        {
+          "propertyType": "BaseSpeed",
+          "value": 107,
+          "source": "avatar",
+          "sourceId": "1501"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05,
+          "source": "avatar",
+          "sourceId": "1501"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.5,
+          "source": "avatar",
+          "sourceId": "1501"
+        },
+        {
+          "propertyType": "BaseHP",
+          "value": 1058.4,
+          "source": "lightCone",
+          "sourceId": "23053"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 582.1199999999999,
+          "source": "lightCone",
+          "sourceId": "23053"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 463.04999999999995,
+          "source": "lightCone",
+          "sourceId": "23053"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.48,
+          "source": "lightConeAbility",
+          "sourceId": "23053"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 705.5999999999999,
+          "source": "relicMain",
+          "sourceId": "61291:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.069120004,
+          "source": "relicSub",
+          "sourceId": "61291:4"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.0615600006,
+          "source": "relicSub",
+          "sourceId": "61291:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.16200000039999998,
+          "source": "relicSub",
+          "sourceId": "61291:9"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.043200002599999995,
+          "source": "relicSub",
+          "sourceId": "61291:11"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 352.79999999999995,
+          "source": "relicMain",
+          "sourceId": "61292:1"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 21.168773,
+          "source": "relicSub",
+          "sourceId": "61292:3"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "61292:5"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.0874800006,
+          "source": "relicSub",
+          "sourceId": "61292:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.1231200012,
+          "source": "relicSub",
+          "sourceId": "61292:9"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.324,
+          "source": "relicMain",
+          "sourceId": "61293:4"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 80.44134500000001,
+          "source": "relicSub",
+          "sourceId": "61293:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "61293:4"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.1684800008,
+          "source": "relicSub",
+          "sourceId": "61293:9"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.058320000399999995,
+          "source": "relicSub",
+          "sourceId": "61293:12"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 25.032,
+          "source": "relicMain",
+          "sourceId": "61294:4"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 33.870038,
+          "source": "relicSub",
+          "sourceId": "61294:2"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.0820800049,
+          "source": "relicSub",
+          "sourceId": "61294:5"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.11664000079999999,
+          "source": "relicSub",
+          "sourceId": "61294:9"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.1166400069,
+          "source": "relicSub",
+          "sourceId": "61294:11"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63255:2"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 38.103795000000005,
+          "source": "relicSub",
+          "sourceId": "63255:1"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.0550800002,
+          "source": "relicSub",
+          "sourceId": "63255:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.11664000079999999,
+          "source": "relicSub",
+          "sourceId": "63255:9"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.12528000749999998,
+          "source": "relicSub",
+          "sourceId": "63255:11"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.43200000000000005,
+          "source": "relicMain",
+          "sourceId": "63256:4"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 42.33755000000001,
+          "source": "relicSub",
+          "sourceId": "63256:1"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.0615600006,
+          "source": "relicSub",
+          "sourceId": "63256:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.1231200012,
+          "source": "relicSub",
+          "sourceId": "63256:9"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.1166400069,
+          "source": "relicSub",
+          "sourceId": "63256:11"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.16,
+          "source": "relicSet",
+          "sourceId": "129:2"
+        },
+        {
+          "propertyType": "ElationDamageAddedRatioBase",
+          "value": 0.08,
+          "source": "relicSet",
+          "sourceId": "325:2"
+        },
+        {
+          "propertyType": "ElationDamageAddedRatioBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1501201"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.026999999,
+          "source": "trace",
+          "sourceId": "1501202"
+        },
+        {
+          "propertyType": "ElationDamageAddedRatioBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1501203"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1501204"
+        },
+        {
+          "propertyType": "ElationDamageAddedRatioBase",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "1501205"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1501206"
+        },
+        {
+          "propertyType": "ElationDamageAddedRatioBase",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "1501207"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1501208"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1501209"
+        },
+        {
+          "propertyType": "ElationDamageAddedRatioBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1501210"
+        }
+      ],
+      "white": {
+        "hp": 2106.2160000000003,
+        "atk": 1222.4519999999998,
+        "def": 923.895,
+        "spd": 107
+      },
+      "stats": {
+        "hp": 3282.0597141934577,
+        "atk": 2860.717305293294,
+        "def": 945.063773,
+        "spd": 132.032,
+        "crit_rate": 0.7596800010000002,
+        "crit_dmg": 2.0830000051999997,
+        "effect_res": 0.4017600239,
+        "break_dmg": 0.058320000399999995,
+        "elation_dmg": 0.36000000000000004
+      },
+      "skills": {
+        "basic": {
+          "id": 150101,
+          "name": "哑火了吗",
+          "description": "对指定敌方单体造成等同于火花<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的火属性伤害。",
+          "level": 6,
+          "params": [
+            1
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 20,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        "skill": {
+          "id": 150102,
+          "name": "尖叫！火花花连线中",
+          "description": "开启直播连线，使普攻变为【百花齐放，胜者独享！】并发动1次【互动陷阱】，本次技能内可以重复发动【互动陷阱】，最多发动<unbreak>#1[i]</unbreak>次。施放本技能不视为使用战技。",
+          "level": 10,
+          "params": [
+            20,
+            28,
+            3,
+            7,
+            4
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": 1,
+          "attackType": "BPSkill",
+          "element": "fire"
+        },
+        "ultimate": {
+          "id": 150103,
+          "name": "万我狂欢，镜头不要停",
+          "description": "获得<unbreak>#1[i]</unbreak>个<u>笑点</u>。对敌方全体造成等同于火花（<unbreak>#3[f1]</unbreak>*欢愉度+<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>）攻击力的火属性伤害。",
+          "level": 10,
+          "params": [
+            2,
+            0.5,
+            0.6
+          ],
+          "toughness": [
+            0,
+            60,
+            0
+          ],
+          "energy": 5,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "fire"
+        },
+        "talent": {
+          "id": 150104,
+          "name": "幕后花手",
+          "description": "火花持有【<u>好活当赏</u>】时：\\n施放强化普攻可对指定敌方单体造成<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>的火属性<u>欢愉伤害</u>，并对其相邻目标造成<color=#f29e38ff><unbreak>#4[f1]%</unbreak></color>的火属性<u>欢愉伤害</u>。且每发动1次【互动陷阱】会使强化普攻攻击时，额外对随机1个受到攻击的敌方目标造成1次<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>的火属性<u>欢愉伤害</u>。\\n施放终结技可对敌方全体造成<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>的火属性<u>欢愉伤害</u>。",
+          "level": 10,
+          "params": [
+            0.2,
+            0.48,
+            0.4,
+            0.2
+          ],
+          "toughness": [
+            15,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "fire"
+        },
+        "normalAttack": {
+          "id": 150106,
+          "name": "攻击",
+          "description": "攻击敌人，进入战斗后削弱敌方目标对应属性韧性。",
+          "level": 1,
+          "params": [],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "MazeNormal",
+          "element": "fire"
+        },
+        "technique": {
+          "id": 150107,
+          "name": "流量变现",
+          "description": "使用秘技后使一定区域内的敌人陷入<unbreak>#3[i]</unbreak>秒的【拉黑】状态，【拉黑】状态下的敌人无法发现我方目标。\\n若主动攻击陷入【拉黑】状态的敌人，进入战斗后，对敌方全体造成等同于火花<unbreak>#2[i]%</unbreak>攻击力的火属性伤害，并为我方恢复<unbreak>#1[i]</unbreak>个战技点。",
+          "level": 1,
+          "params": [
+            2,
+            0.5,
+            10
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Maze",
+          "element": "fire"
+        },
+        "enhancedBasic": {
+          "id": 150108,
+          "name": "百花齐放，胜者独享！",
+          "description": "结算直播连线结果，对指定敌方单体造成等同于火花<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>攻击力的火属性伤害，并对其相邻目标造成等同于火花<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>攻击力的火属性伤害。",
+          "level": 6,
+          "params": [
+            1,
+            0.5
+          ],
+          "toughness": [
+            30,
+            0,
+            15
+          ],
+          "energy": 40,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "fire"
+        },
+        "enhancedSkill": {
+          "id": 150109,
+          "name": "互动陷阱",
+          "description": "使【百花齐放，胜者独享！】对指定敌方单体的伤害倍率提高<color=#f29e38ff><unbreak>#4[f1]%</unbreak></color>，对其相邻目标的伤害倍率提高<color=#f29e38ff><unbreak>#5[f1]%</unbreak></color>，并随机获得一种礼物：\\n【红红火火】：<unbreak>#3[i]</unbreak>个<u>笑点</u>和<unbreak>#1[i]</unbreak>个战技点。\\n【恍恍惚惚】：<unbreak>#2[i]</unbreak>个<u>笑点</u>。\\n施放本技能不视为使用战技。",
+          "level": 10,
+          "params": [
+            2,
+            1,
+            2,
+            0.2,
+            0.1
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": 1,
+          "attackType": "BPSkill",
+          "element": "fire"
+        },
+        "elation": {
+          "id": 150120,
+          "name": "信号溢出：好戏返场！",
+          "description": "对敌方全体造成<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>的火属性<u>欢愉伤害</u>，并额外造成<unbreak>#3[i]</unbreak>次伤害。每次伤害对随机敌方单体造成<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>的火属性<u>欢愉伤害</u>。使火花获得<unbreak>#4[i]</unbreak>个【爆点】，可用来抵扣火花的战技点消耗。消耗【爆点】视为消耗战技点。",
+          "level": 10,
+          "params": [
+            0.25,
+            0.5,
+            20,
+            2
+          ],
+          "toughness": [
+            5,
+            20,
+            0
+          ],
+          "energy": 5,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "ElationDamage",
+          "element": "fire"
+        }
+      },
+      "ranks": {
+        "150101": [
+          5,
+          0.015,
+          0.15
+        ],
+        "150102": [
+          2,
+          0.1,
+          2,
+          4
+        ]
+      },
+      "traceParameters": {
+        "1501001": [],
+        "1501002": [],
+        "1501003": [],
+        "1501004": [],
+        "1501007": [],
+        "1501101": [
+          2000,
+          100,
+          0.05,
+          0.8
+        ],
+        "1501102": [
+          2,
+          4,
+          8,
+          1,
+          1,
+          4
+        ],
+        "1501103": [
+          0.08,
+          0.8
+        ],
+        "1501201": [],
+        "1501202": [],
+        "1501203": [],
+        "1501204": [],
+        "1501205": [],
+        "1501206": [],
+        "1501207": [],
+        "1501208": [],
+        "1501209": [],
+        "1501210": [],
+        "1501420": []
+      },
+      "traces": [
+        {
+          "pointId": "1501001",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1501002",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1501003",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1501004",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1501007",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501101",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501102",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501103",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501201",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501202",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501203",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501204",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501205",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501206",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501207",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501208",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501209",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501210",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1501420",
+          "rawLevel": 10
+        }
+      ],
+      "relics": [
+        {
+          "tid": "61291",
+          "type": 1,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 2
+            },
+            {
+              "affixId": 8,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 9,
+              "cnt": 3,
+              "step": 1
+            },
+            {
+              "affixId": 11,
+              "cnt": 1,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "61292",
+          "type": 2,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 5,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 8,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 9,
+              "cnt": 2,
+              "step": 3
+            }
+          ]
+        },
+        {
+          "tid": "61293",
+          "type": 3,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 4,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 9,
+              "cnt": 3,
+              "step": 2
+            },
+            {
+              "affixId": 12,
+              "cnt": 1,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tid": "61294",
+          "type": 4,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 2,
+              "cnt": 2
+            },
+            {
+              "affixId": 5,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 9,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 11,
+              "cnt": 3,
+              "step": 3
+            }
+          ]
+        },
+        {
+          "tid": "63255",
+          "type": 5,
+          "level": 15,
+          "mainAffixId": 2,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 8,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 9,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 11,
+              "cnt": 3,
+              "step": 5
+            }
+          ]
+        },
+        {
+          "tid": "63256",
+          "type": 6,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 8,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 9,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 11,
+              "cnt": 3,
+              "step": 3
+            }
+          ]
+        }
+      ],
+      "lightCone": {
+        "id": 23053,
+        "rank": 1,
+        "level": 80,
+        "promotion": 6,
+        "name": "花花世界迷人眼",
+        "params": [
+          0.48,
+          1,
+          3,
+          0.2,
+          4,
+          0.05,
+          4
+        ],
+        "path": "Elation",
+        "ability": "Ability23053"
+      },
+      "relicSets": [
+        {
+          "id": 129,
+          "count": 4,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "",
+              "params": [
+                0.16
+              ]
+            },
+            {
+              "required": 4,
+              "ability": "Ability51291",
+              "params": [
+                0.1,
+                5,
+                0.01,
+                10
+              ]
+            }
+          ],
+          "thresholds": []
+        },
+        {
+          "id": 325,
+          "count": 2,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "Ability53251",
+              "params": [
+                0.08,
+                0.4,
+                0.8,
+                0.2,
+                0.32
+              ]
+            }
+          ],
+          "thresholds": []
+        }
+      ]
+    },
+    {
+      "id": "pearl",
+      "avatarId": 1503,
+      "name": "真珠",
+      "level": 80,
+      "promotion": 6,
+      "eidolon": 2,
+      "form": 0,
+      "energyMax": 180,
+      "element": "ice",
+      "path": "Elation",
+      "slot": 4,
+      "minimumSkillEidolon": 0,
+      "ascension": [
+        {
+          "id": 150329,
+          "name": "欢愉万相★跃然纸上",
+          "description": "当<color=#cb2f2f><u>「欢愉」命途升格</u></color>时，真珠的【<u>绝活共赏</u>】持有上限提高至<unbreak>#1[i]</unbreak>点。终结技提供的<u>额外回合</u>开始时获得的【<u>好活当赏</u>】和<u>笑点</u>，在<u>额外回合</u>结束时会保留<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>和<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>。",
+          "level": 1,
+          "params": [
+            75,
+            0.1,
+            0.1
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "ice"
+        },
+        {
+          "id": 150329,
+          "name": "欢愉万相★跃然纸上",
+          "description": "当<color=#cb2f2f><u>「欢愉」命途升格</u></color>时，真珠的【<u>绝活共赏</u>】持有上限提高至<unbreak>#1[i]</unbreak>点。终结技提供的<u>额外回合</u>开始时获得的【<u>好活当赏</u>】和<u>笑点</u>，在<u>额外回合</u>结束时会保留<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>和<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>。",
+          "level": 2,
+          "params": [
+            75,
+            0.2,
+            0.2
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "ice"
+        }
+      ],
+      "unboundSkills": [],
+      "properties": [
+        {
+          "propertyType": "BaseHP",
+          "value": 1203.0479999999998,
+          "source": "avatar",
+          "sourceId": "1503"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 465.696,
+          "source": "avatar",
+          "sourceId": "1503"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 727.6500000000001,
+          "source": "avatar",
+          "sourceId": "1503"
+        },
+        {
+          "propertyType": "BaseSpeed",
+          "value": 99,
+          "source": "avatar",
+          "sourceId": "1503"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05,
+          "source": "avatar",
+          "sourceId": "1503"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.5,
+          "source": "avatar",
+          "sourceId": "1503"
+        },
+        {
+          "propertyType": "BaseHP",
+          "value": 1058.4,
+          "source": "lightCone",
+          "sourceId": "23054"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 529.2,
+          "source": "lightCone",
+          "sourceId": "23054"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 529.2,
+          "source": "lightCone",
+          "sourceId": "23054"
+        },
+        {
+          "propertyType": "SpeedAddedRatio",
+          "value": 0.18,
+          "source": "lightConeAbility",
+          "sourceId": "23054"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 705.5999999999999,
+          "source": "relicMain",
+          "sourceId": "61101:1"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 16.935019,
+          "source": "relicSub",
+          "sourceId": "61101:2"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 71.97383,
+          "source": "relicSub",
+          "sourceId": "61101:3"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.0388800023,
+          "source": "relicSub",
+          "sourceId": "61101:4"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 7.2,
+          "source": "relicSub",
+          "sourceId": "61101:7"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 352.79999999999995,
+          "source": "relicMain",
+          "sourceId": "61102:1"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.0388800023,
+          "source": "relicSub",
+          "sourceId": "61102:5"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.14579999999999999,
+          "source": "relicSub",
+          "sourceId": "61102:6"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4,
+          "source": "relicSub",
+          "sourceId": "61102:7"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.0820800049,
+          "source": "relicSub",
+          "sourceId": "61102:11"
+        },
+        {
+          "propertyType": "HealRatioBase",
+          "value": 0.345606,
+          "source": "relicMain",
+          "sourceId": "61103:6"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "61103:5"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 6.9,
+          "source": "relicSub",
+          "sourceId": "61103:7"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.0820800049,
+          "source": "relicSub",
+          "sourceId": "61103:10"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.05184,
+          "source": "relicSub",
+          "sourceId": "61103:12"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 25.032,
+          "source": "relicMain",
+          "sourceId": "61104:4"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 71.97383500000001,
+          "source": "relicSub",
+          "sourceId": "61104:1"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "61104:4"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.14579999999999999,
+          "source": "relicSub",
+          "sourceId": "61104:6"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.0388800023,
+          "source": "relicSub",
+          "sourceId": "61104:10"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.5400000149999999,
+          "source": "relicMain",
+          "sourceId": "63085:3"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.1209600072,
+          "source": "relicSub",
+          "sourceId": "63085:4"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4,
+          "source": "relicSub",
+          "sourceId": "63085:7"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.029160000199999998,
+          "source": "relicSub",
+          "sourceId": "63085:8"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.1231200012,
+          "source": "relicSub",
+          "sourceId": "63085:12"
+        },
+        {
+          "propertyType": "SPRatioBase",
+          "value": 0.19439401499999998,
+          "source": "relicMain",
+          "sourceId": "63086:2"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 19.051896,
+          "source": "relicSub",
+          "sourceId": "63086:2"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.1512,
+          "source": "relicSub",
+          "sourceId": "63086:6"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 6.9,
+          "source": "relicSub",
+          "sourceId": "63086:7"
+        },
+        {
+          "propertyType": "BreakDamageAddedRatioBase",
+          "value": 0.11664000079999999,
+          "source": "relicSub",
+          "sourceId": "63086:12"
+        },
+        {
+          "propertyType": "WindAddedRatio",
+          "value": 0.1,
+          "source": "relicSet",
+          "sourceId": "110:2"
+        },
+        {
+          "propertyType": "SPRatioBase",
+          "value": 0.05,
+          "source": "relicSet",
+          "sourceId": "308:2"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.05,
+          "source": "trace",
+          "sourceId": "1503201"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2,
+          "source": "trace",
+          "sourceId": "1503202"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1503203"
+        },
+        {
+          "propertyType": "ElationDamageAddedRatioBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1503204"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.075,
+          "source": "trace",
+          "sourceId": "1503205"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 3,
+          "source": "trace",
+          "sourceId": "1503206"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "1503207"
+        },
+        {
+          "propertyType": "ElationDamageAddedRatioBase",
+          "value": 0.06,
+          "source": "trace",
+          "sourceId": "1503208"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 4,
+          "source": "trace",
+          "sourceId": "1503209"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.1,
+          "source": "trace",
+          "sourceId": "1503210"
+        }
+      ],
+      "white": {
+        "hp": 2261.448,
+        "atk": 994.8960000000001,
+        "def": 1256.8500000000001,
+        "spd": 99
+      },
+      "stats": {
+        "hp": 3576.341911686417,
+        "atk": 1499.7275913047824,
+        "def": 2846.84727885275,
+        "spd": 179.852,
+        "crit_rate": 0.0791600002,
+        "crit_dmg": 0.5,
+        "effect_res": 0.1820800049,
+        "heal_rate": 0.345606,
+        "effect_hit": 0.1209600072,
+        "break_dmg": 0.29160000199999997,
+        "sp_rate": 0.24439401499999996,
+        "wind_dmg": 0.1,
+        "elation_dmg": 0.1
+      },
+      "skills": {
+        "150310": {
+          "id": 150310,
+          "name": "行笔，绘制末浪",
+          "description": "对敌方全体造成等同于真珠<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>防御力的冰属性伤害，为我方全体目标回复等同于真珠<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>防御力+<color=#f29e38ff><unbreak>#4[i]</unbreak></color>的生命值，额外为当前生命值百分比最低的我方目标回复等同于真珠<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>防御力+<color=#f29e38ff><unbreak>#4[i]</unbreak></color>的生命值。",
+          "level": 6,
+          "params": [
+            1,
+            0.08,
+            1,
+            160
+          ],
+          "toughness": [
+            0,
+            90,
+            0
+          ],
+          "energy": 30,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "ice"
+        },
+        "basic": {
+          "id": 150301,
+          "name": "行笔，临摹断水",
+          "description": "对指定敌方单体造成等同于真珠<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>防御力的冰属性伤害。",
+          "level": 6,
+          "params": [
+            0.9
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 20,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "ice"
+        },
+        "skill": {
+          "id": 150302,
+          "name": "补缀生命的柔光",
+          "description": "获得<unbreak>#1[i]</unbreak>点【<u>好活当赏</u>】，为我方全体目标回复等同于真珠<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>防御力+<color=#f29e38ff><unbreak>#3[i]</unbreak></color>的生命值，额外为当前生命值百分比最低的我方目标回复等同于真珠<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>防御力+<color=#f29e38ff><unbreak>#3[i]</unbreak></color>的生命值。",
+          "level": 10,
+          "params": [
+            15,
+            0.12,
+            240
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 30,
+          "energyRatio": 0.5,
+          "cost": 1,
+          "attackType": "BPSkill",
+          "element": "ice"
+        },
+        "ultimate": {
+          "id": 150303,
+          "name": "鉴映灵魂的底色",
+          "description": "获得<unbreak>#3[i]</unbreak>点【<u>好活当赏</u>】。【深度学习】除自身以外的指定我方单体角色，使目标成为【美学底本】。\\n队伍中「欢愉」命途角色数量等于1/2/3或以上时，使【美学底本】行动提前<unbreak>#4[i]%</unbreak>/<unbreak>#5[i]%</unbreak>/<unbreak>#6[i]%</unbreak>。队伍中「欢愉」命途角色数量等于4或以上时，使【美学底本】获得1个<u>额外回合</u>。该额外回合开始时，【美学底本】获得<unbreak>#8[i]</unbreak>点【<u>好活当赏</u>】，并获得<unbreak>#7[i]</unbreak>点<u>笑点</u>，额外回合结束时移除。\\n【深度学习】时，普攻【行笔，临摹断水】强化为【行笔，绘制末浪】。若【美学底本】为「欢愉」命途，则强化为【行笔，幻造星月】，且攻击后，额外造成<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>的冰属性<u>欢愉伤害</u>，该次<u>欢愉伤害</u>使用【美学底本】的属性值计算。【深度学习】具有<unbreak>#1[i]</unbreak>点充能，真珠施放强化普攻后消耗1点充能，行动后若无充能则结束【深度学习】。",
+          "level": 10,
+          "params": [
+            3,
+            0.6,
+            20,
+            0.1,
+            0.15,
+            0.3,
+            60,
+            30
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 5,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "ice"
+        },
+        "talent": {
+          "id": 150304,
+          "name": "吞纳沙砾，重塑生机",
+          "description": "真珠可使用【<u>好活当赏</u>】作为<u>抵御值</u>，每点【<u>好活当赏</u>】等同于<unbreak>#5[i]</unbreak>点<u>抵御值</u>，我方目标受到伤害时，真珠可消耗抵御值为我方目标抵挡<unbreak>#2[i]%</unbreak>的伤害。真珠的【<u>好活当赏</u>】持续时间无限，且持有上限为<unbreak>#3[i]</unbreak>点。\\n我方目标当前生命值百分比小于等于<unbreak>#1[i]%</unbreak>时，受到的伤害降低<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>。",
+          "level": 10,
+          "params": [
+            0.5,
+            0.6,
+            50,
+            0.3,
+            200
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "ice"
+        },
+        "normalAttack": {
+          "id": 150306,
+          "name": "攻击",
+          "description": "攻击敌人，进入战斗后削弱敌方目标对应属性韧性。",
+          "level": 1,
+          "params": [],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "MazeNormal",
+          "element": "ice"
+        },
+        "technique": {
+          "id": 150307,
+          "name": "凝润珠光，复刻真迹",
+          "description": "使用秘技后获得【美学底本】，切换行动角色时【美学底本】转移至当前行动角色。下一次战斗开始时，真珠获得<unbreak>#2[i]</unbreak>点【<u>好活当赏</u>】，并【深度学习】持有【美学底本】的角色，该【深度学习】具有<unbreak>#1[i]</unbreak>点充能。真珠只能【深度学习】除自身以外的角色。",
+          "level": 1,
+          "params": [
+            2,
+            20
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Maze",
+          "element": "ice"
+        },
+        "enhancedBasic": {
+          "id": 150308,
+          "name": "行笔，幻造星月",
+          "description": "对敌方全体造成等同于真珠<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>防御力的冰属性伤害，为我方全体目标回复等同于真珠<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>防御力+<color=#f29e38ff><unbreak>#4[i]</unbreak></color>的生命值，额外为当前生命值百分比最低的我方目标回复等同于真珠<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>防御力+<color=#f29e38ff><unbreak>#4[i]</unbreak></color>的生命值。持有【<u>好活当赏</u>】时，额外造成<color=#f29e38ff><unbreak>#5[i]%</unbreak></color>的冰属性<u>欢愉伤害</u>。",
+          "level": 6,
+          "params": [
+            1,
+            0.08,
+            1,
+            160,
+            0.15
+          ],
+          "toughness": [
+            0,
+            90,
+            0
+          ],
+          "energy": 30,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "ice"
+        },
+        "elation": {
+          "id": 150320,
+          "name": "渲染理性，解构欢愉",
+          "description": "队伍中「欢愉」命途角色数量等于1/2/3/4或以上时，使我方全体目标下一次攻击后，对攻击目标额外造成<color=#f29e38ff><unbreak>#1[f1]%</unbreak></color>/<color=#f29e38ff><unbreak>#2[f1]%</unbreak></color>/<color=#f29e38ff><unbreak>#3[f1]%</unbreak></color>/<color=#f29e38ff><unbreak>#4[f1]%</unbreak></color>的对应属性<u>欢愉伤害</u>。",
+          "level": 10,
+          "params": [
+            0.1,
+            0.15,
+            0.2,
+            0.4
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 5,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "ElationDamage",
+          "element": "ice"
+        }
+      },
+      "ranks": {
+        "150301": [
+          0.1,
+          0.2,
+          0.6,
+          0.5,
+          2
+        ],
+        "150302": [
+          0.15,
+          1
+        ]
+      },
+      "traceParameters": {
+        "1503001": [],
+        "1503002": [],
+        "1503003": [],
+        "1503004": [],
+        "1503007": [],
+        "1503101": [
+          2400,
+          0.32,
+          100,
+          0.03,
+          3600,
+          0.2
+        ],
+        "1503102": [
+          5,
+          50,
+          0.5,
+          1
+        ],
+        "1503103": [
+          90
+        ],
+        "1503201": [],
+        "1503202": [],
+        "1503203": [],
+        "1503204": [],
+        "1503205": [],
+        "1503206": [],
+        "1503207": [],
+        "1503208": [],
+        "1503209": [],
+        "1503210": [],
+        "1503420": []
+      },
+      "traces": [
+        {
+          "pointId": "1503001",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1503002",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1503003",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1503004",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1503007",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503101",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503102",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503103",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503201",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503202",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503203",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503204",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503205",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503206",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503207",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503208",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503209",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503210",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1503420",
+          "rawLevel": 10
+        }
+      ],
+      "relics": [
+        {
+          "tid": "61101",
+          "type": 1,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 2,
+              "cnt": 1
+            },
+            {
+              "affixId": 3,
+              "cnt": 4,
+              "step": 2
+            },
+            {
+              "affixId": 4,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 4
+            }
+          ]
+        },
+        {
+          "tid": "61102",
+          "type": 2,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 5,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 6,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 7,
+              "cnt": 2
+            },
+            {
+              "affixId": 11,
+              "cnt": 2,
+              "step": 3
+            }
+          ]
+        },
+        {
+          "tid": "61103",
+          "type": 3,
+          "level": 15,
+          "mainAffixId": 6,
+          "subAffixes": [
+            {
+              "affixId": 5,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 10,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 12,
+              "cnt": 1
+            }
+          ]
+        },
+        {
+          "tid": "61104",
+          "type": 4,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 1,
+              "cnt": 2,
+              "step": 1
+            },
+            {
+              "affixId": 4,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 6,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 10,
+              "cnt": 1,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tid": "63085",
+          "type": 5,
+          "level": 15,
+          "mainAffixId": 3,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 7,
+              "cnt": 2
+            },
+            {
+              "affixId": 8,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 12,
+              "cnt": 2,
+              "step": 3
+            }
+          ]
+        },
+        {
+          "tid": "63086",
+          "type": 6,
+          "level": 15,
+          "mainAffixId": 2,
+          "subAffixes": [
+            {
+              "affixId": 2,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 6,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 12,
+              "cnt": 2,
+              "step": 2
+            }
+          ]
+        }
+      ],
+      "lightCone": {
+        "id": 23054,
+        "rank": 1,
+        "level": 80,
+        "promotion": 6,
+        "name": "当她决定看见",
+        "params": [
+          0.18,
+          0.1,
+          0.3,
+          3,
+          0.12,
+          15
+        ],
+        "path": "Elation",
+        "ability": "Ability23054"
+      },
+      "relicSets": [
+        {
+          "id": 110,
+          "count": 4,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "",
+              "params": [
+                0.1
+              ]
+            },
+            {
+              "required": 4,
+              "ability": "Ability51101",
+              "params": [
+                0.25
+              ]
+            }
+          ],
+          "thresholds": []
+        },
+        {
+          "id": 308,
+          "count": 2,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "Ability53081",
+              "params": [
+                0.05,
+                120,
+                0.4
+              ]
+            }
+          ],
+          "thresholds": [
+            {
+              "property": "Speed",
+              "threshold": 120,
+              "value": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aeon-aha",
+      "avatarId": 1511,
+      "name": "星神★阿哈",
+      "level": 80,
+      "promotion": 6,
+      "eidolon": 2,
+      "form": 0,
+      "configuredSpNeed": 8,
+      "element": "quantum",
+      "path": "Elation",
+      "slot": 3,
+      "minimumSkillEidolon": 0,
+      "ascension": [
+        {
+          "id": 151129,
+          "name": "欢愉万相★无中生有",
+          "description": "持有【欢愉万相】状态时，星神★阿哈使我方<color=#cb2f2f><u>「欢愉」命途升格</u></color>，<u>笑点</u>与【<u>好活当赏</u>】状态强化为<u>爽点</u>和【<u>绝活共赏</u>】状态。<u>爽点</u>会在阿哈时刻结束时，重新获得消耗<u>爽点</u>的<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。【欢愉万相】期间，星神★阿哈暴击率提高<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>，造成的伤害无视敌方目标<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>的防御力。",
+          "level": 1,
+          "params": [
+            0.1,
+            0.3,
+            0.12
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "quantum"
+        },
+        {
+          "id": 151129,
+          "name": "欢愉万相★无中生有",
+          "description": "持有【欢愉万相】状态时，星神★阿哈使我方<color=#cb2f2f><u>「欢愉」命途升格</u></color>，<u>笑点</u>与【<u>好活当赏</u>】状态强化为<u>爽点</u>和【<u>绝活共赏</u>】状态。<u>爽点</u>会在阿哈时刻结束时，重新获得消耗<u>爽点</u>的<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>。【欢愉万相】期间，星神★阿哈暴击率提高<color=#f29e38ff><unbreak>#3[i]%</unbreak></color>，造成的伤害无视敌方目标<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>的防御力。",
+          "level": 2,
+          "params": [
+            0.1,
+            0.6,
+            0.2
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "quantum"
+        }
+      ],
+      "unboundSkills": [],
+      "properties": [
+        {
+          "propertyType": "BaseHP",
+          "value": 1047.816,
+          "source": "avatar",
+          "sourceId": "1511"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 679.1400000000001,
+          "source": "avatar",
+          "sourceId": "1511"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 509.355,
+          "source": "avatar",
+          "sourceId": "1511"
+        },
+        {
+          "propertyType": "BaseSpeed",
+          "value": 94,
+          "source": "avatar",
+          "sourceId": "1511"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.05,
+          "source": "avatar",
+          "sourceId": "1511"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.5,
+          "source": "avatar",
+          "sourceId": "1511"
+        },
+        {
+          "propertyType": "BaseHP",
+          "value": 846.72,
+          "source": "lightCone",
+          "sourceId": "21064"
+        },
+        {
+          "propertyType": "BaseAttack",
+          "value": 476.28,
+          "source": "lightCone",
+          "sourceId": "21064"
+        },
+        {
+          "propertyType": "BaseDefence",
+          "value": 396.9,
+          "source": "lightCone",
+          "sourceId": "21064"
+        },
+        {
+          "propertyType": "ElationDamageAddedRatioBase",
+          "value": 0.2,
+          "source": "lightConeAbility",
+          "sourceId": "21064"
+        },
+        {
+          "propertyType": "HPDelta",
+          "value": 705.5999999999999,
+          "source": "relicMain",
+          "sourceId": "61331:1"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 21.168773,
+          "source": "relicSub",
+          "sourceId": "61331:2"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "61331:4"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.11988000099999999,
+          "source": "relicSub",
+          "sourceId": "61331:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.10368,
+          "source": "relicSub",
+          "sourceId": "61331:9"
+        },
+        {
+          "propertyType": "AttackDelta",
+          "value": 352.79999999999995,
+          "source": "relicMain",
+          "sourceId": "61332:1"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 21.168773,
+          "source": "relicSub",
+          "sourceId": "61332:3"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.1296000078,
+          "source": "relicSub",
+          "sourceId": "61332:4"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 6.9,
+          "source": "relicSub",
+          "sourceId": "61332:7"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.058320000399999995,
+          "source": "relicSub",
+          "sourceId": "61332:8"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.324,
+          "source": "relicMain",
+          "sourceId": "61333:4"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.1166400069,
+          "source": "relicSub",
+          "sourceId": "61333:5"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 6.6,
+          "source": "relicSub",
+          "sourceId": "61333:7"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.05184,
+          "source": "relicSub",
+          "sourceId": "61333:9"
+        },
+        {
+          "propertyType": "StatusResistanceBase",
+          "value": 0.0777600046,
+          "source": "relicSub",
+          "sourceId": "61333:11"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 25.032,
+          "source": "relicMain",
+          "sourceId": "61334:4"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.0388800023,
+          "source": "relicSub",
+          "sourceId": "61334:4"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.189,
+          "source": "relicSub",
+          "sourceId": "61334:6"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.02592,
+          "source": "relicSub",
+          "sourceId": "61334:8"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.18144000159999998,
+          "source": "relicSub",
+          "sourceId": "61334:9"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.5400000149999999,
+          "source": "relicMain",
+          "sourceId": "63295:3"
+        },
+        {
+          "propertyType": "HPAddedRatio",
+          "value": 0.1123200066,
+          "source": "relicSub",
+          "sourceId": "63295:4"
+        },
+        {
+          "propertyType": "AttackAddedRatio",
+          "value": 0.034560002,
+          "source": "relicSub",
+          "sourceId": "63295:5"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 7.2,
+          "source": "relicSub",
+          "sourceId": "63295:7"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.1231200012,
+          "source": "relicSub",
+          "sourceId": "63295:9"
+        },
+        {
+          "propertyType": "DefenceAddedRatio",
+          "value": 0.5400000149999999,
+          "source": "relicMain",
+          "sourceId": "63296:5"
+        },
+        {
+          "propertyType": "DefenceDelta",
+          "value": 38.103792,
+          "source": "relicSub",
+          "sourceId": "63296:3"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 7.2,
+          "source": "relicSub",
+          "sourceId": "63296:7"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.0615600006,
+          "source": "relicSub",
+          "sourceId": "63296:8"
+        },
+        {
+          "propertyType": "StatusProbabilityBase",
+          "value": 0.0820800049,
+          "source": "relicSub",
+          "sourceId": "63296:10"
+        },
+        {
+          "propertyType": "SpeedAddedRatio",
+          "value": 0.06,
+          "source": "relicSet",
+          "sourceId": "133:2"
+        },
+        {
+          "propertyType": "SpeedAddedRatio",
+          "value": 0.06,
+          "source": "relicSet",
+          "sourceId": "329:2"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1511201"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.026999999,
+          "source": "trace",
+          "sourceId": "1511202"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1511203"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 2,
+          "source": "trace",
+          "sourceId": "1511204"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1511205"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.04,
+          "source": "trace",
+          "sourceId": "1511206"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.08,
+          "source": "trace",
+          "sourceId": "1511207"
+        },
+        {
+          "propertyType": "SpeedDelta",
+          "value": 3,
+          "source": "trace",
+          "sourceId": "1511208"
+        },
+        {
+          "propertyType": "CriticalChanceBase",
+          "value": 0.053,
+          "source": "trace",
+          "sourceId": "1511209"
+        },
+        {
+          "propertyType": "CriticalDamageBase",
+          "value": 0.107,
+          "source": "trace",
+          "sourceId": "1511210"
+        }
+      ],
+      "white": {
+        "hp": 1894.536,
+        "atk": 1155.42,
+        "def": 906.255,
+        "spd": 94
+      },
+      "stats": {
+        "hp": 3279.440868513617,
+        "atk": 1704.088287283238,
+        "def": 2115.5651871876503,
+        "spd": 163.21200000000002,
+        "crit_rate": 0.7596800010000002,
+        "crit_dmg": 1.3330800028,
+        "elation_dmg": 0.2,
+        "effect_res": 0.0777600046,
+        "effect_hit": 0.0820800049
+      },
+      "skills": {
+        "151131": {
+          "id": 151131,
+          "name": "阿哈正传",
+          "description": "星神★阿哈与队友造成伤害时，对敌方目标额外造成等同于损失的生命值<unbreak>#1[i]%</unbreak>的<u>【欢愉负债】</u>效果，敌方目标阶段转换时会保留<u>【欢愉负债】</u>，最高不超过目标生命上限的<unbreak>#3[i]%</unbreak>。",
+          "level": 1,
+          "params": [
+            0.25,
+            1,
+            0.1
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "quantum"
+        },
+        "basic": {
+          "id": 151101,
+          "name": "点星，开幕！",
+          "description": "对指定敌方单体造成<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>的量子属性<u>欢愉伤害</u>。",
+          "level": 6,
+          "params": [
+            0.5,
+            1
+          ],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Normal",
+          "element": "quantum"
+        },
+        "skill": {
+          "id": 151102,
+          "name": "此乃令使，阿哈认证™",
+          "description": "使除自身以外的指定我方单体角色获得【「欢愉」令使】状态，随后立即发动<u>追加攻击</u>，对敌方全体造成<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>的量子属性<u>欢愉伤害</u>。【「欢愉」令使】状态持续整场战斗直至切换到下一个目标，持有【「欢愉」令使】状态的目标欢愉度提高<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>并在回合开始时使星神★阿哈获得<unbreak>#6[i]</unbreak>点【愿力】。",
+          "level": 10,
+          "params": [
+            0.2,
+            0.5,
+            0,
+            0,
+            1,
+            1
+          ],
+          "toughness": [
+            0,
+            30,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": 1,
+          "attackType": "BPSkill",
+          "element": "quantum"
+        },
+        "ultimate": {
+          "id": 151103,
+          "name": "啊哈！宇宙笑点大爆炸",
+          "description": "使<u>阿哈</u><u>行动提前</u><unbreak>#5[i]%</unbreak>，星神★阿哈获得【欢愉万相】状态，持续<unbreak>#6[i]</unbreak>回合，星神★阿哈每回合开始时持续回合数减1。对敌方全体造成<color=#f29e38ff><unbreak>#2[i]%</unbreak></color>的量子属性<u>欢愉伤害</u>，随后造成<unbreak>#3[i]</unbreak>次伤害，每次伤害对敌方随机单体造成<color=#f29e38ff><unbreak>#4[i]%</unbreak></color>的量子属性<u>欢愉伤害</u>。",
+          "level": 10,
+          "params": [
+            8,
+            2,
+            5,
+            0.6,
+            0.2,
+            3
+          ],
+          "toughness": [
+            15,
+            60,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Ultra",
+          "element": "quantum"
+        },
+        "talent": {
+          "id": 151104,
+          "name": "与祂共演，奇迹新篇",
+          "description": "【愿力】达到<unbreak>#8[i]</unbreak>点后可激活终结技，达到上限后还可溢出至<unbreak>#11[i]</unbreak>点。星神★阿哈在施放普攻、战技、欢愉技后获得<unbreak>#7[i]</unbreak>点【愿力】。我方<u>笑点</u>首次达到<unbreak>#2[i]</unbreak>点后，星神★阿哈将立即获得<unbreak>#3[i]</unbreak>点【愿力】，随后使我方全体暴击伤害提高<color=#f29e38ff><unbreak>#9[i]%</unbreak></color>，持续<unbreak>#10[i]</unbreak>回合，<u>阿哈</u>回合结束后可再次触发。",
+          "level": 10,
+          "params": [
+            1,
+            40,
+            1,
+            0,
+            20,
+            8,
+            1,
+            8,
+            0.4,
+            3,
+            10
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "",
+          "element": "quantum"
+        },
+        "normalAttack": {
+          "id": 151106,
+          "name": "攻击",
+          "description": "攻击敌人，进入战斗后削弱敌方目标对应属性韧性。",
+          "level": 1,
+          "params": [],
+          "toughness": [
+            30,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "MazeNormal",
+          "element": "quantum"
+        },
+        "technique": {
+          "id": 151107,
+          "name": "ABRACADABRA！",
+          "description": "使用秘技后，在自身周围制造1片持续<unbreak>#2[i]</unbreak>秒的特殊领域，处于特殊领域内的敌人陷入【视错】状态，【视错】状态下的敌人无法发现我方目标，进入战斗后使<u>阿哈</u>立即获得1个固定计入<unbreak>#1[i]</unbreak><u>笑点</u>的<u>额外回合</u>，该回合不消耗<u>笑点</u>。我方制造的领域效果最多存在1个。",
+          "level": 1,
+          "params": [
+            20,
+            20
+          ],
+          "toughness": [
+            0,
+            0,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "Maze",
+          "element": "quantum"
+        },
+        "elation": {
+          "id": 151120,
+          "name": "满月，是神在的时间",
+          "description": "无视参演编号，始终在阿哈时刻最后施放。对敌方全体造成<color=#f29e38ff><unbreak>#1[i]%</unbreak></color>的量子属性<u>欢愉伤害</u>，并基于本次阿哈时刻我方目标造成的非真实伤害总和的<unbreak>#2[i]%</unbreak>造成<u>真实伤害</u>，由敌方全体均分。",
+          "level": 10,
+          "params": [
+            0.6,
+            0.2
+          ],
+          "toughness": [
+            0,
+            30,
+            0
+          ],
+          "energy": 0,
+          "energyRatio": 0.5,
+          "cost": -1,
+          "attackType": "ElationDamage",
+          "element": "quantum"
+        }
+      },
+      "ranks": {
+        "151101": [
+          5,
+          0.15
+        ],
+        "151102": []
+      },
+      "traceParameters": {
+        "1511001": [],
+        "1511002": [],
+        "1511003": [],
+        "1511004": [],
+        "1511007": [],
+        "1511101": [
+          0.2,
+          3,
+          1
+        ],
+        "1511102": [
+          1,
+          1
+        ],
+        "1511103": [
+          125,
+          150,
+          1.2,
+          1.5,
+          0.3
+        ],
+        "1511201": [],
+        "1511202": [],
+        "1511203": [],
+        "1511204": [],
+        "1511205": [],
+        "1511206": [],
+        "1511207": [],
+        "1511208": [],
+        "1511209": [],
+        "1511210": [],
+        "1511420": [],
+        "1511601": [
+          0.25,
+          0.5,
+          0.1
+        ]
+      },
+      "traces": [
+        {
+          "pointId": "1511001",
+          "rawLevel": 6
+        },
+        {
+          "pointId": "1511002",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1511003",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1511004",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1511007",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511101",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511102",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511103",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511201",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511202",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511203",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511204",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511205",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511206",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511207",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511208",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511209",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511210",
+          "rawLevel": 1
+        },
+        {
+          "pointId": "1511420",
+          "rawLevel": 10
+        },
+        {
+          "pointId": "1511601",
+          "rawLevel": 1
+        }
+      ],
+      "relics": [
+        {
+          "tid": "61331",
+          "type": 1,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 2,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 4,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 8,
+              "cnt": 4,
+              "step": 5
+            },
+            {
+              "affixId": 9,
+              "cnt": 2
+            }
+          ]
+        },
+        {
+          "tid": "61332",
+          "type": 2,
+          "level": 15,
+          "mainAffixId": 1,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 1,
+              "step": 2
+            },
+            {
+              "affixId": 4,
+              "cnt": 3,
+              "step": 6
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 8,
+              "cnt": 2,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "61333",
+          "type": 3,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 5,
+              "cnt": 3,
+              "step": 3
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 2
+            },
+            {
+              "affixId": 9,
+              "cnt": 1
+            },
+            {
+              "affixId": 11,
+              "cnt": 2,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "tid": "61334",
+          "type": 4,
+          "level": 15,
+          "mainAffixId": 4,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 1,
+              "step": 1
+            },
+            {
+              "affixId": 6,
+              "cnt": 4,
+              "step": 3
+            },
+            {
+              "affixId": 8,
+              "cnt": 1
+            },
+            {
+              "affixId": 9,
+              "cnt": 3,
+              "step": 4
+            }
+          ]
+        },
+        {
+          "tid": "63295",
+          "type": 5,
+          "level": 15,
+          "mainAffixId": 3,
+          "subAffixes": [
+            {
+              "affixId": 4,
+              "cnt": 3,
+              "step": 2
+            },
+            {
+              "affixId": 5,
+              "cnt": 1
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 9,
+              "cnt": 2,
+              "step": 3
+            }
+          ]
+        },
+        {
+          "tid": "63296",
+          "type": 6,
+          "level": 15,
+          "mainAffixId": 5,
+          "subAffixes": [
+            {
+              "affixId": 3,
+              "cnt": 2,
+              "step": 2
+            },
+            {
+              "affixId": 7,
+              "cnt": 3,
+              "step": 4
+            },
+            {
+              "affixId": 8,
+              "cnt": 2,
+              "step": 3
+            },
+            {
+              "affixId": 10,
+              "cnt": 2,
+              "step": 3
+            }
+          ]
+        }
+      ],
+      "lightCone": {
+        "id": 21064,
+        "rank": 5,
+        "level": 80,
+        "promotion": 6,
+        "name": "菇菇嘎嘎历险记",
+        "params": [
+          0.2,
+          0.1,
+          2
+        ],
+        "path": "Elation",
+        "ability": "Ability21064"
+      },
+      "relicSets": [
+        {
+          "id": 133,
+          "count": 4,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "",
+              "params": [
+                0.06
+              ]
+            },
+            {
+              "required": 4,
+              "ability": "Ability51331",
+              "params": [
+                0.16,
+                3,
+                10,
+                0.12,
+                3
+              ]
+            }
+          ],
+          "thresholds": []
+        },
+        {
+          "id": 329,
+          "count": 2,
+          "bonuses": [
+            {
+              "required": 2,
+              "ability": "Ability53291",
+              "params": [
+                0.06,
+                0.4,
+                0.4
+              ]
+            }
+          ],
+          "thresholds": []
+        }
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "wave": 1,
+      "enemies": [
+        {
+          "id": "celestial",
+          "monsterId": 5023010,
+          "templateId": 5023010,
+          "name": "乐变化天人",
+          "rank": "Elite",
+          "level": 95,
+          "hp": 2618683.5375,
+          "spd": 190.08,
+          "toughness": 420,
+          "eliteId": 175,
+          "difficulty": 3,
+          "initialAgRatio": 1,
+          "atk": 750.61404,
+          "def": 1149.9999,
+          "effectRes": 0.3,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0.2,
+            "fire": 0,
+            "ice": 0.2,
+            "thunder": 0,
+            "wind": 0.2,
+            "quantum": 0.2,
+            "imaginary": 0
+          },
+          "weaknesses": [
+            "fire",
+            "thunder",
+            "imaginary"
+          ],
+          "debuffRes": {},
+          "skills": {
+            "502301001": {
+              "id": 502301001,
+              "name": "狂喜吐息",
+              "description": "对指定我方单体造成风属性伤害。",
+              "level": 1,
+              "params": [
+                3.5
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "502301002": {
+              "id": 502301002,
+              "name": "欢乐笑语",
+              "description": "连续对我方随机单体目标造成风属性伤害，每段攻击有概率对受到攻击的我方目标施加【<u>极乐</u>】效果；施放该技能时，若场上有其他【乐变化天人】存在，则其他【乐变化天人】也会一起施放该技能。",
+              "level": 1,
+              "params": [
+                3,
+                0.5,
+                0.35,
+                0.7
+              ],
+              "toughness": [],
+              "energy": 5,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "502301003": {
+              "id": 502301003,
+              "name": "笑蕾",
+              "description": "进入【含苞】状态。下次行动对我方全体目标施放【极乐螺旋】。",
+              "level": 1,
+              "params": [],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "502301004": {
+              "id": 502301004,
+              "name": "极乐螺旋",
+              "description": "对我方全体目标造成伤害，若目标持有【<u>极乐</u>】效果，则移除【<u>极乐</u>】效果，使目标行动延后并减少战技点。",
+              "level": 1,
+              "params": [
+                5,
+                0.3,
+                1
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "502301005": {
+              "id": 502301005,
+              "name": "邪愿裂变",
+              "description": "受到致命伤害时，分裂生成2个【乐变化天人•始】并使我方获得一定<u>笑点</u>；【乐变化天人•始】受到致命伤害时，分裂生成2个【乐变化天人•终】并使我方获得一定<u>笑点</u>；【乐变化天人•终】不会再分裂。",
+              "level": 1,
+              "params": [
+                0.85,
+                0.4,
+                1.2,
+                0.66,
+                0.4,
+                1.2,
+                5,
+                0.857,
+                0.571
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            }
+          },
+          "phases": [
+            {
+              "phase": 1,
+              "hp": 2618683.5375
+            }
+          ],
+          "toughnessStatus": "static"
+        },
+        {
+          "id": "reveler",
+          "monsterId": 3003050,
+          "templateId": 3003050,
+          "name": "「醉于盛会的此刻」",
+          "rank": "Elite",
+          "level": 95,
+          "hp": 5237367.075,
+          "spd": 158.4,
+          "toughness": 300,
+          "eliteId": 175,
+          "difficulty": 3,
+          "initialAgRatio": 1,
+          "atk": 750.61404,
+          "def": 1149.9999,
+          "effectRes": 0.3,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0,
+            "fire": 0,
+            "ice": 0.2,
+            "thunder": 0.2,
+            "wind": 0.2,
+            "quantum": 0.2,
+            "imaginary": 0
+          },
+          "weaknesses": [
+            "physical",
+            "fire",
+            "imaginary"
+          ],
+          "debuffRes": {},
+          "skills": {
+            "300305001": {
+              "id": 300305001,
+              "name": "为你倾流宝血",
+              "description": "大概率使指定我方单体陷入【<u>荒宴醉</u>】或【<u>欢宴罪</u>】状态。",
+              "level": 1,
+              "params": [
+                1,
+                2,
+                1.2,
+                3,
+                3
+              ],
+              "toughness": [],
+              "energy": 5,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "300305002": {
+              "id": 300305002,
+              "name": "为你摆设筵席",
+              "description": "大概率使我方全体陷入【<u>荒宴醉</u>】或【<u>欢宴罪</u>】状态。",
+              "level": 1,
+              "params": [
+                1,
+                2,
+                1.2
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "300305003": {
+              "id": 300305003,
+              "name": "",
+              "description": "",
+              "level": 1,
+              "params": [
+                1,
+                2,
+                1.2
+              ],
+              "toughness": [],
+              "energy": 15,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "300305004": {
+              "id": 300305004,
+              "name": "使你福杯满溢",
+              "description": "进入蓄力状态，大概率使我方全体陷入【<u>荒宴醉</u>】和【<u>欢宴罪</u>】状态。下次行动施放【为你洗去一切罪】。",
+              "level": 1,
+              "params": [
+                1,
+                2,
+                1.2
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "300305005": {
+              "id": 300305005,
+              "name": "为你洗去一切罪",
+              "description": "使我方全体当前承受的所有持续伤害效果立即产生一次伤害，并解除我方全体的持续伤害效果。",
+              "level": 1,
+              "params": [
+                1.25
+              ],
+              "toughness": [],
+              "energy": 15,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "300305006": {
+              "id": 300305006,
+              "name": "",
+              "description": "",
+              "level": 1,
+              "params": [],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "300305007": {
+              "id": 300305007,
+              "name": "",
+              "description": "",
+              "level": 1,
+              "params": [
+                1.2,
+                2,
+                1.2
+              ],
+              "toughness": [],
+              "energy": 15,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            }
+          },
+          "phases": [
+            {
+              "phase": 1,
+              "hp": 5237367.075
+            }
+          ],
+          "toughnessStatus": "static"
+        }
+      ],
+      "summons": [
+        {
+          "id": "celestial-start",
+          "monsterId": 5023011,
+          "templateId": 5023011,
+          "name": "乐变化天人•始",
+          "rank": "Elite",
+          "level": 95,
+          "hp": 2291348.0953125,
+          "spd": 190.08,
+          "toughness": 420,
+          "eliteId": 175,
+          "difficulty": 3,
+          "initialAgRatio": 1,
+          "atk": 750.61404,
+          "def": 1149.9999,
+          "effectRes": 0.3,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0.2,
+            "fire": 0,
+            "ice": 0.2,
+            "thunder": 0,
+            "wind": 0.2,
+            "quantum": 0.2,
+            "imaginary": 0
+          },
+          "weaknesses": [
+            "fire",
+            "thunder",
+            "imaginary"
+          ],
+          "debuffRes": {},
+          "skills": {
+            "502301101": {
+              "id": 502301101,
+              "name": "狂喜吐息",
+              "description": "对指定我方单体造成风属性伤害。",
+              "level": 1,
+              "params": [
+                3
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "502301102": {
+              "id": 502301102,
+              "name": "欢乐笑语",
+              "description": "连续对我方随机单体目标造成风属性伤害，每段攻击有概率对受到攻击的我方目标施加【<u>极乐</u>】效果；施放该技能时，若场上有其他【乐变化天人】存在，则其他【乐变化天人】也会一起施放该技能。",
+              "level": 1,
+              "params": [
+                2,
+                0.5,
+                0.35,
+                0.7
+              ],
+              "toughness": [],
+              "energy": 5,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "502301103": {
+              "id": 502301103,
+              "name": "笑蕾",
+              "description": "进入【含苞】状态。下次行动对我方全体目标施放【极乐螺旋】。",
+              "level": 1,
+              "params": [],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "502301104": {
+              "id": 502301104,
+              "name": "极乐螺旋",
+              "description": "对我方全体目标造成伤害，若目标持有【<u>极乐</u>】效果，则移除【<u>极乐</u>】效果，使目标行动延后并减少战技点。",
+              "level": 1,
+              "params": [
+                3.8,
+                0.25,
+                1
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "502301105": {
+              "id": 502301105,
+              "name": "邪愿裂变",
+              "description": "受到致命伤害时，分裂生成2个【乐变化天人•始】并使我方获得一定<u>笑点</u>；【乐变化天人•始】受到致命伤害时，分裂生成2个【乐变化天人•终】并使我方获得一定<u>笑点</u>；【乐变化天人•终】不会再分裂。",
+              "level": 1,
+              "params": [
+                0.85,
+                0.4,
+                1.2,
+                0.66,
+                0.4,
+                1.2,
+                5,
+                0.857,
+                0.571
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            }
+          },
+          "summoner": "celestial",
+          "eliteConfidence": "inferred"
+        },
+        {
+          "id": "celestial-end",
+          "monsterId": 5023012,
+          "templateId": 5023012,
+          "name": "乐变化天人•终",
+          "rank": "Elite",
+          "level": 95,
+          "hp": 1964012.653125,
+          "spd": 190.08,
+          "toughness": 420,
+          "eliteId": 175,
+          "difficulty": 3,
+          "initialAgRatio": 1,
+          "atk": 750.61404,
+          "def": 1149.9999,
+          "effectRes": 0.3,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0.2,
+            "fire": 0,
+            "ice": 0.2,
+            "thunder": 0,
+            "wind": 0.2,
+            "quantum": 0.2,
+            "imaginary": 0
+          },
+          "weaknesses": [
+            "fire",
+            "thunder",
+            "imaginary"
+          ],
+          "debuffRes": {},
+          "skills": {
+            "502301201": {
+              "id": 502301201,
+              "name": "狂喜吐息",
+              "description": "对指定我方单体造成风属性伤害。",
+              "level": 1,
+              "params": [
+                2.5
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "502301202": {
+              "id": 502301202,
+              "name": "欢乐笑语",
+              "description": "连续对我方随机单体目标造成风属性伤害，每段攻击有概率对受到攻击的我方目标施加【<u>极乐</u>】效果；施放该技能时，若场上有其他【乐变化天人】存在，则其他【乐变化天人】也会一起施放该技能。",
+              "level": 1,
+              "params": [
+                1.3,
+                0.5,
+                0.35,
+                0.7
+              ],
+              "toughness": [],
+              "energy": 5,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "502301203": {
+              "id": 502301203,
+              "name": "笑蕾",
+              "description": "进入【含苞】状态。下次行动对我方全体目标施放【极乐螺旋】。",
+              "level": 1,
+              "params": [],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "502301204": {
+              "id": 502301204,
+              "name": "极乐螺旋",
+              "description": "对我方全体目标造成伤害，若目标持有【<u>极乐</u>】效果，则移除【<u>极乐</u>】效果，使目标行动延后并减少战技点。",
+              "level": 1,
+              "params": [
+                2.5,
+                0.2,
+                1
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            },
+            "502301205": {
+              "id": 502301205,
+              "name": "邪愿裂变",
+              "description": "受到致命伤害时，分裂生成2个【乐变化天人•始】并使我方获得一定<u>笑点</u>；【乐变化天人•始】受到致命伤害时，分裂生成2个【乐变化天人•终】并使我方获得一定<u>笑点</u>；【乐变化天人•终】不会再分裂。",
+              "level": 1,
+              "params": [
+                0.85,
+                0.4,
+                1.2,
+                0.66,
+                0.4,
+                1.2,
+                5,
+                0.857,
+                0.571
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "wind"
+            }
+          },
+          "summoner": "celestial-start",
+          "eliteConfidence": "inferred"
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemies": [
+        {
+          "id": "pam-king",
+          "monsterId": 5014020,
+          "templateId": 5014020,
+          "name": "合金机铠•帕姆王",
+          "rank": "LittleBoss",
+          "level": 95,
+          "hp": 16366772.109375,
+          "spd": 158.4,
+          "toughness": 720,
+          "eliteId": 175,
+          "difficulty": 3,
+          "initialAgRatio": 0.5,
+          "atk": 750.61404,
+          "def": 1149.9999,
+          "effectRes": 0.4,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0.2,
+            "fire": 0,
+            "ice": 0.2,
+            "thunder": 0,
+            "wind": 0.2,
+            "quantum": 0.2,
+            "imaginary": 0
+          },
+          "weaknesses": [
+            "fire",
+            "thunder",
+            "imaginary"
+          ],
+          "debuffRes": {
+            "STAT_CTRL": 0.5
+          },
+          "skills": {
+            "501402001": {
+              "id": 501402001,
+              "name": "灵魂修正剪",
+              "description": "对指定我方单体目标造成少量量子属性伤害。",
+              "level": 1,
+              "params": [
+                3,
+                0
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            },
+            "501402002": {
+              "id": 501402002,
+              "name": "无死角洗涤",
+              "description": "对我方全体目标造成量子属性伤害，并使我方获得<u>笑点</u>。",
+              "level": 1,
+              "params": [
+                3,
+                3
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            },
+            "501402003": {
+              "id": 501402003,
+              "name": "高温消毒模式",
+              "description": "进入【蒸汽洗涤】状态，使自身造成的伤害提高，并获得一定层数的【长效抗菌】效果，使自身受到的伤害降低。【长效抗菌】效果被全部移除时，退出【蒸汽洗涤】状态并受到大量伤害。",
+              "level": 1,
+              "params": [
+                0.3,
+                2,
+                0.3,
+                0.1,
+                2,
+                0.45
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            },
+            "501402004": {
+              "id": 501402004,
+              "name": "强效肥皂泡",
+              "description": "对我方全体目标造成量子属性伤害并施加【<u>劳动最快乐！</u>】效果，同时使我方获得<u>笑点</u>。",
+              "level": 1,
+              "params": [
+                1.5,
+                1,
+                0.02,
+                5,
+                2,
+                1
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            },
+            "501402005": {
+              "id": 501402005,
+              "name": "值日准备中…",
+              "description": "进入【摩拳擦掌】状态，获得【弱点无效】效果，下次行动时施放【饱和式大扫除！】。",
+              "level": 1,
+              "params": [],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            },
+            "501402006": {
+              "id": 501402006,
+              "name": "饱和式大扫除！",
+              "description": "对我方全体目标造成大量量子属性伤害，并使我方获得<u>笑点</u>。",
+              "level": 1,
+              "params": [
+                5,
+                8
+              ],
+              "toughness": [],
+              "energy": 15,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            },
+            "501402008": {
+              "id": 501402008,
+              "name": "洗地机之乱",
+              "description": "在行动序列上添加【会场秩序维持】，每次【会场秩序维持】行动时，为敌我双方召唤「合金保姆」。我方每获得1个笑点时我方的「合金保姆」积累1点充能值，充能值达到<unbreak>#1[i]</unbreak>时可施放强化普攻移除1层【合金机铠•帕姆王】的【长效抗菌】效果。我方的「合金保姆」最多存在1个，且不会被敌我双方选中。",
+              "level": 1,
+              "params": [
+                20,
+                0.55,
+                0,
+                10,
+                0.6,
+                0.8
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            }
+          },
+          "phases": [
+            {
+              "phase": 1,
+              "hp": 16366772.109375
+            },
+            {
+              "phase": 2,
+              "hp": 16366772.109375
+            }
+          ],
+          "toughnessStatus": "static"
+        }
+      ],
+      "summons": [
+        {
+          "id": "alloy-nanny",
+          "monsterId": 5012120,
+          "templateId": 5012120,
+          "name": "「合金保姆」",
+          "rank": "MinionLv2",
+          "level": 95,
+          "hp": 1309341.76875,
+          "spd": 211.2,
+          "toughness": 180,
+          "eliteId": 175,
+          "difficulty": 3,
+          "initialAgRatio": 1,
+          "atk": 750.61404,
+          "def": 1149.9999,
+          "effectRes": 0.3,
+          "effectHit": 0.36,
+          "resistances": {
+            "physical": 0.2,
+            "fire": 0,
+            "ice": 0.2,
+            "thunder": 0,
+            "wind": 0.2,
+            "quantum": 0.2,
+            "imaginary": 0
+          },
+          "weaknesses": [
+            "fire",
+            "thunder",
+            "imaginary"
+          ],
+          "debuffRes": {},
+          "skills": {
+            "501212001": {
+              "id": 501212001,
+              "name": "扫除",
+              "description": "对指定我方单体目标造成量子属性伤害。",
+              "level": 1,
+              "params": [
+                3
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            },
+            "501212002": {
+              "id": 501212002,
+              "name": "泼脏水",
+              "description": "对指定我方单体目标造成少量量子属性伤害，并使受到攻击的我方目标防御力降低。",
+              "level": 1,
+              "params": [
+                2,
+                0.5,
+                2
+              ],
+              "toughness": [],
+              "energy": 10,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            },
+            "501212003": {
+              "id": 501212003,
+              "name": "线路故障",
+              "description": "受到致命攻击时，使我方获得<u>笑点</u>。",
+              "level": 1,
+              "params": [
+                5
+              ],
+              "toughness": [],
+              "energy": 0,
+              "energyRatio": 0,
+              "cost": 0,
+              "attackType": "Normal",
+              "element": "quantum"
+            }
+          },
+          "summoner": "pam-king",
+          "eliteConfidence": "inferred"
+        }
+      ]
+    }
+  ],
+  "turbulence": {
+    "id": 3030150,
+    "battleEventId": 30150,
+    "params": [
+      0.5,
+      1,
+      15,
+      0.12,
+      0.02,
+      0.012
+    ],
+    "ability": "BattleEventAbility_Challenge_Month_50"
+  },
+  "skillPoints": {
+    "1501": [
+      "1501001",
+      "1501002",
+      "1501003",
+      "1501004",
+      "1501007",
+      "1501420"
+    ],
+    "1503": [
+      "1503001",
+      "1503002",
+      "1503003",
+      "1503004",
+      "1503007",
+      "1503420"
+    ],
+    "1506": [
+      "1506001",
+      "1506002",
+      "1506003",
+      "1506004",
+      "1506007",
+      "1506420"
+    ],
+    "1511": [
+      "1511001",
+      "1511002",
+      "1511003",
+      "1511004",
+      "1511007",
+      "1511420",
+      "1511601"
+    ]
+  },
+  "pamEvents": {
+    "order": {
+      "id": 20033,
+      "hp": 33789.465,
+      "speed": 158.4
+    },
+    "helper": {
+      "id": 20032,
+      "hp": 33789.465,
+      "speed": 145.20000000000002
+    },
+    "basic": {
+      "id": 2003201,
+      "name": "扫除",
+      "description": "对指定敌方单体目标造成量子属性伤害并获得笑点。",
+      "level": 1,
+      "params": [
+        4,
+        5,
+        30
+      ],
+      "toughness": [
+        30,
+        0,
+        0
+      ],
+      "energy": 0,
+      "energyRatio": 0.5,
+      "cost": -1,
+      "attackType": "Normal",
+      "element": "quantum"
+    },
+    "enhanced": {
+      "id": 2003202,
+      "name": "泼脏水",
+      "description": "消耗<unbreak>#2[i]</unbreak>点充能值施放，对指定敌方单体目标造成量子属性伤害和等同于该目标生命上限一定百分比的真实伤害，并移除目标1层【长效抗菌】效果。",
+      "level": 1,
+      "params": [
+        0.015,
+        20,
+        3,
+        60
+      ],
+      "toughness": [
+        60,
+        0,
+        0
+      ],
+      "energy": 0,
+      "energyRatio": 0.5,
+      "cost": -1,
+      "attackType": "BPSkill",
+      "element": "quantum"
+    },
+    "talent": {
+      "id": 2003203,
+      "name": "极速闪充",
+      "description": "我方每获得1个笑点时自身积累1点充能值，充能值达到<unbreak>#1[i]</unbreak>点时立即获得一个额外回合并获得强化普攻。",
+      "level": 1,
+      "params": [
+        20
+      ],
+      "toughness": [
+        0,
+        0,
+        0
+      ],
+      "energy": 0,
+      "energyRatio": 0.5,
+      "cost": -1,
+      "attackType": "",
+      "element": "quantum"
+    }
+  }
+}

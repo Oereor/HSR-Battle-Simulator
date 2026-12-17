@@ -1,0 +1,15 @@
+# 工作单元日志
+- E0.1 in-progress 建立任务档案，原始 TASK.md 已复制。
+- E0.1 verified cmp 通过。E0.2、E0.3、E5.1–4 研究 in-progress。
+- E0.2 verified 见 implementation/capabilities.md 和 validation-log。E1、E2.1–4、E3.1–7 in-progress。
+- E1 implemented 初版；E3 复合帧及 E2 资源字段已改，tsc TS7030 待修。E4.1、E5.5、E6.1–2 in-progress 分项见 mechanics。
+- E0.3 verified 见 mechanics/data.md；E2/3 implemented TS7030 已修正，初测因波次重置和 additional 无攻击边界而失败，合成用例改成保留进度与正常攻击后 3 项通过。E4.1 verified 6 项。E5 角色与 E7 组合 in-progress。
+- E6.3 in-progress。查 StageInvasionConfig 和 GlobalModifier。
+- 恢复于 2026-12-17：引用线程末尾工作转向 E6.3 污染/生命压制机制，当前进入 E6.3 in-progress。保留所有既有源码修改。恢复最小验证 `pnpm exec vitest run tests/unit/elation.test.ts tests/unit/payment.test.ts` 通过（2 文件、9 测试）。上一次有记录的扩展回归为 61 文件、576 项，但新增 compoundEnded/currentDamage 后尚未复验。下一步核实 GlobalModifier 参数绑定和原生表达式，再实现/测试 E6.3。
+- E6.3 调查增量已写入 mechanics/gluttony.md：明确 StageMonsterInvasionParam 与 MazeBuff/ChallengePeakBattle 的两组参数不可混读，并定位原生 HP 回调及 Runtime 已有两个 HP 限制字段。尚未完成参数表达式解码和场地注入链，E6.3 仍 in-progress。
+- 恢复时 typecheck 初次发现 Trace.svelte 未覆盖新增 `elation` 类别，补充中文标签“欢愉技”。复测 `pnpm typecheck`、六个 Scenario E 专项测试（23 项）、`pnpm exec eslint src/app/research/messages.ts`、`pnpm check:architecture` 均通过。此次未提交。
+- 恢复后 `pnpm test` 全套通过（headless 构建、65 文件、590 测试）。`pnpm lint` 暴露 E6.2 `pam-king.ts` Profile 尚未接线，报告 6 个 unused 问题；不压制，后续接入 Profile 时一并闭合。E6.3 已闭合 MazeBuff→场地能力→Modifier 参数传递链，表达式/StageInvasion 独立消费仍待查。
+- 继续工作（2026-12-17）：进入 E5/E7.1 接线单元。检查确认四名欢愉 Profile 尚未注册，`scene.ts` 也无 `elation-moc` 场景；帕姆王文件仅含 helper 函数草稿，不能仅靠移除 unused 修复 lint。先核对场景/Profile 接口与敌方原生 AI 后接线并补测试，保留机制未证边界。
+- E5 接线进展：ProfileRegistry 已注册银狼LV.999、火花、真珠、星神★阿哈（星魂支持至 E2），挂载银狼被动、火花秘技、真珠指定目标秘技。新增 `tests/unit/elation-profiles.test.ts`，四个真实提取 Build 均通过 `composeBuild` 装配。typecheck、check:architecture、该测试 4 项及改动文件 ESLint 通过。角色虽可装配，场景开场/字段、敌方集成及专项行为验收仍未完成。
+- 维护者回复 ELA-D010 站位问题，确认实际队伍为银狼LV.999/火花/星神★阿哈/真珠。记录 ELA-D012，修改提取脚本 slots 并按 Node 24.19.0 重新生成 `elation-moc.json`。新数据测试 1 项、角色装配 4 项和提取脚本 `--check` 均通过。此为可独立提交的配装/场景输入修正，等待落 commit。
+- 继续 E6.2 研究：锁定 Pam 的两阶段 AIFlag/OneMore 表并写入 `mechanics/enemies.md`。AI 决策配置静态验证完成，runtime 对 OneMore 中断/击破生命周期的等价性仍待合成测试。
