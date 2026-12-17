@@ -36,3 +36,21 @@ E8.2 elation、elation-scenario、sparxie、legality 共 34 项通过。E9 froze
 E9 旧证据 verify-scenario.mjs --json。A/B --steer-enemies --branches 256，C --branches 271。A incomplete 90 matched、26 localRandomMatch、1 mismatched 小伊卡 129093.24781212742，退出 1，历史差异保留。B/C alternative 分别 31+163、16+82，各一条证据不足，无错配。D 默认运行 completeWitness 283 观察 325 约束，非穷举。
 E10 授盾改动后 pnpm build、typecheck、lint、test 70 文件 644 项、check:architecture 通过。
 ce5fca9 后缓存 Chromium 1243 运行 pnpm test:browser，10/10，53.7 秒。火花互动陷阱可继续或选目标，历史选择信号溢出后打开逐击诊断。E10.1 观测卡 V01–31 已落盘。
+
+E11–E14 恢复 main eb7fa1e 工作树后，`pnpm exec vitest run tests/unit/video-e.test.ts tests/unit/gluttony.test.ts tests/integration/invariants.test.ts` 通过（3 文件 21 项）。继承的扩展探索日志 `.video-evidence/sw/explore.log` 显示 7 项通过。上次浏览器的本地监听 127.0.0.1:4198 被拒绝。
+
+本次 E15/E16 两个定向红测分别复现随机选种窗口和首次火花操作前仅 9 笑点。固定 Item3、首波入场每人 +1 及固定时刻收尾每人 +1 后两项转绿。旧功能 fixture 在第 27 个输入预约火花终结技被拒绝，保留前 26 项并通过 Runtime 重新生成后续两波功能路径。初次全量运行的旧开局测试超时，单独重跑 9/9；刷新功能路径后 `pnpm test --maxWorkers 4` 为 71 文件 647/647。typecheck、lint、check:architecture、build:headless、build:ui、check:assets、三种伤害示例均通过。独立 invariants/legal 24/24、properties 7/7、扩展 exploration 7/7。
+
+E17 浏览器 10/10。Windows 当前排除 4182–4281，固定 4198 返回 EACCES。用本地忽略的 Playwright 配置启动 49173，并指定缓存 Chromium 1234，保留仓库默认端口。10 例结束后停止本次预览进程，退出码 0。
+
+录像回归。Archer 90 匹配、26 局部相容、1 个既有小伊卡总伤差（显示 129093，录像 129094）。Remembrance 31 匹配、163 同分支相容、1 证据不足。Break 16 匹配、82 同分支相容、1 证据不足。Acheron `--strict --branches 7` 保留完整共同见证，283 个观测和 325 项约束。E 首个盲盒 16 条前缀，8+8 断点恢复已验证，错误指纹已拒绝，合法最接近前缀可重放。见 [阶段报告](video-verification/report.json)。
+
+私有 Enka 原始文件与旧锁的字节摘要不同。以 Git 临时受信目录选项执行生成器 `--scenario elation --input static/sw999-team-config.json --check-equivalent --check` 通过，归一化配装及战斗数据与既有 fixture 一致。原始快照和 lock 未改。锁定 4.7.0 源码复验 17 个帕姆王 AI 转移通过。录像有效 PTS 已逐条对索引校验。
+
+E16 · 旧检查点 8e5a646a 复验 16 排除。红测先后确认四人生命均低 600、150108 少 1 战技点、令使误用星神 20 点而非合成令使 13 点、暴率临界值被拆分、欢愉原伤害输入被拒绝、盲盒削韧 0。修正后测试通过。功能路径因时序变化数次失效，已在 Runtime 合法窗口续建，验证胜利和 Replay。场地事件 pam-helper 不具备角色面板，排除其援助后无阻塞。
+
+最终 pnpm test --maxWorkers 4 通过 71 文件 649/649。lint、typecheck（含 Svelte 0 错误和警告）、check:architecture、build:headless、build:ui 通过。一次较早的 Svelte 进程异常退出，重跑通过。UI 构建仍提示大块资源。录像目录 README 三条脚本只读复验通过，51 项独立读数时间戳通过。开场匹配 4/16，118 输入时 57 项通过，202 输入时再通过 7 项，三处后续局部相容不计入前缀。未重跑本轮最终五场景录像 CI 或浏览器。未 commit，未 push。
+
+Q-E005 · 71 文件 649/649 通过。lint、typecheck、架构检查和 README 三段只读复验通过。新检查点 dab0a6ba → a419cb22 → c6c97c3c，保留上一版搜索。开场 4/16，57 + 7 项前缀匹配，salvo 118 个待探索选项，其中 77 个在通过前缀。检查两次归零的顺序、期间目标排除、三盒分摊、虚数击破、下一轮首盒前累计和 Replay 历史一致性。帧 1480 和 1544 各高 1，未放宽精度。尚无全局共同见证。
+
+暂停归档 · 脚本及证据 JSON 固定 LF，重新生成含脚本摘要的后两级检查点，三段只读复验通过，57 条读数 PTS 校验通过。保留既有候选与分支。仅本地提交，未 push。

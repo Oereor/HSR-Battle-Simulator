@@ -20,3 +20,6 @@
 恢复步骤见 README。未知账户、站位、录像需求见 unresolved-questions。仅提交独立已验证单元。
 
 E8–E10 功能检查点 bfaefb9。覆盖、留项与结果详见 functional-report.md。实机差分未开始。
+E11–17 从 eb7fa1e 继续。逐帧时间轴与可复现裁切 → 分段操作与独立观测（全程人工核对）→ 共享匹配器与合法前缀搜索 → 首偏离调查和回归 → 共同见证或限制报告、31 卡、五场景 CI。每段保存 video-verification 证据与恢复点。
+
+已批准的分阶段验收细则见 [E11–E17 计划](video-verification/PLAN.md)。当前 E15/E16 已推进到帧 1464，首条未解决差异在帧 1480，后续动作粗索引到胜利。恢复顺序见 [交接](handoff.md)。

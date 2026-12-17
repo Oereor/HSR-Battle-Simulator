@@ -2299,4 +2299,4 @@ Phase 顺序可根据实际依赖调整。
 
 允许原子化 commit。
 
-不要 push。
+不要 push。E11–E17 当前任务以 [已批准的录像验收计划](video-verification/PLAN.md) 为准。以 MoC-SW999.mp4 两波实录验收 elation-moc。未知不计通过，保留 Runtime 合法性校验及全局共同见证要求。
