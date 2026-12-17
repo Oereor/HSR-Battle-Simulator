@@ -55,3 +55,13 @@ it('升格返还普通时刻，固定时刻不消费', () => {
     } }, { kind: 'fieldResource', key: punchline, amount: 39 }, instant(members, 20), instant(members));
   expect(state.fieldResources?.[punchline]).toBe(5);
 });
+
+it('友方授盾与治疗共用愿力触发上限，自己授盾不计', () => {
+  const shield = (source: string): Step => ({ kind: 'modifier', modifier: {
+    id: source + '/shield', key: 'shield', name: '护盾', source, holder: actor, hpShield: 100,
+  } });
+  expect(run(shield(actor)).state.entities[0]?.counters.wish).toBe(5);
+  expect(run(shield('ally')).state.entities[0]?.counters.wish).toBe(6);
+  expect(run(shield('ally'), { kind: 'heal', source: 'ally', target: actor, amount: 10 })
+    .state.entities[0]?.counters.wish).toBe(6);
+});

@@ -33,3 +33,5 @@ E6.3b 9/9，typecheck、lint、check:architecture、build:ui、build:headless、
 E6.3b 全量 pnpm test 70 文件 639 项通过，含 gluttony 12 项。pnpm typecheck、lint、build（headless + UI，既有大块体积提醒）、check:architecture、audit:architecture、check:assets、test:invariants 24、test:properties 7、test:explore 7 均通过。浏览器 9 项在最后调整高级诊断的统计显示前运行。
 E8.1 恢复 17 项通过。共享部件测试最初在死亡清除修饰符后读上限，改核死亡前流失事件。清理未用绑定后 lint、tsc --noEmit、gluttony + cyrene-profile 29 项通过。
 E8.2 elation、elation-scenario、sparxie、legality 共 34 项通过。E9 frozen 安装成功（pnpm 自身更新检查网络警告），build 通过。verify-scenario --functional 仅支持 C/D，均通过。A/B/E 用 invariants 与 CLI。A/B/C 默认观察缺分支，按历史命令重跑中，D completeWitness。
+E9 旧证据 verify-scenario.mjs --json。A/B --steer-enemies --branches 256，C --branches 271。A incomplete 90 matched、26 localRandomMatch、1 mismatched 小伊卡 129093.24781212742，退出 1，历史差异保留。B/C alternative 分别 31+163、16+82，各一条证据不足，无错配。D 默认运行 completeWitness 283 观察 325 约束，非穷举。
+E10 授盾改动后 pnpm build、typecheck、lint、test 70 文件 644 项、check:architecture 通过。

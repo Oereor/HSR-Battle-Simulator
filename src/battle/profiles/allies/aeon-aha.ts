@@ -1,6 +1,6 @@
 import { inputFingerprint } from '../../replay-identity.js';
 import type { PlayerData, SkillData } from '../../scene-types.js';
-import type { BattleView, Effect, EntityProfile, Hit, Step } from '../../types.js';
+import type { BattleView, Effect, EntityProfile, Fact, Hit, Step } from '../../types.js';
 import { certifiedBanger, neutral, pointsFor, punchline } from '../elation.js';
 import { activeTrace, buff, counter, duration, entity, findModifier, living, modifierId, need, options,
   param, skill, trace } from '../queries.js';
@@ -63,9 +63,15 @@ export function aeonAhaProfile(data: PlayerData & { readonly ascension?: readonl
       } },
       { kind: 'entitySpawned', run: ({ target }, v) => rank && target && entity(v, target)?.definition.team === 'ally'
         ? [teamBuff(v, target)] : [] },
-      { kind: 'healed', run: ({ target, actor: source }, v) => target === actor && source && source !== actor &&
-        entity(v, source)?.definition.team === 'ally' && counter(v, actor, aid) < trace(data, '1511102', 1)
-        ? [gain(trace(data, '1511102', 0), source), { kind: 'counter', entity: actor, key: aid, amount: 1 }] : [] },
+      ...(['healed', 'modifierAdded', 'modifierChanged'] as const).map(kind => ({
+        kind, run: (event: Fact, v: BattleView) => {
+          const source = event.actor;
+          if (kind !== 'healed' && (!event.modifier?.hpShield || event.reason)) return [];
+          return event.target === actor && source && source !== actor && activeTrace(data, '1511102') &&
+            entity(v, source)?.definition.team === 'ally' && counter(v, actor, aid) < trace(data, '1511102', 1)
+            ? [gain(trace(data, '1511102', 0), source), { kind: 'counter' as const, entity: actor, key: aid, amount: 1 }] : [];
+        },
+      })),
       { kind: 'turnStarted', run: ({ actor: source }, v) => source && findModifier(v, actor, envoy, source)
         ? [gain(param(cast, 5), source)] : [] },
       { kind: 'turnEnded', run: event => event.actor === neutral ? [{ kind: 'clearCounter', entity: actor, key: threshold }] : [] },

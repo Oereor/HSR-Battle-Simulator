@@ -35,3 +35,4 @@ E5.4 Profile in-progress，先核对提取参数与星魂。
 Observed · TextMapCHS 7518821223469069166 指向 151129 Lv2（E2）；Lv1 仅无视30%、暴率12%。OnEnterBattle(-85) 的 ByRankActivated 2089636447 对应 E1 进战 +5 愿力与 15% 增笑。TextMapCHS 5707662992242298509、10650740811190653632、13062930177727375387 对应 1511101–3 的追加属性伤害与回点、承疗护盾回愿力、速度转欢愉及开局提前。Nihilux_AhaArrival 在 OnListenElationTimeStart 清累计，OnElationPointChange 记录负变化，OnListenElationTimeEnd 对累计乘比例用 JDOLDFECMPL 返还；候选按普通时刻结束总消费向下取整，最低保留 +1 独立。
 
 implemented · allies/aeon-aha.ts（秘技由场景接，负债由生命值实现接）。tests/unit/aeon-aha.test.ts 3/3 和两文件 ESLint 通过。合成覆盖 E1 开场与增笑、速度门槛、令使选择、愿力门槛与累计、时刻末位伤害含本人、固定不消费与普通返还。待证：精确分段与令使附加伤害边界、星神临终清场目标、普通返还取整。护盾授予事件尚未接入。
+E10 补充 1511102。友方新增或刷新 hpShield 与治疗共享次数，扣盾事件不触发，终结技重置。刷新是否算新授予待录像。
