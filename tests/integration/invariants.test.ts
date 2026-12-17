@@ -23,6 +23,11 @@ for (const { id } of battleScenarios) {
     expect(s.status).toBe(id === 'archer-moc' ? 'waveCleared' : id === 'remembrance-moc' ? 'scenarioCompleted' : 'victory');
     checkTrace(battle.history());
     const replay = battle.exportReplay();
+    if (id === 'elation-moc') {
+      expect(s.wave).toBe(2);
+      expect(s.entities.find(e => e.definition.id === 'pam-king')?.phase).toBe(2);
+      expect(BattleRuntime.replay(definition, JSON.parse(JSON.stringify(replay))).snapshot()).toEqual(s);
+    }
     expect(() => battle.submit('stale', 'continue')).toThrow();
     expect(() => battle.queueUltimate(definition.entities[0]!.id, 'ultimate')).toThrow();
     expect(battle.advance()).toEqual(s);

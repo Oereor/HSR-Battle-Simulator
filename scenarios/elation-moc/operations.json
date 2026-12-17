@@ -1,0 +1,7 @@
+{
+  "scenario": "elation-moc",
+  "coverage": "functional-opening",
+  "party": ["silver-wolf-lv999", "sparxie", "aeon-aha", "pearl"],
+  "techniques": [],
+  "entry": { "kind": "entry" }
+}

@@ -12,7 +12,7 @@ function run(opening: OpeningConfiguration, scenario = id) {
   return { battle, state: battle.checkpoint('checkpoint:system:opening')!.snapshot };
 }
 
-it('declares 14 supported techniques and reproduces the four recorded orders and starters', () => {
+it('checks all registered openings including the functional direct entry', () => {
   const actors = new Set<string>();
   for (const scene of battleScenarios) {
     const team = scenarioTeam(scene.id);
@@ -24,7 +24,8 @@ it('declares 14 supported techniques and reproduces the four recorded orders and
     const preset = openingPreset(scene.id);
     expect(preset.techniques).toEqual(data.techniques.map(({actor,target}: {actor:string;target?:string}) =>
       target ? {actor,target} : {actor}));
-    expect(preset.initiation).toEqual({ actor:data.entry.actor, kind:data.entry.kind === 'fieldBasic' ? 'attack' : 'technique' });
+    expect(preset.initiation).toEqual(data.entry.kind === 'entry' ? { kind:'entry' } :
+      { actor:data.entry.actor, kind:data.entry.kind === 'fieldBasic' ? 'attack' : 'technique' });
     for (const opening of [openingPreset(scene.id,'none'),preset]) {
       const battle = new BattleRuntime(createScenarioDefinition(scene.id, { opening, enemySteering:true }));
       expect(battle.advance().diagnostic).toBeUndefined();
@@ -32,7 +33,7 @@ it('declares 14 supported techniques and reproduces the four recorded orders and
       expect(BattleRuntime.replay(definitionForReplay(replay),replay).history()).toEqual(battle.history());
     }
   }
-  expect(actors.size).toBe(14);
+  expect(actors.size).toBe(18);
 });
 
 it('rejects illegal actors, targets, initiators, repeats and field conflicts', () => {

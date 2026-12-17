@@ -10,17 +10,18 @@ interface Turbulence {
   readonly params: readonly number[];
 }
 
-const field = 'moc/30150';
 const label = '记忆紊流';
-export const turbulenceCount = field + '/attacks';
+export const turbulenceCount = 'moc/30150/attacks';
 const count = (view: BattleView) => view.fieldResources?.[turbulenceCount] ?? 0;
 
-export function createBreakTurbulence(data: Turbulence, enemies: readonly Pick<EnemyData, 'id' | 'rank' | 'level'>[]): {
+export function createBreakTurbulence(data: Turbulence, enemies: readonly Pick<EnemyData, 'id' | 'rank' | 'level'>[],
+  host?: EntityProfile): {
   profile: EntityProfile; opening: readonly Step[]; listeners: readonly Listener[];
 } {
   if (data.id !== 3030150 || data.battleEventId !== 30150 || data.ability !== 'BattleEventAbility_Challenge_Month_50') {
     throw new Error('漆黑残响记忆紊流配置不一致');
   }
+  const field = host?.id ?? 'moc/30150';
   const parameter = (index: number) => need(data.params[index], `30150/P${index + 1}`);
   const boost = parameter(0);
   const increment = parameter(1);
@@ -57,7 +58,7 @@ export function createBreakTurbulence(data: Turbulence, enemies: readonly Pick<E
       },
     };
   }
-  const profile: EntityProfile = {
+  const profile = {
     id: field, inputKey: inputFingerprint({ data, ratios: [...ratios] }),
     hit({ attack, hit }, view) {
       if (attack.category !== 'basic' || attack.trueDamage || hit.elation || attack.damageKind === 'dot' ||
@@ -77,12 +78,18 @@ export function createBreakTurbulence(data: Turbulence, enemies: readonly Pick<E
           { kind: 'fieldResource', key: turbulenceCount, amount: -total, source: field }];
       },
     }],
-  };
+  } satisfies EntityProfile;
   const listeners: Listener[] = [{
     kind: 'cycleStarted', run: (_event, view) => count(view) > 0 && options(view, 'enemy').length > 0
       ? [{ kind: 'enqueue', request: {
         actor: field, kind: 'ability', skill: 'cycle', label, priority: 'reaction', exclusive: true,
       } }] : [],
   }];
-  return { profile, opening, listeners };
+  if (!host) return { profile, opening, listeners };
+  const { skills, hit, skillUse } = profile;
+  return { listeners, opening: opening.slice(0, 1), profile: {
+    ...host, inputKey: inputFingerprint([host.inputKey, profile.inputKey]),
+    behaviors: [...(host.behaviors ?? []), { id: 'moc/30150', hit, skillUse }],
+    skills: [...host.skills, ...skills.map(skill => ({ ...skill, insertOnly: true }))],
+  } };
 }

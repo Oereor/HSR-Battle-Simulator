@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { BattleRuntime, battleScenarios, createScenarioDefinition, scenarioTeam } from '../../src/index.js';
 
 const roster = new Map(battleScenarios.flatMap(({ id }) => scenarioTeam(id).map(m => [m.actor, id] as const)));
-it('覆盖全部注册角色', () => expect(roster.size).toBe(14));
+it('覆盖全部注册角色', () => expect(roster.size).toBe(18));
 
 for (const [actor, id] of roster) {
   it(actor + ' 空资源、无形态时拒绝越权施放与目标', () => {

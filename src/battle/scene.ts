@@ -11,13 +11,17 @@ import { openingCapabilities, openingChoices, validateOpening } from './opening.
 import type { OpeningConfiguration } from './opening.js';
 import waveOne from './data/wave-one.json' with { type: 'json' };
 import remembranceMoc from './data/remembrance-moc.json' with { type: 'json' };
+import elationMoc from './data/elation-moc.json' with { type: 'json' };
 import { profileRegistry } from './profiles/allies.js';
+import { elationWaveOne } from './profiles/elation-enemies.js';
+import { elationOpening, neutralProfile, type Performer } from './profiles/elation.js';
+import { pamKingWave } from './profiles/pam-king.js';
+import { mocTurbulence, mocTurbulenceProfiles, turbulenceOpening, type MocAhaData } from './profiles/moc-turbulence.js';
 import { createEnemyProfiles, enemyDefinition } from './profiles/enemies.js';
 import { fallenOpening, fallenProfiles } from './profiles/fallen.js';
-import { mocTurbulence, mocTurbulenceProfiles, turbulenceOpening } from './profiles/moc-turbulence.js';
-import type { MocAhaData } from './profiles/moc-turbulence.js';
 import type { EnemyData, PlayerData, ServantData, WaveOneData } from './scene-types.js';
 import type { BattleDefinition } from './types.js';
+import type { PamEvents } from './profiles/pam-king.js';
 
 const data = waveOne as WaveOneData;
 const playerOrder = [1015, 1306, 1412, 1409] as const;
@@ -38,6 +42,19 @@ interface RemembranceData {
 }
 
 const remembrance = remembranceMoc as unknown as RemembranceData;
+interface ElationData {
+  readonly version: string;
+  readonly provenance: Readonly<Record<string, unknown>>;
+  readonly players: readonly (PlayerData & { readonly slot: number })[];
+  readonly waves: readonly [
+    { readonly wave: 1; readonly enemies: readonly EnemyData[]; readonly summons: readonly EnemyData[] },
+    { readonly wave: 2; readonly enemies: readonly EnemyData[]; readonly summons: readonly EnemyData[] },
+  ];
+  readonly turbulence: { readonly id: number; readonly battleEventId: number; readonly params: readonly number[];
+    readonly ability: string };
+  readonly pamEvents: PamEvents;
+}
+const elation = elationMoc as unknown as ElationData;
 const turbulence = remembrance.turbulence;
 const stageProfiles = () => mocTurbulenceProfiles(turbulence.aha, turbulence.params[1]);
 
@@ -85,6 +102,12 @@ const registry = [
       initiation: { kind: 'technique', actor: 'firefly' },
     },
     build: opening => seasonScenario('break-moc', opening),
+  },
+  {
+    info: { id: 'elation-moc', replayId: elation.version, label: '纯欢愉队伍', location: '漆黑残响 · 12 层节点三 · 两波' },
+    players: () => elation.players.toSorted((a, b) => a.slot - b.slot), defaultPreset: 'none',
+    opening: { techniques: [], initiation: { kind: 'entry' } },
+    build: elationScenario,
   },
 ] as const satisfies readonly ScenarioRegistration[];
 
@@ -134,6 +157,33 @@ function seasonScenario(id: 'break-moc' | 'acheron-moc', input: OpeningConfigura
     enemies: start.entities, enemyProfiles: [...start.profiles, ...boss.profiles, field.profile],
     fieldListeners: field.listeners, fieldOpening: field.opening,
     nextWaves: [{ entities: boss.entities, opening: boss.opening }],
+  });
+}
+
+function elationScenario(input: OpeningConfiguration): BattleDefinition {
+  const [first, second] = elation.waves;
+  const boss = second.enemies[0];
+  const nanny = second.summons[0];
+  if (!boss || !nanny) throw new Error('场景缺少帕姆王或合金保姆数据');
+  const firstWave = elationWaveOne(first.enemies, first.summons);
+  const bossWave = pamKingWave(boss, nanny, elation.pamEvents);
+  const priority: Readonly<Record<number, number>> = { 1503: 104, 1501: 144, 1506: 999, 1511: Number.MAX_SAFE_INTEGER };
+  const performers: Performer[] = elation.players.map(player => ({ actor: player.id, skill: 'elation',
+    priority: priority[player.avatarId] ?? player.slot, ...(player.avatarId === 1511 ? { last: true } : {}) }));
+  const field = createBreakTurbulence(elation.turbulence,
+    elation.waves.flatMap(w => [...w.enemies, ...w.summons]), neutralProfile(performers));
+  const party = elation.players.map(build => ({ slot: build.slot, build }));
+  return composeScenario(profileRegistry, {
+    id: elation.version,
+    version: ['elation-30150', elation.provenance.upstreamCommit, inputFingerprint(elation), inputFingerprint(input)].join(':'),
+    inputKey: inputFingerprint({ turbulence: elation.turbulence, pamEvents: elation.pamEvents }),
+    party, points: 3, pointLimit: 5, enemyCapacity: 5,
+    ...configured('elation-moc', input),
+    enemies: first.enemies.map((enemy, position) => enemyDefinition(enemy, position + 1)),
+    enemyProfiles: [...firstWave, ...bossWave.profiles, field.profile],
+    fieldListeners: field.listeners,
+    fieldOpening: [...elationOpening(performers, 94), ...field.opening],
+    nextWaves: [{ entities: bossWave.entities, opening: bossWave.opening }],
   });
 }
 

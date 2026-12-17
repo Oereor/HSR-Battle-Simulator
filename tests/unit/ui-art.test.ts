@@ -21,7 +21,7 @@ it('resolves each registered avatar, path, element and player command offline', 
       }
     }
   }
-  expect(portraits.size).toBe(14);
+  expect(portraits.size).toBe(18);
 });
 
 it('uses template and profile IDs across generations, phases and enhanced skills', () => {
