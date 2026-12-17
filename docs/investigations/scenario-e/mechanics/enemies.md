@@ -41,4 +41,14 @@ Unknown · 配置里的 OneMore 是 Modifier 生命周期，项目 Runtime 用 `
 
 Observed · `MCommon_Pam_ElationControl.OnBeforeSkillUse` 仅在 `MDF_TriggerMark=0` 时分流。第一个 `ByCurrentSkillType` 成功分支给持有者添加 `MCommon_Pam_ElationControl_ToMonster`，并把 Skill04 的 P3/P4 作为值传入；失败分支再次以 `SkillType=Skill` 判断，成功时添加 `..._ToPlayer` 并传入 P6。两个分支均把 TriggerMark 设为 1。`OnAfterSkillUse` 在标记为 1 时移除主 Modifier。`ToPlayer.OnAfterSkillUse` 调用 `ModifyTeamBoostPoint` 并移除两层状态。`ToMonster.OnAfterAttack` 会对攻击结果目标执行 `Retarget`，调用 `JDOLDFECMPL` 并清理状态；目标端 `..._ToMonster_02.OnStack` 有延迟伤害计算。
 
-Unknown · 第一个无参数 `ByCurrentSkillType` 的实际默认类型、其与普通攻击/欢愉技/其他行动类别的对应关系，不能从当前已审阅的任务定义可靠推出。两种分支分别作用于施加者还是每个状态持有者的完整游戏表现，以及多段攻击只触发一次还是按命中触发，也需确认。已向维护者询问分支的实际行动类型；回复前将这部分机制保持未确认，不扩写实现。
+Maintainer-confirmed · 2026-12-17 回复确认：普攻走 ToMonster，对普攻攻击目标追加少量真实伤害；战技走 ToPlayer，恢复战技点。这解决核心 Skill04 两条路径的调用类别，不外推到追加攻击、欢愉技或其他特殊类别。
+
+Unknown · 配置没有说明多段普攻的 ToMonster 附伤和笑点是按一次攻击还是每个命中触发；Skill04 有范围及多目标攻击分支，`OnAfterAttack` 的目标集合如何消费还需专项测试或观察。实现按一攻击一次结算并按目标处理前，需以 `OnAfterAttack` 任务链和 Runtime attack boundary 对照，不假设逐 hit。
+
+## ELA-D013 配置复核增量（2026-12-17）
+
+Observed · Skill04 P3/P4 分别传入 ToMonster 的 `Skill04_P3_ToMonsterHpPercentage` 与 `Skill04_P4_ElationPoint`；ToPlayer 分支传入 P6 `Skill04_P6_BPPoint`。ToPlayer 的 `OnAfterSkillUse` 调用 `ModifyTeamBoostPoint(Add)`。ToMonster 的 `OnAfterAttack` 针对 `AttackTargetList` 执行 `Retarget(ByRandom=true)`，随后将 P3/P4 和 boss 标记传给被选中的 `MCommon_Pam_ElationControl_ToMonster_02`；其 OnStack 延迟执行伤害/笑点任务。
+
+Maintainer-confirmed in-game observation · 2026-12-17，维护者确认群体普攻的每个受击目标均受到真伤，数值为各目标生命上限 2%。举例为昔涟强化普攻对合金保姆造成 26186 真伤跳字，与其生命上限 2% 相符。该观察支持 ELA-D014，但未提供录像文件，不视为本轮录像验证。
+
+Cross-reference · 原生 Pam `Retarget` 以 `AttackTargetList` 执行并逐个向 `ParamEntity` 添加附伤 Modifier；当前行动证据与维护者实际观察一致。Audit `05-context-expression/report.md` 仍指出 Retarget 随机和数量缺省语义 Unknown；Robin 案例显式配置 `MaxNumber=1`。本实现按 ELA-D014 对每个本次普攻有效目标结算 2% 真伤。未决范围缩小为特殊行动类别、一次技能内多个 attack boundary 的计触时点及录像留存。

@@ -1,4 +1,6 @@
 # 验证日志
+
+解除暂停后 E7.1 恢复 30/30，typecheck 通过。91d5f16 补离线资源并映射令使追击，check:assets 通过，原失败的三文件分别通过。30150 改用共享宿主后首轮构建 TS2375，改为 satisfies 保留回调类型并补行为 ID，待复测。
 E0.1 TASK 共 2301 行，cmp 核验。
 E0.2 启动 frozen install、typecheck、test、architecture
 E0.2 基线 pnpm install --frozen-lockfile、typecheck、check:architecture、test 成功，59 文件 567 测试。旧 Archer 小伊卡 1 点差异沿用历史证据状态。
@@ -10,3 +12,9 @@ E2/E3 synthetic 3/3，含 Replay。开始全量 test、lint、architecture。
 E5 接线增量：四名欢愉角色 ProfileRegistry 装配测试 4/4 通过；改动文件 ESLint、pnpm typecheck、pnpm check:architecture 通过。
 ELA-D012 配装更新：Node 24.19.0 `--experimental-transform-types` 提取成功，`--check` 复验通过；`elation-data.test.ts` 站位断言及 `elation-profiles.test.ts` 装配测试共 5/5 通过。未触碰私人 Enka 文件。
 Pam AI evidence: `node scripts/check-elation-pam-ai.mjs` verifies 17 phase/AIFlag/OneMore transitions against pinned TurnBasedGameData commit `957e082a26`.
+Maintainer confirmed ELA-D013 for Pam Skill04 labor routing: basic attack triggers ToMonster true damage, Skill triggers ToPlayer skill point recovery. This is a mechanism decision, not runtime verification.
+2026-12-17 · Initial D013 labor test passed (2/2), with typecheck, targeted ESLint, `pnpm check:architecture`, `git diff --check`, full `pnpm test` (68 files / 597 tests), and full lint passing. At that checkpoint the all-target interpretation was still derived; ELA-D014 below records the subsequent maintainer in-game confirmation.
+After Pam AI decision-map expansion and ELA-D014 maintainer observation: `pam-labor.test.ts` now 19/19 (17 native AI transitions + 2 labor behavior cases). `node scripts/check-elation-pam-ai.mjs` verified 17 transitions against pinned source. Full `pnpm test` passed (headless build, 68 files / 614 tests); full `pnpm lint`, `pnpm check:architecture`, typecheck, and `git diff --check` passed. ELA-D014 confirms 2% max-HP true damage to every target of a multi-target basic attack. No video file was provided.
+After adding `elation-moc` registration and scenario assembly: focused group `elation-scenario`, `pam-labor`, `elation`, and `moc-turbulence` passed (4 files / 30 tests); `pnpm typecheck`, targeted ESLint, and `pnpm check:architecture` passed. Paused full `pnpm test`: headless build passed, 66/69 files and 618/621 tests passed. Three compatibility failures remain: registration roster assertion hardcodes 14 instead of 18; opening integration expects missing `scenarios/elation-moc/operations.json`; offline art test lacks new avatar/skill mappings and still expects 14 portraits. Do not treat full suite as green. User requested pause before fixes. `pnpm lint` full suite and final diff check have not been rerun after the scene integration.
+
+95932d0 · 上次 pnpm test 69 文件 622 项及 lint、typecheck、check:architecture、check:assets 通过。本次 git diff --check 和 pnpm exec vitest run tests/unit/elation-scenario.test.ts tests/unit/pam-labor.test.ts tests/unit/elation-enemies.test.ts tests/integration/invariants.test.ts 通过（4 文件 28 项）。

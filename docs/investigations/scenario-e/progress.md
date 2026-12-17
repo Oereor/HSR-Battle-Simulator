@@ -1,4 +1,10 @@
 # 工作单元日志
+
+E9.1 默认种子第 56 个输入触发空场互动陷阱及银狼续射循环。处理无目标选择及执行前资格后，84 输入首次抵达二波 victory，保存 functional-inputs 并移除缺轨迹时跳过的临时分支。开始逐窗及全量验证。
+
+E6.2/E9.1 首次默认种子功能路径第 48 个输入后缺 alloy-nanny Profile。补回敌方保姆，接阶段重置、抗菌及蓄力锁韧，继续验证。
+
+2026-12-17 解除暂停。E7.1/3 in-progress，恢复 30 项与类型检查通过。修复三项兼容失败和误用 30149 的接线。
 - E0.1 in-progress 建立任务档案，原始 TASK.md 已复制。
 - E0.1 verified cmp 通过。E0.2、E0.3、E5.1–4 研究 in-progress。
 - E0.2 verified 见 implementation/capabilities.md 和 validation-log。E1、E2.1–4、E3.1–7 in-progress。
@@ -14,3 +20,17 @@
 - 维护者回复 ELA-D010 站位问题，确认实际队伍为银狼LV.999/火花/星神★阿哈/真珠。记录 ELA-D012，修改提取脚本 slots 并按 Node 24.19.0 重新生成 `elation-moc.json`。新数据测试 1 项、角色装配 4 项和提取脚本 `--check` 均通过。此为可独立提交的配装/场景输入修正，等待落 commit。
 - 继续 E6.2 研究：锁定 Pam 的两阶段 AIFlag/OneMore 表并写入 `mechanics/enemies.md`。AI 决策配置静态验证完成，runtime 对 OneMore 中断/击破生命周期的等价性仍待合成测试。
 - ELA-D012 输入与快照修正已原子提交 `a229fdf`（无 push）。新增 `scripts/check-elation-pam-ai.mjs`，在上游锁定 commit 下断言两阶段 17 个 AIFlag/OneMore 转移。发现 `MCommon_Pam_ElationControl` 默认 `ByCurrentSkillType` 无 SkillType 的分支语义未知，已向维护者提问并登记 Q8，继续推进其他敌方链。
+- 维护者已回答 Q8 核心分流：Skill04 劳动状态下普攻→ToMonster（对受击敌方目标真伤），战技→ToPlayer（恢复战技点）。记录 ELA-D013；特殊行动类别及范围/多段触发粒度继续待核。
+- E6.2 增量：追踪 `ToMonster.OnAfterAttack → Retarget(AttackTargetList, ByRandom=true) → ToMonster_02`，并与 Audit 中显式 `MaxNumber=1` 的案例对照。配置未指定 MaxNumber，数量缺省仍 Unknown，但较支持未限量目标集合；暂按多目标均附真伤、每次攻击回调只加一次笑点实现。新建 `pam-labor.test.ts` 覆盖单体/群体普攻伤害和笑点、战技回复战技点，2 项通过；`pnpm typecheck` 通过。后续须完成全仓 lint、架构与场景集成，并保留多目标缺省语义为待录像确认。
+- 检查点更新：`pnpm test` 68 文件/597 项通过；`pnpm lint`、`pnpm check:architecture`、目标 ESLint 和 `git diff --check` 通过。D013 是可复现功能切片，未提交；因 `pam-king.ts` 仍同时含尚未完成的敌方技能/召唤草稿，暂不把该整体文件作为“完整帕姆功能”提交。
+- 维护者补充实机观察并确认 ELA-D014：群体普攻每个目标受到 2% 最大生命真伤（昔涟强化普攻对合金保姆 26186），记录于 decisions/mechanics；当前实现与观察一致。此为文字观察，无录像文件，不能替代本轮目标配装录像验收。Pam `Retarget` 的多目标数量不再是 Q8 未决项。
+- E6.2 继续：`pamKingDecision` 现显式覆盖配置核实的 17 个阶段/AIFlag/OneMore 映射；新增单测逐项断言，并通过 `check-elation-pam-ai.mjs` 对照锁定上游。新增 `pamKingWave` 组装两阶段 Boss、会场秩序维持事件及 scheduler/helper profiles。技能轮转、蒸汽抗菌、劳动状态等功能仍需 runtime 场景级回放验证。
+- 维护者确认 ELA-D015：MOC 30150 的阿哈与共享自然行动阿哈是同一行动单位。已新建 `mechanics/turbulence.md` 记录集成约束。接下来 E7 注册时需合并 MOC 的 cycle 监听/反应技能和共享阿哈 Profile、共用唯一 Aha Opening；自然时刻与场地反应并发顺序列为待验证。
+- 恢复于 2026-12-17：已读取 Scenario E 恢复文档及帕姆王/生命压制报告、欢愉 Design SPEC。HEAD `9c1e63b`，main ahead 2；保留全部既有 dirty worktree。恢复最小验证 `pnpm exec vitest run tests/unit/elation.test.ts tests/unit/payment.test.ts tests/unit/elation-enemies.test.ts` 通过（3 文件、11 项）。维护者再次确认 ELA-D013 的行动分流核心，E6.2 从配置研究转入帕姆王实现及集成测试；原生配置的 `OnAfterAttack` 目标重定向与真伤链仍需对照 Runtime attack boundary 验证。当前未提交修改涵盖共享 Runtime、角色、装备及敌方草稿，不得回退。
+- ELA-D014：维护者实机确认群体普攻每个目标均受 2% 最大生命真伤，并举例昔涟强化普攻对合金保姆的 26186 跳字。更新机制状态为维护者实机观察，未收到录像文件，不能视为 Scenario E 录像验收。
+- ELA-D015：维护者确认 30150 场地阿哈与共享阿哈是同一行动序列单位，已记录于 `mechanics/turbulence.md`。
+- E7.1 场景接入增量：在 `scene.ts` 注册 `elation-moc`，合并共享阿哈与 30150 fallback 反应技能，唯一 `aha` opening；加入两波敌方/Profile/帕姆王下一波 opening。新增 `elation-scenario.test.ts` 验证队伍/波次/唯一阿哈/初始最低笑点；与 Pam、Elation、turbulence 专项合计 30 项通过；typecheck、目标 ESLint、check:architecture 通过。
+- 暂停前全量回归 `pnpm test`：headless build 通过，69 files / 621 tests 中 66 文件、618 项通过，3 项失败。`tests/integration/legality.test.ts` 硬编码名单数 14，现注册队伍后期望应更新；`tests/integration/opening.test.ts` 迭代所有场景时缺 `scenarios/elation-moc/operations.json`；`tests/unit/ui-art.test.ts` 新角色头像/技能在 `src/app/art.generated.json` 尚无离线资源映射，且其头像总数断言仍为 14。尚未运行本次改动后的最终 `pnpm lint`/`pnpm check:architecture`（本次场景专项 lint/architecture 已通过）。用户要求暂停，以上均未修复。
+- 当前 HEAD 仍为 `9c1e63b`，分支 main ahead 2，无新增 commit、无 push。工作区除原有 Scenario E 改动外新增 `src/battle/scene.ts`、`tests/integration/invariants.test.ts`、`tests/unit/elation-scenario.test.ts` 及相关 ELA-D014/015 文档。保留所有修改。
+
+2026-12-17 已恢复。main 代码检查点 95932d0，未 push。4321c02 第一波、ad3d0f8 帕姆王、95932d0 共享阿哈和双波集成。旧三项失败已修复。默认种子 84 次合法输入到第二波第二阶段胜利，序列化重放一致，终局拒绝额外输入。仅功能验证。

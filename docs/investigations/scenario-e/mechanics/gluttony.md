@@ -1,0 +1,15 @@
+# 生命上限与污染
+Observed 957e082a ExcelOutput StageInvasionConfig 30127123 InvasionID 3，5014020 []、5012120 [1,0,0,1]。StageMonsterInvasionParam [0.6,0.8,1,3,1.44]，StageInvasionBuff 3034003。TextMapCHS 7940169780925732741 致命恢复，欢愉压制更强。Avatar_Nihilux_10_Ability.json:4574 调用 GlobalTaskListTemplate_Gluttony.MCommon_Gluttony_AddDirtyHPDelta_External，外部负债参与污染累计，不能双扣。
+Observed GlobalModifier_Common_Gluttony.MCommon_Gluttony_LV3 的 OnHPChange、OnHPOverflow、OnLockHPThresholdReached、OnMonsterPhaseChanged，MDF_ConvertRatio 分别引用第三第四参数，HealHPRatio 读取第二或第五参数。MazeBuff 3034003 绑定 ChallengePeakBattle_GluttonyAbility_LV3 [0.65,0.3,0.5,1,0.5]，与 StageMonsterInvasionParam 来源不同，待核对参数绑定和表达式。
+
+## E6.3 继续调查（2026-12-17）
+
+Observed · `ExcelOutput/MazeBuff.json` 的 3034003 明确设置 `InBattleBindingType=StageAbilityBeforeCharacterBorn`、`InBattleBindingKey=ChallengePeakBattle_GluttonyAbility_LV3`、`ParamList=[0.65,0.3,0.5,1,0.5]`。Stage 30127123 关联该 MazeBuff。`Config/ConfigAbility/BattleEventAbility_ChallengePeakBattle.json` 的绑定能力在 `OnListenCharacterCreate` 中把 ParamEntity 的索引 0–4 依次写入 MDF_Param1–5，再将五项动态值传给 `MCommon_Gluttony_LV3`。该调用链及参数来源已闭合。
+
+Observed · 另一条 `StageInvasionConfig 30127123 → InvasionID 3 → StageMonsterInvasionParam.ParamList=[0.6,0.8,1,3,1.44]` 链也已核实。它属于 Stage Invasion 配置表；当前已追出的 Gluttony Modifier 参数则直接来自 MazeBuff 的 `ParamList`。两组值不可互换。Stage invasion 参数在战斗中的具体消费点仍需研究。
+
+Observed · `MCommon_Gluttony_LV3.OnHPChange` 仅在当前不是内部 LoseHP 标记、实体处于末阶段、首次触发及参数伤害为负时处理。它读取本次伤害、当前/最大 HP，普通攻击与 `ElationDamage` 走不同 `MDF_ConvertRatio` 参数，计算 `MDF_DirtyHPConvertValue` 与 `MDF_DirtyHPRatioAdd`，之后以 `LoseHP` 和 DirtyHP 属性更新黑血/负债。`OnHPOverflow` 也有末阶段及未标记条件，并会解锁 HP 阈值。维护者已确认阿哈正传产生的负债会进入污染累计，不能对同一 HP 损失重复扣算。
+
+Observed · Runtime 已有 `recoverableHp()` 将多个 `hpRecoveryBlockedRatio` 相加并限制恢复上限，`changeHp()` 的 `hpFloorRatio` 取多个 modifier 的最大值作为伤害下限。可用于分别表示恢复封顶与 HP 下限；当前未发现独立记录“基础上限/被污染损失/外部负债”的通用状态契约，也不能据现有字段断言它们与原生 DirtyHP 完全等价。
+
+Unknown · 原生 PostfixExpr 的运算解码、黑血转换与污染比例的完整单位，以及同阶段切换时的阈值/最大生命读数仍未闭合。不要按配置数字猜实现公式。下一步解码伤害及治疗转换表达式，研究 Stage invasion 参数的消费位置，并以状态/HP事件添加可组合的限制契约及合成测试。
