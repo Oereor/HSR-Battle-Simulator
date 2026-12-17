@@ -13,3 +13,4 @@
 - E5 接线进展：ProfileRegistry 已注册银狼LV.999、火花、真珠、星神★阿哈（星魂支持至 E2），挂载银狼被动、火花秘技、真珠指定目标秘技。新增 `tests/unit/elation-profiles.test.ts`，四个真实提取 Build 均通过 `composeBuild` 装配。typecheck、check:architecture、该测试 4 项及改动文件 ESLint 通过。角色虽可装配，场景开场/字段、敌方集成及专项行为验收仍未完成。
 - 维护者回复 ELA-D010 站位问题，确认实际队伍为银狼LV.999/火花/星神★阿哈/真珠。记录 ELA-D012，修改提取脚本 slots 并按 Node 24.19.0 重新生成 `elation-moc.json`。新数据测试 1 项、角色装配 4 项和提取脚本 `--check` 均通过。此为可独立提交的配装/场景输入修正，等待落 commit。
 - 继续 E6.2 研究：锁定 Pam 的两阶段 AIFlag/OneMore 表并写入 `mechanics/enemies.md`。AI 决策配置静态验证完成，runtime 对 OneMore 中断/击破生命周期的等价性仍待合成测试。
+- ELA-D012 输入与快照修正已原子提交 `a229fdf`（无 push）。新增 `scripts/check-elation-pam-ai.mjs`，在上游锁定 commit 下断言两阶段 17 个 AIFlag/OneMore 转移。发现 `MCommon_Pam_ElationControl` 默认 `ByCurrentSkillType` 无 SkillType 的分支语义未知，已向维护者提问并登记 Q8，继续推进其他敌方链。

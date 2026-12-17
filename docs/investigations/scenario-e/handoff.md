@@ -9,6 +9,7 @@
 - 四角色、装备、共享欢愉系统及 E3 复合行动已有大量未提交代码。场景尚未注册到 `scene.ts`，端到端 Scenario E 未完成。
 - 已注册四名欢愉角色 Profile，四份脱敏实际 Build 均通过 `composeBuild` 测试；这只验证了装配接口，未验证角色战斗行为。
 - 维护者已确认实际站位为银狼LV.999 / 火花 / 星神★阿哈 / 真珠（槽位 1/2/3/4）。提取脚本及生成 fixture 已更新，`--check` 与 5 项站位/装配测试通过，尚待独立提交。
+- 站位/提取修正已提交 `a229fdf`，未 push。帕姆王 17 个阶段 AI 转移现由 `scripts/check-elation-pam-ai.mjs` 可复核。
 - 本轮修正 UI `elation` 类别标签“欢愉技”，并把发现与验证记入 `progress.md`、`validation-log.md`。
 
 ## 最近验证检查点
@@ -23,6 +24,7 @@
 - Gluttony 证据详见 `mechanics/gluttony.md`。链为 `ChallengeMazeConfig 5612 → MazeBuff 3034003`（`StageAbilityBeforeCharacterBorn`，参数 `[0.65,0.3,0.5,1,0.5]`）`→ ChallengePeakBattle_GluttonyAbility_LV3 → MCommon_Gluttony_LV3`。Stage Invasion 参数另为 `[0.6,0.8,1,3,1.44]`，不可混读。
 - 角色/提取/敌方报告分别见 `mechanics/data.md`、`mechanics/{silver-wolf-lv999,sparxie,pearl,aeon-aha,equipment,enemies}.md`。
 - 帕姆王两阶段 AIFlag/OneMore 决策表已补在 `mechanics/enemies.md`。OneMore 与 Runtime extraActionTurn 的边界等价尚待合成验证。
+- Q8 正向维护者确认中：帕姆王 Skill04 的 `MCommon_Pam_ElationControl` 配置含无 SkillType 值的 `ByCurrentSkillType`。继续进行不依赖该分支解释的研究，不臆测映射。
 - Enka 私有输入 `static/sw999-team-config.json` 被忽略且不可提交。
 - 无实机录像，本轮只做配置研究、实现和功能验证。
 
