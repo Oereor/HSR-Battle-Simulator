@@ -1,3 +1,4 @@
+import { elationCones, elationSets } from './elation-equipment.js';
 import { energyGain } from '../energy.js';
 import { hasWeakness } from '../toughness.js';
 import { breakCones, breakSets } from './break-equipment.js';
@@ -446,10 +447,10 @@ function izumo(owner: string, values: readonly number[]): EquipmentBehavior {
 }
 
 const cones: Readonly<Record<number, ConeFactory>> = {
-  ...breakCones, 21021: exchange, 21044: boundless, 22000: tutorial, 21018: dance, 21046: bloom, 23040: farewell, 23042: healingCone, 23046: idealHell, 23049: night, 24005: memory,
+  ...elationCones, ...breakCones, 21021: exchange, 21044: boundless, 22000: tutorial, 21018: dance, 21046: bloom, 23040: farewell, 23042: healingCone, 23046: idealHell, 23049: night, 24005: memory,
 };
 const sets: Readonly<Record<string, SetFactory>> = {
-  ...breakSets, '110/4': eagle, '314/2': izumo, '108/4': genius, '121/4': priest, '125/4': warrior, '308/2': vonwacq,
+  ...elationSets, ...breakSets, '110/4': eagle, '314/2': izumo, '108/4': genius, '121/4': priest, '125/4': warrior, '308/2': vonwacq,
   '124/4': poet, '127/4': deliverer, '309/2': arena, '317/2': lushaka, '319/2': bone,
   '320/2': giantTree, '323/2': garden,
 };
