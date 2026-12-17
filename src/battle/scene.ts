@@ -161,6 +161,9 @@ function seasonScenario(id: 'break-moc' | 'acheron-moc', input: OpeningConfigura
   });
 }
 
+// StageMonsterInvasionParam 3, see ELA-D018. Only applied to the designated stage target.
+const invasion = { threshold: 1 - 0.6, normal: 1, elation: 3 };
+
 function elationScenario(input: OpeningConfiguration): BattleDefinition {
   const [first, second] = elation.waves;
   const boss = second.enemies[0];
@@ -178,14 +181,16 @@ function elationScenario(input: OpeningConfiguration): BattleDefinition {
   return composeScenario(profileRegistry, {
     id: elation.version,
     version: ['elation-30150', elation.provenance.upstreamCommit, inputFingerprint(elation), inputFingerprint(input)].join(':'),
-    inputKey: inputFingerprint({ turbulence: elation.turbulence, pamEvents: elation.pamEvents }),
+    inputKey: inputFingerprint({ turbulence: elation.turbulence, pamEvents: elation.pamEvents, invasion }),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     ...configured('elation-moc', input),
     enemies: first.enemies.map((enemy, position) => enemyDefinition(enemy, position + 1)),
     enemyProfiles: [...firstWave, ...bossWave.profiles, field.profile],
     fieldListeners: field.listeners,
     fieldOpening: [...elationOpening(performers, 94), ...field.opening],
-    nextWaves: [{ entities: bossWave.entities, opening: bossWave.opening }],
+    nextWaves: [{ entities: bossWave.entities, opening: [...bossWave.opening,
+      { kind: 'modifier', modifier: { id: 'invasion/' + boss.id, key: 'gluttony', name: '贪饕污染 Lv.3',
+        source: boss.id, holder: boss.id, dispellable: false, repeatRecovery: invasion } }] }],
   });
 }
 

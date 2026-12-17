@@ -48,6 +48,16 @@ export function aeonAhaProfile(data: PlayerData & { readonly ascension?: readonl
         }
         return effects;
       } },
+      { kind: 'entitySpawned', run({ target }, v) {
+        if (!target || !activeTrace(data, '1511601')) return [];
+        const unit = entity(v, target)?.definition;
+        if (unit?.team !== 'enemy' || unit.battleEvent || unit.hpOwner) return [];
+        return [{ kind: 'modifier', modifier: {
+          id: modifierId(v, actor, 'debt', target), key: 'debt', name: '欢愉负债', holder: target, source: actor,
+          dispellable: false, hpRecoveryBlockedRatio: 0,
+          damageSuppression: { fraction: trace(data, '1511601', 0), carryLimit: trace(data, '1511601', 2) },
+        } }];
+      } },
       { kind: 'entitySpawned', run: ({ target }, v) => rank && target && entity(v, target)?.definition.team === 'ally'
         ? [teamBuff(v, target)] : [] },
       { kind: 'healed', run: ({ target, actor: source }, v) => target === actor && source && source !== actor &&

@@ -122,7 +122,7 @@ export function resolveHit(
     };
     publish(event);
     applyAttackDamage(draft, target, result.damage, attack.actor, publish, settlement === 'deferred',
-      attack.damageKind === 'additional' || attack.damageKind === 'dot' ? undefined : view);
+      attack.damageKind === 'additional' || attack.damageKind === 'dot' ? undefined : view, attackId, !!hit.elation);
     const entity = entityAt(draft, target);
     if (entity.hp <= 0 && attack.deferDefeat !== 'chain') return;
     applyToughness(draft, publish, toughness, attack.actor, target, damageId);

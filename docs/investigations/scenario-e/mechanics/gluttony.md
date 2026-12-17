@@ -17,3 +17,9 @@ Unknown · 原生 PostfixExpr 的运算解码、黑血转换与污染比例的�
 ELA-D016 · 维护者说明（2026-12-17）。贪饕 3 级在最后阶段首次归零时吞掉本次攻击溢出，攻击结束后回复至 100% 并开启污染。其后可回复上限高于阈值时，归零同样吞溢出，攻击结束回复到当前可回复上限。上限降至阈值或以下不再复活。污染期间非欢愉伤害先等量削减可回复上限再造成伤害，等效双倍，纯非欢愉首次耗尽污染血条后上限为原值 50%。欢愉伤害压制更强，首次耗尽污染血条可使上限低于阈值。欢愉负债也压制可回复上限，同笔损失不得重复计算。
 
 待核实：社区所称约 3 倍仅为估计，未确定口径及精确值。阈值、负债叠加与截断公式尚需配置或实测证据。等待维护者提供截图。
+ELA-D017 维护者提供无星神★阿哈的三张截图。图一条内 x≈132–978，标记中心 470，剩余阈值约 40%。图二 83%，灰区从 910 起，约 8% 被压制。图三复活至约 50% 再削至显示 22%，x≈113–960 灰区从 421 起，可回复约 36%，标记变暗，再归零即死。仅图像与说明，不能据此确定欢愉伤害倍率或负债。
+
+## D017 后的参数归属修订
+Observed · BattleEventAbility_ChallengePeakBattle.json:28078–28160 的 DNILHDGHLGL、IJJGPIPMNAE 目标是 ParamEntity（新生怪物），读取索引 0–4。没有显式读取 MazeBuff.ParamList 的指令。此前把能力选择与五个实参来源等同的结论撤回。MDF_Param3/4 对应哈希 1985997378/1582712851。
+Inferred · 对照 Audit 05-context-expression/hash-probe.md，OnHPChange 先以 CurrentHP 减负 DamageData 还原受击前 H。AQAAAAEBAwECBAEDAQIEAAEBAgIFEAIR 的两个分支分别为 -DamageData × r 和 H × r / (1+r)，末尾 10 02 11 结合溢出裁定解释为二者取小。AQABAQAAAQIQAgUR 为该值除以 max(1,MaxHP)。故普通等量、标记 40% 同时支持 InvasionID 3 的 P3=1、1-P1=.4，候选欢愉 P4=3 为额外流失（三倍灰血、总计四倍），不是实测倍率。MazeBuff 的 .5 与 .65 均不符。P2/P5 治疗公式尚待证，复活按 D016 封顶。
+Observed · Avatar_Nihilux_10_Ability.json:5203 Nihilux_CalcCurrentDamageConvertDirtyHPRatio 要求伤害、持有者存活或濒死、实际攻击者 TeamLight、排除 BattleEvent。OnBeforeMortallyWonded 通过 External 传值，OnHPChange 单独增加 Property。按 1511601 已解锁参数 25% 原伤实际损失、跨阶段最多 10%，不对内部流失递归，叠加精确截断仍待证。

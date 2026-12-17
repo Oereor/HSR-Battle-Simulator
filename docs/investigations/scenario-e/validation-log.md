@@ -22,3 +22,7 @@ After adding `elation-moc` registration and scenario assembly: focused group `el
 E5.3 真珠修复后 elation.test.ts 6 项、elation-scenario 与 invariants 7 项通过。类型、架构、目标 ESLint 通过。
 
 pnpm exec vitest run tests/unit/break-turbulence.test.ts 6/6。初版在笑点入列前设置 spawn ratio，实际触发 AV 200 平局，改为取得资格后用 advanceBatch 安排同刻。E6.4 合成验证通过。共享阿哈在 AV 150 同刻按现有 Timeline 先自然行动再换轮，AV 180 时先结算场地。两例均只执行一次场地攻击和一次阿哈时刻，AG、笑点、段数与回放一致。实机同刻优先级仍待确认。
+恢复 3fb5778，五个上游 HEAD 与 evidence 一致。pnpm exec vitest run tests/unit/{break-turbulence,elation-scenario}.test.ts 8/8。
+E6.3 初版 typecheck 通过。invariants -t elation-moc 原 84 步结束 waiting，须追加合法输入并验证。
+区分 convertedLoss 与原伤，保留待复活 AG 后 gluttony 4/4 与 typecheck 通过。首版 93 步在新调度下有非法选项，重取 84 步后续。
+E6.3 verified 功能检查点，pnpm test 70 文件 631 项，包含五场景与 87 步 Replay。pnpm typecheck、lint、check:architecture、git diff --check 通过。

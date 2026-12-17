@@ -17,6 +17,5 @@
 - Enka 私有输入 `static/sw999-team-config.json` 被忽略且不可提交。
 - 无实机录像，本轮只做配置研究、实现和功能验证。
 
-## 下一步
-
-当前断点 E6.3。cb7239f 真珠永久池修正，e854ea0 共享阿哈换轮测试已通过。维护者要求稍等，等待贪饕血条截图。见 ELA-D016 和 mechanics/gluttony.md。贪饕尚未实现，接入后需重新验证双波路径。
+## 最新检查点（覆盖上文旧步数及待验证项）
+main 从 3fb5778 继续，E6.3 D017–018 已实现，E6.4 e854ea0 已验证。保留原 .gitignore 修改，未 push。默认 87 步双波胜利，pnpm test 631 项通过，无已知失败。恢复命令 pnpm exec vitest run tests/unit/gluttony.test.ts tests/integration/invariants.test.ts。下项 E7.3 显示灰血和阈值，补浏览器用例。见 mechanics/gluttony.md、Q7。未完成项仍按 PLANS 与 TASK 验收。

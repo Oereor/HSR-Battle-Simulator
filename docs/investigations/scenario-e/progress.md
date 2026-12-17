@@ -38,3 +38,7 @@ E6.2/E9.1 首次默认种子功能路径第 48 个输入后缺 alloy-nanny Profi
 E5.3 真珠开场、阿哈时刻、技能与抵御共用永久池，按 150304 / 150329 配置读取上限，临时层隔离。抵御零头及超额抵御仍待核实。
 
 当前断点 E6.3。cb7239f 真珠永久池修正，e854ea0 共享阿哈换轮测试已通过。维护者要求稍等，等待贪饕血条截图。见 ELA-D016 和 mechanics/gluttony.md。贪饕尚未实现，接入后需重新验证双波路径。
+2026-12-17 E6.3 in-progress 从 3fb5778 恢复，截图已收到。核实阈值与转换算式，接入压制及复活，再验双波。
+E6.3 implemented 初稿，修改 state/types/hit/break/runtime、scene 和星神 Profile，开始检查双波与类型。
+E6.3 合法路径追加 enhancedBasic / continue / enhancedBasic 后 87 步胜利。进入 pnpm test 全量回归。
+E6.3 verified 功能检查点，pnpm test 70 文件 631 项，包含五场景与 87 步 Replay。pnpm typecheck、lint、check:architecture、git diff --check 通过。

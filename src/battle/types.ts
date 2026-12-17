@@ -110,6 +110,13 @@ export interface Modifier {
   readonly beforeLethalHit?: (view: BattleView, attacker: string) => readonly Effect[];
   readonly hpFloorRatio?: number;
   readonly hpRecoveryBlockedRatio?: number;
+  /** Block recovery from allied damage, retaining at most carryLimit across phases. */
+  readonly damageSuppression?: { readonly fraction: number; readonly carryLimit: number };
+  /** Last-phase rescue at the attack boundary. Once active, convert damage into additional HP loss. */
+  readonly repeatRecovery?: {
+    readonly threshold: number; readonly normal: number; readonly elation: number;
+    readonly active?: boolean; readonly pendingAttack?: string;
+  };
   readonly hpShield?: number;
   readonly damageTaken?: TargetDamageAdjustment;
   readonly values?: Readonly<Record<string, number>>;
@@ -206,7 +213,7 @@ export interface Fact {
 
 export interface HpChange {
   readonly includeInTotal?: boolean;
-  readonly kind: 'damage' | 'fixedDamage' | 'cost' | 'healing' | 'maxHp' | 'recoveryLimit' | 'adjustment' | 'synchronization' | 'summonerDeath';
+  readonly kind: 'damage' | 'fixedDamage' | 'cost' | 'healing' | 'maxHp' | 'convertedLoss' | 'recoveryLimit' | 'adjustment' | 'synchronization' | 'summonerDeath';
   readonly before: number;
   readonly after: number;
   readonly requested: number;

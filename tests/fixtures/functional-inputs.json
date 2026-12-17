@@ -113,7 +113,10 @@
     "pam-king",
     "basic",
     "pam-king",
-    "pam-king"
+    "pam-king",
+    "enhancedBasic",
+    "continue",
+    "enhancedBasic"
   ],
   "archer-moc": [
     "402301001",

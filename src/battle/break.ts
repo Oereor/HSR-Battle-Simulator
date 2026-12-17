@@ -123,7 +123,7 @@ function commitDamage(state: BattleState, id: string, actor: string, target: str
   const attackView = attack ? state.view() : undefined;
   return state.commit(id, (draft, publish) => {
     publish({ kind: 'damage', actor, target, damageId: id, amount: damage, ...(attack ? { attack } : {}) });
-    applyAttackDamage(draft, target, damage, actor, publish, deferDefeat, attackView);
+    applyAttackDamage(draft, target, damage, actor, publish, deferDefeat, attackView, attack);
   });
 }
 

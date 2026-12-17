@@ -13,7 +13,7 @@ import { isFormationTarget } from './formation.js';
 import { inspectAttributes, projectEntityInspection } from './inspection.js';
 import type { BattleCheckpointSummary, EntityInspection } from './inspection.js';
 import { activeRequest, alive, applyEffect, BattleState, bounded, enterPhase, entityAt, putEntity,
-  consumeModifierTurn, settleDefeat, updateRequest } from './state.js';
+  consumeModifierTurn, finishRecovery, settleDefeat, updateRequest } from './state.js';
 import type { Publish, RequestRecord, State } from './state.js';
 import type {
   CompoundAction, CompoundProgress, ActionOrderProjection, Attack, BattleCheckpoint, BattleDamageTrace, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, BreakDamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
@@ -1248,6 +1248,9 @@ export class BattleRuntime {
   }
 
   private finishAttack(frame: AttackFrame, context: ExecutionContext, parent?: AbilityFrame): void {
+    if ([...this.store.current().modifiers.values()].some(m => m.repeatRecovery?.pendingAttack === frame.id)) {
+      this.commit(frame.id, (draft, publish) => finishRecovery(draft, frame.id, publish), context);
+    }
     if (frame.attack.damageKind === 'additional' || frame.attack.damageKind === 'dot') return;
     this.commit(frame.id, (draft, publish) => {
       for (const id of frame.entanglements) {
