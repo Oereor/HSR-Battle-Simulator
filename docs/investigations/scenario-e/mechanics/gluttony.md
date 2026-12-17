@@ -34,3 +34,4 @@ Observed · Avatar_Nihilux_10_Ability.json:5203 Nihilux_CalcCurrentDamageConvert
 
 GlobalModifier_Common_Gluttony.json:16926–17115 先取 P2，多阶段改 P5，读取 BaseHP、HPDelta、HPConvert，按比例调整后 HealByTargetMaxHP(1)。D016 的 100% 指新条。此前 b3b5afd 复用了旧上限，应修正。D018 的两个 min 分支与两例一致。Wiki 写“超过”，维护者 D016 含等号，需核查边界。
 原生 17151、17709 的 MDF_Param1 LessEqual 确认等号停止复活，优先于社区“超过”措辞。
+E8.1 共享容器由宿主决定压制与复活，部件盾先结算。无攻击边界立即恢复，锁血期间固定溢出不计。盲盒和昔涟派生伤害读取 creditedDamage。以上为引擎一致性选择，未实测。

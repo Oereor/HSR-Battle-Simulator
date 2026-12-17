@@ -106,7 +106,7 @@ export function silverWolf(data: PlayerData): EntityProfile {
     }},
   ],
   afterDamage(detail,a) { return a.actor===actor && a.label==='头号补给盲盒'
-    ? [{kind:'counter',entity:actor,key:'box-damage',amount:detail.result.damage}] : []; },
+    ? [{kind:'counter',entity:actor,key:'box-damage',amount:(detail.creditedDamage ?? detail.result.damage)}] : []; },
   hit({attack,target},v) {
     if (!active(v)) return {};
     return { ...(data.eidolon && entity(v,target)?.definition.team==='enemy' ? {vulnerabilities:rank(data,'150601',1)} : {}),

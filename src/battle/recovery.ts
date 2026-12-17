@@ -3,7 +3,7 @@ import type { EntityState, Modifier } from './types.js';
 export function recoverableHp(modifiers: Iterable<Modifier>, entity: EntityState): number {
   let blocked = 0;
   for (const modifier of modifiers) {
-    if (modifier.holder === entity.definition.id) blocked += modifier.hpRecoveryBlockedRatio ?? 0;
+    if (modifier.holder === (entity.definition.hpOwner ?? entity.definition.id)) blocked += modifier.hpRecoveryBlockedRatio ?? 0;
   }
   return Math.min(entity.maxHp, Math.max(1, entity.maxHp * (1 - blocked)));
 }
@@ -25,9 +25,11 @@ export function damageCredit(modifiers: Iterable<Modifier>, entity: EntityState,
   let shield = 0;
   let floor = 0;
   for (const m of modifiers) {
-    if (m.holder !== entity.definition.id) continue;
-    shield += m.hpShield ?? 0;
-    floor = Math.max(floor, m.hpFloorRatio ?? 0);
+    if (m.holder === entity.definition.id) {
+      shield += m.hpShield ?? 0;
+      floor = Math.max(floor, m.hpFloorRatio ?? 0);
+    }
+    if (m.holder !== (entity.definition.hpOwner ?? entity.definition.id)) continue;
     if (m.repeatRecovery?.pendingAttack !== undefined) return { creditedDamage: 0 };
     if (m.repeatRecovery?.originalMaxHp !== undefined) ratio = elation ? m.repeatRecovery.elation : m.repeatRecovery.normal;
   }

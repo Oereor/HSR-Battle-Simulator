@@ -151,3 +151,36 @@ it.each([1, 2, 3] as const)('等级 %i 在实际攻击边界处理多段、击�
   expect(result.entities.find(e => e.definition.id === 'hero')?.energy).toBe(level === 3 ? 0 : 10);
   expect(summarizeAttackDamage(battle.history())[1]!.total).toBe([0, 80, 200, 400][level]);
 });
+
+it('部件命中沿用宿主的新条、压制和截断，部件护盾先吸收', () => {
+  const { state, id, entity, end, limit } = fixture();
+  const base = { ...entity().definition };
+  delete base.phaseHp;
+  state.effects('part', [{ kind: 'spawn', entity: { ...base, id: 'part', slot: 2, hpOwner: id } }]);
+  const part = () => state.current().entities.get('part')!;
+  const strike = () => state.commit('part-hit', (draft, publish) =>
+    applyAttackDamage(draft, 'part', 5000, limit.source, publish, false, undefined, 'attack', true));
+  expect(strike().some(e => e.kind === 'entityDied')).toBe(false);
+  end();
+  expect(part()).toMatchObject({ hp: 1000, maxHp: 1000 });
+  expect(entity().hp).toBe(part().hp);
+  state.effects('shield', [{ kind: 'modifier', modifier: {
+    id: 'shield', key: 'shield', name: '盾', holder: 'part', source: id, hpShield: 20,
+  } }]);
+  expect(damageCredit(state.current().modifiers.values(), part(), 5000, true).creditedDamage).toBe(270);
+  const facts = strike();
+  expect(facts.filter(e => e.kind === 'entityDied')).toHaveLength(1);
+  expect(facts.find(f => f.hp?.kind === "convertedLoss")?.amount).toBe(-750);
+  expect(part().departed).toBe(true);
+});
+
+it('无攻击上下文立即续接，锁血中的固定伤害不能产生溢出统计', () => {
+  const { state, id, entity, hit, end, limit } = fixture();
+  const fixed = () => state.effects('fixed', [{ kind: 'fixedDamage', source: limit.source,
+    target: id, amount: 5000, includeOverkill: true }]);
+  hit(1250);
+  expect(fixed()).toEqual([]);
+  end();
+  expect(fixed().filter(f => f.kind === 'fixedDamage').map(f => f.amount)).toEqual([500]);
+  expect(entity().hp).toBe(500);
+});

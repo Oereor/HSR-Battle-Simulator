@@ -160,13 +160,13 @@ export function changeHp(state: State, id: string, amount: number, source: strin
   }
   const ceiling = amount > 0 ? recoverableHp(state.modifiers.values(), entity) : entity.maxHp;
   let hp = bounded(entity.hp + amount + absorbed, Math.min(entity.hp, floor), ceiling);
+  const container = entity.definition.hpOwner ?? id;
   let converted = 0;
   let rescue: Modifier | undefined;
   if (hp < entity.hp && (kind === 'damage' || kind === 'fixedDamage')) {
     const attacker = state.entities.get(source)?.definition;
     for (const m of state.modifiers.values()) {
-      if (m.holder !== id) continue;
-      if (m.repeatRecovery && nextPhaseHp(entity) === undefined) rescue = m;
+      if (m.holder === container && m.repeatRecovery && nextPhaseHp(entityAt(state, container)) === undefined) rescue = m;
     }
     const conversion = rescue?.repeatRecovery;
     if (rescue && conversion?.originalMaxHp !== undefined) {
@@ -179,7 +179,7 @@ export function changeHp(state: State, id: string, amount: number, source: strin
       blockRecovery(state, rescue, converted / entity.maxHp, publish);
     }
     for (const m of state.modifiers.values()) {
-      if (m.holder !== id || !m.damageSuppression) continue;
+      if (m.holder !== container || !m.damageSuppression) continue;
       const owner = state.entities.get(m.source);
       if (owner && !owner.departed && owner.hp > 0 && attacker?.team === owner.definition.team && !attacker.battleEvent) {
         const directLoss = entity.hp - hp - converted;
@@ -188,7 +188,6 @@ export function changeHp(state: State, id: string, amount: number, source: strin
     }
   }
   putEntity(state, { ...entity, hp });
-  const container = entity.definition.hpOwner ?? id;
   for (const other of state.entities.values()) {
     if (other.departed || other.definition.id === id ||
         (other.definition.hpOwner ?? other.definition.id) !== container) continue;
@@ -249,6 +248,13 @@ export function finishRecovery(state: State, attack: string, publish: Publish): 
     }
     const after = recoverableHp(state.modifiers.values(), bar);
     putEntity(state, { ...bar, hp: after });
+    for (const part of state.entities.values()) {
+      if (part.departed || part.definition.hpOwner !== m.holder) continue;
+      putEntity(state, { ...part, hp: after, maxHp: bar.maxHp, definition: { ...part.definition,
+        stats: { ...part.definition.stats, hp: bar.definition.stats.hp! } } });
+      publish({ kind: 'hpChanged', actor: m.holder, target: part.definition.id, amount: after,
+        hp: { kind: 'synchronization', before: 0, after, requested: after } });
+    }
     publish({ kind: 'modifierChanged', actor: m.source, target: m.holder, modifier: updated });
     const hp = { kind: 'healing' as const, before: 0, after, requested: after, overflow: 0 };
     publish({ kind: 'hpChanged', actor: m.holder, target: m.holder, amount: after, hp });
@@ -354,7 +360,7 @@ export function enterPhase(state: State, id: string, publish: Publish): number {
       if (m.holder === receiver && m.dispellable !== false && (m.breakEffect || m.blocksAction || m.values?.debuff === 1))
         removeModifier(state, m.id, 'phaseTransition', publish);
     }
-    putEntity(state, { ...part, hp, maxHp: hp, phase, weaknessBroken: false, toughness: part.definition.toughness ?? 0,
+    putEntity(state, { ...part, hp: next.hp, maxHp: hp, phase, weaknessBroken: false, toughness: part.definition.toughness ?? 0,
       definition: { ...part.definition, stats: { ...part.definition.stats, hp: definition.stats.hp! } } });
     if (part.definition.natural !== false) state.timelineSeeds.set(receiver, part.definition.phaseEntryAgRatio ?? 1);
   }
@@ -612,6 +618,8 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     case 'fixedDamage':
       if (!Number.isFinite(effect.amount) || effect.amount < 0) throw new Error('Invalid fixed damage');
       if (effect.includeOverkill && entityAt(state, effect.target).hp === 0) {
+        const holder = entityAt(state, effect.target).definition.hpOwner ?? effect.target;
+        if ([...state.modifiers.values()].some(m => m.holder === holder && m.repeatRecovery)) return;
         publish({ kind: 'fixedDamage', actor: effect.source, target: effect.target, amount: effect.amount,
           hp: { kind: 'fixedDamage', before: 0, after: 0, requested: -effect.amount } });
         return;

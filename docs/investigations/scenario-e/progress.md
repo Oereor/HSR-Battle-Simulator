@@ -48,3 +48,5 @@ E6.3b in-progress 维护者提供 BWiki 2026-12-08 详细数值机制。优先�
 E6.3b implemented 独立等级工厂、按阶段重建 HP、I 立即/II–III 锁血、分离理论与统计。开始专项复测。
 E6.3b 12/12 含实际 Runtime 多段、无首杀能量及截断统计。E8/E9 in-progress 启动工程验证。
 b291700 E7.3 双波基本展示 verified。E6.3b verified，见 D019 及 validation-log。
+
+E8.1 从 b8f5f77 恢复，贪饕与不变量 17/17。发现共享部件受击未查宿主污染，盲盒累计读取理论值。开始结算边界回归。

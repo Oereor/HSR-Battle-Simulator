@@ -155,7 +155,7 @@ export function projectEntityInspection(view: BattleView, entity: EntityState,
       }
     }
   }
-  const rule = view.modifiers.find(m => m.holder === id && m.repeatRecovery?.originalMaxHp !== undefined)?.repeatRecovery;
+  const rule = view.modifiers.find(m => m.holder === (entity.definition.hpOwner ?? id) && m.repeatRecovery?.originalMaxHp !== undefined)?.repeatRecovery;
   return { revision: view.revision, entity, attributes,
     ...(rule ? { recoveryMarker: { ratio: rule.threshold, available: canRecover(cap, entity.maxHp, rule.threshold) } } : {}),
     effects: [...effects.values()], resources };

@@ -325,7 +325,7 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
           entity(view, detail.target)?.definition.team !== 'enemy') return [];
       return [{ kind: 'attack', attack: { actor: data.id, category: 'extra', element: data.element,
         label: '盛放吧，来世的乐土·真实伤害', damageKind: 'additional', trueDamage: true, allowDepletedTarget: true,
-        hits: [{ targets: [detail.target], flat: detail.result.damage * (active.values?.trueDamage ?? 0), crit: false }] } }];
+        hits: [{ targets: [detail.target], flat: (detail.creditedDamage ?? detail.result.damage) * (active.values?.trueDamage ?? 0), crit: false }] } }];
     },
     skillUse: [{
       id: 'cyrene/future',
