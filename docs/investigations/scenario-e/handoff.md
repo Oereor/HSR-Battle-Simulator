@@ -11,3 +11,4 @@ D019 取代此前复用生命上限的做法，详见 mechanics/gluttony.md。�
 - 维护者确认 ELA-D015：30150 场地阿哈与共享欢愉阿哈是同一行动条单位。`scene.ts` 已将 30150 createBreakTurbulence 场地反应技能合并到唯一共享 Profile，Opening 只生成一个 `aha`。并发时序合成测试见 e854ea0。见 `mechanics/turbulence.md`。
 - Enka 私有输入 `static/sw999-team-config.json` 被忽略且不可提交。
 - 无实机录像，本轮只做配置研究、实现和功能验证。
+E8.2 通过，E9 旧录像分支及浏览器扩展进行中。

@@ -37,3 +37,25 @@ it('opens with one shared Aha action-bar actor and the team minimum punchline', 
   expect(pearl[0]?.stacks).toBeGreaterThanOrEqual(20);
   expect(state.window).toBeDefined();
 });
+
+it('真珠终结技拒绝自己、敌方与中立单位，拒绝后仍能选择队友', () => {
+  const def = createScenarioDefinition('elation-moc');
+  const battle = new BattleRuntime({ ...def, entities: def.entities.map(e =>
+    e.id === 'pearl' ? { ...e, initialEnergy: e.energyMax! } : e) });
+  battle.queueUltimate('pearl', 'ultimate', battle.advance().window!.id);
+  let state = battle.advance();
+  if (state.window?.options.some(o => o.id === 'continue')) {
+    battle.submit(state.window.id, 'continue');
+    state = battle.advance();
+  }
+  const window = state.window!;
+  expect(window.kind).toBe('target');
+  const before = battle.exportReplay();
+  for (const invalid of ['pearl', 'aha', 'celestial']) {
+    expect(() => battle.submit(window.id, invalid)).toThrow();
+    expect(battle.snapshot()).toEqual(state);
+    expect(battle.exportReplay()).toEqual(before);
+  }
+  battle.submit(window.id, 'silver-wolf-lv999');
+  expect(battle.advance().diagnostic).toBeUndefined();
+});

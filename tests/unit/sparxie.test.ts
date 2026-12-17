@@ -41,6 +41,10 @@ describe('Sparxie', () => {
     expect(result.diagnostic).toBeUndefined();
     const gift = result.window!;
     expect(gift.kind).toBe('decision');
+    for (const invalid of ['enemy', 'continue', 'skill', 'invalid']) {
+      expect(() => battle.submit(gift.id, invalid)).toThrow();
+      expect(battle.snapshot()).toEqual(result);
+    }
     battle.submit(gift.id, 'no');
     const next = battle.advance();
     expect(next.fieldResources?.[punchline]).toBe(1);

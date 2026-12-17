@@ -97,3 +97,20 @@ it('reorders live speeds without changing AG', () => {
   expect(state.view().stat('aha','spd')).toBe(138);
   expect(state.current().timeline.gauge('aha')).toBe(7408);
 });
+
+it('跨波时解除可驱散控制，跳过不可解除控制与离场成员，只给成功参演者发放', () => {
+  const def = scenario();
+  const battle = new BattleRuntime({ ...def, opening: [...def.opening,
+    ...['a','c'].map(holder => ({ kind: 'modifier' as const, modifier: {
+      id: holder + '/control', key: 'control', name: '控制', holder, source: holder,
+      blocksAction: true, dispellable: holder === 'a',
+    } })),
+    { kind: 'depart', entity: 'd', reason: 'leave' },
+  ] });
+  const state = battle.advance();
+  expect(state.wave, state.diagnostic).toBe(2);
+  expect(battle.history().filter(e => e.kind === 'compoundCompleted').map(e => e.detail))
+    .toMatchObject([{ completed: ['a','b'] }]);
+  expect(state.modifiers.filter(m => m.stacks === 65).map(m => m.holder)).toEqual(['a','b']);
+  expect(state.modifiers.filter(m => m.key === 'control').map(m => m.holder)).toEqual(['c']);
+});

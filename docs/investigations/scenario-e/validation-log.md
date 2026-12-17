@@ -32,3 +32,4 @@ E6.3b 初测 87 步通过，等号样例旧的 1000 起始命中不足以清空�
 E6.3b 9/9，typecheck、lint、check:architecture、build:ui、build:headless、CLI 86 输入胜利、87 步 invariants 通过。pnpm test:browser 使用 CHROMIUM_PATH 指向本机 shell 1243，9/9 通过。两张 verification/elation-*.png 已目视检查，Boss 上限 23,568,151，灰条与 40% 标记、队伍资源可见。
 E6.3b 全量 pnpm test 70 文件 639 项通过，含 gluttony 12 项。pnpm typecheck、lint、build（headless + UI，既有大块体积提醒）、check:architecture、audit:architecture、check:assets、test:invariants 24、test:properties 7、test:explore 7 均通过。浏览器 9 项在最后调整高级诊断的统计显示前运行。
 E8.1 恢复 17 项通过。共享部件测试最初在死亡清除修饰符后读上限，改核死亡前流失事件。清理未用绑定后 lint、tsc --noEmit、gluttony + cyrene-profile 29 项通过。
+E8.2 elation、elation-scenario、sparxie、legality 共 34 项通过。E9 frozen 安装成功（pnpm 自身更新检查网络警告），build 通过。verify-scenario --functional 仅支持 C/D，均通过。A/B/E 用 invariants 与 CLI。A/B/C 默认观察缺分支，按历史命令重跑中，D completeWitness。

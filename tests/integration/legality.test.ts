@@ -20,7 +20,7 @@ for (const [actor, id] of roster) {
     for (const skill of ['ultimate', 'enhancedUltimate', 'extraSkill', 'basic']) {
       expect(() => battle.queueUltimate(actor, skill, w.id)).toThrow();
     }
-    for (const choice of ['enhancedBasic', 'enhancedSkill', 'extraSkill', 'ultimate', 'continue']) {
+    for (const choice of ['enhancedBasic', 'enhancedSkill', 'extraSkill', 'ultimate', 'elation', 'continue']) {
       expect(() => battle.submit(w.id, choice)).toThrow();
     }
     expect(battle.snapshot()).toEqual(state);
