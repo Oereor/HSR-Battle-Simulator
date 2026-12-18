@@ -1,0 +1,86 @@
+[
+  {
+    "frame": 1920,
+    "pts": 7139790,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 108677,
+    "confidence": "observed",
+    "context": "从已有原尺寸缓存独立目视读取，续射期间累计，具体命中边界待对齐"
+  },
+  {
+    "frame": 1952,
+    "pts": 7258140,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 579613,
+    "confidence": "observed",
+    "context": "从已有原尺寸缓存独立目视读取，续射期间累计，具体命中边界待对齐"
+  },
+  {
+    "frame": 1984,
+    "pts": 7376580,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 1340355,
+    "confidence": "observed",
+    "context": "从已有原尺寸缓存独立目视读取，续射期间累计，具体命中边界待对齐"
+  },
+  {
+    "frame": 2016,
+    "pts": 7495110,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 1794787,
+    "confidence": "observed",
+    "context": "从已有原尺寸缓存独立目视读取，续射期间累计，具体命中边界待对齐"
+  },
+  {
+    "frame": 2048,
+    "pts": 7613550,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 2299713,
+    "confidence": "observed",
+    "context": "从已有原尺寸缓存独立目视读取，续射期间累计，具体命中边界待对齐"
+  },
+  {
+    "frame": 1920,
+    "pts": 7139790,
+    "wave": 1,
+    "screen": "共享笑点",
+    "value": 96,
+    "confidence": "observed",
+    "context": "两次分裂后续射已开始"
+  },
+  {
+    "frame": 1920,
+    "pts": 7139790,
+    "wave": 1,
+    "screen": "银狼隐藏分",
+    "value": 211,
+    "confidence": "observed",
+    "context": "两次分裂后续射已开始"
+  },
+  {
+    "frame": 1920,
+    "pts": 7139790,
+    "wave": 1,
+    "screen": "战技点",
+    "value": 7,
+    "confidence": "observed",
+    "context": "两次分裂后续射已开始"
+  },
+  {
+    "frame": 1940,
+    "pts": 7213860,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 398483,
+    "confidence": "observed",
+    "alsoVisibleAt": [
+      1944
+    ],
+    "context": "连续两帧保持相同累计，续射首盒前"
+  }
+]

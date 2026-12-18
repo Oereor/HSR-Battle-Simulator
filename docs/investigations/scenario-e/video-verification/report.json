@@ -1,6 +1,6 @@
 {
   "scenario": "elation-moc",
-  "status": "partialPrefix",
+  "status": "maintainerAcceptedPrefix",
   "completeWitness": false,
   "coverage": {
     "wavesIndexed": 2,
@@ -15,10 +15,14 @@
       "victory": true,
       "nodeCyclesSpent": 0
     },
-    "humanReviewItems": 5
+    "humanReviewItems": 10,
+    "followupIndependentReadings": 22,
+    "continuationReadingsUnaligned": 1,
+    "continuationIndependentReadings": 9,
+    "waveEndReadingsUnaligned": 4
   },
   "openingSearch": {
-    "checkpoint": "search-box-supreme.json",
+    "checkpoint": "search-box-continuation.json",
     "examined": 16,
     "pending": 0,
     "exhaustiveThroughCheckpoint": true,
@@ -39,8 +43,8 @@
     "through": 1464,
     "pts": 5451030,
     "inputs": 202,
-    "checkpoint": "search-supreme.json",
-    "parent": "search-968-supreme.json",
+    "checkpoint": "search-continuation.json",
+    "parent": "search-968-continuation.json",
     "matched": 64,
     "includesRepeatedBoundaryChecks": true,
     "exhaustive": false,
@@ -56,6 +60,99 @@
     ],
     "laterResultsAreDiagnostic": true,
     "untested": "later waves, reservations, alternative allocations and UI focus",
-    "diagnosticThrough": 1624
+    "diagnosticThrough": 1820,
+    "scope": "zeroTolerance"
+  },
+  "diagnosticSecondSalvo": {
+    "checkpoint": "search-second-continuation.json",
+    "inputs": 307,
+    "matchedDamageReadings": 8,
+    "matchedTerminalResources": 3,
+    "confirmedBoxes": [
+      "1",
+      "3",
+      "1"
+    ],
+    "confirmedSurvivors": 2,
+    "pendingTargets": 0,
+    "excludedBoxAlternatives": 6,
+    "completeWitness": false,
+    "targetNeighborhoodSearch": {
+      "checkpoint": "search-second-continuation-targets.json",
+      "scope": "single target choice changed, remaining saved suffix fixed",
+      "examined": 66,
+      "diagnosticMatches": 66,
+      "pending": 0,
+      "exhaustive": false,
+      "completeWitness": false
+    },
+    "savedTargetAlternatives": 66
+  },
+  "precisionDiagnostic": {
+    "checkpoint": "precision-continuation.json",
+    "aggregationPolicies": 7,
+    "jointlyMatchingPolicies": 0,
+    "fullNativeArithmeticTested": false
+  },
+  "continuationDiagnostic": {
+    "checkpoint": "search-resumed-diagnostic.json",
+    "observations": "continuation-observations.json",
+    "boxCombinations": 9,
+    "advancesAcceptance": false
+  },
+  "acceptedPrefix1820": {
+    "checkpoint": "search-accepted-prefix.json",
+    "through": 1820,
+    "pts": 6769260,
+    "inputs": 343,
+    "earlierMatched": 57,
+    "additionalMatched": 28,
+    "integerTolerance": {
+      "frames": [
+        1480,
+        1544
+      ],
+      "amount": 1
+    },
+    "completeWitness": false,
+    "pendingContinuation": {
+      "shots": 66,
+      "boxes": 2
+    },
+    "candidateAllocation": "15 shots celestial/0 then 19 celestial/1 before third action first box"
+  },
+  "acceptedPrefix": {
+    "checkpoint": "search-resumed-prefix.json",
+    "parent": "search-accepted-prefix.json",
+    "through": 2048,
+    "pts": 7613550,
+    "inputs": 412,
+    "earlierMatched": 85,
+    "additionalMatched": 5,
+    "integerTolerance": {
+      "frames": [
+        1480,
+        1544
+      ],
+      "amount": 1
+    },
+    "completeWitness": false,
+    "remainingSalvoCompleted": true,
+    "unresolvedReadings": [
+      1952
+    ],
+    "allocation": "first legal target at every resumed shot, candidate only"
+  },
+  "validation": {
+    "unitFiles": 72,
+    "unitTestsPassed": 653,
+    "browserTestsPassed": 10,
+    "browserSeconds": 52.5,
+    "typecheck": true,
+    "lint": true,
+    "architecture": true,
+    "properties": 7,
+    "exploration": 7,
+    "uiChunkWarning": true
   }
 }

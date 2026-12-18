@@ -1,0 +1,38 @@
+[
+  {
+    "frame": 2060,
+    "pts": 7658190,
+    "wave": 1,
+    "screen": "战技点",
+    "value": 8,
+    "confidence": "observed",
+    "context": "续射结束后资源"
+  },
+  {
+    "frame": 2120,
+    "pts": 7880130,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 791561,
+    "confidence": "observed",
+    "context": "真珠强化普攻收尾，随后敌方行动"
+  },
+  {
+    "frame": 2160,
+    "pts": 8028450,
+    "wave": 1,
+    "screen": "敌方技能标题",
+    "value": "笑雷",
+    "confidence": "observed",
+    "context": "再次行动标识可见"
+  },
+  {
+    "frame": 2392,
+    "pts": 8888310,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 4174867,
+    "confidence": "observed",
+    "context": "火花欢愉演出期间累计，逐段边界待对齐"
+  }
+]

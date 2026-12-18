@@ -1,0 +1,5436 @@
+{
+  "key": "db817a43db212ce487d6478d02ec9a327381add64dda6046029792e8f8dbde20",
+  "parent": "2ce64645342be91065e034c7ae2478cd3f71dc046d4015a55cbadfe948701437",
+  "status": "boundaryDiscoveryOnly",
+  "completeWitness": false,
+  "acceptedThrough": 1820,
+  "pending": "Calibrate shot allocation, weakness breaks and stable video boundaries. Value coincidences do not advance acceptance.",
+  "results": [
+    {
+      "boxes": [
+        "1",
+        "1"
+      ],
+      "allocation": "first legal target at every shot",
+      "selections": [
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "1",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "1"
+      ],
+      "totals": [
+        {
+          "hit": 1,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 12075
+        },
+        {
+          "hit": 2,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 24150
+        },
+        {
+          "hit": 3,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 36225
+        },
+        {
+          "hit": 4,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 48301
+        },
+        {
+          "hit": 5,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 60376
+        },
+        {
+          "hit": 6,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 72451
+        },
+        {
+          "hit": 7,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 84526
+        },
+        {
+          "hit": 8,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 96602
+        },
+        {
+          "hit": 9,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 108677
+        },
+        {
+          "hit": 10,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 120752
+        },
+        {
+          "hit": 11,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 132827
+        },
+        {
+          "hit": 12,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 144903
+        },
+        {
+          "hit": 13,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 156978
+        },
+        {
+          "hit": 14,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 169053
+        },
+        {
+          "hit": 15,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 181129
+        },
+        {
+          "hit": 16,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 193204
+        },
+        {
+          "hit": 17,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 205279
+        },
+        {
+          "hit": 18,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 217354
+        },
+        {
+          "hit": 19,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 229430
+        },
+        {
+          "hit": 20,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 241505
+        },
+        {
+          "hit": 21,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 253580
+        },
+        {
+          "hit": 22,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 265655
+        },
+        {
+          "hit": 23,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 277731
+        },
+        {
+          "hit": 24,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 289806
+        },
+        {
+          "hit": 25,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 301881
+        },
+        {
+          "hit": 26,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 313957
+        },
+        {
+          "hit": 27,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 326032
+        },
+        {
+          "hit": 28,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 338107
+        },
+        {
+          "hit": 29,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 350182
+        },
+        {
+          "hit": 30,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 362258
+        },
+        {
+          "hit": 31,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 374333
+        },
+        {
+          "hit": 32,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 386408
+        },
+        {
+          "hit": 33,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 398483
+        },
+        {
+          "hit": 34,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 511689
+        },
+        {
+          "hit": 35,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 624895
+        },
+        {
+          "hit": 36,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 738100
+        },
+        {
+          "hit": 37,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 851306
+        },
+        {
+          "hit": 38,
+          "label": "超超超大剑",
+          "target": "celestial/0/1",
+          "value": 941871
+        },
+        {
+          "hit": 39,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 953946
+        },
+        {
+          "hit": 40,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 966021
+        },
+        {
+          "hit": 41,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 978096
+        },
+        {
+          "hit": 42,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 990172
+        },
+        {
+          "hit": 43,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1002247
+        },
+        {
+          "hit": 44,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1014322
+        },
+        {
+          "hit": 45,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1026398
+        },
+        {
+          "hit": 46,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1038473
+        },
+        {
+          "hit": 47,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1050548
+        },
+        {
+          "hit": 48,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1062623
+        },
+        {
+          "hit": 49,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1074699
+        },
+        {
+          "hit": 50,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1086774
+        },
+        {
+          "hit": 51,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1098849
+        },
+        {
+          "hit": 52,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1110924
+        },
+        {
+          "hit": 53,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1123000
+        },
+        {
+          "hit": 54,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1135075
+        },
+        {
+          "hit": 55,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1147150
+        },
+        {
+          "hit": 56,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1159226
+        },
+        {
+          "hit": 57,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1171301
+        },
+        {
+          "hit": 58,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1183376
+        },
+        {
+          "hit": 59,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1195451
+        },
+        {
+          "hit": 60,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1207527
+        },
+        {
+          "hit": 61,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1219602
+        },
+        {
+          "hit": 62,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1231677
+        },
+        {
+          "hit": 63,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1243752
+        },
+        {
+          "hit": 64,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1255828
+        },
+        {
+          "hit": 65,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1267903
+        },
+        {
+          "hit": 66,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1279978
+        },
+        {
+          "hit": 67,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1292054
+        },
+        {
+          "hit": 68,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1304129
+        },
+        {
+          "hit": 69,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1316204
+        },
+        {
+          "hit": 70,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1328279
+        },
+        {
+          "hit": 71,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1340355
+        },
+        {
+          "hit": 72,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 1453560
+        },
+        {
+          "hit": 73,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 1566766
+        },
+        {
+          "hit": 74,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 1679972
+        },
+        {
+          "hit": 75,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 1793177
+        },
+        {
+          "hit": 76,
+          "label": "超超超大剑",
+          "target": "celestial/1/0",
+          "value": 1883742
+        },
+        {
+          "hit": 77,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 2009526
+        },
+        {
+          "hit": 78,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/1",
+          "value": 2135310
+        },
+        {
+          "hit": 79,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/0",
+          "value": 2261094
+        },
+        {
+          "hit": 80,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/1",
+          "value": 2386878
+        }
+      ],
+      "readings": [
+        {
+          "frame": 1920,
+          "observed": 108677,
+          "candidateBoundaries": [
+            {
+              "hit": 9,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 108677
+            }
+          ]
+        },
+        {
+          "frame": 1952,
+          "observed": 579613,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1984,
+          "observed": 1340355,
+          "candidateBoundaries": [
+            {
+              "hit": 71,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 1340355
+            }
+          ]
+        },
+        {
+          "frame": 2016,
+          "observed": 1794787,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2048,
+          "observed": 2299713,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1940,
+          "observed": 398483,
+          "candidateBoundaries": [
+            {
+              "hit": 33,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 398483
+            }
+          ]
+        }
+      ],
+      "trace": "6f8565377853f175ca0a77aab466bb0d78ea2984a06c0512f3347c100e915f09",
+      "completeWitness": false
+    },
+    {
+      "boxes": [
+        "1",
+        "2"
+      ],
+      "allocation": "first legal target at every shot",
+      "selections": [
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "1",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "2"
+      ],
+      "totals": [
+        {
+          "hit": 1,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 12075
+        },
+        {
+          "hit": 2,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 24150
+        },
+        {
+          "hit": 3,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 36225
+        },
+        {
+          "hit": 4,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 48301
+        },
+        {
+          "hit": 5,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 60376
+        },
+        {
+          "hit": 6,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 72451
+        },
+        {
+          "hit": 7,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 84526
+        },
+        {
+          "hit": 8,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 96602
+        },
+        {
+          "hit": 9,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 108677
+        },
+        {
+          "hit": 10,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 120752
+        },
+        {
+          "hit": 11,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 132827
+        },
+        {
+          "hit": 12,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 144903
+        },
+        {
+          "hit": 13,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 156978
+        },
+        {
+          "hit": 14,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 169053
+        },
+        {
+          "hit": 15,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 181129
+        },
+        {
+          "hit": 16,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 193204
+        },
+        {
+          "hit": 17,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 205279
+        },
+        {
+          "hit": 18,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 217354
+        },
+        {
+          "hit": 19,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 229430
+        },
+        {
+          "hit": 20,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 241505
+        },
+        {
+          "hit": 21,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 253580
+        },
+        {
+          "hit": 22,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 265655
+        },
+        {
+          "hit": 23,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 277731
+        },
+        {
+          "hit": 24,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 289806
+        },
+        {
+          "hit": 25,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 301881
+        },
+        {
+          "hit": 26,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 313957
+        },
+        {
+          "hit": 27,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 326032
+        },
+        {
+          "hit": 28,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 338107
+        },
+        {
+          "hit": 29,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 350182
+        },
+        {
+          "hit": 30,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 362258
+        },
+        {
+          "hit": 31,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 374333
+        },
+        {
+          "hit": 32,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 386408
+        },
+        {
+          "hit": 33,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 398483
+        },
+        {
+          "hit": 34,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 511689
+        },
+        {
+          "hit": 35,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 624895
+        },
+        {
+          "hit": 36,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 738100
+        },
+        {
+          "hit": 37,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 851306
+        },
+        {
+          "hit": 38,
+          "label": "超超超大剑",
+          "target": "celestial/0/1",
+          "value": 941871
+        },
+        {
+          "hit": 39,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 953946
+        },
+        {
+          "hit": 40,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 966021
+        },
+        {
+          "hit": 41,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 978096
+        },
+        {
+          "hit": 42,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 990172
+        },
+        {
+          "hit": 43,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1002247
+        },
+        {
+          "hit": 44,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1014322
+        },
+        {
+          "hit": 45,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1026398
+        },
+        {
+          "hit": 46,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1038473
+        },
+        {
+          "hit": 47,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1050548
+        },
+        {
+          "hit": 48,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1062623
+        },
+        {
+          "hit": 49,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1074699
+        },
+        {
+          "hit": 50,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1086774
+        },
+        {
+          "hit": 51,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1098849
+        },
+        {
+          "hit": 52,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1110924
+        },
+        {
+          "hit": 53,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1123000
+        },
+        {
+          "hit": 54,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1135075
+        },
+        {
+          "hit": 55,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1147150
+        },
+        {
+          "hit": 56,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1159226
+        },
+        {
+          "hit": 57,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1171301
+        },
+        {
+          "hit": 58,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1183376
+        },
+        {
+          "hit": 59,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1195451
+        },
+        {
+          "hit": 60,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1207527
+        },
+        {
+          "hit": 61,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1219602
+        },
+        {
+          "hit": 62,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1231677
+        },
+        {
+          "hit": 63,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1243752
+        },
+        {
+          "hit": 64,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1255828
+        },
+        {
+          "hit": 65,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1267903
+        },
+        {
+          "hit": 66,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1279978
+        },
+        {
+          "hit": 67,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1292054
+        },
+        {
+          "hit": 68,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1304129
+        },
+        {
+          "hit": 69,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1316204
+        },
+        {
+          "hit": 70,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1328279
+        },
+        {
+          "hit": 71,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1340355
+        },
+        {
+          "hit": 72,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 1453560
+        },
+        {
+          "hit": 73,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 1566766
+        },
+        {
+          "hit": 74,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 1679972
+        },
+        {
+          "hit": 75,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 1793177
+        },
+        {
+          "hit": 76,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1918961
+        },
+        {
+          "hit": 77,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/1",
+          "value": 2044745
+        },
+        {
+          "hit": 78,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/0",
+          "value": 2170530
+        },
+        {
+          "hit": 79,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/1",
+          "value": 2296314
+        }
+      ],
+      "readings": [
+        {
+          "frame": 1920,
+          "observed": 108677,
+          "candidateBoundaries": [
+            {
+              "hit": 9,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 108677
+            }
+          ]
+        },
+        {
+          "frame": 1952,
+          "observed": 579613,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1984,
+          "observed": 1340355,
+          "candidateBoundaries": [
+            {
+              "hit": 71,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 1340355
+            }
+          ]
+        },
+        {
+          "frame": 2016,
+          "observed": 1794787,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2048,
+          "observed": 2299713,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1940,
+          "observed": 398483,
+          "candidateBoundaries": [
+            {
+              "hit": 33,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 398483
+            }
+          ]
+        }
+      ],
+      "trace": "da28f526c1a202d03a66060330667fc75b4159c668ca42854060c9196eea19f3",
+      "completeWitness": false
+    },
+    {
+      "boxes": [
+        "1",
+        "3"
+      ],
+      "allocation": "first legal target at every shot",
+      "selections": [
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "1",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "3"
+      ],
+      "totals": [
+        {
+          "hit": 1,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 12075
+        },
+        {
+          "hit": 2,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 24150
+        },
+        {
+          "hit": 3,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 36225
+        },
+        {
+          "hit": 4,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 48301
+        },
+        {
+          "hit": 5,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 60376
+        },
+        {
+          "hit": 6,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 72451
+        },
+        {
+          "hit": 7,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 84526
+        },
+        {
+          "hit": 8,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 96602
+        },
+        {
+          "hit": 9,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 108677
+        },
+        {
+          "hit": 10,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 120752
+        },
+        {
+          "hit": 11,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 132827
+        },
+        {
+          "hit": 12,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 144903
+        },
+        {
+          "hit": 13,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 156978
+        },
+        {
+          "hit": 14,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 169053
+        },
+        {
+          "hit": 15,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 181129
+        },
+        {
+          "hit": 16,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 193204
+        },
+        {
+          "hit": 17,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 205279
+        },
+        {
+          "hit": 18,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 217354
+        },
+        {
+          "hit": 19,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 229430
+        },
+        {
+          "hit": 20,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 241505
+        },
+        {
+          "hit": 21,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 253580
+        },
+        {
+          "hit": 22,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 265655
+        },
+        {
+          "hit": 23,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 277731
+        },
+        {
+          "hit": 24,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 289806
+        },
+        {
+          "hit": 25,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 301881
+        },
+        {
+          "hit": 26,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 313957
+        },
+        {
+          "hit": 27,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 326032
+        },
+        {
+          "hit": 28,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 338107
+        },
+        {
+          "hit": 29,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 350182
+        },
+        {
+          "hit": 30,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 362258
+        },
+        {
+          "hit": 31,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 374333
+        },
+        {
+          "hit": 32,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 386408
+        },
+        {
+          "hit": 33,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 398483
+        },
+        {
+          "hit": 34,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 511689
+        },
+        {
+          "hit": 35,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 624895
+        },
+        {
+          "hit": 36,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 738100
+        },
+        {
+          "hit": 37,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 851306
+        },
+        {
+          "hit": 38,
+          "label": "超超超大剑",
+          "target": "celestial/0/1",
+          "value": 941871
+        },
+        {
+          "hit": 39,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 953946
+        },
+        {
+          "hit": 40,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 966021
+        },
+        {
+          "hit": 41,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 978096
+        },
+        {
+          "hit": 42,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 990172
+        },
+        {
+          "hit": 43,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1002247
+        },
+        {
+          "hit": 44,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1014322
+        },
+        {
+          "hit": 45,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1026398
+        },
+        {
+          "hit": 46,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1038473
+        },
+        {
+          "hit": 47,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1050548
+        },
+        {
+          "hit": 48,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1062623
+        },
+        {
+          "hit": 49,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1074699
+        },
+        {
+          "hit": 50,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1086774
+        },
+        {
+          "hit": 51,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1098849
+        },
+        {
+          "hit": 52,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1110924
+        },
+        {
+          "hit": 53,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1123000
+        },
+        {
+          "hit": 54,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1135075
+        },
+        {
+          "hit": 55,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1147150
+        },
+        {
+          "hit": 56,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1159226
+        },
+        {
+          "hit": 57,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1171301
+        },
+        {
+          "hit": 58,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1183376
+        },
+        {
+          "hit": 59,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1195451
+        },
+        {
+          "hit": 60,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1207527
+        },
+        {
+          "hit": 61,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1219602
+        },
+        {
+          "hit": 62,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1231677
+        },
+        {
+          "hit": 63,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1243752
+        },
+        {
+          "hit": 64,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1255828
+        },
+        {
+          "hit": 65,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1267903
+        },
+        {
+          "hit": 66,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1279978
+        },
+        {
+          "hit": 67,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1292054
+        },
+        {
+          "hit": 68,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1304129
+        },
+        {
+          "hit": 69,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1316204
+        },
+        {
+          "hit": 70,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1328279
+        },
+        {
+          "hit": 71,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1340355
+        },
+        {
+          "hit": 72,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 1453963
+        },
+        {
+          "hit": 73,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 1567571
+        },
+        {
+          "hit": 74,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 1681179
+        },
+        {
+          "hit": 75,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 1794787
+        },
+        {
+          "hit": 76,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1921019
+        },
+        {
+          "hit": 77,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/1",
+          "value": 2047250
+        },
+        {
+          "hit": 78,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/0",
+          "value": 2173481
+        },
+        {
+          "hit": 79,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/1",
+          "value": 2299713
+        }
+      ],
+      "readings": [
+        {
+          "frame": 1920,
+          "observed": 108677,
+          "candidateBoundaries": [
+            {
+              "hit": 9,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 108677
+            }
+          ]
+        },
+        {
+          "frame": 1952,
+          "observed": 579613,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1984,
+          "observed": 1340355,
+          "candidateBoundaries": [
+            {
+              "hit": 71,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 1340355
+            }
+          ]
+        },
+        {
+          "frame": 2016,
+          "observed": 1794787,
+          "candidateBoundaries": [
+            {
+              "hit": 75,
+              "label": "头号补给盲盒",
+              "target": "celestial/1/1",
+              "value": 1794787
+            }
+          ]
+        },
+        {
+          "frame": 2048,
+          "observed": 2299713,
+          "candidateBoundaries": [
+            {
+              "hit": 79,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/1/1",
+              "value": 2299713
+            }
+          ]
+        },
+        {
+          "frame": 1940,
+          "observed": 398483,
+          "candidateBoundaries": [
+            {
+              "hit": 33,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 398483
+            }
+          ]
+        }
+      ],
+      "trace": "5b33122223033da2376417f2b6df45cb0c4d3c7e24abd76c8c41cd48df322191",
+      "completeWitness": false
+    },
+    {
+      "boxes": [
+        "2",
+        "1"
+      ],
+      "allocation": "first legal target at every shot",
+      "selections": [
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "2",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "1"
+      ],
+      "totals": [
+        {
+          "hit": 1,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 12075
+        },
+        {
+          "hit": 2,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 24150
+        },
+        {
+          "hit": 3,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 36225
+        },
+        {
+          "hit": 4,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 48301
+        },
+        {
+          "hit": 5,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 60376
+        },
+        {
+          "hit": 6,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 72451
+        },
+        {
+          "hit": 7,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 84526
+        },
+        {
+          "hit": 8,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 96602
+        },
+        {
+          "hit": 9,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 108677
+        },
+        {
+          "hit": 10,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 120752
+        },
+        {
+          "hit": 11,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 132827
+        },
+        {
+          "hit": 12,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 144903
+        },
+        {
+          "hit": 13,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 156978
+        },
+        {
+          "hit": 14,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 169053
+        },
+        {
+          "hit": 15,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 181129
+        },
+        {
+          "hit": 16,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 193204
+        },
+        {
+          "hit": 17,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 205279
+        },
+        {
+          "hit": 18,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 217354
+        },
+        {
+          "hit": 19,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 229430
+        },
+        {
+          "hit": 20,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 241505
+        },
+        {
+          "hit": 21,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 253580
+        },
+        {
+          "hit": 22,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 265655
+        },
+        {
+          "hit": 23,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 277731
+        },
+        {
+          "hit": 24,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 289806
+        },
+        {
+          "hit": 25,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 301881
+        },
+        {
+          "hit": 26,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 313957
+        },
+        {
+          "hit": 27,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 326032
+        },
+        {
+          "hit": 28,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 338107
+        },
+        {
+          "hit": 29,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 350182
+        },
+        {
+          "hit": 30,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 362258
+        },
+        {
+          "hit": 31,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 374333
+        },
+        {
+          "hit": 32,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 386408
+        },
+        {
+          "hit": 33,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 398483
+        },
+        {
+          "hit": 34,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 511689
+        },
+        {
+          "hit": 35,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 624895
+        },
+        {
+          "hit": 36,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 738100
+        },
+        {
+          "hit": 37,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 851306
+        },
+        {
+          "hit": 38,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 863381
+        },
+        {
+          "hit": 39,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 875457
+        },
+        {
+          "hit": 40,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 887532
+        },
+        {
+          "hit": 41,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 899607
+        },
+        {
+          "hit": 42,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 911682
+        },
+        {
+          "hit": 43,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 923758
+        },
+        {
+          "hit": 44,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 935833
+        },
+        {
+          "hit": 45,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 947908
+        },
+        {
+          "hit": 46,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 959984
+        },
+        {
+          "hit": 47,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 972059
+        },
+        {
+          "hit": 48,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 984134
+        },
+        {
+          "hit": 49,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 996209
+        },
+        {
+          "hit": 50,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1008285
+        },
+        {
+          "hit": 51,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1020360
+        },
+        {
+          "hit": 52,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1032435
+        },
+        {
+          "hit": 53,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1044510
+        },
+        {
+          "hit": 54,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1056586
+        },
+        {
+          "hit": 55,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1068661
+        },
+        {
+          "hit": 56,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1080736
+        },
+        {
+          "hit": 57,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1092812
+        },
+        {
+          "hit": 58,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1104887
+        },
+        {
+          "hit": 59,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1116962
+        },
+        {
+          "hit": 60,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1129037
+        },
+        {
+          "hit": 61,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1141113
+        },
+        {
+          "hit": 62,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1153188
+        },
+        {
+          "hit": 63,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1165263
+        },
+        {
+          "hit": 64,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1177338
+        },
+        {
+          "hit": 65,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1189414
+        },
+        {
+          "hit": 66,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1201489
+        },
+        {
+          "hit": 67,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1213564
+        },
+        {
+          "hit": 68,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1225640
+        },
+        {
+          "hit": 69,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1237715
+        },
+        {
+          "hit": 70,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1249790
+        },
+        {
+          "hit": 71,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 1362996
+        },
+        {
+          "hit": 72,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 1476201
+        },
+        {
+          "hit": 73,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 1589407
+        },
+        {
+          "hit": 74,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 1702613
+        },
+        {
+          "hit": 75,
+          "label": "超超超大剑",
+          "target": "celestial/0/1",
+          "value": 1793177
+        },
+        {
+          "hit": 76,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1918961
+        },
+        {
+          "hit": 77,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/1",
+          "value": 2044745
+        },
+        {
+          "hit": 78,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/0",
+          "value": 2170530
+        },
+        {
+          "hit": 79,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/1",
+          "value": 2296314
+        }
+      ],
+      "readings": [
+        {
+          "frame": 1920,
+          "observed": 108677,
+          "candidateBoundaries": [
+            {
+              "hit": 9,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 108677
+            }
+          ]
+        },
+        {
+          "frame": 1952,
+          "observed": 579613,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1984,
+          "observed": 1340355,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2016,
+          "observed": 1794787,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2048,
+          "observed": 2299713,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1940,
+          "observed": 398483,
+          "candidateBoundaries": [
+            {
+              "hit": 33,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 398483
+            }
+          ]
+        }
+      ],
+      "trace": "fa60717f121ea454a8218024b615cc50017cc9f91587e8252d3d05252e83a3d3",
+      "completeWitness": false
+    },
+    {
+      "boxes": [
+        "2",
+        "2"
+      ],
+      "allocation": "first legal target at every shot",
+      "selections": [
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "2",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "2"
+      ],
+      "totals": [
+        {
+          "hit": 1,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 12075
+        },
+        {
+          "hit": 2,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 24150
+        },
+        {
+          "hit": 3,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 36225
+        },
+        {
+          "hit": 4,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 48301
+        },
+        {
+          "hit": 5,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 60376
+        },
+        {
+          "hit": 6,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 72451
+        },
+        {
+          "hit": 7,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 84526
+        },
+        {
+          "hit": 8,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 96602
+        },
+        {
+          "hit": 9,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 108677
+        },
+        {
+          "hit": 10,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 120752
+        },
+        {
+          "hit": 11,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 132827
+        },
+        {
+          "hit": 12,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 144903
+        },
+        {
+          "hit": 13,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 156978
+        },
+        {
+          "hit": 14,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 169053
+        },
+        {
+          "hit": 15,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 181129
+        },
+        {
+          "hit": 16,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 193204
+        },
+        {
+          "hit": 17,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 205279
+        },
+        {
+          "hit": 18,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 217354
+        },
+        {
+          "hit": 19,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 229430
+        },
+        {
+          "hit": 20,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 241505
+        },
+        {
+          "hit": 21,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 253580
+        },
+        {
+          "hit": 22,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 265655
+        },
+        {
+          "hit": 23,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 277731
+        },
+        {
+          "hit": 24,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 289806
+        },
+        {
+          "hit": 25,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 301881
+        },
+        {
+          "hit": 26,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 313957
+        },
+        {
+          "hit": 27,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 326032
+        },
+        {
+          "hit": 28,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 338107
+        },
+        {
+          "hit": 29,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 350182
+        },
+        {
+          "hit": 30,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 362258
+        },
+        {
+          "hit": 31,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 374333
+        },
+        {
+          "hit": 32,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 386408
+        },
+        {
+          "hit": 33,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 398483
+        },
+        {
+          "hit": 34,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 511689
+        },
+        {
+          "hit": 35,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 624895
+        },
+        {
+          "hit": 36,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 738100
+        },
+        {
+          "hit": 37,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 851306
+        },
+        {
+          "hit": 38,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 863381
+        },
+        {
+          "hit": 39,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 875457
+        },
+        {
+          "hit": 40,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 887532
+        },
+        {
+          "hit": 41,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 899607
+        },
+        {
+          "hit": 42,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 911682
+        },
+        {
+          "hit": 43,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 923758
+        },
+        {
+          "hit": 44,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 935833
+        },
+        {
+          "hit": 45,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 947908
+        },
+        {
+          "hit": 46,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 959984
+        },
+        {
+          "hit": 47,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 972059
+        },
+        {
+          "hit": 48,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 984134
+        },
+        {
+          "hit": 49,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 996209
+        },
+        {
+          "hit": 50,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1008285
+        },
+        {
+          "hit": 51,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1020360
+        },
+        {
+          "hit": 52,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1032435
+        },
+        {
+          "hit": 53,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1044510
+        },
+        {
+          "hit": 54,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1056586
+        },
+        {
+          "hit": 55,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1068661
+        },
+        {
+          "hit": 56,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1080736
+        },
+        {
+          "hit": 57,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1092812
+        },
+        {
+          "hit": 58,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1104887
+        },
+        {
+          "hit": 59,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1116962
+        },
+        {
+          "hit": 60,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1129037
+        },
+        {
+          "hit": 61,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1141113
+        },
+        {
+          "hit": 62,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1153188
+        },
+        {
+          "hit": 63,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1165263
+        },
+        {
+          "hit": 64,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1177338
+        },
+        {
+          "hit": 65,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1189414
+        },
+        {
+          "hit": 66,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1201489
+        },
+        {
+          "hit": 67,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1213564
+        },
+        {
+          "hit": 68,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1225640
+        },
+        {
+          "hit": 69,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1237715
+        },
+        {
+          "hit": 70,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1249790
+        },
+        {
+          "hit": 71,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 1362996
+        },
+        {
+          "hit": 72,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 1476201
+        },
+        {
+          "hit": 73,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 1589407
+        },
+        {
+          "hit": 74,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 1702613
+        },
+        {
+          "hit": 75,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1828397
+        },
+        {
+          "hit": 76,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/1",
+          "value": 1954181
+        },
+        {
+          "hit": 77,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/0",
+          "value": 2079965
+        },
+        {
+          "hit": 78,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/1",
+          "value": 2205749
+        }
+      ],
+      "readings": [
+        {
+          "frame": 1920,
+          "observed": 108677,
+          "candidateBoundaries": [
+            {
+              "hit": 9,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 108677
+            }
+          ]
+        },
+        {
+          "frame": 1952,
+          "observed": 579613,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1984,
+          "observed": 1340355,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2016,
+          "observed": 1794787,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2048,
+          "observed": 2299713,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1940,
+          "observed": 398483,
+          "candidateBoundaries": [
+            {
+              "hit": 33,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 398483
+            }
+          ]
+        }
+      ],
+      "trace": "15ecac3d73e6e8e3e4926dc58ac9141260b61b9cf8e483499958aff3b6fc98ff",
+      "completeWitness": false
+    },
+    {
+      "boxes": [
+        "2",
+        "3"
+      ],
+      "allocation": "first legal target at every shot",
+      "selections": [
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "2",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "3"
+      ],
+      "totals": [
+        {
+          "hit": 1,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 12075
+        },
+        {
+          "hit": 2,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 24150
+        },
+        {
+          "hit": 3,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 36225
+        },
+        {
+          "hit": 4,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 48301
+        },
+        {
+          "hit": 5,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 60376
+        },
+        {
+          "hit": 6,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 72451
+        },
+        {
+          "hit": 7,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 84526
+        },
+        {
+          "hit": 8,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 96602
+        },
+        {
+          "hit": 9,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 108677
+        },
+        {
+          "hit": 10,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 120752
+        },
+        {
+          "hit": 11,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 132827
+        },
+        {
+          "hit": 12,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 144903
+        },
+        {
+          "hit": 13,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 156978
+        },
+        {
+          "hit": 14,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 169053
+        },
+        {
+          "hit": 15,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 181129
+        },
+        {
+          "hit": 16,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 193204
+        },
+        {
+          "hit": 17,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 205279
+        },
+        {
+          "hit": 18,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 217354
+        },
+        {
+          "hit": 19,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 229430
+        },
+        {
+          "hit": 20,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 241505
+        },
+        {
+          "hit": 21,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 253580
+        },
+        {
+          "hit": 22,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 265655
+        },
+        {
+          "hit": 23,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 277731
+        },
+        {
+          "hit": 24,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 289806
+        },
+        {
+          "hit": 25,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 301881
+        },
+        {
+          "hit": 26,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 313957
+        },
+        {
+          "hit": 27,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 326032
+        },
+        {
+          "hit": 28,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 338107
+        },
+        {
+          "hit": 29,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 350182
+        },
+        {
+          "hit": 30,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 362258
+        },
+        {
+          "hit": 31,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 374333
+        },
+        {
+          "hit": 32,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 386408
+        },
+        {
+          "hit": 33,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 398483
+        },
+        {
+          "hit": 34,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 511689
+        },
+        {
+          "hit": 35,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 624895
+        },
+        {
+          "hit": 36,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 738100
+        },
+        {
+          "hit": 37,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 851306
+        },
+        {
+          "hit": 38,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 863381
+        },
+        {
+          "hit": 39,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 875457
+        },
+        {
+          "hit": 40,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 887532
+        },
+        {
+          "hit": 41,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 899607
+        },
+        {
+          "hit": 42,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 911682
+        },
+        {
+          "hit": 43,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 923758
+        },
+        {
+          "hit": 44,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 935833
+        },
+        {
+          "hit": 45,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 947908
+        },
+        {
+          "hit": 46,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 959984
+        },
+        {
+          "hit": 47,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 972059
+        },
+        {
+          "hit": 48,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 984134
+        },
+        {
+          "hit": 49,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 996209
+        },
+        {
+          "hit": 50,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1008285
+        },
+        {
+          "hit": 51,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1020360
+        },
+        {
+          "hit": 52,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1032435
+        },
+        {
+          "hit": 53,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1044510
+        },
+        {
+          "hit": 54,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1056586
+        },
+        {
+          "hit": 55,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1068661
+        },
+        {
+          "hit": 56,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1080736
+        },
+        {
+          "hit": 57,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1092812
+        },
+        {
+          "hit": 58,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1104887
+        },
+        {
+          "hit": 59,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1116962
+        },
+        {
+          "hit": 60,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1129037
+        },
+        {
+          "hit": 61,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1141113
+        },
+        {
+          "hit": 62,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1153188
+        },
+        {
+          "hit": 63,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1165263
+        },
+        {
+          "hit": 64,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1177338
+        },
+        {
+          "hit": 65,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1189414
+        },
+        {
+          "hit": 66,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1201489
+        },
+        {
+          "hit": 67,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1213564
+        },
+        {
+          "hit": 68,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1225640
+        },
+        {
+          "hit": 69,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1237715
+        },
+        {
+          "hit": 70,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1249790
+        },
+        {
+          "hit": 71,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 1363398
+        },
+        {
+          "hit": 72,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 1477006
+        },
+        {
+          "hit": 73,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 1590615
+        },
+        {
+          "hit": 74,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 1704223
+        },
+        {
+          "hit": 75,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1830454
+        },
+        {
+          "hit": 76,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/1",
+          "value": 1956686
+        },
+        {
+          "hit": 77,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/0",
+          "value": 2082917
+        },
+        {
+          "hit": 78,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/1",
+          "value": 2209148
+        }
+      ],
+      "readings": [
+        {
+          "frame": 1920,
+          "observed": 108677,
+          "candidateBoundaries": [
+            {
+              "hit": 9,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 108677
+            }
+          ]
+        },
+        {
+          "frame": 1952,
+          "observed": 579613,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1984,
+          "observed": 1340355,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2016,
+          "observed": 1794787,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2048,
+          "observed": 2299713,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1940,
+          "observed": 398483,
+          "candidateBoundaries": [
+            {
+              "hit": 33,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 398483
+            }
+          ]
+        }
+      ],
+      "trace": "f1ce6e0f473b65daa7cbd1f9a5813fcde7610e1bf5ca0f0f11e35d48ebb0263e",
+      "completeWitness": false
+    },
+    {
+      "boxes": [
+        "3",
+        "1"
+      ],
+      "allocation": "first legal target at every shot",
+      "selections": [
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "3",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "1"
+      ],
+      "totals": [
+        {
+          "hit": 1,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 12075
+        },
+        {
+          "hit": 2,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 24150
+        },
+        {
+          "hit": 3,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 36225
+        },
+        {
+          "hit": 4,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 48301
+        },
+        {
+          "hit": 5,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 60376
+        },
+        {
+          "hit": 6,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 72451
+        },
+        {
+          "hit": 7,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 84526
+        },
+        {
+          "hit": 8,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 96602
+        },
+        {
+          "hit": 9,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 108677
+        },
+        {
+          "hit": 10,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 120752
+        },
+        {
+          "hit": 11,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 132827
+        },
+        {
+          "hit": 12,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 144903
+        },
+        {
+          "hit": 13,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 156978
+        },
+        {
+          "hit": 14,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 169053
+        },
+        {
+          "hit": 15,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 181129
+        },
+        {
+          "hit": 16,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 193204
+        },
+        {
+          "hit": 17,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 205279
+        },
+        {
+          "hit": 18,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 217354
+        },
+        {
+          "hit": 19,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 229430
+        },
+        {
+          "hit": 20,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 241505
+        },
+        {
+          "hit": 21,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 253580
+        },
+        {
+          "hit": 22,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 265655
+        },
+        {
+          "hit": 23,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 277731
+        },
+        {
+          "hit": 24,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 289806
+        },
+        {
+          "hit": 25,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 301881
+        },
+        {
+          "hit": 26,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 313957
+        },
+        {
+          "hit": 27,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 326032
+        },
+        {
+          "hit": 28,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 338107
+        },
+        {
+          "hit": 29,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 350182
+        },
+        {
+          "hit": 30,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 362258
+        },
+        {
+          "hit": 31,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 374333
+        },
+        {
+          "hit": 32,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 386408
+        },
+        {
+          "hit": 33,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 398483
+        },
+        {
+          "hit": 34,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 512092
+        },
+        {
+          "hit": 35,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 625700
+        },
+        {
+          "hit": 36,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 739308
+        },
+        {
+          "hit": 37,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 852916
+        },
+        {
+          "hit": 38,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 865034
+        },
+        {
+          "hit": 39,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 877153
+        },
+        {
+          "hit": 40,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 889271
+        },
+        {
+          "hit": 41,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 901389
+        },
+        {
+          "hit": 42,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 913507
+        },
+        {
+          "hit": 43,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 925625
+        },
+        {
+          "hit": 44,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 937744
+        },
+        {
+          "hit": 45,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 949862
+        },
+        {
+          "hit": 46,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 961980
+        },
+        {
+          "hit": 47,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 974098
+        },
+        {
+          "hit": 48,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 986217
+        },
+        {
+          "hit": 49,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 998335
+        },
+        {
+          "hit": 50,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1010453
+        },
+        {
+          "hit": 51,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1022571
+        },
+        {
+          "hit": 52,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1034689
+        },
+        {
+          "hit": 53,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1046808
+        },
+        {
+          "hit": 54,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1058926
+        },
+        {
+          "hit": 55,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1071044
+        },
+        {
+          "hit": 56,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1083162
+        },
+        {
+          "hit": 57,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1095280
+        },
+        {
+          "hit": 58,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1107399
+        },
+        {
+          "hit": 59,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1119517
+        },
+        {
+          "hit": 60,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1131635
+        },
+        {
+          "hit": 61,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1143753
+        },
+        {
+          "hit": 62,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1155871
+        },
+        {
+          "hit": 63,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1167990
+        },
+        {
+          "hit": 64,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1180108
+        },
+        {
+          "hit": 65,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1192226
+        },
+        {
+          "hit": 66,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1204344
+        },
+        {
+          "hit": 67,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1216462
+        },
+        {
+          "hit": 68,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1228581
+        },
+        {
+          "hit": 69,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1240699
+        },
+        {
+          "hit": 70,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1252817
+        },
+        {
+          "hit": 71,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 1366425
+        },
+        {
+          "hit": 72,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 1480034
+        },
+        {
+          "hit": 73,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 1593642
+        },
+        {
+          "hit": 74,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 1707250
+        },
+        {
+          "hit": 75,
+          "label": "超超超大剑",
+          "target": "celestial/0/1",
+          "value": 1798136
+        },
+        {
+          "hit": 76,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1924368
+        },
+        {
+          "hit": 77,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/1",
+          "value": 2050599
+        },
+        {
+          "hit": 78,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/0",
+          "value": 2176830
+        },
+        {
+          "hit": 79,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/1",
+          "value": 2303062
+        }
+      ],
+      "readings": [
+        {
+          "frame": 1920,
+          "observed": 108677,
+          "candidateBoundaries": [
+            {
+              "hit": 9,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 108677
+            }
+          ]
+        },
+        {
+          "frame": 1952,
+          "observed": 579613,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1984,
+          "observed": 1340355,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2016,
+          "observed": 1794787,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2048,
+          "observed": 2299713,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1940,
+          "observed": 398483,
+          "candidateBoundaries": [
+            {
+              "hit": 33,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 398483
+            }
+          ]
+        }
+      ],
+      "trace": "c8963795251719bfc22937ef59aa70d1e335af4b52a11c9511936a899231e51f",
+      "completeWitness": false
+    },
+    {
+      "boxes": [
+        "3",
+        "2"
+      ],
+      "allocation": "first legal target at every shot",
+      "selections": [
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "3",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "2"
+      ],
+      "totals": [
+        {
+          "hit": 1,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 12075
+        },
+        {
+          "hit": 2,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 24150
+        },
+        {
+          "hit": 3,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 36225
+        },
+        {
+          "hit": 4,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 48301
+        },
+        {
+          "hit": 5,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 60376
+        },
+        {
+          "hit": 6,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 72451
+        },
+        {
+          "hit": 7,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 84526
+        },
+        {
+          "hit": 8,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 96602
+        },
+        {
+          "hit": 9,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 108677
+        },
+        {
+          "hit": 10,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 120752
+        },
+        {
+          "hit": 11,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 132827
+        },
+        {
+          "hit": 12,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 144903
+        },
+        {
+          "hit": 13,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 156978
+        },
+        {
+          "hit": 14,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 169053
+        },
+        {
+          "hit": 15,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 181129
+        },
+        {
+          "hit": 16,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 193204
+        },
+        {
+          "hit": 17,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 205279
+        },
+        {
+          "hit": 18,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 217354
+        },
+        {
+          "hit": 19,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 229430
+        },
+        {
+          "hit": 20,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 241505
+        },
+        {
+          "hit": 21,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 253580
+        },
+        {
+          "hit": 22,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 265655
+        },
+        {
+          "hit": 23,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 277731
+        },
+        {
+          "hit": 24,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 289806
+        },
+        {
+          "hit": 25,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 301881
+        },
+        {
+          "hit": 26,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 313957
+        },
+        {
+          "hit": 27,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 326032
+        },
+        {
+          "hit": 28,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 338107
+        },
+        {
+          "hit": 29,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 350182
+        },
+        {
+          "hit": 30,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 362258
+        },
+        {
+          "hit": 31,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 374333
+        },
+        {
+          "hit": 32,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 386408
+        },
+        {
+          "hit": 33,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 398483
+        },
+        {
+          "hit": 34,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 512092
+        },
+        {
+          "hit": 35,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 625700
+        },
+        {
+          "hit": 36,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 739308
+        },
+        {
+          "hit": 37,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 852916
+        },
+        {
+          "hit": 38,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 865034
+        },
+        {
+          "hit": 39,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 877153
+        },
+        {
+          "hit": 40,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 889271
+        },
+        {
+          "hit": 41,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 901389
+        },
+        {
+          "hit": 42,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 913507
+        },
+        {
+          "hit": 43,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 925625
+        },
+        {
+          "hit": 44,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 937744
+        },
+        {
+          "hit": 45,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 949862
+        },
+        {
+          "hit": 46,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 961980
+        },
+        {
+          "hit": 47,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 974098
+        },
+        {
+          "hit": 48,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 986217
+        },
+        {
+          "hit": 49,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 998335
+        },
+        {
+          "hit": 50,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1010453
+        },
+        {
+          "hit": 51,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1022571
+        },
+        {
+          "hit": 52,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1034689
+        },
+        {
+          "hit": 53,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1046808
+        },
+        {
+          "hit": 54,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1058926
+        },
+        {
+          "hit": 55,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1071044
+        },
+        {
+          "hit": 56,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1083162
+        },
+        {
+          "hit": 57,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1095280
+        },
+        {
+          "hit": 58,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1107399
+        },
+        {
+          "hit": 59,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1119517
+        },
+        {
+          "hit": 60,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1131635
+        },
+        {
+          "hit": 61,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1143753
+        },
+        {
+          "hit": 62,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1155871
+        },
+        {
+          "hit": 63,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1167990
+        },
+        {
+          "hit": 64,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1180108
+        },
+        {
+          "hit": 65,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1192226
+        },
+        {
+          "hit": 66,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1204344
+        },
+        {
+          "hit": 67,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1216462
+        },
+        {
+          "hit": 68,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1228581
+        },
+        {
+          "hit": 69,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1240699
+        },
+        {
+          "hit": 70,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1252817
+        },
+        {
+          "hit": 71,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 1366425
+        },
+        {
+          "hit": 72,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 1480034
+        },
+        {
+          "hit": 73,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 1593642
+        },
+        {
+          "hit": 74,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 1707250
+        },
+        {
+          "hit": 75,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1833481
+        },
+        {
+          "hit": 76,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/1",
+          "value": 1959713
+        },
+        {
+          "hit": 77,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/0",
+          "value": 2085944
+        },
+        {
+          "hit": 78,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/1",
+          "value": 2212175
+        }
+      ],
+      "readings": [
+        {
+          "frame": 1920,
+          "observed": 108677,
+          "candidateBoundaries": [
+            {
+              "hit": 9,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 108677
+            }
+          ]
+        },
+        {
+          "frame": 1952,
+          "observed": 579613,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1984,
+          "observed": 1340355,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2016,
+          "observed": 1794787,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2048,
+          "observed": 2299713,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1940,
+          "observed": 398483,
+          "candidateBoundaries": [
+            {
+              "hit": 33,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 398483
+            }
+          ]
+        }
+      ],
+      "trace": "0a3a2145b04b77b628eda699f655b3d4cbab31a5cd89a12c471cd1cf3a7eae37",
+      "completeWitness": false
+    },
+    {
+      "boxes": [
+        "3",
+        "3"
+      ],
+      "allocation": "first legal target at every shot",
+      "selections": [
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "3",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "celestial/0/0",
+        "3"
+      ],
+      "totals": [
+        {
+          "hit": 1,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 12075
+        },
+        {
+          "hit": 2,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 24150
+        },
+        {
+          "hit": 3,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 36225
+        },
+        {
+          "hit": 4,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 48301
+        },
+        {
+          "hit": 5,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 60376
+        },
+        {
+          "hit": 6,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 72451
+        },
+        {
+          "hit": 7,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 84526
+        },
+        {
+          "hit": 8,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 96602
+        },
+        {
+          "hit": 9,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 108677
+        },
+        {
+          "hit": 10,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 120752
+        },
+        {
+          "hit": 11,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 132827
+        },
+        {
+          "hit": 12,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 144903
+        },
+        {
+          "hit": 13,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 156978
+        },
+        {
+          "hit": 14,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 169053
+        },
+        {
+          "hit": 15,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 181129
+        },
+        {
+          "hit": 16,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 193204
+        },
+        {
+          "hit": 17,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 205279
+        },
+        {
+          "hit": 18,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 217354
+        },
+        {
+          "hit": 19,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 229430
+        },
+        {
+          "hit": 20,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 241505
+        },
+        {
+          "hit": 21,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 253580
+        },
+        {
+          "hit": 22,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 265655
+        },
+        {
+          "hit": 23,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 277731
+        },
+        {
+          "hit": 24,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 289806
+        },
+        {
+          "hit": 25,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 301881
+        },
+        {
+          "hit": 26,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 313957
+        },
+        {
+          "hit": 27,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 326032
+        },
+        {
+          "hit": 28,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 338107
+        },
+        {
+          "hit": 29,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 350182
+        },
+        {
+          "hit": 30,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 362258
+        },
+        {
+          "hit": 31,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 374333
+        },
+        {
+          "hit": 32,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 386408
+        },
+        {
+          "hit": 33,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 398483
+        },
+        {
+          "hit": 34,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 512092
+        },
+        {
+          "hit": 35,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 625700
+        },
+        {
+          "hit": 36,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 739308
+        },
+        {
+          "hit": 37,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 852916
+        },
+        {
+          "hit": 38,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 865034
+        },
+        {
+          "hit": 39,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 877153
+        },
+        {
+          "hit": 40,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 889271
+        },
+        {
+          "hit": 41,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 901389
+        },
+        {
+          "hit": 42,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 913507
+        },
+        {
+          "hit": 43,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 925625
+        },
+        {
+          "hit": 44,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 937744
+        },
+        {
+          "hit": 45,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 949862
+        },
+        {
+          "hit": 46,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 961980
+        },
+        {
+          "hit": 47,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 974098
+        },
+        {
+          "hit": 48,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 986217
+        },
+        {
+          "hit": 49,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 998335
+        },
+        {
+          "hit": 50,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1010453
+        },
+        {
+          "hit": 51,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1022571
+        },
+        {
+          "hit": 52,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1034689
+        },
+        {
+          "hit": 53,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1046808
+        },
+        {
+          "hit": 54,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1058926
+        },
+        {
+          "hit": 55,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1071044
+        },
+        {
+          "hit": 56,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1083162
+        },
+        {
+          "hit": 57,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1095280
+        },
+        {
+          "hit": 58,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1107399
+        },
+        {
+          "hit": 59,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1119517
+        },
+        {
+          "hit": 60,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1131635
+        },
+        {
+          "hit": 61,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1143753
+        },
+        {
+          "hit": 62,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1155871
+        },
+        {
+          "hit": 63,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1167990
+        },
+        {
+          "hit": 64,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1180108
+        },
+        {
+          "hit": 65,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1192226
+        },
+        {
+          "hit": 66,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1204344
+        },
+        {
+          "hit": 67,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1216462
+        },
+        {
+          "hit": 68,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1228581
+        },
+        {
+          "hit": 69,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1240699
+        },
+        {
+          "hit": 70,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1252817
+        },
+        {
+          "hit": 71,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/0",
+          "value": 1366828
+        },
+        {
+          "hit": 72,
+          "label": "头号补给盲盒",
+          "target": "celestial/0/1",
+          "value": 1480839
+        },
+        {
+          "hit": 73,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/0",
+          "value": 1594849
+        },
+        {
+          "hit": 74,
+          "label": "头号补给盲盒",
+          "target": "celestial/1/1",
+          "value": 1708860
+        },
+        {
+          "hit": 75,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/0",
+          "value": 1835539
+        },
+        {
+          "hit": 76,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/0/1",
+          "value": 1962217
+        },
+        {
+          "hit": 77,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/0",
+          "value": 2088896
+        },
+        {
+          "hit": 78,
+          "label": "奖励关：「狼尊时刻」",
+          "target": "celestial/1/1",
+          "value": 2215574
+        }
+      ],
+      "readings": [
+        {
+          "frame": 1920,
+          "observed": 108677,
+          "candidateBoundaries": [
+            {
+              "hit": 9,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 108677
+            }
+          ]
+        },
+        {
+          "frame": 1952,
+          "observed": 579613,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1984,
+          "observed": 1340355,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2016,
+          "observed": 1794787,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 2048,
+          "observed": 2299713,
+          "candidateBoundaries": []
+        },
+        {
+          "frame": 1940,
+          "observed": 398483,
+          "candidateBoundaries": [
+            {
+              "hit": 33,
+              "label": "奖励关：「狼尊时刻」",
+              "target": "celestial/0/0",
+              "value": 398483
+            }
+          ]
+        }
+      ],
+      "trace": "75b69d2e6495a12e143f9d48ebc7563127e65d532fc1a56ec2e5aa5e2a828dc7",
+      "completeWitness": false
+    }
+  ]
+}

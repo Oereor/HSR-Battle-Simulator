@@ -1,0 +1,1464 @@
+{
+  "key": "c1221c8f23b6297e7be82443c1d8b87d8a9a2d3e09eba9f1915d1d5963ce594a",
+  "parent": "9a78b39eb606b47912c14f2b3069e46f77a19636bade3f6e2a48f1d6801ef8d9",
+  "scope": "single-target-choice changes with the remaining saved suffix fixed",
+  "completeWitness": false,
+  "strictThrough": 1464,
+  "exhaustive": false,
+  "examined": 66,
+  "results": [
+    {
+      "before": 239,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "30f9bdc835d85d92463d1cadec5382fad8be85251f4a44535d6f66c63ee05ef9"
+    },
+    {
+      "before": 240,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "0ed78a373ebfc10023c1ec0baf1d4a8b5792b6f9f4b5872d6112accb792d1175"
+    },
+    {
+      "before": 241,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "7530e9df8a93e5da13a0f87ca261205602aad8a99358661c2f12779b82f46647"
+    },
+    {
+      "before": 242,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "a09d904217b7ae8f9f5aa55a7715b9187964b6d64541ae4a7a232c0f74a597fb"
+    },
+    {
+      "before": 243,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "2b8c909659ece40d4dad2bea6f6b8bc06299f80a6cf5a423f716fbf3055742e8"
+    },
+    {
+      "before": 244,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "14dc37761c2e0e7239791751cc6d60bacac128f42118b0090c6e8508e0124fca"
+    },
+    {
+      "before": 245,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "1f5b63a8bb20067bb68adf11855e70c44fb731fa7035a0a9f7d1ffd29b9124ef"
+    },
+    {
+      "before": 246,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "f7bd817f9d3661d33e03c18882bc0ca2486c0e1c52c1c0fab954e07a2354f850"
+    },
+    {
+      "before": 247,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "e0082c3202fb670d1cf35ffee5a1a23d08c0071f2d6a26d16996f86f10275d1f"
+    },
+    {
+      "before": 248,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "12f91da8661336aee5c718ab3f8a724eb365534e7e617d7c2851f979de88d224"
+    },
+    {
+      "before": 249,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "c0f5279f3f80acf0c5aa61a02ee645d69d9141de57e988b19f272ee216d4020f"
+    },
+    {
+      "before": 250,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "ccf5f3a202c55a61e966c2ed716b537fa210973c6744df7d2bf3b192aeb2de1f"
+    },
+    {
+      "before": 251,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "c8d3adbe9680b55cdd9f4dee9f18d374bf86c1e975f198ef1c4cd18359a21887"
+    },
+    {
+      "before": 252,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "e8d82767b3f3f3dd3b67e6963e77ede7b3fc5d21b888cd7222b3e286daef46a0"
+    },
+    {
+      "before": 253,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "ba77491afe40300803a9976d67b6e6c79bd692ec1d093e4d1ba616ac4562db3b"
+    },
+    {
+      "before": 254,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "82781c55a82a86760557a7f9482e0dfa737f6e881d8185e70357d3f0498798c5"
+    },
+    {
+      "before": 255,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "9886d3344f816677241f2c4bcd74e64c30dc2abc684380a590adc956984ceab8"
+    },
+    {
+      "before": 256,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "af34beb0db1d116e0e2b555e8e808f8d979da1628be8fc6345f7fa9d17f36866"
+    },
+    {
+      "before": 257,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "3f179d64bfb7484aaae5e4a0aeec3f95b8291d89ad6e6bbec24371acfc2f0e83"
+    },
+    {
+      "before": 258,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "e50b22a7e1dd92563deea15c0aea7dda8745ffe191dba1275a19dc8aa6521145"
+    },
+    {
+      "before": 259,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "8dfeee9556501d047ac5e81b5bb6f624164378bd0f3662f6939c1e939296209b"
+    },
+    {
+      "before": 260,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "4fa7df726c6dc80d217deb69eeaba627d59994d75dfbcbe181d05243e514896a"
+    },
+    {
+      "before": 261,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "3b74a8ce8a5782806520f994352b39933fe96c113f4a258db692b1b33cff6a17"
+    },
+    {
+      "before": 262,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "b9d994a01b71913999921b9f97899adc451651ff3f4d4ef783df74df53754923"
+    },
+    {
+      "before": 263,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "424c975c5391f5434f34b207ea5699547a5b9dc4b1e1560533a896625d182d3f"
+    },
+    {
+      "before": 264,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "3f2f7bdb4b007bb4c9bfb1c82d1d296c289abdcf2b127db7835ce1730ec08b4c"
+    },
+    {
+      "before": 265,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "f5b8188de7c95d5d285e32c536fa9f648d9aaacbdcaf1ab8d0e0d503c929fd09"
+    },
+    {
+      "before": 266,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "ee5a46565c334edb5eb525a96abb35fee88f50d3ea18f3ac24f8b95b43a96389"
+    },
+    {
+      "before": 267,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "b97e95473c194b520d1e131c0dcd3e515be118c5601a6fa04f06117e3a95d797"
+    },
+    {
+      "before": 268,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "14ac92b8829da3e692b7c060b4c25051bc95110b8d615fe78b043411bad6cf2f"
+    },
+    {
+      "before": 269,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "b2cee627d0e075a02177705c4ea665e27845f20c1ce6216fc60ece0ef73a7711"
+    },
+    {
+      "before": 270,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "4824bd446973ef3d7f5f4eb85dd6fe016595353a226ee7985d37f62a57ca4fbc"
+    },
+    {
+      "before": 271,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "ce3e04e619f9f7da780f04170f543bd7e4ed77990ac2dfe56d0237dc48d3fcab"
+    },
+    {
+      "before": 272,
+      "select": "celestial/0",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 266397.35010918847
+        },
+        {
+          "id": "celestial/1",
+          "hp": 457676.7150167619
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "f50468e95b8dd3bc7ad35ed35e8b59ccee3d732c51d8c2a668e6ec405b47d0a2"
+    },
+    {
+      "before": 274,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "a619d2dfe5e60b713f0125a65894638b35188c63c67f2415c5bb41294416be9c"
+    },
+    {
+      "before": 275,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "d579ea3316684d78c9208c179316097bdc9b04f0224634bf930e8c25b686c3b4"
+    },
+    {
+      "before": 276,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "50ad7403ee714383d3ba0729a021dbb9ce120023d99728ffca3f8db9dc3ae60f"
+    },
+    {
+      "before": 277,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "a94568bc8c76667a1df7486758d41962d5e44ae5177c74d6f0ef625127973dfa"
+    },
+    {
+      "before": 278,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "25fd75797366a5a3213db902a9f42adf27ca1c2756430fbf0cf07ad876818e79"
+    },
+    {
+      "before": 279,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "142c4e4c064bf7f92043a5f158c2ed80901e7e79719b2308675914811224db62"
+    },
+    {
+      "before": 280,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "374fc16838534aeeae3bf1de5d43d0554e06cb834eaa5d2b1a7268f7f4b4d507"
+    },
+    {
+      "before": 281,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "9ab7949e963bf70063ecd13dbc8b1fb08ffd3651c13f03d3f0bf50b1948f626d"
+    },
+    {
+      "before": 282,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "d46c176974c73062a2f6b3b037bbac6b83933537308caee8e6c7dc5648220e58"
+    },
+    {
+      "before": 283,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "c2f9eec47eb9f5363502b2356619cf7cdbe25ae31b893e3cc92e0c9a935a1464"
+    },
+    {
+      "before": 284,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "b0223f54913dbfb2a7896f2cdcaa87e4ba875aed0ba2e1c2c4a6426e6d5d64d0"
+    },
+    {
+      "before": 285,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "66dd471f7c9913eaa594334234048aaadd468d714c094b183ee86d100c94d0bf"
+    },
+    {
+      "before": 286,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "5685a9e78c227edc30b5c28ea2cbb9e876600e7bb0a319792eac91fc30fb4382"
+    },
+    {
+      "before": 287,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "11d1f2e0a2f34dad7e0160e380d07bfc96af89d5457960eb1fc3535eaa1e7231"
+    },
+    {
+      "before": 288,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "38c5b38b6c869559bf521fff3521f14c5385193b6eb58526e67264f929835697"
+    },
+    {
+      "before": 289,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "bf0d0c553019957be6b07e59bf3fbe8cb161c54a6d24309952b12287a1229203"
+    },
+    {
+      "before": 290,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "9142599eedfedb7260f3d1369e4b0f59f04326dbacdd1e9ca585eaa6d3bd2fae"
+    },
+    {
+      "before": 291,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "f86a9727623962c533fb274dd953889bd266dee9cc1c0b506b89183d250c97f5"
+    },
+    {
+      "before": 292,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "05ae5410787c3ab6f91760b21299ba0a5c6baac89f28538d6bc88ea4ffcfa009"
+    },
+    {
+      "before": 293,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "47a2045300712fdbd3dda0807d0717a40abc03e56b0b041c2c60f528dd3c2b94"
+    },
+    {
+      "before": 294,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "79954bc94ac6abf213f787c2cf8cd7bdb1651f1674f8005339e4fed1134c1dd1"
+    },
+    {
+      "before": 295,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "3d0fb4a1efc7be6aee1b5c39037bc655c073b25a840a2b2ab7574e29a1c679ca"
+    },
+    {
+      "before": 296,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "102580e70ee9510d621e2c10113bc5afd4c81707a0e844e4585baaf791ad70d5"
+    },
+    {
+      "before": 297,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "6a970a7cccaf74ee63298d6bc65a76e195038c662581cea047ef0fd3125aaf70"
+    },
+    {
+      "before": 298,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "2f76969b5dcf030c7e4618ff1f78e7d846633cc8ed1702795cee1bcb90b6b90f"
+    },
+    {
+      "before": 299,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "8bb2c164e88f53f93d359e289023b4e3dd17f6372fe6eca53261fb81aaca7562"
+    },
+    {
+      "before": 300,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "716fe70e4709720be8052f9662ac4467fff84beaafb00a64762261df3c68c736"
+    },
+    {
+      "before": 301,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "cfb90a30848ff5cccb37a0c9ffc31a92c496b673331df63e64ea0249824bf62c"
+    },
+    {
+      "before": 302,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "0e56eb211102b6b0deb1fed083750c4f96795d1b3f10f7d4ef16f63762ef5c93"
+    },
+    {
+      "before": 303,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "6be62cb26239c750e2cd9f4818abc6139b4e7e9ba45cce83df3be548ae1b03e4"
+    },
+    {
+      "before": 304,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "fa5d02555c24b936b01a42a289478c8b60f13054c0a39402a30f5223f0e8c8b9"
+    },
+    {
+      "before": 305,
+      "select": "celestial/1",
+      "outcome": "diagnosticMatch",
+      "mismatches": [],
+      "survivors": [
+        {
+          "id": "celestial/0",
+          "hp": 290218.7145421725
+        },
+        {
+          "id": "celestial/1",
+          "hp": 433855.3505837779
+        }
+      ],
+      "resources": [
+        86,
+        201,
+        5
+      ],
+      "trace": "aa6e4719149e1f2800ca62aefd4a5f30be77fe193a7ab7937197a43b0ec9493a"
+    }
+  ],
+  "pending": []
+}

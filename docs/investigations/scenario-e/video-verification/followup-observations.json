@@ -1,0 +1,248 @@
+[
+  {
+    "frame": 1644,
+    "pts": 6117750,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 946513,
+    "confidence": "observed",
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀",
+    "revision": "逐帧独立复核 PTS 6106680–6125220，原自主读数 946515 误读末位，修正为 946513。"
+  },
+  {
+    "frame": 1647,
+    "pts": 6128910,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 958402,
+    "confidence": "observed",
+    "context": "首盒后后续弹射的累计，Q-E007 回复所指画面，不与盒后边界混同"
+  },
+  {
+    "frame": 1648,
+    "pts": 6132600,
+    "wave": 1,
+    "screen": "真伤跳字",
+    "value": 89169,
+    "confidence": "observed",
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1660,
+    "pts": 6177150,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 1350746,
+    "confidence": "observed",
+    "alsoVisibleAt": [
+      1664,
+      1668,
+      1672
+    ],
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1676,
+    "pts": 6236280,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 1798202,
+    "confidence": "observed",
+    "alsoVisibleAt": [
+      1680
+    ],
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1696,
+    "pts": 6310350,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 2180031,
+    "confidence": "observed",
+    "alsoVisibleAt": [
+      1700
+    ],
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1712,
+    "pts": 6369570,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 2716978,
+    "confidence": "observed",
+    "alsoVisibleAt": [
+      1716,
+      1720,
+      1724,
+      1728,
+      1732,
+      1736,
+      1740,
+      1744,
+      1748,
+      1752,
+      1756
+    ],
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1760,
+    "pts": 6547230,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 3214150,
+    "confidence": "observed",
+    "alsoVisibleAt": [
+      1764,
+      1768,
+      1772,
+      1776
+    ],
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1660,
+    "pts": 6177150,
+    "wave": 1,
+    "screen": "共享笑点",
+    "value": 83,
+    "confidence": "observed",
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1660,
+    "pts": 6177150,
+    "wave": 1,
+    "screen": "银狼隐藏分",
+    "value": 198,
+    "confidence": "observed",
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1660,
+    "pts": 6177150,
+    "wave": 1,
+    "screen": "战技点",
+    "value": 5,
+    "confidence": "observed",
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1676,
+    "pts": 6236280,
+    "wave": 1,
+    "screen": "共享笑点",
+    "value": 86,
+    "confidence": "observed",
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1676,
+    "pts": 6236280,
+    "wave": 1,
+    "screen": "银狼隐藏分",
+    "value": 201,
+    "confidence": "observed",
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1676,
+    "pts": 6236280,
+    "wave": 1,
+    "screen": "战技点",
+    "value": 5,
+    "confidence": "observed",
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1776,
+    "pts": 6606450,
+    "wave": 1,
+    "screen": "共享笑点",
+    "value": 86,
+    "confidence": "observed",
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1776,
+    "pts": 6606450,
+    "wave": 1,
+    "screen": "银狼隐藏分",
+    "value": 201,
+    "confidence": "observed",
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1776,
+    "pts": 6606450,
+    "wave": 1,
+    "screen": "战技点",
+    "value": 5,
+    "confidence": "observed",
+    "context": "第二次强化普攻，独立画面读数，未计入严格共同前缀"
+  },
+  {
+    "frame": 1864,
+    "pts": 6932250,
+    "wave": 1,
+    "screen": "共享笑点",
+    "value": 91,
+    "confidence": "observed",
+    "context": "后续独立行动期间的资源，不能归入第二次强化普攻末状态"
+  },
+  {
+    "frame": 1864,
+    "pts": 6932250,
+    "wave": 1,
+    "screen": "银狼隐藏分",
+    "value": 206,
+    "confidence": "observed",
+    "context": "后续独立行动期间的资源，不能归入第二次强化普攻末状态"
+  },
+  {
+    "frame": 1864,
+    "pts": 6932250,
+    "wave": 1,
+    "screen": "战技点",
+    "value": 7,
+    "confidence": "observed",
+    "context": "后续独立行动期间的资源，不能归入第二次强化普攻末状态"
+  },
+  {
+    "frame": 1808,
+    "pts": 6724800,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 405693,
+    "confidence": "observed",
+    "alsoVisibleAt": [
+      1812,
+      1816
+    ],
+    "context": "第三次强化普攻第一盒前累计，原图独立读数"
+  },
+  {
+    "frame": 1820,
+    "pts": 6769260,
+    "wave": 1,
+    "screen": "右上总伤害",
+    "value": 853148,
+    "confidence": "observed",
+    "alsoVisibleAt": [
+      1824,
+      1828,
+      1832,
+      1836,
+      1840,
+      1844,
+      1848,
+      1852,
+      1856,
+      1860,
+      1864
+    ],
+    "context": "第三次强化首盒后累计；战技点5→7，具体倒下及分裂完成边界另核"
+  }
+]

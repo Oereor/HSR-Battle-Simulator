@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { BattleRuntime, compareObservations, createScenarioDefinition, projectSimulationPoints } from '../dist/headless/index.js';
 import { recordedOpening } from './recorded-opening.mjs';
 import { digest, read, saveCheckpoint } from './search-checkpoint.mjs';
 
 const dir = new URL('../docs/investigations/scenario-e/video-verification/', import.meta.url);
 const load = name => read(new URL(name + '.json', dir));
-const parent = await load('search-968-supreme');
+const { values: args } = parseArgs({ options: {
+  parent: { type: 'string', default: 'search-968-continuation' },
+  output: { type: 'string', default: 'search-continuation' }, write: { type: 'boolean' },
+} });
+const parent = await load(args.parent);
 const opening = await load('opening');
 const def = createScenarioDefinition('elation-moc', { opening: recordedOpening(opening) });
 const battle = BattleRuntime.replay(def, parent.replay);
@@ -16,7 +21,7 @@ const rows = (await load('observations')).filter(r => r.frame > 968 && r.frame <
 const frames = await load('frame-index');
 const video = await load('video-metadata');
 const boxes = (await load('random'))[2];
-const targetFile = fileURLToPath(new URL('search-supreme.json', dir));
+const targetFile = fileURLToPath(new URL(args.output + '.json', dir));
 const supreme = (await load('human-review')).find(r => r.id === 'Q-E005');
 for (const [frame, pts] of supreme.samples) assert.equal(frames[frame + 4], pts);
 const key = digest([parent.key, supreme, rows, boxes, video.sha256, await readFile(import.meta.filename, 'utf8')]);
@@ -127,6 +132,6 @@ const results = report.results.map(r => [r.id, r.comparison.value, r.actual, r.o
 const result = { key, parent: parent.key, completeWitness: false, exhaustive: false, through: 1464,
   verified: verified.counts, prefix, prefixFrontier, pending, diagnosticSuffix: replay.inputs.slice(prefix.inputs.length).map(x => x.selected),
   deaths, rightHp, breakTarget: direct.detail.target, results };
-if (process.argv.includes('--write')) await saveCheckpoint(targetFile, result);
+if (args.write) await saveCheckpoint(targetFile, result);
 else assert.equal(digest(await read(targetFile)), digest(result));
 console.log({ key, pending: pending.length, inputs: prefix.inputs.length, results });

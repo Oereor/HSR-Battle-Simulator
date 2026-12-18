@@ -2300,3 +2300,9 @@ Phase 顺序可根据实际依赖调整。
 允许原子化 commit。
 
 不要 push。E11–E17 当前任务以 [已批准的录像验收计划](video-verification/PLAN.md) 为准。以 MoC-SW999.mp4 两波实录验收 elation-moc。未知不计通过，保留 Runtime 合法性校验及全局共同见证要求。
+
+## 录像核验补充裁定 Q-E009/Q-E010
+
+本节承接已启动的 Video Verification & Mechanism Refinement。维护者接受此前帧1480与1544累计显示各1点误差，仅此两项使用integerTolerance=1。原始观测及零容差结果保留，其他数值与全局共同见证要求不变。相同状态天人允许合法等价路径，无需证明唯一分配。
+
+全场致命时银狼停止当前强化普攻，当前行动完成后执行天人分裂，再由额外回合继续剩余弹射与盲盒。维护者提出TurnInsertAbility优先级线索，原生MonsterDeathRattle插入提供支持。韧性截图未校准长度，精确韧性仍未知。

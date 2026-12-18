@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { BattleRuntime, compareObservations, createScenarioDefinition, projectSimulationPoints } from '../dist/headless/index.js';
 import { recordedOpening } from './recorded-opening.mjs';
 import { digest, read, saveCheckpoint } from './search-checkpoint.mjs';
 
 const dir = new URL('../docs/investigations/scenario-e/video-verification/', import.meta.url);
 const load = name => read(new URL(name + '.json', dir));
-const parent = await load('search-box-supreme');
+const { values: args } = parseArgs({ options: {
+  parent: { type: 'string', default: 'search-box-continuation' },
+  output: { type: 'string', default: 'search-968-continuation' }, write: { type: 'boolean' },
+} });
+const parent = await load(args.parent);
 const opening = await load('opening');
 const definition = createScenarioDefinition('elation-moc', { opening: recordedOpening(opening) });
 const video = await load('video-metadata');
@@ -104,7 +109,7 @@ const key = digest([parent.key, checks, candidate, envoy, gifts, video.sha256, a
 const result = { key, parent: parent.key, through: 968, completeWitness: false, exhaustive: false,
   otherRoots: parent.matches.filter(m => m !== branch).map(m => m.choices), pending,
   counts: report.counts, readings: report.results.map(r => [r.id, r.actual]), replay };
-const path = fileURLToPath(new URL('search-968-supreme.json', dir));
-if (process.argv.includes('--write')) await saveCheckpoint(path, result);
+const path = fileURLToPath(new URL(args.output + '.json', dir));
+if (args.write) await saveCheckpoint(path, result);
 else assert.equal(digest(await read(path)), digest(result), 'Changed candidate or evidence');
 console.log({ key, draws, inputs: cursor, counts: report.counts, pending: pending.length });

@@ -103,5 +103,101 @@
       ]
     ],
     "inference": "先天人归零，第三盒击破仍在场的醉于盛会的此刻，下一轮此刻归零。跳字未直接标明归零者。"
+  },
+  {
+    "id": "Q-E006",
+    "time": "01:00–01:03",
+    "windowSeconds": [
+      60,
+      63.9
+    ],
+    "wave": 1,
+    "actor": "silver-wolf-lv999",
+    "action": "enhancedBasic",
+    "question": "首次强化普攻第三盒前单击及最后一击的独立跳字？",
+    "answer": "银狼首次强化普攻单击跳字（暴击）应该是 16731，第三个盲盒之前的单段弹射似乎也是这个数值。最后一击的跳字不易辨认。",
+    "confidence": "maintainer-tentative",
+    "criticalDisplay": 16731,
+    "finalHit": {
+      "approximateDisplay": 774611,
+      "confidence": "maintainer-approximate"
+    },
+    "note": "保留应该/似乎措辞。未指定精确帧，不加入严格共同前缀，不从累计反求单击。",
+    "followUp": "补充：首次强化普攻的最后一击观察到一处约为 774611 的跳字。"
+  },
+  {
+    "id": "Q-E007",
+    "time": "01:07.9–01:08.2",
+    "windowSeconds": [
+      67.9,
+      68.2
+    ],
+    "wave": 1,
+    "frame": 1644,
+    "pts": 6117750,
+    "question": "第二次强化普攻第一个盲盒后右上蓝色总伤末位能否看清？",
+    "answer": "大约是 958402。",
+    "confidence": "maintainer-approximate",
+    "approximateDisplay": 958402,
+    "anchor": "subsequent-projectile",
+    "note": "逐帧原画面复核，盒后为 946513，后续 PTS 6128910 可见 958402。原回复近似置信度保留。",
+    "resolvedFrame": 1647,
+    "resolvedPts": 6128910
+  },
+  {
+    "id": "Q-E008",
+    "time": "01:07–01:13",
+    "wave": 1,
+    "question": "维护者主动补充第二次强化普攻盒种与存活情况",
+    "answer": "第二次强化普攻的三个盲盒分别是【大剑】【怪味豆】【大剑】。按照之前找出的一条合法候选路径，该次强化普攻的约第 5 段攻击就已经击杀了【此刻】，因此剩余的伤害应该由两名天人承担。最后一击发动后两名天人均未被击杀。",
+    "boxes": [
+      "1",
+      "3",
+      "1"
+    ],
+    "confidence": "maintainer-confirmed",
+    "candidateTiming": "此刻约第 5 段归零来自已有合法候选，不能升级为逐段独立观测",
+    "survivors": [
+      "celestial/0",
+      "celestial/1"
+    ]
+  },
+  {
+    "id": "Q-E009",
+    "time": "01:14–01:16",
+    "wave": 1,
+    "source": "维护者主动补充及截图",
+    "answer": "在约1:14处可观察两名天人韧性条。100段弹射均分削韧值，韧性分布或许有助于定位段数分布。两名天人状态一致，不要求唯一还原路径。两者均在约1:16被盲盒击杀并触发银狼额外回合buff。先前累计1点伤害差异在误差接受范围内。",
+    "attachment": "evidence/maintainer-toughness-0114.png",
+    "acceptance": {
+      "metric": "displayed cumulative damage",
+      "integerTolerance": 1,
+      "frames": [
+        1480,
+        1544
+      ],
+      "scope": "仅前述两处累计显示，保留原读数与精确差异，不推广到其他指标"
+    },
+    "behavior": {
+      "bothKilledByBox": true,
+      "extraTurnBuff": true,
+      "approximateTime": 76
+    },
+    "toughness": "截图证据保留，未将模糊条长反推为精确韧性数字或唯一弹射次数"
+  },
+  {
+    "id": "Q-E010",
+    "time": "01:16",
+    "wave": 1,
+    "source": "维护者补充机制与原生优先级线索",
+    "answer": "乐变化天人的分裂事件优先级可能为TurnInsertAbility，与其他这类优先级事件一样，需要等攻击结算后才能执行。因此是在触发银狼天赋“对所有目标都造成了致命伤害”、停止施放强化普攻之后，才执行两名天人分裂；随后银狼获得额外回合继续施放剩余强化普攻段数和盲盒。",
+    "confidence": "maintainer-confirmed-order",
+    "nativePriority": "TurnInsertAbility / MonsterDeathRattle independently found in pinned native config",
+    "order": [
+      "all targets lethally damaged",
+      "end current enhancedBasic attack",
+      "resolve celestial deathrattles",
+      "extra turn resumes remaining shots and boxes"
+    ]
   }
 ]
