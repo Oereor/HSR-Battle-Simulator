@@ -15,3 +15,62 @@ I0013	allies.ts:28	profileRegistry/composeBuild	全	composition:43–141；progr
 I0014	rally.ts:9–65	rallyAmount/clearRally/rallyListener	C	AML_Minion02_01 RallyHP_V2 HealMark	03,04,07	PSA-0014	rally	shared.md	已核查
 I0015	rally.ts:35	rallyListener受击	C	RallyHP_Controller_V2 OnBefore/AfterBeingHitAll	01,04,08	PSA-0015	rally	shared.md	已核查
 I0016	rally.ts:24	非零治疗加成	C	403303001[3]、403205002[2]	13,14	PSA-0016	rally	shared.md	已核查
+I3001	equipment.ts:34	idealHell 23046 archer	A	Equip34.json:1688 Ability23046	SEM-04,SEM-06,SEM-13	PSA-3001	tests/unit/ally-profiles.test.ts:25	gear.md	已核查
+I3002	equipment.ts:51	dance 21018 sparkle	A,D	EquipmemtAbility.json:5511 Ability21018	SEM-02,SEM-11	PSA-3002	tests/unit/composition.test.ts:70	gear.md	已核查
+I3003	equipment.ts:60	bloom 21046 cerydra	A	EquipmemtAbility.json:11043 Ability21046	SEM-09,SEM-14	PSA-3003	tests/unit/composition.test.ts	gear.md	已核查
+I3004	equipment.ts:72	healingCone 23042 hyacine	A,B,F	Equip33.json:407 Ability23042	SEM-01,SEM-07	PSA-3004	tests/unit/castorice-profile.test.ts:178	gear.md	已核查
+I3005	equipment.ts:225	farewell 23040 castorice	B,F	Equip32.json:520 Ability23040	SEM-02,SEM-03,SEM-09	PSA-3005	tests/unit/castorice-profile.test.ts	gear.md	已核查
+I3006	equipment.ts:258	night 23049 evernight	B,F	Equip36.json:540 Ability23049	SEM-05,SEM-09,SEM-10	PSA-3006	tests/unit/cyrene-profile.test.ts:91	gear.md	已核查
+I3007	equipment.ts:301	memory 24005 cyrene	B,F	Equip31.json:72 Ability24005	SEM-02,SEM-09	PSA-3007	tests/unit/composition.test.ts	gear.md	已核查
+I3008	equipment.ts:124	genius 108 archer	A	RelicAbility.json:796 Ability51081	SEM-04,SEM-05	PSA-3008	tests/unit/ally-profiles.test.ts	gear.md	已核查
+I3009	equipment.ts:137	arena 309 archer	A	RelicAbility.json:5330 Ability53091	SEM-04,SEM-08	PSA-3009	tests/unit/ally-profiles.test.ts	gear.md	已核查
+I3010	equipment.ts:151	priest 121 cerydra,sparkle	A,D	RelicAbility.json:3426 Ability51211	SEM-05,SEM-14	PSA-3010	tests/unit/acheron-equipment.test.ts:108	gear.md	已核查
+I3011	equipment.ts:158	vonwacq 308 harmony-trailblazer,mortenax-blade,pearl,sparkle	A,C,D,E	RelicAbility.json:5165 Ability53081	SEM-04,SEM-11	PSA-3011	tests/unit/composition.test.ts	gear.md	已核查
+I3012	equipment.ts:165	lushaka 317 cerydra	A	RelicAbility.json:7548 Ability53171	SEM-09,SEM-14	PSA-3012	tests/unit/composition.test.ts	gear.md	已核查
+I3013	equipment.ts:175	giantTree 320 hyacine,lingsha	A,B,D,F	Equip31.json:1529 Ability53201	SEM-04,SEM-09	PSA-3013	tests/unit/composition.test.ts	gear.md	已核查
+I3014	equipment.ts:195	warrior 125 hyacine,lingsha	A,B,D,F	Equip33.json:1095 Ability51251	SEM-03,SEM-06	PSA-3014	tests/unit/ally-profiles.test.ts	gear.md	已核查
+I3015	equipment.ts:311	poet 124 castorice	B,F	Equip30.json:606 Ability51241	SEM-04,SEM-09	PSA-3015	tests/unit/castorice-profile.test.ts	gear.md	已核查
+I3016	equipment.ts:330	bone 319 castorice,evernight	B,F	Equip31.json:1016 Ability53191	SEM-04,SEM-09	PSA-3016	tests/unit/evernight-profile.test.ts	gear.md	已核查
+I3017	equipment.ts:351	deliverer 127 cyrene,evernight	B,F	Equip36.json:1029 Ability51271	SEM-06,SEM-10	PSA-3017	tests/unit/cyrene-profile.test.ts	gear.md	已核查
+I3018	equipment.ts:379	garden 323 cyrene	B,F	Equip37.json:753 Ability53231	SEM-06,SEM-10	PSA-3018	tests/unit/cyrene-profile.test.ts	gear.md	已核查
+I3019	equipment.ts:405	boundless 21044 acheron	D	EquipmemtAbility.json:10767 Ability21044	SEM-04,SEM-05	PSA-3019	tests/unit/acheron-equipment.test.ts	gear.md	已核查
+I3020	equipment.ts:412	tutorial 22000 mortenax-blade	D	EquipmemtAbility.json:11529 Ability22000	SEM-03,SEM-05	PSA-3020	tests/unit/acheron-equipment.test.ts:100	gear.md	已核查
+I3021	equipment.ts:420	exchange 21021 lingsha	D	EquipmemtAbility.json:5792 Ability21021	SEM-07,SEM-12	PSA-3021	tests/unit/acheron-equipment.test.ts:133	gear.md	已核查
+I3022	equipment.ts:434	eagle 110 acheron,mortenax-blade,pearl	D,E	RelicAbility.json:994 Ability51101	SEM-02,SEM-11	PSA-3022	tests/unit/acheron-equipment.test.ts:89	gear.md	已核查
+I3023	equipment.ts:440	izumo 314 acheron	D	RelicAbility.json:6888 Ability53141	SEM-09,SEM-14	PSA-3023	tests/unit/acheron-equipment.test.ts:89	gear.md	已核查
+I3024	break-equipment.ts:14	cavalry 119 dahlia,firefly,fugue	C	RelicAbility.json:3023 Ability51191	SEM-04,SEM-13	PSA-3024	tests/unit/break-equipment.test.ts:71	gear.md	已核查
+I3025	break-equipment.ts:25	forge 316 dahlia,firefly,fugue	C	RelicAbility.json:7428 Ability53161	SEM-03,SEM-08	PSA-3025	tests/unit/break-equipment.test.ts:71	gear.md	已核查
+I3026	break-equipment.ts:36	watchmaker 118 harmony-trailblazer	C	RelicAbility.json:2650 Ability51181	SEM-05,SEM-06	PSA-3026	tests/unit/break-equipment.test.ts:122	gear.md	已核查
+I3027	break-equipment.ts:49	dream 23025 firefly	C	EquipmemtAbility.json:19007 Ability23025	SEM-02,SEM-05	PSA-3027	tests/unit/break-equipment.test.ts:97	gear.md	已核查
+I3028	break-equipment.ts:68	resolution 21015 dahlia	C	EquipmemtAbility.json:5193 Ability21015	SEM-04,SEM-12,SEM-15	PSA-3028	tests/unit/break-equipment.test.ts:110	gear.md	已核查
+I3029	break-equipment.ts:89	healing 24003 fugue	C	EquipmemtAbility.json:23557 Ability24003	SEM-02,SEM-09	PSA-3029	tests/unit/break-equipment.test.ts:134	gear.md	已核查
+I3030	break-equipment.ts:108	chasingWind 21056 harmony-trailblazer	C	Equip34.json:730 Ability21056	SEM-06,SEM-09	PSA-3030	tests/unit/break-equipment.test.ts:129	gear.md	已核查
+I3031	elation-equipment.ts:12	galaxy 23057 silver-wolf-lv999	E	Equip42.json:327 Ability23057	SEM-03,SEM-06	PSA-3031	tests/unit/elation-equipment.test.ts:35	gear.md	已核查
+I3032	elation-equipment.ts:24	mushroom 21064 aeon-aha	E	Equip40.json:279 Ability21064	SEM-02,SEM-05	PSA-3032	tests/unit/elation-equipment.test.ts:74	gear.md	已核查
+I3033	elation-equipment.ts:33	fortune 23054 pearl	E	Equip40.json:2252 Ability23054	SEM-02,SEM-06	PSA-3033	tests/unit/elation-equipment.test.ts:64	gear.md	已核查
+I3034	elation-equipment.ts:55	stream 23053 sparxie	E	Equip40.json:1856 Ability23053	SEM-03,SEM-14	PSA-3034	tests/unit/elation-equipment.test.ts:48	gear.md	已核查
+I3035	elation-equipment.ts:89	magic 129 silver-wolf-lv999,sparxie	E	Equip40.json:815 Ability51291	SEM-07,SEM-13	PSA-3035	tests/unit/elation-equipment.test.ts:35	gear.md	已核查
+I3036	elation-equipment.ts:100	punk 325 silver-wolf-lv999,sparxie	E	Equip41.json:1146 Ability53251	SEM-04,SEM-06	PSA-3036	tests/unit/elation-equipment.test.ts:48	gear.md	已核查
+I3037	elation-equipment.ts:115	actorSet 133 aeon-aha	E	Equip46.json:493 Ability51331	SEM-04,SEM-14	PSA-3037	tests/unit/elation-equipment.test.ts:74	gear.md	已核查
+I3038	elation-equipment.ts:132	instant 329 aeon-aha	E	Equip47.json:482 Ability53291	SEM-04,SEM-11	PSA-3038	tests/unit/elation-equipment.test.ts:64	gear.md	已核查
+I3039	equipment.ts:23,458	composeEquipment	A,B,C,D,E,F	EquipmentSkillConfig+RelicSetSkillConfig	SEM-13,SEM-14	PSA-3039	tests/unit/composition.test.ts:59	gear.md	已核查
+I3040	elation.ts:107	elationOpening	E	StageAbility_Elation:1819及MLevel_Elation_Common	SEM-04,SEM-09,SEM-10	PSA-3040	tests/unit/elation.test.ts:85	gear.md	已核查
+I3041	elation.ts:63	instant	E	StageAbility_Elation:2385,2439,5005	SEM-09,SEM-11	PSA-3041	tests/unit/elation.test.ts:101	gear.md	已核查
+I3042	elation.ts:74	instant.finish	E	StageAbility_Elation:2439,2652	SEM-01,SEM-07	PSA-3042	tests/unit/elation.test.ts:62	gear.md	已核查
+I3043	elation.ts:28	pointsFor/permanentEcho	E	Pearl150304及StageAbility_Elation:4228	SEM-06,SEM-13	PSA-3043	tests/unit/elation.test.ts:44	gear.md	已核查
+I3044	allies/aeon-aha.ts:15	aeonTechnique/aeonAhaProfile	E	Nihilux_10:3825,3847及151107,151120	SEM-02,SEM-11	PSA-3044	tests/unit/aeon-aha.test.ts:42	gear.md	已核查
+I3045	allies/aeon-aha.ts:86	aeonAhaProfile愿力及升格	E	Nihilux_10:10082及151104,151129	SEM-03,SEM-07,SEM-13	PSA-3045	tests/unit/aeon-aha.test.ts:49	gear.md	已核查
+I3046	allies/aeon-aha.ts:115	aeonAhaProfile令使	E	Nihilux_10:358及151102,1511101	SEM-04,SEM-08	PSA-3046	tests/unit/aeon-aha.test.ts:31	gear.md	已核查
+I3047	allies/aeon-aha.ts:64	aeonAhaProfile负债	E	Nihilux_10及1511601、ELA-D019	SEM-07,SEM-10	PSA-3047	tests/unit/gluttony.test.ts	gear.md	已核查
+I3048	allies/pearl.ts:53	pearlProfile.restore	E	Pearl:567–619,1170–1222及150302,150308	SEM-04,SEM-05,SEM-12	PSA-3048	tests/unit/elation-profiles.test.ts	gear.md	已核查
+I3049	allies/pearl.ts:203	pearlProfile抵御	E	Pearl:3547,7773及150304	SEM-07,SEM-13	PSA-3049	tests/unit/elation-profiles.test.ts	gear.md	已核查
+I3050	allies/pearl.ts:168	pearlProfile底本/额外回合	E	Pearl:5583及150303、E帧1384–1388	SEM-06,SEM-09	PSA-3050	tests/unit/elation-scenario.test.ts:41	gear.md	已核查
+I3051	allies/pearl.ts:188	pearlProfile附伤	E	Pearl:8402,9599及150320	SEM-03,SEM-08	PSA-3051	tests/unit/silver-wolf-box.test.ts	gear.md	已核查
+I3052	allies/silver-wolf-lv999.ts:32	silverWolf.box	E	SilverWolf999:2219,2906,3861及D027,D029	SEM-01,SEM-08	PSA-3052	tests/unit/silver-wolf-box.test.ts:48	gear.md	已核查
+I3053	allies/silver-wolf-lv999.ts:40	silverWolf.box权重	E	SilverWolf999:14204及150603	SEM-12,SEM-13	PSA-3053	tests/unit/silver-wolf-box.test.ts	gear.md	已核查
+I3054	allies/silver-wolf-lv999.ts:63	silverWolf.pauseSalvo	E	SilverWolf999:1602及D030	SEM-06,SEM-15	PSA-3054	tests/unit/silver-wolf-box.test.ts:94	gear.md	已核查
+I3055	allies/silver-wolf-lv999.ts:74	silverWolf.salvo	E	SilverWolf999:14495–14589及Q-E010	SEM-08,SEM-11	PSA-3055	tests/unit/silver-wolf-box.test.ts:94	gear.md	已核查
+I3056	allies/silver-wolf-lv999.ts:113	silverWolf隐藏分	E	SilverWolf999:7771–7887,12232	SEM-04,SEM-07,SEM-13	PSA-3056	tests/unit/elation-profiles.test.ts	gear.md	已核查
+I3057	allies/sparxie.ts:39	sparxieProfile.draw	E	Sparxie:587,628,843,884及ConfigCharacter.Skill02	SEM-03,SEM-12	PSA-3057	tests/unit/sparxie.test.ts:62	gear.md	已核查
+I3058	allies/sparxie.ts:91	sparxieProfile.trap	E	Sparxie:5040及150120	SEM-07,SEM-11	PSA-3058	tests/unit/sparxie.test.ts:37	gear.md	已核查
+I3059	allies/sparxie.ts:143	sparxieProfile欢愉技	E	Sparxie:5143,6593及150120	SEM-04,SEM-08	PSA-3059	tests/unit/sparxie.test.ts:90	gear.md	已核查
