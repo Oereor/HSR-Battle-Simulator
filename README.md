@@ -49,7 +49,7 @@ TypeScript 调用方可以导入 `DamageRequest` 和 `DamageResult`。解析 JSO
 
 `BattleRuntime.step()` 和 `advance()` 返回同一状态机的快照，包括实时行动序列和合法输入窗口。用 `queueUltimate(actor, skill, window.id)` 在当前窗口排入终结技。行动后窗口允许多笔入队，再用 `submit(window.id, 'continue')` 开始调度。无窗口的单步执行位置可省略窗口 ID。用 `actionHistory()` 查行动、伤害及检查点 ID，用 `checkpoint(id)` 和 `inspect(entity, id)` 读取当时的状态及属性贡献。完整底层记录通过 `history()` 读取。
 
-当前 Archer 规则为 `wave-one-17`，四忆灵为 `remembrance-32`，流萤队为 `break-3`。回放 Schema 为 3，版本字段同时绑定有效输入指纹。参见[加固验收与兼容边界](docs/investigations/architecture-hardening/report.md)。常规敌方阵型容量为五，敌人阵亡或离场时释放位置。旧输入需要在生成它的规则版本上重放。具体操作见首波验收。 [行动序列规格](docs/design/action-order.md) · [首波验收](docs/first-wave-verification.md)
+当前 Archer 规则为 `wave-one-18`，四忆灵为 `remembrance-33`，流萤队为 `break-3`，黄泉为 `acheron-4`，欢愉为 `elation-30150-2`，漆黑残响四忆灵为 `remembrance-echo-2`。参见[Profile 语义审计](docs/investigations/profile-semantic-audit/report.md)。回放 Schema 为 3，版本字段同时绑定有效输入指纹。参见[加固验收与兼容边界](docs/investigations/architecture-hardening/report.md)。常规敌方阵型容量为五，敌人阵亡或离场时释放位置。旧输入需要在生成它的规则版本上重放。具体操作见首波验收。 [行动序列规格](docs/design/action-order.md) · [首波验收](docs/first-wave-verification.md)
 
 ### 战斗内属性
 
@@ -130,4 +130,4 @@ node scripts/verify-scenario.mjs acheron-moc --branches 7 --json
 - `pnpm audit:architecture` 输出模块边与循环、扇入扇出。用 `pnpm check:architecture` 执行规则和反例测试。新增例外需明确源与目标、理由及回归用例。
 - `pnpm test:invariants` 覆盖全角色负例与四场景状态，`pnpm test:properties` 执行固定预算模型和游走，二者均随 `pnpm test` 运行。高预算本地使用 `pnpm test:explore`。
 - 随机失败见 test-results 下的场景 failure.json。使用相同命令及环境变量 HSR_SEED、HSR_PATH，按失败场景筛选重放；默认种子 150703。
-- [架构强化记录](docs/investigations/architecture-correctness-hardening/README.md) 包含最新 acheron-3 见证。旧版录像研究保留原版本。
+- [架构强化记录](docs/investigations/architecture-correctness-hardening/README.md) 保留 acheron-3 见证。旧版录像研究保留原版本。

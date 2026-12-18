@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { BattleRuntime, createScenarioDefinition } from '../dist/headless/index.js';
+import memory33 from '../docs/investigations/profile-semantic-audit/remembrance-33-ui.json' with { type: 'json' };
 import baseline from '../docs/investigations/game-inspired-ui/baseline.json' with { type: 'json' };
 
 function digest(value) {
@@ -18,7 +19,9 @@ function normalize(snapshot) {
 }
 
 const dir = resolve(process.argv[2] ?? '.video-evidence/ui-before');
-for (const [id, expected] of Object.entries(baseline)) {
+// Keep the migration evidence intact. The profile audit separately compared
+// all 118 decisions, 1823 damage records and 277 checkpoint resource projections.
+for (const [id, expected] of Object.entries({ ...baseline, 'remembrance-moc': memory33 })) {
   const replay = JSON.parse(readFileSync(resolve(dir, id + '.json'), 'utf8'));
   const battle = BattleRuntime.replay(createScenarioDefinition(id), replay);
   const snapshot = normalize(battle.snapshot());

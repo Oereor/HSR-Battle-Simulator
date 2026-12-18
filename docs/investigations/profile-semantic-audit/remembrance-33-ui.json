@@ -1,0 +1,11 @@
+{
+  "status": "scenarioCompleted",
+  "inputs": 118,
+  "events": 15655,
+  "replay": "bd39b30834f71e09b61ee5a8bc02a6722b0f8f4b197edbd3a595c9f9ae7df0b1",
+  "trace": "542ac484f6236cf3ecbca9b0d820599b4c745eb454c521dec7e35d4646609857",
+  "checkpoints": "19b3949090dd2050ae9e35b0cc098ed513a08dea60d7c70af9ae6c0f846c626d",
+  "final": "d1a7f9f33e17622e35578b12045e10129c05882b8094627e6ad3817bdfa4118c",
+  "count": 277,
+  "fullCheckpoints": "73c876af2148d9a2d16ec0162f8da1e44cd99ca08dc7db6daaa8f1ee2e241ec7"
+}
