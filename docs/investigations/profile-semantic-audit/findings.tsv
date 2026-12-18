@@ -1,0 +1,17 @@
+编号	位置	实体行为	场景	SEM	分类	严重	置信	证据	当前	预期	影响反例	处理验证	测试	报告
+PSA-0001	acheron-wave.ts:209–295	eater 502302002	D/F	01,02,07,08	CONFIRMED_MISMATCH	P1	高	Eater Skill02 Phase02:359–733、F #3391	直接压至50%	按实际层数依次裁剪	84.79%时少四次忆质	分阶段提交	acheron-wave	shared.md
+PSA-0002	acheron-wave.ts:222	首施与末次追加	D/F	05,06,15	INSUFFICIENT_EVIDENCE	P2	中	Ate_Sub:1682；03-modifier	未分首施	原生首施回调未知	满血首层可能无事件	满血记录第一跳及次数	acheron-wave	shared.md
+PSA-0003	allies/evernight.ts:227	长夜月攻击去重	B/F	02,03,09	JUSTIFIED_ABSTRACTION	P1	高	evernight-eater-memoria §4；runtime:660	同攻击同目标一次	非攻击负变化逐次	暴食祭两段	保持上下文	evernight-profile	shared.md
+PSA-0004	acheron-wave.ts:245–280	release 及 attackEnded	D/F	03,06,10,11	JUSTIFIED_ABSTRACTION	P1	高	Eater:2390–2600、D first-wave	按攻击退层	归零或击破死亡释放	多段不能多退	保留返还顺序	acheron-wave	shared.md
+PSA-0005	aggro.ts:5	aggroTargets	CDEF	12,13	JUSTIFIED_ABSTRACTION	P2	高	AvatarPromotionConfig.BaseAggro × AvatarConfig	九命途权重	各晋阶同值	嘲讽覆盖与忆灵过滤	保留加权	acheron-wave	shared.md
+PSA-0006	queries.ts:32	cleanDebuffs	全	05,06,12	INSUFFICIENT_EVIDENCE	P2	中	1409102 参数1仅约束数量	按注册顺序截取	同类驱散优先级未知	限一驱散多个负面	颠倒施加顺序复验	ally-profiles	shared.md
+PSA-0007	queries.ts:6–29	need/skill/param/trace/rank/energyMax	全	05,13,14	JUSTIFIED_ABSTRACTION	P2	高	progression.verifiedBuild、锁定玩家表	未激活返回0，缺参抛错	区分缺参和合法0	缺失技能不能静默运行	保持校验	composition	shared.md
+PSA-0008	queries.ts:40–65	entity/living/options/counter	全	05,09,10	JUSTIFIED_ABSTRACTION	P2	高	formation.ts:9–19	候选再过滤	区分活着和可选	不可选事件不占候选	核对召唤代次	formation	shared.md
+PSA-0009	queries.ts:55–93	modifierId/buff/duration	全	04,06,09	JUSTIFIED_ABSTRACTION	P1	高	modifier-system §计时、state:680	来源键持有者及版本	刷新复用，移除后新代次	同名多来源	保留父子清理	battle-runtime	shared.md
+PSA-0010	queries.ts:95	pointLimitAura	A/D	04,07,10	JUSTIFIED_ABSTRACTION	P2	高	1015101、花火talent[2]	入场增加死亡撤销	按最新上限增减	双光环不能互相覆盖	保留顺序	sparkle-aura	shared.md
+PSA-0011	skill-steps.ts:8	grantEnergy/attack/basic	全	01,04,08,13	JUSTIFIED_ABSTRACTION	P2	高	battle-runtime §攻击；energy-regeneration	按split建Hit并在compute回能	每段共享攻击身份	分段暴击与能量不混同	按调用方验证比例	ally-profiles	shared.md
+PSA-0012	skill-steps.ts:49	chooseLivingEnemy	全	05,12	JUSTIFIED_ABSTRACTION	P2	高	formation.isFormationTarget、action-order	执行前复查	失效后从当前合法集合抽取	空场不抽	保留重判	battle-scheduler	shared.md
+PSA-0013	allies.ts:28	profileRegistry/composeBuild	全	09,13,14	JUSTIFIED_ABSTRACTION	P1	高	composition:43–141；progression	形态、星魂、忆灵数据校验	缺失即拒绝	跨装配不能借用旧属性	六工厂反查	composition	shared.md
+PSA-0014	rally.ts:9–65	rallyAmount/clearRally/rallyListener	C	03,04,07	JUSTIFIED_ABSTRACTION	P2	高	AML_Minion02_01 RallyHP_V2 HealMark	不同目标Set	按目标数回复	多段同人只计一份	保留阈值	rally	shared.md
+PSA-0015	rally.ts:35	rallyListener受击	C	01,04,08	HIGH_RISK_SIMPLIFICATION	P2	中	RallyHP_Controller_V2 OnBefore/AfterBeingHitAll	逐段实际伤害	整段间存在治疗时未闭合	中间回血改变阈值	二段间插入治疗比较剩余侵蚀	rally	shared.md
+PSA-0016	rally.ts:24	非零治疗加成	C	13,14	OUT_OF_SCOPE	P3	高	403303001[3]、403205002[2]	非零拒绝	当前锁定均为零	新配置需扩展	维持显式拒绝	rally	shared.md

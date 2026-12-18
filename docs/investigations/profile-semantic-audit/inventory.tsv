@@ -1,0 +1,17 @@
+清册ID	位置	工厂实体行为	适用场景	依据	SEM	发现	测试	报告	状态
+I0001	acheron-wave.ts:209–295	eater 502302002	D/F	Eater Skill02 Phase02:359–733、F #3391	01,02,07,08	PSA-0001	acheron-wave	shared.md	已核查
+I0002	acheron-wave.ts:222	首施与末次追加	D/F	Ate_Sub:1682；03-modifier	05,06,15	PSA-0002	acheron-wave	shared.md	已核查
+I0003	allies/evernight.ts:227	长夜月攻击去重	B/F	evernight-eater-memoria §4；runtime:660	02,03,09	PSA-0003	evernight-profile	shared.md	已核查
+I0004	acheron-wave.ts:245–280	release 及 attackEnded	D/F	Eater:2390–2600、D first-wave	03,06,10,11	PSA-0004	acheron-wave	shared.md	已核查
+I0005	aggro.ts:5	aggroTargets	CDEF	AvatarPromotionConfig.BaseAggro × AvatarConfig	12,13	PSA-0005	acheron-wave	shared.md	已核查
+I0006	queries.ts:32	cleanDebuffs	全	1409102 参数1仅约束数量	05,06,12	PSA-0006	ally-profiles	shared.md	已核查
+I0007	queries.ts:6–29	need/skill/param/trace/rank/energyMax	全	progression.verifiedBuild、锁定玩家表	05,13,14	PSA-0007	composition	shared.md	已核查
+I0008	queries.ts:40–65	entity/living/options/counter	全	formation.ts:9–19	05,09,10	PSA-0008	formation	shared.md	已核查
+I0009	queries.ts:55–93	modifierId/buff/duration	全	modifier-system §计时、state:680	04,06,09	PSA-0009	battle-runtime	shared.md	已核查
+I0010	queries.ts:95	pointLimitAura	A/D	1015101、花火talent[2]	04,07,10	PSA-0010	sparkle-aura	shared.md	已核查
+I0011	skill-steps.ts:8	grantEnergy/attack/basic	全	battle-runtime §攻击；energy-regeneration	01,04,08,13	PSA-0011	ally-profiles	shared.md	已核查
+I0012	skill-steps.ts:49	chooseLivingEnemy	全	formation.isFormationTarget、action-order	05,12	PSA-0012	battle-scheduler	shared.md	已核查
+I0013	allies.ts:28	profileRegistry/composeBuild	全	composition:43–141；progression	09,13,14	PSA-0013	composition	shared.md	已核查
+I0014	rally.ts:9–65	rallyAmount/clearRally/rallyListener	C	AML_Minion02_01 RallyHP_V2 HealMark	03,04,07	PSA-0014	rally	shared.md	已核查
+I0015	rally.ts:35	rallyListener受击	C	RallyHP_Controller_V2 OnBefore/AfterBeingHitAll	01,04,08	PSA-0015	rally	shared.md	已核查
+I0016	rally.ts:24	非零治疗加成	C	403303001[3]、403205002[2]	13,14	PSA-0016	rally	shared.md	已核查
