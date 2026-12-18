@@ -23,7 +23,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm check:architecture
-      # pnpm test includes the fixed-budget properties and four-scene invariants.
+      # pnpm test includes the fixed-budget properties and six-scene invariants.
       - run: pnpm test
       - run: pnpm build
       - name: Run CLI examples
@@ -43,3 +43,4 @@ jobs:
       - run: node scripts/verify-scenario.mjs break-moc --functional
       - run: node scripts/verify-scenario.mjs acheron-moc --functional
       - run: node scripts/verify-scenario.mjs acheron-moc --strict --branches 7
+      - run: node scripts/verify-scenario.mjs remembrance-black-echo-moc --functional
