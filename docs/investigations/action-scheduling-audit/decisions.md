@@ -3,7 +3,7 @@
 ## Confirmed constraints
 
 - Keep the Profile Semantic Audit results and six scenario identities intact.
-- Keep Scenario F manual acceptance and Scenario E paused.
+- Keep Scenario F at its maintainer-accepted 79-input stop and Scenario E paused.
 - Do not change the global `Character_ChainSkill` ordering to explain OBS-AS-002.
 - Treat input acceptance, request creation, execution eligibility, and execution start as distinct moments.
 - Compare priority only among requests eligible to start at the current legal boundary.
@@ -20,6 +20,12 @@
 ## AS-005
 
 Castorice's upstream ability creates the servant and subsequently applies `ModifyActionDelay(-1)` in the same ordered OnStart chain. Model these as spawn with the ordinary initial action seed followed by the existing generic `advanceBatch` ratio 1. This preserves an adjustment event and the timeline's normal batch ordering semantics. Do not alter `Character_ChainSkill` priority or tie behavior. Evernight's explicit zero-ratio spawn and direct `SetActionDelay(0)` behavior are recorded separately and are not changed without evidence that they represent a later adjustment whose semantic identity is currently lost.
+
+## AS-006
+
+Confirmed source fact: Hearse and Nikadory are separate entities, and the locked Hearse configuration establishes an ActionDelayLink from Nikadory to Hearse with `OrderInLink=1` at summon and lifecycle callbacks. Confirmed Runtime fact: `hearse.ts` instead enqueues Hearse at Nikadory's `turnEnded` action-end boundary, and the accepted F Replay therefore starts Hearse before the newly summoned Netherwing natural turn. The maintainer's live observation reports the reverse order in the comparable case. This is a confirmed mismatch in the current abstraction and is tracked for generic modeling research. The meaning of `OrderInLink=1` and the exact official comparison against Netherwing remain unresolved. No scheduling patch is approved by this evidence alone.
+
+The accepted F input file is preserved byte-for-byte, outside Git, at `.video-evidence/action-scheduling-audit/F-user-accepted-79-inputs.json`.
 
 ## Pending verification
 

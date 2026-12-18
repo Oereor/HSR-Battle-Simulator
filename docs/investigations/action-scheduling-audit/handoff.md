@@ -1,27 +1,19 @@
 # Recovery
 
-## AS-005 continuation — current stop
+## Current stop
 
-The current pushed base for this follow-up was `4de71eaf5435dfd8945869c1980ceac8eed2886d`. The working tree contains uncommitted continuation edits. Read the AS-005 sections in `progress.md`, `validation-log.md`, `audits/upstream.md`, and `unresolved-questions.md` before changing files.
+Scenario F's input acceptance is closed at the maintainer-approved Replay stop. The byte-identical 79-input payload is preserved locally and ignored by Git at `.video-evidence/action-scheduling-audit/F-user-accepted-79-inputs.json`, SHA-256 `26c202acbdd23eddd170e690c1598cbaa773e6306816cabf89c8e450bdcc117c`. Its rule identity is `remembrance-echo-4:df756082862a34d9:inputs-1-dde66d178667d2a7`; it stops at tick 30328, revision 3331, trace 10258, during `netherwing:7`'s target choice. This is a paused accepted input prefix, not a completed victory. Do not continue F acceptance in this follow-up. Scenario E remains paused at its prior saved prefix. Archer's historical scenario is out of scope.
 
-The Castorice correction is modeled as ordinary spawn followed by `advanceBatch` ratio 1. Focused scheduler tests (42 tests), typecheck, lint, and architecture checks pass. Full tests fail four cases. Preserve legal input checks and investigate these routes before committing.
+The current branch was `main`, based on `cd74e2d2d84b1bc9d2c6cf3b9cedd705ab3f2696`, one commit ahead of `origin/main` before these documentation edits. The tree was clean at inspection before the edits. No changes have been pushed.
 
-The maintainer-provided 44-input F Replay was given in chat but its exact raw JSON has not been archived. `.video-evidence/action-scheduling-audit/F-AS005-observation.json` preserves only the reported location and semantics, and explicitly is not the raw Replay. The existing 38-input manual recovery file and Scenario E prefix remain intact. Archive the exact payload under ignored `.video-evidence/action-scheduling-audit/` before replaying it.
+## AS-006 continuation
 
-The Scenario B route and full invariant suite pass. Available E/F prefixes, synthetic functional replays, browser tests, and almost all CI checks pass. The full test matrix and Playwright suite are green. The historical CLI/UI Replay comparison still fails on an Archer serialization digest although trace/checkpoint/final state match. The exact 44-input F JSON remains unavailable locally, so the reported candidate boundary cannot yet be replayed. Do not mark the full audit closed until those two items are resolved and the reported F boundary selects Netherwing uniquely without `avTie`.
+Read `audits/upstream.md`, `audits/runtime.md`, `audits/profiles.md`, `unresolved-questions.md`, and the AS-006 sections in `progress.md` and `validation-log.md`.
 
-Ignored local F recovery file: `.video-evidence/action-scheduling-audit/F-v4-38-prefix.json`. It has 38 decisions and stops before Hyacine skill selection at tick 10126, revision 1145, trace 3514, `window:1806`. This is the revalidated prior prefix, not the newer 44-input Replay. The metadata-only position record is `.video-evidence/action-scheduling-audit/F-AS005-observation.json`.
+Confirmed configuration: the locked `TurnBasedGameData` source at `957e082a26122ad5a9f41d7b7746a363c7fcef25` establishes a Nikadory-owner / Hearse-follower `SetupActionDelayLink` with `OrderInLink=1` at summon and several turn/phase callbacks. It also uses `ForceSyncActionDelayLink` at a phase transition.
 
-Scenario E remains paused at its prior 449-input recovery state. No manual E/F route was continued.
+Confirmed current model: `src/battle/profiles/hearse.ts` has no natural Hearse timeline slot. Its `turnEnded` listener enqueues a Hearse action-end request after Nikadory's natural turn. Replay history for the accepted F route has Netherwing spawned and timeline-adjusted during Nikadory turn 26, then Nikadory `turnEnded`, Hearse request enqueue/start, and later Netherwing natural turn 27. The maintainer reports Netherwing first in the comparable live case.
 
-Scenario E and F manual acceptance stay paused. AS-003 remains non-blocking and unresolved.
+No code change was made. Establish the semantics of the link and determine whether existing timeline relations can represent a separate linked action before adding any generic primitive. Build a synthetic failing test before a fix. Avoid actor-ID, summon-order, entity-ID, or scenario-specific sorting rules. Preserve current multi-stage attack and insertion scheduling behavior. Do not infer a universal order from this one observation.
 
-Work from `HSR-Battle-Simulator` on the current branch. Read this directory's `TASK.md`, `PLANS.md`, `progress.md`, `decisions.md`, `unresolved-questions.md`, and `validation-log.md` first. The locked data and source revisions are in `progress.md`.
-
-Scenario F remains paused. The existing recovery reference is `docs/investigations/profile-semantic-audit/handoff.md`, which describes the 38-input prefix stopping before Hyacine's skill selection. Do not modify ignored `.video-evidence/` artifacts. Scenario E remains paused and its recovery reference is `docs/investigations/scenario-e/handoff.md`.
-
-Latest audit implementation is persisted in commit `6fb17e1` for AS0 and the working tree changes in the current continuation commit. Runtime correction and synthetic regressions are implemented. Read `report.md` and `validation-log.md` for known incomplete validation.
-
-The audit's current stop position is after core code/doc changes and partial AS6 validation. The Scenario F entry in `tests/fixtures/functional-inputs.json` has been refreshed from the current-version functional Replay and passes the focused invariant test. Full `pnpm test` still needs a current-rule route for the unversioned `remembrance-moc` fixture. The Scenario F manual prefix is separately version-revalidated and remains paused. Browser tests need the configured Playwright Chromium executable installed before they can start pages. Resume with route regeneration, then run full tests and six-scenario Replay checks.
-
-Scenario F next manual acceptance recovery points remain as documented by `docs/investigations/profile-semantic-audit/handoff.md`, before Hyacine skill selection. Keep Scenario E paused at the position in `docs/investigations/scenario-e/handoff.md`. Do not modify ignored `.video-evidence/` artifacts. Do not infer global request priority from a single final ordering. Any further Runtime rule needs a synthetic counterexample, regression, and source/evidence note. Local commits are permitted. Do not push.
+AS-003 about Tribbie request generation versus queue display remains unresolved and non-blocking. The older AS-005 validation record is historical and is not a fresh full-CI result for this follow-up.
