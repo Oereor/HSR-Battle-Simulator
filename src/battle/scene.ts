@@ -119,8 +119,8 @@ const registry = [
   },
 ] as const satisfies readonly ScenarioRegistration[];
 
-function sceneInfo<T extends ScenarioRegistration>(entry: T) {
-  return Object.freeze({ ...entry.info, hasRecording: !!entry.opening });
+function sceneInfo(entry: typeof registry[number]) {
+  return Object.freeze({ ...entry.info, hasRecording: "opening" in entry });
 }
 
 export const battleScenarios = Object.freeze([sceneInfo(registry[0]),

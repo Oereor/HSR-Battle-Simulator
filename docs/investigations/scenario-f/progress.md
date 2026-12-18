@@ -2,3 +2,4 @@
 06f04f5 起步。63df51e 已暂停 E，449 输入复验通过。
 F1.1 提取 remembranceParty、seasonStage，保留旧版本。headless 与 invariants、acheron-moc、composable-runtime 11 项通过。
 F1.2 注册独立 Replay，默认无秘技。headless 编译通过，试跑 124 输入两波胜利。待接入正式功能 fixture。
+F2 共享确定性验证、两波输入与 Replay 已保存。F 专项 3 项通过。

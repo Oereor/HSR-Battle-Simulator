@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { verificationExitCode } from '../dist/headless/cli/verification-exit.js';
 import { parseArgs } from 'node:util';
 
-const scenarios = new Set(['archer-moc', 'remembrance-moc', 'break-moc', 'acheron-moc']);
+const scenarios = new Set(['archer-moc', 'remembrance-moc', 'break-moc', 'acheron-moc', 'remembrance-black-echo-moc']);
 
 async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'));
@@ -159,12 +159,13 @@ async function main() {
     allowPositionals: true,
   });
   if (values.help) {
-    console.log('node scripts/verify-scenario.mjs <archer-moc|remembrance-moc|break-moc|acheron-moc> [--functional] [--replay file] [--out-replay file] [--out-witness file] [--mode observed|seeded] [--steer-enemies] [--branches N] [--resume file] [--strict] [--json]');
+    console.log('node scripts/verify-scenario.mjs <archer-moc|remembrance-moc|break-moc|acheron-moc|remembrance-black-echo-moc> [--functional] [--replay file] [--out-replay file] [--out-witness file] [--mode observed|seeded] [--steer-enemies] [--branches N] [--resume file] [--strict] [--json]');
     return;
   }
   if (values.replay !== undefined && !values.replay.trim()) throw new Error('回放路径不能为空');
   const [scenario] = positionals;
-  if (positionals.length !== 1 || !scenarios.has(scenario)) throw new Error('请选择 archer-moc、remembrance-moc、break-moc 或 acheron-moc');
+  if (positionals.length !== 1 || !scenarios.has(scenario)) throw new Error('请选择已注册的验证场景');
+  if (scenario === 'remembrance-black-echo-moc' && !values.functional) throw new Error('此场景仅支持 --functional');
   values.mode ??= values.functional ? 'seeded' : 'observed';
   if (values.mode !== 'observed' && values.mode !== 'seeded') throw new Error('--mode 需要 observed 或 seeded');
   const branchBudget = values.branches === undefined ? 0 : Number(values.branches);
@@ -183,7 +184,7 @@ async function main() {
   }
   const location = (file) => new URL(`../scenarios/${scenario}/${file}`, import.meta.url);
   if (values.functional) {
-    if (values.mode !== 'seeded' || !['break-moc', 'acheron-moc'].includes(scenario) || branchBudget || values['out-witness'] || values['steer-enemies'] || values.strict) throw new Error('功能回放仅支持 break-moc 和 acheron-moc，不支持录像验收选项');
+    if (values.mode !== 'seeded' || !['break-moc', 'acheron-moc', 'remembrance-black-echo-moc'].includes(scenario) || values.resume || branchBudget || values['out-witness'] || values['steer-enemies'] || values.strict) throw new Error('功能回放仅支持 break-moc、acheron-moc 和 remembrance-black-echo-moc，不支持录像验收选项');
     const engine = await import('../dist/headless/index.js');
     const { verify } = await import(location('functional.mjs'));
     const replay = values.replay ? await readJson(values.replay) : undefined;

@@ -1,0 +1,11 @@
+{
+  "scenario": "remembrance-black-echo-moc",
+  "ruleVersion": "remembrance-echo-1:df756082862a34d9",
+  "status": "victory",
+  "wave": 2,
+  "av": 272.98576964994226,
+  "inputs": 124,
+  "coverage": "functional",
+  "video": "synthetic",
+  "deterministic": true
+}
