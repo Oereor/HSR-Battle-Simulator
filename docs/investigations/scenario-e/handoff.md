@@ -1,5 +1,23 @@
 # Scenario E 当前交接
 
+> **PAUSED** · 06f04f5 · 第一波 Q-E011 聚合阶段通过。第二波待恢复，全局共同见证未完成。以[最新交接](handoff.md)的 449 输入为准，以下旧进度按历史保留。
+
+## 当前恢复入口
+
+- 使用 video-verification/search-wave-one-aggregate.json，key 为 `d301edc04d0f481b10c5389acf3d0eb2dd302c80ba52a7ba7ac027b0d0f5060a`，父候选 search-accepted-prefix.json（343 输入）。412 输入的 search-resumed-prefix 是另一条历史路线。
+- Replay 版本 `elation-30150:957e082a26122ad5a9f41d7b7746a363c7fcef25:ec9a83803df11f64:2f7f4bcfe6b95b69:e29cd8e6b8b66196:inputs-1-f5cf5fc2b95a88f3`。D027、D029、D030 见下方机制记录。
+- 01:24 显示 2299713。01:25 候选四敌 HP 约 33%–38%、韧性约 34%，仅定性对齐。阿哈时刻火花同一次欢愉技击杀四敌。逐发分配未唯一确定。真珠 791561、火花累计 4174867、帧 1952 仍未对齐，Q-E009 容差不外推。
+- 在仓库根执行下列只读复验（暂停时均通过），再从聚合文件的 449 输入 Replay 恢复第二波，核对第一个稳定窗口与原片。保留全部旧搜索、观测及严格前缀。
+
+```sh
+pnpm build:headless
+for v in envoy salvo accepted resumed wave-one; do
+  node scripts/verify-elation-$v.mjs || exit 1
+done
+```
+
+## 以下为暂停前历史交接
+
 main。机制资源顺序提交为 `43d19ce`，中断续射与延迟分裂提交为 `52cf22f`，其余提交以 `git log -4 --oneline` 为准。未 push。无适用 AGENTS.md。E15/E16 持续进行，E17 全局共同见证未完成。
 
 ## 本地资料与证据
