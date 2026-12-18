@@ -34,7 +34,7 @@ export function silverWolf(data: PlayerData & { readonly ascension?: readonly Sk
       const targets = enemies(v);
       if (!targets.length) return [];
       const label = '头号补给盲盒';
-      const hit: Step = {kind:'attack',attack:{actor,label,element:data.element,category:'extra',damageKind:'additional',
+      const hit: Step = {kind:'attack',attack:{actor,label,element:data.element,category:'extra',damageKind:'additional',deferDefeat:true,
         hits:[{targets,toughness:boxToughness,elation:{skillMultiplier:param(ult,2)/targets.length,effectivePunchline:fixed ?? certifiedBanger(v,actor)}}]}};
       if (fixed !== undefined) return [points(param(ult,5)), hit];
       const last = counter(v,actor,'last-box');
@@ -60,31 +60,47 @@ export function silverWolf(data: PlayerData & { readonly ascension?: readonly Sk
     }};
   }
 
-  function salvo(start: number, remaining = param(enhanced,4)): Step {
+  function pauseSalvo(v: BattleView, remaining: number): Step[] {
+    const turn = (entity(v,actor)?.turns ?? 0) + 1;
+    const extend = counter(v,actor,'salvo-extension-turn') !== turn;
+    return [set(actor,'salvo-resume',1),set(actor,'salvo-boxes-left',remaining),set(actor,'salvo-active',0),
+      ...(extend ? [set(actor,'salvo-extension-turn',turn), ...v.modifiers.filter(m => m.holder === actor && m.lifetime &&
+        !m.dot && !m.breakEffect && !m.values?.debuff && entity(v,m.source)?.definition.team !== 'enemy')
+        .map((m):Effect=>({kind:'modifier',modifier:{...m,lifetime:{...m.lifetime!,turns:m.lifetime!.turns+1}}}))] : []),
+      {kind:'enqueue',request:{kind:'extra',actor,label:'狼尊时刻·续射',acrossWave:'retain',
+        eligible:next=>enemies(next).length>0}}];
+  }
+
+  function salvo(start: number, remaining = param(enhanced,4), groupSize = Math.ceil(param(enhanced,2)/param(enhanced,4))): Step {
     return {kind:'compute',run(v) {
       const targets = enemies(v);
-      if (!targets.length) return [{kind:'enqueue',request:{kind:'extra',actor,label:'狼尊时刻·续射',
-        acrossWave:'retain',eligible:next=>enemies(next).length>0,steps:[salvo(start,remaining)]}}];
+      if (!targets.length) return pauseSalvo(v,remaining);
       const count = param(enhanced,2);
-      const end = remaining > 1 ? Math.min(count,start + Math.ceil(count/param(enhanced,4))) : count;
       const echo = certifiedBanger(v,actor);
       const make = (ratio:number) => echo ? {elation:{skillMultiplier:ratio,effectivePunchline:echo}} :
         {scaling:{stat:'atk' as const,ratio}};
-      const hits: Hit[] = start === count ? [{targets,toughness:enhanced.toughness![1]!,...make(param(enhanced,3)/targets.length)}] :
-        Array.from({length:end-start},(_,i)=>({targets:[],randomTarget:{label:'狼尊时刻 '+(start+i+1),options:next=>options(next,'enemy')},
-          toughness:(enhanced.toughness?.[0] ?? 0)/count,...make(param(enhanced,0)/count)}));
-      const steps:Step[] = [{kind:'attack',attack:{actor,label:enhanced.name!,category:'basic',element:data.element,hits,
-        deferDefeat:'chain',completion:start===count?'chainEnd':'action'}}];
+      const afterBox = (): Step => ({kind:'compute',run:next=>enemies(next).length
+        ? [salvo(counter(next,actor,'salvo-fired'),remaining-1,groupSize)] : pauseSalvo(next,remaining-1)});
       if (start < count) {
-        if (remaining) steps.push(box());
-        steps.push(salvo(end,remaining-1));
-      } else steps.push({kind:'compute',run(next) {
-        const remaining = counter(next,actor,mode)-1;
-        return remaining > 0 ? [set(actor,'salvo-active',0),set(actor,mode,remaining)] : [set(actor,'salvo-active',0),set(actor,mode,0),
-          gain(next,(data.eidolon ? Math.floor(total(next)*rank(data,'150601',0)) : 0)-total(next)),
-          {kind:'removeModifier',id:next.modifiers.find(m=>m.key===mode && m.holder===actor)!.id,reason:'completed'}];
-      }});
-      return steps;
+        const end = Math.min(count,start+groupSize);
+        const hits:Hit[] = Array.from({length:end-start},(_,i)=>({targets:[],
+          randomTarget:{label:'狼尊时刻 '+(start+i+1),options:next=>options(next,'enemy')},
+          toughness:(enhanced.toughness?.[0] ?? 0)/count,...make(param(enhanced,0)/count)}));
+        return [{kind:'attack',attack:{actor,label:enhanced.name!,category:'basic',element:data.element,hits,
+          deferDefeat:'chain',completion:'action'}}, {kind:'compute',run:next=>{
+          if (!enemies(next).length) return pauseSalvo(next,remaining);
+          return remaining > 0 ? [box(),afterBox()] : [salvo(end,0,groupSize)];
+        }}];
+      }
+      if (remaining > 0) return [box(),afterBox()];
+      return [set(actor,'salvo-finishing',1),{kind:'attack',attack:{actor,label:enhanced.name!,category:'basic',element:data.element,
+        hits:[{targets,toughness:enhanced.toughness![1]!,...make(param(enhanced,3)/targets.length)}],
+        deferDefeat:'chain',completion:'chainEnd'}},{kind:'compute',run:next=>{
+          const left = counter(next,actor,mode)-1;
+          return left > 0 ? [set(actor,'salvo-active',0),set(actor,mode,left)] : [set(actor,'salvo-active',0),set(actor,mode,0),
+            gain(next,(data.eidolon ? Math.floor(total(next)*rank(data,'150601',0)) : 0)-total(next)),
+            {kind:'removeModifier',id:next.modifiers.find(m=>m.key===mode && m.holder===actor)!.id,reason:'completed'}];
+        }}];
     }};
   }
 
@@ -129,8 +145,12 @@ export function silverWolf(data: PlayerData & { readonly ascension?: readonly Sk
         [gain(v,Math.floor((e.modifier.stacks??0)*param(row,1)))] : [];
     }},
   ],
-  afterDamage(detail,a) { return a.actor===actor && a.label==='头号补给盲盒'
-    ? [{kind:'counter',entity:actor,key:'box-damage',amount:(detail.creditedDamage ?? detail.result.damage)}] : []; },
+  afterDamage(detail,a,v) {
+    if (a.actor!==actor) return [];
+    if (a.label==='头号补给盲盒') return [{kind:'counter',entity:actor,key:'box-damage',amount:(detail.creditedDamage ?? detail.result.damage)}];
+    return a.label===enhanced.name && counter(v,actor,'salvo-active') && !counter(v,actor,'salvo-finishing')
+      ? [{kind:'counter',entity:actor,key:'salvo-fired',amount:1}] : [];
+  },
   breakDamage({actor:source,target,kind},v) {
     if (!active(v) || entity(v,target)?.definition.team!=='enemy') return {};
     return { ...(data.eidolon ? {vulnerabilities:rank(data,'150601',1)} : {}),
@@ -156,7 +176,14 @@ export function silverWolf(data: PlayerData & { readonly ascension?: readonly Sk
           {kind:'modifier',modifier:{id:mode+'/'+v.revision,key:mode,holder:actor,source:actor,name:'无敌玩家',immuneToControl:true}},
           gain(v,trace(data,'1506103',0)),{kind:'advanceBatch',targets:[{entity:actor,ratio:1}]},...Array.from({length:n},extra)];
       }},
-    {id:'enhancedBasic',name:enhanced.name!,category:'basic',legal:active,plan:()=>[set(actor,'salvo-active',1),salvo(0)]},
+    {id:'enhancedBasic',name:enhanced.name!,category:'basic',legal:active,plan:v=>{
+      const resume = counter(v,actor,'salvo-resume') > 0;
+      const fired = resume ? counter(v,actor,'salvo-fired') : 0;
+      const boxes = resume ? counter(v,actor,'salvo-boxes-left') : param(enhanced,4);
+      return [set(actor,'salvo-resume',0),set(actor,'salvo-active',1),set(actor,'salvo-finishing',0),
+        ...(!resume ? [set(actor,'salvo-fired',0)] : []),
+        salvo(fired,boxes,boxes > 0 ? Math.ceil((param(enhanced,2)-fired)/boxes) : 1)];
+    }},
     {id:'elation',name:skill(data,'elation').name!,category:'elation',insertOnly:true,plan(v,_,__,progress) {
       const p=pointsFor(v,progress), row=skill(data,'enhancedElation');
       const steps:Step[]=active(v)?[set(actor,streak,0),{kind:'attack',attack:{actor,label:row.name!,category:'elation',element:data.element,

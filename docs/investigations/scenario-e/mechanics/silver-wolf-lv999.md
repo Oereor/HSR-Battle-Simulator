@@ -58,3 +58,17 @@ Derived · 原实现普通盒统一先伤害、再选种，导致 Item3 的新�
 Synthetic · `silver-wolf-box.test.ts` 两项，最初在“选种前已有一笔盒伤”断言红测。修复后验证三点隐藏分转暴伤在盒伤前生效、战技点先授予、非法输入不污染以及 Replay 历史相同。
 
 Video diagnostic · 第二次强化第 2 盒前后，帧 1660/1676 为 1350746/1798202，隐藏分 198→201、笑点 83→86。修复后的候选匹配这两处及后续部分累计。此为冲突后的局部支持，不是全局见证。Q-E006 的单击暴击“应该 16731”、终击“约 774611”保留不确定性，均不升级为精确输入。
+
+## ELA-D029 · 群体盒伤先结算全部目标
+
+Observed · 锁定原生Avatar_SilverWolf999_00_Ability.json约2895行Item2使用一次DamageByAttackProperty，TargetAlias为AllDarkTeam.GetAliveOnly。Monster_XP_Elite02_03_Ability.json约7010/7050行以TurnInsertAbility、MonsterDeathRattle排队分裂。Derived · 同次群体伤害不应被第一目标的死亡奖励改变后一目标属性。复用共享attack.deferDefeat=true，在盒攻击所有目标及附伤回调后结算死亡。Synthetic · 双目标相同属性且均被盒击杀，原实现伤害15300.237685/15501.292044，修复后等伤、两笔伤害均先于死亡事件，并验证Replay。Video · 第三次强化首盒两敌倒下的独立行为由Q-E009提供，累计及资源边界继续核对。
+
+## ELA-D030 · 全场致命后中断与续射
+
+Q-E010 提出分裂需等当前攻击结算后执行。锁定原生的 MonsterDeathRattle 插入以及 Skill11_Phase02 的 IsSkill11Succession 分支支持此顺序。该分支以 Shoot_LeftCount 和 Item_LeftCount 重置本次 TotalCount，因此恢复时按剩余弹射与剩余盒数重新分组。此结论更新上文“至终击后分裂”的旧实现描述。
+
+实际命中逐笔增加 salvo-fired，全场致命即保留未发段数和未开盒数，结束当前强化普攻。天人死亡监听通过共享 reaction 请求延迟到 actionEnd 或空场 waveEnd，再生成子体。共享 Runtime 在 waveEnd 反应重新召唤敌人时排空已排队反应并取消清波状态，随后执行保留的额外回合。强化层数仅在完整100段、3盒与终击完成后消费。
+
+合成测试覆盖两发清空、两个分裂均晚于 actionCompleted、保留98发与3盒、续射分成33/33/32、最终一次消费以及确定性 Replay。录像候选在第三次首盒击杀两天人后保留66发与2盒，恢复分成33/33。91/206/7是两次分裂之间状态，全部分裂后为96/211/7。
+
+每自然回合首次中断延长自身持有的限时正面状态一回合。当前实现以 lifetime 存在、无 dot、breakEffect、debuff 标记且来源非敌方进行分类。这是现有状态模型内的实现选择，分类完整性尚需后续验证。

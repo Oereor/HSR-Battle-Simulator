@@ -1667,7 +1667,16 @@ export class BattleRuntime {
 
   private drainWaveEnd(): boolean {
     const state = this.store.current();
-    if (this.livingEnemy() || [...state.entities.values()].some(entity =>
+    // A wave-end reaction may summon a new opponent and abort the clear.
+    if (this.livingEnemy()) {
+      if (this.clearingWave === state.wave) {
+        // Finish the reactions already queued for this boundary before resuming combat.
+        if (this.request({ kind: 'waveEnd' })) return true;
+        this.clearingWave = 0;
+      }
+      return false;
+    }
+    if ([...state.entities.values()].some(entity =>
       entity.hp === 0 && !entity.departed && nextPhaseHp(entity) !== undefined)) return false;
     if (this.clearingWave !== state.wave) {
       this.clearingWave = state.wave;

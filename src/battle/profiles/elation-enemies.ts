@@ -109,7 +109,10 @@ function celestial(data: EnemyData, stage: number, child?: EnemyData): EntityPro
   });
   return { id: data.id, autoSelectSkill: true, inputKey: inputFingerprint({ data, child, stage }), skills,
     listeners: actor => [repeatEnemyAction(actor), {
-      kind: 'entityDied', run: (e, v) => child && e.target === actor ? split(v, actor, child, row(data, 5), stage) : [],
+      kind: 'entityDied', run: (e, v) => child && e.target === actor ? [{ kind: 'enqueue', request: {
+        kind: 'ability', actor, actorPolicy: 'present', priority: 'reaction', phase: living(v, 'enemy').length ? 'actionEnd' : 'waveEnd',
+        label: '邪愿裂变', steps: [{ kind: 'compute', run: v => split(v, actor, child, row(data, 5), stage) }],
+      } }] : [],
     }, { kind: 'toughnessBroken', run(e, v) {
       const m = findModifier(v, actor, charge, actor);
       return m && e.target === actor && e.breakLayer !== 'extra' ? [set(actor, 1), set(actor, 0, charge),

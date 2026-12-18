@@ -34,3 +34,9 @@ ELA-D025 · 首轮 34/34/32 段与三次盒后累计取证见 Q-E004。银狼升
 ELA-D026 · Supreme 指示归零，镜头不判存活。银狼弹射采用共享 deferDefeat chain，排除零 HP 目标，收尾结算分裂。原伤害在 Skill11 期间按攻击者判断，见专项报告。
 
 ELA-D027 · 普通盒先合法选种，再按种类执行。锁定原生 `Skill11_Item3_Phase02.OnStart` 和 `SilverWolf999_00_Item3_AfterBox.TaskList` 都先授予笑点再结算伤害，因此隐藏分和相应属性在本盒伤害前更新。Item2 的 `ModifyTeamBoostPoint(Add)` 同样在伤害前。Item1 的追加真伤继续读取本盒伤害结算后的累计。两项合成测试覆盖顺序、属性读取、非法选择无污染和 Replay。此修正独立于首次强化普攻两处 +1，后者仍未解决。
+
+ELA-D028 · Q-E009 更新验收口径。仅对帧1480和1544累计显示使用integerTolerance=1，原始读数及零容差差异保留，其他指标不变。相同状态天人只要求一条合法共同路径，无需唯一性证明。全局共同见证仍须同一路径覆盖全部可靠观测并回放至战斗结束。
+
+ELA-D029 · 普通盲盒一次AllDarkTeam.GetAliveOnly的DamageByAttackProperty任务，对应共享attack的全部目标后结算死亡。原生怪物死亡分裂通过TurnInsertAbility优先级MonsterDeathRattle插入，不能插在同盒两个目标之间。Profile盒攻击启用已有deferDefeat=true，不扩展共享Runtime。合成红测复现首目标死亡奖励使第二目标伤害提高，修复后两目标等伤且死亡事件均在第二笔盒伤后。是否延后至整个强化普攻终击仍未知，本次仅保证盒攻击内原子目标批次。
+
+ELA-D030 · Q-E010及150608原生描述确认全场致命后的中断与续射。实际已发弹射逐笔计数，只在完整100段、3盒及终击完成后消费一次强化层数。中断不清空剩余量，死亡分裂以现有reaction请求在行动结束后或空场waveEnd边界执行，额外回合从保留量继续。原生Phase02在Succession时以Shoot_LeftCount/Item_LeftCount重置本次TotalCount，续射分组重新按剩余段数/盒数向上取整。每自然回合首次中断按存续的友方来源正面限时状态延长一回合，永久状态不变，排除dot、breakEffect、debuff标记及敌方来源。当前模型的状态分类范围需继续录像验证。waveEnd反应召唤新敌时，清波状态须取消，避免保留的续射请求永久等待。
