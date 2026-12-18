@@ -35,7 +35,7 @@
         <section>
           <div class="toolbar">
             <h2>{t('techniques')}</h2>
-            <button onclick={() => model.select(model.scenario)}>{t('preset')}</button>
+            {#if scene.hasRecording}<button onclick={() => model.select(model.scenario, 'recorded')}>{t('preset')}</button>{/if}
             <button onclick={() => model.select(model.scenario, 'none')}>{t('noTechniques')}</button>
           </div>
           <p>{t('orderHelp')}</p>

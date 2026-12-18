@@ -20,12 +20,17 @@ it('checks all registered openings including the functional direct entry', () =>
       expect(member.rules).toBeDefined();
       actors.add(member.actor);
     }
-    const data = JSON.parse(readFileSync('scenarios/' + scene.id + '/operations.json', 'utf8'));
     const preset = openingPreset(scene.id);
-    expect(preset.techniques).toEqual(data.techniques.map(({actor,target}: {actor:string;target?:string}) =>
-      target ? {actor,target} : {actor}));
-    expect(preset.initiation).toEqual(data.entry.kind === 'entry' ? { kind:'entry' } :
-      { actor:data.entry.actor, kind:data.entry.kind === 'fieldBasic' ? 'attack' : 'technique' });
+    if (scene.hasRecording) {
+      const data = JSON.parse(readFileSync('scenarios/' + scene.id + '/operations.json', 'utf8'));
+      expect(preset.techniques).toEqual(data.techniques.map(({actor,target}: {actor:string;target?:string}) =>
+        target ? {actor,target} : {actor}));
+      expect(preset.initiation).toEqual(data.entry.kind === 'entry' ? { kind:'entry' } :
+        { actor:data.entry.actor, kind:data.entry.kind === 'fieldBasic' ? 'attack' : 'technique' });
+    } else {
+      expect(preset).toEqual(openingPreset(scene.id, 'none'));
+      expect(() => openingPreset(scene.id, 'recorded')).toThrow();
+    }
     for (const opening of [openingPreset(scene.id,'none'),preset]) {
       const battle = new BattleRuntime(createScenarioDefinition(scene.id, { opening, enemySteering:true }));
       expect(battle.advance().diagnostic).toBeUndefined();

@@ -63,7 +63,7 @@ const stageProfiles = () => mocTurbulenceProfiles(turbulence.aha, turbulence.par
 interface ScenarioRegistration {
   readonly info: { readonly id: string; readonly replayId: string; readonly label: string; readonly location: string };
   readonly players: () => readonly PlayerData[];
-  readonly opening: OpeningConfiguration;
+  readonly opening?: OpeningConfiguration;
   readonly defaultPreset: 'none' | 'recorded';
   readonly build: (opening: OpeningConfiguration) => BattleDefinition;
 }
@@ -111,10 +111,20 @@ const registry = [
     opening: { techniques: [], initiation: { kind: 'entry' } },
     build: elationScenario,
   },
+  {
+    info: { id: 'remembrance-black-echo-moc', replayId: 'moc-1037-5612-2-remembrance',
+      label: '遐蝶队伍 · 漆黑残响', location: '漆黑残响 · 12 层节点二 · 两波' },
+    players: () => remembrance.players, defaultPreset: 'none',
+    build: remembranceEchoScenario,
+  },
 ] as const satisfies readonly ScenarioRegistration[];
 
-export const battleScenarios = Object.freeze([Object.freeze(registry[0].info),
-  ...registry.slice(1).map(entry => Object.freeze(entry.info))] as const);
+function sceneInfo<T extends ScenarioRegistration>(entry: T) {
+  return Object.freeze({ ...entry.info, hasRecording: !!entry.opening });
+}
+
+export const battleScenarios = Object.freeze([sceneInfo(registry[0]),
+  ...registry.slice(1).map(sceneInfo)] as const);
 
 function registration(id: string) {
   const entry = registry.find(entry => entry.info.id === id);
@@ -126,10 +136,12 @@ export function scenarioTeam(id: string) {
   return openingCapabilities(profileRegistry, registration(id).players());
 }
 
-export function openingPreset(id: string, preset: 'recorded' | 'none' = 'recorded'): OpeningConfiguration {
-  const entry = registration(id);
+export function openingPreset(id: string, preset?: 'recorded' | 'none'): OpeningConfiguration {
+  const entry: ScenarioRegistration = registration(id);
+  preset ??= entry.opening ? 'recorded' : 'none';
   if (preset === 'none') return { techniques: [], initiation: { kind: 'entry' } };
   if (preset !== 'recorded') throw new Error('未知开战预设');
+  if (!entry.opening) throw new Error('此场景没有录像配置');
   return validateOpening(scenarioTeam(id), entry.opening);
 }
 
@@ -283,5 +295,18 @@ function remembranceParty() {
     const servant = servants[build.id];
     if (!servant) throw new Error(`场景缺少忆灵 ${build.id}`);
     return { slot: build.slot, build, servant };
+  });
+}
+
+function remembranceEchoScenario(input: OpeningConfiguration): BattleDefinition {
+  const id = 'remembrance-black-echo-moc';
+  const party = remembranceParty();
+  const { waves, turbulence } = acheronMoc;
+  return composeScenario(profileRegistry, {
+    id: registration(id).info.replayId,
+    version: 'remembrance-echo-1:' + inputFingerprint({ party, waves, turbulence }),
+    party, points: 3, pointLimit: 5, enemyCapacity: 5,
+    ...configured(id, input),
+    ...seasonStage('acheron-moc'),
   });
 }

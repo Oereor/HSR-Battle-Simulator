@@ -22,7 +22,7 @@ export class OpeningController {
     catch (e) { return String(e); }
   });
 
-  select(id: string, preset: 'none' | 'recorded' = 'recorded') {
+  select(id: string, preset?: 'none' | 'recorded') {
     this.draft = openingPreset(id, preset);
     if (this.scenario !== id) this.enemySteering = false;
     this.scenario = id;
