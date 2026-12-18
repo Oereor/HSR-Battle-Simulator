@@ -15,7 +15,7 @@
       "victory": true,
       "nodeCyclesSpent": 0
     },
-    "humanReviewItems": 10,
+    "humanReviewItems": 11,
     "followupIndependentReadings": 22,
     "continuationReadingsUnaligned": 1,
     "continuationIndependentReadings": 9,
@@ -154,5 +154,20 @@
     "properties": 7,
     "exploration": 7,
     "uiChunkWarning": true
+  },
+  "waveOneAggregateAcceptance": {
+    "checkpoint": "search-wave-one-aggregate.json",
+    "status": "passedMaintainerAggregateScope",
+    "inputs": 449,
+    "damageAt0124": 2299713,
+    "distributionAt0125": "qualitatively similar, no calibrated exact ratios from video",
+    "allFourKilledByOneSparxieElation": true,
+    "completeWitness": false,
+    "remainingLimitations": [
+      "Pearl total differs from791561",
+      "Video4174867 cumulative scope unaligned",
+      "Per-shot targets are legal hypotheses"
+    ],
+    "next": "continue second wave from saved replay"
   }
 }

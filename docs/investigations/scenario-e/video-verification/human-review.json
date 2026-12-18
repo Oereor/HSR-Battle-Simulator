@@ -199,5 +199,19 @@
       "resolve celestial deathrattles",
       "extra turn resumes remaining shots and boxes"
     ]
+  },
+  {
+    "id": "Q-E011",
+    "time": "01:24–阿哈时刻内火花欢愉技",
+    "wave": 1,
+    "source": "维护者主动调整验收口径",
+    "answer": "银狼强化普攻弹射段数过多，不要求精确找到每段目标。尝试对齐1:24总伤害和1:25四名天人的韧性、血量大致分布，类似即可。第一波口径对齐到阿哈时刻内火花欢愉技可以一次性击杀四名天人即可。",
+    "acceptance": {
+      "perShotTargetsRequired": false,
+      "damageAt0124": true,
+      "distributionAt0125": "qualitative similarity in HP and toughness across four envoys",
+      "waveOneEndpoint": "Sparxie elation skill within Aha Instant kills all four remaining envoys",
+      "scope": "第一波阶段验收，保留原始观测与后续全局共同见证要求，不声称逐击精确复原"
+    }
   }
 ]
