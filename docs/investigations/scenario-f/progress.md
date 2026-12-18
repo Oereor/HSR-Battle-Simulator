@@ -1,2 +1,3 @@
 # 进度
 06f04f5 起步。63df51e 已暂停 E，449 输入复验通过。
+F1.1 提取 remembranceParty、seasonStage，保留旧版本。headless 与 invariants、acheron-moc、composable-runtime 11 项通过。

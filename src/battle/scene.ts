@@ -145,21 +145,28 @@ function configured(id: string, input: OpeningConfiguration, scenarioKey = id) {
 
 function seasonScenario(id: 'break-moc' | 'acheron-moc', input: OpeningConfiguration): BattleDefinition {
   const fixture = id === 'break-moc' ? breakMoc : acheronMoc;
+  const party = fixture.players.map(build => ({ slot: build.slot, build: build as PlayerData }));
+  return composeScenario(profileRegistry, {
+    id: fixture.version, version: (id === 'break-moc' ? 'break-3:' : 'acheron-3:') + inputFingerprint(fixture),
+    party, points: 3, pointLimit: 5, enemyCapacity: 5,
+    ...configured(id, input),
+    ...seasonStage(id),
+  });
+}
+
+function seasonStage(id: 'break-moc' | 'acheron-moc') {
+  const fixture = id === 'break-moc' ? breakMoc : acheronMoc;
   const waves = structuredClone(fixture.waves) as { enemies: EnemyData[]; summons: EnemyData[] }[];
   const [first, second] = waves;
   if (!first || !second || waves.length !== 2) throw new Error('漆黑残响波次不匹配');
   const start = (id === 'break-moc' ? breakFirstWave : acheronFirstWave)(first.enemies, first.summons);
   const boss = (id === 'break-moc' ? blackSamWave : hearseWave)(second.enemies, second.summons);
   const field = createBreakTurbulence(fixture.turbulence, waves.flatMap(w => [...w.enemies, ...w.summons]));
-  const party = fixture.players.map(build => ({ slot: build.slot, build: build as PlayerData }));
-  return composeScenario(profileRegistry, {
-    id: fixture.version, version: (id === 'break-moc' ? 'break-3:' : 'acheron-3:') + inputFingerprint(fixture),
-    party, points: 3, pointLimit: 5, enemyCapacity: 5,
-    ...configured(id, input),
+  return {
     enemies: start.entities, enemyProfiles: [...start.profiles, ...boss.profiles, field.profile],
     fieldListeners: field.listeners, fieldOpening: field.opening,
     nextWaves: [{ entities: boss.entities, opening: boss.opening }],
-  });
+  };
 }
 
 function elationScenario(input: OpeningConfiguration): BattleDefinition {
@@ -231,13 +238,9 @@ export function waveOneProvenance(): Readonly<Record<string, unknown>> {
 }
 
 function remembranceScenario(input: OpeningConfiguration): BattleDefinition {
-  const { players, servants, waves, provenance } = remembrance;
+  const { waves, provenance } = remembrance;
   if (waves[0].fixture !== data.version) throw new Error('记忆队第一波锁定数据版本不一致');
-  const party = players.map(build => {
-    const servant = servants[build.id];
-    if (!servant) throw new Error(`场景缺少忆灵 ${build.id}`);
-    return { slot: build.slot, build, servant };
-  });
+  const party = remembranceParty();
   const boss = waves[1].enemies[0];
   const sprout = waves[1].summons[0];
   if (!boss || !sprout) throw new Error('场景缺少亚婆离或狂兽的胚芽');
@@ -272,4 +275,13 @@ export function definitionForReplay(replay: import('./runtime.js').BattleReplay)
   if (!scenarioKey || !opening || typeof enemySteering !== 'boolean') throw new Error('回放缺少场景或开战配置');
   if (scenarioKey === 'wave-one' && !enemySteering) return createWaveOneDefinition({ opening });
   return createScenarioDefinition(scenarioKey, { opening, enemySteering });
+}
+
+function remembranceParty() {
+  const { players, servants } = remembrance;
+  return players.map(build => {
+    const servant = servants[build.id];
+    if (!servant) throw new Error(`场景缺少忆灵 ${build.id}`);
+    return { slot: build.slot, build, servant };
+  });
 }
