@@ -182,6 +182,13 @@ it('heals boss HP and counts both sprouts’ fixed damage against the shield in 
   const before = runtime.inspectEntity(fallen.id);
   const healPoints = projectSimulationPoints(runtime).filter(({ anchor }) => anchor.boundary === 'heal' && anchor.target === fallen.id);
   expect(healPoints.length).toBeGreaterThan(0);
+  const events = runtime.history().filter(e => e.kind === 'event').map(e => e.detail as Fact);
+  for (const source of ['sprout:1', 'sprout:2']) {
+    const feedback = events.findIndex(e => e.actor === source && e.kind === 'modifierAdded' && String(e.modifier).includes('/sprout-feedback/'));
+    const healing = events.findIndex(e => e.actor === source && e.target === fallen.id && e.hp?.kind === 'healing');
+    expect(feedback).toBeGreaterThanOrEqual(0);
+    expect(healing).toBeGreaterThan(feedback);
+  }
   for (const { metrics } of healPoints) {
     expect(metrics.find(({ metric }) => metric === 'healing')?.value).toBeCloseTo(fallen.hp * 0.02);
   }

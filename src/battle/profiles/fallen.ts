@@ -131,9 +131,10 @@ function sproutSkills(boss: EnemyData, sprout: EnemyData): readonly Skill[] {
       if (!recipient?.hp) return [];
       const prior = findModifier(view, actor, 'sprout-feedback', boss.id);
       const stacks = Math.min((prior?.stacks ?? 0) + 1, param(heal, 3));
-      return [cycle(actor, true), { kind: 'heal', source: actor, target: boss.id, amount: recipient.maxHp * param(heal, 0) },
+      return [cycle(actor, true),
         buff(view, actor, 'sprout-feedback', heal.name ?? '前馈控制操纵', boss.id,
-          [], { stacks, values: { damageBoost: stacks * param(heal, 1) }, lifetime: duration(view, boss.id, param(heal, 2)) })];
+          [], { stacks, values: { damageBoost: stacks * param(heal, 1) }, lifetime: duration(view, boss.id, param(heal, 2)) }),
+        { kind: 'heal', source: actor, target: boss.id, amount: recipient.maxHp * param(heal, 0) }];
     } },
     { id: 'bite', name: bite.name ?? '拔芽击仔', category: 'skill', legal: view => victims(view).length > 0,
     enemyAi: (view, actor) => nextAttack(view, actor) || !entity(view, boss.id)?.hp, plan: (view, actor) => {
