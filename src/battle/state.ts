@@ -475,8 +475,13 @@ export class BattleState {
       if (!Number.isFinite(speed) || speed <= 0) throw new Error(`Invalid speed for ${id}`);
       speeds.set(id, speed);
       const ratio = state.timelineSeeds.get(id);
-      if (ratio !== undefined) state.timeline.add(id, ratio, speed);
+      if (ratio !== undefined) state.timeline.add(id, ratio, speed, true, entity.definition.actionFollower);
       else if (required !== undefined && state.timeline.gauge(id) === undefined) state.timeline.add(id, 1, speed);
+    }
+    // A follower can precede its owner in the formation, including on phase entry.
+    for (const [id, unit] of state.entities) {
+      if (unit.definition.natural === false && alive(state, id) && state.timeline.isFollower(id))
+        speeds.set(id, frame.read({ entity: id, stat: 'spd', view: 'effective' }));
     }
     state.timelineSeeds.clear();
     state.timeline.reconcile(speeds);
@@ -727,7 +732,8 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
         entityAt(state, entity);
         const ratio = state.timelineSeeds.get(entity);
         if (ratio !== undefined && alive(state, entity)) {
-          state.timeline.add(entity, ratio, panel(state).read({ entity, stat: 'spd', view: 'effective' }));
+          state.timeline.add(entity, ratio, panel(state).read({ entity, stat: 'spd', view: 'effective' }),
+            true, entityAt(state, entity).definition.actionFollower);
           state.timelineSeeds.delete(entity);
         }
       }

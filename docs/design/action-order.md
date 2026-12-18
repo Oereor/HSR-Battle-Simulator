@@ -150,3 +150,7 @@ Headless 的连续推进返回行动后窗口，提供窗口 ID、行动 ID、�
 新实体生成的自然行动槽位保留其行动身份和初始行动值。之后的行动提前是独立时间轴操作。当该调整使多个槽位到达相同 AV 时，时间轴可以保留由调整批次建立的行动偏序。存在这种关系时，相同 AV 不等于平局。若两个单位都直接以零 AG 初始化且没有已知排序操作，则仍是真正平局，可能需要用户选择。
 
 不能仅因最终行动值相同，就把配置中的生成后调整替换成零 AG 种子。也不能把每个零 AG 种子都解释为行动提前。生成事件、后续调整事件和形成的行动偏序都是可观察语义。
+
+## 同步行动槽
+
+On phase entry and alternating owner slots, Timeline creates a distinct one-shot follower with the same exact due time and an owner-before-follower edge. The follower uses the owner's scheduling speed, without modifying panel stats. Armor delays and weakness breaks publish separate action IDs in one batch. At owner start the due follower detaches and stays at zero. The new owner slot cannot carry it away. Later advances precede pending zero slots. Hearse uses natural selection for skills 1 and 4 and retains inserted continuations 2 and 3. This implements the maintained encounter cadence, without generalizing to consecutive or nested links.

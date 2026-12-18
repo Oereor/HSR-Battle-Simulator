@@ -80,3 +80,15 @@
 
 - The earlier AS-006 interpretation that Hearse was simply generated after Nikadory's turn ended was incorrect. The maintainer clarified that the linked Hearse action is pre-generated alongside a qualifying Nikadory action, at the same AV, ordered immediately after Nikadory. Hearse's AV never changes. Netherwing's later advance batch orders its action before all the already-zero slots, including Nikadory and Hearse.
 - This changes the defect classification from an uncertain link-order question to a confirmed missing linked action slot in the profile model. `Timeline` is currently keyed by entity and supports only one slot per entity. The implementation design and tests remain outstanding. No fresh code test or full CI was run after this clarification.
+
+## AS-006 revalidation
+
+D uses acheron-6 and F uses remembrance-echo-5. The accepted F v4 archive stays intact. The ignored .video-evidence/action-scheduling-audit/F-AS006-v5.json replays all 79 decisions through matching actor, window kind and option sets. Batches 49 and 54 move natural:30 and natural:31 together by 1000 and 2500 AG. After Nikadory starts, batch 64 advances only netherwing:7. Turn 27 starts with natural:46 before Hearse. Inspector stops at tick 28270, revision 3100, trace 9591, window:4378 (continue/end). E remains paused.
+
+D functional victory passes, but the observed search diverges at frame 12990 (347533 recorded). After operation 110 Lingsha advances Fuyuan during Nikadory's turn. Fuyuan now acts before conquest spawns. The historical witness hits the spawned units. Verify whether the footage shows Fuyuan before or after Hearse and whether its action-bar slot is already at zero during the second attack. Preserve all strict assertions pending evidence.
+
+Typecheck, lint, architecture and D/F functional verification passed. Full pnpm test results follow.
+
+- FAIL  |headless| tests/integration/acheron-moc.test.ts > resumes a bounded observed frontier, replays the two-wave witness and rejects tampering
+- Test Files  1 failed | 73 passed (74)
+- Tests  1 failed | 684 passed (685)

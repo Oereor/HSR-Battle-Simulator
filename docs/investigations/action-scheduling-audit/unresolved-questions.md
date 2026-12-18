@@ -11,8 +11,6 @@ The maintainer confirmed that a Tribbie Profile is out of scope. No additional R
 
 Static configuration and this Runtime audit cannot distinguish Tribbie request callback timing from action-bar rendering delay. Keep OBS-AS-002 as an unresolved game-mechanism observation. The smallest discriminating experiment is a continuous recording that includes Demiurge's turn entry, the first skill-choice frame, and the first appearance of the Tribbie portrait, with no intervening UI refresh. Do not infer global priority from the outcome.
 
-## AS-006 — generic linked timeline representation
+## AS-006 D evidence
 
-The maintainer clarified the required encounter semantics. A qualifying Nikadory action and its distinct Hearse action are pre-generated together at the same AV, with Nikadory ordered first and Hearse second. Hearse's AV does not change. When Netherwing is subsequently advanced to zero AV, that later adjustment batch moves its action before all units already at zero, including both members of the linked sequence. Treat this as the confirmed behavior to preserve.
-
-The unresolved implementation question is how to represent two distinct action identities at a shared AV when `Timeline.slots` is keyed by entity and permits only one slot per entity. Investigate a generic slot identity plus actor/entity reference, or another minimal generic relation representation, while preserving `advanceBatch` cross-batch precedence, candidate generation, action preview, and replay determinism. No further real-game experiment is required to decide the ordering described above. Do not add Hearse/Nikadory IDs to Runtime scheduling or mutate Hearse AV to simulate the relation.
+D functional victory passes, but the observed search diverges at frame 12990 (347533 recorded). After operation 110 Lingsha advances Fuyuan during Nikadory's turn. Fuyuan now acts before conquest spawns. The historical witness hits the spawned units. Verify whether the footage shows Fuyuan before or after Hearse and whether its action-bar slot is already at zero during the second attack. Preserve all strict assertions pending evidence.

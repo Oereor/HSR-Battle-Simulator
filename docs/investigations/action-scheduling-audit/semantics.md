@@ -39,3 +39,9 @@ Action-slot initialization, a later action-delay adjustment, and direct action-d
 Castorice evidence is an ordered `CreateServant` followed by `ModifyActionDelay(-1)` in the locked ability data. The simulator's existing `spawn` and `advanceBatch` path models this without new scheduler state. A directly seeded zero-AG unit has no such implied relation. Direct `SetActionDelay(0)` and Evernight's zero-ratio summon are not generalized from Castorice's sequence.
 
 Maintainer observation AS-005 reports the Longnight and Netherwing natural slots both at zero after two summon/advance batches, where Netherwing should be selected first by the existing cross-batch relation. The supplied position lists `avTie` candidates `natural:27` and `natural:28`. Because the exact 44-input file was not found on disk and has not yet been replayed after the fix, this observational report is recorded separately from verified simulator behavior.
+
+## AS-006 implementation
+
+On phase entry and alternating owner slots, Timeline creates a distinct one-shot follower with the same exact due time and an owner-before-follower edge. The follower uses the owner's scheduling speed, without modifying panel stats. Armor delays and weakness breaks publish separate action IDs in one batch. At owner start the due follower detaches and stays at zero. The new owner slot cannot carry it away. Later advances precede pending zero slots. Hearse uses natural selection for skills 1 and 4 and retains inserted continuations 2 and 3. This implements the maintained encounter cadence, without generalizing to consecutive or nested links.
+
+See handoff.md for D strict verification and F recovery.

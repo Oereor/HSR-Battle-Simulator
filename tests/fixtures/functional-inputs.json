@@ -763,8 +763,8 @@
       "ultimate"
     ],
     "continue",
-    "natural:61",
-    "natural:60",
+    "natural:63",
+    "natural:62",
     "enhancedBasic",
     "nikadory",
     [
@@ -786,8 +786,6 @@
     "acheron",
     "skill",
     "nikadory",
-    "enhancedBasic",
-    "nikadory",
     [
       "acheron",
       "ultimate"
@@ -795,6 +793,8 @@
     "continue",
     "nikadory",
     "nikadory",
+    "nikadory",
+    "enhancedBasic",
     "nikadory",
     [
       "mortenax-blade",
@@ -815,6 +815,7 @@
       "acheron",
       "ultimate"
     ],
+    "continue",
     [
       "mortenax-blade",
       "enhancedUltimate"
@@ -830,8 +831,6 @@
     "skill",
     "acheron",
     "skill",
-    "skill",
-    "nikadory",
     [
       "acheron",
       "ultimate"
@@ -840,15 +839,15 @@
     "nikadory",
     "nikadory",
     "nikadory",
-    "skill",
-    "acheron",
-    "basic",
-    "nikadory",
     [
       "mortenax-blade",
-      "ultimate"
+      "enhancedUltimate"
     ],
-    "continue"
+    "continue",
+    "skill",
+    "nikadory",
+    "enhancedBasic",
+    "nikadory"
   ],
   "remembrance-black-echo-moc": [
     "skill",

@@ -63,6 +63,9 @@
 - Netherwing's subsequent action-advance batch makes its action the first among all zero-AV slots, ahead of both members of the already-generated Nikadory/Hearse sequence. The current `turnEnded` insertion model loses this linked slot and incorrectly starts Hearse before Netherwing.
 - Updated AS-006 from investigating to confirmed defect. Remaining implementation work is generic Timeline support for multiple distinct action slots at the same AV while preserving batch order. No code change has been made yet.
 
-## Next
 
-Regenerate the two invalid legacy scenario paths under current legal windows, install/enable the configured Playwright browser in the normal development environment, then rerun full CI and six-scenario Replay checks. Do not modify Scenario E/F paused manual acceptance state.
+## AS-006 implementation
+
+On phase entry and alternating owner slots, Timeline creates a distinct one-shot follower with the same exact due time and an owner-before-follower edge. The follower uses the owner's scheduling speed, without modifying panel stats. Armor delays and weakness breaks publish separate action IDs in one batch. At owner start the due follower detaches and stays at zero. The new owner slot cannot carry it away. Later advances precede pending zero slots. Hearse uses natural selection for skills 1 and 4 and retains inserted continuations 2 and 3. This implements the maintained encounter cadence, without generalizing to consecutive or nested links.
+
+See handoff.md for D strict verification and F recovery.

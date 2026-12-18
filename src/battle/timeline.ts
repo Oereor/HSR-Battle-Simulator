@@ -48,6 +48,10 @@ interface Slot {
   readonly speed: Fraction;
   readonly effectiveSpeed: number;
   readonly eligible: boolean;
+  readonly follow?: { readonly entity: string; readonly interval: number };
+  readonly ordinal: number;
+  readonly ownerAction?: string;
+  readonly oneShot?: boolean;
 }
 
 /** Mutable only inside a BattleState transaction. Public projections contain plain data. */
@@ -85,11 +89,29 @@ export class Timeline {
     return slot && asNumber(this.remaining(slot));
   }
 
-  add(entity: string, ratio: number, effectiveSpeed: number, eligible = true): void {
+  add(entity: string, ratio: number, effectiveSpeed: number, eligible = true, follow?: Slot['follow'], ordinal = 0): void {
     if (!Number.isFinite(effectiveSpeed) || effectiveSpeed <= 0 || ratio < 0) throw new Error('Invalid natural action seed');
     const speed = decimal(effectiveSpeed);
     const due = add(this.clock, divide(multiply(full, decimal(ratio)), speed));
-    this.slots.set(entity, { id: 'natural:' + ++this.serial, entity, due, speed, effectiveSpeed, eligible });
+    if (follow && (!Number.isSafeInteger(follow.interval) || follow.interval < 2 || follow.entity === entity))
+      throw new Error('Invalid alternating action link');
+    if (follow && ordinal === 0 && this.isFollower(follow.entity)) this.slots.delete(follow.entity);
+    this.slots.set(entity, { id: 'natural:' + ++this.serial, entity, due, speed, effectiveSpeed, eligible,
+      ordinal, ...(follow ? { follow } : {}) });
+    if (follow && ordinal % follow.interval === 0) this.link(entity, follow.entity);
+  }
+
+  isFollower(entity: string): boolean {
+    return !!this.slots.get(entity)?.oneShot;
+  }
+
+  link(owner: string, follower: string): void {
+    const source = this.slots.get(owner);
+    if (!source || source.oneShot || this.slots.has(follower)) throw new Error('Invalid timeline link');
+    const id = 'natural:' + ++this.serial;
+    this.slots.set(follower, { id, entity: follower, due: source.due, speed: source.speed,
+      effectiveSpeed: source.effectiveSpeed, eligible: source.eligible, ordinal: 0, oneShot: true, ownerAction: source.id });
+    this.relations = [...this.relations, { before: source.id, after: id }];
   }
 
   reconcile(speeds: ReadonlyMap<string, number>): void {
@@ -99,26 +121,45 @@ export class Timeline {
       if (effectiveSpeed === undefined) {
         this.slots.delete(entity);
         changed = true;
-      } else if (effectiveSpeed !== slot.effectiveSpeed) {
+      } else if (!slot.oneShot && effectiveSpeed !== slot.effectiveSpeed) {
         const speed = decimal(effectiveSpeed);
         this.slots.set(entity, { ...slot, speed, effectiveSpeed, due: add(this.clock, divide(this.remaining(slot), speed)) });
         changed = true;
       }
     }
-    if (changed) this.retainTies();
+    if (changed) {
+      for (const [entity, slot] of this.slots) {
+        if (!slot.ownerAction) continue;
+        const source = [...this.slots.values()].find(s => s.id === slot.ownerAction);
+        if (!source) this.slots.delete(entity);
+        else this.slots.set(entity, { ...slot, due: source.due, speed: source.speed, effectiveSpeed: source.effectiveSpeed });
+      }
+      this.retainTies();
+    }
   }
 
   begin(entity: string): string {
     const slot = this.slots.get(entity);
     if (!slot || compare(slot.due, this.clock) !== 0 || !slot.eligible) throw new Error('Natural action is not ready');
-    this.add(entity, 1, slot.effectiveSpeed, false);
+    // The due follower survives its owner's start, detached from the next turn.
+    for (const [key, child] of this.slots) {
+      if (child.ownerAction !== slot.id) continue;
+      const detached = { ...child };
+      delete detached.ownerAction;
+      this.slots.set(key, detached);
+    }
+    if (slot.oneShot) this.slots.delete(entity);
+    else this.add(entity, 1, slot.effectiveSpeed, false, slot.follow, slot.ordinal + 1);
     this.retainTies();
     return slot.id;
   }
 
   unlock(entity: string): void {
     const slot = this.slots.get(entity);
-    if (slot && !slot.eligible) this.slots.set(entity, { ...slot, eligible: true });
+    if (!slot || slot.eligible) return;
+    this.slots.set(entity, { ...slot, eligible: true });
+    for (const [key, child] of this.slots)
+      if (child.ownerAction === slot.id) this.slots.set(key, { ...child, eligible: true });
   }
 
   resetForWave(entities: ReadonlySet<string>): void {
@@ -211,14 +252,21 @@ export class Timeline {
       if (targets.has(entity)) throw new Error('Duplicate action adjustment target: ' + entity);
       targets.add(entity);
       const slot = before.get(entity);
-      if (!slot || !living(entity) || !slot.eligible && effect.kind !== 'breakDelay' && effect.kind !== 'thawAdvance') continue;
+      if (!slot || slot.oneShot || !living(entity) || !slot.eligible && effect.kind !== 'breakDelay' && effect.kind !== 'thawAdvance') continue;
       const gauge = this.remaining(slot);
       const raw = subtract(gauge, adjustment);
       const next = raw.n < 0n ? zero : raw;
       const due = add(this.clock, divide(next, slot.speed));
       this.slots.set(entity, { ...slot, due });
       if (effect.kind !== 'breakDelay' && ratio > 0) touched.add(slot.id);
-      applied.push({ entity, action: slot.id, amount: asNumber(subtract(next, gauge)) });
+      const amount = asNumber(subtract(next, gauge));
+      applied.push({ entity, action: slot.id, amount });
+      for (const child of before.values()) {
+        if (child.ownerAction !== slot.id || !living(child.entity)) continue;
+        this.slots.set(child.entity, { ...child, due });
+        if (touched.has(slot.id)) touched.add(child.id);
+        applied.push({ entity: child.entity, action: child.id, amount });
+      }
     }
     const previousById = new Map([...before.values()].map((slot) => [slot.id, slot]));
     const previouslyOrdered = (a: string, b: string) => previous.some(({ before, after }) => before === a && after === b);
@@ -228,6 +276,10 @@ export class Timeline {
       const edges = new Map(group.map(({ id }) => [id, new Set<string>()]));
       for (const a of group) for (const b of group) {
         if (a === b) continue;
+        if (a.ownerAction === b.id || b.ownerAction === a.id) {
+          if (b.ownerAction === a.id) edges.get(a.id)!.add(b.id);
+          continue;
+        }
         const explicit = declared.some(({ before, after }) => before === a.entity && after === b.entity);
         const inverse = declared.some(({ before, after }) => before === b.entity && after === a.entity);
         if ((explicit || inverse) && touched.has(a.id) && touched.has(b.id)) {

@@ -106,6 +106,53 @@ describe('精确自然时间轴', () => {
     expect(next(timeline)).toEqual(['a']);
   });
 
+  it('链接槽跟随变速，隔轮重建，不继承已消费的行动身份', () => {
+    const t = new Timeline();
+    t.add('owner', 1, 100, true, { entity: 'child', interval: 2 });
+    const speeds = new Map([['owner', 200], ['child', 50]]);
+    t.reconcile(speeds);
+    const pair = t.project()[0]!;
+    expect(pair.remainingAV).toBe(50);
+    expect(pair.actions.map(a => a.entity)).toEqual(['owner', 'child']);
+    const removed = t.clone();
+    removed.reconcile(new Map([['child', 50]]));
+    expect(removed.project()).toEqual([]);
+    t.move(t.next().at);
+    expect(t.begin('owner')).toBe(pair.actions[0]!.id);
+    t.unlock('owner');
+    expect(next(t)).toEqual(['child']);
+    expect(t.begin('child')).toBe(pair.actions[1]!.id);
+    expect(t.project()[0]!.actions.map(a => a.entity)).toEqual(['owner']);
+    t.move(t.next().at);
+    t.begin('owner');
+    t.unlock('owner');
+    expect(next(t)).toEqual(['owner']);
+    expect(t.project()[0]!.actions.map(a => a.entity)).toEqual(['owner', 'child']);
+    expect(t.project()[0]!.actions[1]!.id).not.toBe(pair.actions[1]!.id);
+  });
+
+  it('链接行动共享 AV 和推条批次，保留锚点先于链接行动的顺序', () => {
+    const timeline = new Timeline();
+    timeline.add('nikadory', 0.5, 158.4);
+    timeline.link('nikadory', 'hearse');
+    expect(timeline.gauge('hearse')).toBeCloseTo(timeline.gauge('nikadory')!);
+    const before = timeline.project().flatMap(group => group.actions);
+    expect(before.map(({ entity }) => entity)).toEqual(['nikadory', 'hearse']);
+
+    const adjusted = pull(timeline, { nikadory: 0.5 });
+    expect(adjusted.map(({ entity }) => entity)).toEqual(['nikadory', 'hearse']);
+    expect(timeline.gauge('nikadory')).toBe(0);
+    expect(timeline.gauge('hearse')).toBe(0);
+    expect(next(timeline)).toEqual(['nikadory']);
+
+    timeline.add('netherwing', 1, 100);
+    pull(timeline, { netherwing: 1 });
+    const group = timeline.project()[0]!;
+    expect(group.actions.map(({ entity }) => entity)).toEqual(['netherwing', 'nikadory', 'hearse']);
+    expect(group.candidates.map(id => group.actions.find(action => action.id === id)?.entity)).toEqual(['netherwing']);
+    expect(group.relations).toContainEqual({ before: group.actions[1]!.id, after: group.actions[2]!.id });
+  });
+
   it('在精确平局中仅暴露无前驱候选，声明式约束可以逆转原顺位', () => {
     const timeline = new Timeline();
     timeline.add('a', 0.5, 100);

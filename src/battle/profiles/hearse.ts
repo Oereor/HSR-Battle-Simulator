@@ -125,9 +125,12 @@ export function hearseWave(enemies: readonly EnemyData[], summons: readonly Enem
   }
   const controller: EntityProfile = {
     id: boss,
+    autoSelectSkill: true,
     skills: [1, 2, 4, 3].map((n): Skill => {
       const script = row(main, n);
-      return { id: String(script.id), name: script.name, insertOnly: true, category: 'skill',
+      return { id: String(script.id), name: script.name, category: 'skill',
+        insertOnly: n === 2 || n === 3,
+        legal: v => n === 2 || n === 3 || n === (phase(v) === 2 && counter(v, boss, 'linked-turns') % 4 === 3 ? 4 : 1),
         plan(v) {
           if (n === 1) return [...bind(v), ...(phase(v) === 2 ? [command(2)] : [])];
           if (n === 2) return spirits(v).flatMap(unit => {
@@ -220,12 +223,11 @@ export function hearseWave(enemies: readonly EnemyData[], summons: readonly Enem
   const linked: Listener = { kind: 'turnEnded', run(e, v) {
     if (e.actor !== warrior || !entity(v, boss)?.hp) return [];
     const turns = counter(v, boss, 'linked-turns') + 1;
-    const commands = turns % 2 === 1 ? [command(phase(v) === 2 && turns % 4 === 3 ? 4 : 1)] : [];
     const delay = counter(v, warrior, 'chargingAction') ? charging.delayRatio ?? 1 : 1;
     const cost: Effect[] = delay === 1 ? [] : [{
       kind: 'advanceBatch', targets: [{ entity: warrior, ratio: 1 - delay }],
     }];
-    return [...cost, set(boss, 'linked-turns', turns), ...commands];
+    return [...cost, set(boss, 'linked-turns', turns)];
   } };
   const fighter: EntityProfile = {
     id: warrior, autoSelectSkill: true, behaviors: [armorBehavior(armor)],
@@ -259,7 +261,7 @@ export function hearseWave(enemies: readonly EnemyData[], summons: readonly Enem
     entities: [
       { ...enemyDefinition(main, 3), natural: false, selectable: false, occupiesFormation: false,
         phaseHp: main.phases.slice(1).map(p => p.hp) },
-      { ...enemyDefinition(titan, 3), hpOwner: boss, phaseEntryAgRatio: 0 },
+      { ...enemyDefinition(titan, 3), hpOwner: boss, phaseEntryAgRatio: 0, actionFollower: { entity: boss, interval: 2 } },
     ],
     profiles: [controller, fighter, spirit], opening: [] as Step[],
   };

@@ -21,13 +21,8 @@
 
 Castorice's upstream ability creates the servant and subsequently applies `ModifyActionDelay(-1)` in the same ordered OnStart chain. Model these as spawn with the ordinary initial action seed followed by the existing generic `advanceBatch` ratio 1. This preserves an adjustment event and the timeline's normal batch ordering semantics. Do not alter `Character_ChainSkill` priority or tie behavior. Evernight's explicit zero-ratio spawn and direct `SetActionDelay(0)` behavior are recorded separately and are not changed without evidence that they represent a later adjustment whose semantic identity is currently lost.
 
-## AS-006
+## AS-006 implementation
 
-Confirmed source and maintainer facts: Hearse and Nikadory are separate entities. On a qualifying Nikadory action generation, the linked Hearse action is already in the action sequence at the same AV, immediately after Nikadory. Hearse itself receives no AV adjustment. A later advance batch that brings Netherwing to zero AV orders Netherwing before the units already at zero, including both linked actions. The current profile instead creates Hearse's action as a `turnEnded` action-end request. This is a confirmed profile-model defect. Preserve distinct action identities and encode the ordering generically. Remaining design work is to extend Timeline's slot identity beyond its current one-slot-per-entity map without changing the established cross-batch adjustment behavior.
+On phase entry and alternating owner slots, Timeline creates a distinct one-shot follower with the same exact due time and an owner-before-follower edge. The follower uses the owner's scheduling speed, without modifying panel stats. Armor delays and weakness breaks publish separate action IDs in one batch. At owner start the due follower detaches and stays at zero. The new owner slot cannot carry it away. Later advances precede pending zero slots. Hearse uses natural selection for skills 1 and 4 and retains inserted continuations 2 and 3. This implements the maintained encounter cadence, without generalizing to consecutive or nested links.
 
-The accepted F input file is preserved byte-for-byte, outside Git, at `.video-evidence/action-scheduling-audit/F-user-accepted-79-inputs.json`.
-
-## Pending verification
-
-- OBS-AS-002 cannot be reproduced without a Tribbie Profile, which is explicitly out of scope. Preserve the upstream callback and display uncertainty documented in `unresolved-questions.md`.
-- The legacy unversioned `functional-inputs.json` path for `remembrance-moc` diverges at its seventh input after the corrected legal window flow. Rebuild a versioned route before treating that fixture as a current-rule invariant. Do not reinterpret the mismatch as evidence against the guard fix.
+See handoff.md for D strict verification and F recovery.

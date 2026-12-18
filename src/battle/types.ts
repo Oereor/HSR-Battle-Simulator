@@ -21,6 +21,8 @@ export interface EntityDefinition {
   /** A selectable damage receiver whose HP belongs to another entity. */
   readonly hpOwner?: string;
   readonly phaseEntryAgRatio?: number;
+  /** One-shot follower on the first owner slot and every interval thereafter, per phase. */
+  readonly actionFollower?: { readonly entity: string; readonly interval: number };
   readonly phaseHp?: readonly number[];
   readonly id: string;
   readonly name: string;

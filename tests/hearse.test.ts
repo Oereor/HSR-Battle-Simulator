@@ -31,7 +31,7 @@ it('keeps one HP pool while tracing each cause and discards overkill on phase en
   expect(events.filter(e => e.hp?.kind === 'synchronization').map(e => e.target)).toEqual(['hearse','nikadory']);
   s.commit('enter', (d, emit) => enterPhase(d, 'hearse', emit));
   for (const id of ['hearse', 'nikadory']) expect(entityAt(s.current(), id)).toMatchObject({ hp, phase: 2 });
-  expect(s.current().timeline.project()[0]).toMatchObject({ remainingAV: 0, actions: [{ entity: 'nikadory' }] });
+  expect(s.current().timeline.project()[0]).toMatchObject({ remainingAV: 0, actions: [{ entity: 'nikadory' }, { entity: 'hearse' }] });
   expect(() => new BattleState({ ...fixture, entities: fixture.entities.map(d => d.hpOwner ?
     { ...d, stats: { ...d.stats, hp: stat(1) } } : d) })).toThrow('Invalid shared HP');
 });
@@ -99,4 +99,36 @@ it('蓄力群攻击倒角色后只向仍存活的受击者授予荣耀', () => {
   expect(s.diagnostic).toBeUndefined();
   expect(s.entities.find(e => e.definition.id === 'unit4')?.hp).toBe(0);
   expect(s.modifiers.filter(m => m.name === '荣耀').map(m => m.holder).sort()).toEqual(['unit1','unit2','unit3']);
+});
+
+it('shares delay batches and releases the pending follower from the next owner cycle', () => {
+  const state = new BattleState(fixture);
+  const timeline = () => state.current().timeline;
+  const initial = timeline().project()[0]!;
+  expect(initial.actions.map(a => a.entity)).toEqual(['nikadory', 'hearse']);
+  const ids = initial.actions.map(a => a.id);
+  expect(initial.candidates).toEqual([ids[0]]);
+  for (const effect of [
+    { kind: 'advanceBatch', targets: [{ entity: 'nikadory', ratio: -0.1 }] },
+    { kind: 'breakDelay', reason: 'base', targets: [{ entity: 'nikadory', ratio: -0.25 }] },
+  ] as const) {
+    const events = state.effects('delay', [effect]).filter(e => e.kind === 'timelineAdjusted');
+    expect(events.map(e => e.action)).toEqual(ids);
+    expect(events[0]!.batch).toBeTruthy();
+    expect(events[1]!.batch).toBe(events[0]!.batch);
+    const pair = timeline().project().find(g => g.actions.some(a => a.entity === 'hearse'))!;
+    expect(pair.actions.map(a => a.id)).toEqual(ids);
+    expect(pair.candidates).toEqual([ids[0]]);
+  }
+  expect(timeline().project()[0]!.remainingAV).toBeCloseTo(13500 / 158.4);
+  state.commit('begin', draft => {
+    draft.timeline.move(draft.timeline.next().at);
+    expect(draft.timeline.begin('nikadory')).toBe(ids[0]);
+  });
+  const facts = state.effects('advance', [{ kind: 'advanceBatch', targets: [{ entity: 'unit1', ratio: 1 }] }]);
+  expect(facts.filter(e => e.kind === 'timelineAdjusted').map(e => e.target)).toEqual(['unit1']);
+  const due = timeline().project()[0]!;
+  expect(due.actions.map(a => a.entity)).toEqual(['unit1', 'hearse']);
+  expect(due.candidates).toEqual([due.actions[0]!.id]);
+  expect(due.actions[1]!.id).toBe(ids[1]);
 });

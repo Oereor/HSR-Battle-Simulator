@@ -11,7 +11,7 @@
 | Tribbie | No Profile in `src/battle/profiles/allies.ts` | Cannot compare generated request timing or queue UI in local Runtime | Upstream configuration documented. Maintainer confirmed no Profile should be added in this audit. OBS-AS-002's exact callback/render timing remains unverified. |
 | Mortenax continuous breath | `src/battle/profiles/allies/mortenax-blade.ts` uses a selectable continue/end flow | Ultimate reservation allowed while unrelated action start remains protected | Covered by generic guard behavior. Preserve input acceptance and action identity. |
 | Extra turns and compounds | `hyacine.ts`, `Step.kind='compound'`, and request `exclusive` frames | Parent action restoration and natural-turn clock | Existing scheduler, Hyacine, and composition suites remain regression gates. |
-| Hearse and Nikadory | `src/battle/profiles/hearse.ts` uses a separate natural Nikadory plus a non-natural Hearse controller whose `turnEnded` listener enqueues an `actionEnd` request | Upstream `SetupActionDelayLink(Nikadory → Hearse, OrderInLink=1)` and maintainer clarification say the Hearse action is pre-generated at the same AV as Nikadory, ordered immediately after it, with no Hearse AV change | AS-006 confirmed defect: the profile drops the pre-generated linked slot and substitutes a turn-end request. The generic Timeline currently permits only one slot per entity. Model distinct linked action identities and preserve batch-adjustment precedence without a role-specific rule. |
+| Hearse and Nikadory | Alternating actionFollower | Same AV and adjustment batch | AS-006 implemented. D frame 12990 remains open. |
 
 This matrix audits current abstractions and regression exposure. It does not claim every named game ability is fully modeled.
 
