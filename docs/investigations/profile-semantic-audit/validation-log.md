@@ -10,3 +10,4 @@ cdc2f26fdad1401a2aa051a7a630a4f0ef474b35770a4d3cf66f01a50c09dedc  .video-evidenc
 pnpm exec vitest run tests/acheron-wave.test.ts tests/unit/evernight-profile.test.ts：旧版 6 失败（含两项原先无法观察到的同实例更新），修正追踪中 modifier ID 与实时监听的区别后新版 35 通过。
 memory-cones 旧实现 2 失败（交叉与同回合计数，未施技死亡 +8）。修后连同 castorice-profile、cyrene-profile、evernight-profile 共 52 项通过。
 fallen-profile 原治疗事件 29 早于反馈 31，新增双方来源顺序断言。
+pnpm exec vitest run tests/unit/{pam-labor,fallen-profile}.test.ts 旧版 8 失败（含 5 个各只一段、蓄力晚移除、死亡目标写入阻塞、反馈顺序），修后 32 项通过。

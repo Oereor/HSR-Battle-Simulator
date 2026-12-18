@@ -121,9 +121,9 @@ function strike(s: SkillData & { name: string }, actor: string, targets: string[
     hits: parts.map(p => ({ targets, crit: false, scaling: { stat: 'atk', ratio: p * param(s, 0) }, energyOnHit: (s.energy ?? 0) * p })) } };
 }
 
-function single(actor: string, s: SkillData & { name: string }, debuff = false): Step {
+function single(actor: string, s: SkillData & { name: string }, parts: number[], debuff = false): Step {
   return { kind: 'choose', label: s.name, input: 'random', options: v => aggroTargets(v, actor), onEmpty: () => [],
-    select: target => [strike(s, actor, [target], [1]), { kind: 'compute', run: v =>
+    select: target => [strike(s, actor, [target], parts), { kind: 'compute', run: v =>
       debuff && entity(v, target)?.hp ? [buff(v, actor, 'pam-def', '防御降低', target,
         [{ stat: 'def', operation: 'whiteRatio', amount: -param(s, 1) }],
         { lifetime: duration(v, target, param(s, 2)), values: { debuff: 1 } })] : [] }] };
@@ -198,25 +198,22 @@ export function pamKingProfile(data: EnemyData): EntityProfile {
         ((entity(v, actor)?.phase ?? 1) === 2 || n < 5),
       plan(v, actor) {
         const steps: Step[] = [set(actor, decision(v, actor)[1])];
-        if (n === 1) return [...steps, single(actor, s)];
+        if (n === 1) return [...steps, single(actor, s, [1])];
         if (n === 2 || n === 6) {
           const targets = options(v, 'ally').map(target => target.id);
-          steps.push(strike(s, actor, targets, [1]));
-          if (n === 2) steps.push(give(actor, param(s, 1)));
-          else {
-            const marker = findModifier(v, actor, charge, actor);
-            if (marker) steps.push({ kind: 'removeModifier', id: marker.id, reason: 'release' });
-            steps.push(set(actor, 0, lock), { kind: 'lockToughness', entity: actor, locked: false }, give(actor, param(s, 1)));
-          }
-          return steps;
+          if (n === 2) return [...steps, strike(s, actor, targets, [0.18, 0.18, 0.18, 0.18, 0.28]), give(actor, param(s, 1))];
+          // Skill06 removes Charge before damage and Protect_Weakness after DamagePerformFinish.
+          const marker = findModifier(v, actor, charge, actor);
+          if (marker) steps.push({ kind: 'removeModifier', id: marker.id, reason: 'release' });
+          return [...steps, set(actor, 0, lock), strike(s, actor, targets, [...Array<number>(10).fill(0.05), 0.5]),
+            { kind: 'lockToughness', entity: actor, locked: false }, give(actor, param(s, 1))];
         }
         if (n === 3) return [...steps, steam(v, actor, s)];
         if (n === 4) {
           const targets = options(v, 'ally').map(target => target.id);
-          steps.push(strike(s, actor, targets, [1]));
-          for (const target of targets) steps.push(buff(v, actor, labor, '劳动最快乐！', target, []));
-          steps.push(give(actor, param(s, 3)));
-          return steps;
+          return [...steps, strike(s, actor, targets, [0.2, 0.2, 0.2, 0.4]),
+            { kind: 'compute', run: next => options(next, 'ally').map(t => buff(next, actor, labor, '劳动最快乐！', t.id, [])) },
+            give(actor, param(s, 3))];
         }
         steps.push(set(actor, 1, lock), { kind: 'lockToughness', entity: actor, locked: true },
           buff(v, actor, charge, '摩拳擦掌', actor, [], { dispellable: false }));
@@ -237,7 +234,8 @@ function hostile(data: EnemyData): EntityProfile {
       const s = row(data, n);
       return { id: String(s.id), name: s.name, category: 'skill',
         enemyAi: (v, actor) => (counter(v, actor, flag) || 1) === n,
-        plan: (_, actor) => [set(actor, 3 - n), single(actor, s, n === 2)] };
+        plan: (_, actor) => [set(actor, 3 - n), single(actor, s,
+          n === 1 ? [0.2, 0.2, 0.2, 0.2, 0.2] : [0.2, 0.1, 0.1, 0.1, 0.5], n === 2)] };
     }),
     listeners: actor => [{ kind: 'entityDied', run: e => e.target === actor && e.reason !== 'summonerDied' ?
       [give(actor, param(row(data, 3), 0))] : [] }] };

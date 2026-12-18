@@ -2,9 +2,9 @@ import { expect, it } from 'vitest';
 import scene from '../../src/battle/data/elation-moc.json' with { type: 'json' };
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { punchline } from '../../src/battle/profiles/elation.js';
-import { pamKingDecision, pamKingProfile } from '../../src/battle/profiles/pam-king.js';
+import { pamKingDecision, pamKingProfile, pamKingProfiles } from '../../src/battle/profiles/pam-king.js';
 import type { EnemyData } from '../../src/battle/scene-types.js';
-import type { BattleDefinition, EntityDefinition } from '../../src/battle/types.js';
+import type { BattleDefinition, DamageTrace, EntityDefinition, Step } from '../../src/battle/types.js';
 import { continuePostActions } from '../fixtures/battle-input.js';
 
 const boss = scene.waves[1]!.enemies[0] as EnemyData;
@@ -60,4 +60,57 @@ it('劳动状态下战技回复战技点一次', () => {
   const start = continuePostActions(battle);
   battle.submit(start.window!.id, 'basic');
   expect(continuePostActions(battle).points).toBe(1);
+});
+
+function resolveEnemySkill(skillId: number, lethal = false) {
+  const nanny = scene.waves[1]!.summons[0] as EnemyData;
+  const owner = skillId < 501400000 ? nanny : boss;
+  const profile = pamKingProfiles(boss, nanny, scene.pamEvents).find(p => p.id === owner.id)!;
+  const cast = (id: number): Step => ({ kind: 'compute', run: view =>
+    profile.skills.find(skill => skill.id === String(id))!.plan(view, owner.id) });
+  const battle = new BattleRuntime({
+    id: 'enemy-hits', version: '1', points: 0, pointLimit: 5,
+    entities: [{ ...unit('hero', 1, 'ally', 100_000, 900), energyMax: 200 },
+      ...(lethal ? [unit('fragile', 2, 'ally', 1, 100)] : []), unit(owner.id, 1, 'enemy', 100_000, 20)],
+    profiles: [profile, { id: 'fragile', skills: [] },
+      { id: 'hero', skills: [{ id: 'wait', name: '等待', category: 'basic', plan: () => [] }] }],
+    opening: [...(skillId === 501402006 ? [cast(501402005)] : []), cast(skillId)],
+  }, { mode: 'seeded', seed: 1 });
+  const state = battle.advance();
+  expect(state.status, state.diagnostic).toBe('waiting');
+  return battle;
+}
+
+it.each([
+  [501402002, [18, 18, 18, 18, 28], 10],
+  [501402004, [20, 20, 20, 40], 10],
+  [501402006, [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 50], 15],
+  [501212001, [20, 20, 20, 20, 20], 10],
+  [501212002, [20, 10, 10, 10, 50], 10],
+] as const)('敌方技能 %i 保留每段伤害与单次攻击身份', (id, shares, energy) => {
+  const battle = resolveEnemySkill(id);
+  const history = battle.history();
+  const hits = history.filter(e => e.kind === 'damage').map(e => e.detail as DamageTrace);
+  expect(hits.map(h => h.hit)).toEqual(shares.map((_, i) => i + 1));
+  expect(new Set(hits.map(h => h.attack)).size).toBe(1);
+  const total = hits.reduce((sum, h) => sum + h.result.damage, 0);
+  hits.forEach((h, i) => expect(100 * h.result.damage / total).toBeCloseTo(shares[i]!, 8));
+  expect(history.filter(e => e.label === 'attackEnded')).toHaveLength(1);
+  expect(battle.inspectEntity('hero').entity.energy).toBeCloseTo(energy);
+});
+
+it('饱和式大扫除在首次伤害前移除蓄力，结算后解除弱点保护', () => {
+  const battle = resolveEnemySkill(501402006);
+  const history = battle.history();
+  const release = history.findIndex(e => e.label === 'modifierRemoved' && (e.detail as { modifier: string }).modifier.includes('/pam-charge/'));
+  expect(release).toBeGreaterThanOrEqual(0);
+  expect(release).toBeLessThan(history.findIndex(e => e.kind === 'damage'));
+  expect(battle.inspectEntity(boss.id).entity.toughnessLocked).toBe(false);
+});
+
+it('强效肥皂泡只向伤害后仍存活的目标施加劳动', () => {
+  const battle = resolveEnemySkill(501402004, true);
+  expect(battle.inspectEntity('fragile').entity.hp).toBe(0);
+  expect(battle.snapshot().modifiers.filter(m => m.key === 'MCommon_Pam_ElationControl').map(m => m.holder))
+    .toEqual(['hero']);
 });
