@@ -226,6 +226,7 @@ function farewell(owner: string, cone: LightConeData): EquipmentBehavior {
   const id = 'cone/23040';
   const read = params(cone.params, id);
   const flower = 'netherbloom';
+  const cooldown = id + '/flower-cd';
   const covered = (view: BattleView, id: string | undefined) => id !== undefined &&
     (id === owner || entity(view, id)?.definition.summoner === owner);
   const defenseIgnore = (view: BattleView, actor: string) =>
@@ -233,10 +234,15 @@ function farewell(owner: string, cone: LightConeData): EquipmentBehavior {
   return {
     id,
     listeners: () => [{
+      kind: 'turnStarted', run: (event, view) => covered(view, event.actor) && counter(view, owner, cooldown)
+        ? [{ kind: 'clearCounter', entity: owner, key: cooldown }] : [],
+    }, {
       kind: 'hpChanged', run(event, view) {
-        if (!event.target || (event.amount ?? 0) >= 0 || !covered(view, event.target) ||
-            (event.context?.actor ?? view.active) !== event.target || event.hp?.kind === 'maxHp') return [];
-        return [buff(view, owner, flower, '冥花', owner, [], { lifetime: duration(view, owner, read(2)) })];
+        // Ability23040 independently checks the turn owner and the unit losing HP.
+        if ((event.amount ?? 0) >= 0 || event.hp?.kind === 'maxHp' || !covered(view, event.target) ||
+            !covered(view, event.context?.actor ?? view.active) || counter(view, owner, cooldown)) return [];
+        return [buff(view, owner, flower, '冥花', owner, [], { lifetime: duration(view, owner, read(2)) }),
+          { kind: 'counter', entity: owner, key: cooldown, amount: 1, set: true }];
       },
     }, {
       kind: 'skillStarted', run: event => event.actor === owner && event.category === 'ultimate'
@@ -265,7 +271,8 @@ function night(owner: string, cone: LightConeData): EquipmentBehavior {
   const cover = (view: BattleView, spirit: string, parent: string) =>
     buff(view, owner, 'nightfall-servant', '未眠', spirit, damage, { parent });
   const restoreEnergy = (event: Fact, view: BattleView): Effect[] => {
-    if (!event.target || entity(view, event.target)?.definition.summoner !== owner) return [];
+    if (!event.target || entity(view, event.target)?.definition.summoner !== owner ||
+        !findModifier(view, owner, key, owner)) return [];
     // Ability23049 keeps the allied servants' DEF ignore when the user's servant leaves.
     return [{ kind: 'energy', entity: owner, source: event.target, amount: read(3) }];
   };
