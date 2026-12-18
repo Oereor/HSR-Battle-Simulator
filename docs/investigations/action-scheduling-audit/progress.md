@@ -34,7 +34,7 @@
 ## AS6 — validation and known gaps
 
 - Typecheck, UI typecheck, lint, architecture, headless build, UI build, property tests, focused scheduler/action-order tests, and remembrance echo replay tests passed.
-- Full unit/integration suite is not green. Three initial failures included two invalid selections in the legacy unversioned `remembrance-moc` and Scenario F input fixture sequence, plus a trace-kind assertion in the remembrance echo test. The trace assertion is fixed and its focused file passes. The two route fixtures need legal-window revalidation under current rules. Scenario F manual acceptance remains paused.
+- Full unit/integration suite last reported two failures and 675 passing tests. The initial three failures were two invalid selections in legacy `remembrance-moc` and Scenario F input fixtures, plus a trace-kind assertion in the remembrance echo test. The trace assertion is fixed. Scenario F's static invariant input path is now regenerated from its current-version functional Replay and its focused invariant test passes. The `remembrance-moc` fixture still needs a current-version route. Scenario F manual acceptance remains paused.
 - Browser tests could not launch because the configured Playwright Chromium binary is missing. The local web server started after sandbox escalation. No browser download was attempted.
 - See `validation-log.md` for exact commands and outcomes. Do not describe the six-scenario suite as fully passing.
 

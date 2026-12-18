@@ -24,6 +24,6 @@ The Profile Semantic Audit is preserved. Scenario E remains paused. Scenario F r
 
 ## Validation status
 
-Typecheck, lint, architecture checks, headless/UI builds, property tests, focused scheduler tests, and the Scenario F functional Replay tests pass. Full `pnpm test` remains blocked by two stale unversioned legal-input fixture sequences for `remembrance-moc` and Scenario F. The remembrance echo trace assertion was corrected and its focused tests pass. Browser tests did not reach page execution because Playwright Chromium is absent. Exact results are in `validation-log.md`.
+Typecheck, lint, architecture checks, headless/UI builds, property tests, focused scheduler tests, and the Scenario F functional Replay tests pass. The Scenario F legal-input invariant fixture was refreshed from the current functional Replay and passes in isolation. The legacy unversioned `remembrance-moc` invariant fixture still submits a selection from an obsolete window. The remembrance echo trace assertion was corrected and its focused tests pass. Browser tests did not reach page execution because Playwright Chromium is absent. Exact results are in `validation-log.md`.
 
 This audit is persisted for continuation, but the final CI and six-scenario functional acceptance conditions are not yet complete. Follow `handoff.md` and `progress.md` before resuming.

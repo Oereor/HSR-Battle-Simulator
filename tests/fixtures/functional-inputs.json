@@ -988,7 +988,6 @@
     "continue",
     "continue",
     "continue",
-    "continue",
     "nikadory",
     "enhancedBasic",
     "nikadory",
@@ -1015,12 +1014,12 @@
     "nikadory",
     "enhancedBasic",
     "nikadory",
+    "skill",
     [
       "hyacine",
       "ultimate"
     ],
     "continue",
-    "skill",
     [
       "castorice",
       "ultimate"
@@ -1031,8 +1030,7 @@
       "cyrene",
       "enhancedUltimate"
     ],
-    "skill",
-    "castorice",
+    "continue",
     "continue",
     "continue"
   ]
