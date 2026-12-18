@@ -10,6 +10,13 @@
 - Protect a logically continuing attack across temporary absence of a physical `AttackFrame`. Internal settlement, synchronous callbacks, and required lifecycle cleanup must still run.
 - Runtime scheduling must not special-case a character, skill, or scenario identifier.
 
-## Pending implementation decisions
+## Implemented decisions
 
-The representation of an ongoing attack guard and any additional scheduling primitive remain undecided until the synthetic failure and existing continuation profiles establish the minimum required change.
+- Keep the existing `deferredAttack` as the representation of logical attack continuity. Derive execution protection from it instead of adding a parallel scheduler state bit.
+- Keep the existing request stages. The action-order view uses `runnable` and a waiting reason to distinguish eligibility and protection without a redundant public lifecycle stage.
+- Evaluate `canStart()` before priority sorting. Retain enqueue sequence as the stable tie-breaker.
+
+## Pending verification
+
+- OBS-AS-002 cannot be reproduced without a Tribbie Profile, which is explicitly out of scope. Preserve the upstream callback and display uncertainty documented in `unresolved-questions.md`.
+- The legacy unversioned `functional-inputs.json` path for `remembrance-moc` diverges at its seventh input after the corrected legal window flow. Rebuild a versioned route before treating that fixture as a current-rule invariant. Do not reinterpret the mismatch as evidence against the guard fix.

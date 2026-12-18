@@ -1,5 +1,5 @@
 # Unresolved questions
 
-No maintainer clarification is required before the generic Runtime audit. Configuration and runtime checks will first determine whether OBS-AS-002 can be explained by request generation, eligibility, protection, or display projection.
+The maintainer confirmed that a Tribbie Profile is out of scope. No additional Runtime/Profile feature decision is pending.
 
-If these explanations remain indistinguishable, ask the maintainer for the smallest game observation that records both the Demiurge turn-entry/skill-selection boundary and the first appearance of Tribbie's queued portrait, preferably with a replay or continuous recording that excludes an intervening refresh. Keep the observed order separate from any inferred scheduler priority.
+Static configuration and this Runtime audit cannot distinguish Tribbie request callback timing from action-bar rendering delay. Keep OBS-AS-002 as an unresolved game-mechanism observation. The smallest discriminating experiment is a continuous recording that includes Demiurge's turn entry, the first skill-choice frame, and the first appearance of the Tribbie portrait, with no intervening UI refresh. Do not infer global priority from the outcome.

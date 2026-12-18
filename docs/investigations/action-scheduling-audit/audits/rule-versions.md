@@ -1,0 +1,14 @@
+# Rule identity and preserved prefixes
+
+The generic scheduler contract changed. All six active scenario rule prefixes were advanced even where a functional route did not exercise the defective path. The input fingerprints remain unchanged. The prior identities are retained in `docs/investigations/profile-semantic-audit/baseline.txt` and in Git history before this audit. Current identities are in `docs/investigations/profile-semantic-audit/current.txt`.
+
+| Scenario | Previous prefix | Current prefix | Prefix validation |
+| --- | --- | --- | --- |
+| Archer MoC | `wave-one-18` | `wave-one-19` | Functional Replay and Archer/Profile regressions |
+| Remembrance MoC | `remembrance-33` | `remembrance-34` | Functional replay and UI/history checks |
+| Acheron MoC | `acheron-4` | `acheron-5` | Functional replay and scheduler/profile regressions |
+| Break MoC | `break-3` | `break-4` | Functional replay and break/turbulence regressions |
+| Elation MoC | `elation-30150-2` | `elation-30150-3` | 449-input existing Scenario E prefix resubmitted through current legal windows |
+| Remembrance Black Echo MoC | `remembrance-echo-2` | `remembrance-echo-3` | 38-input existing Scenario F prefix resubmitted through current legal windows; functional fixture regenerated |
+
+`scripts/revalidate-prefix.mjs` deliberately rejects the old version under the new definition, then submits each old decision against the current window, checks option IDs and action context, exports a new Replay, and confirms deterministic re-execution. It writes a new output with exclusive creation and never replaces the source. The new E/F audit-only outputs are local ignored files at `.video-evidence/action-scheduling-audit/E-v3-prefix.json` and `F-v3-prefix.json`. Their SHA-256 values and stop positions are recorded in the validation log. The original F artifact remains unchanged.

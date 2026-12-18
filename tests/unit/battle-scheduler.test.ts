@@ -108,6 +108,72 @@ describe('battle scheduler', () => {
       ]);
   });
 
+  it('keeps independent requests behind a logically continuing deferred attack during a reservation window', () => {
+    const definition = scenario([
+      enqueue('extra', 'Continuous action', { priority: 'chain', exclusive: false, steps: [
+        enqueue('followUp', 'Independent follow-up'),
+        { kind: 'attack', attack: { actor: 'ally', category: 'basic', label: 'Continuous segment', element: 'quantum',
+          completion: 'action', hits: [{ targets: ['enemy'], flat: 20, crit: false }] } },
+        { kind: 'choose', label: 'Continue sequence', input: 'player', ultimateWindow: 'interrupt',
+          options: () => [{ id: 'continue', label: 'Continue' }], select: () => [{ kind: 'attack', attack: {
+            actor: 'ally', category: 'basic', label: 'Final segment', element: 'quantum', completion: 'chainEnd',
+            hits: [{ targets: ['enemy'], flat: 20, crit: false }],
+          } }] },
+      ] }),
+    ]);
+    const battle = new BattleRuntime(definition, { mode: 'observed' });
+    const reservation = battle.advance().window!;
+    expect(reservation.origin).toBe('chainTarget');
+    expect(reservation.ultimate).toBe('queue');
+    expect(battle.snapshot().actionOrder.pending).toContainEqual(expect.objectContaining({
+      label: 'Independent follow-up', runnable: false, waiting: '执行保护中',
+    }));
+
+    battle.queueUltimate('ally', 'ultimate', reservation.id);
+    battle.submit(reservation.id, 'continue');
+    battle.advance();
+    let history = battle.history();
+    const positions = () => ({
+      attackEnd: history.findIndex(({ kind, label }) => kind === 'event' && label === 'attackEnded'),
+      followUpStart: history.findIndex(({ kind, label }) => kind === 'requestStarted' && label === 'Independent follow-up'),
+    });
+    for (let attempt = 0; attempt < 20 && (positions().attackEnd < 0 || positions().followUpStart < 0); attempt++) {
+      const window = battle.snapshot().window;
+      if (window) battle.submit(window.id, window.kind === 'postAction' ? 'continue' : window.options[0]!.id);
+      battle.advance();
+      history = battle.history();
+    }
+    const { attackEnd, followUpStart } = positions();
+
+    expect(attackEnd).toBeGreaterThanOrEqual(0);
+    expect(followUpStart).toBeGreaterThan(attackEnd);
+    expect(history.filter(({ kind, label }) => kind === 'requestStarted' && label === 'Independent follow-up')).toHaveLength(1);
+    const segmentAttackIds = history.filter(({ kind, label }) => kind === 'damage' &&
+      (label === 'Continuous segment' || label === 'Final segment'))
+      .map(({ detail }) => (detail as { attack: string }).attack);
+    expect(segmentAttackIds).toHaveLength(2);
+    expect(new Set(segmentAttackIds).size).toBe(1);
+    expect(history.filter(({ kind, label }) => kind === 'event' && label === 'attackEnded')).toHaveLength(1);
+    expect(history.filter(({ kind }) => kind === 'ultimateIntent')).toHaveLength(1);
+    expect(history.findIndex(({ kind }) => kind === 'ultimateIntent')).toBeLessThan(attackEnd);
+  });
+
+  it('compares priority only among eligible requests at the same boundary', () => {
+    const definition = scenario([
+      enqueue('followUp', 'Ineligible reaction', { eligible: () => false }),
+      enqueue('ability', 'Eligible standard request'),
+    ]);
+    const battle = new BattleRuntime(definition, { mode: 'observed' });
+    continuePostActions(battle);
+    const history = battle.history();
+    const started = history.findIndex(({ kind, label }) => kind === 'requestStarted' && label === 'Eligible standard request');
+    const cancelled = history.findIndex(({ kind, label }) => kind === 'requestCancelled' && label === 'Ineligible reaction');
+
+    expect(started).toBeGreaterThanOrEqual(0);
+    expect(cancelled).toBeGreaterThan(started);
+    expect(history.filter(({ kind, label }) => kind === 'requestStarted' && label === 'Ineligible reaction')).toHaveLength(0);
+  });
+
   it('cancels a request once and applies its cleanup without starting or spending its cost', () => {
     const definition = scenario([
       enqueue('followUp', 'Cancelled', { onCancel: [{ kind: 'points', amount: 1 }], steps: [{ kind: 'points', amount: 4 }] }),

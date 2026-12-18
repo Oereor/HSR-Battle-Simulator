@@ -546,7 +546,7 @@ export class BattleRuntime {
   private open(kind: InputWindow['kind'], label: string, options: readonly Option[], select: Selection, policy: InputPolicy, actor?: string, boundContext?: ExecutionContext) {
     validateOptions(label, options);
     const frame = this.frames.at(-1);
-    const resume = this.frames.some((entry) => entry.kind === 'attack' || entry.exclusive) ? undefined : policy.resume;
+    const resume = this.executionProtected() ? undefined : policy.resume;
     if (resume && frame?.kind === 'ability' && this.store.current().requests
       .some(({ kind, stage, phase }) => kind === 'ultimate' && stage === 'queued' && phase === 'open')) {
       frame.resume = resume;
@@ -1424,17 +1424,27 @@ export class BattleRuntime {
     this.record('requestCompleted', entry.label, entry.id, { source: entry.cause, kind: entry.kind }, context);
   }
 
-  private readyRequests(insertion: Insertion): readonly RequestRecord[] {
-    const exclusive = this.frames.some((frame) => frame.kind === 'attack' || frame.exclusive);
+  private executionProtected(): boolean {
+    return this.frames.some((frame) => frame.kind === 'attack' || frame.exclusive ||
+      frame.kind === 'ability' && frame.deferredAttack !== undefined);
+  }
+
+  private requestCandidates(insertion: Insertion): readonly RequestRecord[] {
+    const protectedExecution = this.executionProtected();
     const waiters = this.store.current().requests.filter(({ stage }) => stage === 'queued');
     if (insertion.kind === 'waveEnd') return waiters.filter(({ phase }) => phase === 'waveEnd')
-      .sort((a, b) => priorities[a.priority] - priorities[b.priority] || a.sequence - b.sequence);
+      .toSorted((a, b) => a.sequence - b.sequence);
     const attached = insertion.attack ? waiters.filter(({ phase }) => typeof phase === 'object' && phase.afterAttack === insertion.attack) : [];
     const clearing = this.clearingWave === this.store.current().wave;
-    const ordinary = exclusive || insertion.kind === 'attackEnd' ? [] : waiters.filter(({ phase, request }) =>
+    const ordinary = protectedExecution || insertion.kind === 'attackEnd' ? [] : waiters.filter(({ phase, request }) =>
       !(clearing && request.acrossWave === 'retain') &&
       (phase === 'open' || phase === 'actionEnd' && (insertion.kind === 'actionEnd' || insertion.kind === 'idle')));
-    return [...attached, ...ordinary.toSorted((a, b) => priorities[a.priority] - priorities[b.priority] || a.sequence - b.sequence)];
+    return [...attached, ...ordinary].toSorted((a, b) => a.sequence - b.sequence);
+  }
+
+  private readyRequests(insertion: Insertion): readonly RequestRecord[] {
+    return this.requestCandidates(insertion).filter(entry => this.canStart(entry))
+      .toSorted((a, b) => priorities[a.priority] - priorities[b.priority] || a.sequence - b.sequence);
   }
 
   private requestSkill({ request, actor }: RequestRecord): Skill | undefined {
@@ -1455,6 +1465,7 @@ export class BattleRuntime {
       window?.ultimate === 'interrupt' ? { kind: 'resumeInput' } as const :
         !frame ? { kind: 'idle' } as const : frame.kind === 'ability' ? frame.insertion : undefined;
     const ready = insertion ? this.readyRequests(insertion) : [];
+    const protectedExecution = this.executionProtected();
     const requests = this.store.view().requests;
     const readyIds = new Set(ready.map(({ id }) => id));
     const byId = new Map(requests.map((request) => [request.id, request]));
@@ -1464,7 +1475,7 @@ export class BattleRuntime {
         const eligible = request.stage === 'queued' && this.canStart(entry);
         const runnable = eligible && readyIds.has(request.id) && !window;
         const waiting = runnable ? undefined : request.stage !== 'queued' ? request.stage :
-          !eligible ? '当前资格不足' : window ? '等待输入' : typeof request.phase === 'object' ?
+          !eligible ? '当前资格不足' : protectedExecution ? '执行保护中' : window ? '等待输入' : typeof request.phase === 'object' ?
             `等待攻击 ${request.phase.afterAttack}` : request.phase === 'actionEnd' ? '等待行动结束' :
               request.phase === 'waveEnd' ? '等待波次清除' : '等待插入边界';
         return { ...request, runnable, ...(waiting === undefined ? {} : { waiting }) };
@@ -1491,7 +1502,16 @@ export class BattleRuntime {
   }
 
   private request(insertion: Insertion): boolean {
-    const next = this.readyRequests(insertion)[0];
+    const candidates = this.requestCandidates(insertion);
+    const ready = this.readyRequests(insertion);
+    const next = ready[0];
+    if (!next) {
+      const stale = candidates[0];
+      if (stale) {
+        this.cancelRequest(stale, '请求已失去执行资格');
+        return true;
+      }
+    }
     if (!next) return false;
 
     const { request } = next;
@@ -1650,7 +1670,7 @@ export class BattleRuntime {
     if (parent?.kind === 'ability') parent.insertion = { kind: 'actionEnd' };
     this.saveCheckpoint('action', context.action!, context);
     this.completedBoundary = undefined;
-    if (!this.frames.some((frame) => frame.kind === 'attack' || frame.exclusive) && this.ultimateOptions().length) {
+    if (!this.executionProtected() && this.ultimateOptions().length) {
       this.open('postAction', '行动后 · 终结技', [{ id: 'continue', label: '继续' }], () => {},
         { origin: 'postAction', ultimate: 'queue' }, context.actor, context);
       return true;
