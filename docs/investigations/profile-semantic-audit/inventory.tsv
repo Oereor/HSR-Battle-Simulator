@@ -15,6 +15,42 @@ I0013	allies.ts:28	profileRegistry/composeBuild	全	composition:43–141；progr
 I0014	rally.ts:9–65	rallyAmount/clearRally/rallyListener	C	AML_Minion02_01 RallyHP_V2 HealMark	03,04,07	PSA-0014	rally	shared.md	已核查
 I0015	rally.ts:35	rallyListener受击	C	RallyHP_Controller_V2 OnBefore/AfterBeingHitAll	01,04,08	PSA-0015	rally	shared.md	已核查
 I0016	rally.ts:24	非零治疗加成	C	403303001[3]、403205002[2]	13,14	PSA-0016	rally	shared.md	已核查
+I2001	enemies.ts:369–432,499	eliteProfile/正阳狮鹫	A/B	W4_Griffin_00 Skill02/04_Phase02，402301002	SEM-08,09,10	PSA-2001	enemy-profiles	foes.md	已核查
+I2002	enemies.ts:177–218,447–497	eliteProfile/月夜天马	A/B	W4_Unicorn_00 Skill04 两次 SetDynamicValueByCharacterCount 加谓词	SEM-05,08,12	PSA-2002	enemy-profiles，缺中途死亡	foes.md	已核查
+I2003	enemies.ts:533–585	eagleProfile/流星铁鹰	A/B	W4_Harpy_00_AI L24–129 及 Skill02 MCommon_FastAction	SEM-03,09,11	PSA-2003	enemy-profiles，缺双鹰	foes.md	已核查
+I2004	fallen.ts:71–117,187	fallenProfiles/亚婆离与稳态失衡	B	503401005 与 composable-runtime/fallen-profile.md PTS32386519	SEM-01,07,11	PSA-2004	fallen-profile	foes.md	已核查
+I2005	fallen.ts:32–69	fallenOpening/破胞分生	B	事件20041，composable-runtime/fallen-profile.md	SEM-09,10,11	PSA-2005	fallen-profile	foes.md	已核查
+I2006	fallen.ts:126–137	sproutSkills/胚芽前馈控制操纵	B	W5_Witch_00 L617/653/878–961，503201002	SEM-01,02,06	PSA-2006	fallen-profile	foes.md	已核查
+I2007	fallen.ts:138–185	sproutSkills/胚芽腐蚀与源质吞噬	B	W5_Witch_00 L193–366，MonsterConfig L179449，PTS26050514	SEM-06,07,13	PSA-2007	fallen-profile	foes.md	已核查
+I2008	fallen.ts:168–185	corrosion/幻身	B	503201001 P2 与 fallen-profile.md	SEM-05,14	PSA-2008	fallen-profile，缺幻身	foes.md	已核查
+I2009	acheron-wave.ts:58–105	armorBehavior/先锋斗士蛮神	D/F	401301006、401201002、401401211 与 D decisions 帧14161	SEM-03,06,10	PSA-2009	顶层 acheron-wave、hearse	foes.md	已核查
+I2010	acheron-wave.ts:106–179	claymore/天谴先锋	D/F	W4_Claymore_00 Skill01/02 左中右，Skill05 与 D prefix	SEM-05,09,12	PSA-2010	顶层 acheron-wave	foes.md	已核查
+I2011	acheron-wave.ts:181–207	strongman/天谴斗士	D/F	W4_Strongman_00 Skill01_Phase02 双 PredicateTaskList，401201001	SEM-02,05,06	PSA-2011	顶层 acheron-wave	foes.md	已核查
+I2012	hearse.ts:22–56,136–176	hearseWave/controller 天谴之矛	D/F	W4_Hearse_00 L256/7144 DefineHPSharedGroup，D decisions	SEM-09,10,11	PSA-2012	顶层 hearse	foes.md	已核查
+I2013	hearse.ts:57–86	hearseWave/spirit 征服单位	D/F	W4_HearsePart_00 L695–927 OnBeforeDying，D mechanics/hearse	SEM-02,09,10	PSA-2013	顶层 hearse	foes.md	已核查
+I2014	hearse.ts:177–274	hearseWave/fighter 蛮神	D/F	W4_Nikadory_00_Config_WithHearse L363、Skill14 L7018、D prefix 15180–16081	SEM-03,08,12,13	PSA-2014	顶层 hearse	foes.md	已核查
+I2015	break-wave.ts:19–37,52–100	elite/摇滚狂徒	C	W4_Claymore_02 Skill01/02_Phase02 左中右逆序	SEM-05,09,15	PSA-2015	集成 break-moc	foes.md	已核查
+I2016	break-wave.ts:24–52,99–128	elite/黑日狮鹫与黑日弓手	C	W4_Griffin_01 Skill04 L1813–2242、Shooter_01 Skill01_Insert	SEM-04,08,11	PSA-2016	集成 break-moc	foes.md	已核查
+I2017	rally.ts:9–73	rallyListener/侵蚀焕新	C	AML_Minion02_01 L972、1898、2483；403303001/403205002	SEM-03,04,07	PSA-2017	rally	foes.md	已核查
+I2018	black-sam.ts:88–220	blackSamWave/深魇蝗灾	C	W3_Sam_01 L3788、4765–5248，302403007	SEM-03,07,08	PSA-2018	black-sam	foes.md	已核查
+I2019	black-sam.ts:25–86,193	wingAttack/deathrattle 幼蛰虫	C	SW_Minion01_00 PassiveSkill_Insert_Phase01，802201204	SEM-02,09,10	PSA-2019	black-sam	foes.md	已核查
+I2020	pam-king.ts:198–217	pamKingProfile/帕姆王群攻	E	W5_Pam_00 L426–670、1304–1495、2235–2761	SEM-01,02,08	PSA-2020	pam-labor，缺群攻	foes.md	已核查
+I2021	pam-king.ts:124–130,234–244	hostile/敌方合金保姆	E	W5_PamPart_00 L145–387、541–768	SEM-01,02,08	PSA-2021	elation-scenario，缺敌方分段	foes.md	已核查
+I2022	pam-king.ts:211–216	pamKingProfile/劳动施加	E	W5_Pam_00 L1495–1554；state.ts:649	SEM-05,10	PSA-2022	pam-labor	foes.md	已核查
+I2023	pam-king.ts:200–209	pamKingProfile/饱和式大扫除	E	W5_Pam_00 L2208、2235、2761、2913	SEM-02,06,08	PSA-2023	pam-labor，缺蓄力释放	foes.md	已核查
+I2024	pam-king.ts:57–71	scheduler/会场秩序维持	E	20033、501402008 与 E mechanics/enemies	SEM-09,10,11	PSA-2024	elation-scenario	foes.md	已核查
+I2025	pam-king.ts:73–117	friend/我方合金保姆	E	Avatar_AvatarChange_W5_PamPart_00 OnElationPointChange，501402008	SEM-05,07,11	PSA-2025	elation-scenario	foes.md	已核查
+I2026	pam-king.ts:132–165	laborCallbacks/劳动分流	E	W5_Pam_00 L9190–9770，ELA-D013/014	SEM-02,03,09	PSA-2026	pam-labor	foes.md	已核查
+I2027	elation-enemies.ts:25–42,108–121,193	celestial/天人本体、始、终	E	XP_Elite02_03 Deathrattle_LV1/2，502301005，ELA-D030	SEM-09,10,11	PSA-2027	elation-enemies	foes.md	已核查
+I2028	elation-enemies.ts:43–107	celestial/极乐及协攻	E	XP_Elite02_03 Skill02_Phase03 MainTarget 谓词与 E mechanics/enemies	SEM-03,08,12	PSA-2028	elation-enemies	foes.md	已核查
+I2029	elation-enemies.ts:128–188	reveler/盛会风雷与引爆	E	W3_Figure_01 Skill05 TriggerModifierCustomEvent、300305005	SEM-04,06,14	PSA-2029	elation-enemies	foes.md	已核查
+I2030	gluttony.ts:5–16	gluttony/贪饕污染	E	StageMonsterInvasionParam ID1–3，ELA-D019	SEM-07,13,14	PSA-2030	gluttony	foes.md	已核查
+I2031	gluttony.ts:19–37	gluttonySupport/阿哈帮大忙了	E	MazeBuff 3034013，ELA-D023	SEM-09,13,14	PSA-2031	gluttony	foes.md	已核查
+I2032	moc-turbulence.ts:30–118	mocTurbulenceProfiles/30149 阿哈	A/B	BattleEventAbility_2 L29592–29679，7000103，composable-runtime/configuration-sources	SEM-04,07,11,12	PSA-2032	moc-turbulence	foes.md	已核查
+I2033	break-turbulence.ts:17–107	createBreakTurbulence/30150	C/D/E/F	BattleEventAbility_2 L29704–30346，ELA-D015	SEM-03,04,12,14	PSA-2033	break-turbulence	foes.md	已核查
+I2034	break-turbulence.ts:86–107	createBreakTurbulence/共享阿哈同刻	E	E mechanics/turbulence AV150/180	SEM-11,15	PSA-2034	elation-scenario	foes.md	已核查
+I2035	enemies.ts:129–169	repeatEnemyAction/敌方第二动	A/B/C/D/E/F	OneMorePerTurn 和 W5_Pam_00_AI；E mechanics/enemies	SEM-05,11,15	PSA-2035	enemy-profiles	foes.md	已核查
+I2036	pam-king.ts:167–187	pamKingDecision/阶段 AI	E	W5_Pam_00_AI 两组 AIStepperDecisionGroupConfig；E mechanics/enemies	SEM-05,11,13	PSA-2036	pam-labor	foes.md	已核查
 I3001	equipment.ts:34	idealHell 23046 archer	A	Equip34.json:1688 Ability23046	SEM-04,SEM-06,SEM-13	PSA-3001	tests/unit/ally-profiles.test.ts:25	gear.md	已核查
 I3002	equipment.ts:51	dance 21018 sparkle	A,D	EquipmemtAbility.json:5511 Ability21018	SEM-02,SEM-11	PSA-3002	tests/unit/composition.test.ts:70	gear.md	已核查
 I3003	equipment.ts:60	bloom 21046 cerydra	A	EquipmemtAbility.json:11043 Ability21046	SEM-09,SEM-14	PSA-3003	tests/unit/composition.test.ts	gear.md	已核查
