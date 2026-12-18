@@ -48,3 +48,13 @@ Avatar_SilverWolf999_00_Ability.json:7771–7887 先分配 CriticalChanceScore�
 Skill11_Shoot_TotalCount 与 TDF_MaxShootCount:14495–14589，按总段数/盒数向上取整，末段取余。100 段为 34、34、32，每组后开盒，末尾均分一击。共用一次攻击边界，原伤害系数按 150608 的 1 + 层数 × 0.15。150610/12/18 各自 ShowStanceList[1] 均为 30，原生 Item_Damage:2219/2906/3861/13519 的 StanceValue 哈希 1182064154 对应群体字段。150608 收尾群体削韧 30。E1 易伤与强化原伤害适用本次直接击破，光锥及遗器仅欢愉无视不进入击破。第五个累计仍差一，见录像差异。跨波与 150606 场景普攻削韧仍待证。
 
 Q-E005 · Avatar_SilverWolf999_00_Ability.json 第 11414–11438 行 IsDuringSkill11.OnBeforeHitAll 按 CurScore 修改 Attacker_BaseDamageMultiRatio，未限定 basic。强化期间银狼为来源的附伤共用此项，盒不重复加成，真伤除外。弹射 deferDefeat chain 保留归零事实，选敌排除零 HP，至终击回调后结算分裂。独立盒致死时序未证。
+
+## ELA-D027 · 普通盲盒资源先于伤害
+
+Observed · 锁定 `957e082a`，同文件 `Avatar_SilverWolf999_00_Skill11_Item3_Phase02.OnStart`（3218 行起）在等待动画后先调用 `JDOLDFECMPL`，输入哈希 `1575730453`，再计数与构建 `DamageByAttackProperty`。`SilverWolf999_00_Item3_AfterBox`（12843 行起）具有同样顺序。Item2 Phase02 的 `ModifyTeamBoostPoint(Add)` 位于伤害任务前。Item1 仍先结算盒伤，再读取 `MDF_Item1ExtraDamage`。
+
+Derived · 原实现普通盒统一先伤害、再选种，导致 Item3 的新增笑点及隐藏分来不及影响本盒。修正为先选种，Item3/Item2 先发对应资源，再伤害，Item1 后续 compute 读取最新伤害累计。保持 Profile 实现，未修改共享 Runtime 或显示精度。
+
+Synthetic · `silver-wolf-box.test.ts` 两项，最初在“选种前已有一笔盒伤”断言红测。修复后验证三点隐藏分转暴伤在盒伤前生效、战技点先授予、非法输入不污染以及 Replay 历史相同。
+
+Video diagnostic · 第二次强化第 2 盒前后，帧 1660/1676 为 1350746/1798202，隐藏分 198→201、笑点 83→86。修复后的候选匹配这两处及后续部分累计。此为冲突后的局部支持，不是全局见证。Q-E006 的单击暴击“应该 16731”、终击“约 774611”保留不确定性，均不升级为精确输入。

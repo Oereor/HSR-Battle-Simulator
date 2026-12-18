@@ -41,16 +41,20 @@ export function silverWolf(data: PlayerData & { readonly ascension?: readonly Sk
       const weight = (n:number, base:number) => last === n ? 0.01 * base : base;
       const p = v.points <= 1 ? 10 : v.points >= v.pointLimit ? 0.001 : v.points >= 4 ? 0.1 : 1;
       const h = total(v) < param(talent,0) ? 10 : total(v) >= cap(v) ? 0.001 : total(v) >= 2*param(talent,0) ? 0.1 : 1;
-      return [set(actor,'box-damage',0), hit,
+      return [set(actor,'box-damage',0),
       {kind:'choose',input:'random',label,options:()=>['超超超大剑','爆爆爆炸蛋','怪怪怪味豆'].map((name,i)=>({
         id:String(i+1),label:name,weight:weight(i+1,[1,p,h][i]!)})),
-        select(id,current) {
-          const target = living(current,'enemy').filter(e=>enemies(current).includes(e.definition.id)).sort((a,b)=>b.hp-a.hp)[0];
+        select(id) {
           const result: Step[] = [set(actor,'last-box',Number(id))];
-          if (id==='1' && target) result.push({kind:'attack',attack:{actor,label:'超超超大剑',element:data.element,category:'extra',
-            trueDamage:true,damageKind:'additional',hits:[{targets:[target.definition.id],crit:false,flat:counter(current,actor,'box-damage')*param(ult,4)}]}});
-          if (id==='2') result.push({kind:'points',actor,amount:param(ult,6)});
+          // Item3 grants punchline before its own hit, including hidden-score stat updates.
           if (id==='3') result.push(points(param(ult,5)));
+          if (id==='2') result.push({kind:'points',actor,amount:param(ult,6)});
+          result.push(hit);
+          if (id==='1') result.push({kind:'compute',run(current) {
+            const target = living(current,'enemy').filter(e=>enemies(current).includes(e.definition.id)).sort((a,b)=>b.hp-a.hp)[0];
+            return target ? [{kind:'attack',attack:{actor,label:'超超超大剑',element:data.element,category:'extra',
+              trueDamage:true,damageKind:'additional',hits:[{targets:[target.definition.id],crit:false,flat:counter(current,actor,'box-damage')*param(ult,4)}]}}] : [];
+          }});
           return result;
         }}];
     }};
