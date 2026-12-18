@@ -68,6 +68,8 @@ describe('遐蝶与死龙', () => {
     expect(castorice.hp).toBeCloseTo(castorice.maxHp * 0.6, 9);
     expect(netherwing.maxHp).toBe(34_000);
     expect(netherwing.hp).toBeCloseTo(17_000 + castorice.maxHp * 0.4, 9);
+    expect(battle.history().filter(({ kind, label, detail }) => kind === 'event' && label === 'timelineAdjusted' &&
+      (detail as Fact).target === dragon).map(({ detail }) => detail as Fact).map(({ amount }) => amount)).toEqual([-10_000]);
     expect(result.modifiers).toContainEqual(expect.objectContaining({
       holder: 'target', key: 'netherworld-resistance', damageTaken: { resistanceReduction: 0.2 },
     }));

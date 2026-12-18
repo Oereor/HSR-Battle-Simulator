@@ -186,17 +186,30 @@ test('four generations, separate HP, shared energy and historical input isolatio
   await page.getByRole('button',{name:'开始战斗'}).click();
   await page.getByText('推进到输入',{exact:false}).click();
   await expect(page.locator('.squad [data-entity="evernight:evey:1"]')).toHaveCount(1);
-  for (const input of replay.inputs.slice(0,3)) {
+  const generationTwo = page.locator('.squad [data-entity="evernight:evey:2"]');
+  const auto = page.locator('.controls .auto input');
+  let index = 0;
+  // The corrected summon/adjustment ordering can move this lifecycle point.
+  // Stop at the observable second-generation state instead of assuming a
+  // fixed number of decisions reaches it.
+  while (index < replay.inputs.length && await generationTwo.count() === 0) {
+    const input = replay.inputs[index]!;
+    const next = replay.inputs[index + 1];
+    if (next && !next.window) await auto.uncheck();
     await page.locator(input.kind === 'ultimate' ? `[data-ultimate="${input.actor}"]` : `[data-option="${input.selected}"]`).click();
+    if (!input.window) {
+      await page.getByRole('button',{name:/推进到输入/}).click();
+      await auto.check();
+    }
+    index++;
   }
   await expect(page.locator('.squad [data-entity="evernight:evey:1"]')).toHaveCount(0);
-  await expect(page.locator('.squad [data-entity="evernight:evey:2"]')).toHaveCount(1);
+  await expect(generationTwo).toHaveCount(1);
   // The CLI also queues ultimates between windows. Stop auto advance
   // before those submissions to expose the same execution boundary.
-  const auto = page.locator('.controls .auto input');
-  for (const [index, input] of replay.inputs.entries()) {
-    if (index < 3) continue;
-    const next = replay.inputs[index + 1];
+  for (const [inputIndex, input] of replay.inputs.entries()) {
+    if (inputIndex < index) continue;
+    const next = replay.inputs[inputIndex + 1];
     if (next && !next.window) await auto.uncheck();
     await page.locator(input.kind === 'ultimate' ? `[data-ultimate="${input.actor}"]` : `[data-option="${input.selected}"]`).click();
     if (!input.window) {
@@ -228,10 +241,10 @@ test('four generations, separate HP, shared energy and historical input isolatio
   await picture(page,'servant');
   await page.keyboard.press('Escape');
   await page.locator('[data-tab=history]').click();
-  await checkpoint.selectOption('checkpoint:window:314');
+  await checkpoint.selectOption('checkpoint:window:861');
   await expect(page.locator('.squad [data-entity="evernight:evey:2"]')).toHaveCount(1);
   await expect(page.locator('.squad [data-entity="evernight:evey:4"]')).toHaveCount(0);
-  await checkpoint.selectOption('checkpoint:window:4648');
+  await checkpoint.selectOption('checkpoint:window:4544');
   await expect(page.locator('.enemy-field')).toContainText('韧性锁定');
   await page.getByRole('button',{name:/返回实时/}).click();
   expect(await exported(page)).toEqual(replay);

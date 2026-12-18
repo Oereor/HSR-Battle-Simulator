@@ -258,7 +258,7 @@ function remembranceScenario(input: OpeningConfiguration): BattleDefinition {
   if (!boss || !sprout) throw new Error('场景缺少亚婆离或狂兽的胚芽');
   return composeScenario(profileRegistry, {
     id: remembrance.version,
-    version: ['remembrance-34', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
+    version: ['remembrance-35', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
       provenance.playerRuntimeSha256, provenance.waveOneSha256].join(':'),
     party, inputKey: String(waves[1].summonEvent.speed), points: 3, pointLimit: 5, enemyCapacity: 5,
     enemies: data.enemies.map((enemy, index) => enemyDefinition(enemy, index + 1)),
@@ -304,7 +304,7 @@ function remembranceEchoScenario(input: OpeningConfiguration): BattleDefinition 
   const { waves, turbulence } = acheronMoc;
   return composeScenario(profileRegistry, {
     id: registration(id).info.replayId,
-    version: 'remembrance-echo-3:' + inputFingerprint({ party, waves, turbulence }),
+    version: 'remembrance-echo-4:' + inputFingerprint({ party, waves, turbulence }),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     ...configured(id, input),
     ...seasonStage('acheron-moc'),

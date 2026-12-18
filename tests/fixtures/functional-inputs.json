@@ -212,7 +212,6 @@
     "continue",
     "continue",
     "continue",
-    "continue",
     "griffin",
     "402301001",
     "castorice",
@@ -270,11 +269,12 @@
     "basic",
     "griffin",
     "skill",
+    "continue",
+    "continue",
     "skill",
     "continue",
-    "continue",
-    "continue",
-    "natural:34",
+    "skill",
+    "natural:35",
     "enhancedBasic",
     "fallen",
     [
@@ -300,13 +300,13 @@
     "enhancedBasic",
     "fallen",
     "skill",
-    "fallen",
     [
       "cyrene",
       "enhancedUltimate"
     ],
     "continue",
     "basic",
+    "fallen",
     "skill",
     "fallen",
     [
@@ -318,15 +318,15 @@
     "continue",
     "continue",
     "continue",
-    "natural:53",
+    "natural:54",
     "skill",
-    "enhancedBasic",
-    "fallen",
     [
       "hyacine",
       "ultimate"
     ],
     "continue",
+    "enhancedBasic",
+    "fallen",
     "skill",
     [
       "castorice",
@@ -334,50 +334,56 @@
     ],
     "continue",
     "skill",
+    [
+      "cyrene",
+      "enhancedUltimate"
+    ],
     "continue",
     "continue",
     "continue",
     "basic",
-    "fallen",
-    "skill",
     [
       "evernight",
       "ultimate"
     ],
     "continue",
+    "fallen",
+    "skill",
+    "fallen",
     [
-      "cyrene",
-      "enhancedUltimate",
-      "immediate"
+      "castorice",
+      "ultimate"
     ],
-    "basic",
+    "continue",
+    "skill",
+    "continue",
+    "continue",
+    "continue",
+    "skill",
     "fallen",
     "enhancedBasic",
     "fallen",
-    "natural:70",
+    "natural:73",
+    "skill",
     "skill",
     [
       "castorice",
       "ultimate"
     ],
     "continue",
-    "skill",
-    "continue",
-    "continue",
-    "continue",
-    "skill",
-    "fallen",
-    "skill",
-    "fallen",
     [
-      "castorice",
-      "ultimate"
+      "cyrene",
+      "enhancedUltimate"
     ],
     "continue",
+    "basic",
     "skill",
     "continue",
     "continue",
-    "continue"
+    "continue",
+    "skill",
+    "fallen",
+    "fallen"
   ],
   "break-moc": [
     "skill",
@@ -856,17 +862,15 @@
       "ultimate"
     ],
     "continue",
-    "natural:8",
+    "skill",
+    "continue",
+    "continue",
+    "continue",
     "claymore",
     [
       "evernight",
       "ultimate"
     ],
-    "continue",
-    "natural:10",
-    "skill",
-    "continue",
-    "continue",
     "continue",
     "claymore",
     "skill",
@@ -981,17 +985,23 @@
     ],
     "continue",
     "skill",
+    "continue",
+    "continue",
+    "continue",
+    "enhancedBasic",
+    "nikadory",
+    "skill",
+    "skill",
+    "nikadory",
+    "skill",
+    [
+      "castorice",
+      "ultimate"
+    ],
     [
       "evernight",
       "ultimate"
     ],
-    "continue",
-    "continue",
-    "continue",
-    "nikadory",
-    "enhancedBasic",
-    "nikadory",
-    "skill",
     [
       "cyrene",
       "enhancedUltimate"
@@ -1000,17 +1010,9 @@
     "skill",
     "castorice",
     "skill",
-    "nikadory",
-    [
-      "castorice",
-      "ultimate"
-    ],
-    "continue",
-    "skill",
     "continue",
     "continue",
     "continue",
-    "skill",
     "nikadory",
     "enhancedBasic",
     "nikadory",
@@ -1026,10 +1028,6 @@
     ],
     "continue",
     "skill",
-    [
-      "cyrene",
-      "enhancedUltimate"
-    ],
     "continue",
     "continue",
     "continue"

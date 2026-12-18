@@ -1,5 +1,37 @@
 # Validation log
 
+## AS-005 follow-up at baseline `4de71eaf5435dfd8945869c1980ceac8eed2886d`
+
+- `pnpm vitest run tests/unit/timeline.test.ts tests/unit/castorice-profile.test.ts tests/unit/battle-scheduler.test.ts tests/unit/action-order.test.ts` — passed, 4 files / 42 tests.
+- `pnpm typecheck` — passed, including Svelte check with zero errors or warnings.
+- `pnpm lint` — passed.
+- `pnpm check:architecture` — passed, 3 graph tests and zero graph violations/unresolved imports.
+- `pnpm test` — headless build passed, then 72/74 files passed and 678/682 tests passed. Remaining failures are 3 invalid current-window inputs in `tests/integration/invariants.test.ts` (Archer, `remembrance-moc`, and `remembrance-black-echo-moc`) and 1 Replay position-context mismatch in `tests/integration/remembrance-echo.test.ts`. This suite is not green. Do not weaken `BattleRuntime.submit` legality.
+- The maintainer's 44-input F Replay was not present as a local file, so the exact prefix has not been replayed or archived by this pass. Existing 38-input recovery evidence was not overwritten. AS-005 does not yet have an end-to-end Scenario F Replay proof.
+
+### After the AS-005 follow-up edits
+
+- Updated remembrance rule identities to `remembrance-35` and `remembrance-echo-4` because the Castorice Profile event sequence changes action scheduling.
+- `node scripts/verify-scenario.mjs remembrance-black-echo-moc --functional --out-replay .video-evidence/action-scheduling-audit/remembrance-black-echo-functional-v4.json` — passed, deterministic victory at wave 2, 117 inputs. This is a synthetic functional Replay, separate from the manual 44-input evidence.
+- Replaced the tracked Scenario F synthetic functional Replay with the v4 Replay. `pnpm vitest run tests/integration/remembrance-echo.test.ts` — passed 3 tests. Focused `remembrance-black-echo-moc` per-window invariant plus functional Replay test — passed 2 tests.
+- Scenario B (`remembrance-moc`) route work remains incomplete. Its current invariant fixture has not passed after the current-rule action/window changes. No legal-input check was relaxed. Archer invariant route also remains failing in the earlier full-suite run.
+- Latest `pnpm test` after regenerating F v4 — 73/74 files and 680/682 tests passed. Only Archer and `remembrance-moc` invariant routes remain failing with illegal current-window selections.
+- `pnpm build:ui` — passed with the existing large-chunk advisory. `pnpm check:assets` — passed. `pnpm test:properties` — passed, 8 tests.
+- Playwright Chromium was installed with maintainer-authorized escalation. `pnpm test:browser` — 10/11 passed. One `four generations, separate HP...` UI assertion expects `evernight:evey:2` after the third input in `remembrance-moc`, but the updated route no longer reaches that state at that prefix. This requires updating that checkpoint assertion against the current route, not skipping the test.
+
+### Final AS-005 regression and CI pass
+
+- `pnpm test` — passed, 74 test files / 682 tests.
+- `pnpm test:browser` — passed, 11/11 after updating the Evey-generation loop and historical checkpoint IDs to current Replay windows. The test still verifies second-generation spawn, historical states, live completion, and exported Replay equality.
+- `pnpm build:ui`, `pnpm check:assets`, `pnpm test:properties` — passed. UI build retains the pre-existing large-chunk warning. Assets passed with 18 avatars, 22 enemies, 172 skills, and remaining asset inventories as reported by the checker. Properties passed 8 tests.
+- `pnpm typecheck`, `pnpm lint`, `pnpm check:architecture` — passed. `pnpm build:headless` passed.
+- CLI damage examples `basic-damage.json`, `additional-damage.json`, and `bleed.json` completed. CLI auto Replay generation succeeded for Archer, Remembrance, and Break. `scripts/check-ui-replays.mjs /tmp` still fails only at Archer's serialized Replay digest (`892b...` current vs `c08f...` historical), while its trace, checkpoint, full-checkpoint, final-state, and count hashes match exactly. Historical migration baseline was preserved. This is the remaining known CI comparison failure.
+- `node scripts/verify-scenario.mjs break-moc --functional` — passed, wave 2 victory, 124 inputs. Acheron functional passed, 193 inputs. Acheron strict `--branches 7` passed with a complete witness. Black Echo functional passed at `remembrance-echo-4`, 117 inputs, deterministic victory.
+- Scenario E 449-input prefix revalidation passed and deterministically stops at `window:2917`, postAction. Scenario F original 38-input prefix revalidation passed at `remembrance-echo-4` and was saved separately at ignored `.video-evidence/action-scheduling-audit/F-v4-38-prefix.json`, stopping at `window:1806` before Hyacine skill selection.
+- The exact 44-input user-supplied F Replay was not present as a local raw file. A metadata-only note is saved at ignored `.video-evidence/action-scheduling-audit/F-AS005-observation.json`; it does not claim to preserve the Replay. The AS-005 position `natural:27`/`natural:28` is therefore not yet directly replay-tested.
+- Scenario B invariant fixture now mirrors current `wave-one --auto` route choices, including immediate Ultimate marker semantics. Full invariant suite passed as part of `pnpm test`.
+- Local commit the current AS-005 commit contains the AS-005 fix, rule identities, regression coverage, Scenario B route, UI checkpoint updates, and audit records. No push was performed.
+
 ## AS0
 
 - Source and repository identity inspected. The simulator was clean at baseline `9cf03a78babd84b68d20728b806974ddcbc5f353`.

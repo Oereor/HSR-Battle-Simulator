@@ -38,6 +38,17 @@
 - Browser tests could not launch because the configured Playwright Chromium binary is missing. The local web server started after sandbox escalation. No browser download was attempted.
 - See `validation-log.md` for exact commands and outcomes. Do not describe the six-scenario suite as fully passing.
 
+## AS-005 follow-up
+
+- At current pushed baseline `4de71eaf5435dfd8945869c1980ceac8eed2886d`, the working continuation contained a Castorice profile correction and synthetic timeline assertions. Audited these changes against the locked configuration before retaining them.
+- Upstream evidence confirms separate creation and delay-adjustment operations. Castorice's AbilityList 8 OnStart entries 3 and 10 create the servant and then apply `ModifyActionDelay(-1)`. The alternate AbilityList 10 entries 4 and 8 repeat the sequence. See `audits/upstream.md` for exact references and uncertainty boundaries.
+- Castorice now spawns with its ordinary future slot and applies the existing `advanceBatch` ratio 1. No Runtime scheduler special case or new timeline primitive was added. A profile regression checks the `timelineAdjusted` event; synthetic tests cover cross-batch order, swapped batches, same-batch order, new versus existing slots, true direct-zero ties, and replacement action identity after departure.
+- Focused suite passed 42 tests across timeline, Castorice profile, scheduler, and action-order tests.
+- Full `pnpm typecheck`, `pnpm lint`, and `pnpm check:architecture` passed. The earlier full run failed four tests before regenerating Scenario F. Since then, Scenario F's synthetic functional Replay was regenerated at `remembrance-echo-4` (117 inputs, deterministic victory); its Replay integration test and its per-window invariant pass. The current remaining route failures are Archer and `remembrance-moc`. The legal-input guards were not relaxed.
+- The exact 44-input F Replay is not available as a local raw file. `.video-evidence/action-scheduling-audit/F-AS005-observation.json` records only its reported position metadata and is explicitly not the original Replay. The revalidated 38-input recovery is separately saved as `.video-evidence/action-scheduling-audit/F-v4-38-prefix.json`. Scenario E/F manual acceptance remains paused.
+- Scenario B invariant route regenerated from the deterministic wave-one functional Replay and full invariant suite passes. Available E/F prefixes pass, including the 38-input F prefix. Playwright passes 11/11. All CI stages passed except historical UI Replay comparison, which reports an Archer Replay-digest difference while trace/checkpoint/final-state summaries match. See the validation log. Exact 44-input F boundary verification and migration of that historical digest comparison remain outstanding.
+- Local continuation committed as the current AS-005 commit. Working tree was clean after commit. No push was performed. This is a partial audit closeout because the exact new F Replay and historical digest migration remain outstanding.
+
 ## Next
 
 Regenerate the two invalid legacy scenario paths under current legal windows, install/enable the configured Playwright browser in the normal development environment, then rerun full CI and six-scenario Replay checks. Do not modify Scenario E/F paused manual acceptance state.

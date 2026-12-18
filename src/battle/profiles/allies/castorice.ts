@@ -130,8 +130,8 @@ function summon(data: PlayerData, servant: ServantData, initialHp: number, world
       { kind: 'spawn', entity: {
         id, profile: servant.id, team: 'ally', element: data.element, name: '死龙•玻吕刻斯', slot: owner.definition.slot,
         level: owner.definition.level, position, summoner: data.id, energyOwner: 'summoner', occupiesAfterDeath: false, stats,
-        initialAgRatio: 0,
       } },
+      { kind: 'advanceBatch', targets: [{ entity: id, ratio: 1 }] },
       ...(initialHp < 1 ? [{ kind: 'adjustHp' as const, source: data.id, target: id, amount: -hp * (1 - initialHp) }] : []),
       { kind: 'counter', entity: id, key: lifespan, amount: param(ultimate, 1), set: true },
       ...(bonus > 0 ? [

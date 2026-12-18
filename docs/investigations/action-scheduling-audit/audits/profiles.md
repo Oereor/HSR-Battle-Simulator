@@ -13,3 +13,11 @@
 | Extra turns and compounds | `hyacine.ts`, `Step.kind='compound'`, and request `exclusive` frames | Parent action restoration and natural-turn clock | Existing scheduler, Hyacine, and composition suites remain regression gates. |
 
 This matrix audits current abstractions and regression exposure. It does not claim every named game ability is fully modeled.
+
+## Zero-AG initialization and post-spawn adjustment scan
+
+| Classification | Location | Evidence and disposition |
+| --- | --- | --- |
+| Supported explicit zero-ratio spawn | `src/battle/profiles/allies/evernight.ts:69` | Evernight's Longnight is spawned with ratio 0. Upstream `Avatar_Evernight_00_Ability.json` provides fixed `DV_Delay=-1` and a template forwarding unresolved dynamic `Init_Delay`; a servant BattleCry separately uses `SetActionDelay(0)`. These operations have not been proven equivalent to Castorice's ordered post-create `ModifyActionDelay(-1)`, so leave as modeled pending fuller dynamic-template/runtime evidence. |
+| Confirmed lost post-create adjustment, fixed | Former `src/battle/profiles/allies/castorice.ts` summon used `initialAgRatio: 0` | Upstream Castorice creates the servant and then applies `ModifyActionDelay(-1)` in the same OnStart chain. Replaced collapsed zero seed with ordinary spawn and generic `advanceBatch` ratio 1. Timeline adjustment event and ordering regressions cover the distinction. |
+| Other zero initialization | `rg 'initialAgRatio|kind: \'spawn\'.*ratio' src/battle` | No other explicit zero-valued `initialAgRatio` or spawn ratio was found. Other profile/data seeds are positive fractional or full AG and are not treated as this defect. |

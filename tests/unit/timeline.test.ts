@@ -10,6 +10,79 @@ function pull(timeline: Timeline, targets: Record<string, number>, order?: reado
 const next = (timeline: Timeline) => timeline.next().candidates.map(({ entity }) => entity);
 
 describe('精确自然时间轴', () => {
+  it('按独立生成后的调整批次建立同 AV 先后关系', () => {
+    const timeline = new Timeline();
+    timeline.add('longnight', 0, 100);
+
+    timeline.add('first-batch-dragon', 1, 100);
+    pull(timeline, { 'first-batch-dragon': 1 });
+    expect(next(timeline)).toEqual(['first-batch-dragon']);
+
+    timeline.add('second-batch-servant', 1, 100);
+    pull(timeline, { 'second-batch-servant': 1 });
+    expect(next(timeline)).toEqual(['second-batch-servant']);
+    const tie = timeline.project()[0]!;
+    expect(tie.actions.map(({ entity }) => entity)).toEqual([
+      'second-batch-servant', 'first-batch-dragon', 'longnight',
+    ]);
+    expect(tie.relations).toContainEqual({
+      before: tie.actions[0]!.id, after: tie.actions[1]!.id,
+    });
+  });
+
+  it('交换不同批次的调整顺序会交换新生成行动的先后', () => {
+    const make = (first: string, second: string) => {
+      const timeline = new Timeline();
+      timeline.add('existing-zero', 0, 100);
+      timeline.add('new-a', 1, 100);
+      timeline.add('new-b', 1, 100);
+      pull(timeline, { [first]: 1 });
+      pull(timeline, { [second]: 1 });
+      return timeline;
+    };
+
+    expect(next(make('new-a', 'new-b'))).toEqual(['new-b']);
+    expect(next(make('new-b', 'new-a'))).toEqual(['new-a']);
+  });
+
+  it('同一批次内的行动提前不丢失调整前已有的相对顺序', () => {
+    const timeline = new Timeline();
+    timeline.add('first', 0.5, 100);
+    timeline.add('second', 0.75, 100);
+    pull(timeline, { first: 0.5, second: 0.75 });
+    expect(next(timeline)).toEqual(['first']);
+    expect(timeline.project()[0]!.relations).toContainEqual({
+      before: timeline.project()[0]!.actions[0]!.id,
+      after: timeline.project()[0]!.actions[1]!.id,
+    });
+  });
+
+  it('新生成单位经调整排在既存零 AG 行动之前，未调整的零 AG 仍是真平局', () => {
+    const adjusted = new Timeline();
+    adjusted.add('existing', 0, 100);
+    adjusted.add('new', 1, 100);
+    pull(adjusted, { new: 1 });
+    expect(next(adjusted)).toEqual(['new']);
+
+    const unadjusted = new Timeline();
+    unadjusted.add('direct-a', 0, 100);
+    unadjusted.add('direct-b', 0, 100);
+    expect(next(unadjusted)).toEqual(['direct-a', 'direct-b']);
+  });
+
+  it('离场后重新生成的未来行动不继承旧行动身份上的偏序', () => {
+    const timeline = new Timeline();
+    timeline.add('returning', 0.5, 100);
+    timeline.add('other', 0.7, 100);
+    pull(timeline, { returning: 0.5, other: 0.7 });
+    expect(next(timeline)).toEqual(['returning']);
+
+    timeline.reconcile(new Map([['other', 100]]));
+    timeline.add('returning', 0, 100);
+    expect(next(timeline)).toEqual(['other', 'returning']);
+    expect(timeline.project().flatMap(({ relations }) => relations)).toEqual([]);
+  });
+
   it.each([0, 10])('跨批后拉优先于旧批次和未覆盖单位（%s AV）', (value) => {
     const timeline = new Timeline();
     timeline.add('untouched', value / 100, 100);
