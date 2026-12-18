@@ -1,5 +1,7 @@
 # Scenario E 当前交接
 
+> **PAUSED** · 当前版本请使用 [Profile 审计交接](../profile-semantic-audit/handoff.md) 中的 449 输入第一波聚合路线。下列旧脚本使用 086b372。
+
 > **PAUSED** · 06f04f5 · 第一波 Q-E011 聚合阶段通过。第二波待恢复，全局共同见证未完成。以[最新交接](handoff.md)的 449 输入为准，以下旧进度按历史保留。
 
 ## 当前恢复入口

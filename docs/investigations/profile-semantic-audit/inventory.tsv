@@ -1,142 +1,142 @@
-清册ID	位置	工厂实体行为	适用场景	依据	SEM	发现	测试	报告	状态
-I0001	acheron-wave.ts:209–295	eater 502302002	D/F	Eater Skill02 Phase02:359–733、F #3391	01,02,07,08	PSA-0001	acheron-wave	shared.md	已核查
-I0002	acheron-wave.ts:222	首施与末次追加	D/F	Ate_Sub:1682；03-modifier	05,06,15	PSA-0002	acheron-wave	shared.md	已核查
-I0003	allies/evernight.ts:227	长夜月攻击去重	B/F	evernight-eater-memoria §4；runtime:660	02,03,09	PSA-0003	evernight-profile	shared.md	已核查
-I0004	acheron-wave.ts:245–280	release 及 attackEnded	D/F	Eater:2390–2600、D first-wave	03,06,10,11	PSA-0004	acheron-wave	shared.md	已核查
-I0005	aggro.ts:5	aggroTargets	CDEF	AvatarPromotionConfig.BaseAggro × AvatarConfig	12,13	PSA-0005	acheron-wave	shared.md	已核查
-I0006	queries.ts:32	cleanDebuffs	全	1409102 参数1仅约束数量	05,06,12	PSA-0006	ally-profiles	shared.md	已核查
-I0007	queries.ts:6–29	need/skill/param/trace/rank/energyMax	全	progression.verifiedBuild、锁定玩家表	05,13,14	PSA-0007	composition	shared.md	已核查
-I0008	queries.ts:40–65	entity/living/options/counter	全	formation.ts:9–19	05,09,10	PSA-0008	formation	shared.md	已核查
-I0009	queries.ts:55–93	modifierId/buff/duration	全	modifier-system §计时、state:680	04,06,09	PSA-0009	battle-runtime	shared.md	已核查
-I0010	queries.ts:95	pointLimitAura	A/D	1015101、花火talent[2]	04,07,10	PSA-0010	sparkle-aura	shared.md	已核查
-I0011	skill-steps.ts:8	grantEnergy/attack/basic	全	battle-runtime §攻击；energy-regeneration	01,04,08,13	PSA-0011	ally-profiles	shared.md	已核查
-I0012	skill-steps.ts:49	chooseLivingEnemy	全	formation.isFormationTarget、action-order	05,12	PSA-0012	battle-scheduler	shared.md	已核查
-I0013	allies.ts:28	profileRegistry/composeBuild	全	composition:43–141；progression	09,13,14	PSA-0013	composition	shared.md	已核查
-I0014	rally.ts:9–65	rallyAmount/clearRally/rallyListener	C	AML_Minion02_01 RallyHP_V2 HealMark	03,04,07	PSA-0014	rally	shared.md	已核查
-I0015	rally.ts:35	rallyListener受击	C	RallyHP_Controller_V2 OnBefore/AfterBeingHitAll	01,04,08	PSA-0015	rally	shared.md	已核查
-I0016	rally.ts:24	非零治疗加成	C	403303001[3]、403205002[2]	13,14	PSA-0016	rally	shared.md	已核查
-I1001	allies/castorice.ts:58-77,165-176	castoriceProfiles 遐蝶·新蕊	B/F	Castorice:1839 OnListenHPChange；140704[2]=3；B/F 回放	SEM-01,02,07,09	PSA-1001	unit/castorice-profile.test.ts + integration/remembrance-echo.test.ts	party.md	已核查
-I1002	allies/castorice.ts:178-194	castoriceProfiles 遐蝶·治疗限额	B/F	Castorice:4329,4531,4562 OnAfterBeingHeal、OnListenAfterSkillUse 和 OnListenInsertAbilityFinish 写零；调查仓 04-callback-trigger/report.md	SEM-02,03,07,11	PSA-1002	unit/cyrene-profile.test.ts（相邻链，缺双插入）	party.md	已核查
-I1003	allies/castorice.ts:223-330	castoriceProfiles 死龙·焰息和离场	B/F	CastoriceServant:502,576,625,910,3165；1140702[0,4]=0.25	SEM-04,05,08,10,12,13	PSA-1003	unit/castorice-profile.test.ts + unit/cyrene-profile.test.ts	party.md	已核查
-I1004	allies/evernight.ts:30-51,224-237	evernightProfiles 长夜月·忆质	B/F	Evernight:6657-6900 比较负值、受击标志及攻击后清理；141304[0,5]=2,16；141302；F 观察	SEM-02,03,05,07,09	PSA-1004	unit/evernight-profile.test.ts	party.md	已核查
-I1005	allies/evernight.ts:185-221,265-275	evernightProfiles 长夜·强化与牺牲	B/F	EvernightServant:4167-4612 TriggerDeathrattle、DeathRattle_Layer、LoseHPByRatio；1141307[0,1]	SEM-04,06,08,09,10	PSA-1005	unit/evernight-profile.test.ts	party.md	已核查
-I1006	allies/hyacine.ts:93-132	hyacineProfiles 小伊卡·继承	A/B/F	Hyacine SkillP01[0] 哈希1132364520；memosprite-mechanics/unresolved-questions.md P1	SEM-04,09,10,13,15	PSA-1006	unit/ally-profiles.test.ts	party.md	已核查
-I1007	allies/hyacine.ts:221-238	hyacineProfiles 风堇·晨曦	A/B/F	Hyacine:1681,1735；HyacineServant:1147,1201；memosprite-mechanics/buff-coverage.md	SEM-01,02,04,06,15	PSA-1007	unit/ally-profiles.test.ts（非前后置专测）	party.md	已核查
-I1008	allies/hyacine.ts:190-213,269-306	hyacineProfiles 小伊卡·待治疗	A/B/F	HyacineServant:1368-1454 负值、排除本人、反向检查 LoseHpFlag 再添加；1140903	SEM-01,03,05,09,11	PSA-1008	unit/ally-profiles.test.ts + integration/remembrance-echo.test.ts	party.md	已核查
-I1009	allies/hyacine.ts:169-187,240-247,316-331	hyacineProfiles 小伊卡·治疗账本	A/B/F	HyacineServant:1201-1366 _TempServantHealValueTotal；1140901[1]=0.5	SEM-04,07,09,10	PSA-1009	unit/ally-profiles.test.ts（有死亡对照）	party.md	已核查
-I1010	allies/cyrene.ts:57-69,187-193,372-386	cyreneProfiles 昔涟·资源	B/F	Cyrene Skill03[1,3]、SkillP01[2,3]；141503；cyrene-profile 首大测试	SEM-05,06,07,11	PSA-1010	unit/cyrene-profile.test.ts	party.md	已核查
-I1011	allies/cyrene.ts:160-180,260-279,392-416	cyreneProfiles 德谬歌·故事	B/F	CyreneServant:3260,3331,3396；1141501、1141526；Cyrene:2664；B 历史路线	SEM-03,09,10,11,12	PSA-1011	unit/cyrene-profile.test.ts	party.md	已核查
-I1012	allies/poems.ts:3-29	poemValues/skyBeneficiary 专属诗歌	B/F	CyreneServant:678,1445,1533；SkillCY05[0..5]；1141519；cyrene.ts:233-257,395-404	SEM-06,09,13,14	PSA-1012	unit/cyrene-profile.test.ts	party.md	已核查
-I1013	allies/cyrene.ts:233-258	cyreneProfiles 德谬歌·其余专属诗	B/F	CyreneServant ConfigCharacter SkillCY01–14；当前 registry、heirs	SEM-14,15	PSA-1013	unit/cyrene-profile.test.ts	party.md	已核查
-I1014	allies/archer.ts:55-118	archerProfile Archer·回路与终结技	A	Archer:1733,1806-2697 十五个 DamagePercentage；Skill02[4] 哈希1781135963；Skill21 指向 Skill02Cancel	SEM-03,05,08,11,13	PSA-1014	unit/ally-profiles.test.ts	party.md	已核查
-I1015	allies/archer.ts:22-49	archerProfile Archer·追击预约	A	Archer:3307 OnAfterAttack、5815 TurnInsertAction；runtime 请求取消	SEM-05,07,11,12	PSA-1015	unit/ally-profiles.test.ts + integration/legality.test.ts	party.md	已核查
-I1016	allies/sparkle.ts:29-65,88-113	sparkleProfile 花火·幻相	A/D	Advanced_Sparkle:2448 OnListenBpChange、3593 SubModifierList；1130604[0,3]=2,3	SEM-02,03,06,09,10	PSA-1016	tests/sparkle-aura.test.ts	party.md	已核查
-I1017	allies/cerydra.ts:62-70,196-207	cerydraProfile 刻律德菈·军功	A	Cerydra:6467 OnBeforeSkillUse 与 Windfury_Flag；141202[2,3]=8,6；architecture-audit SCOPE-001	SEM-02,03,04,05,11,14	PSA-1017	unit/ally-profiles.test.ts	party.md	已核查
-I1018	allies/firefly.ts:68-103	profiles 流萤·强化战技	C	Advanced_Sam:1398-1766,2090-2179；1131009[4,5,6]=0.2,0.1,3.6；属性变动重写 Skill21_DamagePercentage 和 AD	SEM-04,05,08,13	PSA-1018	unit/firefly.test.ts + unit/fugue.test.ts	party.md	已核查
-I1019	allies/firefly.ts:123-165,184-189	profiles 流萤·完全燃烧倒计时	C	Advanced_Sam Skill03[3] 哈希878896394；1131003[3]=70；11310101；firefly 专测	SEM-05,06,09,10,11,13	PSA-1019	unit/firefly.test.ts	party.md	已核查
-I1020	allies/dahlia.ts:65-82,159-178,190-204	profile 大丽花·均分与追击	C	Constance:880-965 EqualSplitInTargets 成败互斥、1310-1369,1765-1883 逐次记录削韧；132104[1]=5、SPBase=2	SEM-01,02,08,12,13	PSA-1020	unit/dahlia.test.ts	party.md	已核查
-I1021	allies/dahlia.ts:16-23,93-109	profile 大丽花·舞伴选择	C	Constance SkillP01；132104；dahlia.ts partners 与 partnerLost	SEM-05,09,10,12,14	PSA-1021	unit/dahlia.test.ts（非同值分布专测）	party.md	已核查
-I1022	allies/fugue.ts:147-154	profile 忘归人·超击破排序	C	Fugue:4551-4602 OnAfterAttack；代码注明场景C 99.38s及190.9s 暂定次序	SEM-02,04,08,15	PSA-1022	unit/super-break.test.ts + integration/break-moc.test.ts	party.md	已核查
-I1023	allies/fugue.ts:42-83,121-144	profile 忘归人·狐祈和额外韧性	C	Fugue:1291 OnBeforeHitAll、2817 OnListenBreak、3477 OnBeforeBeingBreak；122504[1]=0.4	SEM-03,06,09,10,14	PSA-1023	unit/fugue.test.ts	party.md	已核查
-I1024	allies/harmony-trailblazer.ts:56-95	profile 同谐主·弹射	C	PlayerGirl_20:363,431,486,540-691 Bounce_Count、Rank、StanceValue×0.5、SPHitRatio=1；800602 SPBase=6	SEM-02,03,07,08,12,13	PSA-1024	unit/harmony-trailblazer.test.ts	party.md	已核查
-I1025	allies/acheron.ts:15-19,124-155	acheronProfile 黄泉·负面行动锁	D	Acheron:5690 OnListenModifierOnStack；architecture-correctness-hardening/report.md 嵌套负面；130804[0]=9	SEM-02,03,06,11	PSA-1025	tests/acheron.test.ts	party.md	已核查
-I1026	allies/acheron.ts:42-56,68-83	acheronProfile 黄泉·集真赤转移	D	Acheron:12345-12430 PassiveModifierTarget 洗牌后按负面、怪物等级、层数依次排序；另 AddFlowerTarget 含 Limbo	SEM-05,09,12	PSA-1026	tests/acheron.test.ts	party.md	已核查
-I1027	allies/mortenax-blade.ts:48-60,140-167,193-195	profiles 千冶·刃·额外战技	D	MortenaxBlade:6405,7865 TurnInsertAction；150704[0]=9；architecture-correctness-hardening/report.md	SEM-02,03,05,07,11	PSA-1027	tests/mortenax-blade.test.ts	party.md	已核查
-I1028	allies/mortenax-blade.ts:95-124,193-195,215-229	profiles 千冶·刃·无量忿怒倒计时	D	MortenaxBlade:3445 OnAfterSkillUse；Skill03[4]；architecture-correctness-hardening/report.md 储能0/37/80	SEM-06,07,09,10,13	PSA-1028	tests/mortenax-blade.test.ts	party.md	已核查
-I1029	allies/lingsha.ts:70-96	lingshaProfiles 灵砂·逐人治疗	D	Lingsha Skill02[1,2] 哈希 -1942792281/-81702198；lingsha 专测与巨树效果	SEM-01,04,05,08	PSA-1029	tests/lingsha.test.ts	party.md	已核查
-I1030	allies/lingsha.ts:38-58,98-162	lingshaProfiles 浮元·普通与应急	D	Lingsha:3102 OnListenHPChange、3833/4196 CurrentStance；122204[4,6]=5,3	SEM-03,05,09,10,11,12	PSA-1030	tests/lingsha.test.ts	party.md	已核查
-I2001	enemies.ts:369–432,499	eliteProfile/正阳狮鹫	A/B	W4_Griffin_00 Skill02/04_Phase02，402301002	SEM-08,09,10	PSA-2001	enemy-profiles	foes.md	已核查
-I2002	enemies.ts:177–218,447–497	eliteProfile/月夜天马	A/B	W4_Unicorn_00 Skill04 两次 SetDynamicValueByCharacterCount 加谓词	SEM-05,08,12	PSA-2002	enemy-profiles，缺中途死亡	foes.md	已核查
-I2003	enemies.ts:533–585	eagleProfile/流星铁鹰	A/B	W4_Harpy_00_AI L24–129 及 Skill02 MCommon_FastAction	SEM-03,09,11	PSA-2003	enemy-profiles，缺双鹰	foes.md	已核查
-I2004	fallen.ts:71–117,187	fallenProfiles/亚婆离与稳态失衡	B	503401005 与 composable-runtime/fallen-profile.md PTS32386519	SEM-01,07,11	PSA-2004	fallen-profile	foes.md	已核查
-I2005	fallen.ts:32–69	fallenOpening/破胞分生	B	事件20041，composable-runtime/fallen-profile.md	SEM-09,10,11	PSA-2005	fallen-profile	foes.md	已核查
-I2006	fallen.ts:126–137	sproutSkills/胚芽前馈控制操纵	B	W5_Witch_00 L617/653/878–961，503201002	SEM-01,02,06	PSA-2006	fallen-profile	foes.md	已核查
-I2007	fallen.ts:138–185	sproutSkills/胚芽腐蚀与源质吞噬	B	W5_Witch_00 L193–366，MonsterConfig L179449，PTS26050514	SEM-06,07,13	PSA-2007	fallen-profile	foes.md	已核查
-I2008	fallen.ts:168–185	corrosion/幻身	B	503201001 P2 与 fallen-profile.md	SEM-05,14	PSA-2008	fallen-profile，缺幻身	foes.md	已核查
-I2009	acheron-wave.ts:58–105	armorBehavior/先锋斗士蛮神	D/F	401301006、401201002、401401211 与 D decisions 帧14161	SEM-03,06,10	PSA-2009	顶层 acheron-wave、hearse	foes.md	已核查
-I2010	acheron-wave.ts:106–179	claymore/天谴先锋	D/F	W4_Claymore_00 Skill01/02 左中右，Skill05 与 D prefix	SEM-05,09,12	PSA-2010	顶层 acheron-wave	foes.md	已核查
-I2011	acheron-wave.ts:181–207	strongman/天谴斗士	D/F	W4_Strongman_00 Skill01_Phase02 双 PredicateTaskList，401201001	SEM-02,05,06	PSA-2011	顶层 acheron-wave	foes.md	已核查
-I2012	hearse.ts:22–56,136–176	hearseWave/controller 天谴之矛	D/F	W4_Hearse_00 L256/7144 DefineHPSharedGroup，D decisions	SEM-09,10,11	PSA-2012	顶层 hearse	foes.md	已核查
-I2013	hearse.ts:57–86	hearseWave/spirit 征服单位	D/F	W4_HearsePart_00 L695–927 OnBeforeDying，D mechanics/hearse	SEM-02,09,10	PSA-2013	顶层 hearse	foes.md	已核查
-I2014	hearse.ts:177–274	hearseWave/fighter 蛮神	D/F	W4_Nikadory_00_Config_WithHearse L363、Skill14 L7018、D prefix 15180–16081	SEM-03,08,12,13	PSA-2014	顶层 hearse	foes.md	已核查
-I2015	break-wave.ts:19–37,52–100	elite/摇滚狂徒	C	W4_Claymore_02 Skill01/02_Phase02 左中右逆序	SEM-05,09,15	PSA-2015	集成 break-moc	foes.md	已核查
-I2016	break-wave.ts:24–52,99–128	elite/黑日狮鹫与黑日弓手	C	W4_Griffin_01 Skill04 L1813–2242、Shooter_01 Skill01_Insert	SEM-04,08,11	PSA-2016	集成 break-moc	foes.md	已核查
-I2017	rally.ts:9–73	rallyListener/侵蚀焕新	C	AML_Minion02_01 L972、1898、2483；403303001/403205002	SEM-03,04,07	PSA-2017	rally	foes.md	已核查
-I2018	black-sam.ts:88–220	blackSamWave/深魇蝗灾	C	W3_Sam_01 L3788、4765–5248，302403007	SEM-03,07,08	PSA-2018	black-sam	foes.md	已核查
-I2019	black-sam.ts:25–86,193	wingAttack/deathrattle 幼蛰虫	C	SW_Minion01_00 PassiveSkill_Insert_Phase01，802201204	SEM-02,09,10	PSA-2019	black-sam	foes.md	已核查
-I2020	pam-king.ts:198–217	pamKingProfile/帕姆王群攻	E	W5_Pam_00 L426–670、1304–1495、2235–2761	SEM-01,02,08	PSA-2020	pam-labor，缺群攻	foes.md	已核查
-I2021	pam-king.ts:124–130,234–244	hostile/敌方合金保姆	E	W5_PamPart_00 L145–387、541–768	SEM-01,02,08	PSA-2021	elation-scenario，缺敌方分段	foes.md	已核查
-I2022	pam-king.ts:211–216	pamKingProfile/劳动施加	E	W5_Pam_00 L1495–1554；state.ts:649	SEM-05,10	PSA-2022	pam-labor	foes.md	已核查
-I2023	pam-king.ts:200–209	pamKingProfile/饱和式大扫除	E	W5_Pam_00 L2208、2235、2761、2913	SEM-02,06,08	PSA-2023	pam-labor，缺蓄力释放	foes.md	已核查
-I2024	pam-king.ts:57–71	scheduler/会场秩序维持	E	20033、501402008 与 E mechanics/enemies	SEM-09,10,11	PSA-2024	elation-scenario	foes.md	已核查
-I2025	pam-king.ts:73–117	friend/我方合金保姆	E	Avatar_AvatarChange_W5_PamPart_00 OnElationPointChange，501402008	SEM-05,07,11	PSA-2025	elation-scenario	foes.md	已核查
-I2026	pam-king.ts:132–165	laborCallbacks/劳动分流	E	W5_Pam_00 L9190–9770，ELA-D013/014	SEM-02,03,09	PSA-2026	pam-labor	foes.md	已核查
-I2027	elation-enemies.ts:25–42,108–121,193	celestial/天人本体、始、终	E	XP_Elite02_03 Deathrattle_LV1/2，502301005，ELA-D030	SEM-09,10,11	PSA-2027	elation-enemies	foes.md	已核查
-I2028	elation-enemies.ts:43–107	celestial/极乐及协攻	E	XP_Elite02_03 Skill02_Phase03 MainTarget 谓词与 E mechanics/enemies	SEM-03,08,12	PSA-2028	elation-enemies	foes.md	已核查
-I2029	elation-enemies.ts:128–188	reveler/盛会风雷与引爆	E	W3_Figure_01 Skill05 TriggerModifierCustomEvent、300305005	SEM-04,06,14	PSA-2029	elation-enemies	foes.md	已核查
-I2030	gluttony.ts:5–16	gluttony/贪饕污染	E	StageMonsterInvasionParam ID1–3，ELA-D019	SEM-07,13,14	PSA-2030	gluttony	foes.md	已核查
-I2031	gluttony.ts:19–37	gluttonySupport/阿哈帮大忙了	E	MazeBuff 3034013，ELA-D023	SEM-09,13,14	PSA-2031	gluttony	foes.md	已核查
-I2032	moc-turbulence.ts:30–118	mocTurbulenceProfiles/30149 阿哈	A/B	BattleEventAbility_2 L29592–29679，7000103，composable-runtime/configuration-sources	SEM-04,07,11,12	PSA-2032	moc-turbulence	foes.md	已核查
-I2033	break-turbulence.ts:17–107	createBreakTurbulence/30150	C/D/E/F	BattleEventAbility_2 L29704–30346，ELA-D015	SEM-03,04,12,14	PSA-2033	break-turbulence	foes.md	已核查
-I2034	break-turbulence.ts:86–107	createBreakTurbulence/共享阿哈同刻	E	E mechanics/turbulence AV150/180	SEM-11,15	PSA-2034	elation-scenario	foes.md	已核查
-I2035	enemies.ts:129–169	repeatEnemyAction/敌方第二动	A/B/C/D/E/F	OneMorePerTurn 和 W5_Pam_00_AI；E mechanics/enemies	SEM-05,11,15	PSA-2035	enemy-profiles	foes.md	已核查
-I2036	pam-king.ts:167–187	pamKingDecision/阶段 AI	E	W5_Pam_00_AI 两组 AIStepperDecisionGroupConfig；E mechanics/enemies	SEM-05,11,13	PSA-2036	pam-labor	foes.md	已核查
-I3001	equipment.ts:34	idealHell 23046 archer	A	Equip34.json:1688 Ability23046	SEM-04,SEM-06,SEM-13	PSA-3001	tests/unit/ally-profiles.test.ts:25	gear.md	已核查
-I3002	equipment.ts:51	dance 21018 sparkle	A,D	EquipmemtAbility.json:5511 Ability21018	SEM-02,SEM-11	PSA-3002	tests/unit/composition.test.ts:70	gear.md	已核查
-I3003	equipment.ts:60	bloom 21046 cerydra	A	EquipmemtAbility.json:11043 Ability21046	SEM-09,SEM-14	PSA-3003	tests/unit/composition.test.ts	gear.md	已核查
-I3004	equipment.ts:72	healingCone 23042 hyacine	A,B,F	Equip33.json:407 Ability23042	SEM-01,SEM-07	PSA-3004	tests/unit/castorice-profile.test.ts:178	gear.md	已核查
-I3005	equipment.ts:225	farewell 23040 castorice	B,F	Equip32.json:520 Ability23040	SEM-02,SEM-03,SEM-09	PSA-3005	tests/unit/castorice-profile.test.ts	gear.md	已核查
-I3006	equipment.ts:258	night 23049 evernight	B,F	Equip36.json:540 Ability23049	SEM-05,SEM-09,SEM-10	PSA-3006	tests/unit/cyrene-profile.test.ts:91	gear.md	已核查
-I3007	equipment.ts:301	memory 24005 cyrene	B,F	Equip31.json:72 Ability24005	SEM-02,SEM-09	PSA-3007	tests/unit/composition.test.ts	gear.md	已核查
-I3008	equipment.ts:124	genius 108 archer	A	RelicAbility.json:796 Ability51081	SEM-04,SEM-05	PSA-3008	tests/unit/ally-profiles.test.ts	gear.md	已核查
-I3009	equipment.ts:137	arena 309 archer	A	RelicAbility.json:5330 Ability53091	SEM-04,SEM-08	PSA-3009	tests/unit/ally-profiles.test.ts	gear.md	已核查
-I3010	equipment.ts:151	priest 121 cerydra,sparkle	A,D	RelicAbility.json:3426 Ability51211	SEM-05,SEM-14	PSA-3010	tests/unit/acheron-equipment.test.ts:108	gear.md	已核查
-I3011	equipment.ts:158	vonwacq 308 harmony-trailblazer,mortenax-blade,pearl,sparkle	A,C,D,E	RelicAbility.json:5165 Ability53081	SEM-04,SEM-11	PSA-3011	tests/unit/composition.test.ts	gear.md	已核查
-I3012	equipment.ts:165	lushaka 317 cerydra	A	RelicAbility.json:7548 Ability53171	SEM-09,SEM-14	PSA-3012	tests/unit/composition.test.ts	gear.md	已核查
-I3013	equipment.ts:175	giantTree 320 hyacine,lingsha	A,B,D,F	Equip31.json:1529 Ability53201	SEM-04,SEM-09	PSA-3013	tests/unit/composition.test.ts	gear.md	已核查
-I3014	equipment.ts:195	warrior 125 hyacine,lingsha	A,B,D,F	Equip33.json:1095 Ability51251	SEM-03,SEM-06	PSA-3014	tests/unit/ally-profiles.test.ts	gear.md	已核查
-I3015	equipment.ts:311	poet 124 castorice	B,F	Equip30.json:606 Ability51241	SEM-04,SEM-09	PSA-3015	tests/unit/castorice-profile.test.ts	gear.md	已核查
-I3016	equipment.ts:330	bone 319 castorice,evernight	B,F	Equip31.json:1016 Ability53191	SEM-04,SEM-09	PSA-3016	tests/unit/evernight-profile.test.ts	gear.md	已核查
-I3017	equipment.ts:351	deliverer 127 cyrene,evernight	B,F	Equip36.json:1029 Ability51271	SEM-06,SEM-10	PSA-3017	tests/unit/cyrene-profile.test.ts	gear.md	已核查
-I3018	equipment.ts:379	garden 323 cyrene	B,F	Equip37.json:753 Ability53231	SEM-06,SEM-10	PSA-3018	tests/unit/cyrene-profile.test.ts	gear.md	已核查
-I3019	equipment.ts:405	boundless 21044 acheron	D	EquipmemtAbility.json:10767 Ability21044	SEM-04,SEM-05	PSA-3019	tests/unit/acheron-equipment.test.ts	gear.md	已核查
-I3020	equipment.ts:412	tutorial 22000 mortenax-blade	D	EquipmemtAbility.json:11529 Ability22000	SEM-03,SEM-05	PSA-3020	tests/unit/acheron-equipment.test.ts:100	gear.md	已核查
-I3021	equipment.ts:420	exchange 21021 lingsha	D	EquipmemtAbility.json:5792 Ability21021	SEM-07,SEM-12	PSA-3021	tests/unit/acheron-equipment.test.ts:133	gear.md	已核查
-I3022	equipment.ts:434	eagle 110 acheron,mortenax-blade,pearl	D,E	RelicAbility.json:994 Ability51101	SEM-02,SEM-11	PSA-3022	tests/unit/acheron-equipment.test.ts:89	gear.md	已核查
-I3023	equipment.ts:440	izumo 314 acheron	D	RelicAbility.json:6888 Ability53141	SEM-09,SEM-14	PSA-3023	tests/unit/acheron-equipment.test.ts:89	gear.md	已核查
-I3024	break-equipment.ts:14	cavalry 119 dahlia,firefly,fugue	C	RelicAbility.json:3023 Ability51191	SEM-04,SEM-13	PSA-3024	tests/unit/break-equipment.test.ts:71	gear.md	已核查
-I3025	break-equipment.ts:25	forge 316 dahlia,firefly,fugue	C	RelicAbility.json:7428 Ability53161	SEM-03,SEM-08	PSA-3025	tests/unit/break-equipment.test.ts:71	gear.md	已核查
-I3026	break-equipment.ts:36	watchmaker 118 harmony-trailblazer	C	RelicAbility.json:2650 Ability51181	SEM-05,SEM-06	PSA-3026	tests/unit/break-equipment.test.ts:122	gear.md	已核查
-I3027	break-equipment.ts:49	dream 23025 firefly	C	EquipmemtAbility.json:19007 Ability23025	SEM-02,SEM-05	PSA-3027	tests/unit/break-equipment.test.ts:97	gear.md	已核查
-I3028	break-equipment.ts:68	resolution 21015 dahlia	C	EquipmemtAbility.json:5193 Ability21015	SEM-04,SEM-12,SEM-15	PSA-3028	tests/unit/break-equipment.test.ts:110	gear.md	已核查
-I3029	break-equipment.ts:89	healing 24003 fugue	C	EquipmemtAbility.json:23557 Ability24003	SEM-02,SEM-09	PSA-3029	tests/unit/break-equipment.test.ts:134	gear.md	已核查
-I3030	break-equipment.ts:108	chasingWind 21056 harmony-trailblazer	C	Equip34.json:730 Ability21056	SEM-06,SEM-09	PSA-3030	tests/unit/break-equipment.test.ts:129	gear.md	已核查
-I3031	elation-equipment.ts:12	galaxy 23057 silver-wolf-lv999	E	Equip42.json:327 Ability23057	SEM-03,SEM-06	PSA-3031	tests/unit/elation-equipment.test.ts:35	gear.md	已核查
-I3032	elation-equipment.ts:24	mushroom 21064 aeon-aha	E	Equip40.json:279 Ability21064	SEM-02,SEM-05	PSA-3032	tests/unit/elation-equipment.test.ts:74	gear.md	已核查
-I3033	elation-equipment.ts:33	fortune 23054 pearl	E	Equip40.json:2252 Ability23054	SEM-02,SEM-06	PSA-3033	tests/unit/elation-equipment.test.ts:64	gear.md	已核查
-I3034	elation-equipment.ts:55	stream 23053 sparxie	E	Equip40.json:1856 Ability23053	SEM-03,SEM-14	PSA-3034	tests/unit/elation-equipment.test.ts:48	gear.md	已核查
-I3035	elation-equipment.ts:89	magic 129 silver-wolf-lv999,sparxie	E	Equip40.json:815 Ability51291	SEM-07,SEM-13	PSA-3035	tests/unit/elation-equipment.test.ts:35	gear.md	已核查
-I3036	elation-equipment.ts:100	punk 325 silver-wolf-lv999,sparxie	E	Equip41.json:1146 Ability53251	SEM-04,SEM-06	PSA-3036	tests/unit/elation-equipment.test.ts:48	gear.md	已核查
-I3037	elation-equipment.ts:115	actorSet 133 aeon-aha	E	Equip46.json:493 Ability51331	SEM-04,SEM-14	PSA-3037	tests/unit/elation-equipment.test.ts:74	gear.md	已核查
-I3038	elation-equipment.ts:132	instant 329 aeon-aha	E	Equip47.json:482 Ability53291	SEM-04,SEM-11	PSA-3038	tests/unit/elation-equipment.test.ts:64	gear.md	已核查
-I3039	equipment.ts:23,458	composeEquipment	A,B,C,D,E,F	EquipmentSkillConfig+RelicSetSkillConfig	SEM-13,SEM-14	PSA-3039	tests/unit/composition.test.ts:59	gear.md	已核查
-I3040	elation.ts:107	elationOpening	E	StageAbility_Elation:1819及MLevel_Elation_Common	SEM-04,SEM-09,SEM-10	PSA-3040	tests/unit/elation.test.ts:85	gear.md	已核查
-I3041	elation.ts:63	instant	E	StageAbility_Elation:2385,2439,5005	SEM-09,SEM-11	PSA-3041	tests/unit/elation.test.ts:101	gear.md	已核查
-I3042	elation.ts:74	instant.finish	E	StageAbility_Elation:2439,2652	SEM-01,SEM-07	PSA-3042	tests/unit/elation.test.ts:62	gear.md	已核查
-I3043	elation.ts:28	pointsFor/permanentEcho	E	Pearl150304及StageAbility_Elation:4228	SEM-06,SEM-13	PSA-3043	tests/unit/elation.test.ts:44	gear.md	已核查
-I3044	allies/aeon-aha.ts:15	aeonTechnique/aeonAhaProfile	E	Nihilux_10:3825,3847及151107,151120	SEM-02,SEM-11	PSA-3044	tests/unit/aeon-aha.test.ts:42	gear.md	已核查
-I3045	allies/aeon-aha.ts:86	aeonAhaProfile愿力及升格	E	Nihilux_10:10082及151104,151129	SEM-03,SEM-07,SEM-13	PSA-3045	tests/unit/aeon-aha.test.ts:49	gear.md	已核查
-I3046	allies/aeon-aha.ts:115	aeonAhaProfile令使	E	Nihilux_10:358及151102,1511101	SEM-04,SEM-08	PSA-3046	tests/unit/aeon-aha.test.ts:31	gear.md	已核查
-I3047	allies/aeon-aha.ts:64	aeonAhaProfile负债	E	Nihilux_10及1511601、ELA-D019	SEM-07,SEM-10	PSA-3047	tests/unit/gluttony.test.ts	gear.md	已核查
-I3048	allies/pearl.ts:53	pearlProfile.restore	E	Pearl:567–619,1170–1222及150302,150308	SEM-04,SEM-05,SEM-12	PSA-3048	tests/unit/elation-profiles.test.ts	gear.md	已核查
-I3049	allies/pearl.ts:203	pearlProfile抵御	E	Pearl:3547,7773及150304	SEM-07,SEM-13	PSA-3049	tests/unit/elation-profiles.test.ts	gear.md	已核查
-I3050	allies/pearl.ts:168	pearlProfile底本/额外回合	E	Pearl:5583及150303、E帧1384–1388	SEM-06,SEM-09	PSA-3050	tests/unit/elation-scenario.test.ts:41	gear.md	已核查
-I3051	allies/pearl.ts:188	pearlProfile附伤	E	Pearl:8402,9599及150320	SEM-03,SEM-08	PSA-3051	tests/unit/silver-wolf-box.test.ts	gear.md	已核查
-I3052	allies/silver-wolf-lv999.ts:32	silverWolf.box	E	SilverWolf999:2219,2906,3861及D027,D029	SEM-01,SEM-08	PSA-3052	tests/unit/silver-wolf-box.test.ts:48	gear.md	已核查
-I3053	allies/silver-wolf-lv999.ts:40	silverWolf.box权重	E	SilverWolf999:14204及150603	SEM-12,SEM-13	PSA-3053	tests/unit/silver-wolf-box.test.ts	gear.md	已核查
-I3054	allies/silver-wolf-lv999.ts:63	silverWolf.pauseSalvo	E	SilverWolf999:1602及D030	SEM-06,SEM-15	PSA-3054	tests/unit/silver-wolf-box.test.ts:94	gear.md	已核查
-I3055	allies/silver-wolf-lv999.ts:74	silverWolf.salvo	E	SilverWolf999:14495–14589及Q-E010	SEM-08,SEM-11	PSA-3055	tests/unit/silver-wolf-box.test.ts:94	gear.md	已核查
-I3056	allies/silver-wolf-lv999.ts:113	silverWolf隐藏分	E	SilverWolf999:7771–7887,12232	SEM-04,SEM-07,SEM-13	PSA-3056	tests/unit/elation-profiles.test.ts	gear.md	已核查
-I3057	allies/sparxie.ts:39	sparxieProfile.draw	E	Sparxie:587,628,843,884及ConfigCharacter.Skill02	SEM-03,SEM-12	PSA-3057	tests/unit/sparxie.test.ts:62	gear.md	已核查
-I3058	allies/sparxie.ts:91	sparxieProfile.trap	E	Sparxie:5040及150120	SEM-07,SEM-11	PSA-3058	tests/unit/sparxie.test.ts:37	gear.md	已核查
-I3059	allies/sparxie.ts:143	sparxieProfile欢愉技	E	Sparxie:5143,6593及150120	SEM-04,SEM-08	PSA-3059	tests/unit/sparxie.test.ts:90	gear.md	已核查
+清册ID	位置	工厂实体行为	适用场景	依据	SEM	发现	测试	报告	状态	修复提交
+I0001	acheron-wave.ts:209–295	eater 502302002	D/F	Eater Skill02 Phase02:359–733、F #3391	01,02,07,08	PSA-0001	acheron-wave	shared.md	已核查	3954795
+I0002	acheron-wave.ts:222	首施与末次追加	D/F	Ate_Sub:1682；03-modifier	05,06,15	PSA-0002	acheron-wave	shared.md	已核查	—
+I0003	allies/evernight.ts:227	长夜月攻击去重	B/F	evernight-eater-memoria §4；runtime:660	02,03,09	PSA-0003	evernight-profile	shared.md	已核查	—
+I0004	acheron-wave.ts:245–280	release 及 attackEnded	D/F	Eater:2390–2600、D first-wave	03,06,10,11	PSA-0004	acheron-wave	shared.md	已核查	—
+I0005	aggro.ts:5	aggroTargets	CDEF	AvatarPromotionConfig.BaseAggro × AvatarConfig	12,13	PSA-0005	acheron-wave	shared.md	已核查	—
+I0006	queries.ts:32	cleanDebuffs	全	1409102 参数1仅约束数量	05,06,12	PSA-0006	ally-profiles	shared.md	已核查	—
+I0007	queries.ts:6–29	need/skill/param/trace/rank/energyMax	全	progression.verifiedBuild、锁定玩家表	05,13,14	PSA-0007	composition	shared.md	已核查	—
+I0008	queries.ts:40–65	entity/living/options/counter	全	formation.ts:9–19	05,09,10	PSA-0008	formation	shared.md	已核查	—
+I0009	queries.ts:55–93	modifierId/buff/duration	全	modifier-system §计时、state:680	04,06,09	PSA-0009	battle-runtime	shared.md	已核查	—
+I0010	queries.ts:95	pointLimitAura	A/D	1015101、花火talent[2]	04,07,10	PSA-0010	sparkle-aura	shared.md	已核查	—
+I0011	skill-steps.ts:8	grantEnergy/attack/basic	全	battle-runtime §攻击；energy-regeneration	01,04,08,13	PSA-0011	ally-profiles	shared.md	已核查	—
+I0012	skill-steps.ts:49	chooseLivingEnemy	全	formation.isFormationTarget、action-order	05,12	PSA-0012	battle-scheduler	shared.md	已核查	—
+I0013	allies.ts:28	profileRegistry/composeBuild	全	composition:43–141；progression	09,13,14	PSA-0013	composition	shared.md	已核查	—
+I0014	rally.ts:9–65	rallyAmount/clearRally/rallyListener	C	AML_Minion02_01 RallyHP_V2 HealMark	03,04,07	PSA-0014	rally	shared.md	已核查	—
+I0015	rally.ts:35	rallyListener受击	C	RallyHP_Controller_V2 OnBefore/AfterBeingHitAll	01,04,08	PSA-0015	rally	shared.md	已核查	—
+I0016	rally.ts:24	非零治疗加成	C	403303001[3]、403205002[2]	13,14	PSA-0016	rally	shared.md	已核查	—
+I1001	allies/castorice.ts:58-77,165-176	castoriceProfiles 遐蝶·新蕊	B/F	Castorice:1839 OnListenHPChange；140704[2]=3；B/F 回放	SEM-01,02,07,09	PSA-1001	unit/castorice-profile.test.ts + integration/remembrance-echo.test.ts	party.md	已核查	—
+I1002	allies/castorice.ts:178-194	castoriceProfiles 遐蝶·治疗限额	B/F	Castorice:4329,4531,4562 OnAfterBeingHeal、OnListenAfterSkillUse 和 OnListenInsertAbilityFinish 写零；调查仓 04-callback-trigger/report.md	SEM-02,03,07,11	PSA-1002	unit/cyrene-profile.test.ts（相邻链，缺双插入）	party.md	已核查	—
+I1003	allies/castorice.ts:223-330	castoriceProfiles 死龙·焰息和离场	B/F	CastoriceServant:502,576,625,910,3165；1140702[0,4]=0.25	SEM-04,05,08,10,12,13	PSA-1003	unit/castorice-profile.test.ts + unit/cyrene-profile.test.ts	party.md	已核查	—
+I1004	allies/evernight.ts:30-51,224-237	evernightProfiles 长夜月·忆质	B/F	Evernight:6657-6900 比较负值、受击标志及攻击后清理；141304[0,5]=2,16；141302；F 观察	SEM-02,03,05,07,09	PSA-1004	unit/evernight-profile.test.ts	party.md	已核查	—
+I1005	allies/evernight.ts:185-221,265-275	evernightProfiles 长夜·强化与牺牲	B/F	EvernightServant:4167-4612 TriggerDeathrattle、DeathRattle_Layer、LoseHPByRatio；1141307[0,1]	SEM-04,06,08,09,10	PSA-1005	unit/evernight-profile.test.ts	party.md	已核查	—
+I1006	allies/hyacine.ts:93-132	hyacineProfiles 小伊卡·继承	A/B/F	Hyacine SkillP01[0] 哈希1132364520；memosprite-mechanics/unresolved-questions.md P1	SEM-04,09,10,13,15	PSA-1006	unit/ally-profiles.test.ts	party.md	已核查	—
+I1007	allies/hyacine.ts:221-238	hyacineProfiles 风堇·晨曦	A/B/F	Hyacine:1681,1735；HyacineServant:1147,1201；memosprite-mechanics/buff-coverage.md	SEM-01,02,04,06,15	PSA-1007	unit/ally-profiles.test.ts（非前后置专测）	party.md	已核查	—
+I1008	allies/hyacine.ts:190-213,269-306	hyacineProfiles 小伊卡·待治疗	A/B/F	HyacineServant:1368-1454 负值、排除本人、反向检查 LoseHpFlag 再添加；1140903	SEM-01,03,05,09,11	PSA-1008	unit/ally-profiles.test.ts + integration/remembrance-echo.test.ts	party.md	已核查	—
+I1009	allies/hyacine.ts:169-187,240-247,316-331	hyacineProfiles 小伊卡·治疗账本	A/B/F	HyacineServant:1201-1366 _TempServantHealValueTotal；1140901[1]=0.5	SEM-04,07,09,10	PSA-1009	unit/ally-profiles.test.ts（有死亡对照）	party.md	已核查	—
+I1010	allies/cyrene.ts:57-69,187-193,372-386	cyreneProfiles 昔涟·资源	B/F	Cyrene Skill03[1,3]、SkillP01[2,3]；141503；cyrene-profile 首大测试	SEM-05,06,07,11	PSA-1010	unit/cyrene-profile.test.ts	party.md	已核查	—
+I1011	allies/cyrene.ts:160-180,260-279,392-416	cyreneProfiles 德谬歌·故事	B/F	CyreneServant:3260,3331,3396；1141501、1141526；Cyrene:2664；B 历史路线	SEM-03,09,10,11,12	PSA-1011	unit/cyrene-profile.test.ts	party.md	已核查	—
+I1012	allies/poems.ts:3-29	poemValues/skyBeneficiary 专属诗歌	B/F	CyreneServant:678,1445,1533；SkillCY05[0..5]；1141519；cyrene.ts:233-257,395-404	SEM-06,09,13,14	PSA-1012	unit/cyrene-profile.test.ts	party.md	已核查	—
+I1013	allies/cyrene.ts:233-258	cyreneProfiles 德谬歌·其余专属诗	B/F	CyreneServant ConfigCharacter SkillCY01–14；当前 registry、heirs	SEM-14,15	PSA-1013	unit/cyrene-profile.test.ts	party.md	已核查	—
+I1014	allies/archer.ts:55-118	archerProfile Archer·回路与终结技	A	Archer:1733,1806-2697 十五个 DamagePercentage；Skill02[4] 哈希1781135963；Skill21 指向 Skill02Cancel	SEM-03,05,08,11,13	PSA-1014	unit/ally-profiles.test.ts	party.md	已核查	—
+I1015	allies/archer.ts:22-49	archerProfile Archer·追击预约	A	Archer:3307 OnAfterAttack、5815 TurnInsertAction；runtime 请求取消	SEM-05,07,11,12	PSA-1015	unit/ally-profiles.test.ts + integration/legality.test.ts	party.md	已核查	—
+I1016	allies/sparkle.ts:29-65,88-113	sparkleProfile 花火·幻相	A/D	Advanced_Sparkle:2448 OnListenBpChange、3593 SubModifierList；1130604[0,3]=2,3	SEM-02,03,06,09,10	PSA-1016	tests/sparkle-aura.test.ts	party.md	已核查	—
+I1017	allies/cerydra.ts:62-70,196-207	cerydraProfile 刻律德菈·军功	A	Cerydra:6467 OnBeforeSkillUse 与 Windfury_Flag；141202[2,3]=8,6；architecture-audit SCOPE-001	SEM-02,03,04,05,11,14	PSA-1017	unit/ally-profiles.test.ts	party.md	已核查	—
+I1018	allies/firefly.ts:68-103	profiles 流萤·强化战技	C	Advanced_Sam:1398-1766,2090-2179；1131009[4,5,6]=0.2,0.1,3.6；属性变动重写 Skill21_DamagePercentage 和 AD	SEM-04,05,08,13	PSA-1018	unit/firefly.test.ts + unit/fugue.test.ts	party.md	已核查	—
+I1019	allies/firefly.ts:123-165,184-189	profiles 流萤·完全燃烧倒计时	C	Advanced_Sam Skill03[3] 哈希878896394；1131003[3]=70；11310101；firefly 专测	SEM-05,06,09,10,11,13	PSA-1019	unit/firefly.test.ts	party.md	已核查	—
+I1020	allies/dahlia.ts:65-82,159-178,190-204	profile 大丽花·均分与追击	C	Constance:880-965 EqualSplitInTargets 成败互斥、1310-1369,1765-1883 逐次记录削韧；132104[1]=5、SPBase=2	SEM-01,02,08,12,13	PSA-1020	unit/dahlia.test.ts	party.md	已核查	—
+I1021	allies/dahlia.ts:16-23,93-109	profile 大丽花·舞伴选择	C	Constance SkillP01；132104；dahlia.ts partners 与 partnerLost	SEM-05,09,10,12,14	PSA-1021	unit/dahlia.test.ts（非同值分布专测）	party.md	已核查	—
+I1022	allies/fugue.ts:147-154	profile 忘归人·超击破排序	C	Fugue:4551-4602 OnAfterAttack；代码注明场景C 99.38s及190.9s 暂定次序	SEM-02,04,08,15	PSA-1022	unit/super-break.test.ts + integration/break-moc.test.ts	party.md	已核查	—
+I1023	allies/fugue.ts:42-83,121-144	profile 忘归人·狐祈和额外韧性	C	Fugue:1291 OnBeforeHitAll、2817 OnListenBreak、3477 OnBeforeBeingBreak；122504[1]=0.4	SEM-03,06,09,10,14	PSA-1023	unit/fugue.test.ts	party.md	已核查	—
+I1024	allies/harmony-trailblazer.ts:56-95	profile 同谐主·弹射	C	PlayerGirl_20:363,431,486,540-691 Bounce_Count、Rank、StanceValue×0.5、SPHitRatio=1；800602 SPBase=6	SEM-02,03,07,08,12,13	PSA-1024	unit/harmony-trailblazer.test.ts	party.md	已核查	—
+I1025	allies/acheron.ts:15-19,124-155	acheronProfile 黄泉·负面行动锁	D	Acheron:5690 OnListenModifierOnStack；architecture-correctness-hardening/report.md 嵌套负面；130804[0]=9	SEM-02,03,06,11	PSA-1025	tests/acheron.test.ts	party.md	已核查	—
+I1026	allies/acheron.ts:42-56,68-83	acheronProfile 黄泉·集真赤转移	D	Acheron:12345-12430 PassiveModifierTarget 洗牌后按负面、怪物等级、层数依次排序；另 AddFlowerTarget 含 Limbo	SEM-05,09,12	PSA-1026	tests/acheron.test.ts	party.md	已核查	—
+I1027	allies/mortenax-blade.ts:48-60,140-167,193-195	profiles 千冶·刃·额外战技	D	MortenaxBlade:6405,7865 TurnInsertAction；150704[0]=9；architecture-correctness-hardening/report.md	SEM-02,03,05,07,11	PSA-1027	tests/mortenax-blade.test.ts	party.md	已核查	—
+I1028	allies/mortenax-blade.ts:95-124,193-195,215-229	profiles 千冶·刃·无量忿怒倒计时	D	MortenaxBlade:3445 OnAfterSkillUse；Skill03[4]；architecture-correctness-hardening/report.md 储能0/37/80	SEM-06,07,09,10,13	PSA-1028	tests/mortenax-blade.test.ts	party.md	已核查	—
+I1029	allies/lingsha.ts:70-96	lingshaProfiles 灵砂·逐人治疗	D	Lingsha Skill02[1,2] 哈希 -1942792281/-81702198；lingsha 专测与巨树效果	SEM-01,04,05,08	PSA-1029	tests/lingsha.test.ts	party.md	已核查	—
+I1030	allies/lingsha.ts:38-58,98-162	lingshaProfiles 浮元·普通与应急	D	Lingsha:3102 OnListenHPChange、3833/4196 CurrentStance；122204[4,6]=5,3	SEM-03,05,09,10,11,12	PSA-1030	tests/lingsha.test.ts	party.md	已核查	—
+I2001	enemies.ts:369–432,499	eliteProfile/正阳狮鹫	A/B	W4_Griffin_00 Skill02/04_Phase02，402301002	SEM-08,09,10	PSA-2001	enemy-profiles	foes.md	已核查	—
+I2002	enemies.ts:177–218,447–497	eliteProfile/月夜天马	A/B	W4_Unicorn_00 Skill04 两次 SetDynamicValueByCharacterCount 加谓词	SEM-05,08,12	PSA-2002	enemy-profiles，缺中途死亡	foes.md	已核查	—
+I2003	enemies.ts:533–585	eagleProfile/流星铁鹰	A/B	W4_Harpy_00_AI L24–129 及 Skill02 MCommon_FastAction	SEM-03,09,11	PSA-2003	enemy-profiles，缺双鹰	foes.md	已核查	—
+I2004	fallen.ts:71–117,187	fallenProfiles/亚婆离与稳态失衡	B	503401005 与 composable-runtime/fallen-profile.md PTS32386519	SEM-01,07,11	PSA-2004	fallen-profile	foes.md	已核查	—
+I2005	fallen.ts:32–69	fallenOpening/破胞分生	B	事件20041，composable-runtime/fallen-profile.md	SEM-09,10,11	PSA-2005	fallen-profile	foes.md	已核查	—
+I2006	fallen.ts:126–137	sproutSkills/胚芽前馈控制操纵	B	W5_Witch_00 L617/653/878–961，503201002	SEM-01,02,06	PSA-2006	fallen-profile	foes.md	已核查	531e326
+I2007	fallen.ts:138–185	sproutSkills/胚芽腐蚀与源质吞噬	B	W5_Witch_00 L193–366，MonsterConfig L179449，PTS26050514	SEM-06,07,13	PSA-2007	fallen-profile	foes.md	已核查	—
+I2008	fallen.ts:168–185	corrosion/幻身	B	503201001 P2 与 fallen-profile.md	SEM-05,14	PSA-2008	fallen-profile，缺幻身	foes.md	已核查	—
+I2009	acheron-wave.ts:58–105	armorBehavior/先锋斗士蛮神	D/F	401301006、401201002、401401211 与 D decisions 帧14161	SEM-03,06,10	PSA-2009	顶层 acheron-wave、hearse	foes.md	已核查	—
+I2010	acheron-wave.ts:106–179	claymore/天谴先锋	D/F	W4_Claymore_00 Skill01/02 左中右，Skill05 与 D prefix	SEM-05,09,12	PSA-2010	顶层 acheron-wave	foes.md	已核查	—
+I2011	acheron-wave.ts:181–207	strongman/天谴斗士	D/F	W4_Strongman_00 Skill01_Phase02 双 PredicateTaskList，401201001	SEM-02,05,06	PSA-2011	顶层 acheron-wave	foes.md	已核查	—
+I2012	hearse.ts:22–56,136–176	hearseWave/controller 天谴之矛	D/F	W4_Hearse_00 L256/7144 DefineHPSharedGroup，D decisions	SEM-09,10,11	PSA-2012	顶层 hearse	foes.md	已核查	—
+I2013	hearse.ts:57–86	hearseWave/spirit 征服单位	D/F	W4_HearsePart_00 L695–927 OnBeforeDying，D mechanics/hearse	SEM-02,09,10	PSA-2013	顶层 hearse	foes.md	已核查	—
+I2014	hearse.ts:177–274	hearseWave/fighter 蛮神	D/F	W4_Nikadory_00_Config_WithHearse L363、Skill14 L7018、D prefix 15180–16081	SEM-03,08,12,13	PSA-2014	顶层 hearse	foes.md	已核查	—
+I2015	break-wave.ts:19–37,52–100	elite/摇滚狂徒	C	W4_Claymore_02 Skill01/02_Phase02 左中右逆序	SEM-05,09,15	PSA-2015	集成 break-moc	foes.md	已核查	—
+I2016	break-wave.ts:24–52,99–128	elite/黑日狮鹫与黑日弓手	C	W4_Griffin_01 Skill04 L1813–2242、Shooter_01 Skill01_Insert	SEM-04,08,11	PSA-2016	集成 break-moc	foes.md	已核查	—
+I2017	rally.ts:9–73	rallyListener/侵蚀焕新	C	AML_Minion02_01 L972、1898、2483；403303001/403205002	SEM-03,04,07	PSA-2017	rally	foes.md	已核查	—
+I2018	black-sam.ts:88–220	blackSamWave/深魇蝗灾	C	W3_Sam_01 L3788、4765–5248，302403007	SEM-03,07,08	PSA-2018	black-sam	foes.md	已核查	—
+I2019	black-sam.ts:25–86,193	wingAttack/deathrattle 幼蛰虫	C	SW_Minion01_00 PassiveSkill_Insert_Phase01，802201204	SEM-02,09,10	PSA-2019	black-sam	foes.md	已核查	—
+I2020	pam-king.ts:198–217	pamKingProfile/帕姆王群攻	E	W5_Pam_00 L426–670、1304–1495、2235–2761	SEM-01,02,08	PSA-2020	pam-labor，缺群攻	foes.md	已核查	23a0d71
+I2021	pam-king.ts:124–130,234–244	hostile/敌方合金保姆	E	W5_PamPart_00 L145–387、541–768	SEM-01,02,08	PSA-2021	elation-scenario，缺敌方分段	foes.md	已核查	23a0d71
+I2022	pam-king.ts:211–216	pamKingProfile/劳动施加	E	W5_Pam_00 L1495–1554；state.ts:649	SEM-05,10	PSA-2022	pam-labor	foes.md	已核查	23a0d71
+I2023	pam-king.ts:200–209	pamKingProfile/饱和式大扫除	E	W5_Pam_00 L2208、2235、2761、2913	SEM-02,06,08	PSA-2023	pam-labor，缺蓄力释放	foes.md	已核查	23a0d71
+I2024	pam-king.ts:57–71	scheduler/会场秩序维持	E	20033、501402008 与 E mechanics/enemies	SEM-09,10,11	PSA-2024	elation-scenario	foes.md	已核查	—
+I2025	pam-king.ts:73–117	friend/我方合金保姆	E	Avatar_AvatarChange_W5_PamPart_00 OnElationPointChange，501402008	SEM-05,07,11	PSA-2025	elation-scenario	foes.md	已核查	—
+I2026	pam-king.ts:132–165	laborCallbacks/劳动分流	E	W5_Pam_00 L9190–9770，ELA-D013/014	SEM-02,03,09	PSA-2026	pam-labor	foes.md	已核查	—
+I2027	elation-enemies.ts:25–42,108–121,193	celestial/天人本体、始、终	E	XP_Elite02_03 Deathrattle_LV1/2，502301005，ELA-D030	SEM-09,10,11	PSA-2027	elation-enemies	foes.md	已核查	—
+I2028	elation-enemies.ts:43–107	celestial/极乐及协攻	E	XP_Elite02_03 Skill02_Phase03 MainTarget 谓词与 E mechanics/enemies	SEM-03,08,12	PSA-2028	elation-enemies	foes.md	已核查	—
+I2029	elation-enemies.ts:128–188	reveler/盛会风雷与引爆	E	W3_Figure_01 Skill05 TriggerModifierCustomEvent、300305005	SEM-04,06,14	PSA-2029	elation-enemies	foes.md	已核查	—
+I2030	gluttony.ts:5–16	gluttony/贪饕污染	E	StageMonsterInvasionParam ID1–3，ELA-D019	SEM-07,13,14	PSA-2030	gluttony	foes.md	已核查	—
+I2031	gluttony.ts:19–37	gluttonySupport/阿哈帮大忙了	E	MazeBuff 3034013，ELA-D023	SEM-09,13,14	PSA-2031	gluttony	foes.md	已核查	—
+I2032	moc-turbulence.ts:30–118	mocTurbulenceProfiles/30149 阿哈	A/B	BattleEventAbility_2 L29592–29679，7000103，composable-runtime/configuration-sources	SEM-04,07,11,12	PSA-2032	moc-turbulence	foes.md	已核查	—
+I2033	break-turbulence.ts:17–107	createBreakTurbulence/30150	C/D/E/F	BattleEventAbility_2 L29704–30346，ELA-D015	SEM-03,04,12,14	PSA-2033	break-turbulence	foes.md	已核查	—
+I2034	break-turbulence.ts:86–107	createBreakTurbulence/共享阿哈同刻	E	E mechanics/turbulence AV150/180	SEM-11,15	PSA-2034	elation-scenario	foes.md	已核查	—
+I2035	enemies.ts:129–169	repeatEnemyAction/敌方第二动	A/B/C/D/E/F	OneMorePerTurn 和 W5_Pam_00_AI；E mechanics/enemies	SEM-05,11,15	PSA-2035	enemy-profiles	foes.md	已核查	—
+I2036	pam-king.ts:167–187	pamKingDecision/阶段 AI	E	W5_Pam_00_AI 两组 AIStepperDecisionGroupConfig；E mechanics/enemies	SEM-05,11,13	PSA-2036	pam-labor	foes.md	已核查	—
+I3001	equipment.ts:34	idealHell 23046 archer	A	Equip34.json:1688 Ability23046	SEM-04,SEM-06,SEM-13	PSA-3001	tests/unit/ally-profiles.test.ts:25	gear.md	已核查	—
+I3002	equipment.ts:51	dance 21018 sparkle	A,D	EquipmemtAbility.json:5511 Ability21018	SEM-02,SEM-11	PSA-3002	tests/unit/composition.test.ts:70	gear.md	已核查	—
+I3003	equipment.ts:60	bloom 21046 cerydra	A	EquipmemtAbility.json:11043 Ability21046	SEM-09,SEM-14	PSA-3003	tests/unit/composition.test.ts	gear.md	已核查	—
+I3004	equipment.ts:72	healingCone 23042 hyacine	A,B,F	Equip33.json:407 Ability23042	SEM-01,SEM-07	PSA-3004	tests/unit/castorice-profile.test.ts:178	gear.md	已核查	—
+I3005	equipment.ts:225	farewell 23040 castorice	B,F	Equip32.json:520 Ability23040	SEM-02,SEM-03,SEM-09	PSA-3005	tests/unit/castorice-profile.test.ts	gear.md	已核查	71d5c02
+I3006	equipment.ts:258	night 23049 evernight	B,F	Equip36.json:540 Ability23049	SEM-05,SEM-09,SEM-10	PSA-3006	tests/unit/cyrene-profile.test.ts:91	gear.md	已核查	71d5c02
+I3007	equipment.ts:301	memory 24005 cyrene	B,F	Equip31.json:72 Ability24005	SEM-02,SEM-09	PSA-3007	tests/unit/composition.test.ts	gear.md	已核查	—
+I3008	equipment.ts:124	genius 108 archer	A	RelicAbility.json:796 Ability51081	SEM-04,SEM-05	PSA-3008	tests/unit/ally-profiles.test.ts	gear.md	已核查	—
+I3009	equipment.ts:137	arena 309 archer	A	RelicAbility.json:5330 Ability53091	SEM-04,SEM-08	PSA-3009	tests/unit/ally-profiles.test.ts	gear.md	已核查	—
+I3010	equipment.ts:151	priest 121 cerydra,sparkle	A,D	RelicAbility.json:3426 Ability51211	SEM-05,SEM-14	PSA-3010	tests/unit/acheron-equipment.test.ts:108	gear.md	已核查	—
+I3011	equipment.ts:158	vonwacq 308 harmony-trailblazer,mortenax-blade,pearl,sparkle	A,C,D,E	RelicAbility.json:5165 Ability53081	SEM-04,SEM-11	PSA-3011	tests/unit/composition.test.ts	gear.md	已核查	—
+I3012	equipment.ts:165	lushaka 317 cerydra	A	RelicAbility.json:7548 Ability53171	SEM-09,SEM-14	PSA-3012	tests/unit/composition.test.ts	gear.md	已核查	—
+I3013	equipment.ts:175	giantTree 320 hyacine,lingsha	A,B,D,F	Equip31.json:1529 Ability53201	SEM-04,SEM-09	PSA-3013	tests/unit/composition.test.ts	gear.md	已核查	—
+I3014	equipment.ts:195	warrior 125 hyacine,lingsha	A,B,D,F	Equip33.json:1095 Ability51251	SEM-03,SEM-06	PSA-3014	tests/unit/ally-profiles.test.ts	gear.md	已核查	—
+I3015	equipment.ts:311	poet 124 castorice	B,F	Equip30.json:606 Ability51241	SEM-04,SEM-09	PSA-3015	tests/unit/castorice-profile.test.ts	gear.md	已核查	—
+I3016	equipment.ts:330	bone 319 castorice,evernight	B,F	Equip31.json:1016 Ability53191	SEM-04,SEM-09	PSA-3016	tests/unit/evernight-profile.test.ts	gear.md	已核查	—
+I3017	equipment.ts:351	deliverer 127 cyrene,evernight	B,F	Equip36.json:1029 Ability51271	SEM-06,SEM-10	PSA-3017	tests/unit/cyrene-profile.test.ts	gear.md	已核查	—
+I3018	equipment.ts:379	garden 323 cyrene	B,F	Equip37.json:753 Ability53231	SEM-06,SEM-10	PSA-3018	tests/unit/cyrene-profile.test.ts	gear.md	已核查	—
+I3019	equipment.ts:405	boundless 21044 acheron	D	EquipmemtAbility.json:10767 Ability21044	SEM-04,SEM-05	PSA-3019	tests/unit/acheron-equipment.test.ts	gear.md	已核查	—
+I3020	equipment.ts:412	tutorial 22000 mortenax-blade	D	EquipmemtAbility.json:11529 Ability22000	SEM-03,SEM-05	PSA-3020	tests/unit/acheron-equipment.test.ts:100	gear.md	已核查	—
+I3021	equipment.ts:420	exchange 21021 lingsha	D	EquipmemtAbility.json:5792 Ability21021	SEM-07,SEM-12	PSA-3021	tests/unit/acheron-equipment.test.ts:133	gear.md	已核查	—
+I3022	equipment.ts:434	eagle 110 acheron,mortenax-blade,pearl	D,E	RelicAbility.json:994 Ability51101	SEM-02,SEM-11	PSA-3022	tests/unit/acheron-equipment.test.ts:89	gear.md	已核查	—
+I3023	equipment.ts:440	izumo 314 acheron	D	RelicAbility.json:6888 Ability53141	SEM-09,SEM-14	PSA-3023	tests/unit/acheron-equipment.test.ts:89	gear.md	已核查	—
+I3024	break-equipment.ts:14	cavalry 119 dahlia,firefly,fugue	C	RelicAbility.json:3023 Ability51191	SEM-04,SEM-13	PSA-3024	tests/unit/break-equipment.test.ts:71	gear.md	已核查	—
+I3025	break-equipment.ts:25	forge 316 dahlia,firefly,fugue	C	RelicAbility.json:7428 Ability53161	SEM-03,SEM-08	PSA-3025	tests/unit/break-equipment.test.ts:71	gear.md	已核查	—
+I3026	break-equipment.ts:36	watchmaker 118 harmony-trailblazer	C	RelicAbility.json:2650 Ability51181	SEM-05,SEM-06	PSA-3026	tests/unit/break-equipment.test.ts:122	gear.md	已核查	—
+I3027	break-equipment.ts:49	dream 23025 firefly	C	EquipmemtAbility.json:19007 Ability23025	SEM-02,SEM-05	PSA-3027	tests/unit/break-equipment.test.ts:97	gear.md	已核查	—
+I3028	break-equipment.ts:68	resolution 21015 dahlia	C	EquipmemtAbility.json:5193 Ability21015	SEM-04,SEM-12,SEM-15	PSA-3028	tests/unit/break-equipment.test.ts:110	gear.md	已核查	—
+I3029	break-equipment.ts:89	healing 24003 fugue	C	EquipmemtAbility.json:23557 Ability24003	SEM-02,SEM-09	PSA-3029	tests/unit/break-equipment.test.ts:134	gear.md	已核查	—
+I3030	break-equipment.ts:108	chasingWind 21056 harmony-trailblazer	C	Equip34.json:730 Ability21056	SEM-06,SEM-09	PSA-3030	tests/unit/break-equipment.test.ts:129	gear.md	已核查	—
+I3031	elation-equipment.ts:12	galaxy 23057 silver-wolf-lv999	E	Equip42.json:327 Ability23057	SEM-03,SEM-06	PSA-3031	tests/unit/elation-equipment.test.ts:35	gear.md	已核查	—
+I3032	elation-equipment.ts:24	mushroom 21064 aeon-aha	E	Equip40.json:279 Ability21064	SEM-02,SEM-05	PSA-3032	tests/unit/elation-equipment.test.ts:74	gear.md	已核查	—
+I3033	elation-equipment.ts:33	fortune 23054 pearl	E	Equip40.json:2252 Ability23054	SEM-02,SEM-06	PSA-3033	tests/unit/elation-equipment.test.ts:64	gear.md	已核查	—
+I3034	elation-equipment.ts:55	stream 23053 sparxie	E	Equip40.json:1856 Ability23053	SEM-03,SEM-14	PSA-3034	tests/unit/elation-equipment.test.ts:48	gear.md	已核查	—
+I3035	elation-equipment.ts:89	magic 129 silver-wolf-lv999,sparxie	E	Equip40.json:815 Ability51291	SEM-07,SEM-13	PSA-3035	tests/unit/elation-equipment.test.ts:35	gear.md	已核查	—
+I3036	elation-equipment.ts:100	punk 325 silver-wolf-lv999,sparxie	E	Equip41.json:1146 Ability53251	SEM-04,SEM-06	PSA-3036	tests/unit/elation-equipment.test.ts:48	gear.md	已核查	—
+I3037	elation-equipment.ts:115	actorSet 133 aeon-aha	E	Equip46.json:493 Ability51331	SEM-04,SEM-14	PSA-3037	tests/unit/elation-equipment.test.ts:74	gear.md	已核查	—
+I3038	elation-equipment.ts:132	instant 329 aeon-aha	E	Equip47.json:482 Ability53291	SEM-04,SEM-11	PSA-3038	tests/unit/elation-equipment.test.ts:64	gear.md	已核查	—
+I3039	equipment.ts:23,458	composeEquipment	A,B,C,D,E,F	EquipmentSkillConfig+RelicSetSkillConfig	SEM-13,SEM-14	PSA-3039	tests/unit/composition.test.ts:59	gear.md	已核查	—
+I3040	elation.ts:107	elationOpening	E	StageAbility_Elation:1819及MLevel_Elation_Common	SEM-04,SEM-09,SEM-10	PSA-3040	tests/unit/elation.test.ts:85	gear.md	已核查	—
+I3041	elation.ts:63	instant	E	StageAbility_Elation:2385,2439,5005	SEM-09,SEM-11	PSA-3041	tests/unit/elation.test.ts:101	gear.md	已核查	—
+I3042	elation.ts:74	instant.finish	E	StageAbility_Elation:2439,2652	SEM-01,SEM-07	PSA-3042	tests/unit/elation.test.ts:62	gear.md	已核查	—
+I3043	elation.ts:28	pointsFor/permanentEcho	E	Pearl150304及StageAbility_Elation:4228	SEM-06,SEM-13	PSA-3043	tests/unit/elation.test.ts:44	gear.md	已核查	—
+I3044	allies/aeon-aha.ts:15	aeonTechnique/aeonAhaProfile	E	Nihilux_10:3825,3847及151107,151120	SEM-02,SEM-11	PSA-3044	tests/unit/aeon-aha.test.ts:42	gear.md	已核查	—
+I3045	allies/aeon-aha.ts:86	aeonAhaProfile愿力及升格	E	Nihilux_10:10082及151104,151129	SEM-03,SEM-07,SEM-13	PSA-3045	tests/unit/aeon-aha.test.ts:49	gear.md	已核查	—
+I3046	allies/aeon-aha.ts:115	aeonAhaProfile令使	E	Nihilux_10:358及151102,1511101	SEM-04,SEM-08	PSA-3046	tests/unit/aeon-aha.test.ts:31	gear.md	已核查	—
+I3047	allies/aeon-aha.ts:64	aeonAhaProfile负债	E	Nihilux_10及1511601、ELA-D019	SEM-07,SEM-10	PSA-3047	tests/unit/gluttony.test.ts	gear.md	已核查	—
+I3048	allies/pearl.ts:53	pearlProfile.restore	E	Pearl:567–619,1170–1222及150302,150308	SEM-04,SEM-05,SEM-12	PSA-3048	tests/unit/elation-profiles.test.ts	gear.md	已核查	—
+I3049	allies/pearl.ts:203	pearlProfile抵御	E	Pearl:3547,7773及150304	SEM-07,SEM-13	PSA-3049	tests/unit/elation-profiles.test.ts	gear.md	已核查	—
+I3050	allies/pearl.ts:168	pearlProfile底本/额外回合	E	Pearl:5583及150303、E帧1384–1388	SEM-06,SEM-09	PSA-3050	tests/unit/elation-scenario.test.ts:41	gear.md	已核查	—
+I3051	allies/pearl.ts:188	pearlProfile附伤	E	Pearl:8402,9599及150320	SEM-03,SEM-08	PSA-3051	tests/unit/silver-wolf-box.test.ts	gear.md	已核查	—
+I3052	allies/silver-wolf-lv999.ts:32	silverWolf.box	E	SilverWolf999:2219,2906,3861及D027,D029	SEM-01,SEM-08	PSA-3052	tests/unit/silver-wolf-box.test.ts:48	gear.md	已核查	—
+I3053	allies/silver-wolf-lv999.ts:40	silverWolf.box权重	E	SilverWolf999:14204及150603	SEM-12,SEM-13	PSA-3053	tests/unit/silver-wolf-box.test.ts	gear.md	已核查	—
+I3054	allies/silver-wolf-lv999.ts:63	silverWolf.pauseSalvo	E	SilverWolf999:1602及D030	SEM-06,SEM-15	PSA-3054	tests/unit/silver-wolf-box.test.ts:94	gear.md	已核查	—
+I3055	allies/silver-wolf-lv999.ts:74	silverWolf.salvo	E	SilverWolf999:14495–14589及Q-E010	SEM-08,SEM-11	PSA-3055	tests/unit/silver-wolf-box.test.ts:94	gear.md	已核查	—
+I3056	allies/silver-wolf-lv999.ts:113	silverWolf隐藏分	E	SilverWolf999:7771–7887,12232	SEM-04,SEM-07,SEM-13	PSA-3056	tests/unit/elation-profiles.test.ts	gear.md	已核查	—
+I3057	allies/sparxie.ts:39	sparxieProfile.draw	E	Sparxie:587,628,843,884及ConfigCharacter.Skill02	SEM-03,SEM-12	PSA-3057	tests/unit/sparxie.test.ts:62	gear.md	已核查	—
+I3058	allies/sparxie.ts:91	sparxieProfile.trap	E	Sparxie:5040及150120	SEM-07,SEM-11	PSA-3058	tests/unit/sparxie.test.ts:37	gear.md	已核查	—
+I3059	allies/sparxie.ts:143	sparxieProfile欢愉技	E	Sparxie:5143,6593及150120	SEM-04,SEM-08	PSA-3059	tests/unit/sparxie.test.ts:90	gear.md	已核查	—

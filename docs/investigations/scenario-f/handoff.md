@@ -1,4 +1,6 @@
 # 恢复
+
+> **PAUSED** · 当前版本请使用 [Profile 审计交接](../profile-semantic-audit/handoff.md) 中的 38 输入人工回放，停在风堇选技前。以下保留初始交付记录。
 git status -sb 与 git log --oneline 06f04f5..HEAD 确认位置。按 progress.md 和 PLANS.md 继续，复验见 validation-log.md。
 
 ## 交付入口
