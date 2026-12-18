@@ -173,7 +173,7 @@ it('shows independent break damage with precise factors and displayed toughness'
   expect(detail?.textContent).toMatch(/来源命中 damage:\d+ · damage:\d+/);
 });
 
-it('keeps the live multi-ultimate window usable while inspecting and recording a historical action', () => {
+it('preserves the multi-ultimate window until returning from a read-only historical action', () => {
   const host = document.createElement('div');
   const profiles = definition.profiles.map((profile) => profile.id === 'ally' ? {
     ...profile, skills: [
@@ -202,9 +202,10 @@ it('keeps the live multi-ultimate window usable while inspecting and recording a
   tab(host, 'observations');
   field<HTMLInputElement>(host, '游戏读数').value = '99';
   click(host, '登记读数');
+  expect(host.querySelector<HTMLButtonElement>('[data-ultimate]')?.disabled).toBe(true);
+  click(host, '返回实时');
   click(host, '排入 测试队员 · 测试终结技');
   click(host, '排入 第二队员 · 测试终结技');
-  expect(host.querySelector('.battle-detail-heading')?.textContent).toContain('历史检查点');
   expect(host.querySelector('.battle-input')?.textContent).toContain('等待请求');
   expect(host.querySelector('.battle-progress')?.textContent).toContain('2 / 5');
   tab(host, 'replay');

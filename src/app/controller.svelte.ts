@@ -175,6 +175,7 @@ export class BattleController {
   }
 
   private execute(operation: () => void) {
+    if (this.checkpoint) return;
     this.error = '';
     try { operation(); }
     catch (error) { this.error = error instanceof Error ? error.message : String(error); }

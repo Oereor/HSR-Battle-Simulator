@@ -73,7 +73,7 @@ const zhCN = {
   sources: '属性贡献来源', actual: '实际贡献', explain: '贡献取值明细', noSources: '无额外贡献',
   invalidSeed: '请输入 0 至 4294967295 之间的整数种子', setup: '设置在重新开战后生效', unknown: '未知',
   slot: '位置 {slot}', option: '选项', status: '战斗状态', av: '累计 AV', action: '本次行动', count: '{count} 个效果',
-  more: '另有 {count} 个效果', enemyTurn: '选择敌方行动', level: '等级', historyHint: '正在查看历史，以下操作仅作用于实时战斗',
+  more: '另有 {count} 个效果', enemyTurn: '选择敌方行动', level: '等级', historyHint: '历史只读，返回实时后可继续操作',
 } as const;
 
 type MessageKey = keyof typeof zhCN;
