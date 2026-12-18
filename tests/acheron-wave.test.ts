@@ -176,3 +176,49 @@ it('does not subtract armor for attached damage, damage over time, or a neutral 
   ], [hero(1), { ...hero(2), team: 'neutral', natural: false }], true);
   expect(battle.snapshot().modifiers.find(m => m.name === '战甲')?.stacks).toBe(6);
 });
+
+it('separates recovery limit writes from actual HP loss for an independent observer', () => {
+  function observe(ratios: number[]) {
+    const seen: number[] = [];
+    const battle = run(ratios.map(hpRecoveryBlockedRatio => ({ kind: 'modifier', modifier: {
+      id: 'limit', key: 'limit', name: 'limit', source: 'hero1', holder: 'hero1', hpRecoveryBlockedRatio,
+    } })), [hero(1)], true, { fieldListeners: [{ kind: 'hpChanged', run(event, view) {
+      expect(event.hp?.after).toBe(view.entities[0]!.hp);
+      seen.push(view.entities[0]!.hp);
+      return [];
+    } }] });
+    return { seen, hp: battle.snapshot().entities[0]!.hp };
+  }
+  expect(observe([0.5])).toEqual({ seen: [50000], hp: 50000 });
+  expect(observe([0.25, 0.25, 0.5])).toEqual({ seen: [75000, 50000], hp: 50000 });
+});
+
+it.each([[0, 6], [15210, 5], [25000, 3], [50000, 0], [60000, 0]] as const)(
+  'clamps only at crossed sixths after losing %i HP', (loss, changes) => {
+    const marks: string[] = [];
+    const caps: number[] = [];
+    const battle = run([{ kind: 'loseHp', source: 'hero1', target: 'hero1', amount: loss }, swallow()], [hero(1)], true, {
+      fieldListeners: [{ kind: 'modifierChanged', run(event, view) {
+        if (event.modifier?.name === '吞噬') {
+          marks.push(event.modifier.id);
+          caps.push(event.modifier.hpRecoveryBlockedRatio!);
+          expect(view.stat('hero1', 'atk')).toBeCloseTo(200);
+          expect(view.modifiers.some(m => m.name === '饱腹')).toBe(false);
+        }
+        return [];
+      } }],
+    });
+    const hp = events(battle, 'hpChanged').filter(e => e.hp?.kind === 'recoveryLimit');
+    expect(hp).toHaveLength(changes);
+    let before = 100000 - loss;
+    for (const [i, e] of hp.entries()) {
+      expect(e).toMatchObject({ actor: 'eater', target: 'hero1', hp: { before } });
+      expect(e.context?.attack).toBeUndefined();
+      expect(e.hp!.after).toBeCloseTo(100000 * (6 + changes - i - 1) / 12, 8);
+      before = e.hp!.after;
+    }
+    expect(new Set(marks).size).toBe(1);
+    expect(caps).toEqual([1 / 12, 2 / 12, 3 / 12, 4 / 12, 5 / 12, 0.5]);
+    expect(battle.snapshot().modifiers.filter(m => m.name === '饱腹')).toHaveLength(1);
+    expect(battle.snapshot().entities[0]!.hp).toBe(Math.min(50000, 100000 - loss));
+  });

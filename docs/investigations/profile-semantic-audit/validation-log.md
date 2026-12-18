@@ -7,3 +7,4 @@ node scripts/verify-scenario.mjs <id> --json 对 A/B/C/D 返回 1/2/2/0。原始
 cdc2f26fdad1401a2aa051a7a630a4f0ef474b35770a4d3cf66f01a50c09dedc  .video-evidence/psa/break-moc.base
 8a6cacc68c7e423d5fafe1f4ecfca926662670c2e061fb90d4554264fa0f39c8  .video-evidence/psa/remembrance-moc.base
 基线 D --strict --branches 7，F --functional --replay 原样本，A/B/C --auto + check-ui-replays，E verify-elation-{envoy,salvo,accepted,resumed,wave-one}.mjs 五项全部通过。已另用合法窗口重新提交 E/F 的 449/38 个输入，序列化轨迹与旧版完全相符。
+pnpm exec vitest run tests/acheron-wave.test.ts tests/unit/evernight-profile.test.ts：旧版 6 失败（含两项原先无法观察到的同实例更新），修正追踪中 modifier ID 与实时监听的区别后新版 35 通过。

@@ -213,6 +213,7 @@ function eater(data: EnemyData): EntityProfile {
   const reward = row(data, 3);
   const feast = row(data, 4);
   const maximum = param(devour, 3);
+  if (!Number.isSafeInteger(maximum) || maximum < 1) throw new Error('吞噬层数上限无效');
   const hpRatio = param(devour, 0);
   const state = (v: BattleView) => findModifier(v, owner, full, owner);
   const swallowed = (v: BattleView) => v.modifiers.find(m => m.source === owner && m.key === ate);
@@ -220,26 +221,44 @@ function eater(data: EnemyData): EntityProfile {
     .filter(t => !v.modifiers.some(m => m.holder === t.id && m.key === ate));
   const intended = (v: BattleView) => counter(v, owner, flag) !== 2 ? 1 : state(v) || !candidates(v).length ? 4 : 2;
 
-  function install(v: BattleView, target: string, amount: number, count: number): Effect[] {
+  function penalty(v: BattleView, target: string, amount: number, fraction: number, blocked: number): Effect {
+    return buff(v, owner, ate, '吞噬', target, [
+      { stat: 'atk', operation: 'whiteRatio', amount: -amount * fraction / v.stat(target, 'atk', 'white') },
+    ], { dispellable: false, hpRecoveryBlockedRatio: blocked, inspection: { kind: 'other', recipients: [target] } });
+  }
+
+  function satiated(v: BattleView, target: string, amount: number, count: number): Effect {
     const fraction = count / maximum;
-    return [
-      set(owner, 'stolen-attack', amount),
-      buff(v, owner, ate, '吞噬', target, [
-        { stat: 'atk', operation: 'whiteRatio', amount: -amount * fraction / v.stat(target, 'atk', 'white') },
-      ], { dispellable: false, hpRecoveryBlockedRatio: hpRatio * fraction, inspection: { kind: 'other', recipients: [target] } }),
-      buff(v, owner, full, '饱腹', owner, [
-        { stat: 'atk', operation: 'whiteRatio', amount: param(devour, 4) * fraction },
-      ], {
-        stacks: count, values: { stolen: amount }, dispellable: false, inspection: { kind: 'other', recipients: [owner] },
-        onRemove(_, next) {
-          const mark = swallowed(next);
-          const reset = [set(owner, flag, 1), set(owner, 'stolen-attack', 0)];
-          if (!mark || !entity(next, mark.holder)?.hp) return reset;
-          return [...reset, { kind: 'removeModifier', id: mark.id, reason: 'release' },
-            { kind: 'heal', source: owner, target, scaling: 'base', amount: next.stat(target, 'hp') * hpRatio * fraction }];
-        },
-      }),
-    ];
+    return buff(v, owner, full, '饱腹', owner, [
+      { stat: 'atk', operation: 'whiteRatio', amount: param(devour, 4) * fraction },
+    ], {
+      stacks: count, values: { stolen: amount }, dispellable: false, inspection: { kind: 'other', recipients: [owner] },
+      onRemove(_, next) {
+        const mark = swallowed(next);
+        const reset = [set(owner, flag, 1), set(owner, 'stolen-attack', 0)];
+        if (!mark || !entity(next, mark.holder)?.hp) return reset;
+        return [...reset, { kind: 'removeModifier', id: mark.id, reason: 'release' },
+          { kind: 'heal', source: owner, target, scaling: 'base', amount: next.stat(target, 'hp') * hpRatio * fraction }];
+      },
+    });
+  }
+
+  // Skill02 applies LoseAttack once. Ate_Sub updates BlackBlood from the
+  // current layer, then the final stack request fills the remaining capacity.
+  function swallow(v: BattleView, target: string): Step[] {
+    const amount = Math.min(v.stat(target, 'atk', 'white') * param(devour, 1), param(devour, 2));
+    const mark = penalty(v, target, amount, 1, 0);
+    if (mark.kind !== 'modifier') throw new Error('缺少吞噬状态');
+    const active = (next: BattleView) => entity(next, owner)?.hp && swallowed(next)?.id === mark.modifier.id;
+    const steps: Step[] = [mark];
+    for (let layer = 1; layer <= maximum; layer++) {
+      steps.push({ kind: 'compute', run: next => active(next) ? [{
+        kind: 'modifier', modifier: { ...mark.modifier, hpRecoveryBlockedRatio: hpRatio * layer / maximum },
+      }] : [] });
+    }
+    steps.push({ kind: 'compute', run: next => active(next) ?
+      [set(owner, 'stolen-attack', amount), satiated(next, target, amount, maximum)] : [] });
+    return steps;
   }
 
   function release(v: BattleView, attacker: string | undefined, reason: string, stolen?: number): Effect[] {
@@ -266,7 +285,8 @@ function eater(data: EnemyData): EntityProfile {
           entity(v, event.actor)?.definition.team !== 'ally') return [];
       const count = need(mark.stacks, full) - 1;
       if (!count) return release(v, event.actor, 'releasedByAttack');
-      return [...install(v, victim, need(mark.values?.stolen, full), count),
+      const amount = need(mark.values?.stolen, full);
+      return [penalty(v, victim, amount, count / maximum, hpRatio * count / maximum), satiated(v, victim, amount, count),
         { kind: 'heal', source: owner, target: victim, scaling: 'base', amount: v.stat(victim, 'hp') * hpRatio / maximum }];
     } },
     { kind: 'toughnessBroken', run: (event, v) => event.target === owner && event.breakLayer !== 'extra'
@@ -287,8 +307,7 @@ function eater(data: EnemyData): EntityProfile {
           { stat: 'def', amount: -param(bite, 2), operation: 'whiteRatio' },
         ], { lifetime: duration(next, target, param(bite, 3)), values: { debuff: 1 } })]),
       ])], v => intended(v) === 1),
-      { ...move(devour, () => [set(owner, flag, 1), roll(devour, candidates, (target, v) =>
-        install(v, target, Math.min(v.stat(target, 'atk', 'white') * param(devour, 1), param(devour, 2)), maximum))],
+      { ...move(devour, () => [set(owner, flag, 1), roll(devour, candidates, (target, v) => swallow(v, target))],
       v => intended(v) === 2), legal: (v: BattleView) => !state(v) && candidates(v).length > 0 },
       move(feast, v => [set(owner, flag, 1), strike(feast, owner, options(v, 'ally').map(t => t.id),
         Array.from({ length: 8 }, () => 1 / 8))], v => intended(v) === 4),

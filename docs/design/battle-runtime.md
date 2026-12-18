@@ -152,3 +152,6 @@ definition.version 标识规则和数据来源。导出时 version 字符串追�
 - 千冶·刃的自动施技以额外回合入队，按入队顺序与终结技竞争，执行前复检资格。施放类型为战技，攻击与伤害另有追击语义。见 [专项报告](../investigations/scenario-d/mechanics/blade.md)。
 - 普通召唤物独立排程。natural、selectable、occupiesFormation 和 summoner 分别约束自然行动、选取、阵型和归属。跨波重置行动值。HP 容器以 hpOwner 表达，镜像同步、上限截断、伤害、主动消耗和关联调整保留各自原因。详见 [生命关系](../investigations/scenario-d/mechanics/hearse.md)。
 - 历史可按偏移增量读取。录像搜索使用同一 BattleRuntime 的 observed 窗口并校验完整 Replay，脚本只负责输入、排序和比较，不参与技能结算。功能回放与录像证据分开存放。
+
+## Profile 可观察边界
+Profile 的合并操作需要同时保持观察者能读取的中间状态、事件次序、来源、触发次数和决策集合。每个需要重新判断的阶段使用最新已提交视图。配置中的多次命中可共享一次攻击，各 Hit 分别计算伤害与命中回能。单纯的属性变化不创建攻击身份。oncePerAttack 只在已有攻击上下文内按声明键去重。参见[语义审计准则](../investigations/profile-semantic-audit/audit-criteria.md)。

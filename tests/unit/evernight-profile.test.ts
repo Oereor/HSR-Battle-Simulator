@@ -227,3 +227,23 @@ it.each([1, 2])('keeps Rainbow ledgers independent and checks replacement at ran
     expect(snapshot.entities.find(e => e.definition.id === id)!.counters['cone-hp']).toBe(amount);
   }
 });
+
+it('observes each actual Eater clamp without borrowing an attack identity', () => {
+  const stage = createScenarioDefinition('remembrance-black-echo-moc');
+  const eater = stage.profiles.find(p => p.id === 'eater')!;
+  const devour = eater.skills.find(s => s.id === '502302002')!;
+  const base = scenario();
+  const runtime = new BattleRuntime({ ...base,
+    entities: [base.entities[0]!, { ...stage.entities.find(e => e.id === 'eater')!, natural: false }],
+    profiles: [...base.profiles, eater],
+    opening: [{ kind: 'compute', run: view => [1, 2].map(() => ({
+      kind: 'loseHp', source: build.id, target: build.id, amount: view.stat(build.id, 'hp') * 0.07605,
+    })) }, { kind: 'compute', run: view => devour.plan(view, eater.id) }],
+  });
+  expect(runtime.advance().diagnostic).toBeUndefined();
+  const events = runtime.history().filter(e => e.kind === 'event').map(e => e.detail as Fact);
+  const clamps = events.filter(e => e.hp?.kind === 'recoveryLimit' && e.kind === 'hpChanged');
+  const gains = events.filter(e => e.resource?.key === 'memoria' && e.kind === 'resourceChanged');
+  expect(gains.map(e => e.resource!.after)).toEqual([4, 8, 12, 16, 20, 24, 28]);
+  expect(gains.slice(2).map(e => e.cause)).toEqual(clamps.map(e => e.id));
+});
