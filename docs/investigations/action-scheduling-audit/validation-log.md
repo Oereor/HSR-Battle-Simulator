@@ -75,3 +75,8 @@
 - `BattleRuntime.replay(createScenarioDefinition(...), replay)` passed and produced 10,258 history entries with the same accepted stop.
 - The relevant trace confirms current Runtime order: Castorice inserted action in Nikadory turn 26; `netherwing:7` spawn and `timelineAdjusted`; Nikadory `turnEnded`; Hearse request enqueued and action started; after the Hearse and ica inserted actions, `netherwing:7` natural turn 27 started. This is a deterministic Runtime observation only.
 - Static configuration review confirmed the repeated `SetupActionDelayLink` owner/follower/order fields and `ForceSyncActionDelayLink` phase path. No AS-006 code test or behavior change was made because official link arbitration remains underdetermined. Existing validation outcomes above are historical AS-005 results, not a fresh full-CI run for this follow-up.
+
+## Maintainer correction
+
+- The earlier AS-006 interpretation that Hearse was simply generated after Nikadory's turn ended was incorrect. The maintainer clarified that the linked Hearse action is pre-generated alongside a qualifying Nikadory action, at the same AV, ordered immediately after Nikadory. Hearse's AV never changes. Netherwing's later advance batch orders its action before all the already-zero slots, including Nikadory and Hearse.
+- This changes the defect classification from an uncertain link-order question to a confirmed missing linked action slot in the profile model. `Timeline` is currently keyed by entity and supports only one slot per entity. The implementation design and tests remain outstanding. No fresh code test or full CI was run after this clarification.

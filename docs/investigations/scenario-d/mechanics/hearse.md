@@ -18,7 +18,7 @@ Observed。HearsePart Passive.OnBeforeDying（695–927）读取 MDF_KillByHears
 
 ## 行动
 
-Observed / Derived。Passive.OnListenTurnPhase2Begin 与 PassiveSkill_Insert、OneMorePerTurn 共同控制行动。转波秘技先结算，蛮神完成一个自然回合的两动，然后天谴之矛才召唤。第一阶段隔一个蛮神回合跟随。第二阶段首次二者均 0 AV，蛮神在前。主控顺序 Skill01 → 02 → 04 → 03。模拟器当前在 `turnEnded` 产生 Hearse 请求。AS-006 新的维护者观察指出，在蛮神回合结束前施放遐蝶终结技并召唤死龙时，死龙可能先于天谴之矛行动。用户提供的 F Replay 当前模拟器轨迹则是 Hearse 插入请求先于新死龙自然行动。上游 ActionDelayLink 的 `OrderInLink=1` 精确运行时语义尚未解码，不能把旧观察概括成固定的“蛮神后行动”。异常控制、跳过回合和二阶段后续周期也未由完整录像验证。
+Observed / Derived。Passive.OnListenTurnPhase2Begin 与 PassiveSkill_Insert、OneMorePerTurn 共同控制行动。转波秘技先结算，蛮神完成一个自然回合的两动，然后天谴之矛才召唤。第一阶段隔一个蛮神回合跟随。第二阶段首次二者均 0 AV，蛮神在前。主控顺序 Skill01 → 02 → 04 → 03。维护者进一步确认，符合条件的蛮神行动生成时，天谴之矛的独立行动槽会在相同 AV 一并进入行动序列，固定排在蛮神之后；天谴之矛自身不发生 AV 变化。蛮神回合结束前施放遐蝶终结技并召唤死龙时，死龙因后续拉条批次而先于这些既有 0 AV 行动。当前模拟器的 `turnEnded` 插入请求模型没有表示这个预生成槽，因此接受的 F Replay 中 Hearse 请求先于死龙，是模拟器模型差异，不是维护者观察的反例。异常控制、跳过回合和二阶段后续周期也未由完整录像验证。
 
 WithHearse AI 按阶段、AIFlag 与 OneMore 判断分支。401401204 倍率 2.8，分 40/60%。206 读 Skill03 的 1.8，五段均分。208 调用 Skill14_Phase02，读 Skill04 的 0.9，按 [2] 共十次弹射。WithHearse 第 363 行将 -598957427 映射到参数 2，Ability 第 7018 行设置 Skill04Count 为该值减一。首发按仇恨，后九次先排除上次命中者，无其他目标时回退。每次回能 5。排除取 [1] 的五次模型。Skill05 在 DamagePerformFinish 后才加荣耀与盾，不能把 20% 增伤提前算入本次群攻。211 为七层战甲，破甲和后续固定伤害分别 10% 和 1%。209 的泰坦神躯与 212 的荣耀对应，荣耀初始一层，施放战技或终结技增加，上限二，攻击按荣耀层数扣盾。转阶段战甲恢复为七层，清理泰坦神躯和荣耀，煞火缠身保留。取消终结技准备和异常打断仍缺实测。
 

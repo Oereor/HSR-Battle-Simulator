@@ -57,6 +57,12 @@
 - Recorded this as AS-006 in the findings matrix and updated upstream/runtime/profile audits. No code change was made because the exact engine meaning of `OrderInLink=1` and its arbitration against an externally advanced new actor remain uncertain. A generic action-link/timeline representation is the investigation target. Do not infer ordering from IDs or spawn order.
 - Next step is to inspect whether Timeline's existing action-order relation can represent a linked Hearse action identity without giving it a natural turn, then build a synthetic red/green counterexample before changing Runtime/Profile behavior. Keep the maintainer's live observation and F recovery separate from deterministic simulator evidence.
 
+### Maintainer correction to AS-006 interpretation
+
+- The previous AS-006 interpretation was wrong about Hearse's AV and the point at which its action is generated. Per maintainer clarification, Hearse's distinct action is pre-generated together with a qualifying Nikadory action, at the same AV, and always after Nikadory. Hearse receives no AV change.
+- Netherwing's subsequent action-advance batch makes its action the first among all zero-AV slots, ahead of both members of the already-generated Nikadory/Hearse sequence. The current `turnEnded` insertion model loses this linked slot and incorrectly starts Hearse before Netherwing.
+- Updated AS-006 from investigating to confirmed defect. Remaining implementation work is generic Timeline support for multiple distinct action slots at the same AV while preserving batch order. No code change has been made yet.
+
 ## Next
 
 Regenerate the two invalid legacy scenario paths under current legal windows, install/enable the configured Playwright browser in the normal development environment, then rerun full CI and six-scenario Replay checks. Do not modify Scenario E/F paused manual acceptance state.
