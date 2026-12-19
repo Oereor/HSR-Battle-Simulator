@@ -1,6 +1,37 @@
 # G · 文件职责审计
 
-[逐文件表](repository-inventory.tsv) 由 git ls-tree -rz --name-only 15fc7e0 生成，每路径一行，职责按目录、文件后缀和特殊入口分组。831 项不含本轮新文档。src 120（battle 73、app 33、cli 2、damage 7、stat 4、公共入口 1），public 231，tests 80，e2e 1，scripts 44，scenarios 20，docs 310，examples 8，recap 1，余 16 为根配置等。未跟踪的 .video-evidence 有逐帧证据和旧工作树，禁止纳入通用测试发现、自动清理或公开夹具。dist、test-results、包缓存由工具管理。
+## Phase 3 基线
+
+[899 条逐路径清单](repository-inventory.tsv) 冻结在 Phase 2 交付提交 `a3e2e15`。使用 `git ls-tree -rz a3e2e15` 读取路径及 Git blob 标识，以 `git cat-file --batch` 读取相同对象的原始字节并计算 SHA-256。按 Git 树顺序保存一行一项，包含原基线的旧审计表本身。要复核内容迁移，按新路径重新计算原始字节摘要，并将内容修改与只移动路径分开核对。目录中的工作区换行转换与临时文件不进入取样。
+
+| 类别 | 文件数 | 判定依据 |
+| --- | ---: | --- |
+| 1 · 正式工程 | 364 | 引擎、数值、单元与装备行为、配置装配、应用、发布入口、运行时产物和资源 |
+| 2 · 开发与维护 | 169 | 数据工具、锁定配置、工程检查、验收、测试夹具、说明与规范 |
+| 3 · 研究与证据 | 347 | 现有调查、实机记录、专项诊断、旧功能回放与历史研究 |
+| 4 · 历史兼容 | 16 | 运行中的历史预设适配、版本化静态数据与有调用方的旧回放 |
+| 5 · 已替代 | 3 | 已进入新阶段的交付说明，保留原版本范围 |
+| 6 · 可移除 | 0 | 没有确认可直接删除的整个基线文件。明确的项目内合并候选见下表 |
+
+基线有 `src` 136 项、`public` 231 项、`tests` 90 项、`e2e` 1 项、`scripts` 50 项、`scenarios` 21 项、`docs` 345 项、`examples` 8 项、`recap` 1 项，以及根配置和 CI 16 项。899 个 Git blob 标识均不同。分类先识别有特定入口约束的文件，再按目录及内容职责分配主用途。`src/app/research` 参与正式 UI，历史预设数据由兼容入口消费。`scenarios` 中仍运行的功能验证工具和由测试直接读取的历史 Replay 单列。逐帧私有证据及旧工作树位于 Git 忽略的 `.video-evidence`，本清单不读取其中的内容。`dist`、`test-results` 与包缓存由工具维护。
+
+### 依赖与清理决定
+
+| 审计面 | 当前证据 | 实施决定及验证 |
+| --- | --- | --- |
+| 通用组装与旧预设 | `src/battle/assemble.ts:7` 通过 `scene.ts` 取得验收预设。旧 Scene 的历史终态报告与 Replay 输入指纹的职责分开。 | 让验收预设调用通用组装。保留针对旧定义的 Replay 适配器及命令入口。用依赖反例、打包导出和固定回放校验边界。 |
+| 专用敌方迁移桥 | `git grep -n legacyEnemyOccurrences a3e2e15 -- src tests` 只有定义与单测两处调用。`stage-battle.ts` 根据已提供的 occurrence 与显式关系绑定，旧预设还用自身版本化工厂。 | 单测使用显式 fixture 并继续断言代理池、阶段和召唤关系后，可移除生产中的旧关系推断。保留仍由历史预设调用的工厂。 |
+| 执行顺序、生命周期及组合 | `scripts/audit/graph.mjs --check` 在基线记录 136 模块、692 条边、零值依赖环、零违规与零无法解析项。类型环独立报告。`tests/unit` 与 `tests/integration` 对行动序列、插入行动、阶段、关联、装备、实例和组装有直接断言。 | 保留这些行为断言，补通用装配向历史预设反向导入的反例。不要凭现有检查成功推断文件有调用者。 |
+| 浏览器和完整功能路径 | `tests/integration/invariants.test.ts` 逐窗检查六个预设及终态。`acheron-moc.test.ts` 与 `break-moc.test.ts` 有跨进程整场重建，其中 Break 的 providers 断言独立验证 CLI 输出。`e2e/battle.spec.ts` 再走完整 UI 路径。 | 日常保留六预设 Headless 验收、CLI/Replay 专项检查和代表性交互 smoke。高成本的跨进程全检查点与全程浏览器验证可转到独立命令，继续保留独立断言。 |
+| 临时目录的 CLI 负例 | `tests/integration/verification-cli.test.ts:35–44` 单独复制脚本、开战辅助和场景证据，并链接 `dist`。无共同见证、严格回放、输出冲突和 null 导入均有独立测试。 | 调整脚本路径时同步处理临时树中的真实依赖。研究搜索与正式失败语义分开验收，验证退出码和不会覆盖文件。 |
+| 历史 Replay 原件 | `scenarios/remembrance-black-echo-moc/functional-stable-av-1.json` 由浏览器和 `tests/integration/remembrance-echo.test.ts` 动态读取，另一个 `functional.json` 是历史研究参照。 | 保留原件和摘要，测试同版回放与跨版本拒绝。保持 `dist/headless` CLI、内部验证模块路径、公共类型与导出以及 `dist/ui` 的使用契约。 |
+| 研究与维护工具 | `search-observed.mjs` 与 `verify-elation-prefix.mjs` 把脚本及构建文件纳入研究缓存身份。`check-ui-replays` 对照历史迁移摘要，`ui-text-report` 检查全场景的模板覆盖和缺口，`check-elation-pam-ai` 核验锁定上游。 | 保留独立的研究用途。移动时区分研究缓存键和 Replay 指纹变化。`observed-frontier.test.mjs` 保护恢复与回放等价，不能只因专用搜索退出默认 CI 而丢弃。 |
+| 数据生成、CI 和环境 | `generate:player` 与 `generate:stage` 的完整生成读取本地锁定的相邻仓库。常规 CI 的 checkout 只包含本仓库。`ui-assets --check` 可在本仓库运行。 | CI 对提交的静态产物和来源身份做离线一致性检查，完整生成在本地交付和上游更新时按 lock 重验。保持资产检查并验证第三方许可路径。 |
+| 当前规范与历史资料 | README 开头只列部分历史场景。`docs/architecture.md`、早期设计稿与现行通用组装和 Replay 边界有时间差。 | 统一当前定位、开发命令、架构与机制规范，保留早期报告与原始观察，由历史索引注明版本、修正及覆盖范围。 |
+
+## Phase 0 历史基线
+
+旧逐文件审计以 `15fc7e0` 的 831 项为对象，可通过 `git show a3e2e15:docs/roadmap/general-solver-transition/audits/repository-inventory.tsv` 读取。以下为当时记录的发现。
 
 ## G-01 · 已确认文档漂移
 
