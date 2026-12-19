@@ -1,3 +1,4 @@
+import { UnsupportedEquipmentError } from '../equipment-error.js';
 import { elationCones, elationSets } from './elation-equipment.js';
 import { energyGain } from '../energy.js';
 import { hasWeakness } from '../toughness.js';
@@ -278,7 +279,16 @@ function night(owner: string, cone: LightConeData): EquipmentBehavior {
   };
   const defenseIgnore = (view: BattleView, actor: string) => {
     const source = entity(view, actor)?.definition;
-    return source?.team === 'ally' && source.summoner && firstNight(view) === owner ? { defenseIgnore: read(1) } : {};
+    if (source?.team !== 'ally' || !source.summoner || source.battleEvent || firstNight(view) !== owner) return {};
+    // Equip36.json:274–309 applies Replace to Sub3. Different strengths have no verified priority.
+    for (const member of living(view, 'ally')) {
+      const id = member.definition.id;
+      const rank = findModifier(view, id, key, id)?.values?.rank;
+      if (rank !== undefined && rank !== cone.rank) {
+        throw new UnsupportedEquipmentError(owner, actor, 'MEquip_23049_Sub3', String(rank), String(cone.rank));
+      }
+    }
+    return { defenseIgnore: read(1) };
   };
   return {
     id,
@@ -296,7 +306,7 @@ function night(owner: string, cone: LightConeData): EquipmentBehavior {
       const marker = findModifier(view, owner, key, owner);
       const parent = marker?.id ?? modifierId(view, owner, key, owner);
       return [
-        ...(!marker ? [buff(view, owner, key, '未眠', owner, damage)] : []),
+        ...(!marker ? [buff(view, owner, key, '未眠', owner, damage, { values: { rank: cone.rank } })] : []),
         ...(!findModifier(view, owner, 'nightfall-servant', use.actor) ? [cover(view, use.actor, parent)] : []),
       ];
     } }],
@@ -365,7 +375,7 @@ function deliverer(owner: string, values: readonly number[]): EquipmentBehavior 
       [{ stat: 'all_dmg', amount: read(1) }], { parent: primary });
   return { id, skillUse: [{ id, after(view, use) {
     if (use.actor !== owner || (use.category !== 'basic' && use.category !== 'skill')) return [];
-    const spirit = living(view, 'ally').find(member => member.definition.summoner === owner);
+    const spirit = living(view, 'ally').find(member => !member.definition.battleEvent && member.definition.summoner === owner);
     const prior = findModifier(view, owner, key, owner);
     if (!spirit) return prior ? [{ kind: 'removeModifier', id: prior.id, reason: '无在场忆灵' }] : [];
     const root = modifierId(view, owner, key, owner);
@@ -453,10 +463,10 @@ function izumo(owner: string, values: readonly number[]): EquipmentBehavior {
   } }] };
 }
 
-const cones: Readonly<Record<number, ConeFactory>> = {
+export const coneFactories: Readonly<Record<number, ConeFactory>> = {
   ...elationCones, ...breakCones, 21021: exchange, 21044: boundless, 22000: tutorial, 21018: dance, 21046: bloom, 23040: farewell, 23042: healingCone, 23046: idealHell, 23049: night, 24005: memory,
 };
-const sets: Readonly<Record<string, SetFactory>> = {
+export const setFactories: Readonly<Record<string, SetFactory>> = {
   ...elationSets, ...breakSets, '110/4': eagle, '314/2': izumo, '108/4': genius, '121/4': priest, '125/4': warrior, '308/2': vonwacq,
   '124/4': poet, '127/4': deliverer, '309/2': arena, '317/2': lushaka, '319/2': bone,
   '320/2': giantTree, '323/2': garden,
@@ -466,14 +476,14 @@ export function composeEquipment(data: PlayerData): readonly EquipmentBehavior[]
   const active: EquipmentBehavior[] = [];
   const cone = data.lightCone;
   if (cone && coneIsEligible(data)) {
-    const factory = cones[cone.id];
+    const factory = coneFactories[cone.id];
     if (!factory) throw new Error(`尚未支持光锥效果 ${cone.id}／${data.id}`);
     active.push(factory(data.id, cone));
   }
   for (const set of data.relicSets) {
     for (const bonus of set.bonuses) {
       if (set.count < bonus.required || bonus.ability === '') continue;
-      const factory = sets[`${set.id}/${bonus.required}`];
+      const factory = setFactories[`${set.id}/${bonus.required}`];
       if (!factory) throw new Error(`尚未支持遗器效果 ${set.id}/${bonus.required}／${data.id}`);
       active.push(factory(data.id, bonus.params));
     }

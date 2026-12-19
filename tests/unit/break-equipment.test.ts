@@ -140,3 +140,17 @@ describe('击破队的可移植装备', () => {
     expect(battle([cone(24003)], [strike(ally), kill]).snapshot().entities[0]!.energy).toBe(0);
   });
 });
+
+it('首段攻陷在普通伤害后生效，同段超击破读取减防', () => {
+  const convert: EquipmentBehavior = { id: 'per-hit', conversions: () => [{
+    id: 'probe', actor: owner, element: 'fire', multiplier: 1, scope: 'hit', acceptsPreBreak: true,
+    coefficient: 'settlement',
+  }] };
+  const runtime = battle([cone(21015), convert], [
+    { kind: 'modifier', modifier: { id: 'zone', name: 'zone', key: 'zone', source: ally,
+      holder: target, allowPreBreak: true } },
+    strike(owner, [10]),
+  ]);
+  expect(damage(runtime).map(hit => [hit.kind, hit.result.defense.reduction]))
+    .toEqual([['regular', 0], ['super-break', 0.16]]);
+});

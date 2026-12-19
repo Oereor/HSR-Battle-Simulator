@@ -702,6 +702,7 @@ export interface BattleSnapshot extends Omit<BattleView, 'stat' | 'explain' | 'm
     readonly context: ExecutionContext }[];
   readonly modifiers: readonly Omit<Modifier, 'resolved' | 'live' | 'listeners' | 'onRemove' | 'beforeLethalHit'>[];
   readonly diagnostic?: string;
+  readonly supportDiagnostic?: import('./build-contract.js').SupportDiagnostic;
 }
 
 export type ActionKind = 'natural' | 'system' | InsertKind;

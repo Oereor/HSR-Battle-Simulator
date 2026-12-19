@@ -1,3 +1,4 @@
+import { UnsupportedEquipmentError } from './equipment-error.js';
 import { awaitingPhase, depletedPhase } from './phase.js';
 import { isLiving, isPresent, matchesAliveMask } from './lifecycle.js';
 import { skillEligible, validateSkills } from './eligibility.js';
@@ -206,6 +207,7 @@ export class BattleRuntime {
   private tick = 0;
   private status: BattleStatus = 'running';
   private diagnostic: string | undefined;
+  private supportDiagnostic?: UnsupportedEquipmentError['diagnostic'];
 
   private readonly definition: BattleDefinition;
   private readonly defeatListener: Listener;
@@ -267,6 +269,7 @@ export class BattleRuntime {
       }),
       ...(this.pending ? { window: this.pending.window } : {}),
       ...(this.diagnostic ? { diagnostic: this.diagnostic } : {}),
+      ...(this.supportDiagnostic ? { supportDiagnostic: { ...this.supportDiagnostic } } : {}),
     };
   }
 
@@ -536,6 +539,7 @@ export class BattleRuntime {
 
   private stop(error: unknown): void {
     this.status = 'blocked';
+    if (error instanceof UnsupportedEquipmentError) this.supportDiagnostic = error.diagnostic;
     this.diagnostic = error instanceof Error ? error.message : String(error);
     this.record('blocked', this.diagnostic, this.dispatch?.fact.id ?? this.frames.at(-1)?.id ?? 'battle');
   }

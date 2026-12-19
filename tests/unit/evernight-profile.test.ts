@@ -247,3 +247,27 @@ it('observes each actual Eater clamp without borrowing an attack identity', () =
   expect(gains.map(e => e.resource!.after)).toEqual([4, 8, 12, 16, 20, 24, 28]);
   expect(gains.slice(2).map(e => e.cause)).toEqual(clamps.map(e => e.id));
 });
+
+it.each([[1, true], [2, false], [2, true]] as const)(
+  'checks 23049 mixed rank %i only while two active copies affect the hit (second active %s)', (rank, activate) => {
+    const use = (actor: string): Step => ({ kind: 'skillUse', use: {
+      actor, skill: 'probe', category: 'extra', gameplayType: 'servant', execute: () => [],
+    } });
+    const fixture = scenario(build, [
+      use(evey), ...(activate ? [use('spirit')] : []),
+      { kind: 'attack', attack: { label: 'nightfall', actor: evey, category: 'skill', element: 'ice',
+        hits: [{ targets: ['enemy'], flat: 1000, crit: false }] } },
+    ]);
+    const owner = fixture.entities[0]!;
+    const behavior = (id: string, rank: number) => composeEquipment({ ...build, id, relicSets: [],
+      lightCone: { id: 23049, path: 'Memory', level: 80, rank,
+        params: rank === 1 ? [0.3, 0.2, 0.3, 8] : [0.375, 0.225, 0.375, 10] } });
+    const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities,
+      { ...owner, id: 'other', slot: 2, profile: 'other', natural: false },
+      { ...owner, id: 'spirit', slot: 3, profile: 'spirit', summoner: 'other', natural: false }],
+      profiles: [...fixture.profiles.map(p => p.id === build.id ? { ...p, behaviors: behavior(build.id, 1) } : p),
+        { id: 'other', skills: [], behaviors: behavior('other', rank) }, { id: 'spirit', skills: [] }] });
+    const state = battle.advance();
+    if (activate && rank !== 1) expect(state.diagnostic).toContain('MEquip_23049_Sub3');
+    else expect(state.diagnostic).toBeUndefined();
+  });

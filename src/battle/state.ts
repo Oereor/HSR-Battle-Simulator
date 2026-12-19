@@ -1,3 +1,4 @@
+import { UnsupportedEquipmentError } from './equipment-error.js';
 import { canRecover, recoverableHp, splitLoss } from './recovery.js';
 export { recoverableHp } from './recovery.js';
 import { allocatePayment } from './payment.js';
@@ -748,7 +749,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
         for (const other of state.modifiers.values()) {
           if (other.id === modifier.id || other.holder !== modifier.holder || other.stacking?.group !== rule.group) continue;
           if (other.stacking.variant !== rule.variant) {
-            throw new Error(`尚未支持不同规格的叠加组替换 ${rule.group} (${other.stacking.variant} / ${rule.variant})`);
+            throw new UnsupportedEquipmentError(modifier.source, modifier.holder, rule.group, other.stacking.variant, rule.variant);
           }
           removeModifier(state, other.id, 'replaced', publish);
         }
