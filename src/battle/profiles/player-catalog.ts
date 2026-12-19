@@ -1,0 +1,124 @@
+import manifest from '../data/player-manifest.json' with { type: 'json' };
+import { diagnostic, supportStatus, type NormalizedCharacterBuild, type PartyConfiguration,
+  type ProgressionResolver, type ResolvedCharacterBuild, type Result, type SupportDiagnostic } from '../build-contract.js';
+import { parseBuild } from '../import-local.js';
+import { inputFingerprint } from '../replay-identity.js';
+import { composeBuild, composeScenario, ProfileRegistry, type PartyMember, type SceneComposition } from '../composition.js';
+import { resolveSkills } from '../resolve-skills.js';
+import { preflightEquipment, resolveProperties } from './resolve-properties.js';
+import { coneFactories, setFactories } from './equipment.js';
+import { profileRegistry } from './allies.js';
+import { performersFor } from './performers.js';
+import { elationOpening, neutral, neutralProfile } from './elation.js';
+import type { BattleDefinition } from '../types.js';
+
+const identity = inputFingerprint({ ...manifest, outputs: Object.entries(manifest.outputs)
+  .filter(([file]) => file.startsWith('src/')) });
+export const resolveCharacter: ProgressionResolver = (raw, worldLevel) => {
+  const parsed = parseBuild(raw);
+  if (!parsed.ok) return parsed;
+  return resolveNormalized(parsed.value, worldLevel);
+};
+
+const resolveNormalized: ProgressionResolver = (input, worldLevel) => {
+  if (worldLevel !== undefined && (!Number.isSafeInteger(worldLevel) || worldLevel < 0 || worldLevel > 6))
+    return { ok: false, diagnostics: [diagnostic(input, 'invalid', 'WORLD_LEVEL', 'worldLevel', input.avatarId,
+      '均衡等级超出范围')] };
+  const skills = resolveSkills(input);
+  if (!skills.ok) return skills;
+  const properties = resolveProperties(input, skills.value.player.path);
+  if (!properties.ok) return properties;
+  const diagnostics = [...skills.diagnostics, ...properties.diagnostics];
+  const player = { ...skills.value.player, ...properties.value };
+  const definition = profileRegistry.definition(input.avatarId, input.form);
+  if (!definition) diagnostics.push(diagnostic(input, 'unsupported', 'NO_PROFILE', 'avatarId', input.avatarId,
+    '缺少该形态的行为定义'));
+  else if (definition.maxSupportedEidolon !== undefined && input.eidolon > definition.maxSupportedEidolon)
+    diagnostics.push(diagnostic(input, 'partial', 'EIDOLON_BEHAVIOR', 'eidolon', input.avatarId,
+      '星魂行为仅验证至 E' + definition.maxSupportedEidolon));
+  const inputKey = inputFingerprint({ identity, input, worldLevel, ...skills.value, player });
+  return { ok: true, diagnostics, value: { ...skills.value, player, inputKey } };
+};
+
+export interface PlayerCatalog {
+  readonly characters: ProfileRegistry;
+  readonly resolve: ProgressionResolver;
+  readonly cones: typeof coneFactories;
+  readonly sets: typeof setFactories;
+  readonly identity: string;
+}
+export const playerCatalog: PlayerCatalog = Object.freeze({
+  characters: profileRegistry, resolve: resolveCharacter, cones: Object.freeze(coneFactories),
+  sets: Object.freeze(setFactories), identity,
+});
+
+type Member = { slot: number; input: NormalizedCharacterBuild } & ResolvedCharacterBuild;
+type Prepared = { registry: ProfileRegistry; party: PartyMember[]; members: Member[] };
+function prepare(party: PartyConfiguration, worldLevel?: number): Result<Prepared> {
+  const diagnostics: SupportDiagnostic[] = [];
+  const members: Member[] = [];
+  if (!Array.isArray(party) || party.length < 1 || party.length > 4) return { ok: false,
+    diagnostics: [diagnostic({ key: 'party' }, 'invalid', 'PARTY_SIZE', 'party', 'party', '队伍须有 1 至 4 名角色')] };
+  for (const entry of party) {
+    const parsed = parseBuild(entry?.build);
+    if (!parsed.ok) { diagnostics.push(...parsed.diagnostics); continue; }
+    const input = parsed.value;
+    const slot = entry.slot;
+    if (!Number.isInteger(slot) || slot < 1 || slot > 4 || members.some(m =>
+      m.slot === slot || m.input.key === input.key || m.input.avatarId === input.avatarId)) {
+      diagnostics.push(diagnostic(input, 'invalid', 'PARTY_MEMBER', 'party', input.avatarId, '站位非法或角色、配置键、站位重复'));
+      continue;
+    }
+    const result = resolveNormalized(input, worldLevel);
+    diagnostics.push(...result.diagnostics);
+    if (result.ok) members.push({ slot, input, ...result.value });
+  }
+  members.sort((a, b) => a.slot - b.slot);
+  diagnostics.push(...preflightEquipment(members));
+  for (const { input } of members) {
+    if (input.avatarId === 1407 && worldLevel === undefined && members.every(m => m.player.level < 80))
+      diagnostics.push(diagnostic(input, 'partial', 'NEWBUD_LIMIT', 'worldLevel', 1407,
+        '队伍最高等级不足 80，无法确定新蕊上限', '提供开战时的均衡等级'));
+    if (input.avatarId === 1415 && members.some(m => m.input.avatarId === 1412))
+      diagnostics.push(diagnostic(input, 'partial', 'DEDICATED_POEM', 'party', 1141523, '尚未实现刻律德菈的专属诗歌'));
+  }
+  if (supportStatus(diagnostics) !== 'full') return { ok: false, diagnostics };
+  // Private to this assembly. Factories see only fresh resolver output, never caller-supplied coefficients.
+  const registry = new ProfileRegistry(members.map(m => profileRegistry.character(m.player)), (build, servant) => {
+    const expected = members.find(m => m.player.avatarId === build.avatarId);
+    if (!expected || JSON.stringify([build, servant]) !== JSON.stringify([expected.player, expected.servant]))
+      throw new Error('装配期间养成数据发生变化');
+    return build;
+  });
+  return { ok: true, diagnostics, value: { registry, members,
+    party: members.map(({ slot, player, servant }) => ({ slot, build: player, ...(servant ? { servant } : {}) })) } };
+}
+
+export function instantiateCharacter(build: NormalizedCharacterBuild, slot = 1, worldLevel?: number):
+Result<ReturnType<typeof composeBuild>> {
+  const result = prepare([{ slot, build }], worldLevel);
+  if (!result.ok) return result;
+  const { registry, party, members } = result.value;
+  const instance = composeBuild(registry, party[0]!, worldLevel);
+  return { ok: true, diagnostics: result.diagnostics, value: { ...instance, inputKey: members[0]!.inputKey } };
+}
+
+export type PlayerScene = Omit<SceneComposition, 'party'> & { readonly elationBaseSpeed?: number };
+export function composePlayerScenario(party: PartyConfiguration, scene: PlayerScene): Result<BattleDefinition> {
+  const result = prepare(party, scene.worldLevel);
+  if (!result.ok) return result;
+  const { members, registry, party: resolved } = result.value;
+  const { elationBaseSpeed, ...stage } = scene;
+  const performers = performersFor(members.map(m => m.player));
+  if (performers.length && scene.enemyProfiles.some(p => p.id === neutral)) return { ok: false,
+    diagnostics: [diagnostic({ key: 'party' }, 'invalid', 'DUPLICATE_AHA', 'enemyProfiles', neutral, '中立阿哈重复注册')] };
+  const definition = composeScenario(registry, {
+    ...stage, party: resolved,
+    inputKey: inputFingerprint({ stage: stage.inputKey, builds: members.map(m => [m.slot, m.inputKey]) }),
+    ...(performers.length ? {
+      enemyProfiles: [...stage.enemyProfiles, neutralProfile(performers)],
+      fieldOpening: [...elationOpening(performers, elationBaseSpeed), ...(stage.fieldOpening ?? [])],
+    } : {}),
+  });
+  return { ok: true, value: definition, diagnostics: result.diagnostics };
+}

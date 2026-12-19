@@ -12,10 +12,10 @@ import type { OpeningConfiguration } from './opening.js';
 import waveOne from './data/wave-one.json' with { type: 'json' };
 import remembranceMoc from './data/remembrance-moc.json' with { type: 'json' };
 import elationMoc from './data/elation-moc.json' with { type: 'json' };
-import { profileRegistry } from './profiles/allies.js';
-import { pearlCaps } from './profiles/allies/pearl.js';
+import { presetRegistryV1 as profileRegistry } from './profiles/allies.js';
+import { performersFor } from './profiles/performers.js';
 import { elationWaveOne } from './profiles/elation-enemies.js';
-import { elationOpening, neutralProfile, type Performer } from './profiles/elation.js';
+import { elationOpening, neutralProfile } from './profiles/elation.js';
 import { gluttony, gluttonySupport } from './profiles/gluttony.js';
 import { pamKingWave } from './profiles/pam-king.js';
 import { mocTurbulence, mocTurbulenceProfiles, turbulenceOpening, type MocAhaData } from './profiles/moc-turbulence.js';
@@ -190,10 +190,7 @@ function elationScenario(input: OpeningConfiguration): BattleDefinition {
   const invasion = gluttony(boss.id, 3);
   const support = gluttonySupport(3);
   const bossWave = pamKingWave(boss, nanny, elation.pamEvents);
-  const priority: Readonly<Record<number, number>> = { 1503: 104, 1501: 144, 1506: 999, 1511: Number.MAX_SAFE_INTEGER };
-  const performers: Performer[] = elation.players.map(player => ({ actor: player.id, skill: 'elation',
-    ...(player.avatarId === 1503 ? { permanentCap: pearlCaps(player) } : {}),
-    priority: priority[player.avatarId] ?? player.slot, ...(player.avatarId === 1511 ? { last: true } : {}) }));
+  const performers = performersFor(elation.players);
   const field = createBreakTurbulence(elation.turbulence,
     elation.waves.flatMap(w => [...w.enemies, ...w.summons]), neutralProfile(performers));
   const party = elation.players.map(build => ({ slot: build.slot, build }));

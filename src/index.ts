@@ -43,3 +43,6 @@ export type { CalculationKind, DamageCategory, SuperBreakDamageRequest, SuperBre
 export { isBroken, hasWeakness } from './battle/toughness.js';
 export type { ExtraToughness } from './battle/toughness.js';
 export { actionDamageEntry } from './battle/presentation.js';
+export * from './battle/build-contract.js';
+export { importLocal, type LocalLibrary } from './battle/import-local.js';
+export * from './battle/profiles/player-catalog.js';

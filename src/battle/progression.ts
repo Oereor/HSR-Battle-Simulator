@@ -37,14 +37,15 @@ function equal(a: unknown, b: unknown): boolean {
     Object.hasOwn(b, key) && equal(value, (b as Record<string, unknown>)[key]));
 }
 
-export function verifiedBuild(input: PlayerData, servant?: ServantData): PlayerData {
+// Version 1 compatibility adapter for historical scene packages only.
+export function verifyPresetV1(input: PlayerData, servant?: ServantData): PlayerData {
   function stale(field: string): never {
     throw new Error(`养成快照不一致或未生成 ${input.id}/${field}，请使用锁定配置重新生成`);
   }
   const base = catalogue.find(p => p.avatarId === input.avatarId && p.form === input.form && equal(p.exRanks, input.exRanks) &&
     input.eidolon >= (p.minimumSkillEidolon ?? 0) &&
     p.level === input.level && p.promotion === input.promotion && p.path === input.path &&
-    p.element === input.element && p.energyMax === input.energyMax && equal(p.skills, input.skills) &&
+    equal(p.ascension, input.ascension) && p.element === input.element && p.energyMax === input.energyMax && equal(p.skills, input.skills) &&
     points[p.avatarId]?.every(id => equal(p.traces.find(t => t.pointId === id), input.traces.find(t => t.pointId === id))));
   if (!base) return stale('avatar/skills');
   const ranks = Object.fromEntries(Object.entries(base.ranks).slice(0, input.eidolon));

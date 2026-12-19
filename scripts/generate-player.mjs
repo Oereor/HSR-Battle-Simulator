@@ -26,7 +26,6 @@ const db = path => import(pathToFileURL(resolve(source, path)).href);
 const { assertPlayerRuntimeData } = await db('src/lib/player/runtime-data.ts');
 assertPlayerRuntimeData(runtime);
 const stats = await db('src/lib/player/stat-synthesis.ts');
-const { effectiveSkillParams } = await db('scripts/data/enemy-skill-params.ts');
 const sources = {};
 function locked(path) {
   const content = execFileSync('git', ['-C', upstream, 'show', pin.upstreamCommit + ':' + path],
@@ -49,7 +48,7 @@ const only = process.argv[2];
 if (only !== 'properties') {
   const { generateSkills } = await import('./player-skills.mjs');
   await emit(dir + 'skills.json', await generateSkills({
-    table, effectiveSkillParams, textMap: JSON.parse(locked('TextMap/TextMapCHS.json')),
+    table, textMap: JSON.parse(locked('TextMap/TextMapCHS.json')),
   }));
 }
 if (only !== 'skills') {

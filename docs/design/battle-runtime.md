@@ -82,7 +82,7 @@ Skill 声明选择和执行所需的资格、目标和资源规则。Ability IR 
 
 Profile 按对象类型、稳定游戏身份、适用形态与游戏数据版本绑定。角色、光锥、遗器套装、敌方、召唤物及场地可分别提供定义。每个 Profile 记录已支持行为、证据、适用版本、参数来源和当前缺口。技能等级、星魂、行迹、叠影和套装状态决定数据及行为的启用，同一个 Profile 支持不同养成组合。触达影响当前战斗但未支持的行为时，报告缺少的规则和绑定对象。
 
-初始化将 Enka 原始响应解码为养成记录，再按明确的编队槽位绑定角色记录及配装。复用 HSR-Database 的解码、规范化和静态 `PropertyContribution` 计算，经 `createStatSeedFromPropertyContributions` 创建 `EntityStatSeed`。等级和晋阶白值、静态光锥属性、遗器真实词条与静态套装、小行迹属性按来源进入种子一次。装备和状态的进战行为由 Profile 绑定。显示格式化面板只用于核对。 [Enka 数据管线](../../../HSR-Database/api/_player/enka/pipeline.ts) · [静态合成](../../../HSR-Database/src/lib/player/stat-synthesis.ts) · [属性种子适配](../../src/stat/database-seed.ts)
+初始化将 Enka 原始响应解码为养成记录，再按明确的编队槽位绑定角色记录及配装。本地解析器保留原始养成字段，按锁定的 HSR-Database 表独立计算静态 `PropertyContribution`，经 `createStatSeedFromPropertyContributions` 创建 `EntityStatSeed`。等级和晋阶白值、静态光锥属性、遗器真实词条与静态套装、小行迹属性按来源进入种子一次。装备和状态的进战行为由 Profile 绑定。显示格式化面板只用于核对。 [Enka 数据管线](../../../HSR-Database/api/_player/enka/pipeline.ts) · [静态合成](../../../HSR-Database/src/lib/player/stat-synthesis.ts) · [属性种子适配](../../src/stat/database-seed.ts)
 
 初始场景显式给出规则及数据版本、编队和位置、实际关卡与波次、具体敌方变体、等级与难度上下文，以及复现所需的开场 HP、资源、秘技、场地等输入。初始化校验身份、版本、必填项、遗器槽位与所需 Profile。区分明确未装备、可依来源契约解码的省略值和未知数据。韧性原始单位贯穿状态和削韧输入，显示折算在观察边界处理。公开验收包仅携带重放所需的最小归一化数据、版本和来源指纹。含账号信息的原始快照保留本地。数据获取、缓存和限流位于初始化之前，离线重放直接使用锁定输入。 [敌人数据与关卡变体](../../../HSR-Database/docs/architecture/localization-and-data-generation.md)
 
@@ -147,9 +147,11 @@ HP 是独立数值，`departed` 布尔字段是兼容投影。阵型用 `occupie
 
 波次完成判断包含未结算 HP 池和待恢复首领。满足清波条件后，每波发布一次 `waveClearing`。波次末请求复检并结算后再开启下一波或确定终局。明确跨波保留的请求等待下一波，失效的附着请求和明确取消的请求留在原波次。
 
-## 内置养成输入
+## 养成输入与历史预设
 
-生成入口为 scripts/extract-wave-one.mjs。两个场景的 --check 同时核验技能点索引、配装和各自的低等级对照。内置 profileRegistry 仅接受可由这些记录验证的组合。原始养成改变后应先通过锁定生成端更新技能、光锥及贡献。没有对应记录时装配报错。属性白值和静态合计由核验后的贡献重算。实例 ID、站位和初始资源由场景提供。自定义注册表可在构造时提供对应的验证函数。
+正式入口 importLocal → resolveCharacter → instantiateCharacter 或 composePlayerScenario。只接受规范原始养成字段，按 player-manifest 绑定的技能、属性及装备数据重算，依据实际激活行为给出四态诊断。解析成功只表示可以查看派生数据，正式装配要求 full。运行时未验证的装备竞争使结果 blocked，附带 supportDiagnostic。
+
+历史场景沿用 extract-wave-one 与 presetRegistryV1（旧别名 profileRegistry）。verifyPresetV1 仅为快照兼容入口，验证技能、升格、光锥与贡献来源。运行实例身份允许独立命名。自定义注册表不能代替正式入口的校验。
 
 ## Schema 3 有效输入身份
 

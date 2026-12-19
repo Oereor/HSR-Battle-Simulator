@@ -5,7 +5,7 @@ import { dahliaDefinition } from './allies/dahlia.js';
 import { fireflyDefinition } from './allies/firefly.js';
 import { fugueDefinition } from './allies/fugue.js';
 import { harmonyTrailblazerDefinition } from './allies/harmony-trailblazer.js';
-import { verifiedBuild } from '../progression.js';
+import { verifyPresetV1 } from '../progression.js';
 import { ProfileRegistry } from '../composition.js';
 import type { ServantData } from '../scene-types.js';
 import { archerOpening, archerPassive, archerProfile } from './allies/archer.js';
@@ -25,7 +25,7 @@ export function requireServant(servant: ServantData | undefined, owner: string):
   return servant;
 }
 
-export const profileRegistry = new ProfileRegistry([
+export const presetRegistryV1 = new ProfileRegistry([
   acheronDefinition, mortenaxBladeDefinition,
   { openingRules: {}, avatarId: 1222, form: 0, maxSupportedEidolon: 0, profiles: lingshaProfiles,
     passive: lingshaPassive, technique: lingshaOpening },
@@ -70,4 +70,7 @@ export const profileRegistry = new ProfileRegistry([
     profiles: data => [pearlProfile(data)], technique: (data, _servant, target) => pearlTechnique(data, target) },
   { openingRules: { exclusiveGroup: 'field' }, avatarId: 1511, form: 0, maxSupportedEidolon: 2,
     profiles: data => [aeonAhaProfile(data)], technique: aeonTechnique },
-], verifiedBuild);
+], verifyPresetV1);
+
+// Backward-compatible name for existing preset consumers.
+export const profileRegistry = presetRegistryV1;

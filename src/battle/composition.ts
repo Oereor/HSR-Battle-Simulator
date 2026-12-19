@@ -1,3 +1,4 @@
+import { relicSetId } from './profiles/resolve-properties.js';
 import { inputFingerprint } from './replay-identity.js';
 import { createStatSeedFromPropertyContributions } from '../stat/database-seed.js';
 import { statKeys, whiteStatKeys } from '../stat/types.js';
@@ -39,6 +40,10 @@ export class ProfileRegistry {
     }
   }
 
+  definition(avatarId: number, form: number): CharacterDefinition | undefined {
+    return this.characters.get(avatarId + '/' + form);
+  }
+
   character(build: PlayerData): CharacterDefinition {
     const key = `${build.avatarId}/${build.form}`;
     const result = this.characters.get(key);
@@ -64,7 +69,7 @@ export interface OpeningChoice {
   readonly target?: string;
 }
 
-interface SceneComposition extends Omit<BattleDefinition, 'entities' | 'profiles' | 'opening'> {
+export interface SceneComposition extends Omit<BattleDefinition, 'entities' | 'profiles' | 'opening'> {
   readonly party: readonly PartyMember[];
   readonly enemies: readonly EntityDefinition[];
   readonly enemyProfiles: readonly EntityProfile[];
@@ -81,7 +86,8 @@ function normalizedBuild(input: PlayerData): PlayerData {
     }
     if (!/^\d{5}$/.test(relic.tid)) throw new Error(`遗器 ID 无效 ${input.id}／${relic.tid}`);
     occupied.add(relic.type);
-    const set = Number(relic.tid.slice(1, -1));
+    const set = relicSetId(relic.tid);
+    if (set === undefined) throw new Error(`遗器 ID 无效 ${input.id}／${relic.tid}`);
     pieceCounts.set(set, (pieceCounts.get(set) ?? 0) + 1);
   }
   const relicIds = new Set(input.relics.map(relic => relic.tid));
@@ -169,7 +175,7 @@ export function composeBuild(registry: ProfileRegistry, input: PartyMember, worl
       promotion: data.promotion, eidolon: data.eidolon, ranks: data.ranks, ...(data.exRanks ? { exRanks: data.exRanks } : {}), lightCone: data.lightCone,
       relics: data.relics, sets: data.relicSets.filter(set => set.count > 0).map(set => ({
         id: set.id, bonuses: set.bonuses.filter(b => b.required <= set.count),
-      })), skills: data.skills, traces: data.traces.map(t => [t, data.traceParameters[t.pointId]]),
+      })), skills: data.skills, ascension: data.ascension, traces: data.traces.map(t => [t, data.traceParameters[t.pointId]]),
       servant: member.servant }),
     profiles: profiles.map(profile => profile.id === data.id
       ? { ...profile, behaviors: [...(profile.behaviors ?? []), ...equipment] } : profile),

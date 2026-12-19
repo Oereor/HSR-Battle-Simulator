@@ -1,43 +1,42 @@
-import type { PlayerData, ServantData, RelicInstance, SkillData } from './scene-types.js';
+import type { PlayerData, ServantData, RelicInstance } from './scene-types.js';
 
 export const buildVersion = '4.7.0/player-1';
 
 export type SupportStatus = 'full' | 'partial' | 'unsupported' | 'invalid'
 export interface SupportDiagnostic {
-  key: string
-  status: SupportStatus
-  code: string
-  path: string
-  contentId: string
-  version: string
-  affectsResult: boolean
-  reason: string
-  remedy: string
+  readonly key: string;
+  readonly status: SupportStatus;
+  readonly code: string;
+  readonly path: string;
+  readonly contentId: string;
+  readonly version: string;
+  readonly affectsResult: boolean;
+  readonly reason: string;
+  readonly remedy: string;
 }
 export type Result<T> = { ok: true, value: T, diagnostics: readonly SupportDiagnostic[] }
   | { ok: false, diagnostics: readonly SupportDiagnostic[] }
 export interface NormalizedCharacterBuild {
-  key: string
-  version?: string
-  avatarId: number
-  form: number
-  level: number
-  promotion: number
-  eidolon: number
-  exRankIds: readonly number[]
-  traces: PlayerData['traces']
-  lightCone?: { id: number, level: number, promotion: number, rank: number }
-  relics: readonly RelicInstance[]
+  readonly key: string;
+  readonly version?: string;
+  readonly avatarId: number;
+  readonly form: number;
+  readonly level: number;
+  readonly promotion: number;
+  readonly eidolon: number;
+  readonly exRankIds: readonly number[];
+  readonly traces: PlayerData['traces'];
+  readonly lightCone?: { id: number, level: number, promotion: number, rank: number };
+  readonly relics: readonly RelicInstance[];
 }
 export type PartyConfiguration = readonly {
   slot: number, build: NormalizedCharacterBuild
 }[]
 export interface ResolvedCharacterBuild {
-  player: PlayerData & { ascension?: readonly SkillData[] }
-  servant?: ServantData
-  levels: readonly { skillId: number, raw: number, delta: number,
-    effective: number, source: string }[]
-  inputKey: string
+  readonly player: PlayerData;
+  readonly servant?: ServantData;
+  readonly levels: readonly { skillId: number, raw: number, delta: number, effective: number, source: string }[];
+  readonly inputKey: string;
 }
 export type ProgressionResolver = (input: NormalizedCharacterBuild,
   worldLevel?: number) => Result<ResolvedCharacterBuild>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { composeBuild } from '../../src/battle/composition.js';
 import scene from '../../src/battle/data/break-moc.json' with { type: 'json' };
 import { profileRegistry } from '../../src/battle/profiles/allies.js';
-import { verifiedBuild } from '../../src/battle/progression.js';
+import { verifyPresetV1 } from '../../src/battle/progression.js';
 import type { PlayerData } from '../../src/battle/scene-types.js';
 
 const players = scene.players as PlayerData[];
@@ -38,7 +38,7 @@ describe('漆黑残响的锁定输入', () => {
 
   it.each(players)('从锁定贡献重建 $id，验证四名角色的形态与独立装配', build => {
     const renamed = { ...build, id: 'other', stats: { hp: 1 } };
-    const checked = verifiedBuild(renamed);
+    const checked = verifyPresetV1(renamed);
     expect(checked.stats).toEqual(build.stats);
     expect(checked.id).toBe('other');
     expect(checked.skills).not.toBe(build.skills);
@@ -49,24 +49,24 @@ describe('漆黑残响的锁定输入', () => {
     const trailblazer = player(8006);
     const lower = (eidolon: number) => ({ ...trailblazer, eidolon, minimumSkillEidolon: 0,
       ranks: Object.fromEntries(Object.entries(trailblazer.ranks).slice(0, eidolon)) });
-    expect(verifiedBuild(lower(5)).eidolon).toBe(5);
-    expect(() => verifiedBuild(lower(4))).toThrow(/avatar\/skills/);
-    expect(() => verifiedBuild({ ...trailblazer, eidolon: 5 })).toThrow(/ranks/);
+    expect(verifyPresetV1(lower(5)).eidolon).toBe(5);
+    expect(() => verifyPresetV1(lower(4))).toThrow(/avatar\/skills/);
+    expect(() => verifyPresetV1({ ...trailblazer, eidolon: 5 })).toThrow(/ranks/);
   });
 
   it('同命途角色可以交换光锥，静态属性必须来自新光锥', () => {
     const dahlia = player(1321);
     const fugue = player(1225);
     const swap = { ...dahlia, lightCone: fugue.lightCone! };
-    expect(() => verifiedBuild(swap)).toThrow(/properties/);
+    expect(() => verifyPresetV1(swap)).toThrow(/properties/);
     const properties = [...dahlia.properties.filter(p => !p.source.startsWith('lightCone')),
       ...fugue.properties.filter(p => p.source.startsWith('lightCone'))];
-    expect(verifiedBuild({ ...swap, properties }).stats.break_dmg).toBeCloseTo(dahlia.stats.break_dmg! + 0.4);
+    expect(verifyPresetV1({ ...swap, properties }).stats.break_dmg).toBeCloseTo(dahlia.stats.break_dmg! + 0.4);
   });
 
   it('拒绝错误形态、伪造的强化技能、行迹和相同 TID 的不同遗器贡献', () => {
     const firefly = player(1310);
-    const forged = (change: Partial<PlayerData>) => () => verifiedBuild({ ...firefly, ...change });
+    const forged = (change: Partial<PlayerData>) => () => verifyPresetV1({ ...firefly, ...change });
     expect(forged({ form: 0 })).toThrow(/avatar\/skills/);
     expect(forged({ skills: { ...firefly.skills, enhancedSkill: firefly.skills.skill! } })).toThrow(/avatar\/skills/);
     expect(forged({ traces: firefly.traces.filter(t => t.pointId !== '11310002') })).toThrow(/avatar\/skills/);
