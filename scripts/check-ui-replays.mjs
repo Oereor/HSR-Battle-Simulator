@@ -1,4 +1,4 @@
-// Compare freshly generated command-line replays or an existing pre-migration set.
+// Historical UI migration audit. Use Replay inputs and a build matching each stored rules identity.
 // Each stored snapshot digest predates the read-only cycle preview.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';

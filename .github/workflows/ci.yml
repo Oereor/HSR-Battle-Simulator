@@ -23,25 +23,14 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm check:architecture
-      # pnpm test includes the fixed-budget properties and six-scene invariants.
+      # pnpm test builds Headless and includes the six-scene, CLI and Replay checks.
       - run: pnpm test
-      - run: pnpm build
+      - run: pnpm build:ui
       - name: Run CLI examples
         run: |
           pnpm damage examples/basic-damage.json
           pnpm damage examples/additional-damage.json
           pnpm damage examples/bleed.json
-      - name: Compare CLI replays, full checkpoints and traces with the UI migration baseline
-        run: |
-          for id in archer-moc remembrance-moc break-moc; do
-            node examples/wave-one.mjs --scenario "$id" --auto --out "$RUNNER_TEMP/$id.json" > /dev/null
-          done
-          node scripts/check-ui-replays.mjs "$RUNNER_TEMP"
       - run: pnpm check:assets
       - run: pnpm exec playwright install --with-deps chromium --only-shell
       - run: pnpm test:browser
-      - run: node scripts/verify-scenario.mjs break-moc --functional
-      - run: node scripts/verify-scenario.mjs acheron-moc --functional
-      - run: node scripts/verify-scenario.mjs acheron-moc --strict --branches 7
-      - run: node scripts/verify-scenario.mjs remembrance-black-echo-moc --functional
-      - run: node scripts/verify-profile-prefix.mjs

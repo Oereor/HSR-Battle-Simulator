@@ -48,4 +48,23 @@ On phase entry and alternating owner slots, Timeline creates a distinct one-shot
 
 D uses acheron-6 and F uses remembrance-echo-5. The accepted F v4 archive stays intact. The ignored .video-evidence/action-scheduling-audit/F-AS006-v5.json replays all 79 decisions through matching actor, window kind and option sets. Batches 49 and 54 move natural:30 and natural:31 together by 1000 and 2500 AG. After Nikadory starts, batch 64 advances only netherwing:7. Turn 27 starts with natural:46 before Hearse. Inspector stops at tick 28270, revision 3100, trace 9591, window:4378 (continue/end). E remains paused.
 
-D functional victory passes, but the observed search diverges at frame 12990 (347533 recorded). After operation 110 Lingsha advances Fuyuan during Nikadory's turn. Fuyuan now acts before conquest spawns. The historical witness hits the spawned units. Verify whether the footage shows Fuyuan before or after Hearse and whether its action-bar slot is already at zero during the second attack. Preserve all strict assertions pending evidence.
+The maintainer later confirmed the corrected AS-006 order in the original Scenario D footage. The older Frame 12990 joint witness and its 347533 reading are preserved. The strict comparison now belongs to historical research under its original rules. [Maintainer ruling](decisions.md#as-006-evidence-closure)
+
+## AS-007 and CI acceptance
+
+The baseline was `bf0f023efa21a678ebfdb2434fe10b1b4fc9bf61`. BattleState published `phaseDepleted` after reducing the shared owner to zero HP, but Runtime skipped the owner's Profile at dispatch. That left live conquest units available while an action-completion window could offer an Ultimate before phase entry. Both synthetic cases reproduced the surviving retinue before the fix.
+
+Runtime now checks the latest pending-phase state when dispatching the owner's `phaseDepleted`; all unrelated Profile listeners still require normal eligibility. The existing event drain handles departure and linked modifier cleanup before input and scheduler selection. Hearse no longer delays this cleanup to its phase-entry callback. The synthetic regression covers shared life, concurrent ordinary death, exactly one departure, related callbacks, unaffected independent targets, stale requests, and deterministic Replay. The Hearse test verifies actual conquest marks and departure before the phase change. [Runtime contract](../../design/battle-runtime.md#清波生命周期) · [Upstream evidence](audits/upstream.md#as-007-phase-depletion)
+
+`depart(released)` triggers the conquest departure callback and linked modifier cleanup. Ordinary `entityDied` can grant kill energy and trigger the Profile's shared HP loss. Absorption preserves the marks for the consuming skill. Upstream flags boss-driven destruction before forcing death, bypassing the ordinary callback's score and shared HP operations. Generic live-game death observers and resource gains in that path still require the controlled test described in the audit. [Open observation](unresolved-questions.md#as-007-and-psa-2013)
+
+| Check | Before | Current gate |
+| --- | --- | --- |
+| Quality and architecture | Separate type, lint and architecture checks | Same three checks |
+| Builds and browser | `pnpm test` built Headless again in `pnpm build`; asset and Playwright checks | Headless in `pnpm test`, UI in `pnpm build:ui`, assets and core Playwright kept |
+| Functional routes | Six-scene invariants plus dedicated C/D/F workflow runs | Six-scene invariants plus C/D functional CLI tests and F committed functional Replay in `pnpm test` |
+| CLI and Replay | Three damage samples and CLI exports compared to historical UI migration digests | Same samples, current CLI load/export, and same-rules Replay, Trace, checkpoints and final state |
+| Observed search | D full historical witness in Vitest and workflow, plus C historical CLI tests | Small synthetic frontier budget, resume and witness verification. Full D/C routes remain manual |
+| Historical prefix | Profile prefix validator in workflow | Manual evidence verification and recovery |
+
+The [handoff](handoff.md#历史研究入口) lists manual commands. The [validation log](validation-log.md#as-007-local-validation) records the actual local runs. [Rule versions](audits/rule-versions.md#as-007-active-identities)

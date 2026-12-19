@@ -87,6 +87,33 @@ D uses acheron-6 and F uses remembrance-echo-5. The accepted F v4 archive stays 
 
 D functional victory passes, but the observed search diverges at frame 12990 (347533 recorded). After operation 110 Lingsha advances Fuyuan during Nikadory's turn. Fuyuan now acts before conquest spawns. The historical witness hits the spawned units. Verify whether the footage shows Fuyuan before or after Hearse and whether its action-bar slot is already at zero during the second attack. Preserve all strict assertions pending evidence.
 
+## AS-007 local validation
+
+The two phase-depletion cases in `tests/unit/battle-scheduler.test.ts` failed before the Runtime fix, with the related unit at 1000 HP. The corrected cases and existing scheduling and energy checks passed. The focused Hearse, legality, and six-scene invariant run passed 32 tests. The F functional route was regenerated with `node scripts/verify-scenario.mjs remembrance-black-echo-moc --functional --out-replay <new-file>` and verified at two-wave victory with 117 inputs. The old fixture remains in the baseline commit.
+
+The workflow was checked locally on Windows with Node 24.21.0 and pnpm 11.9.0. GitHub CI uses Ubuntu and Node 22. Wall-clock measurements include the command startup and any pnpm dependency verification.
+
+| Command | Result | Elapsed |
+| --- | --- | ---: |
+| `pnpm install --frozen-lockfile` | Passed | 3.89 s |
+| `pnpm typecheck` | Passed on rerun after correcting a test callback's return type. Svelte reported zero errors and warnings | 75.88 s |
+| `pnpm lint` | Passed | 26.05 s |
+| `pnpm check:architecture` | Passed, 3 rule tests, zero violations | 9.22 s |
+| `pnpm test` | Passed, Headless build, 1 synthetic frontier test and 687 Vitest tests in 74 files | 50.77 s |
+| `pnpm build:ui` | Passed, Vite reported a chunk above 500 kB | 9.47 s |
+| `pnpm damage examples/basic-damage.json` | Passed | 2.95 s |
+| `pnpm damage examples/additional-damage.json` | Passed | 2.58 s |
+| `pnpm damage examples/bleed.json` | Passed | 2.96 s |
+| `pnpm check:assets` | Passed | 2.75 s |
+| `pnpm exec playwright install --list` | Confirmed matching cached Playwright 1.62.1 Chromium Headless Shell v1234 | 7.84 s |
+| `PLAYWRIGHT_REUSE_SERVER=1 pnpm test:browser --reporter=list` | Passed, all 11 browser tests | 81.74 s |
+
+The explicit local Playwright install stalled and was interrupted. The browser run used matching cached Chromium. The first browser invocation did not exit with Playwright managing its local preview. The successful rerun used `pnpm preview --host 127.0.0.1 --port 4198 --strictPort` and enabled preview reuse. The Linux system-dependency install is specific to the Ubuntu workflow.
+
+The manual Scenario D command with `--strict --branches 1 --resume <temp-file> --json` resumed from 1 to 2 explored trials across two invocations, reporting an incomplete witness and exit 2 both times. The synthetic frontier test separately verifies successful witness replay and rejects a tampered trace. The historical strict route is outside routine acceptance. Tracked Scenario D footage-derived checks and data, its witnesses, and the Migration Baseline files have no diff against `bf0f023`. Private E/F files at the recorded paths were unavailable locally, so their archive contents were not rechecked or migrated.
+
+Local commits include `c578629` for the engine and regressions, `39b238a` for the audit rulings, and the CI and documentation commit containing this log. No changes were pushed.
+
 Typecheck, lint, architecture and D/F functional verification passed. Full pnpm test results follow.
 
 - FAIL  |headless| tests/integration/acheron-moc.test.ts > resumes a bounded observed frontier, replays the two-wave witness and rejects tampering

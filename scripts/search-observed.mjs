@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { actionDamageEntry, BattleRuntime, createScenarioDefinition } from '../dist/headless/index.js';
 import { recordedOpening } from './recorded-opening.mjs';
 import { digest, read, saveCheckpoint } from './search-checkpoint.mjs';
+import { openFrontier, queueAlternatives, runFrontier, verifyRestoredSolution } from './observed-frontier.mjs';
 const sorted = values => values.toSorted((a, b) => a - b);
 const matches = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -161,7 +161,7 @@ export async function search(scenario, values) {
   const budget = Number(values.branches ?? 128);
   const resume = values.resume;
   const key = digest([new BattleRuntime(definition).exportReplay().version, historical, operations, anchors, observations, random, actions,
-    await readFile(new URL(import.meta.url), 'utf8')]);
+    await readFile(new URL(import.meta.url), 'utf8'), await readFile(new URL('./observed-frontier.mjs', import.meta.url), 'utf8')]);
   assert(Number.isSafeInteger(budget) && budget > 0, '分支预算须为正整数');
   let input = values.replay === undefined ? undefined : await read(values.replay);
   if (values.replay !== undefined) assert(input && typeof input === 'object' && !Array.isArray(input), '无效回放');
@@ -170,21 +170,14 @@ export async function search(scenario, values) {
     BattleRuntime.replay(definition, input);
     assert(!resume);
   }
-  const data = resume && existsSync(resume) ? await read(resume) :
-    { key, frontier: [[]], explored: 0, pruned: {}, best: 0 };
-  assert.equal(data.key, key, '场景、搜索算法或观测已变更，请使用新的搜索文件');
+  const data = await openFrontier(resume, key);
   const restoring = data.solution;
   if (restoring) {
     input = restoring.replay;
     BattleRuntime.replay(definition, input);
     delete data.solution;
   }
-  const save = async () => {
-    if (!resume) return;
-    await saveCheckpoint(resume, data);
-  };
-  for (let trial = 0; trial < budget && (input ? trial === 0 : data.frontier.length) && !data.solution; trial++) {
-    const path = input ? [] : data.frontier.pop();
+  const visit = path => {
     const selected = [];
     const offsets = new Map();
     let submitted = 0;
@@ -312,7 +305,7 @@ export async function search(scenario, values) {
           const preferred = ids.findIndex(id => id === hint ||
             (id.startsWith('conquest/') && hint?.startsWith('conquest/') && id.split('/')[2] === hint.split('/')[2]));
           if (preferred > 0) ids.unshift(...ids.splice(preferred, 1));
-          for (const id of ids.slice(1).reverse()) data.frontier.push([...selected, id]);
+          queueAlternatives(data.frontier, selected, ids);
         }
         if (input) assert(next !== undefined, '回放没有覆盖随机窗口');
         const id = next ?? ids[0];
@@ -332,10 +325,9 @@ export async function search(scenario, values) {
     }
     if (input) {
       assert(data.solution, JSON.stringify(failure));
-      if (restoring) assert.deepEqual(JSON.parse(JSON.stringify(data.solution)), restoring);
-      break;
+      if (restoring) verifyRestoredSolution(restoring, data.solution);
+      return;
     }
-    data.explored++;
     if (failure) {
       const reason = failure.frame ?? failure.reason;
       data.pruned[reason] = (data.pruned[reason] ?? 0) + 1;
@@ -344,9 +336,13 @@ export async function search(scenario, values) {
         data.failure = failure;
       }
     }
-    if (trial % 10 === 0) await save();
+  };
+  if (input) {
+    visit([]);
+    if (resume) await saveCheckpoint(resume, data);
+  } else {
+    await runFrontier(data, budget, visit, resume);
   }
-  await save();
   const { replay, ...proof } = data.solution ?? {};
   if (replay && values['out-replay']) await writeFile(values['out-replay'], JSON.stringify(replay), { flag: 'wx' });
   const combat = observations.filter(o => !o.historicalBest);

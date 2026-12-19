@@ -49,7 +49,7 @@ TypeScript 调用方可以导入 `DamageRequest` 和 `DamageResult`。解析 JSO
 
 `BattleRuntime.step()` 和 `advance()` 返回同一状态机的快照，包括实时行动序列和合法输入窗口。用 `queueUltimate(actor, skill, window.id)` 在当前窗口排入终结技。行动后窗口允许多笔入队，再用 `submit(window.id, 'continue')` 开始调度。无窗口的单步执行位置可省略窗口 ID。用 `actionHistory()` 查行动、伤害及检查点 ID，用 `checkpoint(id)` 和 `inspect(entity, id)` 读取当时的状态及属性贡献。完整底层记录通过 `history()` 读取。
 
-当前 Archer 规则为 `wave-one-18`，四忆灵为 `remembrance-33`，流萤队为 `break-3`，黄泉为 `acheron-4`，欢愉为 `elation-30150-2`，漆黑残响四忆灵为 `remembrance-echo-2`。参见[Profile 语义审计](docs/investigations/profile-semantic-audit/report.md)。回放 Schema 为 3，版本字段同时绑定有效输入指纹。参见[加固验收与兼容边界](docs/investigations/architecture-hardening/report.md)。常规敌方阵型容量为五，敌人阵亡或离场时释放位置。旧输入需要在生成它的规则版本上重放。具体操作见首波验收。 [行动序列规格](docs/design/action-order.md) · [首波验收](docs/first-wave-verification.md)
+当前 Archer 规则为 `wave-one-19`，四忆灵为 `remembrance-35`，流萤队为 `break-4`，黄泉为 `acheron-7`，欢愉为 `elation-30150-3`，漆黑残响四忆灵为 `remembrance-echo-6`。回放 Schema 为 3，版本字段绑定有效输入指纹。常规敌方阵型容量为五，敌人阵亡或离场时释放位置。旧 Replay 应在生成它的规则版本上重放。 [行动序列规格](docs/design/action-order.md) · [首波验收](docs/first-wave-verification.md)
 
 ### 战斗内属性
 
@@ -93,16 +93,23 @@ CLI 接收一个请求 JSON 文件，在标准输出写入完整结果。输入�
 用 `node examples/wave-one.mjs --scenario archer-moc` 选择 Archer 录像场景，或用 `--scenario remembrance-moc` 选择遐蝶队伍。流萤队使用 `--scenario break-moc`。黄泉与千冶·刃使用 `--scenario acheron-moc`，见 [节点二研究与录像验收](docs/investigations/scenario-d/README.md)。另见[欢愉队暂停记录](docs/investigations/scenario-e/handoff.md)与[遐蝶队漆黑残响人工验收](docs/investigations/scenario-f/manual-verification.md)。六个场景共用 Headless Runtime、战斗检查器和回放校验。执行 `node scripts/verify-scenario.mjs <场景>` 可以比较已录入的录像观察。录像及原始 Enka 文件用于本地提取。 [实施和验收记录](docs/investigations/composable-runtime/README.md)
 
 ```sh
+pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm lint
+pnpm check:architecture
 pnpm test
-pnpm build
+pnpm build:ui
+pnpm damage examples/basic-damage.json
+pnpm damage examples/additional-damage.json
+pnpm damage examples/bleed.json
 pnpm check:assets
 pnpm exec playwright install chromium --only-shell
 pnpm test:browser
 ```
 
-`pnpm typecheck` 同时运行 TypeScript 和 Svelte 检查。浏览器验收会自动启动本地生产预览，使用端口 4198。可用 `CHROMIUM_PATH` 指定本地 Chromium 可执行文件，用 `UI_SCREENSHOTS=test-results/review pnpm test:browser` 保存检查截图。日常构建和运行使用仓库内的精简图片与文本，无需访问上游仓库。
+`pnpm typecheck` 同时运行 TypeScript 和 Svelte 检查。`pnpm test` 构建 Headless 并执行六场景、引擎、CLI 和 Replay 测试。浏览器测试依赖生产预览，使用端口 4198。Linux CI 用 `--with-deps` 安装 Playwright 所需系统依赖。可用 `CHROMIUM_PATH` 指定本地 Chromium，用 `UI_SCREENSHOTS=test-results/review pnpm test:browser` 保存截图。 [CI 工作流](.github/workflows/ci.yml)
+
+验证分三层。常规 CI 强制检查当前版本的机制、合法性、功能和确定性。专项验证按改动选择合成反例、事件次序、数值复算和局部实机证据。历史录像完整复现、全局共同见证、迁移摘要与跨版本前缀归入人工研究。相同规则、种子与合法输入应确定性重放。 [历史研究入口](docs/investigations/action-scheduling-audit/handoff.md#历史研究入口)
 
 - [当前架构与公共接口](docs/architecture.md)
 - [游戏实测记录模板](examples/observation-template.json)
@@ -116,18 +123,17 @@ pnpm test:browser
 
 ### 漆黑残响功能回放
 
-运行 `pnpm build:headless` 后，以下命令按固定种子 1、无秘技、默认能量和 3 战技点推进两波。第一条列出伤害与终局，第二条验证输入重放和完整事件序列。去掉 `--functional` 可单独核对仓库收录的录像读数。两种验证的证据范围见[本轮验收报告](docs/investigations/game-inspired-ui/report.md)。
+运行 `pnpm build:headless` 后，下列命令按固定种子 1 推进两波，并比较同版本回放、事件和检查点。需要保存输入时使用 `--out-replay <新文件>`。
 
 ```sh
-node examples/wave-one.mjs --scenario break-moc --auto
 node scripts/verify-scenario.mjs break-moc --functional
 node scripts/verify-scenario.mjs acheron-moc --functional
-node scripts/verify-scenario.mjs acheron-moc --branches 7 --json
+node scripts/verify-scenario.mjs remembrance-black-echo-moc --functional
 ```
 
 ### 架构和合法性检查
 
 - `pnpm audit:architecture` 输出模块边与循环、扇入扇出。用 `pnpm check:architecture` 执行规则和反例测试。新增例外需明确源与目标、理由及回归用例。
-- `pnpm test:invariants` 覆盖全角色负例与四场景状态，`pnpm test:properties` 执行固定预算模型和游走，二者均随 `pnpm test` 运行。高预算本地使用 `pnpm test:explore`。
+- `pnpm test:invariants` 覆盖全角色负例与六场景状态，`pnpm test:properties` 执行固定预算模型和游走，二者均随 `pnpm test` 运行。高预算本地使用 `pnpm test:explore`。
 - 随机失败见 test-results 下的场景 failure.json。使用相同命令及环境变量 HSR_SEED、HSR_PATH，按失败场景筛选重放；默认种子 150703。
 - [架构强化记录](docs/investigations/architecture-correctness-hardening/README.md) 保留 acheron-3 见证。旧版录像研究保留原版本。

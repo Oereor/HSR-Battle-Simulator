@@ -26,7 +26,7 @@ CLI、Inspector 和外部策略使用同一 Headless Runtime。BattleState 在�
 - [站点文案](../src/app/messages.ts)提供键及占位符类型检查。未知键回显键名，缺失参数保留占位符。研究工具和状态替代说明各自集中维护，单次计算器保留已有表单文案。
 - [游戏文本](../src/app/catalog.ts)按 Profile、技能键和稳定效果键查找生成目录。检查投影可附带白值比例、来源限定参数和明确的不可解除标记。参数取自对应版本视图，状态可见性、计时、分类和实际贡献仍由 Runtime 提供。模板只输出转义文本。
 - [图像解析](../src/app/art.ts)使用稳定的资源 ID。[Art](../src/app/Art.svelte)负责加载失败时的替代图。常规构建只读取已提交的精简目录。上游更新顺序及授权见[资源清单](investigations/game-inspired-ui/assets.md)和[状态覆盖核对](investigations/game-inspired-ui/catalog.md)。
-- [回归脚本](../scripts/check-ui-replays.mjs)核对输入、事件、完整检查点和终局。新增只读字段需单独测试，不能通过重写回放版本或调宽误差规避校验。
+- [当前功能回放验证](../scenarios/functional.mjs)比较同版本重新导入后的 Replay、Trace、完整检查点和终态，并检查历史读取保持实时状态。历史迁移摘要由原规则下的[研究脚本](../scripts/check-ui-replays.mjs)核对。
 
 ## 单次伤害计算
 

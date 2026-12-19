@@ -1,3 +1,4 @@
+// Manual audit of preserved evidence. Run with the rules pinned in the corresponding audit handoff.
 // Re-submit decisions through live windows. Old Replay identities remain immutable.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';

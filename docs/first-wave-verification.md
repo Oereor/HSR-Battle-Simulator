@@ -89,7 +89,7 @@ node scripts/inspect-ica-checkpoint.mjs --without-hyacine-technique --griffin-fi
 
 ## 工程验收
 
-兼容首波入口和有场地事件的 `--scenario archer-moc` 录像观察入口均使用 `wave-one-17` 与 Schema 3。录像观察入口的版本带 `recorded-opening`。`node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40` 对照录像输入和首波清除检查点。 [首波回归](../tests/integration/wave-one.test.ts) · [组合式运行时验收](investigations/composable-runtime/README.md)
+兼容首波入口和有场地事件的 `--scenario archer-moc` 入口均使用 `wave-one-19` 与 Schema 3。录像观察入口的版本带 `recorded-opening`。常规验收使用当前版本的合法输入和确定性测试。`node scripts/verify-scenario.mjs archer-moc --steer-enemies --branches 40` 是首波录像研究入口。 [首波回归](../tests/integration/wave-one.test.ts) · [组合式运行时验收](investigations/composable-runtime/README.md)
 
 ### 旧版本验收记录
 

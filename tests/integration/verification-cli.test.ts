@@ -3,6 +3,28 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, it } from 'vitest';
+import { BattleRuntime, createScenarioDefinition } from '../../src/index.js';
+
+it('loads and re-exports a Replay from the current CLI rules', () => {
+  const root = mkdtempSync(join(tmpdir(), 'hsr-cli-replay-'));
+  try {
+    const battle = new BattleRuntime(createScenarioDefinition('archer-moc'), { seed: 7 });
+    const window = battle.advance().window!;
+    battle.submit(window.id, window.options[0]!.id);
+    const state = battle.advance();
+    const replay = battle.exportReplay();
+    const source = join(root, 'source.json');
+    const exported = join(root, 'exported.json');
+    writeFileSync(source, JSON.stringify(replay));
+    const result = spawnSync(process.execPath, ['examples/wave-one.mjs', '--load', source, '--out', exported],
+      { encoding: 'utf8', input: ':q\n' });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain(state.window!.label);
+    expect(JSON.parse(readFileSync(exported, 'utf8'))).toEqual(replay);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 it('只导出满足全部已知观测的同一条合法回放，保护已有文件', () => {
   // Keep the real opening and its first six random choices, with one post-branch reading.
