@@ -76,10 +76,6 @@ export class Timeline {
 
   get cycleRemainingAV(): number { return asNumber(subtract(this.cycleAt, this.clock)); }
 
-  entityForAction(action: string): string | undefined {
-    return [...this.slots.values()].find(({ id }) => id === action)?.entity;
-  }
-
   private remaining({ due, speed }: Slot): Fraction {
     return multiply(subtract(due, this.clock), speed);
   }
@@ -96,9 +92,12 @@ export class Timeline {
     if (follow && (!Number.isSafeInteger(follow.interval) || follow.interval < 2 || follow.entity === entity))
       throw new Error('Invalid alternating action link');
     if (follow && ordinal === 0 && this.isFollower(follow.entity)) this.slots.delete(follow.entity);
+    // A new action joins the back of an existing tie, even on a reused entity.
+    this.slots.delete(entity);
     this.slots.set(entity, { id: 'natural:' + ++this.serial, entity, due, speed, effectiveSpeed, eligible,
       ordinal, ...(follow ? { follow } : {}) });
     if (follow && ordinal % follow.interval === 0) this.link(entity, follow.entity);
+    else this.stabilize();
   }
 
   isFollower(entity: string): boolean {
@@ -112,6 +111,7 @@ export class Timeline {
     this.slots.set(follower, { id, entity: follower, due: source.due, speed: source.speed,
       effectiveSpeed: source.effectiveSpeed, eligible: source.eligible, ordinal: 0, oneShot: true, ownerAction: source.id });
     this.relations = [...this.relations, { before: source.id, after: id }];
+    this.stabilize();
   }
 
   reconcile(speeds: ReadonlyMap<string, number>): void {
@@ -135,6 +135,7 @@ export class Timeline {
         else this.slots.set(entity, { ...slot, due: source.due, speed: source.speed, effectiveSpeed: source.effectiveSpeed });
       }
       this.retainTies();
+      this.stabilize();
     }
   }
 
@@ -171,6 +172,7 @@ export class Timeline {
       reset.add(slot.id);
     }
     this.relations = this.relations.filter(({ before, after }) => !reset.has(before) && !reset.has(after));
+    this.stabilize();
   }
 
   private retainTies(): void {
@@ -182,9 +184,9 @@ export class Timeline {
     });
   }
 
-  private groups(eligibleOnly = false): Slot[][] {
-    const sorted = [...this.slots.values()].filter((slot) => !eligibleOnly || slot.eligible)
-      .sort((a, b) => compare(a.due, b.due));
+  private groups(reorder = false): Slot[][] {
+    const sorted = [...this.slots.values()];
+    if (reorder) sorted.sort((a, b) => compare(a.due, b.due));
     const groups: Slot[][] = [];
     for (const slot of sorted) {
       const last = groups.at(-1);
@@ -199,35 +201,41 @@ export class Timeline {
     return this.relations.filter(({ before, after }) => ids.has(before) && ids.has(after));
   }
 
-  private first(group: readonly Slot[], relations = this.groupRelations(group)): Slot[] {
-    const predecessors = new Set(relations.map(({ after }) => after));
-    return group.filter(({ id }) => !predecessors.has(id));
+  // Keep the last committed queue as the tie breaker. Reconstructing from
+  // entity registration order would lose a speed change followed by a tie.
+  private stabilize(): void {
+    const sorted = new Map<string, Slot>();
+    for (const group of this.groups(true)) {
+      const edges = this.groupRelations(group);
+      while (group.length) {
+        const index = edges.length === 0 ? 0 : group.findIndex(slot =>
+          !edges.some(edge => edge.after === slot.id && group.some(other => other.id === edge.before)));
+        if (index < 0) throw new Error('Cyclic action order constraints');
+        const slot = group.splice(index, 1)[0]!;
+        sorted.set(slot.entity, slot);
+      }
+    }
+    this.slots = sorted;
   }
 
   project(): readonly NaturalActionGroup[] {
     return this.groups().map((group) => {
       const relations = this.groupRelations(group);
-      const ordered: Slot[] = [];
-      let rest = group;
-      while (rest.length) {
-        const first = this.first(rest);
-        ordered.push(...first);
-        rest = rest.filter((slot) => !first.includes(slot));
-      }
+      const candidate = group.find(({ eligible }) => eligible);
       return {
         remainingAV: asNumber(subtract(group[0]!.due, this.clock)),
-        actions: ordered.map(({ id, entity, effectiveSpeed, eligible }) => ({ id, entity, effectiveSpeed, eligible })),
+        actions: group.map(({ id, entity, effectiveSpeed, eligible }) => ({ id, entity, effectiveSpeed, eligible })),
         relations,
-        candidates: this.first(group.filter(({ eligible }) => eligible)).map(({ id }) => id),
+        candidates: candidate ? [candidate.id] : [],
       };
     });
   }
 
   next() {
-    const group = this.groups(true)[0];
-    if (!group) throw new Error('没有可调度的自然行动');
-    if (compare(this.cycleAt, group[0]!.due) < 0) return { at: this.cycleAt, candidates: [], cycle: true };
-    return { at: group[0]!.due, candidates: this.first(group), cycle: false };
+    const slot = [...this.slots.values()].find(({ eligible }) => eligible);
+    if (!slot) throw new Error('没有可调度的自然行动');
+    if (compare(this.cycleAt, slot.due) < 0) return { at: this.cycleAt, candidates: [], cycle: true };
+    return { at: slot.due, candidates: [slot], cycle: false };
   }
 
   startCycle(): void {
@@ -272,7 +280,7 @@ export class Timeline {
     const previouslyOrdered = (a: string, b: string) => previous.some(({ before, after }) => before === a && after === b);
     const declared = effect.kind === 'advanceBatch' ? effect.order ?? [] : [];
     const relations: ActionOrderRelation[] = [];
-    for (const group of this.groups()) {
+    for (const group of this.groups(true)) {
       const edges = new Map(group.map(({ id }) => [id, new Set<string>()]));
       for (const a of group) for (const b of group) {
         if (a === b) continue;
@@ -302,6 +310,7 @@ export class Timeline {
       }
     }
     this.relations = relations;
+    this.stabilize();
     return applied;
   }
 }

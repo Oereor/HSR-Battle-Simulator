@@ -144,7 +144,7 @@
         <tbody>
           {#each order.natural as group (group.actions[0]!.id)}
             {#each group.actions as entry (entry.id)}
-              <tr><td>{model.name(entry.entity)}{group.candidates.length > 1 && group.candidates.includes(entry.id) ? ' · ' + m.ties : ''}</td>
+              <tr><td>{model.name(entry.entity)}</td>
                 <td title={String(group.remainingAV)}>{formatAV(group.remainingAV)}</td>
                 <td title={String(entry.effectiveSpeed)}>{formatAV(entry.effectiveSpeed)}</td>
                 <td>{entry.eligible ? m.available : m.locked}</td></tr>

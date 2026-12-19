@@ -87,9 +87,6 @@ it('can steer a sprout to attack instead of healing when both skills have valid 
         { kind: 'heal', source: ally!.id, target: ally!.id, amount: 50_000 },
       ] }] } : profile),
   });
-  const tied = battle.advance();
-  expect(tied.window?.kind).toBe('avTie');
-  battle.submit(tied.window!.id, tied.queue.find(({ entity }) => entity === 'sprout:1')!.id);
   const choice = battle.advance();
   expect(choice.window).toMatchObject({ kind: 'enemy', actor: 'sprout:1', aiOptions: ['heal'] });
   expect(choice.window?.options.map(({ id }) => id)).toEqual(['heal', 'bite']);
@@ -173,11 +170,7 @@ it('heals boss HP and counts both sprouts’ fixed damage against the shield in 
   const runtime = new BattleRuntime(definitionWithSweep, { mode: 'seeded', seed: 1 });
   const first = runtime.advance().window!;
   runtime.submit(first.id, 'sweep');
-  let second = runtime.advance().window!;
-  if (second.kind === 'avTie') {
-    runtime.submit(second.id, second.options[0]!.id);
-    second = runtime.advance().window!;
-  }
+  const second = runtime.advance().window!;
   expect(second.actor).toBe('test');
   const before = runtime.inspectEntity(fallen.id);
   const healPoints = projectSimulationPoints(runtime).filter(({ anchor }) => anchor.boundary === 'heal' && anchor.target === fallen.id);
@@ -197,7 +190,9 @@ it('heals boss HP and counts both sprouts’ fixed damage against the shield in 
 
   runtime.submit(second.id, 'sweep');
   runtime.advance();
-  const after = runtime.inspectEntity(fallen.id);
+  // Advancing to the next player window can now include replacement sprouts healing the boss.
+  const action = runtime.actionHistory().findLast(row => row.label === '双胚芽测试')!;
+  const after = runtime.inspectEntity(fallen.id, action.checkpoint!);
   const fixedDamage = fallen.hp * 0.02;
   expect(after.entity.hp).toBe(before.entity.hp);
   expect(shield(before) - shield(after)).toBeCloseTo(2 * fixedDamage);
@@ -208,7 +203,6 @@ it('heals boss HP and counts both sprouts’ fixed damage against the shield in 
   for (const { metrics } of losses) {
     expect(metrics.find(({ metric }) => metric === 'shieldAbsorbed')?.value).toBeCloseTo(fixedDamage);
   }
-  const action = runtime.actionHistory().findLast(row => row.label === '双胚芽测试')!;
   const end = runtime.checkpoint(action.checkpoint!)!.snapshot;
   expect(end.entities.filter(({ definition }) => ['sprout:1', 'sprout:2'].includes(definition.id)).map(({ hp }) => hp))
     .toEqual([0, 0]);

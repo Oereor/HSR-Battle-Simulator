@@ -150,11 +150,6 @@ it('keeps the two hits in one attack and pays the whole energy budget per target
 
 it('charges on the second action and consumes both summons before summoning replacements', () => {
   const battle = run([taunt], [{ ...hero(1), initialAgRatio: 2.5, immuneToDebuffs: true }]);
-  for (let i = 0; i < 8 && battle.snapshot().window?.kind === 'avTie'; i++) {
-    const window = battle.snapshot().window!;
-    battle.submit(window.id, window.options[0]!.id);
-    battle.advance();
-  }
   const state = battle.snapshot();
   expect(state.status, state.diagnostic).not.toBe('blocked');
   const chain = events(battle, 'skillStarted').filter(e => e.actor === 'claymore');

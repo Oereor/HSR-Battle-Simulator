@@ -147,11 +147,8 @@ describe('Headless battle runtime', () => {
     const battle = new BattleRuntime({
       ...original, entities: original.entities.map((entity) => ({ ...entity, initialAgRatio: 0 })),
     });
-    const tied = battle.advance().window!;
-    expect(tied.kind).toBe('avTie');
-    expect(tied.options.map(({ label }) => label)).toEqual(['ally', 'target']);
-    battle.submit(tied.id, tied.options[0]!.id);
     const allyInput = battle.advance().window!;
+    expect(allyInput.actor).toBe('ally');
     battle.submit(allyInput.id, 'wait');
     const enemy = battle.advance();
     expect(enemy).toMatchObject({ av: 0, active: 'target', modifiers: [] });

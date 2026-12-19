@@ -36,5 +36,5 @@ export function replayVersion(definition: BattleDefinition): string {
     fieldListeners: [...(fieldListeners ?? []), defeatEnergy(definition.defeatBaseEnergy)],
     defeatBaseEnergy: definition.defeatBaseEnergy === 10 ? undefined : definition.defeatBaseEnergy,
     enemyCapacity, enemySteering, nextWaves, stopAfterPhase, inputKey });
-  return definition.version + ':inputs-1-' + key;
+  return definition.version + ':stable-av-1:inputs-1-' + key;
 }

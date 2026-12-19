@@ -365,9 +365,7 @@ export class BattleRuntime {
     this.status = 'running';
     const kind = pending.window.kind === 'postAction' ? 'continue' : 'choice';
     this.inputs.push({ ...position, kind, selected });
-    const natural = pending.window.kind === 'avTie' ? this.store.current().timeline.entityForAction(selected) : undefined;
-    const context = natural ? { action: selected, actor: natural, actionKind: 'natural' as const } : position.context;
-    this.record(kind, pending.window.label, window, { selected }, context);
+    this.record(kind, pending.window.label, window, { selected }, position.context);
     try {
       pending.select(selected);
     } catch (error) {
@@ -1668,34 +1666,26 @@ export class BattleRuntime {
       return;
     }
     const previousAV = state.timeline.av;
-    const start = ({ entity: actor, id: action }: { entity: string; id: string }) => {
-      this.blockedTurn = this.store.view().modifiers.some((modifier) =>
-        modifier.holder === actor && modifier.blocksAction && !modifier.breakEffect);
-      this.frozenTurn = false;
-      this.skippedNatural = false;
-      const turn = `turn:${++this.turnId}`;
-      const context = { turn, naturalTurn: turn, naturalActor: actor, actor, action, actionKind: 'natural' as const };
-      this.natural = context;
-      this.commit('naturalTurnStart', (draft, publish) => {
-        draft.timeline.move(next.at);
-        if (draft.timeline.begin(actor) !== action) throw new Error('自然行动已失效');
-        const entity = entityAt(draft, actor);
-        if (this.profile(entity.definition.profile).naturalActionByRequest) draft.timeline.unlock(actor);
-        putEntity(draft, { ...entity, turns: entity.turns + 1 });
-        draft.active = actor;
-        publish({ kind: 'turnStarted', actor, turn });
-      }, context);
-      this.record('turnStarted', actor, 'naturalTurnStart', { delta: this.store.view().av - previousAV }, context);
-      this.push('自然行动', [{ kind: 'settleTurnStart', actor }, { kind: 'selectSkill', actor, natural: true }],
-        context).actionRoot = 'natural';
-    };
-    if (next.candidates.length === 1) start(next.candidates[0]!);
-    else {
-      this.commit('avTie', (draft) => draft.timeline.move(next.at));
-      this.open('avTie', '同 AV 行动顺序', next.candidates.map(({ id, entity }) =>
-        ({ id, label: entityAt(state, entity).definition.name })), (id) => start(next.candidates.find((slot) => slot.id === id)!),
-        { origin: 'avTie', ultimate: 'unavailable' });
-    }
+    const { entity: actor, id: action } = next.candidates[0]!;
+    this.blockedTurn = this.store.view().modifiers.some((modifier) =>
+      modifier.holder === actor && modifier.blocksAction && !modifier.breakEffect);
+    this.frozenTurn = false;
+    this.skippedNatural = false;
+    const turn = `turn:${++this.turnId}`;
+    const context = { turn, naturalTurn: turn, naturalActor: actor, actor, action, actionKind: 'natural' as const };
+    this.natural = context;
+    this.commit('naturalTurnStart', (draft, publish) => {
+      draft.timeline.move(next.at);
+      if (draft.timeline.begin(actor) !== action) throw new Error('自然行动已失效');
+      const entity = entityAt(draft, actor);
+      if (this.profile(entity.definition.profile).naturalActionByRequest) draft.timeline.unlock(actor);
+      putEntity(draft, { ...entity, turns: entity.turns + 1 });
+      draft.active = actor;
+      publish({ kind: 'turnStarted', actor, turn });
+    }, context);
+    this.record('turnStarted', actor, 'naturalTurnStart', { delta: this.store.view().av - previousAV }, context);
+    this.push('自然行动', [{ kind: 'settleTurnStart', actor }, { kind: 'selectSkill', actor, natural: true }],
+      context).actionRoot = 'natural';
   }
 
   private finishFrame(frame: AbilityFrame): void {

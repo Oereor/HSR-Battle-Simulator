@@ -594,12 +594,12 @@ export interface ExecutionContext {
 
 export interface InputWindow {
   readonly id: string;
-  readonly kind: 'skill' | 'target' | 'decision' | 'enemy' | 'postAction' | 'avTie';
+  readonly kind: 'skill' | 'target' | 'decision' | 'enemy' | 'postAction';
   readonly label: string;
   readonly options: readonly Option[];
   readonly aiOptions?: readonly string[];
   readonly actor?: string;
-  readonly origin: 'naturalSkill' | 'insertSkill' | 'ordinaryTarget' | 'chainTarget' | 'ultimateTarget' | 'observation' | 'postAction' | 'avTie';
+  readonly origin: 'naturalSkill' | 'insertSkill' | 'ordinaryTarget' | 'chainTarget' | 'ultimateTarget' | 'observation' | 'postAction';
   readonly ultimate: 'interrupt' | 'queue' | 'unavailable';
   readonly context: ExecutionContext;
   readonly ultimates?: readonly UltimateOption[];

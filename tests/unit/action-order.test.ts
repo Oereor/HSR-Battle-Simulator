@@ -101,7 +101,7 @@ describe('行动后窗口与 Headless 投影', () => {
     })).toThrow('上下文');
   });
 
-  it('精确同 AV 到点才打开候选，选择使用未来行动 ID 且可重放', () => {
+  it('精确同 AV 沿用既有顺序，无额外输入且可重放', () => {
     const definition = fixture([
       { ...entity('a', true), initialAgRatio: 1 }, { ...entity('b', true), initialAgRatio: 1 }, entity('enemy'),
     ], [{ id: 'a', skills: skills() }, { id: 'b', skills: skills() }, { id: 'enemy', skills: [] }]);
@@ -109,17 +109,14 @@ describe('行动后窗口与 Headless 投影', () => {
     const before = battle.snapshot().actionOrder.natural[0]!;
     expect(before.remainingAV).toBe(100);
     expect(battle.snapshot().window).toBeUndefined();
-    const at = battle.advance();
-    expect(at.window?.kind).toBe('avTie');
-    expect(at.av).toBe(100);
-    expect(at.window?.options.map(({ id }) => id)).toEqual(before.candidates);
-    const chosen = before.actions.find(({ entity }) => entity === 'b')!;
-    battle.submit(at.window!.id, chosen.id);
     const turn = battle.advance();
-    expect(turn.window).toMatchObject({ actor: 'b', context: { action: chosen.id } });
-    expect(turn.actionOrder.natural.flatMap(({ actions }) => actions).find(({ entity }) => entity === 'b')?.eligible).toBe(false);
-    const choice = battle.history().find(({ kind, cause }) => kind === 'choice' && cause === at.window?.id)!;
-    expect(battle.actionHistory().find(({ id }) => id === chosen.id)?.trace).toContain(choice.sequence);
+    const chosen = before.actions[0]!;
+    expect(before.candidates).toEqual([chosen.id]);
+    expect(turn.av).toBe(100);
+    expect(turn.window).toMatchObject({ kind: 'skill', actor: 'a', context: { action: chosen.id } });
+    expect(turn.actionOrder.natural.flatMap(({ actions }) => actions).find(({ entity }) => entity === 'a')?.eligible).toBe(false);
+    expect(battle.exportReplay().inputs).toEqual([]);
+    expect(battle.exportReplay().version).toContain(':stable-av-1:');
     expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(turn);
   });
 

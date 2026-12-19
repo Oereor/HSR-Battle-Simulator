@@ -38,7 +38,7 @@ function scenario(opening: readonly Step[], listeners?: EntityProfile['listeners
 }
 
 describe('battle scheduler', () => {
-  it.each([false, true])('settles phase depletion before inputs and queued actions (independent enemy: %s)', independent => {
+  it.each([false, 'ability', 'followUp'] as const)('settles phase depletion before inputs and queued actions (independent enemy: %s)', independent => {
     const entities = [actor('ally', 'ally', true), { ...actor('boss', 'enemy'), phaseHp: [1000],
       toughness: 60, occupiesFormation: false, selectable: false },
       { ...actor('proxy', 'enemy'), hpOwner: 'boss' }, { ...actor('retinue', 'enemy'), summoner: 'boss' },
@@ -50,7 +50,7 @@ describe('battle scheduler', () => {
       profiles: [{ id: 'ally', skills: [
         { id: 'deplete', name: 'Deplete phase', category: 'basic', plan: () => [
           enqueue('followUp', 'Retinue action', { actor: 'retinue', phase: 'actionEnd' }),
-          ...(independent ? [enqueue('ability', 'Independent reaction', { actor: 'independent',
+          ...(independent ? [enqueue(independent, 'Independent reaction', { actor: 'independent',
             priority: 'reaction', phase: 'actionEnd' })] : []),
           { kind: 'attack', attack: { actor: 'ally', label: 'Deplete phase', category: 'basic', element: 'quantum',
             hits: [{ targets: ['mortal', 'boss', 'proxy'], flat: 10000, crit: false }] } },
@@ -120,7 +120,8 @@ describe('battle scheduler', () => {
     expect(history.find(e => e.kind === 'window' && e.label === settled.window!.label)!.sequence)
       .toBeGreaterThan(activated[0]!.sequence);
     if (independent) expect(history.find(e => e.kind === 'requestStarted' && e.label === 'Independent reaction')!.sequence)
-      .toBeGreaterThan(activated[0]!.sequence);
+      .toBeGreaterThan(history.find(e => e.kind === 'requestCompleted' && e.cause === recovery!.id)!.sequence);
+    expect(events('entityDeparted', 'retinue')[0]!.sequence).toBeLessThan(activated[0]!.sequence);
     expect(history.some(e => e.label === 'waveClearing')).toBe(false);
     const restored = BattleRuntime.replay(definition, battle.exportReplay());
     expect(restored.snapshot()).toEqual(next);

@@ -28,7 +28,7 @@ export const messages = {
   candidates: '概率与候选', queued: '入队', inspectAttacks: '查看伤害明细', scheduler: '调度详情',
   requests: '待执行请求', request: '请求', stage: '阶段与等待条件', runnable: '可执行', unit: '单位',
   remaining: '剩余 AV', speed: '有效速度', eligible: '拉推资格', available: '可用', locked: '锁定',
-  ties: '同 AV 候选', first: '已知先手', second: '后手', order: '原始行动序列与挂起位置',
+  first: '已知先手', second: '后手', order: '原始行动序列与挂起位置',
   frames: '执行栈', liveFrames: '实时执行栈', attack: '攻击', followAttack: '跟随最新攻击', running: '（结算中）',
   noDamage: '尚无伤害记录。', hitNode: '结算节点', hitTarget: '命中目标', hit: (n: number) => `第 ${n} 段`,
   superBreak: '超击破', elation: '欢愉伤害', trueDamage: '真实伤害', dot: '持续伤害', additional: '附加伤害',

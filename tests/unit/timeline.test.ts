@@ -30,6 +30,17 @@ describe('精确自然时间轴', () => {
     });
   });
 
+  it('按召唤实际初始位置和部分提前量排序，直接生成不覆盖既有同值行动', () => {
+    const timeline = new Timeline();
+    timeline.add('ally', 0.3, 100);
+    timeline.add('summon', 0.7, 100);
+    pull(timeline, { summon: 0.4 });
+    expect(timeline.project()[0]!.remainingAV).toBe(30);
+    expect(next(timeline)).toEqual(['summon']);
+    timeline.add('later', 0.3, 100);
+    expect(timeline.project()[0]!.actions.map(action => action.entity)).toEqual(['summon', 'ally', 'later']);
+  });
+
   it('交换不同批次的调整顺序会交换新生成行动的先后', () => {
     const make = (first: string, second: string) => {
       const timeline = new Timeline();
@@ -67,7 +78,7 @@ describe('精确自然时间轴', () => {
     const unadjusted = new Timeline();
     unadjusted.add('direct-a', 0, 100);
     unadjusted.add('direct-b', 0, 100);
-    expect(next(unadjusted)).toEqual(['direct-a', 'direct-b']);
+    expect(next(unadjusted)).toEqual(['direct-a']);
   });
 
   it('离场后重新生成的未来行动不继承旧行动身份上的偏序', () => {
@@ -79,7 +90,7 @@ describe('精确自然时间轴', () => {
 
     timeline.reconcile(new Map([['other', 100]]));
     timeline.add('returning', 0, 100);
-    expect(next(timeline)).toEqual(['other', 'returning']);
+    expect(next(timeline)).toEqual(['other']);
     expect(timeline.project().flatMap(({ relations }) => relations)).toEqual([]);
   });
 
@@ -158,13 +169,13 @@ describe('精确自然时间轴', () => {
     timeline.add('a', 0.5, 100);
     timeline.add('b', 0.5, 100);
     timeline.add('c', 0.5, 100);
-    expect(next(timeline)).toEqual(['a', 'b', 'c']);
+    expect(next(timeline)).toEqual(['a']);
     pull(timeline, { c: 1, b: 1, a: 1 }, [{ before: 'a', after: 'b' }]);
-    expect(next(timeline)).toEqual(['a', 'c']);
+    expect(next(timeline)).toEqual(['a']);
     expect(() => pull(timeline.clone(), { a: 1, b: 1 }, [
       { before: 'a', after: 'b' }, { before: 'b', after: 'a' },
     ])).toThrow('Cyclic');
-    expect(next(timeline)).toEqual(['a', 'c']);
+    expect(next(timeline)).toEqual(['a']);
 
     const original = new Timeline();
     original.add('summon', 0.2, 100);
@@ -190,11 +201,12 @@ describe('精确自然时间轴', () => {
     timeline.reconcile(new Map([['a', 100], ['b', 200], ['c', 100]]));
     expect(next(timeline)).toEqual(['b']);
     timeline.reconcile(new Map([['a', 100], ['b', 100], ['c', 100]]));
-    expect(next(timeline)).toEqual(['a', 'b']);
+    expect(next(timeline)).toEqual(['b']);
     const group = timeline.project()[0]!;
-    expect(group.relations).toEqual([{ before: group.actions[0]!.id, after: group.actions.at(-1)!.id }]);
+    expect(group.relations).toEqual([{ before: group.actions[1]!.id, after: group.actions.at(-1)!.id }]);
 
     timeline.move(timeline.next().at);
+    timeline.begin('b');
     const old = timeline.begin('a');
     expect(timeline.project().flatMap(({ relations }) => relations).some(({ before, after }) => before === old || after === old)).toBe(false);
     const upcoming = timeline.project().flatMap(({ actions }) => actions).find(({ entity }) => entity === 'a')!;

@@ -49,7 +49,7 @@
     <div class="natural">
       {#each order.natural as group (group.actions[0]?.id)}
         {#each group.actions as row (row.id)}
-          {@render entry(row.entity, group.candidates.length > 1 && group.candidates.includes(row.id) ? t('tie') : '', '', group.remainingAV)}
+          {@render entry(row.entity, '', '', group.remainingAV)}
         {/each}
       {/each}
     </div>
