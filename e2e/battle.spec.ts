@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import type { BattleReplay } from '../src/battle/runtime.js';
+import { BattleRuntime, definitionForReplay, type BattleReplay, type BattleSnapshot } from '../src/index.js';
 import { test, expect, type Page } from '@playwright/test';
 
 async function picture(page: Page, name: string) {
@@ -229,7 +229,16 @@ test('four generations, separate HP, shared energy and historical input isolatio
   await expect(page.locator('.counters')).toContainText('第 2 阶段');
   await page.locator('[data-tab=history]').click();
   const checkpoint = page.getByLabel('历史检查点',{exact:true});
-  await checkpoint.selectOption('checkpoint:window:3146');
+  // Select observable states in the current replay. Request/trace IDs change with rule revisions.
+  const model = BattleRuntime.replay(definitionForReplay(replay), replay);
+  const windows = model.inspectionCheckpoints().filter(cp => cp.boundary === 'input');
+  function checkpointFor(matches: (snapshot: BattleSnapshot) => boolean) {
+    const found = windows.find(cp => matches(model.checkpoint(cp.id)!.snapshot));
+    if (!found) throw new Error('Missing historical combat state in remembrance replay');
+    return found.id;
+  }
+  await checkpoint.selectOption(checkpointFor(({ entities }) =>
+    entities.filter(e => e.definition.team === 'ally' && !e.departed && e.hp > 0 && !e.definition.battleEvent).length === 8));
   await page.locator('[data-tab=history]').click();
   await page.evaluate(() => scrollTo(0,0));
   await expect(page.locator('.squad .combatant')).toHaveCount(8);
@@ -241,10 +250,12 @@ test('four generations, separate HP, shared energy and historical input isolatio
   await picture(page,'servant');
   await page.keyboard.press('Escape');
   await page.locator('[data-tab=history]').click();
-  await checkpoint.selectOption('checkpoint:window:861');
+  await checkpoint.selectOption(checkpointFor(({ entities }) =>
+    entities.some(e => e.definition.id === 'evernight:evey:2' && e.hp > 0 && !e.departed)));
   await expect(page.locator('.squad [data-entity="evernight:evey:2"]')).toHaveCount(1);
   await expect(page.locator('.squad [data-entity="evernight:evey:4"]')).toHaveCount(0);
-  await checkpoint.selectOption('checkpoint:window:4544');
+  await checkpoint.selectOption(checkpointFor(({ entities }) =>
+    entities.some(e => e.definition.team === 'enemy' && e.toughnessLocked && e.hp > 0 && !e.departed)));
   await expect(page.locator('.enemy-field')).toContainText('韧性锁定');
   await page.getByRole('button',{name:/返回实时/}).click();
   expect(await exported(page)).toEqual(replay);

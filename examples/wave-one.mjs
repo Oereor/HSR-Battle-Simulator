@@ -166,7 +166,6 @@ function choose(battle, snapshot) {
   }
   switch (window.kind) {
     case 'postAction': return 'continue';
-    case 'avTie': return window.options.map(({ id }) => id).sort()[0];
     case 'skill':
     case 'enemy':
     case 'target': return window.options[0].id;
