@@ -4,7 +4,6 @@ import type { OpeningConfiguration } from './opening.js';
 import { playerCatalog, composePlayerScenario } from './profiles/player-catalog.js';
 import { inputFingerprint } from './replay-identity.js';
 import { BattleRuntime } from './runtime.js';
-import { acceptancePresetInput, type ResearchStop } from './scene.js';
 import { stageCatalog, type StageProfile, type StageSelection } from './stage-catalog.js';
 import { composeStage } from './stage-battle.js';
 import type { BattleDefinition } from './types.js';
@@ -38,20 +37,10 @@ export function assemble(config: BattleConfiguration): Result<BattleSession> {
   return assembleBattle(config);
 }
 
-export function acceptancePreset(id: string) {
-  const preset = acceptancePresetInput(id);
-  const stage = stageCatalog.keys().find(key => key.stageId === preset.configuration.stage);
-  if (!stage) throw new Error('验收预设的关卡缺失 ' + preset.configuration.stage);
-  return { ...preset, configuration: { ...preset.configuration, stage } };
-}
+export type ResearchStop = { readonly kind: 'after-wave'; readonly wave: number } |
+  { readonly kind: 'phase-entry'; readonly wave: number; readonly phase: number; readonly monsterId: number };
 
-export function assembleAcceptancePreset(id: string, options?: Pick<BattleConfiguration, 'seed' | 'actionBudget' | 'tickBudget'>):
-Result<BattleSession> {
-  const { configuration, researchStop } = acceptancePreset(id);
-  return assembleBattle({ ...configuration, ...options }, researchStop);
-}
-
-function assembleBattle(config: BattleConfiguration, researchStop?: ResearchStop): Result<BattleSession> {
+export function assembleBattle(config: BattleConfiguration, researchStop?: ResearchStop): Result<BattleSession> {
   const selected = stageCatalog.lookup(config.stage);
   if (!selected.ok) return selected;
   const stage = selected.value;

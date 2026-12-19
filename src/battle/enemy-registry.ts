@@ -44,29 +44,6 @@ const summonIds = new Map<number, readonly number[]>([
   [5023010, [5023011]], [5023011, [5023012]], [5014020, [5012120]], [4013010, [4012010]], [4014020, [4012060]],
 ]);
 
-/** Bridges the locked pre-Phase-2 fixtures. New occurrences supply relationships by occurrence ID. */
-export function legacyEnemyOccurrences(enemies: readonly EnemyData[], summons: readonly EnemyData[],
-  slots?: readonly number[]): EnemyOccurrence[] {
-  const boss = enemies.find(enemy => enemy.monsterId === 4014020);
-  const proxy = summons.find(enemy => enemy.monsterId === 4014012);
-  const bossIndex = boss ? enemies.indexOf(boss) : -1;
-  const slotFor = (data: EnemyData, index: number) =>
-    slots?.[index] ?? ([3024030, 4014020].includes(data.monsterId) ? 3 : index + 1);
-  return [...enemies, ...summons].map((data, index) => {
-    const summonRefs = summonIds.get(data.monsterId)?.flatMap(id => summons.filter(s => s.monsterId === id).map(s => s.id));
-    const partnerId = data.monsterId === 402301001 ? 402302001 : data.monsterId === 402302001 ? 402301001 : undefined;
-    const partner = partnerId && enemies.find(enemy => enemy.monsterId === partnerId);
-    const slot = index < enemies.length ? slotFor(data, index) : data === proxy && boss ? slotFor(boss, bossIndex) : undefined;
-    const relations: EnemyRelations = {
-      ...(summonRefs?.length ? { summons: summonRefs } : {}),
-      ...(partner ? { markPartner: partner.id } : {}),
-      ...(data === boss && proxy ? { proxy: proxy.id } : {}),
-      ...(data === proxy && boss ? { hpOwner: boss.id, actionFollower: { entity: boss.id, interval: 2 } } : {}),
-    };
-    return { id: data.id, data, ...(slot === undefined ? {} : { slot }), relations };
-  });
-}
-
 type Node = Omit<EnemyOccurrence, 'data'> & { readonly data: BoundEnemyData };
 type SimpleFactory = (data: EnemyData, dependent?: EnemyData) => EntityProfile;
 

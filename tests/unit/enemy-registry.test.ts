@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import acheron from '../../src/battle/data/acheron-moc.json' with { type: 'json' };
 import elation from '../../src/battle/data/elation-moc.json' with { type: 'json' };
 import waveOne from '../../src/battle/data/wave-one.json' with { type: 'json' };
-import { bindEnemyWave, EnemyBindingError, legacyEnemyOccurrences, type EnemyOccurrence } from '../../src/battle/enemy-registry.js';
+import { bindEnemyWave, EnemyBindingError, type EnemyOccurrence } from '../../src/battle/enemy-registry.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { EnemyData, WaveOneData } from '../../src/battle/scene-types.js';
 import type { EntityDefinition, EntityProfile } from '../../src/battle/types.js';
@@ -73,9 +73,14 @@ describe('敌方 occurrence 绑定', () => {
 
   it('末敌分裂保留召唤来源，但不因来源已死亡而清理', () => {
     const fixture = elation.waves[0]!;
-    const wave = bindEnemyWave(legacyEnemyOccurrences(
-      (fixture.enemies as EnemyData[]).filter(e => e.monsterId === 5023010), fixture.summons as EnemyData[],
-    ), { namespace: 'fission' });
+    const origin = (fixture.enemies as EnemyData[]).find(enemy => enemy.monsterId === 5023010)!;
+    const first = (fixture.summons as EnemyData[]).find(enemy => enemy.monsterId === 5023011)!;
+    const last = (fixture.summons as EnemyData[]).find(enemy => enemy.monsterId === 5023012)!;
+    const wave = bindEnemyWave([
+      { id: origin.id, slot: 1, data: origin, relations: { summons: [first.id] } },
+      { id: first.id, data: first, relations: { summons: [last.id] } },
+      { id: last.id, data: last },
+    ], { namespace: 'fission' });
     const source = wave.entities[0]!;
     const attacker: EntityProfile = { id: ally.profile, skills: [{
       id: 'hit', name: '测试伤害', category: 'basic', plan: () => [{
@@ -99,7 +104,15 @@ describe('敌方 occurrence 绑定', () => {
 
   it('共享 HP 的隐藏主池与在场代理在重排后仍保有独立的关联', () => {
     const fixture = acheron.waves[1]!;
-    const occurrences = legacyEnemyOccurrences(fixture.enemies as EnemyData[], fixture.summons as EnemyData[]);
+    const boss = (fixture.enemies as EnemyData[]).find(enemy => enemy.monsterId === 4014020)!;
+    const proxyData = (fixture.summons as EnemyData[]).find(enemy => enemy.monsterId === 4014012)!;
+    const conquest = (fixture.summons as EnemyData[]).find(enemy => enemy.monsterId === 4012060)!;
+    const occurrences: readonly EnemyOccurrence[] = [
+      { id: boss.id, slot: 3, data: boss, relations: { proxy: proxyData.id, summons: [conquest.id] } },
+      { id: proxyData.id, slot: 3, data: proxyData,
+        relations: { hpOwner: boss.id, actionFollower: { entity: boss.id, interval: 2 } } },
+      { id: conquest.id, data: conquest },
+    ];
     const wave = bindEnemyWave(occurrences.toReversed(), { namespace: 'hearse' });
     const controller = wave.entities.find(e => e.occupiesFormation === false)!;
     const proxy = wave.entities.find(e => e.hpOwner)!;

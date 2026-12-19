@@ -47,8 +47,8 @@ export { actionDamageEntry } from './battle/presentation.js';
 export * from './battle/build-contract.js';
 export { importLocal, type LocalLibrary } from './battle/import-local.js';
 export * from './battle/profiles/player-catalog.js';
-export { assemble, acceptancePreset, assembleAcceptancePreset,
-  type BattleConfiguration, type BattleSession } from './battle/assemble.js';
+export { assemble, type BattleConfiguration, type BattleSession } from './battle/assemble.js';
+export { acceptancePreset, assembleAcceptancePreset } from './battle/acceptance/presets.js';
 export { stageCatalog, type StageCatalog, type StageKey, type StageProfile,
   type StageSelection, type EnemyCatalogData, type StageOccurrence } from './battle/stage-catalog.js';
 export type { NodeInterruption, NodeObjective, NodeResult } from './battle/node-objective.js';

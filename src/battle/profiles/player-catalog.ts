@@ -9,11 +9,12 @@ import type { EntityProfile, Listener, Step } from '../types.js';
 import { resolveSkills } from '../resolve-skills.js';
 import { preflightEquipment, resolveProperties } from './resolve-properties.js';
 import { coneFactories, setFactories } from './equipment.js';
-import { profileRegistry } from './allies.js';
+import { characterDefinitions } from './character-definitions.js';
 import { performersFor } from './performers.js';
 import { elationOpening, neutral, neutralProfile } from './elation.js';
 import type { BattleDefinition } from '../types.js';
 
+const profileRegistry = new ProfileRegistry(characterDefinitions);
 const identity = inputFingerprint({ ...manifest, outputs: Object.entries(manifest.outputs)
   .filter(([file]) => file.startsWith('src/')) });
 export const resolveCharacter: ProgressionResolver = (raw, worldLevel) => {

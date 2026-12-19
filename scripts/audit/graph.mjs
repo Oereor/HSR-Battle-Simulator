@@ -35,6 +35,10 @@ export function imports(file, text) {
   return result;
 }
 
+function historicalBattle(file) {
+  return /^battle\/(acceptance\/|scene\.ts$|progression\.ts$|profiles\/allies\.ts$|data\/(?:.*-moc|.*-skill-points|wave-one|castorice-75|progression)\.json$)/.test(file);
+}
+
 export function analyze(files, edges) {
   const violations = [];
   const graph = new Map(files.map(f => [f, new Set()]));
@@ -46,12 +50,13 @@ export function analyze(files, edges) {
     if (!from.startsWith('app/') && /^(app\/|svelte($|\/))|\.(svelte|css|svg|png|webp)$/.test(to)) fail('Headless 依赖展示层');
     if (kind === 'type') continue;
     if (from.startsWith('battle/') && to === 'index.ts') fail('内部模块通过公共入口回引');
+    if (from.startsWith('battle/') && !historicalBattle(from) && historicalBattle(to)) fail('通用战斗依赖历史适配器或夹具');
     if (from.startsWith('battle/profiles/allies/') && to.startsWith('battle/profiles/allies/') &&
         to !== 'battle/profiles/allies/poems.ts') fail('角色依赖其他角色实现');
-    if (/^battle\/[^/]+\.ts$/.test(from) && !['battle/scene.ts','battle/composition.ts','battle/progression.ts',
+    if (/^battle\/[^/]+\.ts$/.test(from) && !historicalBattle(from) && !['battle/composition.ts',
       'battle/assemble.ts', 'battle/stage-battle.ts', 'battle/enemy-registry.ts'].includes(from)
-        && /^battle\/(profiles\/|data\/.*-moc\.json|data\/wave-one\.json|scene\.ts)/.test(to)) fail('共享核心依赖场景或 Profile');
-    if (from.startsWith('battle/profiles/') && ['battle/state.ts','battle/runtime.ts','battle/scene.ts'].includes(to))
+        && /^battle\/profiles\//.test(to)) fail('共享核心依赖 Profile');
+    if (from.startsWith('battle/profiles/') && ['battle/state.ts','battle/runtime.ts'].includes(to))
       fail('Profile 绕过领域接口');
     if (/\/[^/]*equipment\.ts$/.test(from) && /\/allies[./]/.test(to)) fail('装备依赖角色');
     if (runtime.has(to)) runtime.get(from).add(to);
@@ -62,14 +67,16 @@ export function analyze(files, edges) {
   for (const start of files) {
     const core = roots.includes(start);
     const equipment = /\/[^/]*equipment\.ts$/.test(start);
-    if (!core && !equipment) continue;
+    const assembly = start === 'battle/assemble.ts';
+    if (!core && !equipment && !assembly) continue;
     const seen = new Set([start]);
     const paths = [[start]];
     for (const chain of paths) {
       for (const next of runtime.get(chain.at(-1))) {
         if (seen.has(next)) continue;
         seen.add(next);
-        const blocked = core ? /^battle\/(profiles\/|scene\.ts|data\/)/.test(next) : /^battle\/profiles\/allies[./]/.test(next);
+        const blocked = core ? historicalBattle(next) || /^battle\/(profiles\/|data\/)/.test(next)
+          : assembly ? historicalBattle(next) : /^battle\/profiles\/allies[./]/.test(next);
         if (blocked && chain.length > 1) violations.push('间接跨层依赖: ' + [...chain, next].join(' → '));
         if (!blocked) paths.push([...chain, next]);
       }

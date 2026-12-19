@@ -30,3 +30,15 @@ test('indirect equipment to character dependency through re-export', () => {
   const report = analyze(files, [[files[0], 'value', files[1]], [files[1], 'export', files[2]]]);
   assert.deepEqual(report.violations, ['间接跨层依赖: ' + files.join(' → ')]);
 });
+
+test('modern assembly rejects direct and hidden preset edges without blocking acceptance adapters', () => {
+  const assemble = 'battle/assemble.ts';
+  const bridge = 'bridge.ts';
+  const presets = 'battle/acceptance/presets.ts';
+  const fixture = 'battle/data/elation-moc.json';
+  const files = [assemble, bridge, presets, fixture];
+  assert.equal(analyze(files, [[presets, 'value', assemble], [presets, 'value', fixture]]).violations.length, 0);
+  assert.match(analyze(files, [[assemble, 'value', fixture]]).violations[0], /通用战斗依赖/);
+  assert.deepEqual(analyze(files, [[assemble, 'value', bridge], [bridge, 'export', presets]]).violations,
+    ['间接跨层依赖: ' + [assemble, bridge, presets].join(' → ')]);
+});
