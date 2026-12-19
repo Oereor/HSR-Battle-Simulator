@@ -274,7 +274,6 @@
     "skill",
     "continue",
     "skill",
-    "natural:35",
     "enhancedBasic",
     "fallen",
     [
@@ -318,7 +317,6 @@
     "continue",
     "continue",
     "continue",
-    "natural:54",
     "skill",
     [
       "hyacine",
@@ -363,7 +361,6 @@
     "fallen",
     "enhancedBasic",
     "fallen",
-    "natural:73",
     "skill",
     "skill",
     [
@@ -763,8 +760,6 @@
       "ultimate"
     ],
     "continue",
-    "natural:63",
-    "natural:62",
     "enhancedBasic",
     "nikadory",
     [
