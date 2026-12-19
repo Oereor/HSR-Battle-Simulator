@@ -1,7 +1,7 @@
 import type { PlayerData, SkillData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Hit, Step } from '../../types.js';
 import { certifiedBanger, pointsFor, punchline } from '../elation.js';
-import { buff, counter, entity, living, options, param, rank, skill, trace } from '../queries.js';
+import { activeTrace, buff, counter, entity, living, options, param, rank, skill, trace } from '../queries.js';
 
 const score = 'hidden-score';
 const mode = 'invincible-player';
@@ -174,7 +174,8 @@ export function silverWolf(data: PlayerData & { readonly ascension?: readonly Sk
         const n = data.eidolon>=2 ? Math.floor((total(v)-param(talent,0))/rank(data,'150602',0)) : 0;
         return [gain(v,-param(talent,0)),set(actor,mode,param(talent,4)+n),set(actor,streak,0),
           {kind:'modifier',modifier:{id:mode+'/'+v.revision,key:mode,holder:actor,source:actor,name:'无敌玩家',immuneToControl:true}},
-          gain(v,trace(data,'1506103',0)),{kind:'advanceBatch',targets:[{entity:actor,ratio:1}]},...Array.from({length:n},extra)];
+          ...(activeTrace(data,'1506103') ? [gain(v,trace(data,'1506103',0))] : []),
+          {kind:'advanceBatch',targets:[{entity:actor,ratio:1}]},...Array.from({length:n},extra)];
       }},
     {id:'enhancedBasic',name:enhanced.name!,category:'basic',legal:active,plan:v=>{
       const resume = counter(v,actor,'salvo-resume') > 0;
@@ -189,7 +190,9 @@ export function silverWolf(data: PlayerData & { readonly ascension?: readonly Sk
       const steps:Step[]=active(v)?[set(actor,streak,0),{kind:'attack',attack:{actor,label:row.name!,category:'elation',element:data.element,
         hits:Array.from({length:param(row,1)},()=>({targets:[],toughness:row.toughness![0]!,randomTarget:{label:row.name!,options:next=>options(next,'enemy')},
           elation:{skillMultiplier:param(row,0),effectivePunchline:p}}))}}]:[gain(v,param(skill(data,'elation'),0))];
-      for (const i of [0,1]) if (p>=trace(data,'1506102',i)) steps.push(gain(v,trace(data,'1506102',i+2)));
+      if (activeTrace(data,'1506102')) {
+        for (const i of [0,1]) if (p>=trace(data,'1506102',i)) steps.push(gain(v,trace(data,'1506102',i+2)));
+      }
       return steps;
     }},
     {id:'technique',name:skill(data,'technique').name!,category:'technique',insertOnly:true,plan:()=>[box(param(skill(data,'technique'),0))]},
@@ -207,6 +210,7 @@ export function silverTechnique(data:PlayerData):Step[] {
 
 export function silverPassive(data:PlayerData):Step[] {
   const actor=data.id, key='1506101';
+  if (!activeTrace(data,key)) return [];
   return [{kind:'compute',run:v=>[buff(v,actor,key,'假结局速通攻略',actor,[],{live:[{id:key,source:{instanceId:key,effectId:key},
     target:{entity:actor,stat:'elation_dmg'},stage:'afterConversion',reads:[{entity:actor,stat:'spd',view:'effective'}],
     evaluate:([spd])=>spd!<trace(data,key,0)?0:trace(data,key,1)+Math.min(trace(data,key,4),Math.floor(spd!-trace(data,key,0)))*trace(data,key,3)}]})]}];

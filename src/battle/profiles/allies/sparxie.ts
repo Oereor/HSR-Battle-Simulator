@@ -134,7 +134,7 @@ export function sparxieProfile(data: Build): EntityProfile {
           scaling: { stat: 'atk', ratio: param(ultra, 1) + param(ultra, 2) * view.stat(actor, 'elation_dmg') } }];
         if (echo) hits.push({ targets: all,
           elation: { effectivePunchline: echo, skillMultiplier: param(skill(data, 'talent'), 1) } });
-        return [gain(actor, param(ultra, 0) + extra(0)), grant(actor, extra(3)),
+        return [gain(actor, param(ultra, 0) + extra(0)), ...(activeTrace(data, '1501102') ? [grant(actor, extra(3))] : []),
           { kind: 'attack', attack: { actor, category: 'ultimate', label: ultra.name!, element: data.element, hits } },
           ...grantEnergy(actor, ultra)];
       } },

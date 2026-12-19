@@ -59,12 +59,12 @@ function listeners(data: PlayerData): Listener[] {
           buff(view, data.id, 'illusion', '幻相', data.id, [], {
             stacks, lifetime: duration(view, data.id, param(talent, 0)),
           }),
-          { kind: 'counter', entity: event.actor, key: 'turn-spent', amount: spent },
+          ...(activeTrace(data, '11306102') ? [{ kind: 'counter' as const, entity: event.actor, key: 'turn-spent', amount: spent }] : []),
         ];
         if (activeTrace(data, '11306102') && counter(view, event.actor, 'turn-spent') + spent >= trace(data, '11306102', 0)) {
           effects.push({ kind: 'counter', entity: data.id, key: 'free-skill', amount: 1, set: true });
         }
-        if (findModifier(view, data.id, 'dreamfish', event.actor)) {
+        if (activeTrace(data, '11306101') && findModifier(view, data.id, 'dreamfish', event.actor)) {
           effects.push({ kind: 'energy', entity: data.id, amount: trace(data, '11306101', 1) });
         }
         return effects;
@@ -76,12 +76,13 @@ function listeners(data: PlayerData): Listener[] {
         const actor = entity(view, event.actor);
         if (!actor || actor.definition.team !== 'ally' || actor.definition.summoner) return [];
         const stock = Math.min(counter(view, data.id, 'stored-points'), view.pointLimit - view.points);
-        const reset: Effect = { kind: 'counter', entity: event.actor, key: 'turn-spent', amount: 0, set: true };
+        const reset: Effect[] = activeTrace(data, '11306102')
+          ? [{ kind: 'counter', entity: event.actor, key: 'turn-spent', amount: 0, set: true }] : [];
         return stock > 0 ? [
-          reset,
+          ...reset,
           { kind: 'counter', entity: data.id, key: 'stored-points', amount: -stock, min: 0 },
           { kind: 'points', actor: data.id, amount: stock },
-        ] : [reset];
+        ] : reset;
       },
     },
     {

@@ -68,7 +68,7 @@ export function aeonAhaProfile(data: PlayerData & { readonly ascension?: readonl
           damageSuppression: { fraction: trace(data, '1511601', 0), carryLimit: trace(data, '1511601', 2) },
         } }];
       } },
-      { kind: 'entitySpawned', run: ({ target }, v) => rank && target && entity(v, target)?.definition.team === 'ally'
+      { kind: 'entitySpawned', run: ({ target }, v) => rank && target && living(v, 'ally').some(e => e.definition.id === target)
         ? [teamBuff(v, target)] : [] },
       ...(['healed', 'modifierAdded', 'modifierChanged'] as const).map(kind => ({
         kind, run: (event: Fact, v: BattleView) => {

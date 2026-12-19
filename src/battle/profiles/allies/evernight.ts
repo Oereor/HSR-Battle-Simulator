@@ -1,5 +1,4 @@
 import { nightPoem, poemValues } from './poems.js';
-import { createStatSeedFromPropertyContributions } from '../../../stat/database-seed.js';
 import { formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
 import type { PlayerData, ServantData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, EntityState, Listener, Modifier, Step } from '../../types.js';
@@ -57,7 +56,7 @@ function summon(data: PlayerData, servant: ServantData): Step {
     const talent = skill(data, 'talent');
     const ratio = param(talent, 4);
     const speed = param(talent, 3);
-    const stats = createStatSeedFromPropertyContributions(data.id, data.properties).stats;
+    const stats = owner.definition.stats;
     const hp = stats.hp;
     if (hp?.mode !== 'split' || hp.white === undefined) throw new Error(`Missing Evernight HP seed for ${data.id}`);
     const position = formationPosition(owner.definition);
@@ -239,7 +238,7 @@ function listeners(data: PlayerData, servant: ServantData): readonly Listener[] 
       if (!event.target) return [];
       const unit = entity(view, event.target);
       if (unit?.definition.team === 'enemy') return guard(view, data, counter(view, owner, remembrance));
-      if (!unit?.definition.summoner) return [];
+      if (!unit?.definition.summoner || unit.definition.battleEvent) return [];
       const parent = findModifier(view, owner, sharedCrit, owner);
       return [...(unit.definition.summoner === owner
         ? [...staticEffects(view, data, event.target), ...servantAura(view, data, servant, event.target)] : []),
@@ -277,7 +276,7 @@ function listeners(data: PlayerData, servant: ServantData): readonly Listener[] 
 
 function servantDamageRatio(data: PlayerData, view: BattleView, actor: string) {
   const source = entity(view, actor)?.definition;
-  if (data.eidolon < 1 || source?.team !== 'ally' || !source.summoner) return {};
+  if (data.eidolon < 1 || source?.team !== 'ally' || !source.summoner || source.battleEvent) return {};
   const count = Math.min(4, Math.max(1, options(view, 'enemy').length));
   return { original: [rank(data, '141301', 4 - count)] };
 }
@@ -339,7 +338,7 @@ export function evernightProfiles(data: PlayerData, servant: ServantData): reado
             { lifetime: turnDuration(next, holder, trace(data, '1413101', 3)) })) }];
     } }, { id: 'evernight-point-b2', before(view, use) {
       const actor = entity(view, use.actor)?.definition;
-      if (!activeTrace(data, '1413102') || (use.actor !== owner && !(actor?.team === 'ally' && actor.summoner))) return [];
+      if (!activeTrace(data, '1413102') || (use.actor !== owner && !(actor?.team === 'ally' && actor.summoner && !actor.battleEvent))) return [];
       return [...gain(view, data, trace(data, '1413102', 0)),
         { kind: 'energy', entity: owner, ...(use.actor === owner ? {} : { source: use.actor }), amount: trace(data, '1413102', 3) }];
     } }, { id: 'evernight-cyrene-poem', after(view, use) {

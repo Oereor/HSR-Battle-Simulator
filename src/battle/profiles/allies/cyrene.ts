@@ -176,7 +176,7 @@ function listeners(data: PlayerData, servant: ServantData): readonly Listener[] 
         const spirit = alliedDemiurge(view, data.id, servant);
         return spirit ? nextStory(view, spirit.definition.id, data, servant, 0) : [];
       }
-      if (target?.definition.team !== 'ally') return [];
+      if (target?.definition.team !== 'ally' || target.definition.battleEvent) return [];
       const aura = findModifier(view, data.id, teamAura, data.id);
       const boosts = aura ? damageAuras(view, data, target.definition.id, aura.id) : [];
       if (!target.definition.summoner || target.definition.profile === servant.id) return boosts;

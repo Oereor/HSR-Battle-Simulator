@@ -31,7 +31,9 @@ function inspire(view: BattleView, data: PlayerData, turns: number): Effect[] {
 }
 
 function cover(view: BattleView, data: PlayerData, target: string, parent: string): Effect[] {
-  const team = entity(view, target)?.definition.team;
+  const recipient = entity(view, target)?.definition;
+  if (recipient?.battleEvent) return [];
+  const team = recipient?.team;
   if (team === 'ally') return [buff(view, data.id, 'zone-efficiency', '弱点击破效率提高', target,
     [{ stat: 'break_efficiency', amount: param(skill(data, 'skill'), 2) }], { parent })];
   if (team !== 'enemy') return [];
@@ -71,7 +73,7 @@ function followUp(data: PlayerData): Step[] {
     const count = counter(view, actor, refund);
     return [
       ...(interval && count % interval === 0 ? [{ kind: 'points' as const, actor, amount: 1 }] : []),
-      { kind: 'counter', entity: actor, key: refund, amount: 1 },
+      ...(interval ? [{ kind: 'counter' as const, entity: actor, key: refund, amount: 1 }] : []),
       { kind: 'attack', attack: { actor, label, category: 'followUp', element: data.element,
         hits: Array.from({ length: param(row, 1) }, (_, i) => ({
           targets: [], randomTarget: { label: label + ' · ' + (i + 1), options: next => options(next, 'enemy') },

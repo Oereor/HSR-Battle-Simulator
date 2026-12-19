@@ -307,7 +307,8 @@ export function acheronProfile(data: PlayerData): EntityProfile {
         perStack: trace(data, '1308103', 0), maxStacks: trace(data, '1308103', 1),
       } }] : [], resources: [
         { id: dream, holder: actor, name: '残梦', value: counter(view, actor, dream), max: limit, display: 'integer' },
-        { id: spare, holder: actor, name: '四相断我', value: counter(view, actor, spare), max: maxSpare(data), display: 'integer' },
+        ...(activeTrace(data, '1308101') ? [{ id: spare, holder: actor, name: '四相断我',
+          value: counter(view, actor, spare), max: maxSpare(data), display: 'integer' as const }] : []),
         ...(exLimit ? [{ id: used, holder: actor, name: '奇缘追击剩余次数',
           value: exLimit - counter(view, actor, used), max: exLimit, display: 'integer' as const }] : []),
       ] };

@@ -1,7 +1,7 @@
 import { energyGain } from '../../energy.js';
 import { inputFingerprint } from '../../replay-identity.js';
 import type { PlayerData, SkillData } from '../../scene-types.js';
-import type { BattleView, Effect, EntityProfile, Step } from '../../types.js';
+import type { BattleView, Effect, EntityProfile, Listener, Step } from '../../types.js';
 import { certifiedBanger, permanentEcho, punchline } from '../elation.js';
 import { activeTrace, buff, counter, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from '../queries.js';
 import { attack, basic, grantEnergy } from '../skill-steps.js';
@@ -15,7 +15,7 @@ const temporary = 'elation/temporary';
 const echo = 'elation/echo';
 const limit = 'pearl/limit';
 const model = (v: BattleView, owner: string) => v.modifiers.find(m => m.key === mark && m.source === owner);
-const allies = (v: BattleView) => living(v, 'ally').filter(e => !e.departed);
+const allies = (v: BattleView) => living(v, 'ally');
 const cast = (v: BattleView) => allies(v).filter(e => e.definition.path === 'Elation' && !e.definition.summoner);
 const elated = (v: BattleView, target: string) => entity(v, target)?.definition.path === 'Elation';
 function ascended(v: BattleView, data: Build) {
@@ -30,6 +30,37 @@ export function pearlCaps(data: Build): Readonly<Record<number, number>> {
 
 function award(v: BattleView, data: Build, amount: number): Effect {
   return permanentEcho(v, data.id, amount, pearlCaps(data));
+}
+
+// PointB2 tracks the sum of all echo sources. A single caster-owned parent
+// removes every recipient when the last point is consumed or Pearl departs.
+function resistance(data: Build): Listener[] {
+  if (!activeTrace(data, '1503102')) return [];
+  const owner = data.id;
+  const key = 'pearl/resistance';
+  const amount = trace(data, '1503102', 2);
+  function sync(v: BattleView): Effect[] {
+    const parent = findModifier(v, owner, key, owner);
+    if (!certifiedBanger(v, owner)) {
+      return parent ? [{ kind: 'removeModifier', id: parent.id, reason: 'completed' }] : [];
+    }
+    const root = modifierId(v, owner, key, owner);
+    const add = (target: string) => buff(v, owner, key, '感知容差', target,
+      [{ stat: 'effect_res', amount }], target === owner ? {} : { parent: root });
+    return [
+      ...(!parent ? [add(owner)] : []),
+      ...allies(v).filter(({ definition: d }) => d.id !== owner && !findModifier(v, owner, key, d.id))
+        .map(({ definition: d }) => add(d.id)),
+    ];
+  }
+  return [
+    { kind: 'battleStarted', run: (_, v) => sync(v) },
+    { kind: 'entitySpawned', run: ({ target }, v) =>
+      target && entity(v, target)?.definition.team === 'ally' ? sync(v) : [] },
+    ...(['modifierAdded', 'modifierChanged', 'modifierRemoved'] as const).map((kind): Listener => ({
+      kind, run: ({ modifier }, v) => modifier?.holder === owner && modifier.key === echo ? sync(v) : [],
+    })),
+  ];
 }
 
 function learn(v: BattleView, data: Build, target: string, stacks: number): Effect[] {
@@ -131,6 +162,7 @@ export function pearlProfile(data: Build): EntityProfile {
         { values: { ratio } })), ...grantEnergy(actor, performance)];
     } },
   ], listeners: () => [
+    ...resistance(data),
     { kind: 'battleStarted', run(_, v) {
       const instanceId = modifierId(v, actor, 'pearl/def', actor);
       return activeTrace(data, '1503101') ? [buff(v, actor, 'pearl/def', '洞察万物', actor, [], { live: [{
@@ -141,7 +173,7 @@ export function pearlProfile(data: Build): EntityProfile {
       }] })] : [];
     } },
     { kind: 'entitySpawned', run({ target }, v) {
-      if (!target || entity(v, target)?.definition.team !== 'ally' || !data.eidolon) return [];
+      if (!target || !data.eidolon || !allies(v).some(e => e.definition.id === target)) return [];
       return [boost(v, target), ...(counter(v, actor, rescue) < e1(4) ? [protect(v, target)] : [])];
     } },
     { kind: 'modifierRemoved', run({ modifier, reason }, v) {
@@ -152,7 +184,7 @@ export function pearlProfile(data: Build): EntityProfile {
           .map((m): Effect => ({ kind: 'removeModifier', id: m.id, reason: 'completed' })))];
     } },
     { kind: 'turnStarted', run({ actor: target }, v) {
-      if (!target || entity(v, target)?.definition.team !== 'ally' || !activeTrace(data, '1503102')) return [];
+      if (!target || !activeTrace(data, '1503102') || !allies(v).some(e => e.definition.id === target)) return [];
       const used = target === actor ? 0 : counter(v, actor, limit);
       const amount = Math.min(trace(data, '1503102', 0), trace(data, '1503102', 1) - used);
       return amount ? [award(v, data, amount), { kind: 'counter', entity: actor, key: limit, amount: used + amount, set: true }] : [];

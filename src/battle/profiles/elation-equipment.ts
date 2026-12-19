@@ -46,7 +46,7 @@ function fortune(owner: string, cone: LightConeData): EquipmentBehavior {
   ];
   return { id, opening: [{ kind: 'compute', run: view => [...apply(view), ...charge(view)] }],
     listeners: () => [{ kind: 'waveStarted', run: (_, view) => charge(view) },
-      { kind: 'entitySpawned', run: ({ target }, view) => target && entity(view, target)?.definition.team === 'ally' &&
+      { kind: 'entitySpawned', run: ({ target }, view) => target && !entity(view, target)?.definition.battleEvent && entity(view, target)?.definition.team === 'ally' &&
         findModifier(view, owner, id, owner) ? [cover(view, target)] : [] }],
     skillUse: [{ id, before: (view, use) => use.actor === owner && use.category === 'ultimate' && use.target &&
       entity(view, use.target)?.definition.team === 'ally' ? apply(view) : [] }] };
@@ -70,7 +70,7 @@ function stream(owner: string, cone: LightConeData): EquipmentBehavior {
       })];
   } }], listeners: () => [
     { kind: 'turnStarted', run: () => [{ kind: 'clearCounter', entity: owner, key: turn }] },
-    { kind: 'entitySpawned', run: ({ target }, view) => target && entity(view, target)?.definition.team === 'ally' &&
+    { kind: 'entitySpawned', run: ({ target }, view) => target && !entity(view, target)?.definition.battleEvent && entity(view, target)?.definition.team === 'ally' &&
       findModifier(view, owner, id, owner) ? [cover(view, target)] : [] },
     { kind: 'pointsSpent', run({ actor, amount }, view) {
       if (actor !== owner || !amount) return [];

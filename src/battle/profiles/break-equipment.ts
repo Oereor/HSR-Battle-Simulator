@@ -118,7 +118,7 @@ function chasingWind(owner: string, cone: LightConeData): EquipmentBehavior {
       ...living(view, 'ally').map(({ definition }) => cover(view, definition.id, parent))];
   } }], listeners: () => [{ kind: 'entitySpawned', run(event, view) {
     const root = findModifier(view, owner, id, owner);
-    return root && event.target && entity(view, event.target)?.definition.team === 'ally'
+    return root && event.target && !entity(view, event.target)?.definition.battleEvent && entity(view, event.target)?.definition.team === 'ally'
       ? [cover(view, event.target, root.id)] : [];
   } }] };
 }

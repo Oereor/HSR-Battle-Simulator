@@ -131,12 +131,12 @@ function profiles(data: PlayerData): EntityProfile[] {
           stats: { hp: { mode: 'total', effective: 1 }, spd: { mode: 'total', effective: param(ultimate, 3) } } } },
         buff(view, owner, mode, '完全燃烧', owner, [
           { stat: 'spd', amount: param(ultimate, 2) }, { stat: 'effect_res', amount: param(talent, 3) },
-          { stat: 'break_dmg', amount: trace(data, '11310101', 0) },
+          ...(activeTrace(data, '11310101') ? [{ stat: 'break_dmg' as const, amount: trace(data, '11310101', 0) }] : []),
         ], { onRemove: (_event, next) => {
           const clock = countdown(next);
           return clock ? [{ kind: 'depart', entity: clock.definition.id, reason: 'combustionEnded' }] : [];
         } }),
-        { kind: 'counter', entity: owner, key: delays, amount: 0, set: true },
+        ...(activeTrace(data, '11310101') ? [{ kind: 'counter' as const, entity: owner, key: delays, amount: 0, set: true }] : []),
         { kind: 'advanceBatch', targets: [{ entity: owner, ratio: 1 }] },
         ...grantEnergy(owner, ultimate),
       ],

@@ -95,7 +95,7 @@ function profile(data: PlayerData): EntityProfile {
     listeners: () => [{
       kind: 'entitySpawned', run(event, view) {
         const target = event.target;
-        if (!target || target === owner || entity(view, target)?.definition.team !== 'ally') return [];
+        if (!target || target === owner || !living(view, 'ally').some(e => e.definition.id === target)) return [];
         const root = findModifier(view, owner, sharing, owner);
         return [...(root ? [share(view, data, target, root.id)] : []),
           ...(findModifier(view, owner, dance, owner) ? [dancer(view, data, target)] : [])];

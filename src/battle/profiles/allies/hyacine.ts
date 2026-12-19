@@ -1,5 +1,4 @@
 import { icaHealing } from './poems.js';
-import { createStatSeedFromPropertyContributions } from '../../../stat/database-seed.js';
 import type { LiveContribution } from '../../../stat/types.js';
 import { formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
 import type { PlayerData, SkillData, WaveOneData } from '../../scene-types.js';
@@ -100,7 +99,7 @@ function summon(data: PlayerData, servant: Servant): Step {
     const position = right ? (ownerPosition + formationPosition(right.definition)) / 2 : ownerPosition + 1;
     const generation = counter(view, data.id, 'ica-generations') + 1;
     const id = `${servant.id}:${generation}`;
-    const inherited = createStatSeedFromPropertyContributions(data.id, data.properties).stats;
+    const inherited = owner.definition.stats;
     const ratio = param(skill(data, 'talent'), 0);
     const hp = inherited.hp;
     if (hp?.mode !== 'split' || hp.white === undefined) throw new Error('Missing Hyacine HP seed');
@@ -253,7 +252,7 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
       kind: 'entitySpawned', run(event, view) {
         const target = event.target;
         const spawned = target ? entity(view, target)?.definition : undefined;
-        if (!target || spawned?.team !== 'ally') return [];
+        if (!target || spawned?.team !== 'ally' || spawned.battleEvent) return [];
         const rain = findModifier(view, data.id, 'after-rain', data.id);
         const ownIca = spawned.profile === servant.id && spawned.summoner === data.id;
         return [
