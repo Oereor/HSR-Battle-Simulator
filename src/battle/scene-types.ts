@@ -15,6 +15,7 @@ export interface SkillData {
 }
 
 export interface PlayerData {
+  readonly ascension?: readonly SkillData[];
   readonly id: string;
   readonly avatarId: number;
   readonly name: string;
@@ -39,6 +40,7 @@ export interface PlayerData {
 }
 
 export interface LightConeData {
+  readonly promotion?: number;
   readonly id: number;
   readonly rank: number;
   readonly level: number;
