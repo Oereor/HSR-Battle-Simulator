@@ -13,6 +13,7 @@
   },
   "scripts": {
     "generate:player": "node scripts/generate-player.mjs",
+    "generate:stage": "node scripts/generate-stage.mjs",
     "typecheck": "tsc --noEmit && pnpm check:ui",
     "test": "pnpm build:headless && node --test scripts/observed-frontier.test.mjs && vitest run",
     "build": "pnpm build:headless && pnpm build:ui",
