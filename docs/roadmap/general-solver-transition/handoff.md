@@ -1,4 +1,8 @@
-# Phase 1 交接
+# Phase 2 交接
+
+已建立四个节点的 Stage Catalog、敌方注册与绑定和六个预设的通用组装入口。普通 MoC 胜负按维护者裁定闭合。阶段交付、研究范围及 Phase 3 的接续边界见 [Phase 2 交付](phase-two.md)。
+
+## Phase 1 历史交接
 
 **停止在维护者审阅点，未启动 Phase 2，未 push。** 基线 425acc5。运行 git log --oneline 425acc5..HEAD 查看本地提交。[入口与支持范围](phase-one.md) · [验证记录](validation-log.md) · [行迹审查](audits/profile-gates.md) · [待实测项](maintainer-questions.md)。
 

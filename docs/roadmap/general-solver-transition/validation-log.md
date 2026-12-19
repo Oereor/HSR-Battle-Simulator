@@ -69,3 +69,25 @@ Windows，Node 24.21.0、pnpm 11.9.0，复用已安装的 Chromium。生产代�
 |共计|22|13|10|9 缺 Profile，3 缺生效装备行为|
 
 序号按文件名排序，命令见[使用说明](phase-one.md)。full 反映该配置的单人装配检查；成队还需另查互斥、专属联动与环境。未做实机通关推断。
+
+## Phase 2 本地验收
+
+本地使用 Node 24.21.0、pnpm 11.9.0 和 Chromium。GitHub Actions 的 Node 22 作业未触发。
+
+| 检查 | 结果 |
+| --- | --- |
+| `pnpm generate:stage --check` | 两次产物逐字节一致，SHA-256 `6b54dadc6256e7ffa4b8bc5f6bbd34ed091bedc81dc1941720f55de97da386fb` |
+| `pnpm test` | Headless 构建、前沿回归 1/1、Vitest 83 文件 775/775 |
+| `pnpm typecheck`、`pnpm lint` | 通过，Svelte 检查无错误或警告 |
+| `pnpm check:architecture`、`pnpm check:assets` | 通过，无运行时循环、违规边或未解析依赖 |
+| `pnpm build:ui`、三个 `pnpm damage` 示例 | 通过，Vite 报告大包体警告 |
+| `pnpm test:browser` | 最后一轮 11/11，约 1.3 分钟。Scenario F 长 Replay 导入通过，Phase 1 的历史超时记录保留 |
+
+新增用例覆盖同队换关、同关换队时敌方参数一致、Runtime 隔离、正常入波、共享宿主、独立活动等级、同种重复及多召唤源、阶段恢复和清波义务、单节点胜负与三类时限。六个配置都通过通用入口组装，固定种子与首个合法选项的冒烟运行抵达正常战败终态。该运行用于核对入口和结算，两个研究停止点另有定向覆盖。实际 StageID 的正式胜利能力按 [Phase 2 交付](phase-two.md) 所列证据边界判定。
+
+### 普通 MoC 胜负裁定复验
+
+- 节点目标、通用组装和六个历史场景的定向测试 24/24。流萤、黄泉和遐蝶的三场完整功能回归均返回 `won` 并清完两波。其他三个历史预设没有返回 `won`。
+- 新增超过 30 轮后仍可胜利、最终清波与团灭同结算、未完成全部波次时团灭以及仅召唤物存活的回归。旧 Replay 的执行规则与版本身份保持兼容。
+- 类型检查、lint、架构、UI 构建、产物生成和 Windows 检出字节检查通过。Chromium 11/11，长 Replay 导入通过。
+- 首轮 Vitest 与 Chromium 并行运行时有三项 Vitest 超时。随后单独执行 `pnpm test --maxWorkers=2`，Headless 构建、前沿回归和 Vitest 83 文件 777/777 通过。测试时限保持原值。
