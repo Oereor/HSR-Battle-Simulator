@@ -11,6 +11,8 @@ The maintainer confirmed that a Tribbie Profile is out of scope. No additional R
 
 Static configuration and this Runtime audit cannot distinguish Tribbie request callback timing from action-bar rendering delay. Keep OBS-AS-002 as an unresolved game-mechanism observation. The smallest discriminating experiment is a continuous recording that includes Demiurge's turn entry, the first skill-choice frame, and the first appearance of the Tribbie portrait, with no intervening UI refresh. Do not infer global priority from the outcome.
 
-## AS-006 D evidence
+## AS-007 and PSA-2013
 
-D functional victory passes, but the observed search diverges at frame 12990 (347533 recorded). After operation 110 Lingsha advances Fuyuan during Nikadory's turn. Fuyuan now acts before conquest spawns. The historical witness hits the spawned units. Verify whether the footage shows Fuyuan before or after Hearse and whether its action-bar slot is already at zero during the second attack. Preserve all strict assertions pending evidence.
+Does the boss-initiated destruction of a conquest unit trigger any generic death observers or kill-related resources in the live game? Deplete the boss with a single-target attack while leaving one conquest unit untouched. Compare actor energy and an observable death-trigger counter through cleanup with a comparable attack that kills the conquest unit normally. Read both values before the next independent action. The ordinary death callback's score and linked HP loss are gated by `MDF_KillByHearse` in configuration. This experiment addresses generic observers outside that callback. PSA-2013 also retains its separate question about the order of concurrent normal deaths around a phase transition.
+
+The AS-006 action order question is closed. The old strict witness remains available for research. [Maintainer ruling](decisions.md#as-006-evidence-closure)

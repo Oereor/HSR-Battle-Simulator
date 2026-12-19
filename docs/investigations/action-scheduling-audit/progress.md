@@ -69,3 +69,7 @@
 On phase entry and alternating owner slots, Timeline creates a distinct one-shot follower with the same exact due time and an owner-before-follower edge. The follower uses the owner's scheduling speed, without modifying panel stats. Armor delays and weakness breaks publish separate action IDs in one batch. At owner start the due follower detaches and stays at zero. The new owner slot cannot carry it away. Later advances precede pending zero slots. Hearse uses natural selection for skills 1 and 4 and retains inserted continuations 2 and 3. This implements the maintained encounter cadence, without generalizing to consecutive or nested links.
 
 See handoff.md for D strict verification and F recovery.
+
+## AS-007 and current acceptance
+
+AS-007 reproduced in a synthetic Runtime fixture before the eligibility fix and now passes in both the retinue-only and independent-enemy cases. Hearse integration and six-scene invariants pass. The AS-006 order is closed by the maintainer's original-video review. [Decisions](decisions.md#as-006-evidence-closure) · [Report](report.md#as-007-and-ci-acceptance)

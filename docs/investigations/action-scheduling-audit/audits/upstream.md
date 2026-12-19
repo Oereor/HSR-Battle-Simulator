@@ -56,3 +56,9 @@ All paths below refer to the same locked commit.
 On phase entry and alternating owner slots, Timeline creates a distinct one-shot follower with the same exact due time and an owner-before-follower edge. The follower uses the owner's scheduling speed, without modifying panel stats. Armor delays and weakness breaks publish separate action IDs in one batch. At owner start the due follower detaches and stays at zero. The new owner slot cannot carry it away. Later advances precede pending zero slots. Hearse uses natural selection for skills 1 and 4 and retains inserted continuations 2 and 3. This implements the maintained encounter cadence, without generalizing to consecutive or nested links.
 
 See handoff.md for D strict verification and F recovery.
+
+## AS-007 phase depletion
+
+At `TurnBasedGameData` revision `957e082a26122ad5a9f41d7b7746a363c7fcef25`, `Config/ConfigAbility/Monster/Monster_W4_Hearse_00_Ability.json` L7611–7615 handles `PhaseController.OnLimboWaitHeal`. L7740–7799 select the rank-2 summoned entities, set `MDF_KillByHearse`, and issue `SetDieImmediately` and `ForceKill`. L7800–7809 request the phase action with `Mask_AliveOrLimbo` after this cleanup. L7159–7261 handles the separate final-death path.
+
+`Config/ConfigAbility/Monster/Monster_W4_HearsePart_00_Ability.json` L695–927 gates ordinary marker release, score and `LoseHPByRatio` on `MDF_KillByHearse == 0`. The configuration establishes the cleanup boundary and shows that boss-initiated destruction skips the ordinary callback branch. Generic kill credit or death listener behavior outside these callbacks remains unverified. See PSA-2013 and the [live observation to distinguish the cases](../unresolved-questions.md#as-007-and-psa-2013).

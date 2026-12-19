@@ -11,7 +11,8 @@
 | Tribbie | No Profile in `src/battle/profiles/allies.ts` | Cannot compare generated request timing or queue UI in local Runtime | Upstream configuration documented. Maintainer confirmed no Profile should be added in this audit. OBS-AS-002's exact callback/render timing remains unverified. |
 | Mortenax continuous breath | `src/battle/profiles/allies/mortenax-blade.ts` uses a selectable continue/end flow | Ultimate reservation allowed while unrelated action start remains protected | Covered by generic guard behavior. Preserve input acceptance and action identity. |
 | Extra turns and compounds | `hyacine.ts`, `Step.kind='compound'`, and request `exclusive` frames | Parent action restoration and natural-turn clock | Existing scheduler, Hyacine, and composition suites remain regression gates. |
-| Hearse and Nikadory | Alternating actionFollower | Same AV and adjustment batch | AS-006 implemented. D frame 12990 remains open. |
+| Hearse and Nikadory | Alternating actionFollower | Same AV and adjustment batch | AS-006 order confirmed by the maintainer. D frame 12990 remains historical evidence. |
+| Hearse and conquest units | Phase owner `phaseDepleted` and dependent `entityDeparted` | Release on depletion and remove linked modifiers before the next input | AS-007. Forced self-destruction rewards beyond the observed cleanup remain a research question. |
 
 This matrix audits current abstractions and regression exposure. It does not claim every named game ability is fully modeled.
 

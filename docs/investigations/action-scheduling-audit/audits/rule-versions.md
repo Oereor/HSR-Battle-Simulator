@@ -20,3 +20,9 @@ AS-005 changes Castorice's profile event sequence in both remembrance scenarios.
 On phase entry and alternating owner slots, Timeline creates a distinct one-shot follower with the same exact due time and an owner-before-follower edge. The follower uses the owner's scheduling speed, without modifying panel stats. Armor delays and weakness breaks publish separate action IDs in one batch. At owner start the due follower detaches and stays at zero. The new owner slot cannot carry it away. Later advances precede pending zero slots. Hearse uses natural selection for skills 1 and 4 and retains inserted continuations 2 and 3. This implements the maintained encounter cadence, without generalizing to consecutive or nested links.
 
 See handoff.md for D strict verification and F recovery.
+
+## AS-007 active identities
+
+The dispatch rule is generic. The current Hearse Profile is the only registration of `phaseDepleted`, so D advances from `acheron-6` to `acheron-7` and F advances from `remembrance-echo-5` to `remembrance-echo-6`. Schema 3 and input fingerprinting stay the same. The other four scenario rules have no behavior change from this correction.
+
+The baseline `bf0f023efa21a678ebfdb2434fe10b1b4fc9bf61` retains the former tracked F functional Replay and the AS-006 implementation. The newly generated F fixture is synthetic and is validated under the new identity. Original video observations, historical witnesses and private E/F snapshots retain their own identities and bytes.

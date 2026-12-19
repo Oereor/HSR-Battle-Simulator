@@ -26,3 +26,11 @@ Castorice's upstream ability creates the servant and subsequently applies `Modif
 On phase entry and alternating owner slots, Timeline creates a distinct one-shot follower with the same exact due time and an owner-before-follower edge. The follower uses the owner's scheduling speed, without modifying panel stats. Armor delays and weakness breaks publish separate action IDs in one batch. At owner start the due follower detaches and stays at zero. The new owner slot cannot carry it away. Later advances precede pending zero slots. Hearse uses natural selection for skills 1 and 4 and retains inserted continuations 2 and 3. This implements the maintained encounter cadence, without generalizing to consecutive or nested links.
 
 See handoff.md for D strict verification and F recovery.
+
+## AS-006 evidence closure
+
+The maintainer rechecked Scenario D's original video and confirmed the order produced by the AS-006 linked slots. In the corrected order Fuyuan acts before Hearse's bind. The historical witness targeted conquest units after their spawn. Frame 12990 and its historical 347533 reading remain in the source data. The strict witness is a research artifact awaiting reinterpretation under the corrected order. The two-wave functional route remains an acceptance check.
+
+## AS-007 lifecycle
+
+The phase owner receives its own `phaseDepleted` event while its committed state is pending phase entry. Related cleanup and callbacks finish before new inputs or independent actions. The existing execution checks enforce that boundary after valid dispatch. Hearse releases the surviving dependants in the depletion callback. Its phase entry keeps the entry-specific reset and modifier handling.
