@@ -1,0 +1,24 @@
+# General Solver Transition
+
+目标是让合法养成、自由编队和关卡选择独立组合，手动模拟与自动求解共用同一套战斗规则。Phase 0 只交付审计和设计。
+
+从 [进度](progress.md)、[基线](baseline.md)、[决策](decisions.md) 和 [实施计划](PLANS.md) 恢复工作。
+
+## 审阅入口
+
+**Phase 0 审计与设计已交付，等待维护者审阅。** 当前仓库行为以 [基线](baseline.md) 和 [验证记录](validation-log.md) 为准。下列设计均为提案。首次阅读建议从 [22 项发现](audits/findings.tsv)、[总体设计](design/target-architecture.md)、[接口草案](design/interfaces.md) 和 [裁定清单](maintainer-questions.md) 开始。
+
+|领域|报告与结构化依据|目标设计|
+|---|---|---|
+|历史|[原问题复核](audits/historical-findings.md)|[分层验收](design/acceptance-strategy.md)|
+|A|[实例化](audits/A-character-instantiation.md) · [18 个形态及附属单位](audits/character-support.tsv)|[养成管线](design/progression-pipeline.md)|
+|B|[数据与装备](audits/B-progression-equipment.md) · [装备与效果档](audits/equipment-support.tsv)|[数据共享](design/progression-pipeline.md)|
+|C|[敌方与关卡](audits/C-enemy-stage.md) · [22 个敌方条目](audits/enemy-support.tsv) · [六预设](audits/scenario-matrix.tsv)|[关卡组装](design/enemy-stage-composition.md)|
+|D|[配置与回放](audits/D-runtime-replay.md)|[统一配置](design/battle-configuration-replay.md)|
+|E|[求解基础](audits/E-solver-readiness.md)|[决策与搜索](design/solver-runtime.md)|
+|F|[展示缺口](audits/F-ui-playback.md)|[播放游标](design/ui-playback.md)|
+|G|[结构审计](audits/G-repository-structure.md) · [831 项文件](audits/repository-inventory.tsv)|[整理方案](design/repository-layout.md)|
+
+## 阶段索引
+
+[PLANS](PLANS.md) 依次列出 Phase 1 养成实例、2 敌方与关卡、3 整理、4 自由配置与播放、5 有限预算求解和 6 按批扩充。阶段交接先读 [handoff](handoff.md)。TSV 中的状态限于每行声明的范围，空缺证据不视为通过。
