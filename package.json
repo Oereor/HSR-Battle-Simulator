@@ -12,6 +12,7 @@
     "default": "./dist/headless/index.js"
   },
   "scripts": {
+    "generate:player": "node scripts/generate-player.mjs",
     "typecheck": "tsc --noEmit && pnpm check:ui",
     "test": "pnpm build:headless && node --test scripts/observed-frontier.test.mjs && vitest run",
     "build": "pnpm build:headless && pnpm build:ui",

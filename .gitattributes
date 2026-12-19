@@ -9,3 +9,6 @@ scripts/recorded-opening.mjs text eol=lf
 scripts/search-checkpoint.mjs text eol=lf
 scripts/search-verified-prefix.mjs text eol=lf
 scripts/verify-elation-*.mjs text eol=lf
+
+src/battle/data/player-*.json text eol=lf
+tests/unit/property-reference.json text eol=lf
