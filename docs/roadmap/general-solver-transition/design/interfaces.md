@@ -1,6 +1,6 @@
 # TypeScript 契约草案
 
-仅用于评审。下面四段按顺序视作同一虚拟模块，导入路径相对 src/battle。已有类型用 type import 表示。配置和回放以 JSON 传递，Map、工厂、投影函数和运行中实例只在进程内。所有 ID 在输入时检查，不能把 TypeScript 断言当成数据校验。
+这是 Phase 0 接口草案，Phase 1 已实现的类型以 src/index.ts 导出为准，见[使用说明](../phase-one.md)。下面四段按顺序视作同一虚拟模块，导入路径相对 src/battle。已有类型用 type import 表示。配置和回放以 JSON 传递，Map、工厂、投影函数和运行中实例只在进程内。所有 ID 在输入时检查，不能把 TypeScript 断言当成数据校验。
 
 ## 1 · 导入与组合
 
@@ -109,7 +109,7 @@ interface StageProfile {
   waves: readonly (readonly string[])[]
   occurrences: readonly EnemyOccurrence[]
   environment: readonly { id: string, params: readonly number[] }[]
-  objective: { scope: 'node' | 'floor', rule: string,
+  objective: { scope: 'node', rule: string,
     complete: boolean, cycleBudget?: number, optional: readonly string[] }
 }
 type EnemyFactory = (data: EnemyData, occurrence: EnemyOccurrence) =>

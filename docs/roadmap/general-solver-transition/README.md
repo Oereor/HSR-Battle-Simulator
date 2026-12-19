@@ -6,7 +6,7 @@
 
 ## 审阅入口
 
-**Phase 0 审计与设计已交付，等待维护者审阅。** 当前仓库行为以 [基线](baseline.md) 和 [验证记录](validation-log.md) 为准。下列设计均为提案。首次阅读建议从 [22 项发现](audits/findings.tsv)、[总体设计](design/target-architecture.md)、[接口草案](design/interfaces.md) 和 [裁定清单](maintainer-questions.md) 开始。
+**Phase 1 已实施，等待维护者审阅。** 参见[使用说明](phase-one.md)和[门控审查](audits/profile-gates.md)。 当前仓库行为以 [基线](baseline.md) 和 [验证记录](validation-log.md) 为准。后续阶段的设计仍属提案。首次阅读建议从 [22 项发现](audits/findings.tsv)、[总体设计](design/target-architecture.md)、[接口草案](design/interfaces.md) 和 [裁定清单](maintainer-questions.md) 开始。
 
 |领域|报告与结构化依据|目标设计|
 |---|---|---|

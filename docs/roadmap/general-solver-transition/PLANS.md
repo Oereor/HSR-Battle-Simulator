@@ -1,8 +1,10 @@
 # 实施路线
 
-Phase 0 已获批准。Phase 1 已启动，完成后停止审阅。每行可独立审查，依赖列为前置任务。各阶段完成时同步能力清单、规则身份、决策、进度、测试和交接。通用回归按[验收策略](design/acceptance-strategy.md)。
+Phase 0 已获批准。Phase 1 已实施，停止在维护者审阅点。每行可独立审查，依赖列为前置任务。各阶段完成时同步能力清单、规则身份、决策、进度、测试和交接。通用回归按[验收策略](design/acceptance-strategy.md)。
 
 ## Phase 1 · 从本地配置到实例
+
+1.1–1.6 已交付。见[入口与限制](phase-one.md)、[测试记录](validation-log.md)与[交接](handoff.md)。
 
 不接实时 API，不增加新角色。先确定可验证子集，对其余内容给诊断。输入和组合类型以[接口 1](design/interfaces.md)为准。
 

@@ -1,6 +1,6 @@
 # Phase 1 · 可复现的养成解析与装备组合
 
-依据 [B 领域核对结果](../audits/B-progression-equipment.md) 和 [接口草案](interfaces.md)。以下均为后续设计。
+依据 [B 领域核对结果](../audits/B-progression-equipment.md) 和 [接口草案](interfaces.md)。以下为设计基线。Phase 1 的实际入口、版本和诊断边界见[使用说明](../phase-one.md)。
 
 ## 共享边界
 

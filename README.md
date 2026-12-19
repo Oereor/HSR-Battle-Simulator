@@ -1,5 +1,7 @@
 # HSR-Battle-Simulator
 
+[离线 Enka 导入与通用角色实例化](docs/roadmap/general-solver-transition/phase-one.md) · [当前支持范围与交接](docs/roadmap/general-solver-transition/handoff.md)
+
 提供单次伤害计算、战斗内属性求值和可离线推进的 Headless 战斗运行时。混沌回忆【物竞天择】第十二层节点二提供两个锁定场景，Archer 队推进至第一波清除，遐蝶队可推进至亚婆离第二阶段入场。【漆黑残响】第十二层节点一支持流萤队两波功能回放。命令行与网页检查器使用同一运行时，可记录输入、重放战斗并查看任一检查点的角色、忆灵和敌方状态。 [录像验收矩阵](docs/investigations/composable-runtime/acceptance-matrix.md) · [战斗运行时](docs/design/battle-runtime.md) · [伤害计算规格](docs/design/damage-calculation.md)
 
 ## 安装与构建

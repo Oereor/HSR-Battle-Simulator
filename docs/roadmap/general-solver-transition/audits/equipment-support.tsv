@@ -1,74 +1,74 @@
-类别	ID或ID/件数	叠影	命途	上游指针	静态被动属性	行为定位	实现范围	支持度	限制或待验
-光锥	21015	5	Warlock	C#/179	-	B68	普通段后按来源判攻陷	部分支持	命中与超击破时序见SCV-003
-光锥	21018	1	Shaman	C#/190	-	E51	终结技后自然行动队友批量提前	部分支持	无自然行动召唤物
-光锥	21021	1	Priest	C#/205	-	E427	自然回合开始随机低能量队友	部分支持	排除自身与召唤物
-光锥	22000	5	Warlock	C#/274	StatusProbabilityBase	E419	攻击含降防目标后回能	部分支持	多目标仅一次
-光锥	24003	5	Warlock	C#/414	BreakDamageAddedRatioBase	B89	终结技后持续伤害加成及携带者DoT目标死亡回能	部分支持	死亡来源归属
-光锥	23025	1	Warrior	C#/475	BreakDamageAddedRatioBase	B49	即时击破前施加溃败减速和易伤	部分支持	异叠影替换及队友击破
-光锥	21044	3	Warlock	C#/502	CriticalChanceBase	E412	对减速或降防目标提高暴伤	部分支持	仅检查负向resolved项
-光锥	21046	1,5	Shaman	C#/510;C#/514	AttackAddedRatio	E60	入场同命途非召唤队员暴伤	部分支持	多份光锥
-光锥	24005	5	Memory	C#/619	SpeedAddedRatio	E308	战技后阵型队友增伤	部分支持	临时召唤
-光锥	23042	1	Memory	C#/625	SpeedAddedRatio	E72	消耗余额和忆灵攻击后附伤、忆灵技易伤	部分支持	混叠影互斥
-光锥	23040	1	Memory	C#/635	HPAddedRatio	E225	己方所属回合失血冥花无视防御、离场拉条	部分支持	多次进出场
-光锥	21056	2	Shaman	C#/661	-	B108	全队击破增伤覆盖新入场单位	部分支持	异叠影替换
-光锥	23046	1	Rogue	C#/700	CriticalChanceBase	E34	入场点数上限判攻、战技后叠攻	部分支持	跨角色开场顺序
-光锥	23049	1	Memory	C#/730	HPAddedRatio	E264	未眠增伤、我方忆灵无视防御、离场回能	部分支持	多份按实体顺序取首个
-光锥	21064	5	Elation	C#/764	ElationDamageAddedRatioBase	H24	欢愉技前给全敌挂欢愉易伤	部分支持	多来源易伤
-光锥	23053	1	Elation	C#/770	CriticalDamageBase	H55	战技点上限、耗点叠无视防御、团队推流	部分支持	跨回合与重复光锥
-光锥	23054	1	Elation	C#/775	SpeedAddedRatio	H33	入场及波次回能、对友终结技触发上上签	部分支持	多人覆盖及父子寿命
-光锥	23057	1	Elation	C#/790	SpeedAddedRatio	H12	欢愉无视防御、自身终结技获笑点、普攻减计数	部分支持	非常规普攻
-遗器	108/2	-	-	S#/14	QuantumAddedRatio	P74	该档静态贡献	部分支持	仅快照组合
-遗器	108/4	-	-	S#/15	-	E124	量子弱点附加无视防御	部分支持	直接击破与其他击破边界
-遗器	110/2	-	-	S#/18	WindAddedRatio	P74	该档静态贡献	部分支持	仅快照组合
-遗器	110/4	-	-	S#/19	-	E441	终结技后自身提前	部分支持	插入回合
-遗器	308/2	-	-	S#/31	SPRatioBase	E158	入场速度阈值拉条	部分支持	顺序
-遗器	309/2	-	-	S#/32	CriticalChanceBase	E137	实时暴率门槛普攻战技增伤	部分支持	伤害类别
-遗器	118/2	-	-	S#/46	BreakDamageAddedRatioBase	P74	该档静态贡献	部分支持	仅快照组合
-遗器	118/4	-	-	S#/47	-	B36	对友终结技前团队击破特攻	部分支持	同组替换
-遗器	314/2	-	-	S#/49	AttackAddedRatio	E447	入场有同命途队友加暴率	部分支持	召唤物排除
-遗器	119/2	-	-	S#/50	BreakDamageAddedRatioBase	P74	该档静态贡献	部分支持	仅快照组合
-遗器	119/4	-	-	S#/51	-	B14	即时击破及超击破门槛无视防御	部分支持	多段过阈值
-遗器	316/2	-	-	S#/55	SpeedAddedRatio	B25	命中火弱点前加击破特攻	部分支持	植弱点时序
-遗器	317/2	-	-	S#/56	SPRatioBase	E165	入场增益非自身一号位	部分支持	空位
-遗器	121/2	-	-	S#/58	SpeedAddedRatio	P74	该档静态贡献	部分支持	仅快照组合
-遗器	121/4	-	-	S#/59	-	E151	对友战技或终结技前叠暴伤	部分支持	单目标语义和多来源
-遗器	124/2	-	-	S#/64	QuantumAddedRatio	P74	该档静态贡献	部分支持	仅快照组合
-遗器	124/4	-	-	S#/65	SpeedAddedRatio	E318	入场低速暴率继承给召唤物	部分支持	门槛时序
-遗器	319/2	-	-	S#/66	HPAddedRatio	E337	最大生命阈值暴伤与撤销	部分支持	重召
-遗器	320/2	-	-	S#/67	SpeedAddedRatio	E175	实时速度转治疗量覆盖召唤物	部分支持	非忆灵召唤
-遗器	125/2	-	-	S#/68	SpeedAddedRatio	P74	该档静态贡献	部分支持	仅快照组合
-遗器	125/4	-	-	S#/69	-	E195	治疗他人触发甘霖加速、团队暴伤	部分支持	治疗回合计数
-遗器	127/2	-	-	S#/74	CriticalChanceBase	P74	该档静态贡献	部分支持	仅快照组合
-遗器	127/4	-	-	S#/75	-	E358	普攻或战技后在场召唤者关联单位生命与团队增伤	部分支持	多召唤物和离场
-遗器	323/2	-	-	S#/78	CriticalChanceBase	E386	召唤物在场时全队加速	部分支持	多来源和重召
-遗器	129/2	-	-	S#/80	CriticalDamageBase	P74	该档静态贡献	部分支持	仅快照组合
-遗器	129/4	-	-	S#/81	-	H89	笑点累计提高欢愉无视防御	部分支持	归属与上限
-遗器	325/2	-	-	S#/84	ElationDamageAddedRatioBase	H100	欢愉阈值升档暴伤	部分支持	只升不降
-遗器	133/2	-	-	S#/92	SpeedAddedRatio	P74	该档静态贡献	部分支持	仅快照组合
-遗器	133/4	-	-	S#/93	-	H115	对其他队友战技或终结技增欢愉、条件全队暴伤	部分支持	群体技能资格
-遗器	329/2	-	-	S#/96	SpeedAddedRatio	H132	入场欢愉阈值提前	部分支持	顺序
-样本光锥	21026	-	Warrior	D#/45	未审	E455	无注册工厂	不支持	样本新增ID
-样本光锥	21033	-	Warrior	D#/52	未审	E455	无注册工厂	不支持	样本新增ID
-样本光锥	23005	-	Knight	D#/60	未审	E455	无注册工厂	不支持	样本新增ID
-样本光锥	21007	-	Priest	D#/91	未审	E455	无注册工厂	不支持	样本新增ID
-样本光锥	20021	-	Memory	D#/117	未审	E455	无注册工厂	不支持	样本新增ID
-样本光锥	21065	-	Elation	D#/153	未审	E455	无注册工厂	不支持	样本新增ID
-样本光锥	24006	-	Elation	D#/157	未审	E455	无注册工厂	不支持	样本新增ID
-样本光锥	22007	-	Elation	D#/159	未审	E455	无注册工厂	不支持	样本新增ID
-样本光锥	23062	-	Warrior	D#/162	未审	E455	无注册工厂	不支持	样本新增ID
-样本光锥	21066	-	Elation	D#/167	未审	E455	无注册工厂	不支持	样本新增ID
-样本遗器	103/2	-	-	S#/4	未审	E458	目录外静态档	不支持	样本新增ID
-样本遗器	103/4	-	-	S#/5	未审	E458	目录外无注册工厂	不支持	样本新增ID
-样本遗器	105/2	-	-	S#/8	未审	E458	目录外静态档	不支持	样本新增ID
-样本遗器	105/4	-	-	S#/9	未审	E458	目录外无注册工厂	不支持	样本新增ID
-样本遗器	302/2	-	-	S#/25	未审	E458	目录外无注册工厂	不支持	样本新增ID
-样本遗器	307/2	-	-	S#/30	未审	E458	目录外无注册工厂	不支持	样本新增ID
-样本遗器	310/2	-	-	S#/33	未审	E458	目录外无注册工厂	不支持	样本新增ID
-样本遗器	114/2	-	-	S#/36	未审	E458	目录外静态档	不支持	样本新增ID
-样本遗器	114/4	-	-	S#/37	未审	E458	目录外无注册工厂	不支持	样本新增ID
-样本遗器	115/2	-	-	S#/38	未审	E458	目录外无注册工厂	不支持	样本新增ID
-样本遗器	115/4	-	-	S#/39	未审	E458	目录外无注册工厂	不支持	样本新增ID
-样本遗器	324/2	-	-	S#/79	未审	E458	目录外无注册工厂	不支持	样本新增ID
-样本遗器	130/2	-	-	S#/82	未审	E458	目录外静态档	不支持	样本新增ID
-样本遗器	130/4	-	-	S#/83	未审	E458	目录外无注册工厂	不支持	样本新增ID
-样本遗器	328/2	-	-	S#/91	未审	E458	目录外无注册工厂	不支持	样本新增ID
+类别	ID或ID/件数	历史叠影	命途	上游指针	静态被动属性	基线定位	实现范围	Phase 1 激活档	限制或待验	权威数据范围
+光锥	21015	5	Warlock	C#/179	-	B68	普通段后按来源判攻陷	已注册	命中与超击破时序见SCV-003	S1–5 白值与参数
+光锥	21018	1	Shaman	C#/190	-	E51	终结技后自然行动队友批量提前	已注册	无自然行动召唤物	S1–5 白值与参数
+光锥	21021	1	Priest	C#/205	-	E427	自然回合开始随机低能量队友	已注册	排除自身与召唤物	S1–5 白值与参数
+光锥	22000	5	Warlock	C#/274	StatusProbabilityBase	E419	攻击含降防目标后回能	已注册	多目标仅一次	S1–5 白值与参数
+光锥	24003	5	Warlock	C#/414	BreakDamageAddedRatioBase	B89	终结技后持续伤害加成及携带者DoT目标死亡回能	已注册	死亡来源归属	S1–5 白值与参数
+光锥	23025	1	Warrior	C#/475	BreakDamageAddedRatioBase	B49	即时击破前施加溃败减速和易伤	已注册	异叠影替换及队友击破	S1–5 白值与参数
+光锥	21044	3	Warlock	C#/502	CriticalChanceBase	E412	对减速或降防目标提高暴伤	已注册	仅检查负向resolved项	S1–5 白值与参数
+光锥	21046	1,5	Shaman	C#/510;C#/514	AttackAddedRatio	E60	入场同命途非召唤队员暴伤	已注册	多份光锥	S1–5 白值与参数
+光锥	24005	5	Memory	C#/619	SpeedAddedRatio	E308	战技后阵型队友增伤	已注册	临时召唤	S1–5 白值与参数
+光锥	23042	1	Memory	C#/625	SpeedAddedRatio	E72	消耗余额和忆灵攻击后附伤、忆灵技易伤	已注册	混叠影互斥	S1–5 白值与参数
+光锥	23040	1	Memory	C#/635	HPAddedRatio	E225	己方所属回合失血冥花无视防御、离场拉条	已注册	多次进出场	S1–5 白值与参数
+光锥	21056	2	Shaman	C#/661	-	B108	全队击破增伤覆盖新入场单位	已注册	异叠影开场覆盖冲突预检	S1–5 白值与参数
+光锥	23046	1	Rogue	C#/700	CriticalChanceBase	E34	入场点数上限判攻、战技后叠攻	已注册	跨角色开场顺序	S1–5 白值与参数
+光锥	23049	1	Memory	C#/730	HPAddedRatio	E264	未眠增伤、我方忆灵无视防御、离场回能	已注册	异叠影共同命中时诊断 Q2	S1–5 白值与参数
+光锥	21064	5	Elation	C#/764	ElationDamageAddedRatioBase	H24	欢愉技前给全敌挂欢愉易伤	已注册	多来源易伤	S1–5 白值与参数
+光锥	23053	1	Elation	C#/770	CriticalDamageBase	H55	战技点上限、耗点叠无视防御、团队推流	已注册	跨回合与重复光锥	S1–5 白值与参数
+光锥	23054	1	Elation	C#/775	SpeedAddedRatio	H33	入场及波次回能、对友终结技触发上上签	已注册	多人覆盖及父子寿命	S1–5 白值与参数
+光锥	23057	1	Elation	C#/790	SpeedAddedRatio	H12	欢愉无视防御、自身终结技获笑点、普攻减计数	已注册	非常规普攻	S1–5 白值与参数
+遗器	108/2	-	-	S#/14	QuantumAddedRatio	P74	按件数计算静态贡献	纯静态	达到件数生效	静态
+遗器	108/4	-	-	S#/15	-	E124	量子弱点附加无视防御	已注册	直接击破与其他击破边界	Ability51081
+遗器	110/2	-	-	S#/18	WindAddedRatio	P74	按件数计算静态贡献	纯静态	达到件数生效	静态
+遗器	110/4	-	-	S#/19	-	E441	终结技后自身提前	已注册	插入回合	Ability51101
+遗器	308/2	-	-	S#/31	SPRatioBase	E158	入场速度阈值拉条	已注册	顺序	Ability53081
+遗器	309/2	-	-	S#/32	CriticalChanceBase	E137	实时暴率门槛普攻战技增伤	已注册	伤害类别	Ability53091
+遗器	118/2	-	-	S#/46	BreakDamageAddedRatioBase	P74	按件数计算静态贡献	纯静态	达到件数生效	静态
+遗器	118/4	-	-	S#/47	-	B36	对友终结技前团队击破特攻	已注册	同组替换	Ability51181
+遗器	314/2	-	-	S#/49	AttackAddedRatio	E447	入场有同命途队友加暴率	已注册	召唤物排除	Ability53141
+遗器	119/2	-	-	S#/50	BreakDamageAddedRatioBase	P74	按件数计算静态贡献	纯静态	达到件数生效	静态
+遗器	119/4	-	-	S#/51	-	B14	即时击破及超击破门槛无视防御	已注册	多段过阈值	Ability51191
+遗器	316/2	-	-	S#/55	SpeedAddedRatio	B25	命中火弱点前加击破特攻	已注册	植弱点时序	Ability53161
+遗器	317/2	-	-	S#/56	SPRatioBase	E165	入场增益非自身一号位	已注册	空位	Ability53171
+遗器	121/2	-	-	S#/58	SpeedAddedRatio	P74	按件数计算静态贡献	纯静态	达到件数生效	静态
+遗器	121/4	-	-	S#/59	-	E151	对友战技或终结技前叠暴伤	已注册	单目标语义和多来源	Ability51211
+遗器	124/2	-	-	S#/64	QuantumAddedRatio	P74	按件数计算静态贡献	纯静态	达到件数生效	静态
+遗器	124/4	-	-	S#/65	SpeedAddedRatio	E318	入场低速暴率继承给召唤物	已注册	门槛时序	Ability51241
+遗器	319/2	-	-	S#/66	HPAddedRatio	E337	最大生命阈值暴伤与撤销	已注册	重召	Ability53191
+遗器	320/2	-	-	S#/67	SpeedAddedRatio	E175	实时速度转治疗量覆盖召唤物	已注册	非忆灵召唤	Ability53201
+遗器	125/2	-	-	S#/68	SpeedAddedRatio	P74	按件数计算静态贡献	纯静态	达到件数生效	静态
+遗器	125/4	-	-	S#/69	-	E195	治疗他人触发甘霖加速、团队暴伤	已注册	治疗回合计数	Ability51251
+遗器	127/2	-	-	S#/74	CriticalChanceBase	P74	按件数计算静态贡献	纯静态	达到件数生效	静态
+遗器	127/4	-	-	S#/75	-	E358	普攻或战技后在场召唤者关联单位生命与团队增伤	已注册	多召唤物和离场	Ability51271
+遗器	323/2	-	-	S#/78	CriticalChanceBase	E386	召唤物在场时全队加速	已注册	多来源和重召	Ability53231
+遗器	129/2	-	-	S#/80	CriticalDamageBase	P74	按件数计算静态贡献	纯静态	达到件数生效	静态
+遗器	129/4	-	-	S#/81	-	H89	笑点累计提高欢愉无视防御	已注册	归属与上限	Ability51291
+遗器	325/2	-	-	S#/84	ElationDamageAddedRatioBase	H100	欢愉阈值升档暴伤	已注册	只升不降	Ability53251
+遗器	133/2	-	-	S#/92	SpeedAddedRatio	P74	按件数计算静态贡献	纯静态	达到件数生效	静态
+遗器	133/4	-	-	S#/93	-	H115	对其他队友战技或终结技增欢愉、条件全队暴伤	已注册	群体技能资格	Ability51331
+遗器	329/2	-	-	S#/96	SpeedAddedRatio	H132	入场欢愉阈值提前	已注册	顺序	Ability53291
+样本光锥	21026	-	Warrior	D#/45	AttackAddedRatio	E455	无注册工厂	未注册，错命途仅白值可用	样本新增ID	S1–5 白值与参数
+样本光锥	21033	-	Warrior	D#/52	AttackAddedRatio	E455	无注册工厂	未注册，错命途仅白值可用	样本新增ID	S1–5 白值与参数
+样本光锥	23005	-	Knight	D#/60	DefenceAddedRatio,StatusProbabilityBase	E455	无注册工厂	未注册，错命途仅白值可用	样本新增ID	S1–5 白值与参数
+样本光锥	21007	-	Priest	D#/91	HealRatioBase	E455	无注册工厂	未注册，错命途仅白值可用	样本新增ID	S1–5 白值与参数
+样本光锥	20021	-	Memory	D#/117	-	E455	无注册工厂	未注册，错命途仅白值可用	样本新增ID	S1–5 白值与参数
+样本光锥	21065	-	Elation	D#/153	CriticalChanceBase	E455	无注册工厂	未注册，错命途仅白值可用	样本新增ID	S1–5 白值与参数
+样本光锥	24006	-	Elation	D#/157	AttackAddedRatio	E455	无注册工厂	未注册，错命途仅白值可用	样本新增ID	S1–5 白值与参数
+样本光锥	22007	-	Elation	D#/159	CriticalDamageBase	E455	无注册工厂	未注册，错命途仅白值可用	样本新增ID	S1–5 白值与参数
+样本光锥	23062	-	Warrior	D#/162	AttackAddedRatio,SPRatioBase	E455	无注册工厂	未注册，错命途仅白值可用	样本新增ID	S1–5 白值与参数
+样本光锥	21066	-	Elation	D#/167	ElationDamageAddedRatioBase	E455	无注册工厂	未注册，错命途仅白值可用	样本新增ID	S1–5 白值与参数
+样本遗器	103/2	-	-	S#/4	DefenceAddedRatio	E458	按件数计算静态贡献	纯静态	达到件数生效	静态
+样本遗器	103/4	-	-	S#/5	-	E458	目录外无注册工厂	未注册	样本新增ID	Ability51031
+样本遗器	105/2	-	-	S#/8	PhysicalAddedRatio	E458	按件数计算静态贡献	纯静态	达到件数生效	静态
+样本遗器	105/4	-	-	S#/9	-	E458	目录外无注册工厂	未注册	样本新增ID	Ability51051
+样本遗器	302/2	-	-	S#/25	HPAddedRatio	E458	目录外无注册工厂	未注册	样本新增ID	Ability53021
+样本遗器	307/2	-	-	S#/30	BreakDamageAddedRatioBase	E458	目录外无注册工厂	未注册	样本新增ID	Ability53071
+样本遗器	310/2	-	-	S#/33	StatusResistanceBase	E458	目录外无注册工厂	未注册	样本新增ID	Ability53101
+样本遗器	114/2	-	-	S#/36	SpeedAddedRatio	E458	按件数计算静态贡献	纯静态	达到件数生效	静态
+样本遗器	114/4	-	-	S#/37	-	E458	目录外无注册工厂	未注册	样本新增ID	Ability51141
+样本遗器	115/2	-	-	S#/38	-	E458	目录外无注册工厂	未注册	样本新增ID	Ability51150
+样本遗器	115/4	-	-	S#/39	-	E458	目录外无注册工厂	未注册	样本新增ID	Ability51151
+样本遗器	324/2	-	-	S#/79	CriticalDamageBase	E458	目录外无注册工厂	未注册	样本新增ID	Ability53241
+样本遗器	130/2	-	-	S#/82	SpeedAddedRatio	E458	按件数计算静态贡献	纯静态	达到件数生效	静态
+样本遗器	130/4	-	-	S#/83	-	E458	目录外无注册工厂	未注册	样本新增ID	Ability51301
+样本遗器	328/2	-	-	S#/91	-	E458	目录外无注册工厂	未注册	样本新增ID	Ability53281
