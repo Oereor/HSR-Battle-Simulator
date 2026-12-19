@@ -1,0 +1,7 @@
+场景	组/层/节点/StageID	默认队伍(槽1至4)	默认开场	Lv/难度/EliteGroup/精英HP倍率/攻击倍率	W1(monsterId@槽)及衍生	W2(monsterId@槽)及衍生	环境MazeBuff/事件	当前结束语义(无友军为defeat，异常为blocked)	上游StageConfig.json指针	实现src/battle/scene.ts
+archer-moc	1036/5512/2/30126122	archer,sparkle,cerydra,hyacine	recorded	95/3/164/6.5/1	402302001@1,402301001@2→402201001	截断，真实W2为5034010	3030149/30149	waveCleared，仅首波	/6747	73–80,215–237
+remembrance-moc	1036/5512/2/30126122	castorice,evernight,hyacine,cyrene	recorded	95/3/164/6.5/1	402302001@1,402301001@2→402201001	5034010@1→503201002；事件20041及失衡事件	3030149/30149	scenarioCompleted，W2第2阶段入场	/6747	81–89,252–274
+break-moc	1037/5612/1/30127121	firefly,dahlia,fugue,harmony-trailblazer	none	95/3/166/7.1/1	5013010@1,4033030@2→403205002	3024030@3→8022012	3030150/30150	victory，清两波；未裁定整层	/6771	98–106,157–182
+acheron-moc	1037/5612/2/30127122	acheron,sparkle,mortenax-blade,lingsha	recorded	95/3/167/7.4/1	4013010@1→4012010,5023020@2	4014020@3(不占位)与4014012@3共享HP，衍生4012060	3030150/30150	victory，清两波；未裁定整层	/6772	90–97,157–182
+remembrance-black-echo-moc	1037/5612/2/30127122	castorice,evernight,hyacine,cyrene	none	95/3/167/7.4/1	4013010@1→4012010,5023020@2	4014020@3(不占位)与4014012@3共享HP，衍生4012060	3030150/30150	victory，清两波；未裁定整层	/6772	112–119,169–182,297–310
+elation-moc	1037/5612/3/30127123	silver-wolf-lv999,sparxie,aeon-aha,pearl	none	95/3/175/12.5/1.2	5023010@1→5023011→5023012,3003050@2	5014020@1→5012120；事件20033,20032	3030150/30150，入侵3和支援3	victory，清两波；Tierce目标未裁定	/6773	107–112,184–213

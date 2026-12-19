@@ -1,0 +1,832 @@
+路径	职责与入口	建议位置	处理	风险
+.gitattributes	根配置、许可与项目入口	原位	保留	工具发现
+.github/workflows/ci.yml	常规验证 CI	原位	保留	测试发现和浏览器路径
+.gitignore	根配置、许可与项目入口	原位	保留	工具发现
+AGENTS.md	根配置、许可与项目入口	原位	保留	工具发现
+LICENSE	根配置、许可与项目入口	原位	保留	工具发现
+README.md	根配置、许可与项目入口	原位	保留	工具发现
+docs/architecture.md	有效规格 开发者入口	原位	标注范围	跨版本误读
+docs/archive/README.md	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/archive/investigations/phase-0-combat-runtime/avatar-sam-observations.md	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/archive/investigations/phase-0-combat-runtime/combat-ability-reconnaissance.md	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/archive/investigations/phase-0-combat-runtime/combat-primitive-inventory.csv	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/archive/investigations/phase-0-combat-runtime/complex-combat-runtime-case-studies.md	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/archive/investigations/phase-0-combat-runtime/complex-runtime-evidence.csv	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/archive/investigations/phase-0-combat-runtime/dynamic-hash-resolution.csv	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/archive/investigations/phase-0-combat-runtime/postfix-expression-dynamic-input-contract.md	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/archive/investigations/phase-0-combat-runtime/postfix-opcode-samples.csv	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/archive/investigations/wave-transition-mechanic/evidence.csv	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/archive/investigations/wave-transition-mechanic/hsr-wave-transition-insert-action.md	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/delivery.md	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/design/action-order.md	有效规格 开发者入口	原位	标注范围	跨版本误读
+docs/design/battle-runtime.md	有效规格 开发者入口	原位	标注范围	跨版本误读
+docs/design/break-mechanism.md	有效规格 开发者入口	原位	标注范围	跨版本误读
+docs/design/damage-calculation.md	有效规格 开发者入口	原位	标注范围	跨版本误读
+docs/design/elation-mechanism.md	有效规格 开发者入口	原位	标注范围	跨版本误读
+docs/design/in-combat-stat.md	有效规格 开发者入口	原位	标注范围	跨版本误读
+docs/design/modifier-system.md	有效规格 开发者入口	原位	标注范围	跨版本误读
+docs/design/runtime-decisions.md	有效规格 开发者入口	原位	标注范围	跨版本误读
+docs/first-wave-verification.md	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/game-verification.md	早期说明与归档 README	原位	注明历史范围	旧口径
+docs/investigations/action-scheduling-audit/PLANS.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/action-scheduling-audit/TASK.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/action-scheduling-audit/audits/profiles.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/action-scheduling-audit/audits/rule-versions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/action-scheduling-audit/audits/runtime.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/action-scheduling-audit/audits/upstream.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/action-scheduling-audit/decisions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/action-scheduling-audit/findings.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/action-scheduling-audit/handoff.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/action-scheduling-audit/progress.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/action-scheduling-audit/report.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/action-scheduling-audit/semantics.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/action-scheduling-audit/unresolved-questions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/action-scheduling-audit/validation-log.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/README.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/baseline.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/counterfactual-test-matrix.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/dependency-audit.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/findings.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/architecture-audit/maintainer-decisions-audit.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/mechanism-scope-audit.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/mechanism-scope-matrix.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/architecture-audit/progress.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/progression-and-equipment-audit.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/remediation-plan.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/runtime-contract-audit.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/scenario-and-replay-audit.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/unresolved-questions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-audit/verification-robustness-audit.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/PLANS.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/README.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/audits/after.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/architecture-correctness-hardening/audits/after.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/architecture-correctness-hardening/audits/before.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/architecture-correctness-hardening/audits/before.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/architecture-correctness-hardening/audits/findings.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/audits/legality.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/decisions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/handoff.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/progress.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/report.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/unresolved-questions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/validation-log.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/verification/acheron-3-report.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/architecture-correctness-hardening/verification/acheron-3-witness.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/architecture-correctness-hardening/verification/base.txt	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/verification/final.txt	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-correctness-hardening/verification/pre-refactor.txt	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-hardening/PLANS.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-hardening/README.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-hardening/attack-settlement-semantics.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-hardening/battle-entry-semantics.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-hardening/decisions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-hardening/finding-status.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/architecture-hardening/handoff.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-hardening/modifier-stacking-semantics.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-hardening/progress.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-hardening/report.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-hardening/unresolved-questions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/architecture-hardening/validation-log.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/composable-runtime/README.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/composable-runtime/acceptance-matrix.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/composable-runtime/configuration-castorice.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/composable-runtime/configuration-sources.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/composable-runtime/coupling-audit.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/composable-runtime/cyrene-profile.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/composable-runtime/evernight-profile.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/composable-runtime/fallen-profile.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/composable-runtime/hyacine-healing-followup.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/composable-runtime/implementation-plan.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/composable-runtime/progress.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/composable-runtime/video-verification.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/PLANS.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/README.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/black-sam.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/break-turbulence.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/builds.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/dahlia.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/decisions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/equipment.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/field-aha-research.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/firefly.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/fugue.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/handoff.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/harmony-trailblazer.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/legacy-verification.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/progress.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/rally.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/scenario-c-video-verification/README.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/scenario-c-video-verification/divergence-report.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/scenario-c-video-verification/findings.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/damage-expansion/scenario-c-video-verification/handoff.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/scenario-c-video-verification/input-manifest.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/scenario-c-video-verification/observation-matrix.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/damage-expansion/scenario-c-video-verification/repair-matrix.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/damage-expansion/scenario-c-video-verification/repair-report.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/scenario-c-video-verification/unresolved-questions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/scenario-c-video-verification/video-evidence.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/toughness-research.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/unresolved-questions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/damage-expansion/validation-log.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/energy-regeneration.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/evernight-eater-memoria.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/assets.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/baseline.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/game-inspired-ui/catalog.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/progress.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/report.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/archer.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/attributes.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/break.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/chain.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/character.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/combustion.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/damage.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/effects.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/enemy-effects.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/enemy.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/formation.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/history.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/opening.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/remembrance.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/servant.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/trace.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/wave-two.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/width-1280.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/width-1920.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/width-390.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/game-inspired-ui/screenshots/width-820.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/memosprite-mechanics/README.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/memosprite-mechanics/architecture-proposal.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/memosprite-mechanics/buff-coverage.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/memosprite-mechanics/energy-and-resources.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/memosprite-mechanics/entity-model.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/memosprite-mechanics/evidence.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/memosprite-mechanics/experiment-plan.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/memosprite-mechanics/hyacine-ica-case-study.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/memosprite-mechanics/stat-inheritance.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/memosprite-mechanics/unresolved-questions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/opening/report.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/opening/screenshots/archer.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/opening/screenshots/config-1440.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/opening/screenshots/config-390.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/opening/screenshots/config-820.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/opening/screenshots/config-archer.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/opening/screenshots/config-remembrance.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/opening/screenshots/remembrance.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/opening/screenshots/replay-restored.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/opening/screenshots/technique-break.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/opening/screenshots/technique-firefly.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/opening/screenshots/technique-implant.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/PLANS.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/TASK.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/audit-criteria.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/audits/foes.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/audits/foes.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/profile-semantic-audit/audits/gear.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/audits/gear.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/profile-semantic-audit/audits/party.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/audits/party.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/profile-semantic-audit/audits/shared.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/audits/shared.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/profile-semantic-audit/baseline.txt	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/current.txt	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/decisions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/findings.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/profile-semantic-audit/handoff.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/inventory.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/profile-semantic-audit/progress.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/registrations.tsv	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/profile-semantic-audit/remembrance-33-ui.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/profile-semantic-audit/report.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/unresolved-questions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/profile-semantic-audit/validation-log.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/PLANS.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/README.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/decisions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/handoff.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/mechanics/acheron.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/mechanics/blade.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/mechanics/coverage.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/mechanics/equipment.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/mechanics/first-wave.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/mechanics/hearse.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/mechanics/lingsha.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/mechanics/regression.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/mechanics/sparkle.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/mechanics/ui.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/progress.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/screenshots/acheron-domain.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/screenshots/acheron-first-wave.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/screenshots/acheron-second-wave.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/screenshots/config-acheron.webp	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/unresolved-questions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/validation-log.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/video-verification/README.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/video-verification/actions.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-d/video-verification/matrix.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/video-verification/observations.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-d/video-verification/prefix.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-d/video-verification/random.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-d/video-verification/report.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-d/video-verification/witness.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/PLANS.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/README.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/TASK.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/decisions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/evidence.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/functional-report.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/handoff.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/implementation/capabilities.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/mechanics/aeon-aha.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/mechanics/data.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/mechanics/enemies.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/mechanics/equipment.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/mechanics/gluttony.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/mechanics/pearl.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/mechanics/silver-wolf-lv999.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/mechanics/sparxie.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/mechanics/turbulence.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/mechanics/ui.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/progress.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/unresolved-questions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/validation-log.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/verification/elation-party.png	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/verification/elation-recovery.png	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-validation-pending.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/video-verification/PLAN.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/video-verification/README.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/video-verification/actions.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/continuation-observations.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/discrepancies.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/video-verification/evidence/maintainer-toughness-0114.png	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/followup-observations.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/frame-index.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/human-review.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/human-review.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/video-verification/matrix.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-e/video-verification/observations.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/opening.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/precision-beans-order.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/precision-continuation.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/precision-group-order.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/random.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/report.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-436.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-968-beans-order.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-968-continuation.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-968-group-order.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-968-supreme.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-968.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-accepted-prefix.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-beans-order.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-beans.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-box-beans-order.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-box-continuation.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-box-final.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-box-group-order.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-box-supreme.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-box.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-continuation.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-group-order.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-opening.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-progress.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-resumed-diagnostic.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-resumed-prefix.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-salvo.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-second-continuation-targets.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-second-continuation.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-second-group.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-second-salvo-targets.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-second-salvo.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-support.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-supreme.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-verified-box.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/search-wave-one-aggregate.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/trial-844.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/video-metadata.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-e/video-verification/wave-end-observations.json	历史证据或清单 研究引用	原位	保护	链接和校验和
+docs/investigations/scenario-f/PLANS.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-f/TASK.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-f/coupling-audit.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-f/decisions.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-f/handoff.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-f/manual-verification.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-f/progress.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+docs/investigations/scenario-f/validation-log.md	机制调查与交接 研究索引	原位按版本索引	标明已取代部分	仍有有效裁定
+e2e/battle.spec.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+eslint.config.js	根配置、许可与项目入口	原位	保留	工具发现
+examples/additional-damage.json	CLI 示例与共享初值	原位	保留	网页引用
+examples/basic-damage.json	CLI 示例与共享初值	原位	保留	网页引用
+examples/bleed.json	CLI 示例与共享初值	原位	保留	网页引用
+examples/elation.json	CLI 示例与共享初值	原位	保留	网页引用
+examples/observation-template.json	CLI 示例与共享初值	原位	保留	网页引用
+examples/stat-damage.mjs	CLI 示例与共享初值	原位	保留	网页引用
+examples/super-break.json	CLI 示例与共享初值	原位	保留	网页引用
+examples/wave-one.mjs	CLI 示例与共享初值	原位	保留	网页引用
+index.html	根配置、许可与项目入口	原位	保留	工具发现
+package.json	根配置、许可与项目入口	原位	保留	工具发现
+playwright.config.ts	根配置、许可与项目入口	原位	保留	工具发现
+pnpm-lock.yaml	根配置、许可与项目入口	原位	保留	工具发现
+pnpm-workspace.yaml	根配置、许可与项目入口	原位	保留	工具发现
+public/art/LICENSE	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/README.txt	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_3003050.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_3024030.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_4012010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_4012060.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_4013010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_4014010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_4014020.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_4022010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_4023010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_4023020.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_4032050.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_4033030.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_5012120.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_5013010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_5014020.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_5023010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_5023020.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_5032010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_5034010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/figures/Monster_8022010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1015.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1222.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1225.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1306.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1308.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1310.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1321.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1407.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1409.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1412.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1413.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1415.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1501.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1503.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1506.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1507.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/1511.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/character/8006.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/deco/IconDecoEnvBuff.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/deco/IconTimerDeco.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/element/Fire.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/element/Ice.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/element/Imaginary.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/element/Physical.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/element/Quantum.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/element/Thunder.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/element/Wind.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/path/Abundance.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/path/Destruction.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/path/Elation.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/path/Erudition.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/path/Harmony.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/path/Hunt.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/path/Nihility.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/path/Preservation.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/path/Remembrance.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconAttack.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconBreakUp.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconCriticalChance.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconCriticalDamage.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconDefence.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconEnergyRecovery.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconFireAddedRatio.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconFireResistanceDelta.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconHealRatio.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconIceAddedRatio.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconIceResistanceDelta.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconImaginaryAddedRatio.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconImaginaryResistanceDelta.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconJoy.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconMaxHP.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconPhysicalAddedRatio.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconPhysicalResistanceDelta.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconQuantumAddedRatio.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconQuantumResistanceDelta.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconSpeed.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconStatusProbability.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconStatusResistance.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconThunderAddedRatio.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconThunderResistanceDelta.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconWindAddedRatio.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/property/IconWindResistanceDelta.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1015_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1015_common_skip.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1015_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1015_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1015_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1015_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/11306_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/11306_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/11306_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/11306_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/11306_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/11310_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/11310_basic_atk2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/11310_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/11310_skill2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/11310_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/11310_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/11310_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1222_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1222_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1222_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1222_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1222_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1225_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1225_basic_atk2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1225_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1225_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1225_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1225_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1308_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1308_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1308_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1308_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1308_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1321_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1321_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1321_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1321_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1321_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1407_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1407_memosprite_skill1.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1407_memosprite_skill2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1407_memosprite_skill4.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1407_memosprite_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1407_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1407_skill2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1407_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1407_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1407_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1409_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1409_memosprite_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1409_memosprite_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1409_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1409_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1409_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1409_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1412_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1412_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1412_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1412_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1412_technique2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1412_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1413_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1413_memosprite_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1413_memosprite_skill2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1413_memosprite_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1413_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1413_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1413_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1413_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1415_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1415_basic_atk2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1415_memosprite_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1415_memosprite_skill2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1415_memosprite_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1415_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1415_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1415_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1415_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1415_ultimate2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1501_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1501_basic_atk2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1501_elation.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1501_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1501_skill2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1501_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1501_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1501_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1503_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1503_basic_atk2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1503_basic_atk3.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1503_elation.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1503_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1503_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1503_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1503_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1506_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1506_elation.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1506_elation02.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1506_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1506_special_ultimate0.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1506_special_ultimate1.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1506_special_ultimate2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1506_special_ultimate3.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1506_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1506_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1506_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1507_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1507_basic_atk2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1507_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1507_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1507_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1507_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1507_ultimate2.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1511_aeon.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1511_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1511_elation.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1511_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1511_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1511_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/1511_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/8006_basic_atk.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/8006_skill.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/8006_talent.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/8006_technique.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icon/skill/8006_ultimate.png	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_3003050.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_3024030.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_4012010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_4012060.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_4013010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_4014010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_4014020.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_4022010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_4023010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_4023020.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_4032050.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_4033030.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_5012120.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_5013010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_5014020.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_5023010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_5023020.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_5032010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_5034010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/icons/Monster_8022010.webp	产品资源 ui-assets	原位	保留	授权与资源 ID
+public/art/sources.json	产品资源 ui-assets	原位	保留	授权与资源 ID
+recap/recap-hyacine-ica.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/acheron-moc/checks.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/acheron-moc/functional.mjs	同版本功能验证 verify-scenario	tests/fixtures/scenarios	分离可执行夹具	版本锁定
+scenarios/acheron-moc/operations.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/archer-moc/observations.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/archer-moc/operations.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/archer-moc/video-evidence.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/break-moc/diagnose-opening.mjs	诊断入口 手工	scripts/research	归组	相对路径
+scenarios/break-moc/functional.mjs	同版本功能验证 verify-scenario	tests/fixtures/scenarios	分离可执行夹具	版本锁定
+scenarios/break-moc/observations.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/break-moc/operations.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/break-moc/video-evidence.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/elation-moc/operations.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/functional.mjs	同版本功能验证 verify-scenario	tests/fixtures/scenarios	分离可执行夹具	版本锁定
+scenarios/remembrance-black-echo-moc/functional.json	同版本功能验证 verify-scenario	tests/fixtures/scenarios	分离可执行夹具	版本锁定
+scenarios/remembrance-black-echo-moc/functional.mjs	同版本功能验证 verify-scenario	tests/fixtures/scenarios	分离可执行夹具	版本锁定
+scenarios/remembrance-black-echo-moc/report.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/remembrance-moc/maintainer-observations.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/remembrance-moc/observations.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/remembrance-moc/operations.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scenarios/remembrance-moc/video-evidence.json	观测与历史输入 verify-scenario、研究	原位附索引	保护	证据不可重写
+scripts/acheron.lock.json	数据和资源生成 package、手工	scripts/data	拆生成与验收	锁定对象
+scripts/audit/build.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/audit/field.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/audit/fixture.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/audit/graph.mjs	CI 入口 package.json	scripts 或 tests	保留	Node 测试入口
+scripts/audit/graph.test.mjs	CI 入口 package.json	scripts 或 tests	保留	Node 测试入口
+scripts/audit/replay-digests.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/audit/runtime.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/audit/teams.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/audit/verify.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/break.lock.json	数据和资源生成 package、手工	scripts/data	拆生成与验收	锁定对象
+scripts/check-elation-pam-ai.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/check-ui-replays.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/diagnose-elation-continuation.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/diagnose-elation-precision.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/diagnose-elation-second-salvo.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/elation.lock.json	数据和资源生成 package、手工	scripts/data	拆生成与验收	锁定对象
+scripts/explore.mjs	验证与探索 CLI	scripts/verification	保留入口	退出码
+scripts/extract-video-frames-macos.swift	证据加工 手工	scripts/research/media	保留平台适配	时间基及本地工具
+scripts/extract-video-frames.mjs	证据加工 手工	scripts/research/media	保留平台适配	时间基及本地工具
+scripts/extract-video-frames.py	证据加工 手工	scripts/research/media	保留平台适配	时间基及本地工具
+scripts/extract-wave-one.mjs	数据和资源生成 package、手工	scripts/data	拆生成与验收	锁定对象
+scripts/index-sw.py	证据加工 手工	scripts/research/media	保留平台适配	时间基及本地工具
+scripts/inspect-ica-checkpoint.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/observed-frontier.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/observed-frontier.test.mjs	CI 入口 package.json	scripts 或 tests	保留	Node 测试入口
+scripts/recorded-opening.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/revalidate-prefix.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/scenario.lock.json	数据和资源生成 package、手工	scripts/data	拆生成与验收	锁定对象
+scripts/search-checkpoint.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/search-elation-second-salvo.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/search-observed.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/search-verified-prefix.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/ui-assets.mjs	数据和资源生成 package、手工	scripts/data	拆生成与验收	锁定对象
+scripts/ui-text-report.mjs	数据和资源生成 package、手工	scripts/data	拆生成与验收	锁定对象
+scripts/ui-text.mjs	数据和资源生成 package、手工	scripts/data	拆生成与验收	锁定对象
+scripts/verify-elation-accepted.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/verify-elation-envoy.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/verify-elation-prefix.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/verify-elation-resumed.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/verify-elation-salvo.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/verify-elation-wave-one.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/verify-profile-prefix.mjs	专项验证与搜索 手工或研究依赖	scripts/research	按用途合并共享逻辑	历史命令、前缀及跨层依赖
+scripts/verify-scenario.mjs	验证与探索 CLI	scripts/verification	保留入口	退出码
+src/app/Art.svelte	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/Attributes.svelte	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/Battle.svelte	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/Controls.svelte	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/Field.svelte	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/Inspector.svelte	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/Resources.svelte	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/Simulator.svelte	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/Timeline.svelte	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/art.generated.json	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/art.ts	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/battle.css	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/battle.ts	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/catalog.generated.json	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/catalog.ts	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/catalogMessages.ts	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/controller.svelte.ts	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/controls.ts	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/editor.ts	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/main.ts	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/messages.ts	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/opening.svelte.ts	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/record.ts	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/research/Damage.svelte	研究 UI Inspector	src/app/research	隔离	交换格式
+src/app/research/History.svelte	研究 UI Inspector	src/app/research	隔离	交换格式
+src/app/research/Research.svelte	研究 UI Inspector	src/app/research	隔离	交换格式
+src/app/research/Trace.svelte	研究 UI Inspector	src/app/research	隔离	交换格式
+src/app/research/damage.ts	研究 UI Inspector	src/app/research	隔离	交换格式
+src/app/research/exchange.ts	研究 UI Inspector	src/app/research	隔离	交换格式
+src/app/research/messages.ts	研究 UI Inspector	src/app/research	隔离	交换格式
+src/app/result.ts	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/sky.svg	产品 UI main	src/app	保留	资源路径与懒加载
+src/app/style.css	产品 UI main	src/app	保留	资源路径与懒加载
+src/battle/break.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/composition.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/data/acheron-moc.json	生成快照 scene,progression	data/generated 与 presets 分层	拆分	系数与历史指纹
+src/battle/data/acheron-skill-points.json	生成快照 scene,progression	data/generated 与 presets 分层	拆分	系数与历史指纹
+src/battle/data/archer-skill-points.json	生成快照 scene,progression	data/generated 与 presets 分层	拆分	系数与历史指纹
+src/battle/data/break-moc.json	生成快照 scene,progression	data/generated 与 presets 分层	拆分	系数与历史指纹
+src/battle/data/break-skill-points.json	生成快照 scene,progression	data/generated 与 presets 分层	拆分	系数与历史指纹
+src/battle/data/castorice-75.json	生成快照 scene,progression	data/generated 与 presets 分层	拆分	系数与历史指纹
+src/battle/data/elation-moc.json	生成快照 scene,progression	data/generated 与 presets 分层	拆分	系数与历史指纹
+src/battle/data/progression.json	生成快照 scene,progression	data/generated 与 presets 分层	拆分	系数与历史指纹
+src/battle/data/remembrance-moc.json	生成快照 scene,progression	data/generated 与 presets 分层	拆分	系数与历史指纹
+src/battle/data/remembrance-skill-points.json	生成快照 scene,progression	data/generated 与 presets 分层	拆分	系数与历史指纹
+src/battle/data/wave-one.json	生成快照 scene,progression	data/generated 与 presets 分层	拆分	系数与历史指纹
+src/battle/eligibility.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/energy.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/formation.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/hit.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/inspection.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/lifecycle.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/opening.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/payment.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/phase.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/presentation.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/profiles/acheron-wave.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/aggro.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/allies.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/acheron.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/aeon-aha.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/archer.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/castorice.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/cerydra.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/cyrene.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/dahlia.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/evernight.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/firefly.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/fugue.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/harmony-trailblazer.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/hyacine.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/lingsha.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/mortenax-blade.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/pearl.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/poems.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/silver-wolf-lv999.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/sparkle.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/allies/sparxie.ts	我方工厂 profileRegistry	src/battle/profiles/allies	保留	召唤归属
+src/battle/profiles/black-sam.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/break-equipment.ts	装备行为 composeEquipment	src/battle/profiles/equipment	归组	激活与叠加
+src/battle/profiles/break-turbulence.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/break-wave.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/elation-enemies.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/elation-equipment.ts	装备行为 composeEquipment	src/battle/profiles/equipment	归组	激活与叠加
+src/battle/profiles/elation.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/enemies.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/equipment.ts	装备行为 composeEquipment	src/battle/profiles/equipment	归组	激活与叠加
+src/battle/profiles/fallen.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/gluttony.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/hearse.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/moc-turbulence.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/pam-king.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/queries.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/rally.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/profiles/skill-steps.ts	敌方、场地及共享行为 scene,composition	src/battle/profiles 按敌人、场地、共享分组	分类	时序依赖
+src/battle/progression.ts	场景装配与养成快照 composeBuild	src/battle 配置解析与 presets	拆分	历史版本与隐式依赖
+src/battle/recovery.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/replay-identity.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/runtime.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/scene-types.ts	场景装配与养成快照 composeBuild	src/battle 配置解析与 presets	拆分	历史版本与隐式依赖
+src/battle/scene.ts	场景装配与养成快照 composeBuild	src/battle 配置解析与 presets	拆分	历史版本与隐式依赖
+src/battle/state.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/timeline.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/toughness.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/types.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/battle/verification.ts	Headless 内核与契约 src/index	src/battle	保留	事务边界
+src/cli/damage.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/cli/verification-exit.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/damage/break-levels.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/damage/break.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/damage/calculate.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/damage/critical.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/damage/special.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/damage/types.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/damage/validation.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/index.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/stat/database-seed.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/stat/evaluate.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/stat/types.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+src/stat/validation.ts	库、计算与 CLI 包入口	原位	保留	公开导出
+svelte.config.js	根配置、许可与项目入口	原位	保留	工具发现
+tests/acheron-wave.test.ts	早期平铺测试 vitest	tests/unit 或 integration 按依赖	归组	相对引用
+tests/acheron.test.ts	早期平铺测试 vitest	tests/unit 或 integration 按依赖	归组	相对引用
+tests/fixtures/battle-input.ts	测试夹具 vitest	原位	保留	规则身份
+tests/fixtures/database-static-stats.json	测试夹具 vitest	原位	保留	规则身份
+tests/fixtures/functional-inputs.json	测试夹具 vitest	原位	保留	规则身份
+tests/fixtures/requests.ts	测试夹具 vitest	原位	保留	规则身份
+tests/fixtures/stat-inputs.ts	测试夹具 vitest	原位	保留	规则身份
+tests/hearse.test.ts	早期平铺测试 vitest	tests/unit 或 integration 按依赖	归组	相对引用
+tests/integration/acheron-moc.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/battle-inspector.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/break-moc.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/cli.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/composable-runtime.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/invariants.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/invariants.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/legality.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/opening.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/properties.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/remembrance-echo.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/stat-damage.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/ui.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/verification-cli.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/integration/wave-one.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/lingsha.test.ts	早期平铺测试 vitest	tests/unit 或 integration 按依赖	归组	相对引用
+tests/mortenax-blade.test.ts	早期平铺测试 vitest	tests/unit 或 integration 按依赖	归组	相对引用
+tests/sparkle-aura.test.ts	早期平铺测试 vitest	tests/unit 或 integration 按依赖	归组	相对引用
+tests/unit/acheron-equipment.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/action-order.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/aeon-aha.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/ally-profiles.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/battle-runtime.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/battle-scheduler.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/battle-verification.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/black-sam.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/break-damage.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/break-equipment.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/break-moc-data.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/break-turbulence.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/castorice-profile.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/composition.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/cycle-preview.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/cyrene-profile.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/dahlia.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/damage.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/elation-data.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/elation-enemies.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/elation-equipment.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/elation-profiles.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/elation-scenario.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/elation.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/enemy-profiles.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/energy.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/evernight-profile.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/exchange.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/fallen-profile.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/firefly.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/formation.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/fugue.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/gluttony.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/harmony-trailblazer.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/memory-cones.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/moc-turbulence.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/pam-labor.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/payment.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/rally.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/remembrance-moc-data.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/silver-wolf-box.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/sparxie.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/special-damage.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/stat-mechanics.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/stat-seed.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/stat.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/super-break.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/timeline.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/ui-art.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/ui-catalog.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/ui-controller.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/video-e.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/wave-one-data.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tests/unit/weakness-break.test.ts	常规验证 CI	原位	保留	测试发现和浏览器路径
+tsconfig.build.json	根配置、许可与项目入口	原位	保留	工具发现
+tsconfig.json	根配置、许可与项目入口	原位	保留	工具发现
+vite.config.ts	根配置、许可与项目入口	原位	保留	工具发现
