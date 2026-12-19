@@ -1,5 +1,6 @@
 import { isBroken } from './toughness.js';
-import type { BattleView, EntityProfile, EntityState, Skill } from './types.js';
+import { matchesAliveMask } from './lifecycle.js';
+import type { AliveMask, BattleView, EntityProfile, EntityState, Skill } from './types.js';
 
 export function validateSkills(profile: EntityProfile): void {
   const ids = new Set<string>();
@@ -14,10 +15,11 @@ export function validateSkills(profile: EntityProfile): void {
 
 // Projection and preparation require a candidate. Only execution binds a target.
 export function skillEligible(view: BattleView, entity: EntityState, skill: Skill,
-  execution?: { readonly target?: string }): boolean {
+  execution?: { readonly target?: string }, ownerMask: AliveMask = 'alive'): boolean {
   const { id, team } = entity.definition;
-  if (entity.departed || entity.hp <= 0 || view.modifiers.some(m => m.holder === id && m.blocksAction)) return false;
-  if (team === 'enemy' && isBroken(entity)) return false;
+  if (!matchesAliveMask(entity, ownerMask)) return false;
+  if (entity.lifecycle === 'alive' &&
+      (view.modifiers.some(m => m.holder === id && m.blocksAction) || (team === 'enemy' && isBroken(entity)))) return false;
   if (skill.energyCost !== undefined && entity.energy < skill.energyCost) return false;
   if (skill.legal && !skill.legal(view, id)) return false;
   const targets = skill.targets?.(view, id);

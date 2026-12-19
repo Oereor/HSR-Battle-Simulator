@@ -1,5 +1,6 @@
 import type { StatKey } from '../../stat/types.js';
 import { isFormationTarget } from '../formation.js';
+import { isLiving } from '../lifecycle.js';
 import type { PlayerData, SkillData } from '../scene-types.js';
 import type { BattleView, Effect, Lifetime, Modifier, Option, Team } from '../types.js';
 
@@ -44,7 +45,7 @@ export function entity(view: BattleView, id: string) {
 }
 
 export function living(view: BattleView, team: Team) {
-  return view.entities.filter(entry => entry.definition.team === team && !entry.definition.battleEvent && entry.hp > 0);
+  return view.entities.filter(entry => entry.definition.team === team && !entry.definition.battleEvent && isLiving(entry));
 }
 
 export function options(view: BattleView, team: Team): Option[] {
@@ -73,7 +74,8 @@ export interface Change {
 
 export function buff(view: BattleView, source: string, key: string, name: string, holder: string, changes: readonly Change[],
   extra: Pick<Modifier, 'stacking' | 'lifetime' | 'stacks' | 'values' | 'live' | 'visible' | 'parent' | 'onRemove' | 'listeners' |
-    'damageTaken' | 'reviveRatio' | 'beforeLethalHit' | 'hpRecoveryBlockedRatio' | 'inspection' | 'dispellable'> = {}): Effect {
+    'damageTaken' | 'reviveRatio' | 'beforeLethalHit' | 'hpRecoveryBlockedRatio' | 'inspection' | 'dispellable'> = {}):
+  Extract<Effect, { kind: 'modifier' }> {
   const id = modifierId(view, source, key, holder);
   return { kind: 'modifier', modifier: {
     id, key, name, holder, source, ...extra,

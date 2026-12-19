@@ -78,7 +78,9 @@ it('波次与阶段提交使用独立检查点，并保留旧实体历史及回�
   expect(terminal).toMatchObject({ status: 'scenarioCompleted', wave: 2, phase: 2 });
   expect(battle.checkpoint('checkpoint:system:opening')?.snapshot).toMatchObject({ wave: 1 });
   expect(battle.inspectEntity('first', 'checkpoint:system:opening').entity.hp).toBe(50);
-  const phase = battle.checkpoint('checkpoint:system:wave:2:phase:boss:2');
+  const phaseBoundary = battle.inspectionCheckpoints().find(checkpoint => checkpoint.boundary === 'phase');
+  const phase = battle.checkpoint(phaseBoundary!.id);
+  expect(phase?.action).toMatch(/^insertedAction:/);
   expect(phase?.snapshot.entities.find(entity => entity.definition.id === 'boss'))
     .toMatchObject({ hp: 120, phase: 2, counters: { initialized: 1 } });
   expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(terminal);

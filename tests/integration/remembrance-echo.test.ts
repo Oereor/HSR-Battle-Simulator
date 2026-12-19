@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { BattleRuntime, createScenarioDefinition as scene, definitionForReplay, openingPreset, scenarioTeam } from '../../src/index.js';
+import { formationOccupants } from '../../src/battle/formation.js';
 import { inputFingerprint } from '../../src/battle/replay-identity.js';
+import type { Fact } from '../../src/battle/types.js';
 
 const id = 'remembrance-black-echo-moc';
 const team = 'remembrance-moc';
@@ -53,7 +55,22 @@ it('restores the committed functional route through resummons, conquest and shar
   for (const boss of ['hearse', 'nikadory']) expect(units.find(e => e.definition.id === boss)).toMatchObject({ phase: 2, hp: 0 });
   const history = battle.history();
   expect(history.some(e => e.kind === 'event' && e.label === 'waveStarted')).toBe(true);
-  expect(history.some(e => e.kind === 'event' && e.label === 'phaseStarted')).toBe(true);
+  const depletion = history.find(e => e.kind === 'event' && e.label === 'phaseDepleted')!;
+  const queued = history.find(e => e.kind === 'event' && e.label === 'requestEnqueued' &&
+    e.cause === (depletion.detail as Fact).id)!;
+  const request = (queued.detail as Fact).request;
+  const transition = battle.inspectionCheckpoints().find(e => e.boundary === 'phase')!;
+  const previous = battle.inspectionCheckpoints().find(e => e.boundary === 'action' && e.action === depletion.context.action)!;
+  const interim = battle.checkpoint(previous.id)!.snapshot;
+  expect(interim.requests).toContainEqual(expect.objectContaining({ id: request, actor: 'hearse', stage: 'queued' }));
+  expect(formationOccupants(interim.entities, 'enemy').find(e => e.definition.id === 'nikadory'))
+    .toMatchObject({ hp: 0, lifecycle: 'limbo' });
+  expect(formationOccupants(interim.entities, 'enemy').some(e => e.definition.id === 'hearse')).toBe(false);
+  const recovered = battle.checkpoint(transition.id)!.snapshot;
+  for (const boss of ['hearse', 'nikadory']) expect(recovered.entities.find(e => e.definition.id === boss))
+    .toMatchObject({ phase: 2, lifecycle: 'alive' });
+  expect(recovered.requests.some(e => e.id === request)).toBe(false);
+  expect(history.filter(e => e.kind === 'requestCompleted' && e.cause === request)).toHaveLength(1);
   expect(history.some(e => e.kind === 'victory')).toBe(true);
   expect(battle.exportReplay()).toEqual(replay);
 }, 60000);

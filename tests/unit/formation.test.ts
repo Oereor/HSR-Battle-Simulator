@@ -50,7 +50,7 @@ describe('战术站位', () => {
   it('横扫候选跳过不可选站位，邻位查询保留原地阵亡和不可选实体的占位', () => {
     const definition = createWaveOneDefinition();
     const entities = new BattleState(definition).view().entities.map((entity) => {
-      if (entity.definition.id === 'cerydra') return { ...entity, hp: 0 };
+      if (entity.definition.id === 'cerydra') return { ...entity, hp: 0, lifecycle: 'dead' as const };
       if (entity.definition.id === 'archer') return { ...entity, definition: { ...entity.definition, selectable: false } };
       return entity;
     });
@@ -60,7 +60,7 @@ describe('战术站位', () => {
     expect(ids(formationNeighbors(entities, 'ally', 'sparkle'))).toEqual([]);
 
     const afterDeparture = entities.map((entity) => entity.definition.id === 'cerydra'
-      ? { ...entity, departed: true }
+      ? { ...entity, lifecycle: 'departed' as const, departed: true }
       : entity);
     expect(ids(formationNeighbors(afterDeparture, 'ally', 'hyacine'))).toEqual(['sparkle']);
   });
@@ -85,7 +85,8 @@ describe('战术站位', () => {
     expect(ica?.definition.profile).toBe('ica');
     expect(ica?.definition.occupiesAfterDeath).toBe(false);
     if (!ica) throw new Error('召唤后缺少小伊卡');
-    const dead = entities.map((entity) => entity.definition.id === ica.definition.id ? { ...entity, hp: 0 } : entity);
+    const dead = entities.map((entity) => entity.definition.id === ica.definition.id
+      ? { ...entity, hp: 0, lifecycle: 'dead' as const } : entity);
     expect(ids(formationOccupants(dead, 'ally'))).not.toContain(ica.definition.id);
   });
 

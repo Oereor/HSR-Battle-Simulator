@@ -1,3 +1,4 @@
+import { isLiving } from './lifecycle.js';
 import type { BattleView, Effect, Listener } from './types.js';
 
 export interface EnergyGainRequest {
@@ -15,7 +16,7 @@ export interface EnergyGainTrace extends EnergyGainRequest {
 }
 
 function active(view: BattleView, id: string) {
-  return view.entities.find(e => e.definition.id === id && e.hp > 0 && !e.departed)?.definition;
+  return view.entities.find(e => e.definition.id === id && isLiving(e))?.definition;
 }
 
 // Instance IDs include the summon generation. Never follow a second ownership link.

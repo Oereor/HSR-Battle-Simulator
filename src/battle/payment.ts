@@ -1,8 +1,9 @@
+import { isLiving } from './lifecycle.js';
 import type { BattleView, EntityState, Payment, Substitute } from './types.js';
 
 /** Recompute at settlement: previous actions may have changed either balance. */
 export function allocatePayment(entity: EntityState, points: number, cost: number, rule: Substitute): Payment | undefined {
-  if (entity.departed || entity.hp <= 0 || !Number.isSafeInteger(cost) || cost <= 0 ||
+  if (!isLiving(entity) || !Number.isSafeInteger(cost) || cost <= 0 ||
       !Number.isSafeInteger(rule.sequence) || rule.sequence !== (entity.paymentSequence ?? 0) + 1 ||
       !rule.key || !['first', 'last'].includes(rule.priority)) return;
   const balance = entity.counters[rule.key] ?? 0;

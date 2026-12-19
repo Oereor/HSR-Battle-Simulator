@@ -1,5 +1,7 @@
 import { continuePostActions } from '../fixtures/battle-input.js';
 import { describe, expect, it } from 'vitest';
+import { skillEligible } from '../../src/battle/eligibility.js';
+import { formationTargets } from '../../src/battle/formation.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { Attack, BattleDefinition, Effect, EntityDefinition, EntityProfile, Fact, Request, Step } from '../../src/battle/types.js';
 
@@ -37,25 +39,33 @@ function scenario(opening: readonly Step[], listeners?: EntityProfile['listeners
 
 describe('battle scheduler', () => {
   it.each([false, true])('settles phase depletion before inputs and queued actions (independent enemy: %s)', independent => {
-    const entities = [actor('ally', 'ally', true), { ...actor('boss', 'enemy'), phaseHp: [1000] },
+    const entities = [actor('ally', 'ally', true), { ...actor('boss', 'enemy'), phaseHp: [1000],
+      toughness: 60, occupiesFormation: false, selectable: false },
       { ...actor('proxy', 'enemy'), hpOwner: 'boss' }, { ...actor('retinue', 'enemy'), summoner: 'boss' },
       actor('mortal', 'enemy'), ...(independent ? [actor('independent', 'enemy')] : [])];
     const unexpected = (): Effect[] => [{ kind: 'unsupported', reason: 'A zero-HP entity ran an unrelated listener' }];
+    const standard = { id: 'ordinary', name: 'Ordinary', category: 'skill' as const, plan: () => [] };
     const definition: BattleDefinition = {
       id: 'phase-scheduler', version: '1', entities, opening: [], points: 0, pointLimit: 5,
       profiles: [{ id: 'ally', skills: [
         { id: 'deplete', name: 'Deplete phase', category: 'basic', plan: () => [
           enqueue('followUp', 'Retinue action', { actor: 'retinue', phase: 'actionEnd' }),
+          ...(independent ? [enqueue('ability', 'Independent reaction', { actor: 'independent',
+            priority: 'reaction', phase: 'actionEnd' })] : []),
           { kind: 'attack', attack: { actor: 'ally', label: 'Deplete phase', category: 'basic', element: 'quantum',
             hits: [{ targets: ['mortal', 'boss', 'proxy'], flat: 10000, crit: false }] } },
         ] },
         { id: 'ultimate', name: 'Ultimate', category: 'ultimate', energyCost: 100,
-          targets: view => view.entities.filter(e => e.definition.team === 'enemy' && e.hp > 0)
+          targets: view => formationTargets(view.entities, 'enemy', 'leftToRight')
             .map(e => ({ id: e.definition.id, label: e.definition.name })), plan: () => [] },
-      ] }, { id: 'boss', skills: [], listeners: () => [{ kind: 'phaseDepleted', run: (event, view) => {
+      ] }, { id: 'boss', skills: [standard], listeners: () => [{ kind: 'phaseDepleted', run: (event, view) => {
         expect(event.target).toBe('boss');
-        expect(view.entities.find(e => e.definition.id === 'boss')?.hp).toBe(0);
-        return [{ kind: 'depart', entity: 'retinue', reason: 'phaseCleanup' }];
+        const boss = view.entities.find(e => e.definition.id === 'boss')!;
+        expect(boss).toMatchObject({ hp: 0, lifecycle: 'limbo' });
+        expect(skillEligible(view, boss, standard)).toBe(false);
+        return [
+          { kind: 'depart', entity: 'retinue', reason: 'phaseCleanup' },
+        ];
       } }, { kind: 'attackEnded', run: (_event, view) =>
         view.entities.find(e => e.definition.id === 'boss')?.hp === 0 ? unexpected() : [],
       }] }, { id: 'retinue', skills: [], listeners: () => [{ kind: 'entityDeparted', run: event =>
@@ -66,38 +76,59 @@ describe('battle scheduler', () => {
     };
     const battle = new BattleRuntime(definition, { seed: 9 });
     battle.submit(battle.advance().window!.id, 'deplete');
+    let interim = battle.snapshot();
+    while (interim.status === 'running' && !interim.requests.some(r => r.priority === 'phaseChange')) interim = battle.step();
+    const recovery = interim.requests.find(r => r.priority === 'phaseChange');
+    expect(recovery).toMatchObject({ actor: 'boss', kind: 'ability', stage: 'queued', phase: 'actionEnd' });
+    expect(interim.window).toBeUndefined();
+    expect(interim.entities.find(e => e.definition.id === 'proxy')).toMatchObject({ hp: 0, lifecycle: 'limbo' });
+    expect(formationTargets(interim.entities, 'enemy', 'leftToRight').map(e => e.definition.id))
+      .toEqual(independent ? ['independent'] : []);
     const settled = battle.advance();
     expect(settled.diagnostic).toBeUndefined();
     const entity = (id: string) => settled.entities.find(e => e.definition.id === id);
-    expect(entity('retinue')).toMatchObject({ hp: 0, departed: true });
+    expect(entity('retinue')).toMatchObject({ hp: 0, lifecycle: 'departed' });
     expect(entity('ally')?.counters.cleanup).toBe(1);
-    expect(entity('mortal')?.hp).toBe(0);
-    if (independent) {
-      expect(entity('independent')?.hp).toBe(1000);
-      expect(settled.window?.kind).toBe('postAction');
-      battle.queueUltimate('ally', 'ultimate', settled.window!.id);
-      battle.submit(settled.window!.id, 'continue');
-      const target = battle.advance().window!;
-      expect(target).toMatchObject({ origin: 'ultimateTarget', options: [{ id: 'independent' }] });
-      expect(() => battle.submit(target.id, 'retinue')).toThrow();
-      battle.submit(target.id, 'independent');
-      continuePostActions(battle);
-    } else {
-      expect(settled.window?.kind).toBe('skill');
-      expect(entity('boss')).toMatchObject({ phase: 2, hp: 1000 });
-    }
+    expect(entity('mortal')).toMatchObject({ hp: 0, lifecycle: 'dead' });
+    for (const id of ['boss', 'proxy']) expect(entity(id)).toMatchObject({ phase: 2, hp: 1000, lifecycle: 'alive' });
+    expect(settled.window?.kind).toBe('postAction');
+    battle.queueUltimate('ally', 'ultimate', settled.window!.id);
+    battle.submit(settled.window!.id, 'continue');
+    const target = battle.advance().window!;
+    expect(target.origin).toBe('ultimateTarget');
+    expect(target.options.map(o => o.id)).toEqual(independent ? ['independent', 'proxy'] : ['proxy']);
+    expect(() => battle.submit(target.id, 'retinue')).toThrow();
+    battle.submit(target.id, 'proxy');
+    const next = continuePostActions(battle);
     const history = battle.history();
     const events = (label: string, target: string) => history.filter(e => e.kind === 'event' &&
       e.label === label && (e.detail as Fact).target === target);
     expect(events('phaseDepleted', 'boss')).toHaveLength(1);
+    expect(events('entityDied', 'boss')).toHaveLength(0);
+    expect(events('entityDeparted', 'boss')).toHaveLength(0);
     expect(events('entityDied', 'mortal')).toHaveLength(1);
     expect(events('entityDied', 'retinue')).toHaveLength(0);
     expect(events('entityDeparted', 'retinue')).toHaveLength(1);
     expect(history).toContainEqual(expect.objectContaining({ kind: 'requestCancelled', label: 'Retinue action' }));
     expect(history).not.toContainEqual(expect.objectContaining({ kind: 'requestStarted', label: 'Retinue action' }));
+    const activated = history.filter(e => e.kind === 'requestStarted' && e.cause === recovery!.id);
+    expect(activated).toHaveLength(1);
+    expect(history.find(e => e.kind === 'event' && e.label === 'skillStarted' &&
+      (e.detail as Fact).request === recovery!.id)?.detail).toMatchObject({ actor: 'boss', target: 'boss' });
+    expect(history.filter(e => e.kind === 'requestCompleted' && e.cause === recovery!.id)).toHaveLength(1);
+    expect(activated[0]!.sequence).toBeGreaterThan(history.find(e => e.label === 'attackEnded')!.sequence);
+    expect(history.find(e => e.kind === 'window' && e.label === settled.window!.label)!.sequence)
+      .toBeGreaterThan(activated[0]!.sequence);
+    if (independent) expect(history.find(e => e.kind === 'requestStarted' && e.label === 'Independent reaction')!.sequence)
+      .toBeGreaterThan(activated[0]!.sequence);
+    expect(history.some(e => e.label === 'waveClearing')).toBe(false);
     const restored = BattleRuntime.replay(definition, battle.exportReplay());
-    expect(restored.history()).toEqual(history);
-    expect(restored.snapshot()).toEqual(battle.snapshot());
+    expect(restored.snapshot()).toEqual(next);
+    battle.submit(next.window!.id, 'deplete');
+    const finalAction = battle.advance();
+    expect(finalAction.entities.find(e => e.definition.id === 'boss')).toMatchObject({ hp: 0, lifecycle: 'dead' });
+    expect(battle.history().filter(e => e.label === 'entityDied' && (e.detail as Fact).target === 'boss')).toHaveLength(1);
+    expect(finalAction.status).toBe(independent ? 'waiting' : 'waveCleared');
   });
 
   it('ranks eligible requests by priority and FIFO, and keeps a targeting ultimate reserved', () => {

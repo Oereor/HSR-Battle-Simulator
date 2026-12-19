@@ -1,3 +1,4 @@
+import { isPresent } from './lifecycle.js';
 import type { BattleRuntime } from './runtime.js';
 import { actionDamageEntry } from './presentation.js';
 import type { BattleDamageTrace, BattleSnapshot, ExecutionContext, Fact, InputWindow } from './types.js';
@@ -395,7 +396,7 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
         ...(requestKind !== undefined ? { requestKind } : {}), ...(windowKind !== undefined ? { windowKind } : {}),
         ...(windowOrigin !== undefined ? { windowOrigin } : {}) },
       trace, revision: snapshot?.revision ?? event.revision, ...(checkpoint === undefined ? {} : { checkpoint }), metrics,
-      ...(snapshot ? { presentEntities: snapshot.entities.filter(({ hp, departed }) => hp > 0 && !departed)
+      ...(snapshot ? { presentEntities: snapshot.entities.filter(isPresent)
         .map(({ definition }) => definition.id) } : {}),
     });
   }

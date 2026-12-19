@@ -1,6 +1,7 @@
 /* Immutable per snapshot. The inspection memo is private to its projection, never a reactive input. */
 /* eslint-disable svelte/prefer-svelte-reactivity */
 import { formationOccupants } from '../battle/formation.js';
+import { isLiving } from '../battle/lifecycle.js';
 import { definitionForReplay } from '../battle/scene.js';
 import { BattleRuntime } from '../battle/runtime.js';
 import type { BattleReplay } from '../battle/runtime.js';
@@ -20,7 +21,7 @@ export const tabs = ['history', 'damage', 'trace', 'observations', 'replay'] as 
 export function party(entities: readonly EntityState[]) {
   const allies = formationOccupants(entities, 'ally');
   // Some memosprites share HP or do not occupy a targeting slot. They still have an inspection identity.
-  const summons = entities.filter(e => e.definition.team === 'ally' && e.definition.summoner && !e.departed && e.hp > 0);
+  const summons = entities.filter(e => e.definition.team === 'ally' && e.definition.summoner && isLiving(e));
   const owners = allies.filter(e => !e.definition.summoner);
   return [
     ...owners.map(owner => [owner, ...summons.filter(e => e.definition.summoner === owner.definition.id)]),
@@ -117,7 +118,7 @@ export class BattleController {
 
   private reconcile() {
     if (!this.selectedId || !this.units.has(this.selectedId)) {
-      this.selectedId = this.snapshot.entities.find(e => e.definition.team === 'ally' && !e.departed)?.definition.id
+      this.selectedId = this.snapshot.entities.find(e => e.definition.team === 'ally' && e.lifecycle !== 'departed')?.definition.id
         ?? this.snapshot.entities[0]?.definition.id;
       this.drawer = false;
     }

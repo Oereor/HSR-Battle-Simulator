@@ -1,3 +1,4 @@
+import { isLiving, isPresent } from './lifecycle.js';
 import type { EntityDefinition, EntityState, Team } from './types.js';
 
 export type FormationDirection = 'leftToRight' | 'rightToLeft';
@@ -6,18 +7,14 @@ export function formationPosition(definition: EntityDefinition): number {
   return definition.position ?? (definition.team === 'ally' ? -2 : 2) * definition.slot;
 }
 
-function isPresent({ hp, departed }: EntityState): boolean {
-  return hp > 0 && !departed;
-}
-
 export function isFormationTarget(entity: EntityState): boolean {
-  return isPresent(entity) && entity.definition.selectable !== false;
+  return isLiving(entity) && entity.definition.selectable !== false;
 }
 
 export function isFormationOccupant(entity: EntityState): boolean {
-  const { definition, departed } = entity;
+  const { definition, lifecycle } = entity;
   if (definition.occupiesFormation === false) return false;
-  return isPresent(entity) || (definition.team === 'ally' && !departed && definition.occupiesAfterDeath !== false);
+  return isPresent(entity) || (definition.team === 'ally' && lifecycle === 'dead' && definition.occupiesAfterDeath !== false);
 }
 
 export function countEnemyOccupants(entities: Iterable<EntityState>, releasing?: ReadonlySet<string>): number {

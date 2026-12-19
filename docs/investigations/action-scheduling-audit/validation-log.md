@@ -119,3 +119,11 @@ Typecheck, lint, architecture and D/F functional verification passed. Full pnpm 
 - FAIL  |headless| tests/integration/acheron-moc.test.ts > resumes a bounded observed frontier, replays the two-wave witness and rejects tampering
 - Test Files  1 failed | 73 passed (74)
 - Tests  1 failed | 684 passed (685)
+
+## P0 lifecycle follow-up validation
+
+The added Hearse regression first failed on the previous implementation. At the depleting action checkpoint the conquest marks were gone, but the enemy formation was empty. It now contains the original Limbo Nikadory without an ordinary attack target. The engine test samples the queued stage and verifies one recovery request start and completion, with and without an independent enemy. The maintained Scenario F Replay verifies in-progress and recovered checkpoints, completes both waves with 117 inputs, and replays deterministically. The previous synthetic F Replay remains available at `b1330e5716f4d0cd660c82e2442ac953e0982c29`.
+
+Local workflow used Windows, Node 24.21.0 and pnpm 11.9.0. Frozen install, typecheck, lint, architecture, headless and UI builds, all three damage examples and asset validation passed. Architecture reported three passing rule tests and no violations. `pnpm test` passed the synthetic frontier test and all 687 Vitest tests across 74 files, including the six maintained scenes. Vite reported the existing chunk-size warning.
+
+The Playwright install command completed with the matching Chromium v1234 in a writable task cache. The Windows dependency probe reported WMI access denied. The browser suite reused the local preview and passed all 11 tests. Ubuntu's system-dependency installation was outside this Windows run. No historical witness or manual observation was rerun for this validation.

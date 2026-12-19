@@ -159,7 +159,7 @@ function seasonScenario(id: 'break-moc' | 'acheron-moc', input: OpeningConfigura
   const fixture = id === 'break-moc' ? breakMoc : acheronMoc;
   const party = fixture.players.map(build => ({ slot: build.slot, build: build as PlayerData }));
   return composeScenario(profileRegistry, {
-    id: fixture.version, version: (id === 'break-moc' ? 'break-4:' : 'acheron-7:') + inputFingerprint(fixture),
+    id: fixture.version, version: (id === 'break-moc' ? 'break-4:' : 'acheron-8:') + inputFingerprint(fixture),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     ...configured(id, input),
     ...seasonStage(id),
@@ -199,7 +199,7 @@ function elationScenario(input: OpeningConfiguration): BattleDefinition {
   const party = elation.players.map(build => ({ slot: build.slot, build }));
   return composeScenario(profileRegistry, {
     id: elation.version,
-    version: ['elation-30150-3', elation.provenance.upstreamCommit, inputFingerprint(elation), inputFingerprint(support.identity), inputFingerprint(input)].join(':'),
+    version: ['elation-30150-4', elation.provenance.upstreamCommit, inputFingerprint(elation), inputFingerprint(support.identity), inputFingerprint(input)].join(':'),
     inputKey: inputFingerprint({ turbulence: elation.turbulence, pamEvents: elation.pamEvents, invasion, support: support.identity }),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     ...configured('elation-moc', input),
@@ -258,7 +258,7 @@ function remembranceScenario(input: OpeningConfiguration): BattleDefinition {
   if (!boss || !sprout) throw new Error('场景缺少亚婆离或狂兽的胚芽');
   return composeScenario(profileRegistry, {
     id: remembrance.version,
-    version: ['remembrance-35', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
+    version: ['remembrance-36', provenance.upstreamCommit, provenance.snapshotSha256, provenance.mocSha256,
       provenance.playerRuntimeSha256, provenance.waveOneSha256].join(':'),
     party, inputKey: String(waves[1].summonEvent.speed), points: 3, pointLimit: 5, enemyCapacity: 5,
     enemies: data.enemies.map((enemy, index) => enemyDefinition(enemy, index + 1)),
@@ -304,7 +304,7 @@ function remembranceEchoScenario(input: OpeningConfiguration): BattleDefinition 
   const { waves, turbulence } = acheronMoc;
   return composeScenario(profileRegistry, {
     id: registration(id).info.replayId,
-    version: 'remembrance-echo-6:' + inputFingerprint({ party, waves, turbulence }),
+    version: 'remembrance-echo-7:' + inputFingerprint({ party, waves, turbulence }),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     ...configured(id, input),
     ...seasonStage('acheron-moc'),

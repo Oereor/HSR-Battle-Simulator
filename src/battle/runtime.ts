@@ -1,4 +1,5 @@
-import { awaitingPhase, nextPhaseHp } from './phase.js';
+import { awaitingPhase, depletedPhase } from './phase.js';
+import { isLiving, isPresent, matchesAliveMask } from './lifecycle.js';
 import { skillEligible, validateSkills } from './eligibility.js';
 import { defeatEnergy } from './energy.js';
 import type { ClosingReduction, ToughnessRecord, ToughnessTrace, Conversion } from './types.js';
@@ -12,12 +13,12 @@ import { criticalChance, resolveHit } from './hit.js';
 import { isFormationTarget } from './formation.js';
 import { inspectAttributes, projectEntityInspection } from './inspection.js';
 import type { BattleCheckpointSummary, EntityInspection } from './inspection.js';
-import { activeRequest, alive, applyEffect, BattleState, bounded, enterPhase, entityAt, putEntity,
+import { activeRequest, alive, applyEffect, BattleState, bounded, canRecoverPhase, enqueueRequest, enterPhase, entityAt, putEntity,
   consumeModifierTurn, finishRecovery, settleDefeat, updateRequest } from './state.js';
 import type { Publish, RequestRecord, State } from './state.js';
 import type {
   CompoundAction, CompoundProgress, ActionOrderProjection, Attack, BattleCheckpoint, BattleDamageTrace, BattleDefinition, BattleSnapshot, BattleStatus, BattleView, BreakDamageTrace, Effect, EntityProfile, ExecutionContext, Fact, InputWindow,
-  Listener, Mode, Modifier, Option, RequestPriority, Skill, SkillCopy, SkillUse, Step, TraceEntry, UltimateOption,
+  Listener, Mode, Modifier, Option, RequestPriority, Skill, SkillCopy, SkillUse, Step, Team, TraceEntry, UltimateOption,
 } from './types.js';
 
 function validateOptions(label: string, options: readonly Option[]) {
@@ -39,6 +40,7 @@ type Instruction = Step
   | { readonly kind: 'finishBreakHit'; readonly origin: BreakOrigin; readonly category: Attack['category']; readonly damage: string }
   | { readonly kind: 'prepareSkill'; readonly actor: string; readonly skill: Skill }
   | { readonly kind: 'beginRequest'; readonly id: string }
+  | { readonly kind: 'restorePhase'; readonly request: string }
   | { readonly kind: 'startSkill' | 'finishSkill'; readonly intent: Intent };
 
 type Insertion = { readonly kind: 'turnStart' | 'attackEnd' | 'actionEnd' | 'waveEnd' | 'resumeInput' | 'exclusiveEnd' | 'idle';
@@ -162,7 +164,7 @@ interface Dispatch {
   position: number;
 }
 
-const priorities: Readonly<Record<RequestPriority, number>> = { reaction: 0, chain: 1, standard: 2, afterUltimate: 3 };
+const priorities: Readonly<Record<RequestPriority, number>> = { phaseChange: 0, reaction: 1, chain: 2, standard: 3, afterUltimate: 4 };
 const breakElements = { physical: '物理', fire: '火', ice: '冰', thunder: '雷', wind: '风', quantum: '量子', imaginary: '虚数' } as const;
 const binary: readonly Option[] = [{ id: 'yes', label: '发生' }, { id: 'no', label: '未发生' }];
 
@@ -186,8 +188,7 @@ export class BattleRuntime {
   private readonly checkpoints = new Map<string, HistoricalState>();
   private readonly checkpointsByAction = new Map<string, string>();
   private readonly suspendedActions = new Set<string>();
-  private checkpointDue: { boundary: BattleCheckpoint['boundary']; action: string;
-    terminal?: { wave: number; phase: number; entity: string } } | undefined;
+  private checkpointDue: { boundary: BattleCheckpoint['boundary']; action: string } | undefined;
   private readonly mode: Mode;
   private readonly seed: number;
   private readonly budget: number;
@@ -318,7 +319,8 @@ export class BattleRuntime {
 
   ultimateOptions(): readonly UltimateOption[] {
     if (this.status !== 'running' && this.status !== 'waiting') return [];
-    if (this.pending?.window.ultimate === 'unavailable' || !this.livingEnemy()) return [];
+    if (this.pending?.window.ultimate === 'unavailable' || !this.livingEnemy() ||
+        this.store.view().entities.some(depletedPhase)) return [];
     const reserved = new Set(this.store.view().requests.filter(({ kind }) => kind === 'ultimate').map(({ actor }) => actor));
     return this.store.view().entities.flatMap((entity) => {
       const { id: actor, team, profile } = entity.definition;
@@ -442,8 +444,13 @@ export class BattleRuntime {
   }
 
   private livingEnemy(): boolean {
-    return [...this.store.current().entities.values()].some(({ definition, hp, departed }) =>
-      definition.team === 'enemy' && hp > 0 && !departed);
+    return [...this.store.current().entities.values()].some(entity =>
+      entity.definition.team === 'enemy' && isLiving(entity));
+  }
+
+  private teamContestsEncounter(team: Team): boolean {
+    return [...this.store.current().entities.values()].some(entity =>
+      entity.definition.team === team && isPresent(entity));
   }
 
   private execution(): ExecutionContext {
@@ -611,8 +618,9 @@ export class BattleRuntime {
   private subscribers(fact: Fact): readonly Subscription[] {
     const view = this.store.view();
     const candidates: Subscription[] = [];
-    for (const { definition, hp } of view.entities) {
-      if (hp <= 0 && fact.target !== definition.id) continue;
+    for (const entity of view.entities) {
+      const { definition } = entity;
+      if (!matchesAliveMask(entity, 'aliveOrLimbo') && fact.target !== definition.id) continue;
       const profile = this.profile(definition.profile);
       const registered = this.listeners.get(definition.id) ?? [profile, ...(profile.behaviors ?? [])]
         .flatMap(behavior => behavior.listeners?.(definition.id) ?? []);
@@ -627,13 +635,15 @@ export class BattleRuntime {
               return awaitingPhase(owner, owner);
             }
           }
-          return alive(state, definition.id);
+          return matchesAliveMask(entityAt(state, definition.id), listener.ownerMask ?? 'alive');
         },
       });
     }
     for (const modifier of view.modifiers) {
       for (const listener of modifier.listeners ?? []) if (listener.kind === fact.kind) candidates.push({
-        listener, active: () => this.store.current().modifiers.has(modifier.id),
+        listener, active: () => this.store.current().modifiers.has(modifier.id) &&
+          (listener.ownerMask === undefined ||
+            matchesAliveMask(entityAt(this.store.current(), modifier.holder), listener.ownerMask)),
       });
     }
     if (fact.kind === 'modifierRemoved' && fact.modifier?.onRemove) candidates.push({
@@ -662,7 +672,10 @@ export class BattleRuntime {
     }
     const { fact, candidates } = this.dispatch;
     const candidate = candidates[this.dispatch.position++];
-    if (!candidate) this.dispatch = undefined;
+    if (!candidate) {
+      this.dispatch = undefined;
+      if (fact.kind === 'phaseDepleted' && fact.target) this.queuePhaseRecovery(fact, fact.target);
+    }
     else if (candidate.active()) {
       const { listener } = candidate;
       const effects = listener.run(fact, this.store.view());
@@ -685,15 +698,39 @@ export class BattleRuntime {
     return !alive(state, actor) || [...state.modifiers.values()].some((m) => m.holder === actor && m.blocksAction);
   }
 
-  private legal(actor: string, skill: Skill, execution?: Intent): boolean {
-    return skillEligible(this.store.view(), entityAt(this.store.current(), actor), skill, execution);
+  private legal(actor: string, skill: Skill, execution?: Intent, request?: RequestRecord): boolean {
+    return skillEligible(this.store.view(), entityAt(this.store.current(), actor), skill, execution,
+      request?.phaseRecovery === undefined ? 'alive' : 'aliveOrLimbo');
+  }
+
+  private queuePhaseRecovery(fact: Fact, actor: string): void {
+    const state = this.store.current();
+    const entity = entityAt(state, actor);
+    if (!awaitingPhase(entity, entity) || state.requests.some(entry => entry.actor === actor &&
+        activeRequest(entry) && canRecoverPhase(entity, entry))) return;
+    const ability = this.profile(entity.definition.profile).phaseRecovery;
+    const phase = entity.phase ?? 1;
+    const request = { kind: 'ability', actor, skill: ability?.id ?? 'phase-recovery',
+      label: ability?.name ?? `第 ${phase + 1} 阶段入场`, phase: 'actionEnd', exclusive: true } as const;
+    this.commit(fact.id, (draft, publish) => enqueueRequest(draft, request, fact.id, publish, fact.context, phase), fact.context);
+  }
+
+  private recoverPhase(entry: RequestRecord, context: ExecutionContext): void {
+    const { actor } = entry;
+    const state = this.store.current();
+    const entity = entityAt(state, actor);
+    if (entity.lifecycle === 'departed') return;
+    if (!canRecoverPhase(entity, entry)) throw new Error(`阶段恢复已失去执行资格：${actor}`);
+    let phase = 0;
+    this.commit(entry.id, (draft, publish) => { phase = enterPhase(draft, actor, publish); }, context);
+    this.record('phaseStarted', `第 ${phase} 阶段入场`, entry.id, { wave: state.wave, phase, entity: actor }, context);
   }
 
   private prepare(actor: string, skill: Skill, frame: AbilityFrame): void {
     const origin = skill.category === 'ultimate' ? 'ultimateTarget' : 'ordinaryTarget';
     const natural = frame.context.turn !== undefined && frame.context.request === undefined;
     const request = this.currentRequest(frame.context.request);
-    if (!this.legal(actor, skill) || request && !this.requestEligible(request)) {
+    if (!this.legal(actor, skill, undefined, request) || request && !this.requestEligible(request)) {
       if (natural) this.selection(actor, true);
       else if (request) this.cancelRequest(request, '技能已失去执行资格');
       else throw new Error(`技能已失去执行资格：${actor} / ${skill.id}`);
@@ -703,6 +740,10 @@ export class BattleRuntime {
       const intent = { actor, skill, ...(target === undefined ? {} : { target }) };
       this.push(skill.name, [{ kind: 'startSkill', intent }]);
     };
+    if (request?.phaseRecovery !== undefined) {
+      accept(actor);
+      return;
+    }
     const targets = skill.targets?.(this.store.view(), actor);
     if (!targets) {
       accept();
@@ -723,7 +764,7 @@ export class BattleRuntime {
       return;
     }
     const entity = entityAt(this.store.current(), actor);
-    if (!this.store.view().entities.some(({ hp, definition, departed }) => hp > 0 && !departed && definition.team !== entity.definition.team)) {
+    if (!this.store.view().entities.some(opponent => isLiving(opponent) && opponent.definition.team !== entity.definition.team)) {
       if (request) this.cancelRequest(request, '没有有效敌对目标');
       return;
     }
@@ -755,8 +796,7 @@ export class BattleRuntime {
 
   private executeSkillUse(use: SkillUse): readonly Step[] {
     const view = this.store.view();
-    const hooks = view.entities.flatMap(({ hp, departed, definition }) => {
-      if (hp <= 0 || departed) return [];
+    const hooks = view.entities.filter(isLiving).flatMap(({ definition }) => {
       const profile = this.profile(definition.profile);
       return [profile, ...(profile.behaviors ?? [])]
         .flatMap(behavior => (behavior.skillUse ?? []).map(hook => ({ hook, owner: definition.id, slot: definition.slot })));
@@ -854,7 +894,7 @@ export class BattleRuntime {
       case 'startSkill': {
         const { actor, skill, target } = instruction.intent;
         const request = this.currentRequest(frame.context.request);
-        if (!this.legal(actor, skill, instruction.intent) || request && !this.requestEligible(request)) {
+        if (!this.legal(actor, skill, instruction.intent, request) || request && !this.requestEligible(request)) {
           if (request) this.cancelRequest(request, '技能或目标不再合法');
           else throw new Error(`技能或目标不再合法：${skill.name}`);
           return;
@@ -865,6 +905,10 @@ export class BattleRuntime {
         if (root) root.context = { ...root.context, skill: skill.id };
         frame.context = { ...frame.context, skill: skill.id };
         this.beginRequest(request, cause, instruction.intent, context);
+        if (request?.phaseRecovery !== undefined) {
+          this.push(skill.name, [{ kind: 'restorePhase', request: request.id }, { kind: 'finishSkill', intent: instruction.intent }]);
+          return;
+        }
         const subject = entityAt(this.store.current(), actor).definition;
         const execute: Step = subject.team === 'ally' && !skill.managesUses ? {
           kind: 'skillUse', use: {
@@ -877,9 +921,16 @@ export class BattleRuntime {
         this.push(skill.name, [execute, { kind: 'finishSkill', intent: instruction.intent }]);
         return;
       }
+      case 'restorePhase': {
+        const entry = this.currentRequest(instruction.request);
+        if (!entry || entry.stage !== 'executing') throw new Error('阶段恢复请求未执行');
+        this.recoverPhase(entry, this.execution());
+        return;
+      }
       case 'finishSkill': {
         // If a chain clears the wave, close it before skill-end reactions can consume its marks.
-        if (!this.livingEnemy()) {
+        if (!this.store.view().entities.some(entity => entity.definition.team === 'enemy' &&
+          (isLiving(entity) || depletedPhase(entity)))) {
           const root = this.frames.findLast((entry): entry is AbilityFrame =>
             entry.kind === 'ability' && entry.context.action === frame.context.action && !!entry.deferredAttack);
           if (root?.deferredAttack) {
@@ -903,9 +954,9 @@ export class BattleRuntime {
       }
       case 'activateUltimates': {
         const view = this.store.view();
-        const steps = view.entities.flatMap(({ hp, departed, definition }): readonly Step[] => {
+        const steps = view.entities.filter(isLiving).flatMap(({ definition }): readonly Step[] => {
           const { id, team, energyMax, profile } = definition;
-          if (hp <= 0 || departed || team !== 'ally' || id === instruction.source) return [];
+          if (team !== 'ally' || id === instruction.source) return [];
           if (energyMax !== undefined) return [{ kind: 'energy', entity: id, amount: energyMax, source: instruction.source }];
           return this.profile(profile).activateUltimate?.(view, id, instruction.source) ?? [];
         });
@@ -1072,7 +1123,8 @@ export class BattleRuntime {
     const batching = this.frames.findLast((entry): entry is AttackFrame => entry.kind === 'attack' && !!entry.pendingDefeats);
     const defeats = batching?.pendingDefeats;
     const pendingDefeat = defeats?.has(target) === true;
-    if (!defender || defender.departed || (defender.hp <= 0 && !frame.attack.allowDepletedTarget && !(batching === frame && pendingDefeat))) return;
+    if (!defender || defender.lifecycle === 'departed' ||
+        (!isLiving(defender) && !frame.attack.allowDepletedTarget && !(batching === frame && pendingDefeat))) return;
     const settlement = pendingDefeat ? 'pendingDefeat' : defeats ? 'deferred' : 'immediate';
     const number = (frame.hitOffset ?? 0) + frame.position + 1;
     if (!prepared) {
@@ -1112,8 +1164,7 @@ export class BattleRuntime {
       const after = hit.after;
       if (after) steps.push({ kind: 'compute', run: (view) => alive(this.store.current(), target) ? after(view, target) : [] });
       if (!frame.attack.trueDamage) {
-        const afterDamage = this.store.view().entities.flatMap(({ hp, departed, definition }) => {
-          if (hp <= 0 || departed) return [];
+        const afterDamage = this.store.view().entities.filter(isLiving).flatMap(({ definition }) => {
           const profile = this.profile(definition.profile);
           return [profile, ...(profile.behaviors ?? [])].flatMap(behavior => behavior.afterDamage
             ? [behavior.afterDamage.bind(behavior)] : []).map(run => ({ run, owner: definition.id }));
@@ -1244,11 +1295,13 @@ export class BattleRuntime {
     const view = this.store.view();
     const targets = [...frame.targets];
     const settlement = { attackId: frame.id, implantedTargets: [...frame.implantedTargets], pendingDefeats: [...(frame.pendingDefeats?.keys() ?? [])] };
-    const callbacks = view.entities.flatMap(({ hp, departed, definition }) => {
-      if (departed || (hp <= 0 && !frame.pendingDefeats?.has(definition.id))) return [];
+    const callbacks = view.entities.flatMap(entity => {
+      const { definition } = entity;
+      const dying = entity.lifecycle === 'depleted' && frame.pendingDefeats?.has(definition.id);
+      if (!isLiving(entity) && !dying) return [];
       const profile = this.profile(definition.profile);
       return [profile, ...(profile.behaviors ?? [])].flatMap(behavior =>
-        hp <= 0 && !behavior.afterAttackWhileDying ? [] : behavior.afterAttack?.(view, frame.attack, targets, definition.id, settlement) ?? []);
+        dying && !behavior.afterAttackWhileDying ? [] : behavior.afterAttack?.(view, frame.attack, targets, definition.id, settlement) ?? []);
     });
     if (callbacks.length === 0) return false;
     frame.finishing = true;
@@ -1279,8 +1332,7 @@ export class BattleRuntime {
 
   private behaviors<T>(read: (behavior: import('./types.js').ProfileBehavior, view: BattleView, owner: string) => readonly T[]): T[] {
     const view = this.store.view();
-    return view.entities.flatMap(({ hp, departed, definition }) => {
-      if (hp <= 0 || departed) return [];
+    return view.entities.filter(isLiving).flatMap(({ definition }) => {
       const profile = this.profile(definition.profile);
       return [profile, ...profile.behaviors ?? []].flatMap(behavior => read(behavior, view, definition.id));
     });
@@ -1377,7 +1429,9 @@ export class BattleRuntime {
     return this.store.current().requests.find((entry) => entry.id === id && activeRequest(entry));
   }
 
-  private requestEligible({ actor, request }: RequestRecord): boolean {
+  private requestEligible(entry: RequestRecord): boolean {
+    const { actor, request } = entry;
+    if (entry.phaseRecovery !== undefined) return canRecoverPhase(entityAt(this.store.current(), actor), entry);
     const actorPolicy = request.actorPolicy ?? 'ready';
     if (actorPolicy === 'ready' && this.inactive(actor)) return false;
     if (actorPolicy === 'living' && !alive(this.store.current(), actor)) return false;
@@ -1457,13 +1511,21 @@ export class BattleRuntime {
       .toSorted((a, b) => priorities[a.priority] - priorities[b.priority] || a.sequence - b.sequence);
   }
 
-  private requestSkill({ request, actor }: RequestRecord): Skill | undefined {
-    return request.skill === undefined ? undefined :
-      this.profile(entityAt(this.store.current(), actor).definition.profile).skills.find(({ id }) => id === request.skill);
+  private requestSkill({ request, actor, phaseRecovery }: RequestRecord): Skill | undefined {
+    if (request.skill === undefined) return;
+    if (phaseRecovery !== undefined)
+      return {
+        id: request.skill, name: request.label, category: 'skill', insertOnly: true, plan: () => [],
+        targets: view => view.entities.filter(entity =>
+          entity.definition.id === actor && matchesAliveMask(entity, 'aliveOrLimbo'))
+          .map(entity => ({ id: actor, label: entity.definition.name })),
+      };
+    return this.profile(entityAt(this.store.current(), actor).definition.profile).skills.find(({ id }) => id === request.skill);
   }
 
   private canStart(entry: RequestRecord, skill = this.requestSkill(entry)): boolean {
-    return this.requestEligible(entry) && (entry.request.skill === undefined || skill !== undefined && this.legal(entry.actor, skill));
+    return this.requestEligible(entry) &&
+      (entry.request.skill === undefined || skill !== undefined && this.legal(entry.actor, skill, undefined, entry));
   }
 
   private actionOrder(): ActionOrderProjection {
@@ -1678,8 +1740,20 @@ export class BattleRuntime {
     if (!context) return false;
     const parent = this.frames.at(-1);
     if (parent?.kind === 'ability') parent.insertion = { kind: 'actionEnd' };
-    this.saveCheckpoint('action', context.action!, context);
+    const state = this.store.current();
+    const recovery = state.requests.find(entry => entry.id === context.request)?.phaseRecovery;
+    const restored = recovery !== undefined && context.actor !== undefined &&
+      entityAt(state, context.actor).phase === recovery + 1 ? recovery + 1 : undefined;
+    this.saveCheckpoint(restored === undefined ? 'action' : 'phase', context.action!, context);
     this.completedBoundary = undefined;
+    if (restored !== undefined) {
+      const end = this.definition.stopAfterPhase;
+      const wave = state.wave;
+      if (end?.wave === wave && end.entity === context.actor && end.phase === restored) {
+        this.terminal('scenarioCompleted', { wave, phase: end.phase, entity: end.entity });
+        return true;
+      }
+    }
     if (!this.executionProtected() && this.ultimateOptions().length) {
       this.open('postAction', '行动后 · 终结技', [{ id: 'continue', label: '继续' }], () => {},
         { origin: 'postAction', ultimate: 'queue' }, context.actor, context);
@@ -1698,7 +1772,7 @@ export class BattleRuntime {
   private drainWaveEnd(): boolean {
     const state = this.store.current();
     // A wave-end reaction may summon a new opponent and abort the clear.
-    if (this.livingEnemy()) {
+    if (this.teamContestsEncounter('enemy')) {
       if (this.clearingWave === state.wave) {
         // Finish the reactions already queued for this boundary before resuming combat.
         if (this.request({ kind: 'waveEnd' })) return true;
@@ -1706,8 +1780,6 @@ export class BattleRuntime {
       }
       return false;
     }
-    if ([...state.entities.values()].some(entity =>
-      entity.hp === 0 && !entity.departed && nextPhaseHp(entity) !== undefined)) return false;
     if (this.clearingWave !== state.wave) {
       this.clearingWave = state.wave;
       this.commit('waveEnd', (_draft, publish) => publish({ kind: 'waveClearing', amount: state.wave }));
@@ -1723,27 +1795,11 @@ export class BattleRuntime {
     return true;
   }
 
-  private advanceEncounter(): boolean {
+  private advanceWave(): boolean {
     const state = this.store.current();
     const wave = state.wave;
-    const boss = [...state.entities.values()].find(entity =>
-      entity.hp === 0 && !entity.departed && nextPhaseHp(entity) !== undefined);
-    if (boss) {
-      const entity = boss.definition.id;
-      const action = `system:wave:${wave}:phase:${entity}:${(boss.phase ?? 1) + 1}`;
-      const context: ExecutionContext = { action, actionKind: 'system' };
-      let phase = 0;
-      this.commit('phase', (draft, publish) => { phase = enterPhase(draft, entity, publish); }, context);
-      const detail = { wave, phase, entity };
-      this.record('phaseStarted', `第 ${phase} 阶段入场`, 'phase', detail, context);
-      const end = this.definition.stopAfterPhase;
-      this.checkpointDue = { boundary: 'phase', action,
-        ...(end?.wave === wave && end.entity === entity && end.phase === phase ? { terminal: detail } : {}),
-      };
-      return true;
-    }
     const next = this.definition.nextWaves?.[wave - 1];
-    if (!next || this.livingEnemy()) return false;
+    if (!next || this.teamContestsEncounter('enemy')) return false;
     const action = `system:wave:${wave + 1}`;
     const context: ExecutionContext = { action, actionKind: 'system' };
     this.record('waveCleared', `第 ${wave} 波清除`, 'battle', { wave }, { action: `system:waveCleared:${wave}`, actionKind: 'system' });
@@ -1781,13 +1837,9 @@ export class BattleRuntime {
       if (++this.tick > this.budget) throw new Error(`超出战斗执行预算 ${this.budget}`);
       if (this.notify()) return;
       if (this.checkpointDue) {
-        const { boundary, action, terminal } = this.checkpointDue;
+        const { boundary, action } = this.checkpointDue;
         this.checkpointDue = undefined;
         this.saveCheckpoint(boundary, action, { action, actionKind: 'system' });
-        if (terminal) {
-          this.terminal('scenarioCompleted', terminal);
-          return;
-        }
       }
       if (this.actionBoundary()) return;
       const frame = this.frames.at(-1);
@@ -1799,12 +1851,11 @@ export class BattleRuntime {
       const insertion = !frame ? { kind: 'idle' } as const : frame.kind === 'ability' ? frame.insertion : undefined;
       // Only resume between members, after all hit, defeat and action callbacks drain.
       if (frame?.kind === 'ability' && frame.compound && frame.steps[frame.position]?.kind === 'member' &&
-          !this.livingEnemy() && this.definition.nextWaves?.[this.store.current().wave - 1] &&
-          ![...this.store.current().entities.values()].some(e => !e.departed && !e.hp && nextPhaseHp(e) !== undefined)) {
-        if (this.drainWaveEnd() || this.advanceEncounter()) return;
+          !this.teamContestsEncounter('enemy') && this.definition.nextWaves?.[this.store.current().wave - 1]) {
+        if (this.drainWaveEnd() || this.advanceWave()) return;
       }
       if (!frame && this.drainWaveEnd()) return;
-      if (!frame && this.store.current().active === undefined && this.advanceEncounter()) return;
+      if (!frame && this.store.current().active === undefined && this.advanceWave()) return;
       if (insertion && this.request(insertion)) return;
       if (frame?.context.action && this.suspendedActions.delete(frame.context.action)) {
         this.record('actionResumed', frame.label, frame.id, { position: frame.position });
@@ -1821,12 +1872,10 @@ export class BattleRuntime {
           this.timeline();
           return;
         }
-        const aliveTeams = new Set(this.store.view().entities.filter(({ hp, departed }) => hp > 0 && !departed)
-          .map(({ definition }) => definition.team));
-        if (!aliveTeams.has('enemy')) {
+        if (!this.teamContestsEncounter('enemy')) {
           const wave = this.store.current().wave;
           this.terminal(this.definition.nextWaves ? 'victory' : 'waveCleared', { wave });
-        } else if (!aliveTeams.has('ally')) this.terminal('defeat');
+        } else if (!this.teamContestsEncounter('ally')) this.terminal('defeat');
         else this.timeline();
       }
     } catch (error) {

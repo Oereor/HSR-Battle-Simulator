@@ -21,7 +21,7 @@
   {@const burning = effects.some(e => e.key === 'complete-combustion')}
   {@const windowId = model.live.window?.id}
   <div class="combatant" data-entity={id} class:active={model.actor === id}
-    class:target class:fallen={unit.hp <= 0} class:servant={!enemy && !!def.summoner} class:burning>
+    class:target class:fallen={unit.lifecycle === 'dead'} class:servant={!enemy && !!def.summoner} class:burning>
     <button class="battle-unit" aria-label={target ? t('aim',{name:identified}) : t('inspect',{name:identified})}
       onclick={() => target && windowId ? model.submit(windowId,id) : model.inspect(id)}>
       <span class="artwork">
@@ -34,6 +34,7 @@
         {#if model.marker(id)}<small>{model.marker(id)}</small>{/if}
         {#if enemy}<small>Lv.{def.level}</small>{/if}
         {#if phase !== undefined}<small>{t('phase',{phase})}</small>{/if}
+        {#if unit.lifecycle === 'limbo'}<small>{t('awaitingPhase')}</small>{/if}
         {#if burning}<small>{t('burning')}</small>{/if}
       </span>
       <Resources {model} {unit}/>

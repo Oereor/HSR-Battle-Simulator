@@ -1,6 +1,7 @@
 import { canRecover, recoverableHp, splitLoss } from './recovery.js';
 export { recoverableHp } from './recovery.js';
 import { allocatePayment } from './payment.js';
+import { isLiving, matchesAliveMask } from './lifecycle.js';
 import { awaitingPhase, nextPhaseHp } from './phase.js';
 import { evaluateStats } from '../stat/evaluate.js';
 import type { StatFrame } from '../stat/types.js';
@@ -12,6 +13,7 @@ import type {
 
 export interface RequestRecord extends PendingRequest {
   readonly request: Request;
+  readonly phaseRecovery?: number;
 }
 
 export interface State {
@@ -62,7 +64,7 @@ export function entityAt(state: State, id: string): EntityState {
 
 export function alive(state: State, id: string): boolean {
   const entity = state.entities.get(id);
-  return entity !== undefined && entity.hp > 0 && !entity.departed;
+  return entity !== undefined && isLiving(entity);
 }
 
 export function bounded(value: number, min: number, max: number): number {
@@ -107,7 +109,7 @@ function createEntity(state: State, input: EntityDefinition, ratio: number): voi
   }
   if (definition.natural !== false) state.timelineSeeds.set(definition.id, ratio);
   putEntity(state, {
-    definition, hp, maxHp: hp,
+    definition, hp, maxHp: hp, lifecycle: 'alive',
     toughness: initial ?? definition.toughness ?? 0, weaknessBroken: false,
     ...(definition.toughnessLocked ? { toughnessLocked: true } : {}),
     energy: bounded(definition.initialEnergy ?? 0, 0, definition.energyMax ?? 0),
@@ -139,7 +141,7 @@ export function changeHp(state: State, id: string, amount: number, source: strin
   kind: HpChange['kind'] = 'damage', requested = amount, consumeShield = kind === 'damage' || kind === 'fixedDamage',
   deferDefeat = false, excludeFromTotal = false, includeOverkill = false, attack?: string, elation = false): number {
   const entity = entityAt(state, id);
-  if (entity.hp <= 0) return 0;
+  if (!isLiving(entity)) return 0;
   let absorbed = 0;
   let floor = 0;
   if (amount < 0 && (kind === 'damage' || consumeShield)) {
@@ -187,11 +189,12 @@ export function changeHp(state: State, id: string, amount: number, source: strin
       }
     }
   }
-  putEntity(state, { ...entity, hp });
+  const lifecycle = hp > 0 ? 'alive' : 'depleted';
+  putEntity(state, { ...entity, hp, lifecycle });
   for (const other of state.entities.values()) {
-    if (other.departed || other.definition.id === id ||
+    if (other.lifecycle === 'departed' || other.definition.id === id ||
         (other.definition.hpOwner ?? other.definition.id) !== container) continue;
-    putEntity(state, { ...other, hp });
+    putEntity(state, { ...other, hp, lifecycle });
     publish({ kind: 'hpChanged', actor: source, target: other.definition.id, amount: hp - other.hp,
       hp: { kind: 'synchronization', before: other.hp, after: hp, requested: hp - other.hp } });
   }
@@ -247,10 +250,10 @@ export function finishRecovery(state: State, attack: string, publish: Publish): 
       bar = { ...bar, maxHp: panel(state).read({ entity: m.holder, stat: 'hp', view: 'effective' }) };
     }
     const after = recoverableHp(state.modifiers.values(), bar);
-    putEntity(state, { ...bar, hp: after });
+    putEntity(state, { ...bar, hp: after, lifecycle: 'alive' });
     for (const part of state.entities.values()) {
       if (part.departed || part.definition.hpOwner !== m.holder) continue;
-      putEntity(state, { ...part, hp: after, maxHp: bar.maxHp, definition: { ...part.definition,
+      putEntity(state, { ...part, hp: after, lifecycle: 'alive', maxHp: bar.maxHp, definition: { ...part.definition,
         stats: { ...part.definition.stats, hp: bar.definition.stats.hp! } } });
       publish({ kind: 'hpChanged', actor: m.holder, target: part.definition.id, amount: after,
         hp: { kind: 'synchronization', before: 0, after, requested: after } });
@@ -285,10 +288,11 @@ function healingAmount(state: State, source: string, target: string, amount: num
 
 export function settleDefeat(state: State, id: string, source: string, publish: Publish, summonerDied = false): void {
   const entity = entityAt(state, id);
-  if (entity.hp > 0 || entity.departed) return;
+  if (entity.lifecycle !== 'depleted') return;
   if ([...state.modifiers.values()].some(m => m.holder === id && m.repeatRecovery?.pendingAttack !== undefined)) return;
-  if (entity.definition.hpOwner) {
-    settleDefeat(state, entity.definition.hpOwner, source, publish);
+  const owner = entity.definition.hpOwner;
+  if (owner !== undefined) {
+    settleDefeat(state, owner, source, publish, summonerDied);
     return;
   }
   const rescue = !summonerDied && [...state.modifiers.values()].find(m => m.holder === id && m.reviveRatio);
@@ -297,17 +301,29 @@ export function settleDefeat(state: State, id: string, source: string, publish: 
     const requested = healingAmount(state, id, id, entity.maxHp * rescue.reviveRatio);
     const after = bounded(requested, 0, recoverableHp(state.modifiers.values(), entity));
     if (after > 0) {
-      putEntity(state, { ...entity, hp: after });
+      putEntity(state, { ...entity, hp: after, lifecycle: 'alive' });
+      for (const part of state.entities.values()) {
+        if (part.definition.hpOwner !== id || part.lifecycle !== 'depleted') continue;
+        putEntity(state, { ...part, hp: after, lifecycle: 'alive' });
+        publish({ kind: 'hpChanged', actor: id, target: part.definition.id, amount: after,
+          hp: { kind: 'synchronization', before: 0, after, requested: after } });
+      }
       const hp = { kind: 'healing' as const, before: 0, after, requested, overflow: requested - after };
       publish({ kind: 'hpChanged', actor: id, target: id, amount: after, hp });
       publish({ kind: 'healed', actor: id, target: id, amount: after, nominalAmount: requested, hp });
       return;
     }
   }
-  if (nextPhaseHp(entity) !== undefined) {
+  if (!summonerDied && nextPhaseHp(entity) !== undefined) {
+    putEntity(state, { ...entity, lifecycle: 'limbo' });
+    for (const part of state.entities.values()) {
+      if (part.definition.hpOwner === id && part.lifecycle === 'depleted')
+        putEntity(state, { ...part, lifecycle: 'limbo' });
+    }
     publish({ kind: 'phaseDepleted', actor: source, target: id });
     return;
   }
+  putEntity(state, { ...entity, lifecycle: 'dead' });
   for (const part of state.entities.values()) {
     if (part.definition.hpOwner === id) departEntity(state, part.definition.id, 'containerDefeated', publish);
   }
@@ -317,12 +333,13 @@ export function settleDefeat(state: State, id: string, source: string, publish: 
     if (modifier.holder === id) removeModifier(state, modifier.id, 'holderDied', publish);
   }
   for (const child of state.entities.values()) {
-    if (child.definition.summoner === id && child.hp > 0) {
+    if (child.definition.summoner === id && child.lifecycle !== 'dead' && child.lifecycle !== 'departed') {
       if (child.definition.battleEvent) {
         departEntity(state, child.definition.id, 'summonerDied', publish);
         continue;
       }
-      changeHp(state, child.definition.id, -child.hp, child.definition.id, publish, 'summonerDeath');
+      if (child.lifecycle === 'limbo') departEntity(state, child.definition.id, 'summonerDied', publish);
+      else if (isLiving(child)) changeHp(state, child.definition.id, -child.hp, child.definition.id, publish, 'summonerDeath');
     }
   }
 }
@@ -330,7 +347,7 @@ export function settleDefeat(state: State, id: string, source: string, publish: 
 export function enterPhase(state: State, id: string, publish: Publish): number {
   const entity = entityAt(state, id);
   const hp = nextPhaseHp(entity);
-  if (entity.hp !== 0 || entity.departed || hp === undefined) throw new Error(`Unavailable phase for ${id}`);
+  if (entity.lifecycle !== 'limbo' || entity.definition.hpOwner || hp === undefined) throw new Error(`Unavailable phase for ${id}`);
   for (const modifier of state.modifiers.values()) {
     if (modifier.holder === id && modifier.dispellable !== false && (modifier.breakEffect || modifier.blocksAction || modifier.values?.debuff === 1)) {
       removeModifier(state, modifier.id, 'phaseTransition', publish);
@@ -346,7 +363,9 @@ export function enterPhase(state: State, id: string, publish: Publish): number {
   const definition = { ...entity.definition, stats: {
     ...entity.definition.stats, hp: { mode: 'split' as const, white: hp, convertible: hp, converted: 0 },
   } };
-  const next = { ...entity, definition, phase, hp, maxHp: hp, toughness: definition.toughness ?? 0, weaknessBroken: false };
+  const next = {
+    ...entity, definition, phase, hp, lifecycle: 'alive' as const, maxHp: hp, toughness: definition.toughness ?? 0, weaknessBroken: false,
+  };
   if ([...state.modifiers.values()].some(m => m.holder === id && m.damageSuppression)) {
     next.hp = recoverableHp(state.modifiers.values(), next);
   }
@@ -354,14 +373,17 @@ export function enterPhase(state: State, id: string, publish: Publish): number {
   putEntity(state, next);
   if (definition.natural !== false) state.timelineSeeds.set(id, definition.phaseEntryAgRatio ?? 1);
   for (const part of state.entities.values()) {
-    if (part.definition.hpOwner !== id || part.departed) continue;
+    if (part.definition.hpOwner !== id || part.lifecycle !== 'limbo') continue;
     const receiver = part.definition.id;
     for (const m of state.modifiers.values()) {
       if (m.holder === receiver && m.dispellable !== false && (m.breakEffect || m.blocksAction || m.values?.debuff === 1))
         removeModifier(state, m.id, 'phaseTransition', publish);
     }
-    putEntity(state, { ...part, hp: next.hp, maxHp: hp, phase, weaknessBroken: false, toughness: part.definition.toughness ?? 0,
-      definition: { ...part.definition, stats: { ...part.definition.stats, hp: definition.stats.hp! } } });
+    const receiverState = { ...part, hp: next.hp, maxHp: hp, phase, lifecycle: 'alive' as const,
+      weaknessBroken: false, toughness: part.definition.toughness ?? 0,
+      definition: { ...part.definition, stats: { ...part.definition.stats, hp: definition.stats.hp! } } };
+    delete receiverState.extraToughness;
+    putEntity(state, receiverState);
     if (part.definition.natural !== false) state.timelineSeeds.set(receiver, part.definition.phaseEntryAgRatio ?? 1);
   }
   publish({ kind: 'phaseStarted', target: id, amount: phase });
@@ -370,14 +392,16 @@ export function enterPhase(state: State, id: string, publish: Publish): number {
 
 function departEntity(state: State, id: string, reason: string, publish: Publish): void {
   const entity = entityAt(state, id);
-  if (entity.departed) return;
-  putEntity(state, { ...entity, hp: 0, departed: true });
+  if (entity.lifecycle === 'departed') return;
+  putEntity(state, { ...entity, hp: 0, lifecycle: 'departed', departed: true });
   publish({ kind: 'entityDeparted', target: id, reason });
   for (const modifier of state.modifiers.values()) {
     if (modifier.holder === id) removeModifier(state, modifier.id, 'holderDeparted', publish);
   }
   for (const child of state.entities.values()) {
-    if (child.definition.summoner === id && !child.departed) departEntity(state, child.definition.id, 'summonerDeparted', publish);
+    if (child.definition.hpOwner === id) departEntity(state, child.definition.id, 'containerDeparted', publish);
+    else if (child.definition.summoner === id && child.lifecycle !== 'departed')
+      departEntity(state, child.definition.id, 'summonerDeparted', publish);
   }
 }
 
@@ -385,6 +409,24 @@ function validateEnemyCapacity({ enemyCapacity, entities }: State): void {
   if (enemyCapacity === undefined) return;
   const occupied = countEnemyOccupants(entities.values());
   if (occupied > enemyCapacity) throw new Error(`Enemy formation capacity exceeded: ${occupied} / ${enemyCapacity}`);
+}
+
+export function enqueueRequest(state: State, request: Request, cause: string, publish: Publish,
+  context?: Fact['context'], phaseRecovery?: number): void {
+  entityAt(state, request.actor);
+  const sequence = ++state.id;
+  const id = `request:${sequence}`;
+  state.requests.push({
+    id, sequence, kind: request.kind, actor: request.actor, label: request.label, cause, request,
+    ...(context ? { context } : {}), ...(phaseRecovery === undefined ? {} : { phaseRecovery }),
+    stage: 'queued', phase: request.phase ?? 'open',
+    priority: phaseRecovery !== undefined ? 'phaseChange' : request.priority ?? (request.kind === 'followUp' ? 'reaction' : 'standard'),
+  });
+  publish({ kind: 'requestEnqueued', actor: request.actor, request: id });
+}
+
+export function canRecoverPhase(entity: EntityState, entry: RequestRecord): boolean {
+  return entry.phaseRecovery === (entity.phase ?? 1) && awaitingPhase(entity, entity);
 }
 
 export class BattleState {
@@ -558,7 +600,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       return;
     case 'energy': {
       const entity = entityAt(state, effect.entity);
-      if (entity.hp <= 0) return;
+      if (!isLiving(entity)) return;
       const energy = bounded(entity.energy + effect.amount, 0, entity.definition.energyMax ?? 0);
       putEntity(state, { ...entity, energy });
       const overflow = entity.energy + effect.amount - energy;
@@ -622,6 +664,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     }
     case 'fixedDamage':
       if (!Number.isFinite(effect.amount) || effect.amount < 0) throw new Error('Invalid fixed damage');
+      if (entityAt(state, effect.target).lifecycle === 'departed') return;
       if (effect.includeOverkill && entityAt(state, effect.target).hp === 0) {
         const holder = entityAt(state, effect.target).definition.hpOwner ?? effect.target;
         if ([...state.modifiers.values()].some(m => m.holder === holder && m.repeatRecovery)) return;
@@ -652,8 +695,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     case 'modifier': {
       const modifier = effect.modifier;
       const recipient = entityAt(state, modifier.holder);
-      if (!alive(state, modifier.holder) && !(modifier.dispellable === false &&
-          awaitingPhase(recipient, entityAt(state, recipient.definition.hpOwner ?? modifier.holder))))
+      if (!matchesAliveMask(recipient, effect.targetMask ?? 'alive'))
         throw new Error(`Inactive modifier holder ${modifier.holder}`);
       if (modifier.reviveRatio !== undefined && (!(modifier.reviveRatio > 0) || modifier.reviveRatio > 1))
         throw new Error('Invalid revive ratio');
@@ -794,18 +836,13 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       const defer = context?.compound && typeof original.phase === 'object' &&
         (original.kind !== 'ability' || original.skill !== undefined);
       const request = defer ? { ...original, phase: 'open' as const } : original;
-      entityAt(state, request.actor);
-      const sequence = ++state.id;
-      state.requests.push({
-        id: `request:${sequence}`, sequence, kind: request.kind, actor: request.actor, label: request.label, cause, request, ...(context ? { context } : {}),
-        stage: 'queued', phase: request.phase ?? 'open', priority: request.priority ?? (request.kind === 'followUp' ? 'reaction' : 'standard'),
-      });
-      publish({ kind: 'requestEnqueued', actor: request.actor, request: `request:${sequence}` });
+      enqueueRequest(state, request, cause, publish, context);
       return;
     }
     case 'cancelRequest': {
       const current = state.requests.find(({ id }) => id === effect.id);
       if (!current || !activeRequest(current) || current.stage === 'executing') return;
+      if (canRecoverPhase(entityAt(state, current.actor), current)) return;
       updateRequest(state, current.id, 'cancelled');
       publish({ kind: 'requestCancelled', actor: current.actor, request: current.id, reason: effect.reason });
       for (const cleanup of current.request.onCancel ?? []) applyEffect(state, cleanup, current.id, publish, context);

@@ -9,7 +9,7 @@ export type Element = 'physical' | 'fire' | 'ice' | 'thunder' | 'wind' | 'quantu
 export type Team = 'ally' | 'enemy' | 'neutral';
 export type SkillCategory = 'elation' | 'basic' | 'skill' | 'ultimate' | 'followUp' | 'extra' | 'technique';
 export type InsertKind = 'followUp' | 'ultimate' | 'extra' | 'extraAction' | 'ability' | 'recast';
-export type RequestPriority = 'reaction' | 'chain' | 'standard' | 'afterUltimate';
+export type RequestPriority = 'phaseChange' | 'reaction' | 'chain' | 'standard' | 'afterUltimate';
 export type RequestStage = 'queued' | 'preparing' | 'targeting' | 'executing' | 'completed' | 'cancelled';
 export type RequestWindow = 'open' | 'actionEnd' | 'waveEnd' | { readonly afterAttack: string };
 export type Mode = 'seeded' | 'observed';
@@ -60,6 +60,9 @@ export interface EntityDefinition {
   readonly initialAgRatio?: number;
 }
 
+export type EntityLifecycle = 'alive' | 'depleted' | 'limbo' | 'dead' | 'departed';
+export type AliveMask = 'alive' | 'aliveOrLimbo';
+
 export interface EntityState {
   readonly paymentSequence?: number;
   readonly weaknessBroken?: boolean;
@@ -67,6 +70,8 @@ export interface EntityState {
   readonly definition: EntityDefinition;
   readonly hp: number;
   readonly maxHp: number;
+  readonly lifecycle: EntityLifecycle;
+  /** Compatibility projection of lifecycle === 'departed'. */
   readonly departed?: boolean;
   readonly toughness: number;
   readonly toughnessLocked?: boolean;
@@ -138,7 +143,7 @@ export interface Request {
   readonly skill?: string;
   readonly phase?: RequestWindow;
   readonly scope?: 'attached';
-  readonly priority?: RequestPriority;
+  readonly priority?: Exclude<RequestPriority, 'phaseChange'>;
   readonly actorPolicy?: 'ready' | 'living' | 'present';
   readonly eligible?: (view: BattleView) => boolean;
   readonly onCancel?: readonly Effect[];
@@ -230,6 +235,7 @@ export interface Listener {
   /** Claim only nonempty reactions in this attack. Omit for per-event listeners. */
   readonly oncePerAttack?: (event: Fact) => { source: string; effect: string; target?: string };
   readonly kind: Fact['kind'];
+  readonly ownerMask?: AliveMask;
   readonly priority?: number;
   readonly run: (event: Fact, view: BattleView) => readonly Effect[];
 }
@@ -282,7 +288,7 @@ export type Effect =
   | { readonly kind: 'loseHp'; readonly source: string; readonly target: string; readonly amount: number;
     readonly floor?: number; readonly consumeShield?: boolean }
   | { readonly kind: 'fixedDamage'; readonly includeOverkill?: boolean; readonly excludeFromTotal?: boolean; readonly source: string; readonly target: string; readonly amount: number }
-  | { readonly kind: 'modifier'; readonly modifier: Modifier }
+  | { readonly kind: 'modifier'; readonly modifier: Modifier; readonly targetMask?: AliveMask }
   | { readonly kind: 'removeModifier'; readonly id: string; readonly reason: string }
   | TimelineAdjustment
   | { readonly kind: 'depart'; readonly entity: string; readonly reason: string }
@@ -526,6 +532,8 @@ export interface ProfileBehavior {
 }
 
 export interface EntityProfile extends ProfileBehavior {
+  /** Identity of the automatically inserted phase recovery ability. */
+  readonly phaseRecovery?: { readonly id: string; readonly name: string };
   /** A turn-start request is the entire natural action. Its next gauge is immediately adjustable. */
   readonly naturalActionByRequest?: boolean;
   /** Factory-bound inputs captured by callbacks. */

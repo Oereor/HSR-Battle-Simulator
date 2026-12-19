@@ -1,6 +1,7 @@
 import { effectProbability } from '../break.js';
 import { energyGain } from '../energy.js';
 import { formationNeighbors, formationTargets } from '../formation.js';
+import { isLiving } from '../lifecycle.js';
 import type { EnemyData } from '../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Hit, Listener, Skill, Step } from '../types.js';
 import { armorBehavior } from './acheron-wave.js';
@@ -30,7 +31,7 @@ export function hearseWave(enemies: readonly EnemyData[], summons: readonly Enem
   const part = row(soul, 1);
   const summon = row(main, 1);
   const phase = (v: BattleView) => entity(v, boss)?.phase ?? 1;
-  const spirits = (v: BattleView) => v.entities.filter(e => e.definition.summoner === boss && e.hp > 0);
+  const spirits = (v: BattleView) => v.entities.filter(e => e.definition.summoner === boss && isLiving(e));
   const clear = (v: BattleView, reason = 'released'): Effect[] => spirits(v).map(e =>
     ({ kind: 'depart', entity: e.definition.id, reason }));
   const bound = (v: BattleView, id: string) => v.modifiers.find(m => m.key === link && m.source === id)?.holder;
@@ -126,6 +127,7 @@ export function hearseWave(enemies: readonly EnemyData[], summons: readonly Enem
   const controller: EntityProfile = {
     id: boss,
     autoSelectSkill: true,
+    phaseRecovery: { id: 'Monster_W4_Hearse_00_PassiveSkill_Insert', name: '天谴之矛·阶段转换' },
     skills: [1, 2, 4, 3].map((n): Skill => {
       const script = row(main, n);
       return { id: String(script.id), name: script.name, category: 'skill',

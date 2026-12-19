@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import locked from '../src/battle/data/acheron-moc.json' with { type: 'json' };
+import { formationOccupants, formationTargets } from '../src/battle/formation.js';
 import { actionDamageEntry } from '../src/battle/presentation.js';
 import { BattleRuntime } from '../src/battle/runtime.js';
 import { hearseWave } from '../src/battle/profiles/hearse.js';
@@ -96,7 +97,10 @@ it('releases surviving conquest units and their marks before the phase changes',
     (e.detail as Fact).reason === 'released').map(e => (e.detail as Fact).target)).toEqual(adds);
   expect(beforePhase.some(e => e.kind === 'event' && e.label === 'entityDied' && adds.includes((e.detail as Fact).target!))).toBe(false);
   const checkpoint = beforePhase.findLast(e => e.kind === 'checkpoint' && e.label === 'action')!;
-  expect(battle.checkpoint(checkpoint.cause)?.snapshot.modifiers.some(m => adds.includes(m.source))).toBe(false);
+  const depleted = battle.checkpoint(checkpoint.cause)!.snapshot;
+  expect(depleted.modifiers.some(m => adds.includes(m.source))).toBe(false);
+  expect(formationOccupants(depleted.entities, 'enemy').map(e => e.definition.id)).toEqual(['nikadory']);
+  expect(formationTargets(depleted.entities, 'enemy', 'leftToRight')).toEqual([]);
 });
 
 it('retargets ten times in Skill14 and excludes the previous target when another is alive', () => {

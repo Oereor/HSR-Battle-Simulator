@@ -28,8 +28,13 @@ export function checkSnapshot(s: BattleSnapshot) {
     assert(e.hp >= 0 && e.hp <= e.maxHp && e.energy >= 0 && e.energy <= (d.energyMax ?? 0), d.id);
     assert([e.hp,e.maxHp,e.energy,e.ag,e.toughness,...Object.values(e.counters)].every(Number.isFinite));
     assert(Number.isSafeInteger(e.turns) && e.turns >= 0);
-    if (e.departed) continue;
-    if (d.hpOwner) assert.equal(e.hp, entities.get(d.hpOwner)?.hp);
+    assert.equal(e.lifecycle === 'alive', e.hp > 0, d.id);
+    assert.equal(e.lifecycle === 'departed', e.departed === true, d.id);
+    if (e.lifecycle === 'departed') continue;
+    if (d.hpOwner) {
+      assert.equal(e.hp, entities.get(d.hpOwner)?.hp);
+      assert.equal(e.lifecycle, entities.get(d.hpOwner)?.lifecycle);
+    }
     if (d.summoner) assert.equal(entities.get(d.summoner)?.definition.team, d.team);
     const blocked = s.modifiers.filter(m => m.holder === d.id).reduce((v,m) => v + (m.hpRecoveryBlockedRatio ?? 0), 0);
     if (blocked) assert(e.hp <= Math.max(1, e.maxHp * (1 - blocked)));

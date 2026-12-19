@@ -31,7 +31,8 @@
     const id = unit.definition.id;
     const name = entityName(unit);
     const ambiguous = unit.definition.summoner || model.snapshot.entities.some(e => e.definition.id !== id && entityName(e) === name);
-    return name + (ambiguous ? ' · ' + id : '') + (unit.departed ? ' · ' + t('gone') : unit.hp <= 0 ? ' · ' + t('dead') : '');
+    return name + (ambiguous ? ' · ' + id : '') + (unit.lifecycle === 'departed' ? ' · ' + t('gone') :
+      unit.lifecycle === 'dead' ? ' · ' + t('dead') : unit.lifecycle === 'limbo' ? ' · ' + t('awaitingPhase') : '');
   }
 </script>
 

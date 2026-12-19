@@ -1,6 +1,7 @@
 import type { CharacterDefinition } from '../../composition.js';
 import { energyGain } from '../../energy.js';
-import { awaitingPhase, nextPhaseHp } from '../../phase.js';
+import { matchesAliveMask } from '../../lifecycle.js';
+import { depletedPhase } from '../../phase.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Hit, Skill, Step } from '../../types.js';
 import { activeTrace, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier, living, modifierId, need, options, param, skill, trace } from '../queries.js';
@@ -47,7 +48,7 @@ function profiles(data: PlayerData): EntityProfile[] {
   const ward = (view: BattleView) => findModifier(view, owner, domain, owner);
   const legalSkill = (view: BattleView) => !!ward(view) && (entity(view, owner)?.hp ?? 0) > 1 && !!options(view, 'enemy').length;
   const ready = (view: BattleView) => legalSkill(view) && counter(view, owner, charge) >= threshold &&
-    !view.entities.some(e => e.definition.team === 'enemy' && !e.departed && e.hp === 0 && nextPhaseHp(e) !== undefined);
+    !view.entities.some(e => e.definition.team === 'enemy' && depletedPhase(e));
 
   function tryExtra(view: BattleView): Effect[] {
     if (!ready(view) || view.modifiers.some(m => m.holder === owner && m.blocksAction) ||
@@ -61,13 +62,14 @@ function profiles(data: PlayerData): EntityProfile[] {
 
   function scorch(view: BattleView, holder: string): Effect[] {
     const target = entity(view, holder);
-    const root = entity(view, target?.definition.hpOwner ?? holder);
-    if (!target || !root || (!target.hp && !awaitingPhase(target, root))) return [];
-    return [buff(view, owner, 'scorching-fetters', '煞火缠身', holder,
+    const targetMask = 'aliveOrLimbo';
+    if (!target || !matchesAliveMask(target, targetMask)) return [];
+    const mark = buff(view, owner, 'scorching-fetters', '煞火缠身', holder,
       [{ stat: 'def', operation: 'whiteRatio', amount: -param(ultimate, 6) }], {
         damageTaken: { vulnerabilities: param(ultimate, 3) }, dispellable: false,
         lifetime: duration(view, holder, param(ultimate, 7)), values: { debuff: 1 },
-      })];
+      });
+    return [{ ...mark, targetMask }];
   }
 
   function afterAttack(event: Fact, view: BattleView): Effect[] {
