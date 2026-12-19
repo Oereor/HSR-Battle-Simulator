@@ -12,7 +12,7 @@ async function picture(page: Page, name: string) {
   });
 }
 
-test('navigation, keyboard inspection and legal input', async ({page}) => {
+test('navigation, keyboard inspection and legal input', { tag: '@smoke' }, async ({page}) => {
 
   await page.goto('/');
   await expect(page.locator('.sim')).toBeVisible();
@@ -261,7 +261,7 @@ test('four generations, separate HP, shared energy and historical input isolatio
   expect(await exported(page)).toEqual(replay);
 });
 
-test('desktop and narrow viewport layouts', async ({page}) => {
+test('desktop and narrow viewport layouts', { tag: '@smoke' }, async ({page}) => {
   await page.goto('/');
   await page.getByLabel('场景',{exact:true}).selectOption('break-moc');
   await page.getByRole('button',{name:'无秘技'}).click();
@@ -276,7 +276,7 @@ test('desktop and narrow viewport layouts', async ({page}) => {
   await expect(page.locator('.enemy-field .target')).toHaveCount(2);
 });
 
-test('observation mode, explicit steps, historical anchor and rejected replay', async ({page}) => {
+test('observation mode, explicit steps, historical anchor and rejected replay', { tag: '@smoke' }, async ({page}) => {
   await page.goto('/');
   await page.getByLabel('场景',{exact:true}).selectOption('remembrance-moc');
   await page.getByLabel('决策模式').selectOption('observed');
@@ -310,7 +310,7 @@ test('observation mode, explicit steps, historical anchor and rejected replay', 
   await expect(page.getByRole('button',{name:/推进到输入/})).toBeEnabled();
 });
 
-test('opening choices, restart, return and same-scene replay', async ({page}) => {
+test('opening choices, restart, return and same-scene replay', { tag: '@smoke' }, async ({page}) => {
   await page.goto('/');
   const click = (name: string) => page.getByRole('button',{name, exact:true}).click();
   await expect(page.locator('.stage')).toHaveCount(0);

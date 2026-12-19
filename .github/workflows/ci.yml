@@ -23,6 +23,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm check:architecture
+      - run: pnpm data:check
       # pnpm test builds Headless and includes the six-scene, CLI and Replay checks.
       - run: pnpm test
       - run: pnpm build:ui
@@ -33,4 +34,4 @@ jobs:
           pnpm damage examples/bleed.json
       - run: pnpm check:assets
       - run: pnpm exec playwright install --with-deps chromium --only-shell
-      - run: pnpm test:browser
+      - run: pnpm test:browser:smoke

@@ -34,9 +34,10 @@ it('只导出满足全部已知观测的同一条合法回放，保护已有文�
     const source = join('scenarios', scenario);
     const script = 'scripts/verify-scenario.mjs';
     mkdirSync(join(root, source), { recursive: true });
-    mkdirSync(join(root, 'scripts'));
+    mkdirSync(join(root, 'scripts/verification'), { recursive: true });
     symlinkSync(resolve('dist'), join(root, 'dist'), 'junction');
-    for (const file of [script, 'scripts/recorded-opening.mjs', join(source, 'video-evidence.json'), join(source, 'operations.json')]) {
+    for (const file of [script, 'scripts/verification/verify-scenario.mjs', 'scripts/recorded-opening.mjs',
+      join(source, 'video-evidence.json'), join(source, 'operations.json')]) {
       copyFileSync(file, join(root, file));
     }
     const observations = join(source, 'observations.json');
