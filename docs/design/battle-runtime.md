@@ -149,9 +149,9 @@ HP 是独立数值，`departed` 布尔字段是兼容投影。阵型用 `occupie
 
 ## 养成输入与历史预设
 
-正式入口 importLocal → resolveCharacter → instantiateCharacter 或 composePlayerScenario。只接受规范原始养成字段，按 player-manifest 绑定的技能、属性及装备数据重算，依据实际激活行为给出四态诊断。解析成功只表示可以查看派生数据，正式装配要求 full。运行时未验证的装备竞争使结果 blocked，附带 supportDiagnostic。
+`importLocal` 提取规范原始养成字段，`resolveCharacter` 按 player-manifest 绑定的技能、属性及装备数据重算，依据实际激活行为给出四态诊断。用 `instantiateCharacter` 查看单个成员的支持度，或用 `assemble` 组合队伍和 Stage。正式装配需要已激活的机制完整支持。运行时未验证的装备竞争使结果 blocked，附带 supportDiagnostic。[架构说明](../architecture.md#玩家配置与装备组合)
 
-历史场景沿用 extract-wave-one 与 presetRegistryV1（旧别名 profileRegistry）。verifyPresetV1 仅为快照兼容入口，验证技能、升格、光锥与贡献来源。运行实例身份允许独立命名。自定义注册表不能代替正式入口的校验。
+历史场景通过版本化验收适配器读取旧快照。`verifyPresetV1` 校验快照的技能、升格、光锥与贡献来源。通用装配使用可复用的角色定义表和规范输入。运行实例身份在本次装配中绑定。现代验收预设可以把历史配置投影到通用输入，旧版 Replay 使用其原适配器。[会话与 Replay](../architecture.md#会话与-replay)
 
 ## Schema 3 有效输入身份
 
@@ -177,10 +177,6 @@ definition.version 标识规则和数据来源。导出时 version 字符串追�
 ## Profile 可观察边界
 Profile 的合并操作需要同时保持观察者能读取的中间状态、事件次序、来源、触发次数和决策集合。每个需要重新判断的阶段使用最新已提交视图。配置中的多次命中可共享一次攻击，各 Hit 分别计算伤害与命中回能。单纯的属性变化不创建攻击身份。oncePerAttack 只在已有攻击上下文内按声明键去重。参见[语义审计准则](../investigations/profile-semantic-audit/audit-criteria.md)。
 
-## Phase 1 维护者裁定（取代 Phase 0 待决假设）
+## 维护者裁定
 
-- Q1 已确认。MVP 只判定指定单节点完整通关，按节点规则处理失败条件与时间预算，报告实际轮次及 AV。整层、三星与最优性均不在目标内。
-- Q2 待实测。允许异叠影实例化。仅当有效效果在相同目标、互斥组发生未经验证的竞争时限制结果，保留预检及运行时诊断。
-- Q3 已确认。Phase 2 复用 HSR-Database 实测验证的敌方继承逻辑与研究结论，逐 occurrence 检查生成上下文和召唤技能额外倍率，防止漏算或重复。
-- Q4 已确认。不可分割任务完成后，阶段耗尽进入 Limbo，结算相关召唤物自毁，阶段恢复在有资格的独立插入行动中最高，之后重新核验独立追击目标。反例单列高优先级缺陷。
-- Q5 已确认。头像入列表示预约，顶部头像放大、技能动画开始表示执行。按未舍入 AV 与已知批次等规则排序，真平局保持原序，不交给玩家或求解器。召唤行动使用配置初始位置与实际提前量。
+[General Solver Transition 决策记录](../roadmap/general-solver-transition/decisions.md)保留各阶段裁定与取代关系。[机制索引](../mechanics.md)列出现行规则和未决证据。关卡终局及调用方中止见[节点结果](../architecture.md#节点结果)。

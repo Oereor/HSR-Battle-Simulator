@@ -1,57 +1,56 @@
 # 模拟器架构
 
-## 战斗运行时
+Headless 库拥有战斗定义和运行时契约。应用将玩家队伍、关卡、开场和种子传入装配入口。运行时在每个会话独立维护状态、行动顺序和合法输入。[公开入口与类型](../src/index.ts) · [本地运行](development.md)
 
-CLI、Inspector 和外部策略使用同一 Headless Runtime。BattleState 在一次提交中更新实体、Modifier、属性面板和自然时间轴。时间轴模块管理未来自然行动、AG 与 AV、拉推批次和精确平局。Runtime 管理执行栈、请求、输入边界及因果记录，并从同一调度器生成行动序列。Inspector 用行动投影和检查点组织历史，可同时检查历史并控制实时战斗。 [运行时契约](design/battle-runtime.md) · [行动序列](design/action-order.md)
+## 依赖与模块职责
 
-`BattleDefinition.enemyCapacity` 可为场景声明敌方阵型容量。阵型层计算在场名额与相邻关系，Profile 按空间生成召唤效果。BattleState 在初始化和原子提交时校验容量。Inspector 使用同一阵型占位规则显示实时或历史检查点中的单位，行动槽位取自运行时投影。
-
-## 战斗网页
-
-根路径和 `#battle` 由 [main.ts](../src/app/main.ts) 懒加载战斗模块。`#damage` 继续使用独立的 DOM 计算器。两个视图各挂载一次，切换时只改变可见性。[mountBattleInspector](../src/app/battle.ts) 接收单个 BattleDefinition 或注册表、场景工厂与可选初始场景。Svelte 5 负责局部更新，Vite 编译组件。Headless 从独立的 tsconfig 构建，公共入口不会导入网页、Svelte 或图片索引。
-
-| 模块 | 数据和职责 |
+| 范围 | 职责 |
 | --- | --- |
-| [OpeningController](../src/app/opening.svelte.ts) | 默认网页入口只创建配置草稿。通过注册表读取能力，开始时校验配置并创建战斗会话。返回时从生效定义复制草稿并释放会话。[配置契约及验收](investigations/opening/report.md) |
-| [BattleController](../src/app/controller.svelte.ts) | 每个战斗会话持有一个 Runtime。单步、推进、提交和终结技入队统一刷新实时快照。重新开战和回放导入在新实例通过校验后才替换当前会话 |
-| [Timeline](../src/app/Timeline.svelte) 与 [Field](../src/app/Field.svelte) | 从展示快照读取 actionOrder 和阵型。轮次剩余 AV 来自 Timeline 精确时钟。按召唤者关联忆灵，同时保留不占阵型槽的忆灵检查入口 |
-| [Controls](../src/app/Controls.svelte) | 只读 live 的窗口和战技点。窗口选项和 ultimateOptions 决定可操作项。提交使用窗口和选项原 ID，连发的结束选项不需要对应单位 |
-| [Inspector](../src/app/Inspector.svelte) | 用实例 ID 和当前检查点读取 inspectEntity。每个展示快照独立缓存检查结果。白值、蓝字和有效值分别格式化，面板不反推战斗计算 |
-| [研究工具](../src/app/research/Research.svelte) | 按需读取 actionHistory 和 history。选择完整行动保留该行动的后续回调，显式检查点截断到对应节点。实测锚点独立保存，交换包内的 battle 仍经 Runtime 严格重放 |
+| `src/stat`、`src/damage` | 属性贡献及转换、一次伤害与击破的计算。CLI 与网页计算器使用同一计算函数。 |
+| 战斗核心 | `BattleState` 提交实体、Modifier、属性、阵型与时间轴变化。`BattleRuntime` 管理执行栈、请求、合法输入与结算，输出事实、行动投影和检查点。 |
+| Profile | 用共享的行为契约描述角色、敌人、装备或关卡环境能力。工厂接收该次实例的有效参数，用只读视图和既有请求、效果表达机制。 |
+| 玩家解析与场景装配 | 解析规范配置，选择角色、技能、装备与敌方行为，绑定队伍、波次和环境，生成 `BattleDefinition`。 |
+| 应用和兼容适配器 | 创建、运行、观测或重放会话。通用装配与版本化历史预设分别拥有入口。 |
+| 工具、测试与证据 | 生成和验证版本化产物，并回归当前的工程与机制契约。私人输入与历史研究由独立流程保管。 |
 
-控制器用 `$state.raw` 存放快照，以替换对象触发更新。展示快照由 `checkpoint?.snapshot ?? live` 决定，行动序列、单位、状态与检查详情共享这一视图。查看历史期间战场不提供目标或终结技提交入口。独立操作区可继续推进实时战斗。召唤代次按实例区分，同名单位的位置编号只帮助辨认。
+战斗核心读取行为契约与运行时数据。Profile 无需访问应用、研究样本或具体玩家配装。公开 Headless 入口独立于 Web 和图像目录。[运行时](design/battle-runtime.md) · [Profile 开发](profile-development.md) · [静态依赖检查](development.md#验收命令)
 
-### 展示数据与更新
+## 玩家配置与装备组合
 
-- [站点文案](../src/app/messages.ts)提供键及占位符类型检查。未知键回显键名，缺失参数保留占位符。研究工具和状态替代说明各自集中维护，单次计算器保留已有表单文案。
-- [游戏文本](../src/app/catalog.ts)按 Profile、技能键和稳定效果键查找生成目录。检查投影可附带白值比例、来源限定参数和明确的不可解除标记。参数取自对应版本视图，状态可见性、计时、分类和实际贡献仍由 Runtime 提供。模板只输出转义文本。
-- [图像解析](../src/app/art.ts)使用稳定的资源 ID。[Art](../src/app/Art.svelte)负责加载失败时的替代图。常规构建只读取已提交的精简目录。上游更新顺序及授权见[资源清单](investigations/game-inspired-ui/assets.md)和[状态覆盖核对](investigations/game-inspired-ui/catalog.md)。
-- [当前功能回放验证](../scenarios/functional.mjs)比较同版本重新导入后的 Replay、Trace、完整检查点和终态，并检查历史读取保持实时状态。历史迁移摘要由原规则下的[研究脚本](../scripts/check-ui-replays.mjs)核对。
+`importLocal` 从已解码的本地 Enka JSON 提取队伍养成字段，分别报告每条记录的状态。`NormalizedCharacterBuild` 保存形态、等级、晋阶、星魂、行迹、光锥和遗器原始输入。`resolveCharacter` 按版本化数据重算有效技能等级与属性。`instantiateCharacter` 为指定槽位生成成员定义和 Profile，队伍装配检验成员、配置键与槽位的唯一性。
+
+光锥和套装效果由独立注册表按资格、叠影、件数及实际穿戴组合。属性来源随效果和实例记录，动态效果只在作用条件满足时进入计算。调用方通过 Result 和诊断区分输入非法、机制未支持和部分支持。查看有效参数与获得完整的战斗支持是两个不同的检查结果。[玩家输入类型](../src/battle/build-contract.ts) · [组合实现](../src/battle/composition.ts) · [角色装配边界](roadmap/general-solver-transition/phase-one.md)
+
+## 敌方、出现实例和关卡
+
+敌方静态目录提供模板、变体、技能参数及其来源。Stage 的敌方出现实例（Enemy Occurrence）描述当场的波次、站位、数值上下文、召唤因果和实体关联。敌方注册表用工厂绑定当局唯一的实体和 Profile。共享 HP、行动跟随和随主清理各自保有独立关系，生命周期由 Runtime 调度。
+
+Stage Catalog 通过 StageID 或模式、赛期、层与节点的完整键定位关卡。Stage 组合波次、阵型容量、活动默认值和环境效果。玩家队伍从另一份输入独立提供。环境与队伍需要共享宿主时，装配层合并能力，例如同一场地中的阿哈参演和环境效果。缺失必需机制的关卡报告对应诊断，研究预设可以在已支持范围内设置停止位置。[Stage Catalog](../src/battle/stage-catalog.ts) · [敌方实例化](../src/battle/enemy-registry.ts) · [组合设计](roadmap/general-solver-transition/design/enemy-stage-composition.md)
+
+## 会话与 Replay
+
+`assemble` 接收 1–4 名规范化队员的槽位、Stage、开场、均衡和种子，以及可选执行预算。装配阶段检查支持度、生成定义并创建独立的 Runtime。调用方通过 `step` 或 `advance` 取得快照，通过当前窗口提交选择或预约终结技。检查点和行动摘要可用于只读检查。
+
+Schema 3 Replay 记录规则版本、种子、输入位置、操作和终点等身份信息。现代验收预设由 [验收适配器](../src/battle/acceptance/presets.ts) 投影为规范输入，调用通用装配。已存的预设 Replay 由 [旧版适配器](../src/battle/acceptance/legacy-scene.ts) 的 `definitionForReplay` 选择兼容定义，交给 `BattleRuntime.replay` 对照有效输入指纹和规则严格重建。历史研究停止位置保存在预设内。遇到版本差异，保留原件并使用对应规则版本验证。
+
+Web 由 [主入口](../src/app/main.ts) 装载。开战配置从预设注册表取得，当前会话由 [BattleController](../src/app/controller.svelte.ts) 操作同一运行时。检查区从行动投影和检查点读取历史，独立操作区依据实时输入窗口工作。导入 Replay 先在新实例中验证，通过后替换现有会话。未来 Solver 通过 Headless 的合法输入和节点结果接入；通用网页会话和新版 Replay 由后续阶段处理。
+
+### 节点结果
+
+| 状态 | 含义 |
+| --- | --- |
+| `pending` | 节点继续推进或等待合法输入 |
+| `won` | 当前节点全部波次敌人消灭，阶段及清波义务结算完成 |
+| `lost` | 完成清波前参战队伍全员阵亡 |
+| `stopped` | 研究停止、达到用户 AV 预算或引擎 tick 预算，以及由调用方报告的取消或外部中止 |
+| `unsupported` | 缺失确定目标或可靠执行所需的机制 |
+
+普通 MoC 与 Tierce 共用胜利条件。轮次索引与累计 AV 作为统计。调用方停止推进后可以用 `nodeResult('cancelled')` 或 `nodeResult('external')` 报告中止。这个调用读取结果，不会修改战斗状态或覆写已结算的终点。机制裁定和实机证据见[机制索引](mechanics.md)。
+
+## 数据版本
+
+生成器读取锁定的 TurnBasedGameData 与 HSR-Database 产物。玩家清单记录补丁版本及技能、属性等派生表来源，关卡清单记录上游提交、DB 提交、已生成数据的摘要和 Occurrence 的来源。敌方继承采用 DB 已验证的上下文，召唤技能的额外倍率独立应用。常规运行读取已提交产物。维护者根据锁定来源完整再生，并对照版本、输入指纹及测试差分。[数据维护](development.md#数据再生) · [版本基线](roadmap/general-solver-transition/baseline.md)
 
 ## 单次伤害计算
 
-`src/index.ts` 是公共入口。核心使用纯 TypeScript 计算一次命中，按固定顺序返回各乘区和最终理论伤害。CLI 在 Node.js 中读写 JSON，Vite 页面负责表单、单位转换、实测对比和记录交换。两者均调用同一公共入口。Headless 构建只编译公共入口、核心与 CLI，可独立于网页使用。
-
-### 请求
-
-| 字段 | 含义 |
-| --- | --- |
-| `kind` | `skill` 普通技能、`additional` 常规附加、`dot` 非击破持续伤害 |
-| `base` | `components` 模式接收有效属性参照、基础倍率、每分量的倍率加算及固定加算。仅固定加算时显式传入空参照列表。 `evaluated` 模式传入已算好的非负基础伤害 |
-| `critical` | `normal` 或 `special` 均接收 `didCrit`、`critDamage` 和可选 `critRate`。 `disabled` 仅需 `mode` |
-| `original`、`boosts`、`vulnerabilities`、`reductions` | 已筛选的原伤害、增伤、易伤、独立免伤修正列表 |
-| `effectiveWeaken` | 已确定生效的虚弱比例。无虚弱时填 `0` |
-| `attackerLevel` | 攻击者实际等级，正整数 |
-| `defense` | 目标基础 DEF，以及可选的固定修正、防御提高、减防和无视防御列表 |
-| `resistance` | 目标对当前伤害属性的基础抗性，以及可选的抗性提高、降低和穿透列表 |
-| `toughness` | `unbroken` 有韧性免伤且未击破，`broken` 已击破，`none` 无韧性免伤 |
-
-修正列表成员采用 `{ value, name? }`，省略列表等同于空列表。有效参照值由调用方计算，目标基础 DEF 直接填写。可显式调用 `ordinaryEnemyBaseDefense(level)` 求普通敌人基础 DEF。只有这个辅助函数使用 100 级上限。录入有效属性与条件修正时，参见[游戏内伤害验证](game-verification.md)中的输入核对流程。
-
-输入校验拒绝非有限数值、缺失必填字段、未知字段、冲突模式及数值溢出。基础伤害的固定加算可为负，参照值、基础倍率、倍率加算和最终基础伤害须非负。固定 DEF、基础抗性和暴击率支持带符号数值。虚弱和单个免伤效果的比例在 0 至 1 之间，增伤、易伤、暴伤以及按提高、降低或穿透分类的修正量须非负。超过 100% 的减防、无视防御和抗性修正仍按公式叠加。该校验范围是当前公共接口约定。
-
-### 结果
-
-`DamageResult` 包含基础分量与累计值，以及原伤害、暴击、增伤、虚弱、防御、抗性、易伤和免伤的系数。暴击区返回普通系数、持续伤害系数、实际选用项和可选暴击率对应的判定概率。防御和抗性返回截断前后的数值。免伤返回普通免伤原始乘积、韧性系数、合并前后系数和下限状态。
-
-最终乘法顺序依次为基础伤害、原伤害、选用的暴击区、增伤、虚弱、防御、抗性、易伤、合并免伤。所有计算使用 JavaScript Number。只有规格定义的边界规则会改变乘区原始值，结果保留浮点精度。调用方可用相同请求重放计算。
+`calculateDamage` 接收 `DamageRequest`，返回各伤害分量、乘区及最终理论伤害。CLI 读写 JSON，网页负责表单转换和实测对比。百分比在 Headless 输入中使用小数。其它边界、计算顺序及各类伤害公式见[伤害计算规格](design/damage-calculation.md)，实测录入见[游戏内验证](game-verification.md)。
