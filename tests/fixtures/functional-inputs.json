@@ -40,7 +40,7 @@
     "skill",
     "silver-wolf-lv999",
     "skill",
-    "celestial/0/0",
+    "celestial/1/0",
     [
       "sparxie",
       "ultimate"
@@ -56,11 +56,13 @@
     "enhancedBasic",
     "enhancedBasic",
     "enhancedBasic",
+    "enhancedBasic",
     "skill",
     "pam-king",
     "pam-king",
     "enhancedBasic",
     "enhancedBasic",
+    "skill",
     "skill",
     "silver-wolf-lv999",
     [
@@ -79,20 +81,10 @@
       "ultimate"
     ],
     "continue",
-    "pam-king",
     "silver-wolf-lv999",
-    "pam-king",
-    "enhancedBasic",
-    "pam-king",
-    "enhancedBasic",
-    [
-      "pearl",
-      "ultimate"
-    ],
     "continue",
-    "silver-wolf-lv999",
-    "enhancedBasic",
-    "enhancedBasic",
+    "pam-king",
+    "continue",
     "enhancedBasic"
   ],
   "archer-moc": [
