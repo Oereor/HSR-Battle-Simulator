@@ -430,7 +430,7 @@ test('remembrance-black-echo-moc · manual random, read-only history and replay 
   await page.getByLabel('场景',{exact:true}).selectOption('acheron-moc');
   await click('开始战斗');
   await page.locator('[data-tab=replay]').click();
-  for (const saved of [replay, JSON.parse(readFileSync('scenarios/' + id + '/functional.json','utf8'))]) {
+  for (const saved of [replay, JSON.parse(readFileSync('scenarios/' + id + '/functional-stable-av-1.json','utf8'))]) {
     const box = page.getByLabel('回放 JSON');
     if (!await box.isVisible()) await page.locator('[data-tab=replay]').click();
     await box.fill(JSON.stringify(saved));

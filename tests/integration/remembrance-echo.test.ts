@@ -44,7 +44,7 @@ it('isolates concurrent runtimes and rejects stale windows and foreign identitie
 });
 
 it('restores the committed functional route through resummons, conquest and shared boss phases', () => {
-  const replay = JSON.parse(readFileSync('scenarios/' + id + '/functional.json', 'utf8'));
+  const replay = JSON.parse(readFileSync('scenarios/' + id + '/functional-stable-av-1.json', 'utf8'));
   const battle = BattleRuntime.replay(scene(id), replay);
   expect(battle.snapshot()).toMatchObject({ status: 'victory', wave: 2 });
   const units = battle.snapshot().entities;
