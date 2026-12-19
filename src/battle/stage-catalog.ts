@@ -76,11 +76,6 @@ const byId = new Map(sources.map(source => [source.stageId, source]));
 const enemyData = new Map((manifest.enemies as unknown as readonly EnemyCatalogData[]).map(entry => [entry.monsterId, entry]));
 const dataVersion = inputFingerprint(manifest);
 
-const goal = (stage: StageSource): NodeObjective => {
-  if (stage.mode === 'moc-tierce') return { kind: 'unsupported', reason: 'Tierce 单节点目标仍待裁定' };
-  return { kind: 'complete-waves', waves: stage.waves.length, timeLimit: { kind: 'none' } };
-};
-
 function keyOf(stage: StageKey): StageKey {
   const { mode, season, floor, node, stageId } = stage;
   return { mode, season, floor, node, stageId };
@@ -94,11 +89,10 @@ function lookup(stage: StageSelection): Result<StageProfile> {
     return { ok: false, diagnostics: [diagnostic({ key: 'stage', version: manifest.gameVersion },
       'invalid', 'UNKNOWN_STAGE', 'stage', String(id), '该版本目录中找不到对应关卡')] };
   }
-  const objective = goal(source);
+  const objective: NodeObjective = { kind: 'complete-waves', waves: source.waves.length, timeLimit: { kind: 'none' } };
   const key = { key: String(source.stageId), version: manifest.gameVersion };
-  const diagnostics = objective.kind === 'unsupported'
-    ? [diagnostic(key, 'unsupported', 'STAGE_OBJECTIVE', 'stage.objective', source.stageId, objective.reason)] : [];
-  if (source.stageId === 30126122) diagnostics.unshift(diagnostic(key, 'partial', 'STAGE_MECHANISM',
+  const diagnostics: SupportDiagnostic[] = [];
+  if (source.stageId === 30126122) diagnostics.push(diagnostic(key, 'partial', 'STAGE_MECHANISM',
     'stage.waves[1]', 5034010, '亚婆离第二阶段入场后的完整机制尚未实现'));
   return { ok: true, diagnostics, value: structuredClone({ ...source, objective, diagnostics }) };
 }

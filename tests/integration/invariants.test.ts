@@ -21,7 +21,7 @@ for (const { id } of battleScenarios) {
     const s = battle.advance();
     checkSnapshot(s);
     expect(s.status).toBe(id === 'archer-moc' ? 'waveCleared' : id === 'remembrance-moc' ? 'scenarioCompleted' : 'victory');
-    if (['break-moc', 'acheron-moc', 'remembrance-black-echo-moc'].includes(id)) {
+    if (['break-moc', 'acheron-moc', 'elation-moc', 'remembrance-black-echo-moc'].includes(id)) {
       expect(battle.nodeResult()).toMatchObject({ status: 'won', wavesCleared: 2, cycle: s.cycle, actionValue: s.av });
     } else expect(battle.nodeResult().status).not.toBe('won');
     checkTrace(battle.history());

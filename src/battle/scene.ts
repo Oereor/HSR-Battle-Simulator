@@ -310,7 +310,7 @@ export function createScenarioDefinition(id: string, {
   if (typeof enemySteering !== 'boolean') throw new Error('敌方控制选项必须为布尔值');
   const entry = registration(id);
   const definition = entry.build(opening);
-  const reported: BattleDefinition = entry.stageId === 30127121 || entry.stageId === 30127122
+  const reported: BattleDefinition = entry.stageId !== 30126122
     ? { ...definition, reportedNodeObjective: { kind: 'complete-waves', waves: 2, timeLimit: { kind: 'none' } } }
     : definition;
   return enemySteering ? { ...reported, enemySteering, version: `${reported.version}:enemy-steer-1` } : reported;

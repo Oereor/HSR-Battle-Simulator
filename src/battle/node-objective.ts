@@ -16,10 +16,13 @@ export interface NodeProgress {
   readonly actionValue: number;
 }
 
+/** Interruption reported by a caller that has stopped driving the runtime. */
+export type NodeInterruption = 'cancelled' | 'external';
+
 export type NodeResult = NodeProgress & (
   | { readonly status: 'pending' }
   | { readonly status: 'won' }
   | { readonly status: 'lost'; readonly reason: 'defeat' | 'game-time-limit' }
-  | { readonly status: 'stopped'; readonly reason: 'research' | 'action-budget' | 'execution-budget' }
+  | { readonly status: 'stopped'; readonly reason: 'research' | 'action-budget' | 'execution-budget' | NodeInterruption }
   | { readonly status: 'unsupported'; readonly reason: string; readonly diagnostic?: SupportDiagnostic }
 );

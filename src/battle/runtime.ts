@@ -14,7 +14,7 @@ import { criticalChance, resolveHit } from './hit.js';
 import { isFormationTarget } from './formation.js';
 import { inspectAttributes, projectEntityInspection } from './inspection.js';
 import type { BattleCheckpointSummary, EntityInspection } from './inspection.js';
-import type { NodeResult } from './node-objective.js';
+import type { NodeInterruption, NodeResult } from './node-objective.js';
 import { activeRequest, alive, applyEffect, BattleState, bounded, canRecoverPhase, enqueueRequest, enterPhase, entityAt, putEntity,
   consumeModifierTurn, finishRecovery, settleDefeat, updateRequest } from './state.js';
 import type { Publish, RequestRecord, State } from './state.js';
@@ -259,7 +259,7 @@ export class BattleRuntime {
     return structuredClone(this.readSnapshot());
   }
 
-  nodeResult(): NodeResult {
+  nodeResult(interruption?: NodeInterruption): NodeResult {
     const { wave, cycle, timeline } = this.store.current();
     const settled = this.status === 'victory' || this.status === 'waveCleared' ||
       (this.status === 'scenarioCompleted' && this.definition.stopAfterWave === wave);
@@ -269,6 +269,8 @@ export class BattleRuntime {
       return { ...progress, status: 'stopped', reason: this.nodeEnd };
     if (this.status === 'blocked') return { ...progress, status: 'unsupported', reason: this.diagnostic ?? '战斗未能结算',
       ...(this.supportDiagnostic ? { diagnostic: { ...this.supportDiagnostic } } : {}) };
+    if (interruption && (this.status === 'running' || this.status === 'waiting'))
+      return { ...progress, status: 'stopped', reason: interruption };
     const objective = this.definition.nodeObjective ?? this.definition.reportedNodeObjective;
     if (objective && this.status === 'defeat')
       return { ...progress, status: 'lost', reason: this.nodeEnd === 'game-time-limit' ? this.nodeEnd : 'defeat' };

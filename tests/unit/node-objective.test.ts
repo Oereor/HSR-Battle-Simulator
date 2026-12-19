@@ -119,6 +119,18 @@ describe('single node objective', () => {
     expect(battle.nodeResult()).toMatchObject({ status: 'won', actionValue: 100 });
   });
 
+  it('reports a caller interruption without writing it into a Replay or overriding a result', () => {
+    const battle = new BattleRuntime(scenario());
+    const snapshot = battle.advance();
+    const replay = battle.exportReplay();
+    expect(battle.nodeResult('cancelled')).toMatchObject({ status: 'stopped', reason: 'cancelled', actionValue: snapshot.av });
+    expect(battle.nodeResult('external')).toMatchObject({ status: 'stopped', reason: 'external' });
+    expect(battle.exportReplay()).toEqual(replay);
+    battle.submit(snapshot.window!.id, 'finish');
+    battle.advance();
+    expect(battle.nodeResult('cancelled')).toMatchObject({ status: 'won', wavesCleared: 1 });
+  });
+
   it('grants victory when the final clear and the party wipe settle together', () => {
     const simultaneous = scenario([{
       kind: 'batch', effects: [

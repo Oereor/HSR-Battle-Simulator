@@ -23,12 +23,12 @@ if (result.ok) {
 | --- | --- | --- |
 | 30127122 | 两波，黄泉与遐蝶预设共享同一个关卡定义 | 正式支持。黄泉队与遐蝶队的功能验收均清完两波 |
 | 30127121 | 两波，场地紊流、黑日弓手及黑萨姆阶段 | 正式支持。流萤队的功能验收清完两波 |
-| 30127123 | 两波，Tierce、天人裂变、帕姆王和共享阿哈 | Tierce 单节点目标仍待裁定 |
+| 30127123 | 两波，Tierce、天人裂变、帕姆王和共享阿哈 | Phase 2 时待裁定；Phase 3 已使用统一全波清除目标 |
 | 30126122 | Archer 首波研究与遐蝶第二阶段入场研究 | 亚婆离后续机制欠缺，两个预设都停在正式胜利前 |
 
 **普通 MoC 单场在全部波次敌人消灭、阶段与清波义务结算完成后胜利。** 清除最终波次前，若参战队伍全员阵亡则失败。最终清波和队伍团灭在同一结算内成立时，完成清波即胜利。轮次和 AV 是结果统计，用户预算和引擎预算耗尽各自报告执行停止。
 
-清波路径见锁定的 `Config/Level/StageCommonTemplate.json#/OnStartSequece/1/TaskList/43/FailedTaskList`。Maze 的整层计数仅保留为数据证据，Tierce 的目标缺口继续按独立模式记录。[维护者裁定](decisions.md) · [验证记录](validation-log.md)
+清波路径见锁定的 `Config/Level/StageCommonTemplate.json#/OnStartSequece/1/TaskList/43/FailedTaskList`。Maze 的整层计数仅保留为数据证据。Phase 3 的裁定将 Tierce 纳入同一胜利口径。[维护者裁定](decisions.md) · [验证记录](validation-log.md)
 
 ## 数据和生命周期
 

@@ -51,5 +51,5 @@ export { assemble, acceptancePreset, assembleAcceptancePreset,
   type BattleConfiguration, type BattleSession } from './battle/assemble.js';
 export { stageCatalog, type StageCatalog, type StageKey, type StageProfile,
   type StageSelection, type EnemyCatalogData, type StageOccurrence } from './battle/stage-catalog.js';
-export type { NodeObjective, NodeResult } from './battle/node-objective.js';
+export type { NodeInterruption, NodeObjective, NodeResult } from './battle/node-objective.js';
 export { bindEnemyWave, enemyRegistry, type EnemyOccurrence, type EnemyRelations } from './battle/enemy-registry.js';

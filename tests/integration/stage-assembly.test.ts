@@ -95,8 +95,9 @@ describe('independent stage and party assembly', () => {
     const outcome = elation.runtime.advance();
     expect(outcome.status, outcome.diagnostic).not.toBe('blocked');
     expect(outcome.entities.filter(unit => unit.definition.id === 'aha')).toHaveLength(1);
-    expect(elation.runtime.nodeResult().status).toBe(outcome.status === 'defeat' ? 'lost' : 'unsupported');
-    expect(elation.stage.diagnostics[0]?.code).toBe('STAGE_OBJECTIVE');
+    expect(elation.runtime.nodeResult().status).toBe(outcome.status === 'defeat' ? 'lost' : 'pending');
+    expect(elation.stage.diagnostics).toEqual([]);
+    expect(elation.stage.objective).toEqual({ kind: 'complete-waves', waves: 2, timeLimit: { kind: 'none' } });
   });
 
   it('combines the 30149 field and performance in the research composition', () => {
@@ -128,7 +129,7 @@ describe('independent stage and party assembly', () => {
     const historical = battleScenarios.map(({ id }) => assembleAcceptancePreset(id));
     expect(historical).toHaveLength(6);
     expect(historical.every(result => result.ok)).toBe(true);
-    for (const id of ['break-moc', 'acheron-moc', 'remembrance-black-echo-moc']) {
+    for (const id of ['break-moc', 'acheron-moc', 'elation-moc', 'remembrance-black-echo-moc']) {
       expect(assembleAcceptancePreset(id)).toMatchObject({ ok: true, diagnostics: [], value: {
         definition: { nodeObjective: { kind: 'complete-waves', waves: 2, timeLimit: { kind: 'none' } } },
       } });
