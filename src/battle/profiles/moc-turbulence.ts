@@ -83,7 +83,7 @@ function sideHit(aha: MocAhaData, bounce: string, ally: boolean, points: number)
   };
 }
 
-export function mocTurbulenceProfiles(aha: MocAhaData, fixedPunchline: number): readonly EntityProfile[] {
+export function mocTurbulenceProfiles(aha: MocAhaData, fixedPunchline: number, host?: EntityProfile): readonly EntityProfile[] {
   if (!Number.isFinite(fixedPunchline) || fixedPunchline < 0) throw new Error('固定笑点必须为非负有限数');
   if (elationLevelBase(aha.level) !== aha.baseDamage) throw new Error('阿哈等级与锁定欢愉基础值不一致');
   aha = structuredClone(aha);
@@ -99,7 +99,7 @@ export function mocTurbulenceProfiles(aha: MocAhaData, fixedPunchline: number): 
       };
     });
   }
-  return [{
+  const field: EntityProfile = {
     id: ahaId, inputKey: inputFingerprint({ aha, fixedPunchline }), autoSelectSkill: true, skills: [{
       id: fallbackSkill, name: label, category: 'extra',
       plan: () => bounce(fixedPunchline, false),
@@ -111,5 +111,20 @@ export function mocTurbulenceProfiles(aha: MocAhaData, fixedPunchline: number): 
           { kind: 'fieldResource', key: punchline, amount: -balance, source: ahaId }];
       },
     }],
+  };
+  if (!host) return [field];
+  const performance = host.skills.find(skill => skill.id === 'instant');
+  if (host.id !== ahaId || !performance) throw new Error('30149 的共享宿主缺少欢愉行动');
+  return [{
+    ...host, inputKey: inputFingerprint([field.inputKey, host.inputKey]),
+    skills: [
+      ...host.skills.map(skill => ({ ...skill, insertOnly: true })),
+      { ...field.skills[0]!, insertOnly: true },
+      { ...performance, id: naturalSkill, plan(view, actor) {
+        const balance = view.fieldResources?.[punchline] ?? 0;
+        // The field and the performance use one punchline balance. The performance settles it.
+        return [...bounce(balance, true), { kind: 'compute', run: current => performance.plan(current, actor) }];
+      } },
+    ],
   }];
 }

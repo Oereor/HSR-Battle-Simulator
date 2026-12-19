@@ -18,7 +18,8 @@ export type {
 export { BattleRuntime } from './battle/runtime.js';
 export { openingCapabilities, validateOpening } from './battle/opening.js';
 export type { OpeningConfiguration, TechniqueUse, BattleInitiation, OpeningMember, TechniqueRules } from './battle/opening.js';
-export { definitionForReplay, openingPreset, scenarioTeam, waveOneOpening, battleScenarios, createScenarioDefinition, createWaveOneDefinition, waveOneProvenance } from './battle/scene.js';
+export { definitionForReplay, openingPreset, scenarioTeam, waveOneOpening, battleScenarios,
+  createScenarioDefinition, createWaveOneDefinition, waveOneProvenance } from './battle/scene.js';
 export { composeBuild, composeScenario, ProfileRegistry } from './battle/composition.js';
 export { profileRegistry } from './battle/profiles/allies.js';
 export type { CharacterDefinition, OpeningChoice, PartyMember } from './battle/composition.js';
@@ -46,3 +47,9 @@ export { actionDamageEntry } from './battle/presentation.js';
 export * from './battle/build-contract.js';
 export { importLocal, type LocalLibrary } from './battle/import-local.js';
 export * from './battle/profiles/player-catalog.js';
+export { assemble, acceptancePreset, assembleAcceptancePreset,
+  type BattleConfiguration, type BattleSession } from './battle/assemble.js';
+export { stageCatalog, type StageCatalog, type StageKey, type StageProfile,
+  type StageSelection, type EnemyCatalogData, type StageOccurrence } from './battle/stage-catalog.js';
+export type { NodeObjective, NodeResult } from './battle/node-objective.js';
+export { bindEnemyWave, enemyRegistry, type EnemyOccurrence, type EnemyRelations } from './battle/enemy-registry.js';

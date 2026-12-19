@@ -14,6 +14,7 @@ import { criticalChance, resolveHit } from './hit.js';
 import { isFormationTarget } from './formation.js';
 import { inspectAttributes, projectEntityInspection } from './inspection.js';
 import type { BattleCheckpointSummary, EntityInspection } from './inspection.js';
+import type { NodeResult } from './node-objective.js';
 import { activeRequest, alive, applyEffect, BattleState, bounded, canRecoverPhase, enqueueRequest, enterPhase, entityAt, putEntity,
   consumeModifierTurn, finishRecovery, settleDefeat, updateRequest } from './state.js';
 import type { Publish, RequestRecord, State } from './state.js';
@@ -208,13 +209,17 @@ export class BattleRuntime {
   private status: BattleStatus = 'running';
   private diagnostic: string | undefined;
   private supportDiagnostic?: UnsupportedEquipmentError['diagnostic'];
+  private nodeEnd?: 'execution-budget' | 'action-budget' | 'game-time-limit';
 
   private readonly definition: BattleDefinition;
   private readonly defeatListener: Listener;
+  private readonly partyMembers: readonly string[];
 
   constructor(input: BattleDefinition, options: BattleOptions = {}) {
     const definition = ownBattleData(input);
     this.definition = definition;
+    this.partyMembers = definition.entities.filter(entity => entity.team === 'ally' && !entity.battleEvent && !entity.summoner)
+      .map(entity => entity.id);
     this.defeatListener = defeatEnergy(definition.defeatBaseEnergy);
     this.mode = options.mode ?? 'seeded';
     this.seed = options.seed ?? 1;
@@ -222,6 +227,13 @@ export class BattleRuntime {
     if (!Number.isSafeInteger(this.seed) || this.seed < 0 || this.seed > 0xffffffff ||
       !Number.isSafeInteger(this.budget) || this.budget < 1 ||
       (this.mode !== 'seeded' && this.mode !== 'observed')) throw new Error('Invalid battle execution options');
+    const { nodeObjective, nodeActionBudget } = definition;
+    if (nodeObjective?.kind === 'complete-waves' && nodeObjective.waves !== 1 + (definition.nextWaves?.length ?? 0))
+      throw new Error('单节点目标与已组装波次数不一致');
+    const validAV = (av: number) => Number.isFinite(av) && av >= 0;
+    if (nodeActionBudget !== undefined && !validAV(nodeActionBudget) ||
+        nodeObjective?.kind === 'complete-waves' && nodeObjective.timeLimit.kind === 'action-value' &&
+        !validAV(nodeObjective.timeLimit.max)) throw new Error('单节点行动值上限无效');
     this.randomState = this.seed;
     for (const profile of definition.profiles) {
       if (this.profiles.has(profile.id)) throw new Error(`Duplicate profile ${profile.id}`);
@@ -245,6 +257,25 @@ export class BattleRuntime {
 
   snapshot(): BattleSnapshot {
     return structuredClone(this.readSnapshot());
+  }
+
+  nodeResult(): NodeResult {
+    const { wave, cycle, timeline } = this.store.current();
+    const settled = this.status === 'victory' || this.status === 'waveCleared' ||
+      (this.status === 'scenarioCompleted' && this.definition.stopAfterWave === wave);
+    const progress = { wavesCleared: settled ? wave : wave - 1, cycle, actionValue: timeline.av };
+    if (this.status === 'scenarioCompleted') return { ...progress, status: 'stopped', reason: 'research' };
+    if (this.nodeEnd === 'execution-budget' || this.nodeEnd === 'action-budget')
+      return { ...progress, status: 'stopped', reason: this.nodeEnd };
+    if (this.status === 'blocked') return { ...progress, status: 'unsupported', reason: this.diagnostic ?? '战斗未能结算',
+      ...(this.supportDiagnostic ? { diagnostic: { ...this.supportDiagnostic } } : {}) };
+    const objective = this.definition.nodeObjective ?? this.definition.reportedNodeObjective;
+    if (objective && this.status === 'defeat')
+      return { ...progress, status: 'lost', reason: this.nodeEnd === 'game-time-limit' ? this.nodeEnd : 'defeat' };
+    if (!objective || objective.kind === 'unsupported')
+      return { ...progress, status: 'unsupported', reason: objective?.reason ?? '关卡缺少正式节点目标' };
+    if (settled && progress.wavesCleared === objective.waves) return { ...progress, status: 'won' };
+    return { ...progress, status: 'pending' };
   }
 
   private readSnapshot(view = this.store.view()): BattleSnapshot {
@@ -452,6 +483,15 @@ export class BattleRuntime {
   private teamContestsEncounter(team: Team): boolean {
     return [...this.store.current().entities.values()].some(entity =>
       entity.definition.team === team && isPresent(entity));
+  }
+
+  private partyContestsEncounter(): boolean {
+    if (this.definition.nodeObjective?.kind !== 'complete-waves') return this.teamContestsEncounter('ally');
+    const { entities } = this.store.current();
+    return this.partyMembers.some(id => {
+      const member = entities.get(id);
+      return member !== undefined && isPresent(member);
+    });
   }
 
   private execution(): ExecutionContext {
@@ -1656,6 +1696,18 @@ export class BattleRuntime {
       return;
     }
     const next = state.timeline.next();
+    const objective = this.definition.nodeObjective;
+    const timeLimit = objective?.kind === 'complete-waves' && objective.timeLimit.kind === 'action-value'
+      ? objective.timeLimit.max : undefined;
+    const budget = this.definition.nodeActionBudget;
+    const endsAt = Math.min(timeLimit ?? Infinity, budget ?? Infinity);
+    if (Number.isFinite(endsAt) && state.timeline.isAfterAV(next.at, endsAt)) {
+      const reason = endsAt === timeLimit ? 'game-time-limit' : 'action-budget';
+      this.commit(reason, (draft) => draft.timeline.moveToAV(endsAt));
+      this.nodeEnd = reason;
+      this.terminal(reason === 'game-time-limit' ? 'defeat' : 'blocked', { reason });
+      return;
+    }
     if (next.cycle) {
       this.commit('cycle', (draft, publish) => {
         draft.timeline.startCycle();
@@ -1780,7 +1832,7 @@ export class BattleRuntime {
       return true;
     }
     if (this.request({ kind: 'waveEnd' })) return true;
-    const hasNext = !!this.definition.nextWaves?.[state.wave - 1];
+    const hasNext = state.wave !== this.definition.stopAfterWave && !!this.definition.nextWaves?.[state.wave - 1];
     const stale = state.requests.find(entry => entry.stage === 'queued' &&
       (typeof entry.phase === 'object' || entry.request.acrossWave === 'cancel' ||
        (!hasNext && (entry.request.acrossWave === 'retain' || entry.kind === 'ultimate' || entry.kind === 'followUp'))));
@@ -1793,11 +1845,18 @@ export class BattleRuntime {
     const state = this.store.current();
     const wave = state.wave;
     const next = this.definition.nextWaves?.[wave - 1];
-    if (!next || this.teamContestsEncounter('enemy')) return false;
+    const studyStop = wave === this.definition.stopAfterWave;
+    if ((!next && !studyStop) || this.teamContestsEncounter('enemy') ||
+        this.definition.nodeObjective !== undefined && !this.partyContestsEncounter()) return false;
     const action = `system:wave:${wave + 1}`;
     const context: ExecutionContext = { action, actionKind: 'system' };
     this.record('waveCleared', `第 ${wave} 波清除`, 'battle', { wave }, { action: `system:waveCleared:${wave}`, actionKind: 'system' });
     this.saveCheckpoint('wave', `system:waveCleared:${wave}`);
+    if (studyStop) {
+      this.terminal('scenarioCompleted', { wave });
+      return true;
+    }
+    if (!next) return false;
     this.commit('waveTransition', (draft, publish) => {
       for (const { definition, departed } of draft.entities.values()) {
         if (definition.team === 'enemy' && !departed) {
@@ -1828,7 +1887,10 @@ export class BattleRuntime {
   private advanceOne(): void {
     if (this.status !== 'running') return;
     try {
-      if (++this.tick > this.budget) throw new Error(`超出战斗执行预算 ${this.budget}`);
+      if (++this.tick > this.budget) {
+        this.nodeEnd = 'execution-budget';
+        throw new Error(`超出战斗执行预算 ${this.budget}`);
+      }
       if (this.notify()) return;
       if (this.checkpointDue) {
         const { boundary, action } = this.checkpointDue;
@@ -1866,10 +1928,15 @@ export class BattleRuntime {
           this.timeline();
           return;
         }
-        if (!this.teamContestsEncounter('enemy')) {
-          const wave = this.store.current().wave;
-          this.terminal(this.definition.nextWaves ? 'victory' : 'waveCleared', { wave });
-        } else if (!this.teamContestsEncounter('ally')) this.terminal('defeat');
+        const { wave } = this.store.current();
+        const objective = this.definition.nodeObjective;
+        const moreWaves = !!this.definition.nextWaves?.[wave - 1];
+        const partyPresent = this.partyContestsEncounter();
+        if (!this.teamContestsEncounter('enemy') && (!objective || !moreWaves &&
+            (objective.kind === 'complete-waves' || partyPresent))) {
+          this.terminal(objective?.kind === 'complete-waves' || !objective && this.definition.nextWaves
+            ? 'victory' : 'waveCleared', { wave });
+        } else if (!partyPresent) this.terminal('defeat');
         else this.timeline();
       }
     } catch (error) {

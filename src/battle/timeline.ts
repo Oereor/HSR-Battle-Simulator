@@ -76,6 +76,10 @@ export class Timeline {
 
   get cycleRemainingAV(): number { return asNumber(subtract(this.cycleAt, this.clock)); }
 
+  isAfterAV(at: Fraction, av: number): boolean { return compare(at, decimal(av)) > 0; }
+
+  moveToAV(av: number): void { this.move(decimal(av)); }
+
   private remaining({ due, speed }: Slot): Fraction {
     return multiply(subtract(due, this.clock), speed);
   }

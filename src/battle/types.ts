@@ -56,6 +56,11 @@ export interface EntityDefinition {
   /** Natural action gauge on wave change. Retained actors reset unless explicitly preserved. */
   readonly waveProgress?: 'reset' | 'preserve';
   readonly naturalActionResource?: string;
+  readonly enemyOccurrence?: string;
+  /** Causal provenance, including summons that survive their source. */
+  readonly summonSource?: string;
+  readonly summonGeneration?: number;
+  /** The entity whose final death immediately cleans up this dependent. */
   readonly summoner?: string;
   readonly initialAgRatio?: number;
 }
@@ -563,6 +568,12 @@ export interface BattleDefinition {
   readonly enemySteering?: boolean;
   readonly enemyCapacity?: number;
   readonly nextWaves?: readonly BattleWave[];
+  readonly nodeObjective?: import('./node-objective.js').NodeObjective;
+  /** Outcome reporting for a versioned Replay adapter with fixed execution semantics. */
+  readonly reportedNodeObjective?: import('./node-objective.js').NodeObjective;
+  /** Caller-imposed limit on cumulative AV. Actions at this AV may settle. */
+  readonly nodeActionBudget?: number;
+  readonly stopAfterWave?: number;
   readonly stopAfterPhase?: { readonly wave: number; readonly entity: string; readonly phase: number };
   readonly fieldListeners?: readonly Listener[];
 }

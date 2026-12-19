@@ -1,13 +1,13 @@
 import { effectProbability } from '../break.js';
 import { energyGain } from '../energy.js';
-import { formationNeighbors, formationTargets } from '../formation.js';
+import { formationNeighbors, formationOccupants, formationTargets } from '../formation.js';
 import { isLiving } from '../lifecycle.js';
 import type { EnemyData } from '../scene-types.js';
-import type { BattleView, Effect, EntityProfile, Hit, Listener, Skill, Step } from '../types.js';
+import type { BattleView, Effect, EntityDefinition, EntityProfile, Hit, Listener, Skill, Step } from '../types.js';
 import { armorBehavior } from './acheron-wave.js';
 import { aggroTargets } from './aggro.js';
 import { buff, counter, duration, entity, findModifier, modifierId, options, param } from './queries.js';
-import { enemyDefinition, repeatEnemyAction } from './enemies.js';
+import { enemyDefinition, nextSummonGeneration, repeatEnemyAction, type BoundEnemyData } from './enemies.js';
 
 const link = 'conquest-link';
 const blood = 'black-blood';
@@ -26,6 +26,12 @@ export function hearseWave(enemies: readonly EnemyData[], summons: readonly Enem
   const soul = summons.find(s => s.monsterId === 4012060);
   if (!main || main.monsterId !== 4014020 || main.phases?.length !== 2 || !titan || !soul)
     throw new Error('天谴之矛关联配置不完整');
+  return hearseEncounter(main, titan, soul, 3, 3, main.id, { entity: main.id, interval: 2 });
+}
+
+export function hearseEncounter(main: BoundEnemyData, titan: EnemyData, soul: EnemyData, slot: number,
+  proxySlot: number, hpOwner: string, actionFollower: NonNullable<EntityDefinition['actionFollower']>) {
+  if (main.phases?.length !== 2) throw new Error('天谴之矛缺少阶段血量');
   const boss = main.id;
   const warrior = titan.id;
   const part = row(soul, 1);
@@ -42,11 +48,16 @@ export function hearseWave(enemies: readonly EnemyData[], summons: readonly Enem
   }
   function bind(v: BattleView): Step[] {
     const team = formationTargets(v.entities, 'ally', 'leftToRight').filter(e => !e.definition.summoner);
-    const hp = soul!.hp * (phase(v) === 2 ? param(part, 4) : 1);
+    const hp = soul.hp * (phase(v) === 2 ? param(part, 4) : 1);
+    const occupied = new Set(formationOccupants(v.entities, 'enemy').filter(e => e.definition.summoner !== boss)
+      .map(e => e.definition.slot));
+    const slots = main.occurrenceId === undefined ? [1, 2, 4, 5] :
+      Array.from({ length: v.enemyCapacity ?? 5 }, (_, i) => i + 1).filter(n => !occupied.has(n));
+    if (slots.length < team.length) return [{ kind: 'unsupported', reason: '征服关联需要足够的敌方站位' }];
+    const generation = nextSummonGeneration(v, soul, boss);
     return [...clear(v), ...team.flatMap(({ definition: d }, i): Step[] => {
-      const id = soul!.id + '/' + v.revision + '/' + i;
-      const slot = [1, 2, 4, 5][i]!;
-      const def = enemyDefinition({ ...soul!, hp }, slot, id, boss);
+      const id = soul.id + '/' + v.revision + '/' + i;
+      const def = enemyDefinition({ ...soul, hp }, slots[i]!, id, boss, generation);
       return [{ kind: 'spawn', entity: { ...def, natural: false } },
       buff(v, id, link, '征服或被征服', d.id, [], { dispellable: false }),
       cap(v, id, d.id, 1)];
@@ -85,7 +96,8 @@ export function hearseWave(enemies: readonly EnemyData[], summons: readonly Enem
   };
 
   const purge = (v: BattleView, keys: string[]): Effect[] => v.modifiers
-    .filter(m => keys.includes(m.key)).map(m => ({ kind: 'removeModifier', id: m.id, reason: 'resolved' }));
+    .filter(m => keys.includes(m.key) && (!main.occurrenceId || m.source === warrior ||
+      entity(v, m.source)?.definition.summoner === boss)).map(m => ({ kind: 'removeModifier', id: m.id, reason: 'resolved' }));
   const confine = (target: string, chance: number, delay: number): Step => ({
     kind: 'chance', label: '禁锢 · ' + target,
     probability(v) {
@@ -261,9 +273,9 @@ export function hearseWave(enemies: readonly EnemyData[], summons: readonly Enem
   };
   return {
     entities: [
-      { ...enemyDefinition(main, 3), natural: false, selectable: false, occupiesFormation: false,
+      { ...enemyDefinition(main, slot), natural: false, selectable: false, occupiesFormation: false,
         phaseHp: main.phases.slice(1).map(p => p.hp) },
-      { ...enemyDefinition(titan, 3), hpOwner: boss, phaseEntryAgRatio: 0, actionFollower: { entity: boss, interval: 2 } },
+      { ...enemyDefinition(titan, proxySlot), hpOwner, phaseEntryAgRatio: 0, actionFollower },
     ],
     profiles: [controller, fighter, spirit], opening: [] as Step[],
   };

@@ -42,10 +42,25 @@ function seed(value: number, white = false): StatSeed {
     : { mode: 'split', convertible: value, converted: 0 };
 }
 
-export function enemyDefinition(data: EnemyData, slot: number, id = data.id, summoner?: string): EntityDefinition {
+export interface BoundEnemyData extends EnemyData {
+  readonly occurrenceId?: string;
+  readonly profileId?: string;
+}
+
+export const enemyProfileId = (data: BoundEnemyData) => data.profileId ?? data.id;
+
+export function nextSummonGeneration(view: BattleView, data: BoundEnemyData, source: string): number {
+  if (data.occurrenceId === undefined) return 1;
+  const profile = enemyProfileId(data);
+  return view.entities.reduce((latest, { definition }) => definition.summonSource === source && definition.profile === profile
+    ? Math.max(latest, definition.summonGeneration ?? 0) : latest, 0) + 1;
+}
+
+export function enemyDefinition(data: BoundEnemyData, slot: number, id = data.id, summoner?: string,
+  generation?: number, summonSource = summoner): EntityDefinition {
   return {
-    id, name: data.name, profile: data.id, team: 'enemy', slot, level: data.level,
-    initialAgRatio: data.initialAgRatio ?? (data.monsterId === 402301001 ? 0.5 : 1),
+    id, name: data.name, profile: enemyProfileId(data), team: 'enemy', slot, level: data.level,
+    initialAgRatio: data.initialAgRatio ?? (data.occurrenceId === undefined && data.monsterId === 402301001 ? 0.5 : 1),
     toughness: data.toughness, weaknesses: data.weaknesses, resistances: data.resistances,
     elite: data.rank === 'Elite' || data.rank === 'LittleBoss' || data.rank === 'BigBoss',
     stats: {
@@ -54,6 +69,9 @@ export function enemyDefinition(data: EnemyData, slot: number, id = data.id, sum
       effect_res: seed(data.effectRes), sp_rate: seed(0),
     },
     ...(summoner === undefined ? {} : { summoner }),
+    ...(data.occurrenceId === undefined ? {} : { enemyOccurrence: data.occurrenceId,
+      ...(summonSource === undefined ? {} : { summonSource }),
+      ...(generation === undefined ? {} : { summonGeneration: generation }) }),
   };
 }
 
@@ -174,38 +192,40 @@ function lockTarget(view: BattleView, actor: string, target: string, label: stri
   } };
 }
 
-function lockChoice(actor: string, label: string, mark: string, remaining: number, selected: readonly string[] = []): readonly Step[] {
+function lockChoice(actor: string, label: string, mark: string, remaining: number,
+  selected: readonly string[] = [], source?: string): readonly Step[] {
   if (remaining === 0) return [];
   return [{
     kind: 'compute',
     run: (view) => {
       const remainingUnits = living(view, 'ally').filter(({ definition }) => !selected.includes(definition.id));
       if (!remainingUnits.length) return [];
-      const marked = remainingUnits.filter(({ definition }) => status(view, definition.id, mark));
+      const marked = remainingUnits.filter(({ definition }) => status(view, definition.id, mark, source));
       const candidates = marked.length ? marked : remainingUnits;
       return [{
         kind: 'choose', label, input: 'random', options: () => candidates.map(option),
         select: (id, latest) => [
-          lockTarget(latest, actor, id, label), ...lockChoice(actor, label, mark, remaining - 1, [...selected, id]),
+          lockTarget(latest, actor, id, label), ...lockChoice(actor, label, mark, remaining - 1, [...selected, id], source),
         ],
       }];
     },
   }];
 }
 
-function lockSkill(data: SkillData, mark: string, count: number): Skill {
+function lockSkill(data: SkillData, mark: string, count: number, source?: string): Skill {
   const label = data.name ?? String(data.id);
   return {
     id: String(data.id), name: label, category: 'skill',
     plan: (view, actor) => [
       ...clearLocks(view, actor, '重新蓄力'),
       counter(actor, extraLocked, 1),
-      ...lockChoice(actor, label, mark, count),
+      ...lockChoice(actor, label, mark, count, [], source),
     ],
   };
 }
 
 interface MarkParameters {
+  readonly sources?: { readonly griffin?: string; readonly unicorn?: string };
   readonly drain: number;
   readonly fire: number;
   readonly mixedHp: number;
@@ -216,13 +236,17 @@ interface MarkParameters {
   readonly moon: number;
 }
 
-function markParameters(griffin: EnemyData, unicorn: EnemyData): MarkParameters {
-  const first = skillData(griffin, group.griffin * 1000 + 5);
-  const second = skillData(unicorn, group.unicorn * 1000 + 6);
+function markParameters(griffin: EnemyData | undefined, unicorn: EnemyData | undefined, isolate = false): MarkParameters {
+  const first = griffin && skillData(griffin, group.griffin * 1000 + 5);
+  const second = unicorn && skillData(unicorn, group.unicorn * 1000 + 6);
   return {
-    drain: param(first, 0), fire: param(first, 1), mixedHp: param(first, 2),
-    entangleChance: param(second, 0), entangleTurns: param(second, 1), entangleDelay: param(second, 2),
-    entangleRatio: param(second, 3), moon: param(second, 4),
+    ...(isolate ? { sources: {
+      ...(griffin ? { griffin: griffin.id } : {}), ...(unicorn ? { unicorn: unicorn.id } : {}),
+    } } : {}),
+    drain: first ? param(first, 0) : 0, fire: first ? param(first, 1) : 0, mixedHp: first ? param(first, 2) : 0,
+    entangleChance: second ? param(second, 0) : 0, entangleTurns: second ? param(second, 1) : 0,
+    entangleDelay: second ? param(second, 2) : 0, entangleRatio: second ? param(second, 3) : 0,
+    moon: second ? param(second, 4) : 0,
   };
 }
 
@@ -277,8 +301,9 @@ function entangleApplication(actor: string, target: string, rules: MarkParameter
 
 function applyBrand(view: BattleView, actor: string, target: string, key: string, rules: MarkParameters): readonly Step[] {
   if (!isAlive(view, target)) return [];
-  const first = status(view, target, key);
-  const second = status(view, target, key === fireBrand ? moonBrand : fireBrand);
+  const partner = key === fireBrand ? rules.sources?.unicorn : rules.sources?.griffin;
+  const first = status(view, target, key, rules.sources ? actor : undefined);
+  const second = !rules.sources || partner ? status(view, target, key === fireBrand ? moonBrand : fireBrand, partner) : undefined;
   if (second) {
     const holder = findEntity(view, target);
     if (!holder) return [];
@@ -314,28 +339,28 @@ function applyBrands(actor: string, targets: readonly string[], key: string, rul
   return targets.map((target) => ({ kind: 'compute', run: (view) => applyBrand(view, actor, target, key, rules) }));
 }
 
-function clearMoonBrand(): Listener {
+function clearMoonBrand(source?: string): Listener {
   return {
     kind: 'skillStarted',
     run: (event, view) => {
       if (!event.actor || event.category !== 'ultimate') return [];
-      const mark = status(view, event.actor, moonBrand);
+      const mark = status(view, event.actor, moonBrand, source);
       return mark ? [remove(mark, '施放终结技')] : [];
     },
   };
 }
 
-function clearFireBrand(): Listener {
+function clearFireBrand(source?: string): Listener {
   return {
     kind: 'entityDied',
     run: (event, view) => {
       if (!event.actor || !event.target || event.reason === 'summonerDied' ||
           findEntity(view, event.actor)?.definition.team !== 'ally' ||
           findEntity(view, event.target)?.definition.team !== 'enemy') return [];
-      const attackerMark = status(view, event.actor, fireBrand);
+      const attackerMark = status(view, event.actor, fireBrand, source);
       if (attackerMark) return [remove(attackerMark, '造成致命伤害')];
       const marked = (latest: BattleView) => living(latest, 'ally')
-        .filter(({ definition }) => status(latest, definition.id, fireBrand)).map(option);
+        .filter(({ definition }) => status(latest, definition.id, fireBrand, source)).map(option);
       if (!marked(view).length) return [];
       return [{ kind: 'enqueue', request: {
         kind: 'ability', actor: event.actor, label: '解除艾格勒印记', actorPolicy: 'present',
@@ -344,7 +369,7 @@ function clearFireBrand(): Listener {
           return [{ kind: 'choose', label: '解除艾格勒印记', input: 'random',
             options: marked,
             select: (id, current) => {
-              const mark = status(current, id, fireBrand);
+              const mark = status(current, id, fireBrand, source);
               return mark ? [remove(mark, '我方消灭敌方目标')] : [];
             },
           }];
@@ -370,7 +395,7 @@ function eagleReinforcements(view: BattleView, actor: string, data: EnemyData, s
   const prefix = `${actor}:eagle:`;
   const previous = view.entities.filter((entity) =>
     entity.definition.team === 'enemy' && entity.definition.summoner === actor &&
-    entity.definition.profile === data.id && entity.definition.id.startsWith(prefix) && isFormationOccupant(entity));
+    entity.definition.profile === enemyProfileId(data) && entity.definition.id.startsWith(prefix) && isFormationOccupant(entity));
   const releasing = new Set(previous.map(({ definition }) => definition.id));
   const capacity = availableEnemySlots(view.entities, view.enemyCapacity, releasing);
   if (capacity === 0) return [];
@@ -395,7 +420,7 @@ function eagleReinforcements(view: BattleView, actor: string, data: EnemyData, s
     counter(actor, 'eagleGeneration', generation),
     ...placements.slice(0, capacity).map(({ slot, position }, index): Effect => ({
       kind: 'spawn', entity: {
-        ...enemyDefinition(data, slot, `${prefix}${generation}:${index + 1}`, actor),
+        ...enemyDefinition(data, slot, `${prefix}${generation}:${index + 1}`, actor, generation),
         position,
       },
       ratio: param(skill, index + 1),
@@ -407,7 +432,7 @@ function sweep(
   data: SkillData,
   kind: 'griffin' | 'unicorn',
   rules: MarkParameters,
-  summon: EnemyData,
+  summon?: EnemyData,
 ): Skill {
   const label = data.name ?? String(data.id);
   const griffin = kind === 'griffin';
@@ -416,7 +441,7 @@ function sweep(
     plan: (view, actor) => {
       const targets = formationTargets(view.entities, 'ally', griffin ? 'leftToRight' : 'rightToLeft').slice(0, 3)
         .map(({ definition }) => definition.id);
-      const reinforcement = griffin ? eagleReinforcements(view, actor, summon, data) : [];
+      const reinforcement = summon ? eagleReinforcements(view, actor, summon, data) : [];
       const brand = griffin ? fireBrand : moonBrand;
       const hits = targets.map((target): Hit => ({
         ...hit([target], param(data, 0), data.energy),
@@ -500,7 +525,7 @@ function eliteProfile(
   data: EnemyData,
   kind: 'griffin' | 'unicorn',
   rules: MarkParameters,
-  summon: EnemyData,
+  summon?: EnemyData,
 ): EntityProfile {
   const id = group[kind] * 1000;
   const griffin = kind === 'griffin';
@@ -518,14 +543,16 @@ function eliteProfile(
       transition(oneTarget(skillData(data, id + 1), griffin ? 'fire' : 'quantum'),
         griffin ? [1, 3] : [1, 4], (flag) => flag + 1),
       transition(sweep(skillData(data, id + 2), kind, rules, summon), griffin ? [2] : [5], () => griffin ? 3 : 1),
-      transition(lockSkill(skillData(data, id + 3), griffin ? fireBrand : moonBrand, griffin ? 1 : 2),
+      transition(lockSkill(skillData(data, id + 3), griffin ? fireBrand : moonBrand, griffin ? 1 : 2,
+        griffin ? rules.sources?.griffin : rules.sources?.unicorn),
         griffin ? [4] : [2], () => griffin ? 5 : 3),
       transition(chargedAttack(skillData(data, id + 4), kind, rules), griffin ? [5] : [3], () => griffin ? 1 : 4),
     ],
     listeners: (owner) => [
       repeatEnemyAction(owner), unlockOnBreak(owner, kind),
       interruptSecondActionOnControl(owner, 'modifierAdded'), interruptSecondActionOnControl(owner, 'modifierChanged'),
-      clearEliteStatuses(owner, griffin ? fireBrand : moonBrand), griffin ? clearFireBrand() : clearMoonBrand(),
+      clearEliteStatuses(owner, griffin ? fireBrand : moonBrand),
+      griffin ? clearFireBrand(rules.sources?.griffin) : clearMoonBrand(rules.sources?.unicorn),
     ],
   };
 }
@@ -581,11 +608,18 @@ function eagleProfile(data: EnemyData): EntityProfile {
     listeners: (owner) => [{
       kind: 'skillEnded',
       run: (event, view) => {
-        if (!event.actor || findEntity(view, event.actor)?.definition.profile !== data.id || !isAlive(view, owner)) return [];
+        if (!event.actor || findEntity(view, event.actor)?.definition.profile !== enemyProfileId(data) || !isAlive(view, owner)) return [];
         return [counter(owner, 'harpySkillUsed', 1)];
       },
     }],
   };
+}
+
+export function brandEnemyProfile(data: EnemyData, partner?: EnemyData, summon?: EnemyData): EntityProfile {
+  const griffin = data.monsterId === 402301001;
+  return data.monsterId === 402201001 ? eagleProfile(data) :
+    eliteProfile(data, griffin ? 'griffin' : 'unicorn',
+      markParameters(griffin ? data : partner, griffin ? partner : data, true), summon);
 }
 
 export function createEnemyProfiles(data: WaveOneData): readonly EntityProfile[] {
@@ -598,7 +632,7 @@ export function createEnemyProfiles(data: WaveOneData): readonly EntityProfile[]
   const rules = markParameters(griffin, unicorn);
   const inputKey = inputFingerprint({ unicorn, griffin, summon: data.summon });
   return [
-    eliteProfile(unicorn, 'unicorn', rules, data.summon),
+    eliteProfile(unicorn, 'unicorn', rules),
     eliteProfile(griffin, 'griffin', rules, data.summon),
     eagleProfile(data.summon),
   ].map(profile => ({ ...profile, inputKey }));

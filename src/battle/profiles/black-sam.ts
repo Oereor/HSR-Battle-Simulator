@@ -1,10 +1,10 @@
 import { effectProbability } from '../break.js';
-import { availableEnemySlots, formationNeighbors } from '../formation.js';
+import { availableEnemySlots, formationNeighbors, formationOccupants } from '../formation.js';
 import { inputFingerprint } from '../replay-identity.js';
 import type { EnemyData, SkillData } from '../scene-types.js';
 import type { BattleView, Effect, EntityDefinition, EntityProfile, Hit, Skill, Step } from '../types.js';
 import { buff, counter, duration, entity, findModifier, living, options, param } from './queries.js';
-import { enemyDefinition } from './enemies.js';
+import { enemyDefinition, nextSummonGeneration, type BoundEnemyData } from './enemies.js';
 
 const state = 'sam-ai';
 const clone = 'gene-replication';
@@ -85,7 +85,7 @@ function deathrattle(view: BattleView, source: string, row: SkillData): Step[] {
   } }];
 }
 
-function profile(data: EnemyData, sting: EnemyData): EntityProfile {
+function profile(data: BoundEnemyData, sting: EnemyData): EntityProfile {
   const owner = data.id;
   const gene = row(data, 4);
   const speed = row(data, 6);
@@ -97,8 +97,17 @@ function profile(data: EnemyData, sting: EnemyData): EntityProfile {
   const transforms = (view: BattleView): Step[] => {
     if (availableEnemySlots(view.entities, view.enemyCapacity) < 4)
       return [{ kind: 'unsupported', reason: '基因复制需要四个空位，当前召唤布局未验证' }];
-    const units = [2, 4, 1, 5].map((slot, i) => ({
-      ...enemyDefinition(sting, slot, sting.id + '/' + view.revision + '/' + slot, owner),
+    const center = entity(view, owner)?.definition.slot ?? 3;
+    const occupied = new Set(formationOccupants(view.entities, 'enemy').map(e => e.definition.slot));
+    const slots = data.occurrenceId === undefined ? [2, 4, 1, 5] :
+      Array.from({ length: view.enemyCapacity ?? 5 }, (_, i) => i + 1)
+        .filter(slot => !occupied.has(slot))
+        .sort((a, b) => Math.abs(a - center) - Math.abs(b - center) || a - b)
+        .slice(0, 4);
+    if (slots.length < 4) return [{ kind: 'unsupported', reason: '基因复制需要四个可用站位' }];
+    const generation = nextSummonGeneration(view, sting, owner);
+    const units = slots.map((slot, i) => ({
+      ...enemyDefinition(sting, slot, sting.id + '/' + view.revision + '/' + slot, owner, generation),
       initialAgRatio: param(swarm, 2) + i * param(swarm, 3),
     }));
     return [
@@ -219,6 +228,10 @@ function profile(data: EnemyData, sting: EnemyData): EntityProfile {
   };
 }
 
+export function blackSamProfiles(boss: EnemyData, sting: EnemyData): EntityProfile[] {
+  return [profile(boss, sting), wingAttack(sting, boss.id)];
+}
+
 export function blackSamWave(enemies: readonly EnemyData[], summons: readonly EnemyData[]): {
   entities: EntityDefinition[]; profiles: EntityProfile[]; opening: Step[];
 } {
@@ -226,5 +239,5 @@ export function blackSamWave(enemies: readonly EnemyData[], summons: readonly En
   const [sting] = structuredClone(summons);
   if (!boss || !sting || enemies.length !== 1 || summons.length !== 1 ||
     boss.monsterId !== 3024030 || sting.monsterId !== 8022012) throw new Error('黑萨姆关卡配置不匹配');
-  return { entities: [enemyDefinition(boss, 3)], profiles: [profile(boss, sting), wingAttack(sting, boss.id)], opening: [] };
+  return { entities: [enemyDefinition(boss, 3)], profiles: blackSamProfiles(boss, sting), opening: [] };
 }

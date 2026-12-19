@@ -33,7 +33,7 @@ function split(v: BattleView, actor: string, child: EnemyData, p: SkillData, sta
     const sign = i ? 1 : -1;
     const gap = Math.min(2, ...occupied.map(e => sign * (formationPosition(e.definition) - center)).filter(x => x > 0));
     effects.push({ kind: 'spawn', entity: {
-      ...enemyDefinition(child, slot, id), position: center + sign * gap / 2,
+      ...enemyDefinition(child, slot, id, undefined, stage + 1, actor), position: center + sign * gap / 2,
       initialAgRatio: param(p, stage * 3 + i + 1), initialToughness: child.toughness * param(p, 7 + stage),
     } }, { kind: 'loseHp', source: actor, target: id, amount: child.hp * (1 - param(p, stage * 3)) }, set(id, 7));
   }
@@ -190,12 +190,19 @@ function reveler(data: EnemyData): EntityProfile {
     } }] };
 }
 
+export function elationEnemyProfile(data: EnemyData, child?: EnemyData): EntityProfile {
+  if (data.monsterId === 3003050) return reveler(data);
+  const stage = data.monsterId - 5023010;
+  if (stage >= 0 && stage <= 2 && (stage === 2 || child)) return celestial(data, stage, child);
+  throw new Error(`欠缺天人分裂绑定 ${data.id}`);
+}
+
 export function elationWaveOne(enemies: readonly EnemyData[], summons: readonly EnemyData[]): EntityProfile[] {
   const find = (id: number) => {
     const data = [...enemies, ...summons].find(e => e.monsterId === id);
     if (!data) throw new Error('缺少天人或盛会数据 ' + id);
     return data;
   };
-  return [celestial(find(5023010), 0, find(5023011)), celestial(find(5023011), 1, find(5023012)),
-    celestial(find(5023012), 2), reveler(find(3003050))];
+  return [elationEnemyProfile(find(5023010), find(5023011)), elationEnemyProfile(find(5023011), find(5023012)),
+    elationEnemyProfile(find(5023012)), elationEnemyProfile(find(3003050))];
 }

@@ -48,7 +48,8 @@ export function analyze(files, edges) {
     if (from.startsWith('battle/') && to === 'index.ts') fail('内部模块通过公共入口回引');
     if (from.startsWith('battle/profiles/allies/') && to.startsWith('battle/profiles/allies/') &&
         to !== 'battle/profiles/allies/poems.ts') fail('角色依赖其他角色实现');
-    if (/^battle\/[^/]+\.ts$/.test(from) && !['battle/scene.ts','battle/composition.ts','battle/progression.ts'].includes(from)
+    if (/^battle\/[^/]+\.ts$/.test(from) && !['battle/scene.ts','battle/composition.ts','battle/progression.ts',
+      'battle/assemble.ts', 'battle/stage-battle.ts', 'battle/enemy-registry.ts'].includes(from)
         && /^battle\/(profiles\/|data\/.*-moc\.json|data\/wave-one\.json|scene\.ts)/.test(to)) fail('共享核心依赖场景或 Profile');
     if (from.startsWith('battle/profiles/') && ['battle/state.ts','battle/runtime.ts','battle/scene.ts'].includes(to))
       fail('Profile 绕过领域接口');

@@ -24,6 +24,7 @@ import { fallenOpening, fallenProfiles } from './profiles/fallen.js';
 import type { EnemyData, PlayerData, ServantData, WaveOneData } from './scene-types.js';
 import type { BattleDefinition } from './types.js';
 import type { PamEvents } from './profiles/pam-king.js';
+import type { NormalizedCharacterBuild } from './build-contract.js';
 
 const data = waveOne as WaveOneData;
 const playerOrder = [1015, 1306, 1412, 1409] as const;
@@ -60,9 +61,14 @@ const elation = elationMoc as unknown as ElationData;
 const turbulence = remembrance.turbulence;
 const stageProfiles = () => mocTurbulenceProfiles(turbulence.aha, turbulence.params[1]);
 
+export type ResearchStop = { readonly kind: 'after-wave'; readonly wave: number } |
+  { readonly kind: 'phase-entry'; readonly wave: number; readonly phase: number; readonly monsterId: number };
+
 interface ScenarioRegistration {
   readonly info: { readonly id: string; readonly replayId: string; readonly label: string; readonly location: string };
+  readonly stageId: number;
   readonly players: () => readonly PlayerData[];
+  readonly researchStop?: ResearchStop;
   readonly opening?: OpeningConfiguration;
   readonly defaultPreset: 'none' | 'recorded';
   readonly build: (opening: OpeningConfiguration) => BattleDefinition;
@@ -71,6 +77,7 @@ interface ScenarioRegistration {
 const registry = [
   {
     info: { id: 'archer-moc', replayId: data.version, label: 'Archer 队伍', location: '物竞天择 · 12 层节点二 · 第一波' },
+    stageId: 30126122, researchStop: { kind: 'after-wave', wave: 1 },
     players: () => archerParty().map(p => p.build), defaultPreset: 'recorded',
     opening: {
       techniques: [{ actor: 'hyacine' }, { actor: 'cerydra', target: 'archer' }, { actor: 'sparkle' }, { actor: 'archer' }],
@@ -80,6 +87,7 @@ const registry = [
   },
   {
     info: { id: 'remembrance-moc', replayId: remembrance.version, label: '遐蝶队伍', location: '物竞天择 · 12 层节点二 · 至第二阶段入场' },
+    stageId: 30126122, researchStop: { kind: 'phase-entry', wave: 2, phase: 2, monsterId: 5034010 },
     players: () => remembrance.players, defaultPreset: 'recorded',
     opening: {
       techniques: remembrance.opening.filter(use => use.kind === 'technique').map(({ actor }) => ({ actor })),
@@ -89,6 +97,7 @@ const registry = [
   },
   {
     info: { id: 'acheron-moc', replayId: acheronMoc.version, label: '黄泉队伍', location: '漆黑残响 · 12 层节点二 · 两波' },
+    stageId: 30127122,
     players: () => acheronMoc.players as PlayerData[], defaultPreset: 'recorded',
     opening: {
       techniques: ['lingsha', 'sparkle', 'acheron'].map(actor => ({ actor })),
@@ -98,6 +107,7 @@ const registry = [
   },
   {
     info: { id: 'break-moc', replayId: breakMoc.version, label: '流萤队伍', location: '漆黑残响 · 12 层节点一 · 两波' },
+    stageId: 30127121,
     players: () => breakMoc.players as PlayerData[], defaultPreset: 'none',
     opening: {
       techniques: ['harmony-trailblazer', 'fugue', 'dahlia', 'firefly'].map(actor => ({ actor })),
@@ -107,6 +117,7 @@ const registry = [
   },
   {
     info: { id: 'elation-moc', replayId: elation.version, label: '纯欢愉队伍', location: '漆黑残响 · 12 层节点三 · 两波' },
+    stageId: 30127123,
     players: () => elation.players.toSorted((a, b) => a.slot - b.slot), defaultPreset: 'none',
     opening: { techniques: [], initiation: { kind: 'entry' } },
     build: elationScenario,
@@ -114,13 +125,14 @@ const registry = [
   {
     info: { id: 'remembrance-black-echo-moc', replayId: 'moc-1037-5612-2-remembrance',
       label: '遐蝶队伍 · 漆黑残响', location: '漆黑残响 · 12 层节点二 · 两波' },
+    stageId: 30127122,
     players: () => remembrance.players, defaultPreset: 'none',
     build: remembranceEchoScenario,
   },
 ] as const satisfies readonly ScenarioRegistration[];
 
 function sceneInfo(entry: typeof registry[number]) {
-  return Object.freeze({ ...entry.info, hasRecording: "opening" in entry });
+  return Object.freeze({ ...entry.info, stageId: entry.stageId, hasRecording: "opening" in entry });
 }
 
 export const battleScenarios = Object.freeze([sceneInfo(registry[0]),
@@ -145,6 +157,27 @@ export function openingPreset(id: string, preset?: 'recorded' | 'none'): Opening
   return validateOpening(scenarioTeam(id), entry.opening);
 }
 
+/** Current configuration projected from the versioned acceptance input. Schema 3 still uses its original adapter. */
+export function acceptancePresetInput(id: string) {
+  const entry: ScenarioRegistration = registration(id);
+  const party = entry.players().map((player, i) => {
+    const { id: key, avatarId, form, level, promotion, eidolon, traces, relics, lightCone, exRanks } = player;
+    const build: NormalizedCharacterBuild = {
+      key, avatarId, form, level, promotion, eidolon, traces,
+      relics: relics.map(relic => ({ ...relic, subAffixes: relic.subAffixes.map(affix => ({ ...affix, step: affix.step ?? 0 })) })),
+      exRankIds: Object.keys(exRanks ?? {}).map(Number),
+      ...(lightCone ? { lightCone: { id: lightCone.id, level: lightCone.level,
+        rank: lightCone.rank, promotion: lightCone.promotion! } } : {}),
+    };
+    return { slot: i + 1, build };
+  });
+  return {
+    id, configuration: { stage: entry.stageId, party: structuredClone(party), worldLevel: 6,
+      opening: openingPreset(id, entry.defaultPreset) },
+    researchStop: entry.researchStop && { ...entry.researchStop },
+  };
+}
+
 function configured(id: string, input: OpeningConfiguration, scenarioKey = id) {
   const team = scenarioTeam(id);
   const configuration = validateOpening(team, input);
@@ -162,17 +195,18 @@ function seasonScenario(id: 'break-moc' | 'acheron-moc', input: OpeningConfigura
     id: fixture.version, version: (id === 'break-moc' ? 'break-4:' : 'acheron-8:') + inputFingerprint(fixture),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     ...configured(id, input),
-    ...seasonStage(id),
+    ...historicalEchoStage(id === 'break-moc' ? 30127121 : 30127122),
   });
 }
 
-function seasonStage(id: 'break-moc' | 'acheron-moc') {
-  const fixture = id === 'break-moc' ? breakMoc : acheronMoc;
+function historicalEchoStage(stageId: 30127121 | 30127122) {
+  const isBreak = stageId === 30127121;
+  const fixture = isBreak ? breakMoc : acheronMoc;
   const waves = structuredClone(fixture.waves) as { enemies: EnemyData[]; summons: EnemyData[] }[];
   const [first, second] = waves;
   if (!first || !second || waves.length !== 2) throw new Error('漆黑残响波次不匹配');
-  const start = (id === 'break-moc' ? breakFirstWave : acheronFirstWave)(first.enemies, first.summons);
-  const boss = (id === 'break-moc' ? blackSamWave : hearseWave)(second.enemies, second.summons);
+  const start = (isBreak ? breakFirstWave : acheronFirstWave)(first.enemies, first.summons);
+  const boss = (isBreak ? blackSamWave : hearseWave)(second.enemies, second.summons);
   const field = createBreakTurbulence(fixture.turbulence, waves.flatMap(w => [...w.enemies, ...w.summons]));
   return {
     enemies: start.entities, enemyProfiles: [...start.profiles, ...boss.profiles, field.profile],
@@ -274,8 +308,12 @@ export function createScenarioDefinition(id: string, {
   enemySteering = false, opening = openingPreset(id, registration(id).defaultPreset),
 }: { enemySteering?: boolean; opening?: OpeningConfiguration } = {}): BattleDefinition {
   if (typeof enemySteering !== 'boolean') throw new Error('敌方控制选项必须为布尔值');
-  const definition = registration(id).build(opening);
-  return enemySteering ? { ...definition, enemySteering, version: `${definition.version}:enemy-steer-1` } : definition;
+  const entry = registration(id);
+  const definition = entry.build(opening);
+  const reported: BattleDefinition = entry.stageId === 30127121 || entry.stageId === 30127122
+    ? { ...definition, reportedNodeObjective: { kind: 'complete-waves', waves: 2, timeLimit: { kind: 'none' } } }
+    : definition;
+  return enemySteering ? { ...reported, enemySteering, version: `${reported.version}:enemy-steer-1` } : reported;
 }
 
 export function definitionForReplay(replay: import('./runtime.js').BattleReplay): BattleDefinition {
@@ -304,6 +342,6 @@ function remembranceEchoScenario(input: OpeningConfiguration): BattleDefinition 
     version: 'remembrance-echo-7:' + inputFingerprint({ party, waves, turbulence }),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     ...configured(id, input),
-    ...seasonStage('acheron-moc'),
+    ...historicalEchoStage(30127122),
   });
 }

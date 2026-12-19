@@ -4,6 +4,8 @@ import { diagnostic, supportStatus, type NormalizedCharacterBuild, type PartyCon
 import { parseBuild } from '../import-local.js';
 import { inputFingerprint } from '../replay-identity.js';
 import { composeBuild, composeScenario, ProfileRegistry, type PartyMember, type SceneComposition } from '../composition.js';
+import { openingCapabilities, openingChoices, validateOpening, type OpeningConfiguration } from '../opening.js';
+import type { EntityProfile, Listener, Step } from '../types.js';
 import { resolveSkills } from '../resolve-skills.js';
 import { preflightEquipment, resolveProperties } from './resolve-properties.js';
 import { coneFactories, setFactories } from './equipment.js';
@@ -103,21 +105,52 @@ Result<ReturnType<typeof composeBuild>> {
   return { ok: true, diagnostics: result.diagnostics, value: { ...instance, inputKey: members[0]!.inputKey } };
 }
 
-export type PlayerScene = Omit<SceneComposition, 'party'> & { readonly elationBaseSpeed?: number };
+export interface PlayerField {
+  readonly profiles: readonly EntityProfile[];
+  readonly opening: readonly Step[];
+  readonly listeners: readonly Listener[];
+  readonly providesAhaSpawn?: boolean;
+}
+
+export type PlayerScene = Omit<SceneComposition, 'party'> & {
+  readonly elationBaseSpeed?: number;
+  readonly openingConfiguration?: OpeningConfiguration;
+  readonly composeField?: (aha?: EntityProfile) => PlayerField;
+};
 export function composePlayerScenario(party: PartyConfiguration, scene: PlayerScene): Result<BattleDefinition> {
   const result = prepare(party, scene.worldLevel);
   if (!result.ok) return result;
   const { members, registry, party: resolved } = result.value;
-  const { elationBaseSpeed, ...stage } = scene;
+  const { elationBaseSpeed, openingConfiguration, composeField, ...stage } = scene;
+  let configured: Pick<SceneComposition, 'opening' | 'configuration'> = {};
+  if (openingConfiguration !== undefined) {
+    const team = openingCapabilities(registry, members.map(m => m.player));
+    try {
+      const configuration = validateOpening(team, openingConfiguration);
+      configured = { configuration, opening: openingChoices(team, configuration) };
+    } catch (error) {
+      return { ok: false, diagnostics: [diagnostic({ key: 'party' }, 'invalid', 'OPENING', 'opening', 'party',
+        error instanceof Error ? error.message : String(error))] };
+    }
+  }
   const performers = performersFor(members.map(m => m.player));
   if (performers.length && scene.enemyProfiles.some(p => p.id === neutral)) return { ok: false,
     diagnostics: [diagnostic({ key: 'party' }, 'invalid', 'DUPLICATE_AHA', 'enemyProfiles', neutral, '中立阿哈重复注册')] };
+  const host = performers.length ? neutralProfile(performers) : undefined;
+  const field = composeField?.(host);
+  const entrance = host ? elationOpening(performers, elationBaseSpeed) : [];
   const definition = composeScenario(registry, {
-    ...stage, party: resolved,
+    ...stage, ...configured, party: resolved,
     inputKey: inputFingerprint({ stage: stage.inputKey, builds: members.map(m => [m.slot, m.inputKey]) }),
-    ...(performers.length ? {
-      enemyProfiles: [...stage.enemyProfiles, neutralProfile(performers)],
-      fieldOpening: [...elationOpening(performers, elationBaseSpeed), ...(stage.fieldOpening ?? [])],
+    ...(field ? {
+      enemyProfiles: [...stage.enemyProfiles, ...field.profiles],
+      fieldListeners: [...(stage.fieldListeners ?? []), ...field.listeners],
+      fieldOpening: field.providesAhaSpawn
+        ? [...field.opening, ...entrance.slice(1), ...(stage.fieldOpening ?? [])]
+        : [...entrance, ...field.opening, ...(stage.fieldOpening ?? [])],
+    } : host ? {
+      enemyProfiles: [...stage.enemyProfiles, host],
+      fieldOpening: [...entrance, ...(stage.fieldOpening ?? [])],
     } : {}),
   });
   return { ok: true, value: definition, diagnostics: result.diagnostics };

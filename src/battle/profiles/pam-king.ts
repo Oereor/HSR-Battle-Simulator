@@ -4,7 +4,7 @@ import type { EnemyData, SkillData } from '../scene-types.js';
 import type { BattleView, Effect, EntityDefinition, EntityProfile, Skill, Step } from '../types.js';
 import { aggroTargets } from './aggro.js';
 import { punchline } from './elation.js';
-import { enemyDefinition, repeatEnemyAction } from './enemies.js';
+import { enemyDefinition, nextSummonGeneration, repeatEnemyAction, type BoundEnemyData } from './enemies.js';
 import { buff, counter, duration, entity, findModifier, options, param } from './queries.js';
 
 export interface EventData { id: number; hp: number; speed: number }
@@ -14,8 +14,9 @@ export interface PamEvents {
   basic: EventSkill; enhanced: EventSkill; talent: EventSkill;
 }
 
-const order = 'pam-order';
-const helper = 'pam-helper';
+function eventId(boss: BoundEnemyData, kind: 'order' | 'helper') {
+  return boss.occurrenceId ? `${boss.id}/pam-${kind}` : `pam-${kind}`;
+}
 const shield = 'Modifier_Monster_W5_Pam_00_DefenceUp';
 const labor = 'MCommon_Pam_ElationControl';
 const flag = 'AIFlag';
@@ -45,7 +46,7 @@ function steam(v: BattleView, boss: string, s: SkillData, layers?: number): Effe
 }
 
 function event(data: EventData, boss: EnemyData, friend: boolean): EntityDefinition {
-  const id = friend ? helper : order;
+  const id = eventId(boss, friend ? 'helper' : 'order');
   const stat = (white: number) => ({ mode: 'split' as const, ...(white ? { white } : {}), convertible: white, converted: 0 });
   return { id, profile: id, name: friend ? '合金保姆' : '会场秩序维持', level: boss.level,
     slot: friend ? 3 : 2, team: friend ? 'ally' : 'neutral', battleEvent: true, occupiesFormation: false,
@@ -55,13 +56,16 @@ function event(data: EventData, boss: EnemyData, friend: boolean): EntityDefinit
 }
 
 function scheduler(boss: EnemyData, nanny: EnemyData, events: PamEvents): EntityProfile {
+  const order = eventId(boss, 'order');
+  const helper = eventId(boss, 'helper');
   return { id: order, autoSelectSkill: true, inputKey: inputFingerprint({ boss, nanny, events }), skills: [{
     id: String(events.order.id), category: 'skill', name: '会场秩序维持', plan(v) {
       const occupied = formationOccupants(v.entities, 'enemy');
+      const generation = nextSummonGeneration(v, nanny, boss.id);
       const slots = Array.from({ length: v.enemyCapacity ?? 5 }, (_, i) => i + 1)
         .filter(n => !occupied.some(e => e.definition.slot === n));
       const steps: Step[] = slots.slice(0, 2).map((slot, i) => ({ kind: 'spawn', entity: {
-        ...enemyDefinition(nanny, slot, nanny.id + '/' + v.revision + '/' + i, boss.id),
+        ...enemyDefinition(nanny, slot, nanny.id + '/' + v.revision + '/' + i, boss.id, generation),
         initialAgRatio: i ? 0.75 : 0.25,
       } }));
       if (!entity(v, helper)) steps.push({ kind: 'spawn', entity: event(events.helper, boss, true) });
@@ -71,6 +75,7 @@ function scheduler(boss: EnemyData, nanny: EnemyData, events: PamEvents): Entity
 }
 
 function friend(boss: EnemyData, events: PamEvents): EntityProfile {
+  const helper = eventId(boss, 'helper');
   const cost = param(events.enhanced, 1);
   if (cost !== param(events.talent, 0) || cost !== param(row(boss, 8), 0)) throw new Error('合金保姆充能阈值不一致');
   const empowered = (v: BattleView) => counter(v, helper, charge) >= cost;
@@ -186,6 +191,7 @@ export function pamKingDecision(phase: number, ai: number, second: boolean): [nu
 }
 
 export function pamKingProfile(data: EnemyData): EntityProfile {
+  const events = [eventId(data, 'order'), eventId(data, 'helper')];
   function decision(v: BattleView, actor: string): [number, number] {
     const second = counter(v, actor, 'extraActionTurn') === entity(v, actor)?.turns;
     return pamKingDecision(entity(v, actor)?.phase ?? 1, counter(v, actor, flag) || 1, second);
@@ -222,7 +228,7 @@ export function pamKingProfile(data: EnemyData): EntityProfile {
   });
   return { id: data.id, autoSelectSkill: true, inputKey: inputFingerprint(data), skills,
     listeners: actor => [repeatEnemyAction(actor), ...laborCallbacks(actor, data),
-      { kind: 'entityDied', run: (e, v) => e.target === actor ? [order, helper]
+      { kind: 'entityDied', run: (e, v) => e.target === actor ? events
         .filter(id => entity(v, id)?.hp).map(id => ({ kind: 'depart', entity: id, reason: 'encounterEnded' })) : [] },
       { kind: 'phaseStarted', run: (e, v) => e.target === actor ? [set(actor, 1), set(actor, 0, lock),
         { kind: 'lockToughness', entity: actor, locked: false }, steam(v, actor, row(data, 3))] : [] }] };
@@ -245,8 +251,8 @@ export function pamKingProfiles(boss: EnemyData, nanny: EnemyData, events: PamEv
   return [pamKingProfile(boss), hostile(nanny), scheduler(boss, nanny, events), friend(boss, events)];
 }
 
-export function pamKingWave(boss: EnemyData, nanny: EnemyData, events: PamEvents) {
-  const entity = enemyDefinition(boss, 1);
+export function pamKingWave(boss: EnemyData, nanny: EnemyData, events: PamEvents, slot = 1) {
+  const entity = enemyDefinition(boss, slot);
   return { entities: [{ ...entity, ...(boss.phases?.length ? { phaseHp: boss.phases.slice(1).map(phase => phase.hp) } : {}) }],
     opening: [{ kind: 'spawn' as const, entity: event(events.order, boss, false) }],
     profiles: pamKingProfiles(boss, nanny, events) };

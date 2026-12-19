@@ -7,7 +7,7 @@ import { isBroken } from '../toughness.js';
 import type { BattleView, Effect, EntityProfile, Listener, Option, Skill, Step } from '../types.js';
 import { aggroTargets } from './aggro.js';
 import { buff, counter, duration, entity, findModifier, need, options, param } from './queries.js';
-import { enemyDefinition, repeatEnemyAction } from './enemies.js';
+import { enemyDefinition, nextSummonGeneration, repeatEnemyAction } from './enemies.js';
 
 const flag = 'AIFlag';
 const charge = 'chargingAction';
@@ -104,6 +104,7 @@ export function armorBehavior(passive: SkillData): Required<Pick<EntityProfile, 
 }
 
 function summon(v: BattleView, owner: string, soldier: EnemyData): Step[] {
+  const generation = nextSummonGeneration(v, soldier, owner);
   const group = formationOccupants(v.entities, 'enemy');
   const center = group.findIndex(unit => unit.definition.id === owner);
   const position = formationPosition(group[center]!.definition);
@@ -114,7 +115,7 @@ function summon(v: BattleView, owner: string, soldier: EnemyData): Step[] {
     const next = group[center + side];
     const p = next ? (position + formationPosition(next.definition)) / 2 : position + side;
     return { kind: 'spawn', entity: {
-      ...enemyDefinition(soldier, slot, soldier.id + '/' + v.revision + '/' + i, owner), position: p,
+      ...enemyDefinition(soldier, slot, soldier.id + '/' + v.revision + '/' + i, owner, generation), position: p,
     } };
   };
   const free = availableEnemySlots(v.entities, capacity);
@@ -315,11 +316,18 @@ function eater(data: EnemyData): EntityProfile {
   };
 }
 
+export function acheronEnemyProfile(data: EnemyData, soldier?: EnemyData): EntityProfile {
+  if (data.monsterId === 4013010 && soldier) return claymore(data, soldier);
+  if (data.monsterId === 5023020) return eater(data);
+  if (data.monsterId === 4012010) return strongman(data);
+  throw new Error(`缺少天谴先锋绑定 ${data.id}`);
+}
+
 export function acheronFirstWave(enemies: readonly EnemyData[], summons: readonly EnemyData[]) {
   const [vanguard, devourer] = enemies;
   const [soldier] = summons;
   if (vanguard?.monsterId !== 4013010 || devourer?.monsterId !== 5023020 || soldier?.monsterId !== 4012010 ||
       enemies.length !== 2 || summons.length !== 1) throw new Error('漆黑残响节点二第一波配置不匹配');
   return { entities: enemies.map((e, i) => enemyDefinition(e, i + 1)),
-    profiles: [claymore(vanguard, soldier), eater(devourer), strongman(soldier)] };
+    profiles: [acheronEnemyProfile(vanguard, soldier), acheronEnemyProfile(devourer), acheronEnemyProfile(soldier)] };
 }

@@ -2,15 +2,16 @@ import { inputFingerprint } from '../replay-identity.js';
 import { availableEnemySlots, formationOccupants, formationPosition } from '../formation.js';
 import type { EnemyData, SkillData } from '../scene-types.js';
 import type { BattleView, Effect, EntityDefinition, EntityProfile, Skill, Step } from '../types.js';
-import { enemyDefinition } from './enemies.js';
+import { enemyDefinition, enemyProfileId, nextSummonGeneration, type BoundEnemyData } from './enemies.js';
 import { buff, counter, duration, entity, findModifier, modifierId, options, param } from './queries.js';
 import { attack } from './skill-steps.js';
 
 const ritual = 'fallen-ritual';
 const shield = 'fallen-shield';
 const hardFloor = 'fallen-floor';
-const summonEvent = 'fallen-spawn-event';
-const brokenEvent = 'fallen-break-event';
+function eventId(boss: BoundEnemyData, kind: 'spawn' | 'break') {
+  return boss.occurrenceId ? `${boss.id}/fallen-${kind}-event` : `fallen-${kind}-event`;
+}
 const huntersMark = 'fallen-sign';
 const shieldCharge = 'fallen-shield-charge';
 const excessCharge = 'fallen-excess-charge';
@@ -40,12 +41,13 @@ function spawnSprouts(fallen: EnemyData, sprout: EnemyData): Step {
     const points = formationOccupants(view.entities, 'enemy').map(({ definition }) => formationPosition(definition));
     let left = Math.min(center, ...points);
     let right = Math.max(center, ...points);
-    const generation = counter(view, fallen.id, 'fallen-sprout-generation');
+    const prior = counter(view, fallen.id, 'fallen-sprout-generation');
+    const generation = nextSummonGeneration(view, sprout, fallen.id);
     const effects: Effect[] = [{ kind: 'counter', entity: fallen.id, key: 'fallen-sprout-generation', amount: count }];
     for (let i = 0; i < count; i++) {
-      const index = generation + i + 1;
+      const index = prior + i + 1;
       const position = index % 2 === 1 ? left -= 2 : right += 2;
-      effects.push({ kind: 'spawn', entity: { ...enemyDefinition(sprout, index + 1, `${sprout.id}:${index}`, fallen.id), position } });
+      effects.push({ kind: 'spawn', entity: { ...enemyDefinition(sprout, index + 1, `${sprout.id}:${index}`, fallen.id, generation), position } });
     }
     return [{ kind: 'batch', effects }];
   } };
@@ -64,12 +66,13 @@ export function fallenOpening(fallen: EnemyData, sprout: EnemyData, summonEventS
         inspection: { kind: 'other', recipients: [fallen.id], description: '仪式中受到攻击时使狂兽的胚芽行动提前。' } } },
     ] },
     { kind: 'call', label: '破胞分生', steps: [spawnSprouts(fallen, sprout)] },
-    { kind: 'spawn', entity: assist(summonEvent, '破胞分生', fallen, summonEventSpeed) },
+    { kind: 'spawn', entity: assist(eventId(fallen, 'spawn'), '破胞分生', fallen, summonEventSpeed) },
   ];
 }
 
 function activateShield(data: EnemyData): Step {
   const owner = data.id;
+  const brokenEvent = eventId(data, 'break');
   const response = row(data, 503401005);
   return { kind: 'compute', run: view => {
     const boss = entity(view, owner);
@@ -111,7 +114,7 @@ function weakenShield(data: EnemyData): Step {
     return [
       { kind: 'counter', entity: owner, key: shieldCharge, amount: 0, set: true },
       ...(pulse > remaining ? [{ kind: 'counter' as const, entity: owner, key: excessCharge, amount: (pulse - remaining) / initial }] : []),
-      { kind: 'loseHp', source: brokenEvent, target: owner, amount: Math.min(pulse, remaining), consumeShield: true },
+      { kind: 'loseHp', source: eventId(data, 'break'), target: owner, amount: Math.min(pulse, remaining), consumeShield: true },
     ];
   } };
 }
@@ -189,6 +192,8 @@ export function fallenProfiles(fallen: EnemyData, sprout: EnemyData): readonly E
   fallen = structuredClone(fallen);
   sprout = structuredClone(sprout);
   const owner = fallen.id;
+  const summonEvent = eventId(fallen, 'spawn');
+  const brokenEvent = eventId(fallen, 'break');
   const response = row(fallen, 503401005);
   const teamwork = row(fallen, 503401007);
   const shieldReduction = (view: BattleView, target: string) => target === owner && findModifier(view, owner, shield, owner)
@@ -218,7 +223,8 @@ export function fallenProfiles(fallen: EnemyData, sprout: EnemyData): readonly E
       { kind: 'attackEnded', run(event, view) {
         const boss = entity(view, owner);
         if (!boss?.hp || !(event.targets ?? []).includes(owner) || (boss.phase ?? 1) !== 1) return [];
-        const sprouts = view.entities.filter(({ definition, hp, departed }) => definition.profile === sprout.id && hp > 0 && !departed);
+        const sprouts = view.entities.filter(({ definition, hp, departed }) =>
+          definition.profile === enemyProfileId(sprout) && definition.summoner === owner && hp > 0 && !departed);
         const targets = sprouts.map(({ definition }) => ({ entity: definition.id, ratio: param(response, 0) }));
         const effects: Effect[] = targets.length ? [{ kind: 'advanceBatch', targets }] : [];
         const target = event.actor ? entity(view, event.actor) : undefined;
@@ -231,7 +237,7 @@ export function fallenProfiles(fallen: EnemyData, sprout: EnemyData): readonly E
       { kind: 'entityDied', run(event, view) {
         const killed = event.target ? entity(view, event.target) : undefined;
         const boss = entity(view, owner);
-        if (!boss?.hp || killed?.definition.summoner !== owner || killed.definition.profile !== sprout.id) return [];
+        if (!boss?.hp || killed?.definition.summoner !== owner || killed.definition.profile !== enemyProfileId(sprout)) return [];
         return [
           ...(findModifier(view, owner, shield, owner) ? [{ kind: 'counter' as const, entity: owner, key: shieldCharge, amount: 1 }] : []),
           { kind: 'fixedDamage', source: killed.definition.id, target: owner, amount: boss.maxHp * param(teamwork, 3) },

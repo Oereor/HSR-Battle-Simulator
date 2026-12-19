@@ -4,7 +4,7 @@ import { inputFingerprint } from '../replay-identity.js';
 import type { EnemyData } from '../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Skill, Step } from '../types.js';
 import { buff, counter, duration, entity, findModifier, need, options, param } from './queries.js';
-import { enemyDefinition, repeatEnemyAction } from './enemies.js';
+import { enemyDefinition, nextSummonGeneration, repeatEnemyAction, type BoundEnemyData } from './enemies.js';
 
 const sequence = 'AIFlag';
 const charge = 'chargingAction';
@@ -36,15 +36,22 @@ function strike(v: BattleView, actor: string, data: EnemyData, id: number): Step
     }))) } };
 }
 
-function summon(v: BattleView, boss: EnemyData, archer: EnemyData): Step[] {
+function summon(v: BattleView, boss: BoundEnemyData, archer: EnemyData): Step[] {
   const row = skill(boss, 403303002);
+  const generation = nextSummonGeneration(v, archer, boss.id);
   const occupied = formationOccupants(v.entities, 'enemy').map(e => e.definition.slot);
   const right = Math.max(...occupied);
   const left = Math.min(...occupied);
-  return Array.from({ length: Math.min(2, availableEnemySlots(v.entities, v.enemyCapacity)) }, (_, i) => {
-    const slot = right + i + 1 <= 5 ? right + i + 1 : left - (right + i + 1 - 5);
+  const capacity = v.enemyCapacity ?? 5;
+  const free = Array.from({ length: capacity }, (_, i) => i + 1).filter(slot => !occupied.includes(slot));
+  const count = Math.min(2, availableEnemySlots(v.entities, v.enemyCapacity));
+  const slots = boss.occurrenceId === undefined
+    ? Array.from({ length: count }, (_, i) => right + i + 1 <= 5 ? right + i + 1 : left - (right + i + 1 - 5))
+    : [...free.filter(slot => slot > right), ...free.filter(slot => slot < left).reverse(),
+      ...free.filter(slot => slot > left && slot < right)].slice(0, count);
+  return slots.map((slot, i) => {
     const shadow = { ...archer, atk: archer.atk * param(row, 1), hp: archer.hp * param(row, 0) };
-    return { kind: 'spawn', entity: { ...enemyDefinition(shadow, slot, archer.id + '/' + v.revision + '/' + i, boss.id),
+    return { kind: 'spawn', entity: { ...enemyDefinition(shadow, slot, archer.id + '/' + v.revision + '/' + i, boss.id, generation),
       natural: false } };
   });
 }
@@ -117,12 +124,18 @@ function elite(data: EnemyData, archer?: EnemyData): EntityProfile {
   };
 }
 
+export function breakEnemyProfile(data: EnemyData, archer?: EnemyData): EntityProfile {
+  if (data.monsterId === 5013010 || (data.monsterId === 4033030 && archer)) return elite(data, archer);
+  if (data.monsterId === 403205002) return { id: data.id, skills: [],
+    listeners: owner => [rallyListener(owner, skill(data, 403205002), 0)] };
+  throw new Error(`缺少黑日狮鹫绑定 ${data.id}`);
+}
+
 export function breakFirstWave(enemies: readonly EnemyData[], summons: readonly EnemyData[]) {
   const [rocker, griffin] = enemies;
   const [archer] = summons;
   if (rocker?.monsterId !== 5013010 || griffin?.monsterId !== 4033030 || archer?.monsterId !== 403205002 ||
     enemies.length !== 2 || summons.length !== 1) throw new Error('漆黑残响第一波配置不匹配');
   return { entities: enemies.map((e, i) => enemyDefinition(e, i + 1)),
-    profiles: [elite(rocker), elite(griffin, archer), { id: archer.id, skills: [],
-      listeners: (owner: string) => [rallyListener(owner, skill(archer, 403205002), 0)] }] };
+    profiles: [breakEnemyProfile(rocker), breakEnemyProfile(griffin, archer), breakEnemyProfile(archer)] };
 }
