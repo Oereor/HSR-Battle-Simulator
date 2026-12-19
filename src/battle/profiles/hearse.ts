@@ -163,7 +163,7 @@ export function hearseWave(enemies: readonly EnemyData[], summons: readonly Enem
     listeners: () => [
       { kind: 'phaseDepleted', run: (e, v) => e.target === boss ? clear(v) : [] },
       { kind: 'phaseStarted', run: (e, v) => e.target === boss
-        ? [set(warrior, flag, 1), set(boss, 'linked-turns', 0), ...purge(v, [shell, brave]), ...clear(v)] : [] },
+        ? [set(warrior, flag, 1), set(boss, 'linked-turns', 0), ...purge(v, [shell, brave])] : [] },
     ],
   };
 

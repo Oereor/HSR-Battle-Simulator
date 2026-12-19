@@ -75,6 +75,30 @@ it('applies two independent 13.5% losses and releases only the corresponding par
   for (const loss of losses) expect(loss.amount).toBeCloseTo(-wave.enemies[0]!.hp * 0.135);
 });
 
+it('releases surviving conquest units and their marks before the phase changes', () => {
+  const battle = new BattleRuntime({ ...fixture,
+    entities: fixture.entities.map(e => e.id === 'unit1' ? { ...e, initialAgRatio: 0 } : e),
+    opening: [{ kind: 'enqueue', request: { kind: 'ability', label: 'bind', actor: 'hearse', skill: '401402001' } }],
+    profiles: [...kit.profiles, { id: 'unit', skills: [{ id: 'deplete', category: 'basic', name: 'deplete', plan: () => [
+      { kind: 'adjustHp', target: 'nikadory', source: 'unit1', amount: -wave.enemies[0]!.hp },
+    ] }] }],
+  });
+  const before = battle.advance();
+  const adds = before.entities.filter(e => e.definition.profile === 'conquest' && e.hp > 0).map(e => e.definition.id);
+  expect(adds).toHaveLength(4);
+  battle.submit(before.window!.id, 'deplete');
+  expect(battle.advance().diagnostic).toBeUndefined();
+  const history = battle.history();
+  const phase = history.findIndex(e => e.kind === 'event' && e.label === 'phaseStarted');
+  expect(phase).toBeGreaterThan(0);
+  const beforePhase = history.slice(0, phase);
+  expect(beforePhase.filter(e => e.kind === 'event' && e.label === 'entityDeparted' &&
+    (e.detail as Fact).reason === 'released').map(e => (e.detail as Fact).target)).toEqual(adds);
+  expect(beforePhase.some(e => e.kind === 'event' && e.label === 'entityDied' && adds.includes((e.detail as Fact).target!))).toBe(false);
+  const checkpoint = beforePhase.findLast(e => e.kind === 'checkpoint' && e.label === 'action')!;
+  expect(battle.checkpoint(checkpoint.cause)?.snapshot.modifiers.some(m => adds.includes(m.source))).toBe(false);
+});
+
 it('retargets ten times in Skill14 and excludes the previous target when another is alive', () => {
   const battle = new BattleRuntime(fixture, { mode: 'observed' });
   const targets: string[] = [];

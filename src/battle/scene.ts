@@ -159,7 +159,7 @@ function seasonScenario(id: 'break-moc' | 'acheron-moc', input: OpeningConfigura
   const fixture = id === 'break-moc' ? breakMoc : acheronMoc;
   const party = fixture.players.map(build => ({ slot: build.slot, build: build as PlayerData }));
   return composeScenario(profileRegistry, {
-    id: fixture.version, version: (id === 'break-moc' ? 'break-4:' : 'acheron-6:') + inputFingerprint(fixture),
+    id: fixture.version, version: (id === 'break-moc' ? 'break-4:' : 'acheron-7:') + inputFingerprint(fixture),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     ...configured(id, input),
     ...seasonStage(id),
@@ -304,7 +304,7 @@ function remembranceEchoScenario(input: OpeningConfiguration): BattleDefinition 
   const { waves, turbulence } = acheronMoc;
   return composeScenario(profileRegistry, {
     id: registration(id).info.replayId,
-    version: 'remembrance-echo-5:' + inputFingerprint({ party, waves, turbulence }),
+    version: 'remembrance-echo-6:' + inputFingerprint({ party, waves, turbulence }),
     party, points: 3, pointLimit: 5, enemyCapacity: 5,
     ...configured(id, input),
     ...seasonStage('acheron-moc'),

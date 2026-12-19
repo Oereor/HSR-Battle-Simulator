@@ -1,4 +1,4 @@
-import { nextPhaseHp } from './phase.js';
+import { awaitingPhase, nextPhaseHp } from './phase.js';
 import { skillEligible, validateSkills } from './eligibility.js';
 import { defeatEnergy } from './energy.js';
 import type { ClosingReduction, ToughnessRecord, ToughnessTrace, Conversion } from './types.js';
@@ -618,7 +618,17 @@ export class BattleRuntime {
         .flatMap(behavior => behavior.listeners?.(definition.id) ?? []);
       this.listeners.set(definition.id, registered);
       for (const listener of registered) if (listener.kind === fact.kind) candidates.push({
-        listener, active: () => alive(this.store.current(), definition.id) || (fact.kind === 'entityDied' || fact.kind === 'entityDeparted') && fact.target === definition.id,
+        listener, active: () => {
+          const state = this.store.current();
+          if (fact.target === definition.id) {
+            if (fact.kind === 'entityDied' || fact.kind === 'entityDeparted') return true;
+            if (fact.kind === 'phaseDepleted') {
+              const owner = entityAt(state, definition.id);
+              return awaitingPhase(owner, owner);
+            }
+          }
+          return alive(state, definition.id);
+        },
       });
     }
     for (const modifier of view.modifiers) {
