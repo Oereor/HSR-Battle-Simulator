@@ -4,6 +4,8 @@
 
 维护者验收未通过。按 [Phase 4R 修复计划](phase-four-remediation.md) 恢复持续手动操作和现有视觉资源，依次重做配置及战场。两个界面阶段各设维护者视觉审阅检查点。Phase 5 暂停。
 
+4R.1 已通过连续操作和资源回归，提交为 `a99e72b`。4R.2 的配置界面与浏览器验证已完成，提交为 `f328150`，等待维护者审阅 [运行截图和验证记录](phase-four-remediation.md#4r2-配置界面--等待维护者审阅)。确认后开始 4R.3。
+
 ## Phase 4
 
 以 `a5fe23f` 开始，已实现通用会话、IndexedDB 角色库及草稿、自由编队选关、动态秘技、Bits UI、Schema 4 独立重建、观察节点播放和双方节点伤害。Schema 3 与历史研究入口保留。最终验收和性能记录见 [Phase 4](phase-four.md) 及 [validation-log](validation-log.md#phase-4-本地验收)。本地提交，不 push，不进入 Phase 5。
