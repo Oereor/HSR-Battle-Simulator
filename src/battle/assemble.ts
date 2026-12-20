@@ -7,6 +7,8 @@ import { BattleRuntime } from './runtime.js';
 import { stageCatalog, type StageProfile, type StageSelection } from './stage-catalog.js';
 import { composeStage } from './stage-battle.js';
 import type { BattleDefinition } from './types.js';
+import playerManifest from './data/player-manifest.json' with { type: 'json' };
+import { parseBuild } from './import-local.js';
 
 export interface BattleConfiguration {
   readonly party: PartyConfiguration;
@@ -25,6 +27,9 @@ export interface BattleConfiguration {
 }
 
 export interface BattleSession {
+  readonly configuration: BattleConfiguration;
+  readonly identity: BattleIdentity;
+  readonly members: readonly { readonly memberId: string; readonly slot: number; readonly entityId: string }[];
   readonly stage: StageProfile;
   readonly definition: BattleDefinition;
   readonly runtime: BattleRuntime;
@@ -32,6 +37,25 @@ export interface BattleSession {
 
 const defaultOpening: OpeningConfiguration = { techniques: [], initiation: { kind: 'entry' } };
 const rulesVersion = 'endgame-node-1';
+
+export interface BattleIdentity {
+  readonly engine: string;
+  readonly random: string;
+  readonly player: string;
+  readonly stage: string;
+  readonly game: string;
+  readonly upstream: string;
+  readonly database: string;
+  readonly playerUpstream: string;
+  readonly playerDatabase: string;
+}
+
+export function currentBattleIdentity(): BattleIdentity {
+  return { engine: rulesVersion + '/stable-av-1/portable-1', random: 'lcg32-1664525-1013904223-1',
+    player: playerCatalog.identity, stage: stageCatalog.identity, game: stageCatalog.gameVersion,
+    upstream: stageCatalog.upstreamCommit, database: stageCatalog.databaseCommit,
+    playerUpstream: playerManifest.upstream, playerDatabase: playerManifest.database };
+}
 
 export function assemble(config: BattleConfiguration): Result<BattleSession> {
   return assembleBattle(config);
@@ -41,11 +65,13 @@ export type ResearchStop = { readonly kind: 'after-wave'; readonly wave: number 
   { readonly kind: 'phase-entry'; readonly wave: number; readonly phase: number; readonly monsterId: number };
 
 export function assembleBattle(config: BattleConfiguration, researchStop?: ResearchStop): Result<BattleSession> {
+  if (!config || typeof config !== 'object' || Array.isArray(config)) return { ok: false, diagnostics: [
+    diagnostic({ key: 'configuration' }, 'invalid', 'BATTLE_CONFIGURATION', 'configuration', 'configuration', '战斗配置格式无效')] };
   const selected = stageCatalog.lookup(config.stage);
   if (!selected.ok) return selected;
   const stage = selected.value;
   const key = { key: String(stage.stageId), version: stageCatalog.gameVersion };
-  const { seed = 1, tickBudget, actionBudget, opening = defaultOpening, worldLevel, activity } = config;
+  const { seed = 1, tickBudget = 100_000, actionBudget, opening = defaultOpening, worldLevel, activity } = config;
   if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff ||
       (tickBudget !== undefined && (!Number.isSafeInteger(tickBudget) || tickBudget < 1)) ||
       (actionBudget !== undefined && (!Number.isFinite(actionBudget) || actionBudget < 0))) {
@@ -83,8 +109,27 @@ export function assembleBattle(config: BattleConfiguration, researchStop?: Resea
     });
     if (!result.ok) return { ok: false, diagnostics: [...result.diagnostics, ...selected.diagnostics] };
     const definition = result.value;
+    const party: PartyConfiguration = config.party.map(({ slot, build }) => {
+      const parsed = parseBuild(build);
+      if (!parsed.ok) throw new Error('角色配置无法规范化');
+      return { slot, build: parsed.value };
+    }).sort((a, b) => a.slot - b.slot);
+    const configuration: BattleConfiguration = structuredClone({ party,
+      stage: { mode: stage.mode, season: stage.season, floor: stage.floor, node: stage.node, stageId: stage.stageId },
+      seed, tickBudget, opening: definition.configuration ?? opening,
+      ...(worldLevel === undefined ? {} : { worldLevel }),
+      ...(actionBudget === undefined ? {} : { actionBudget }),
+      ...(activity === undefined ? {} : { activity: {
+        ...(activity.invasionLevel === undefined ? {} : { invasionLevel: activity.invasionLevel }),
+        ...(activity.supportLevel === undefined ? {} : { supportLevel: activity.supportLevel }),
+      } }),
+    });
     return { ok: true, diagnostics: [...selected.diagnostics, ...result.diagnostics],
-      value: { stage, definition, runtime: new BattleRuntime(definition, { seed,
+      value: { configuration, identity: currentBattleIdentity(), members: party.map(({ slot, build }) => {
+        const entity = definition.entities.find(entity => entity.team === 'ally' && !entity.summoner && entity.avatarId === build.avatarId);
+        if (!entity) throw new Error('队员实体身份缺失');
+        return { memberId: build.key, slot, entityId: entity.id };
+      }), stage, definition, runtime: new BattleRuntime(definition, { seed,
         ...(tickBudget === undefined ? {} : { budget: tickBudget }) }) } };
   } catch (error) {
     const binding = error instanceof EnemyBindingError ? error : undefined;
