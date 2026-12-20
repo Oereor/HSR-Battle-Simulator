@@ -207,13 +207,40 @@ function rank(session: BattleSession, decision: Decision, random: () => number, 
   }).sort((a, b) => b.score - a.score);
 }
 
-function signature(move: SolverMove): string {
-  const { context, action } = move;
-  const base = [context.wave, context.kind, context.origin, context.actor, context.skill,
+function timing(context: Decision['context']) {
+  return [context.wave, context.kind, context.origin, context.actor, context.skill,
     context.actionKind, context.position, context.hit, context.label];
+}
+
+function signature({ context, action }: SolverMove): string {
+  const base = timing(context);
   if (action.kind === 'ultimate') return JSON.stringify([...base, 'ultimate', action.actor, action.skill]);
   if (action.kind === 'advance') return JSON.stringify([...base, 'advance']);
   return JSON.stringify([...base, action.kind, action.selected]);
+}
+
+function semanticUnit(progress: Progress, id?: string): string | undefined {
+  const unit = progress.units.find(unit => unit.id === id);
+  if (unit?.enemyOccurrence) return JSON.stringify([unit.team, unit.enemyOccurrence, unit.slot, unit.summonGeneration]);
+  if (unit?.summoner) return JSON.stringify([unit.team, unit.summoner, unit.profile, unit.slot, unit.summonGeneration]);
+  return id;
+}
+
+function semanticTiming({ context, progress }: Decision) {
+  return JSON.stringify(timing({ ...context, actor: semanticUnit(progress, context.actor) }));
+}
+
+function semanticAction({ progress }: Decision, action: SolverAction) {
+  if (action.kind === 'ultimate') return JSON.stringify([action.kind, semanticUnit(progress, action.actor), action.skill]);
+  if (action.kind === 'choose') return JSON.stringify([action.kind, semanticUnit(progress, action.selected)]);
+  return JSON.stringify([action.kind]);
+}
+
+function describeDecision(decision: ReturnType<typeof advanceSolver>): string {
+  return decision.kind === 'decision'
+    ? '当前窗口 ' + JSON.stringify(decision.context) + '，合法选项 ' + decision.actions.map(action =>
+      action.kind === 'choose' || action.kind === 'ultimate' ? action.label : action.kind).join('、')
+    : decision.kind;
 }
 
 function runRoute(configuration: BattleConfiguration, route: readonly SolverMove[], sample: Sample,
@@ -227,10 +254,7 @@ function runRoute(configuration: BattleConfiguration, route: readonly SolverMove
     const key = signature(expected);
     const match = at.kind === 'decision' ? at.actions.find(action => signature({ context: at.context, action }) === key) : undefined;
     if (!match) {
-      const actual = decision.kind === 'decision'
-        ? '当前窗口 ' + JSON.stringify(decision.context) + '，合法选项 ' + decision.actions.map(action => action.kind === 'choose' ? action.label : action.kind).join('、')
-        : decision.kind;
-      return { session, divergence: { index, expected: signature(expected), actual } };
+      return { session, divergence: { index, expected: signature(expected), actual: describeDecision(at) } };
     }
     if (at.kind === 'decision') visit?.(at, index, session);
     applySolverAction(session.runtime, match);
@@ -241,10 +265,41 @@ function runRoute(configuration: BattleConfiguration, route: readonly SolverMove
 }
 
 export function checkSolverStability(candidate: SolverVictory, seeds: readonly number[], cancelled?: () => boolean): readonly SolverStability[] {
+  const moves: { index: number; timing: string; action: string }[] = [];
+  const original = runRoute(candidate.replay.configuration, candidate.route, candidate.sample, cancelled, (at, index) => {
+    const { action } = candidate.route[index]!;
+    if (action.kind === 'choose' || action.kind === 'ultimate')
+      moves.push({ index, timing: semanticTiming(at), action: semanticAction(at, action) });
+  });
+  if (original.divergence) return seeds.map(seed => ({ seed, divergence: original.divergence }));
   return seeds.map(seed => {
     try {
-      const { session, divergence } = runRoute({ ...candidate.replay.configuration, seed }, candidate.route, candidate.sample, cancelled);
-      return { seed, result: session.runtime.nodeResult(), ...(divergence ? { divergence } : {}) };
+      const assembled = assemble({ ...candidate.replay.configuration, seed });
+      if (!assembled.ok) throw new Error(assembled.diagnostics.map(item => item.reason).join(' · '));
+      const { runtime } = assembled.value;
+      let index = 0;
+      for (;;) {
+        const expected = moves[index];
+        const stop = advanceSolver(runtime, { sample: candidate.sample, cancelled });
+        if (stop.kind === 'terminal' && !expected) return { seed, result: stop.result };
+        if (stop.kind === 'decision') {
+          const sameTiming = expected?.timing === semanticTiming(stop);
+          const matching = sameTiming ? stop.actions.filter(action => semanticAction(stop, action) === expected.action) : [];
+          if (matching.length === 1) {
+            applySolverAction(runtime, matching[0]!);
+            index++;
+            continue;
+          }
+          // An unused opportunity to queue an ultimate does not require a player input.
+          const forced = stop.actions.find(action => action.kind === 'advance' || action.kind === 'pass');
+          if (forced && !sameTiming) {
+            applySolverAction(runtime, forced);
+            continue;
+          }
+        }
+        return { seed, result: runtime.nodeResult(), divergence: { index: expected?.index ?? candidate.route.length,
+          ...(expected ? { expected: expected.timing + ' · ' + expected.action } : {}), actual: describeDecision(stop) } };
+      }
     } catch (error) {
       return { seed, divergence: { index: 0, actual: error instanceof Error ? error.message : '重演失败' } };
     }

@@ -296,6 +296,8 @@ export class BattleRuntime {
       fieldResources: Object.fromEntries(fieldResources), units: [...entities.values()].map(unit => ({
         id: unit.definition.id, profile: unit.definition.profile, team: unit.definition.team,
         hpOwner: unit.definition.hpOwner, summoner: unit.definition.summoner,
+        slot: unit.definition.slot, enemyOccurrence: unit.definition.enemyOccurrence,
+        summonGeneration: unit.definition.summonGeneration,
         battleEvent: unit.definition.battleEvent, hp: unit.hp, maxHp: unit.maxHp, phase: unit.phase, lifecycle: unit.lifecycle,
         energy: unit.energy, counters: { ...unit.counters },
       })) };

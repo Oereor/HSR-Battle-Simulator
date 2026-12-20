@@ -14,7 +14,7 @@ const config: BattleConfiguration = {
   opening: { techniques: [], initiation: { kind: 'entry' } },
 };
 
-function install(waveCount = 1) {
+function install(waveCount = 1, alternateUltimate = false) {
   const stat = (white: number) => ({ white, mode: 'split' as const, convertible: white, converted: 0 });
   const ally: EntityDefinition = { id: 'ally', team: 'ally', profile: 'ally', name: 'Ally', level: 1, slot: 1,
     stats: { hp: stat(100), spd: stat(100) } };
@@ -25,17 +25,24 @@ function install(waveCount = 1) {
   }] };
   const decoy: Skill = { id: 'skill', name: 'Lose', category: 'skill',
     plan: () => [{ kind: 'loseHp', target: ally.id, source: ally.id, amount: 100 }] };
+  const ultimate: Skill = { id: 'ultimate', name: 'Wait', category: 'ultimate', energyCost: 100, plan: () => [] };
   const definition: BattleDefinition = {
     id: 'solver-alternative-fixture', version: '1', entities: [ally, enemy], points: 3, pointLimit: 5,
     profiles: [{ id: 'ally', skills: [legal, decoy] }, { id: 'enemy', skills: [] }], opening: [],
     nextWaves: waveCount > 1 ? [{ entities: [{ ...enemy, id: 'enemy-2' }] }] : [],
     nodeObjective: { kind: 'complete-waves', waves: waveCount, timeLimit: { kind: 'none' } },
   };
-  vi.mocked(assemble).mockImplementation(configuration => ({ ok: true, diagnostics: [], value: {
-    runtime: new BattleRuntime(definition, { seed: configuration.seed ?? 1 }), configuration,
-    definition, identity: currentBattleIdentity(), members: [{ memberId: 'fixture', slot: 1, entityId: 'ally' }],
-    stage: { occurrences: [] } as unknown as StageProfile,
-  } }));
+  vi.mocked(assemble).mockImplementation(configuration => {
+    const seeded = alternateUltimate && configuration.seed !== config.seed ? { ...definition,
+      entities: [{ ...ally, energyMax: 100, initialEnergy: 100 }, enemy],
+      profiles: [{ id: 'ally', skills: [legal, decoy, ultimate] }, { id: 'enemy', skills: [] }],
+    } : definition;
+    return { ok: true, diagnostics: [], value: {
+      runtime: new BattleRuntime(seeded, { seed: configuration.seed ?? 1 }), configuration, definition: seeded,
+      identity: currentBattleIdentity(), members: [{ memberId: 'fixture', slot: 1, entityId: 'ally' }],
+      stage: { occurrences: [] } as unknown as StageProfile,
+    } };
+  });
 }
 
 describe('automatic battle search', () => {
@@ -64,5 +71,13 @@ describe('automatic battle search', () => {
     const result = solveBattle(config, {}, { cancelled: () => true });
     expect(result).toMatchObject({ status: 'cancelled', progress: { branches: 0 } });
     expect(result.best).toBeUndefined();
+  });
+
+  it('replays the same player actions through additional optional ultimate opportunities', () => {
+    install(1, true);
+    const result = solveBattle(config, { strategy: 'frontier', sample: 'every-step' });
+    expect(result.status).toBe('solved');
+    const check = checkSolverStability(result.best!, [2]);
+    expect(check[0]).toEqual({ seed: 2, result: result.best!.result });
   });
 });
