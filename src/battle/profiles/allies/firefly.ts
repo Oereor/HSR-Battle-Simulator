@@ -47,6 +47,7 @@ function technique(data: PlayerData, implant: boolean): Step {
     if (implant) return implants(view, data.id, targets, param(row, 2));
     return [{ kind: 'attack', attack: {
       actor: data.id, label: row.name ?? '焦土陨击', category: 'technique', element: data.element,
+      presentation: { pattern: 'aoe' },
       entryImplants: targets.filter(target => findModifier(view, data.id, 'fire-implant', target)),
       hits: [{ targets, scaling: { stat: 'atk', ratio: param(row, 1) },
         toughness: need(row.toughness?.[0], '1131007') }],
@@ -94,6 +95,7 @@ function profiles(data: PlayerData): EntityProfile[] {
           { kind: 'heal', source: actor, target: actor, amount: heal, scaling: 'base' },
           ...(isSkill ? implants(view, actor, [target, ...adjacent], 2) : []),
           { kind: 'attack', attack: { actor, label, category: isSkill ? 'skill' : 'basic', element: data.element,
+            presentation: { pattern: isSkill ? 'blast' : 'single', primary: target },
             hits, followUpTarget: target } },
           { kind: 'removeModifier', id: modifierId(view, owner, key, owner), reason: 'attackComplete' },
           ...(!isSkill ? [{ kind: 'points' as const, actor, amount: 1 }] : []),

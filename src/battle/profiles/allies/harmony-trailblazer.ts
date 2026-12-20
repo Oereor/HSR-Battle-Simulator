@@ -70,6 +70,7 @@ function profile(data: PlayerData): EntityProfile {
       pay: () => [{ kind: 'points', actor: owner, amount: -cost }],
       plan: (_view, actor, target) => target ? [{ kind: 'attack', attack: {
         actor, label, category: 'skill', followUpTarget: target, element: data.element,
+        presentation: { pattern: 'bounce', primary: target },
         hits: [
           { targets: [target], scaling, toughness: stance * (1 + trace(data, '8006102', 0)) },
           ...Array.from({ length: bounces }, (_, index): Hit => ({

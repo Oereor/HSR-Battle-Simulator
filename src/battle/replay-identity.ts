@@ -14,8 +14,8 @@ function canonical(value: unknown): unknown {
   const named = typeof record.id === 'string' || typeof record.id === 'number' ||
     typeof record.kind === 'string' || typeof record.actor === 'string';
   return Object.fromEntries(Object.keys(record).sort()
-    .filter(key => !(named && (typeof record[key] === 'string' && ['name', 'description', 'label'].includes(key) ||
-      key === 'inspection' && (typeof record[key] === 'function' || typeof record[key] === 'object'))))
+    .filter(key => !(key === 'presentation' && typeof record[key] === 'object') && !(named && (typeof record[key] === 'string' && ['name', 'description', 'label'].includes(key) ||
+      ['inspection', 'presentation'].includes(key) && (typeof record[key] === 'function' || typeof record[key] === 'object'))))
     .map(key => [key, canonical(record[key])]));
 }
 

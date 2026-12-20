@@ -8,7 +8,7 @@ import {
 } from '../formation.js';
 import type { EnemyData, SkillData, WaveOneData } from '../scene-types.js';
 import type {
-  BattleView, Effect, Element, EntityDefinition, EntityProfile, EntityState, Hit, Listener,
+  AttackPresentation, BattleView, Effect, Element, EntityDefinition, EntityProfile, EntityState, Hit, Listener,
   Modifier, Option, Skill, Step,
 } from '../types.js';
 
@@ -113,9 +113,11 @@ function hit(targets: readonly string[], ratio: number, receivedEnergy = 0): Hit
   return { targets, scaling: { stat: 'atk', ratio }, crit: false, energyOnHit: receivedEnergy };
 }
 
-function attack(actor: string, label: string, element: Element, hits: readonly Hit[], additional = false): Step {
+function attack(actor: string, label: string, element: Element, hits: readonly Hit[], additional = false,
+  presentation?: AttackPresentation): Step {
   return { kind: 'attack', attack: {
     actor, label, category: 'skill', element, hits,
+    ...(presentation ? { presentation } : {}),
     ...(additional ? { damageKind: 'additional' } : {}),
   } };
 }
@@ -126,7 +128,7 @@ function oneTarget(data: SkillData, element: Element): Skill {
     id: String(data.id), name: label, category: 'skill',
     targets: (view) => living(view, 'ally').map(option),
     plan: (_view, actor, target) => target === undefined ? [] : [
-      attack(actor, label, element, [hit([target], param(data, 0), data.energy)]),
+      attack(actor, label, element, [hit([target], param(data, 0), data.energy)], false, { pattern: 'single', primary: target }),
     ],
   };
 }
@@ -502,7 +504,7 @@ function chargedAttack(data: SkillData, kind: 'griffin' | 'unicorn', rules: Mark
         const splash = adjacent.length ? [hit(adjacent, param(data, 1) / 4, (data.energy ?? 0) / 4)] : [];
         const hits = Array.from({ length: 4 }, () => [hit([first], param(data, 0) / 4, (data.energy ?? 0) / 4), ...splash]).flat();
         return [
-          attack(actor, label, 'fire', hits),
+          attack(actor, label, 'fire', hits, false, { pattern: 'blast', primary: first }),
           ...applyBrands(actor, [first, ...adjacent], fireBrand, rules),
           ...completeCharge(latest, actor),
         ];

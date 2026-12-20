@@ -299,7 +299,7 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
       { kind: 'compute', run(next) {
         const targets = options(next, 'enemy').map(entry => entry.id);
         const hit: Hit = {
-          targets, scaling: { entity: data.id, stat: 'hp', ratio: param(row, 1 + used) / 10 },
+          targets, presentation: { pattern: 'aoe' }, scaling: { entity: data.id, stat: 'hp', ratio: param(row, 1 + used) / 10 },
           toughness: (row.toughness?.[1] ?? 0) / 10,
         };
         return [dragonStrike(data, actor, row, Array<Hit>(10).fill(hit), 'deferred')];
@@ -344,6 +344,7 @@ function castoriceAttack(data: PlayerData, servant: ServantData, view: BattleVie
     const adjacent = formationNeighbors(view.entities, 'enemy', target).map(({ definition }) => definition.id);
     return [hpLoss(data, servant, param(row, 0)), { kind: 'attack', attack: {
       actor: data.id, label: row.name ?? '缄默，幽蝶之轻抚', category: 'skill', element: data.element, followUpTarget: target,
+      presentation: { pattern: 'blast', primary: target },
       hits: [damage([target], param(row, 1), row.toughness?.[0] ?? 0),
         damage(adjacent, param(row, 2), row.toughness?.[2] ?? 0)],
     } }];
@@ -352,10 +353,10 @@ function castoriceAttack(data: PlayerData, servant: ServantData, view: BattleVie
   const toughness = (row.toughness?.[1] ?? 0) / 2;
   return [
     hpLoss(data, servant, param(row, 0)),
-    dragonStrike(data, spirit.definition.id, row, [{ targets,
+    dragonStrike(data, spirit.definition.id, row, [{ targets, presentation: { pattern: 'aoe' },
       scaling: { entity: data.id, stat: 'hp', ratio: param(row, 2) }, toughness }]),
     { kind: 'attack', attack: { actor: data.id, label: row.name ?? '骸爪，冥龙之环拥', category: 'skill',
-      element: data.element, hits: [damage(targets, param(row, 1), toughness)] } },
+      element: data.element, presentation: { pattern: 'aoe' }, hits: [damage(targets, param(row, 1), toughness)] } },
   ];
 }
 
@@ -451,7 +452,7 @@ export function castoriceProfiles(data: PlayerData, servant: ServantData, worldL
       { id: 'basic', gameplayType: 'servant', name: dragonBasic.name ?? '擘裂冥茫的爪痕', category: 'basic',
         legal: view => options(view, 'enemy').length > 0,
         plan: (view, actor) => [dragonStrike(data, actor, dragonBasic, [{
-          targets: options(view, 'enemy').map(entry => entry.id),
+            targets: options(view, 'enemy').map(entry => entry.id), presentation: { pattern: 'aoe' },
           scaling: { entity: data.id, stat: 'hp', ratio: param(dragonBasic, 0) },
           toughness: dragonBasic.toughness?.[1] ?? 0,
         }])] },

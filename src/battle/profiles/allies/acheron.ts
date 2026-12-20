@@ -113,7 +113,7 @@ function exAttack(data: PlayerData): Step {
   return { kind: 'compute', run: view => all(view).length ? [
     { kind: 'attack', attack: {
       actor, label, category: 'followUp', damageCategory: 'ultimate', element: data.element,
-      hits: [{ targets: all(view), scaling: { stat: 'atk', ratio: value(0) }, toughness: 30 },
+      hits: [{ targets: all(view), presentation: { pattern: 'aoe' }, scaling: { stat: 'atk', ratio: value(0) }, toughness: 30 },
         ...bounces(label, 6, value(3), all(view))],
       deferDefeat: 'chain', allowDepletedTarget: true,
     } },
@@ -185,6 +185,7 @@ function rain(data: PlayerData, view: BattleView, target: string, index: number,
   }
   steps.push({ kind: 'attack', attack: {
     actor, label: row.name!, element: data.element, category: 'ultimate', hits, followUpTarget: target,
+    presentation: { pattern: 'aoe', primary: target },
     deferDefeat: 'chain', completion: 'action',
   } }, transfer(data));
   return steps;
@@ -195,7 +196,7 @@ function finale(data: PlayerData, targets: string[]): Step {
   const row = skill(data, 'final');
   return { kind: 'compute', run(view) {
     const hits: Hit[] = [0.1, 0.9].map(part => ({
-      targets, scaling: { stat: 'atk', ratio: param(row, 0) * part },
+      targets, presentation: { pattern: 'aoe' as const }, scaling: { stat: 'atk', ratio: param(row, 0) * part },
       toughness: need(row.toughness?.[1], String(row.id)) * part, ignoreWeakness: 1,
     }));
     if (activeTrace(data, '1308103')) {
@@ -264,6 +265,7 @@ export function acheronProfile(data: PlayerData): EntityProfile {
           }
           return [...gain(data, view, param(row, 2), owner, target), { kind: 'attack', attack: {
             actor, label: row.name!, category: 'skill', element: data.element, hits, followUpTarget: target, deferDefeat: true,
+            presentation: { pattern: 'blast', primary: target },
           } }];
         },
       },

@@ -90,7 +90,7 @@ function profile(data: PlayerData): EntityProfile {
         if (!target) return [];
         const adjacent = formationNeighbors(view.entities, 'enemy', target).map(e => e.definition.id);
         return [{ kind: 'attack', attack: { actor, label: enhanced.name!, category: 'basic', element: data.element,
-          followUpTarget: target, hits: [
+          followUpTarget: target, presentation: { pattern: 'blast', primary: target }, hits: [
             { targets: [target], scaling: { stat: 'atk', ratio: param(enhanced, 0) },
               toughness: need(enhanced.toughness?.[0], '122508/main') },
             { targets: adjacent, scaling: { stat: 'atk', ratio: param(enhanced, 1) },

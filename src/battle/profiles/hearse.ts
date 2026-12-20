@@ -3,7 +3,7 @@ import { energyGain } from '../energy.js';
 import { formationNeighbors, formationOccupants, formationTargets } from '../formation.js';
 import { isLiving } from '../lifecycle.js';
 import type { EnemyData } from '../scene-types.js';
-import type { BattleView, Effect, EntityDefinition, EntityProfile, Hit, Listener, Skill, Step } from '../types.js';
+import type { AttackPresentation, BattleView, Effect, EntityDefinition, EntityProfile, Hit, Listener, Skill, Step } from '../types.js';
 import { armorBehavior } from './acheron-wave.js';
 import { aggroTargets } from './aggro.js';
 import { buff, counter, duration, entity, findModifier, modifierId, options, param } from './queries.js';
@@ -196,8 +196,9 @@ export function hearseEncounter(main: BoundEnemyData, titan: EnemyData, soul: En
   }
   function execute(v: BattleView, n: number): Step[] {
     const skill = row(titan!, n);
-    const attack = (hits: Hit[]): Step => ({ kind: 'attack', attack: {
+    const attack = (hits: Hit[], presentation?: AttackPresentation): Step => ({ kind: 'attack', attack: {
       actor: warrior, category: 'skill', label: skill.name, element: 'imaginary', hits,
+      ...(presentation ? { presentation } : {}),
     } });
     const hit = (targets: string[], ratio: number, share: number): Hit => ({
       targets, scaling: { stat: 'atk', ratio }, crit: false, energyOnHit: skill.energy! * share,
@@ -205,9 +206,9 @@ export function hearseEncounter(main: BoundEnemyData, titan: EnemyData, soul: En
     if (n === 4 || n === 2) return [{
       kind: 'choose', input: 'random', label: skill.name, options: view => aggroTargets(view, warrior), onEmpty: () => [],
       select(target, view) {
-        if (n === 4) return [attack([0.4, 0.6].map(r => hit([target], param(skill, 0) * r, r)))];
+        if (n === 4) return [attack([0.4, 0.6].map(r => hit([target], param(skill, 0) * r, r)), { pattern: 'single', primary: target })];
         return [attack([hit([target], param(skill, 0), 1),
-          hit(formationNeighbors(view.entities, 'ally', target).map(e => e.definition.id), param(skill, 1), 1)])];
+          hit(formationNeighbors(view.entities, 'ally', target).map(e => e.definition.id), param(skill, 1), 1)], { pattern: 'blast', primary: target })];
       },
     }];
     if (n === 8) {
@@ -225,12 +226,12 @@ export function hearseEncounter(main: BoundEnemyData, titan: EnemyData, soul: En
       })))];
     }
     const all = options(v, 'ally').map(o => o.id);
-    if (n === 6) return [attack(Array.from({ length: 5 }, () => hit(all, param(row(titan!, 5), 1) / 5, 0.2)))];
+    if (n === 6) return [attack(Array.from({ length: 5 }, () => hit(all, param(row(titan!, 5), 1) / 5, 0.2)), { pattern: 'aoe' })];
     if (n === 9) return [
-      attack([hit(all, param(skill, 0), 1)]),
+      attack([hit(all, param(skill, 0), 1)], { pattern: 'aoe' }),
       ...purge(v, [stone]), shield(v, param(charging, 1)), { kind: 'compute', run: current => all.filter(id => entity(current, id)?.hp).map(id => honor(current, id)) },
     ];
-    return [attack([hit(all, param(skill, 0) / all.length, 1)]),
+    return [attack([hit(all, param(skill, 0) / all.length, 1)], { pattern: 'aoe' }),
       ...(layers(v, warrior, shell) ? all.map(id => confine(id, param(glory, 4), param(glory, 5))) : []),
       ...purge(v, [brave, shell])];
   }

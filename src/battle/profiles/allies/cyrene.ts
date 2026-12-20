@@ -267,7 +267,7 @@ function demiurgeMove(data: PlayerData, servant: ServantData, actor: string, tar
       const bounce = servantRow(servant, '1141526');
       const targets = options(view, 'enemy').map(option => option.id);
       const hits = [
-        { targets, scaling: { stat: 'hp' as const, ratio: param(row, 0) }, toughness: row.toughness?.[1] ?? 0 },
+        { targets, presentation: { pattern: 'aoe' as const }, scaling: { stat: 'hp' as const, ratio: param(row, 0) }, toughness: row.toughness?.[1] ?? 0 },
         ...Array.from({ length: counter(view, data.id, 'cyrene/future-actors') }, () => ({
           targets: [], randomTarget: { label: '花与箭的舞曲·弹射目标', options: (next: BattleView) => options(next, 'enemy') },
           scaling: { stat: 'hp' as const, ratio: param(bounce, 0) }, toughness: row.toughness?.[0] ?? 0,

@@ -1,4 +1,5 @@
-import type { ActionHistoryRow, ActionKind, BattleDamageTrace, DamageEstimate, ExecutionContext, Fact, TraceEntry } from './types.js';
+import type { ActionHistoryRow, ActionKind, AttackPresentation, BattleDamageTrace, DamageEstimate, Element, ExecutionContext, Fact, Team, TraceEntry } from './types.js';
+import type { DamageKind } from '../damage/types.js';
 
 const numbers = new Intl.NumberFormat('zh-CN', {
   maximumFractionDigits: 0, roundingMode: 'trunc', signDisplay: 'negative',
@@ -15,21 +16,65 @@ const toughnessNumbers = new Intl.NumberFormat('zh-CN', { maximumFractionDigits:
 export const formatBattleToughness = (raw: number): string => toughnessNumbers.format(raw / 3);
 export const formatBattlePercent = (value: number): string => percentages.format(value);
 
-export function actionDamageEntry(event: TraceEntry): { target: string; amount: number } | undefined {
+export interface ActionDamageEntry {
+  readonly target: string;
+  /** Compatibility alias for creditedDamage. */
+  readonly amount: number;
+  readonly creditedDamage: number;
+  /** Formula output or requested HP reduction before settlement, when recorded. */
+  readonly theoreticalDamage?: number;
+  /** Net HP decrease at this settlement, when recorded. */
+  readonly hpLoss?: number;
+  readonly id: string;
+  readonly sequence: number;
+  readonly actor?: string;
+  readonly sourceTeam?: Team;
+  readonly element?: Element;
+  readonly kind: BattleDamageTrace['kind'] | 'fixedDamage' | 'hpChanged';
+  readonly damageKind?: DamageKind;
+  readonly attack?: string;
+  readonly trueDamage?: boolean;
+  readonly presentation?: AttackPresentation;
+}
+
+export function actionDamageEntry(event: TraceEntry): ActionDamageEntry | undefined {
   if (event.kind === 'damage') {
-    const { target, result, creditedDamage } = event.detail as BattleDamageTrace;
-    return { target, amount: creditedDamage ?? result.damage };
+    const damage = event.detail as BattleDamageTrace;
+    const { id, actor, target, result, creditedDamage, hpBefore, hpAfter, kind } = damage;
+    const amount = creditedDamage ?? result.damage;
+    return { id, sequence: event.sequence, actor, target, kind, amount, creditedDamage: amount,
+      theoreticalDamage: result.damage, hpLoss: Math.max(0, hpBefore - hpAfter),
+      ...(damage.sourceTeam === undefined ? {} : { sourceTeam: damage.sourceTeam }),
+      ...(damage.element === undefined ? {} : { element: damage.element }),
+      ...(damage.damageKind === undefined ? {} : { damageKind: damage.damageKind }),
+      ...('attack' in damage ? { attack: damage.attack } : {}),
+      ...('trueDamage' in damage && damage.trueDamage !== undefined ? { trueDamage: damage.trueDamage } : {}),
+      ...(damage.attackPresentation === undefined ? {} : { presentation: damage.attackPresentation }) };
   }
   if (event.kind === 'event' && event.label === 'hpChanged') {
     const { target, hp, amount } = event.detail as Fact;
-    if (target && hp?.includeInTotal && amount !== undefined && amount < 0) return { target, amount: -amount };
+    if (target && hp?.includeInTotal && amount !== undefined && amount < 0)
+      return factDamageEntry(event, event.detail as Fact, target, -amount, 'hpChanged');
   }
   if (event.kind === 'event' && event.label === 'fixedDamage') {
     const { target, amount, excludeFromTotal } = event.detail as Fact;
     if (excludeFromTotal) return undefined;
-    if (target !== undefined && amount !== undefined) return { target, amount };
+    if (target !== undefined && amount !== undefined)
+      return factDamageEntry(event, event.detail as Fact, target, amount, 'fixedDamage');
   }
   return undefined;
+}
+
+function factDamageEntry(event: TraceEntry, fact: Fact, target: string, amount: number,
+  kind: 'hpChanged' | 'fixedDamage'): ActionDamageEntry {
+  const actor = fact.actor ?? event.context.actor;
+  return { id: fact.id, sequence: event.sequence, target, amount, creditedDamage: amount, kind,
+    ...(actor === undefined ? {} : { actor }),
+    ...(fact.sourceTeam === undefined ? {} : { sourceTeam: fact.sourceTeam }),
+    ...(fact.attack === undefined ? {} : { attack: fact.attack }),
+    ...(fact.hp === undefined ? {} : {
+      theoreticalDamage: Math.max(0, -fact.hp.requested), hpLoss: Math.max(0, fact.hp.before - fact.hp.after),
+    }) };
 }
 
 export function summarizeAttackDamage(history: readonly TraceEntry[]) {

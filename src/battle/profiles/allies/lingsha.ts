@@ -118,8 +118,8 @@ function followUp(data: PlayerData, actor: string, emergency: boolean): Effect {
       const toughness = row.toughness?.[1] ?? 0;
       return [{ kind: 'attack', attack: { actor: data.id, label, element: 'fire', category: 'followUp',
         deferDefeat: true, allowDepletedTarget: true, hits: [
-          { targets: enemies.map(t => t.id), scaling: { stat: 'atk', ratio: param(row, 1) }, toughness },
-          { targets: [], randomTarget: { label: '浮元·额外目标', options: next => extraTargets(next, enemies) },
+          { targets: enemies.map(t => t.id), presentation: { pattern: 'aoe' }, scaling: { stat: 'atk', ratio: param(row, 1) }, toughness },
+          { targets: [], presentation: { pattern: 'bounce' }, randomTarget: { label: '浮元·额外目标', options: next => extraTargets(next, enemies) },
             scaling: { stat: 'atk', ratio: param(row, 7) }, toughness },
         ] } }];
     } },

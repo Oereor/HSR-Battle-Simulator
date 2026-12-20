@@ -35,6 +35,7 @@ function wingAttack(data: EnemyData, boss: string): EntityProfile {
       },
       plan: (_view, actor, target) => target ? [{
         kind: 'attack', attack: { actor, label: label(wing), category: 'basic', element: 'wind',
+          presentation: { pattern: 'single', primary: target },
           hits: [{ targets: [target], scaling: { stat: 'atk', ratio: param(wing, 0) }, crit: false, energyOnHit: wing.energy ?? 0 }] },
       }, {
         kind: 'compute', run: view => !entity(view, target)?.hp ? [] : [{
@@ -51,6 +52,7 @@ function wingAttack(data: EnemyData, boss: string): EntityProfile {
                 kind: 'enqueue', request: { kind: 'ability', actor: target, scope: 'attached', actorPolicy: 'living',
                   label: '风化', steps: [{ kind: 'attack', attack: {
                     actor, category: 'extra', label: '风化', element: 'wind', damageKind: 'dot', allowDefeatedSource: true,
+                    presentation: { pattern: 'single', primary: target },
                     hits: [{ targets: [target], scaling: { stat: 'atk', ratio: param(wing, 2) * stacks }, crit: false }],
                   } }] },
               }] }],
@@ -71,6 +73,7 @@ function deathrattle(view: BattleView, source: string, row: SkillData): Step[] {
   if (!targets.length) return [];
   return [{ kind: 'attack', attack: {
     actor: source, label: label(row), element: 'wind', category: 'extra', allowDefeatedSource: true, allowDepletedTarget: true,
+    presentation: { pattern: 'aoe' },
     hits: [{ targets, scaling: { stat: 'hp', ratio: param(row, 0) }, toughness: param(row, 5), crit: false }],
   } }, { kind: 'compute', run(v) {
     return targets.filter(t => entity(v, t)?.hp).map(holder => {

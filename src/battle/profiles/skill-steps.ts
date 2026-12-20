@@ -25,6 +25,8 @@ export function attack(actor: string, row: SkillData, category: SkillCategory, t
   if (!row.element) throw new Error(`Missing damage element for skill ${row.id}`);
   return { kind: 'attack', attack: {
     actor, label: row.name ?? String(row.id), category, element: row.element, hits,
+    ...(options.aoe ? { presentation: { pattern: 'aoe' as const } } :
+      targets.length === 1 && targets[0] ? { presentation: { pattern: 'single' as const, primary: targets[0] } } : {}),
     ...(targets.length === 1 && targets[0] ? { followUpTarget: targets[0] } : {}),
   } };
 }

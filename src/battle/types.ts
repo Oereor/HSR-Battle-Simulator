@@ -189,6 +189,8 @@ export interface BattleView {
 }
 
 export interface Fact {
+  /** Source affiliation at publication, retained when the source later leaves the field. */
+  readonly sourceTeam?: Team;
   readonly excludeFromTotal?: boolean;
   readonly gain?: EnergyGainTrace;
   readonly id: string;
@@ -306,6 +308,8 @@ export type Effect =
   | { readonly kind: 'unsupported'; readonly reason: string };
 
 export interface Hit {
+  /** Overrides display semantics for mixed attacks, without changing hit targets. */
+  readonly presentation?: AttackPresentation;
   readonly elation?: { readonly skillMultiplier: number; readonly effectivePunchline: number };
   readonly targets: readonly string[];
   readonly randomTarget?: { readonly label: string; readonly options: (view: BattleView, previous?: string) => readonly Option[] };
@@ -333,7 +337,15 @@ export interface DamageEstimate {
   readonly basis: string;
 }
 
+/** Read-only skill targeting semantics. Absence of primary explicitly permits attacks without one. */
+export interface AttackPresentation {
+  readonly pattern: 'single' | 'blast' | 'aoe' | 'bounce';
+  readonly primary?: string;
+}
+
 export interface Attack {
+  /** Display only. Never consumed by targeting, damage calculation or scheduling. */
+  readonly presentation?: AttackPresentation;
   /** Overrides only damage classification, never attack hooks or scheduling. */
   readonly damageCategory?: SkillCategory;
   readonly estimate?: DamageEstimate;
@@ -653,6 +665,11 @@ export interface ToughnessTrace {
 }
 
 interface DamageIdentity {
+  readonly sourceTeam?: Team;
+  /** Actual damage element captured at settlement, independent of the actor's element. */
+  readonly element?: Element;
+  readonly damageKind?: DamageKind;
+  readonly attackPresentation?: AttackPresentation;
   readonly id: string;
   readonly actor: string;
   readonly target: string;

@@ -75,6 +75,7 @@ function followUp(data: PlayerData): Step[] {
       ...(interval && count % interval === 0 ? [{ kind: 'points' as const, actor, amount: 1 }] : []),
       ...(interval ? [{ kind: 'counter' as const, entity: actor, key: refund, amount: 1 }] : []),
       { kind: 'attack', attack: { actor, label, category: 'followUp', element: data.element,
+        presentation: { pattern: 'bounce' },
         hits: Array.from({ length: param(row, 1) }, (_, i) => ({
           targets: [], randomTarget: { label: label + ' · ' + (i + 1), options: next => options(next, 'enemy') },
           scaling: { stat: 'atk', ratio: param(row, 0) }, toughness: need(row.toughness?.[0], label),
@@ -153,7 +154,7 @@ function profile(data: PlayerData): EntityProfile {
         if (!target) return [];
         const adjacent = formationNeighbors(view.entities, 'enemy', target).map(e => e.definition.id);
         return [{ kind: 'batch', effects: zone(view, data) }, { kind: 'attack', attack: { actor, label: row.name!,
-          element: data.element, category: 'skill', followUpTarget: target,
+          element: data.element, category: 'skill', followUpTarget: target, presentation: { pattern: 'blast', primary: target },
           hits: [[target], adjacent].map((targets, index) => ({ targets, scaling: { stat: 'atk', ratio: param(row, 0) },
             toughness: need(row.toughness?.[index * 2], '132102') })) } }, ...grantEnergy(actor, row)];
       },
@@ -163,7 +164,7 @@ function profile(data: PlayerData): EntityProfile {
         const targets = options(view, 'enemy').map(e => e.id);
         if (!targets.length) return [];
         return [{ kind: 'batch', effects: targets.flatMap(target => wither(view, data, target)) },
-          { kind: 'attack', attack: { actor, category: 'ultimate', label: ult.name!, element: data.element, hits: [{
+          { kind: 'attack', attack: { actor, category: 'ultimate', label: ult.name!, element: data.element, presentation: { pattern: 'aoe' }, hits: [{
             targets, scaling: { stat: 'atk', ratio: param(ult, 0) / targets.length }, // EqualSplitInTargets divides native stance as well as ATK scaling.
             toughness: need(ult.toughness?.[1], '132103') / targets.length,
           }] } }, ...grantEnergy(actor, ult)];

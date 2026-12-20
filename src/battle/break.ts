@@ -160,8 +160,8 @@ export function resolveConversion(state: BattleState, profiles: ReadonlyMap<stri
   });
   const { facts, credit } = commitDamage(state, id, actor, target, result.damage, deferDefeat, attack);
   const detail: SuperBreakDamageTrace = {
-    id, kind: 'super-break', attack, provider, conversion: conversion.id, scope, coefficient, records,
-    actor, target, ...credit, reads: [effect, boost, superBoost, defense], result,
+    id, kind: 'super-break', element, attack, provider, conversion: conversion.id, scope, coefficient, records,
+    actor, target, sourceTeam: entityAt(state.current(), actor).definition.team, ...credit, reads: [effect, boost, superBoost, defense], result,
     hpBefore: defender.hp, hpAfter: entityAt(state.current(), target).hp,
     toughnessBefore: defender.toughness, toughnessAfter: defender.toughness,
   };
@@ -199,8 +199,8 @@ export function resolveBreak(
   const { facts, credit } = commitDamage(state, id, actor, target, result.damage, deferDefeat, modifier ? undefined : origin.attack);
   return {
     detail: {
-      id, kind: 'break', origin, ...(modifier ? { modifier: modifier.id } : {}),
-      actor, target, ...credit, reads: [defense], result,
+      id, kind: 'break', element, ...(delayed?.kind === 'dot' ? { damageKind: 'dot' as const } : {}), origin, ...(modifier ? { modifier: modifier.id } : {}),
+      actor, target, sourceTeam: entityAt(state.current(), actor).definition.team, ...credit, reads: [defense], result,
       hpBefore: defender.hp, hpAfter: entityAt(state.current(), target).hp,
       toughnessBefore: defender.toughness, toughnessAfter: defender.toughness,
     }, facts,

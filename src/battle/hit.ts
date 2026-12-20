@@ -136,9 +136,12 @@ export function resolveHit(
     }
   });
   const updated = entityAt(state.current(), target);
+  const presentation = hit.presentation ?? attack.presentation ?? (hit.randomTarget ? { pattern: 'bounce' as const } : undefined);
   return {
     facts, detail: {
       ...(attack.estimate ? { estimate: attack.estimate } : {}),
+      element: attack.element, damageKind: attack.damageKind ?? 'skill', sourceTeam: attacker.definition.team,
+      ...(presentation ? { attackPresentation: presentation } : {}),
       id: damageId, ...credit, ...calculation, attack: attackId, hit: hitNumber, actor: attack.actor, target, reads,
       ...(settlement === 'pendingDefeat' ? { targetPendingDefeat: true } : {}),
       hpBefore: defender.hp, hpAfter: updated.hp,
