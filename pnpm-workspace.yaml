@@ -1,1 +1,3 @@
+minimumReleaseAgeExclude:
+  - bits-ui@2.24.3
 storeDir: .pnpm-store

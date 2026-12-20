@@ -1,0 +1,18 @@
+export const configText = {
+  title: '战斗配置', library: '角色库', import: '导入本地 Enka JSON', privacy: '仅在当前浏览器处理及保存规范配置，不上传原始文件或账号信息。',
+  empty: '导入本地文件，或使用快速配置开始。', party: '编队与站位', stage: '战斗节点', techniques: '秘技与开战',
+  add: '加入队伍', remove: '移除', details: '养成详情', clear: '清空角色库与草稿', clearConfirm: '清空本地保存的角色库与配置草稿？当前战斗不受影响。',
+  cancel: '取消', confirm: '确认清空', close: '关闭', next: '配置秘技', back: '返回编队', start: '开始战斗', resume: '返回当前战斗',
+  moveUp: '前移站位', moveDown: '后移站位', unsupported: '存在未支持或非法配置', supported: '当前配置支持',
+  seed: '随机种子', world: '均衡等级', direct: '直接入场', attack: '场景攻击', technique: '秘技开战', initiation: '开战方式', target: '秘技目标',
+  up: '提前施放', down: '延后施放', invalidated: '队伍已变化，请修正失效的秘技或开战引用。', noTechnique: '无可用秘技',
+  stored: '角色库与草稿已保存在当前浏览器', storageError: '本地保存不可用，当前数据仍保留在页面内。', storageInvalid: '本地存档格式或版本无效，未载入。',
+  importing: '正在本地导入…', importFailed: '导入失败', imported: '新增配装', fileTooLarge: '文件超过 32 MiB 导入上限',
+  full: '队伍最多四名角色', missing: '请先选择一至四名角色', preset: '快速配置', presetHelp: '使用预设填入后仍可自由编队与选关。',
+  research: '历史研究入口', general: '通用战斗配置', wave: '波次', mechanism: '关卡机制', level: '等级', eidolon: '星魂', form: '形态',
+  traces: '行迹与技能原始等级', equipment: '装备', cone: '光锥', relics: '遗器', diagnostics: '支持诊断', active: '已激活',
+  invasion: '入侵等级', support: '支援等级', partialStage: '该节点尚未完整支持，无法正式开战', mode: '正常 seeded 模式',
+  build: '配装', rawLevel: '原始等级', promotion: '晋阶', rank: '叠影', none: '无', unknown: '未收录名称',
+  replayImport: '导入 Schema 4 Replay', replayLoading: '正在重建及校验回放', replayCancel: '取消导入',
+  modes: { moc: '混沌回忆', 'moc-tierce': '异相仲裁' }, attributes: '角色属性',
+} as const;
