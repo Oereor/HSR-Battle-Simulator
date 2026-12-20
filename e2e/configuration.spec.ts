@@ -58,7 +58,7 @@ test('generic local library, team, replay and history workflow', { tag: '@smoke'
   await page.getByRole('checkbox', { name: '花火', exact: true }).click();
   await page.getByRole('button', { name: '开始战斗', exact: true }).click();
   await expect(page.getByRole('heading', { name: '战斗模拟器', exact: true })).toBeVisible();
-  await expect(page.locator('.battle-location')).toContainText('30127121');
+  await expect(page.locator('.battle-location')).toHaveAttribute('data-stage', '30127121');
   const battlefieldArt = page.locator('.enemy-field .artwork img');
   const timelineArt = page.locator('.rail .hostile .medallion img');
   await expect(battlefieldArt).toHaveCount(2);
@@ -75,7 +75,7 @@ test('generic local library, team, replay and history workflow', { tag: '@smoke'
   const battleView = page.locator('main[data-view]');
   await page.getByRole('button', { name: /推进到输入/ }).click();
   expect(await finishPresentation(page)).toBeGreaterThan(0);
-  await expect(page.getByRole('combobox', { name: '观察节点', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: '观察节点', exact: true })).toHaveCount(0);
   if (!await page.getByLabel('回放 JSON').isVisible()) await page.locator('[data-tab=replay]').click();
   await page.getByRole('button', { name: '生成回放' }).click();
   const json = await page.getByLabel('回放 JSON').inputValue();
@@ -83,13 +83,14 @@ test('generic local library, team, replay and history workflow', { tag: '@smoke'
   expect(exchange.battle.schema).toBe(4);
   expect(exchange.battle.configuration.party).toHaveLength(2);
   expect(json).not.toContain('SYNTHETIC-ACCOUNT-MARKER');
+  await page.getByRole('button', { name: '上一观察节点', exact: true }).click();
   await page.getByRole('combobox', { name: '观察节点', exact: true }).selectOption('0');
   await expect(battleView).toHaveAttribute('data-view', 'history');
   await expect(page.locator('.controls button[data-option]:enabled')).toHaveCount(0);
   await page.keyboard.press('1');
   await page.getByRole('button', { name: '生成回放' }).click();
   expect(JSON.parse(await page.getByLabel('回放 JSON').inputValue()).battle).toEqual(exchange.battle);
-  await page.locator('.past button').click();
+  await page.locator('.past').getByRole('button', { name: '返回实时' }).click();
   await expect(battleView).toHaveAttribute('data-view', 'live');
   await page.getByRole('button', { name: '返回配置', exact: true }).click();
   const invalid = structuredClone(exchange.battle);
@@ -178,13 +179,15 @@ test('portable playback preserves damage facts and export while navigation and r
   const text = await damage.textContent();
   await page.clock.fastForward(2400);
   expect(await damage.textContent()).toBe(text);
-  await page.getByRole('combobox', { name: '逐次命中', exact: true }).selectOption('0');
-  await damage.getByText('伤害明细', { exact: true }).click();
-  await expect(damage.getByText(/理论伤害/)).toBeVisible();
-  await expect(damage.getByText(/计入统计伤害/)).toBeVisible();
-  await expect(damage.getByText(/HP 损失/)).toBeVisible();
+  await damage.getByRole('button', { name: '查看结算明细' }).click();
+  const details = page.getByRole('region', { name: '结算明细', exact: true });
+  await details.getByRole('combobox', { name: '逐次命中', exact: true }).selectOption('0');
+  await expect(details.getByText(/理论伤害/)).toBeVisible();
+  await expect(details.getByText(/计入统计伤害/)).toBeVisible();
+  await expect(details.getByText(/HP 损失/)).toBeVisible();
   await position.selectOption(String(emptyIndex));
-  await expect(damage.locator('.node-total b')).toHaveText(['0']);
+  await expect(damage).toHaveCount(0);
+  await expect(details.getByText('本节点无伤害')).toBeVisible();
   await expect(page.locator('[data-damage-target]')).toHaveCount(0);
   await position.selectOption(String(damageIndex));
   await expect(damage.locator('.node-total b')).toHaveText(Object.values(totals).filter(Boolean).map(formatBattleNumber));
@@ -206,7 +209,8 @@ test('portable playback preserves damage facts and export while navigation and r
   await page.getByRole('button', { name: '战斗设置', exact: true }).click();
   await page.getByRole('button', { name: '重新开战', exact: true }).click();
   await page.clock.fastForward(3000);
-  await expect(position).toHaveValue('-1');
+  await expect(page.locator('main[data-view]')).toHaveAttribute('data-view', 'live');
+  await expect(position).toHaveCount(0);
   await expect(page.getByRole('button', { name: '暂停', exact: true })).toHaveCount(0);
 });
 

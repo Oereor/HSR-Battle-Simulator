@@ -37,7 +37,7 @@ body:has(.sim):has(.app-views[hidden]) { background:#0b1220 }
 .setup select,.setup input { width:65% }
 .setup .auto,.auto { justify-content:flex-start; gap:6px; font-size:13px; color:var(--muted) }
 .setup button { width:100% }
-.battle-error,.past { color:#ffe1ab; background:#4c3828; padding:7px 2vw; justify-content:center }
+.battle-error { color:#ffe1ab; padding:7px 2vw; }
 .battle-error { background:#692e3b; position:sticky; top:0; z-index:10; overflow-wrap:anywhere }
 .stage {
   display:grid; position:relative; isolation:isolate;
@@ -115,9 +115,8 @@ body:has(.sim):has(.app-views[hidden]) { background:#0b1220 }
 .icons>span,.effect-icon { padding:1px; border-radius:4px; color:#edce9e; background:#78593485 }
 .icons .buff,.effect-icon.buff { color:#a7edff; background:#386898b3 }
 .icons .debuff,.effect-icon.debuff { color:#ffc7c2; background:#983e49b3 }
-.target .reticle { position:absolute; width:68px; height:68px; top:50%; left:50%; transform:translate(-50%,-50%); border:2px solid #ffdf93; border-radius:50%; box-shadow:0 0 18px #ffcc6d70,inset 0 0 14px #ffcc6d70; pointer-events:none }
-.target .reticle::after { content:""; position:absolute; inset:-9px; border:6px solid #ffdf93; clip-path:polygon(0 0,20% 0,20% 80%,100% 80%,100% 100%,80% 100%,80% 20%,0 20%); transform:rotate(45deg) }
-.target .battle-unit:enabled:hover { border-color:var(--gold); background:#ebcd8912 }
+.target .reticle { position:absolute; width:68px; height:68px; top:50%; left:50%; transform:translate(-50%,-50%); border:2px dashed #a2d9ff; border-radius:50%; box-shadow:0 0 13px #82b9ea65; pointer-events:none }
+.target .battle-unit:enabled:hover { border-color:#a2d9ff; background:#a2d9ff14 }
 .active .identity strong,.burning .identity small { color:var(--gold) }
 .active .identity::before { content:"◆"; color:var(--gold); font-size:10px }
 .fallen { filter:grayscale(1); opacity:.7 }

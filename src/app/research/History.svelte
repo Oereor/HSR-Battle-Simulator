@@ -19,7 +19,7 @@
   let order = $derived(model.snapshot.actionOrder);
   let checkpoints = $derived.by(() => {
     void model.epoch;
-    const limit = model.view === 'settlement' ? checkpoint?.trace : undefined;
+    const limit = model.revealedTrace;
     return model.battle.inspectionCheckpoints().filter(point => limit === undefined || point.trace <= limit).toReversed();
   });
   const kinds = Object.keys(actionNames) as ActionKind[];

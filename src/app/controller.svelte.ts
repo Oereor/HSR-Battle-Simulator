@@ -20,7 +20,7 @@ export interface BattleInspectorScenarios {
   readonly initialScenario?: string;
 }
 
-export const tabs = ['history', 'damage', 'trace', 'observations', 'replay'] as const;
+export const tabs = ['history', 'damage', 'trace', 'observations', 'replay', 'settlement'] as const;
 
 export function party(entities: readonly EntityState[]) {
   const allies = formationOccupants(entities, 'ally');
@@ -81,16 +81,22 @@ export class BattleController {
   scenario = $state('');
   view = $derived(this.readOnly ? 'replay' : this.historyCheckpoint || this.actionId ? 'history'
     : this.settlementCursor >= 0 ? 'settlement' : 'live');
-  previousObservationIndex = $derived((this.view === 'settlement' ? this.settlementCursor
-    : this.cursor < 0 ? this.nodes.length : this.cursor) - 1);
   availableObservations = $derived(this.settlementCursor < 0 ? this.nodes : this.nodes.slice(0, this.settlementCursor + 1));
+  revealedTrace = $derived(this.settlementCursor < 0 ? undefined : this.availableObservations.at(-1)?.checkpoint.trace);
   checkpoint = $derived.by(() => {
     const node = this.view === 'settlement' ? this.nodes[this.settlementCursor] : undefined;
     return node ? this.battle.checkpoint(node.checkpoint.id) : this.historyCheckpoint;
   });
+  previousObservationIndex = $derived.by(() => {
+    if (this.view === 'settlement') return this.settlementCursor - 1;
+    if (this.view === 'live') return this.availableObservations.length - 1;
+    if (this.cursor >= 0) return this.cursor - 1;
+    const trace = this.checkpoint?.trace;
+    return trace === undefined ? -1 : this.availableObservations.findLastIndex(node => node.checkpoint.trace < trace);
+  });
   snapshot = $derived(this.checkpoint?.snapshot ?? this.live);
   currentNode = $derived(this.view === 'settlement' ? this.nodes[this.settlementCursor]
-    : this.view === 'live' && this.genericSession ? this.nodes.at(-1)
+    : this.view === 'live' ? this.nodes.at(-1)
     : this.checkpoint ? this.nodes[this.cursor] : undefined);
   canOperate = $derived(this.view === 'live' && !this.loading);
 
@@ -150,9 +156,8 @@ export class BattleController {
   }
 
   nextObservation(delta = 1) {
-    const current = this.previousObservationIndex + 1;
-    if (current + delta < 0) return;
-    this.observe(current + delta);
+    const index = delta < 0 ? this.previousObservationIndex : this.cursor < 0 ? -1 : this.cursor + delta;
+    if (index >= 0) this.observe(index);
   }
 
   pause() { this.playing = false; clearTimeout(this.timer); }
@@ -253,11 +258,13 @@ export class BattleController {
 
   selectHistory(actionId?: string, checkpointId?: string) {
     if (!actionId && !checkpointId && this.readOnly) return;
+    const id = checkpointId ?? (actionId && this.battle.actionHistory().find(row => row.id === actionId)?.checkpoint);
+    const checkpoint = id ? this.battle.checkpoint(id) : undefined;
+    if (checkpoint && this.revealedTrace !== undefined && checkpoint.trace > this.revealedTrace) return;
     this.pause();
     this.hitCursor = -1;
-    const id = checkpointId ?? (actionId && this.battle.actionHistory().find(row => row.id === actionId)?.checkpoint);
     this.explicitCheckpoint = checkpointId !== undefined;
-    this.historyCheckpoint = id ? this.battle.checkpoint(id) : undefined;
+    this.historyCheckpoint = checkpoint;
     this.actionId = actionId ?? this.historyCheckpoint?.action;
     this.cursor = this.historyCheckpoint ? this.nodes.findIndex(node => node.checkpoint.id === this.historyCheckpoint?.id) : -1;
     this.reconcile();

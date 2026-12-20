@@ -136,6 +136,9 @@ it('resumes pending presentation after an explicit history detour', () => {
   model.observe(0);
   expect(model.view).toBe('history');
   expect(model.canOperate).toBe(false);
+  const unshown = model.nodes.at(-1)!;
+  model.selectHistory(undefined, unshown.checkpoint.id);
+  expect(model.checkpoint?.id).toBe(model.nodes[0]?.checkpoint.id);
   model.advance();
   model.selectHistory();
   expect(model.view).toBe('settlement');

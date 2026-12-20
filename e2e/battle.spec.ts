@@ -114,7 +114,7 @@ for (const scenario of ['archer-moc','break-moc']) {
     if (scenario === 'archer-moc') {
       await page.locator('[data-tab=history]').click();
       await page.locator('.battle-row-action').filter({hasText:'伪'}).first().click();
-      await expect(page.locator('.past')).toContainText('历史检查点');
+      await expect(page.locator('.past')).toContainText('历史回看');
       await page.locator('.dock').scrollIntoViewIfNeeded();
       await picture(page,'history');
       await page.locator('.damage-link').click();
@@ -243,21 +243,25 @@ test('long replay import, progress, cancellation and historical state isolation'
   });
   await page.getByRole('button',{name:'读取回放'}).click();
   await expect(page.locator('.playback [role=status]')).toHaveCount(0, {timeout:60_000});
-  const measurement = await page.evaluate(async () => {
+  const timing = await page.evaluate(async () => {
     const state = (window as typeof window & { phase4Measurement: { started: number; last: number; maxGap: number; runs: number; timer: number } }).phase4Measurement;
     const completed = performance.now();
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     clearInterval(state.timer);
     const memory = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
     return { importThroughAssertionMs: completed - state.started, afterTwoFramesMs: performance.now() - completed,
-      heartbeatRuns: state.runs, maxHeartbeatGapMs: state.maxGap, heapUsedMiB: memory ? memory.usedJSHeapSize / 1024 / 1024 : undefined,
-      nodes: document.querySelectorAll('.playback select[aria-label="观察节点"] option').length - 1 };
+      heartbeatRuns: state.runs, maxHeartbeatGapMs: state.maxGap, heapUsedMiB: memory ? memory.usedJSHeapSize / 1024 / 1024 : undefined };
   });
+  await expect(page.locator('.brand')).toContainText('遐蝶队伍');
+  await expect(page.locator('.counters')).toContainText('第 2 阶段');
+  await page.getByRole('button', { name: '上一观察节点', exact: true }).click();
+  const nodes = await page.getByRole('combobox', { name: '观察节点', exact: true }).getByRole('option').count();
+  expect(nodes).toBeGreaterThan(0);
+  await page.locator('.past').getByRole('button', { name: '返回实时', exact: true }).click();
+  const measurement = { ...timing, nodes };
   await test.info().attach('phase4-browser-replay-metrics', { body: JSON.stringify(measurement, null, 2), contentType: 'application/json' });
   console.log('PHASE4_BROWSER_METRICS ' + JSON.stringify(measurement));
   expect(measurement.heartbeatRuns).toBeGreaterThan(0);
-  await expect(page.locator('.brand')).toContainText('遐蝶队伍');
-  await expect(page.locator('.counters')).toContainText('第 2 阶段');
   await page.locator('[data-tab=history]').click();
   const checkpoint = page.getByLabel('历史检查点',{exact:true});
   // Select observable states in the current replay. Request/trace IDs change with rule revisions.
@@ -450,7 +454,7 @@ test('elation-moc · Sparxie internal choice and historical damage inspection', 
   await page.locator('[data-option=celestial]').click();
   await page.locator('[data-tab=history]').click();
   await page.locator('.battle-row-action').filter({hasText:'信号溢出'}).click();
-  await expect(page.locator('.past')).toContainText('历史检查点');
+  await expect(page.locator('.past')).toContainText('历史回看');
   await page.locator('.damage-link').click();
   await page.locator('.battle-attack-damage button').first().click();
   await expect(page.locator('.battle-trace-detail')).toBeVisible();
@@ -471,7 +475,7 @@ test('remembrance-black-echo-moc · manual random, read-only history and replay 
   await page.locator('[data-tab=history]').click();
   await page.getByLabel('历史检查点',{exact:true}).selectOption('checkpoint:system:opening');
   await expect(page.locator('.choices button:enabled')).toHaveCount(0);
-  await expect(page.locator('.past')).toContainText('checkpoint:system:opening');
+  await expect(page.locator('.past')).toHaveAttribute('data-checkpoint', 'checkpoint:system:opening');
   expect((await exported(page)).inputs).toHaveLength(0);
   await page.locator('.past').getByRole('button',{name:'返回实时',exact:true}).click();
   await choice.click();

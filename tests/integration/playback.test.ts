@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { actionDamageEntry } from '../../src/battle/presentation.js';
 import { actualAttackTargets, aggregatePlaybackDamage, PlaybackProjection, projectPlaybackDamage, type PlaybackDamage } from '../../src/battle/playback.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
-import { createScenarioDefinition } from '../../src/battle/scene.js';
 import type { BattleCheckpoint, BattleDefinition, EntityDefinition, Fact, TraceEntry } from '../../src/battle/types.js';
+import { reachBlackEchoPhase } from '../fixtures/black-echo-phase.js';
 
 const total = (effective: number) => ({ mode: 'total' as const, effective });
 function scenario(): BattleRuntime {
@@ -42,27 +42,10 @@ describe('playback projection boundaries', () => {
     expect(damage).toHaveLength(8);
   });
   it('collects F-01 automatic actions in actual checkpoint order, with unique disjoint damage facts', () => {
-    const runtime = new BattleRuntime(createScenarioDefinition('remembrance-black-echo-moc'), { seed: 1 });
-    const projection = new PlaybackProjection(7);
-    let largestBatch = 0;
-    let sawPhase = false;
-    for (let i = 0; i < 300; i++) {
-      const snapshot = runtime.advance();
-      const added = projection.collect(runtime);
-      largestBatch = Math.max(largestBatch, added.filter(node => ['action', 'phase'].includes(node.checkpoint.boundary)).length);
-      if (added.some(node => node.checkpoint.boundary === 'phase')) { sawPhase = true; break; }
-      const input = snapshot.window;
-      if (!input) break;
-      const ultimate = runtime.ultimateOptions()[0];
-      if (ultimate) runtime.queueUltimate(ultimate.actor, ultimate.skill, input.id);
-      else {
-        const order = ['continue', 'enhancedBasic', 'skill', 'basic', 'claymore', 'eater', 'nikadory'];
-        runtime.submit(input.id, order.find(id => input.options.some(option => option.id === id)) ?? input.options[0]!.id);
-      }
-    }
+    const { runtime, projection, largestBatch, phase } = reachBlackEchoPhase(7);
     const nodes = projection.nodes();
     expect(largestBatch).toBeGreaterThanOrEqual(3);
-    expect(sawPhase).toBe(true);
+    expect(phase).toBeDefined();
     const expected = runtime.inspectionCheckpoints().filter(point => nodes.some(node => node.checkpoint.id === point.id));
     expect(nodes.map(node => node.checkpoint)).toEqual(expected);
     const ids = nodes.flatMap(node => node.damage.map(hit => hit.id));

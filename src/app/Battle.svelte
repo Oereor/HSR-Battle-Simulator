@@ -1,10 +1,10 @@
 <script lang="ts">
   import { battleScenarios } from '../battle/scene.js';
-  import { tick } from 'svelte';
+  import { onDestroy, tick } from 'svelte';
   import { tabs, type BattleController } from './controller.svelte.js';
   import { t, formatAV, waveLabel, states } from './messages.js';
-  import Playback from './Playback.svelte';
   import NodeDamage from './NodeDamage.svelte';
+  import { configText } from './phase4-messages.js';
   import Timeline from './Timeline.svelte';
   import Field from './Field.svelte';
   import Controls from './Controls.svelte';
@@ -15,6 +15,8 @@
   const displayed = $derived(model.snapshot);
   let settings = $state(false);
   let dock: HTMLElement;
+  const stage = $derived(model.genericSession?.stage);
+  onDestroy(() => model.dispose());
   async function toggle(tab: typeof tabs[number]) {
     model.tab = model.tab === tab ? undefined : tab;
     await tick();
@@ -47,7 +49,9 @@
             {#each model.registry.scenarios as scene (scene.id)}<option value={scene.id}>{scene.label}</option>{/each}
           </select>
         {:else}<h1>{t('battle')}</h1>{/if}
-        <small class="battle-location">{model.genericSession ? [model.genericSession.stage.mode, model.genericSession.stage.season, model.genericSession.stage.floor, model.genericSession.stage.node, model.genericSession.stage.stageId].join(' · ') : model.location ?? battleScenarios.find(s => s.id === model.scenario)?.location ?? t('battle')}</small>
+        <small class="battle-location" data-stage={stage?.stageId}>{stage
+          ? [configText.modes[stage.mode], '第 ' + stage.season + ' 期', '第 ' + stage.floor + ' 层', '节点 ' + stage.node].join(' · ')
+          : model.location ?? battleScenarios.find(s => s.id === model.scenario)?.location ?? t('battle')}</small>
       </div>
     </div>
     <div class="counters">
@@ -74,35 +78,32 @@
         <label>{t('seed')}<input type="number" min="0" max="4294967295" bind:value={model.seed}/></label>
         <small>{t('setup')}</small>
         {/if}
-        <button class="gold" onclick={() => { model.restart(); if (!model.error) settings = false; }}>{t('restart')}</button>
-        <label class="auto"><input type="checkbox" bind:checked={model.auto}/>{t('automatic')}</label>
+        <button class="gold" disabled={model.loading || model.view === 'history' || model.view === 'settlement'}
+          onclick={() => { model.restart(); if (!model.error) settings = false; }}>{t('restart')}</button>
+        {#if !model.readOnly}
+          <label class="auto"><input type="checkbox" disabled={!model.canOperate} bind:checked={model.auto}/>{t('automatic')}</label>
+        {/if}
       </div>
     {/if}
   </header>
   {#if model.error || displayed.diagnostic}
     <div role="alert" class="battle-error">{model.error || displayed.diagnostic}</div>
   {/if}
-  {#if model.view === 'history'}
-    <div class="past">
-      {model.checkpoint ? t('historical') + ' ' + model.checkpoint.id : t('unfinished')} · AV {formatAV(displayed.av)} · {t('points')} {displayed.points} / {displayed.pointLimit}
-      <button onclick={() => model.selectHistory()}>{t('backLive')} <span aria-hidden="true">↗</span></button>
-    </div>
-  {/if}
-  <Playback {model}/>
-  <NodeDamage {model}/>
   <div class="stage">
     <Timeline {model}/>
-    <Field {model}/>
+    <Field {model} showDamage={() => toggle('settlement')}/>
     <Controls {model}/>
   </div>
   <div class="dock" bind:this={dock}>
     <nav aria-label={t('research')}>
       {#each tabs as tab (tab)}
-        <button data-tab={tab} aria-expanded={model.tab === tab} onclick={() => toggle(tab)}>{t(tab)}</button>
+        {#if tab !== 'settlement' || model.tab === tab || model.currentNode?.damage.length}
+          <button data-tab={tab} aria-expanded={model.tab === tab} onclick={() => toggle(tab)}>{tab === 'settlement' ? '结算明细' : t(tab)}</button>
+        {/if}
       {/each}
-      <small><i></i>{states[displayed.status]}</small>
+      {#if model.view === 'live'}<small><i></i>{states[displayed.status]}</small>{/if}
     </nav>
-    <Research {model}/>
+    {#if model.tab === 'settlement'}<NodeDamage {model} detail/>{:else}<Research {model}/>{/if}
   </div>
   {#if model.drawer && model.selectedId}<Inspector {model}/>{/if}
 </main>

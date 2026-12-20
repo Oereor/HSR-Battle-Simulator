@@ -12,17 +12,22 @@
 
   let { model }: { model: BattleController } = $props();
   let checkpoint = $derived(model.checkpoint);
+  let traceLimit = $derived(checkpoint && (model.genericSession || model.explicitCheckpoint) ? checkpoint.trace : model.revealedTrace);
   let snapshot = $derived(model.snapshot);
   // Runtime owns the mutable log. Clone it lazily only for mounted research views.
   let all = $derived.by(() => { void model.epoch; return model.battle.history(); });
-  let actions = $derived.by(() => { void model.epoch; return model.checkpoint && (model.genericSession || model.explicitCheckpoint) ? projectActionHistory(all.filter(e => e.sequence <= model.checkpoint!.trace), new Map([[model.checkpoint.action, model.checkpoint.id]])) : model.battle.actionHistory(); });
+  let scopedTrace = $derived(traceLimit === undefined ? all : all.filter(entry => entry.sequence <= traceLimit!));
+  let actions = $derived.by(() => {
+    void model.epoch;
+    if (traceLimit === undefined) return model.battle.actionHistory();
+    return projectActionHistory(scopedTrace, checkpoint ? new Map([[checkpoint.action, checkpoint.id]]) : new Map());
+  });
   let inspectedAction = $derived(model.actionId ?? (model.view === 'settlement' ? checkpoint?.action : undefined));
   let row = $derived(actions.find(a => a.id === inspectedAction));
   let history = $derived.by(() => {
-    if (!row && !checkpoint) return all;
-    const ids = row ? new Set(row.trace) : undefined;
-    return all.filter(entry => (!ids || ids.has(entry.sequence)) &&
-      (!(model.genericSession || model.explicitCheckpoint) || !checkpoint || entry.sequence <= checkpoint.trace));
+    if (!row) return scopedTrace;
+    const ids = new Set(row.trace);
+    return scopedTrace.filter(entry => ids.has(entry.sequence));
   });
 
   let scope = $derived(JSON.stringify([model.session, model.actionId, checkpoint?.id, model.explicitCheckpoint]));
@@ -120,7 +125,6 @@
         <span>{m.step(row.number)} · {actionNames[row.kind]} · {row.context.actor ? model.name(row.context.actor) : m.system}</span>
       {/if}
       <span>{waveLabel(snapshot)} · {m.cycle(snapshot.cycle)} · AV {formatAV(snapshot.av)} · {m.points} {snapshot.points} · {m.revision} {snapshot.revision}</span>
-      {#if row || checkpoint}<button onclick={() => model.selectHistory()}>{m.live}</button>{/if}
     </header>
 
     {#if model.tab === 'history'}

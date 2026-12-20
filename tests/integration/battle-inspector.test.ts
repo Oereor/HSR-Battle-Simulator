@@ -329,8 +329,9 @@ it('keeps the selected input checkpoint, resources and enemy effects tied to one
   expect(targetPanel.querySelector('.battle-target-effects')?.textContent).toContain('易伤 18.0%');
   expect(targetPanel.querySelector('.battle-target-effects')?.textContent).not.toContain('内部标记');
   expect(targetPanel.textContent).toContain('内部持续效果');
-  expect(buttonByText(host, '测试普攻')).toBeInstanceOf(HTMLButtonElement);
-  click(host, '实时状态');
+  expect(host.querySelector('.past')?.getAttribute('data-checkpoint')).toBe(early);
+  expect(host.querySelector('.controls [data-option]')).toBeNull();
+  click(host, '返回实时');
   expect(targetPanel.textContent).toContain('生命值 80 / 100');
   expect(targetPanel.querySelector('.battle-target-effects')?.textContent).not.toContain('敌方易伤');
 

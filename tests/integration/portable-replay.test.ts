@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { assemble, exportPortableReplay, restorePortableReplay, restorePortableReplayAsync, parsePortableReplay,
-  portableReplayLimits, acceptancePreset, BattleRuntime, createScenarioDefinition, type BattleSession, type PortableReplay } from '../../src/index.js';
+  portableReplayLimits, acceptancePreset, type BattleSession, type PortableReplay } from '../../src/index.js';
 import skills from '../../src/battle/data/player-skills.json' with { type: 'json' };
-import functional from '../fixtures/functional-inputs.json' with { type: 'json' };
+import { completeBreakSession } from '../fixtures/break-moc-session.js';
 
 function create(stage = 30127122): BattleSession {
   const form = skills.forms['1306/1'];
@@ -58,34 +58,7 @@ describe('portable seeded Replay 4', () => {
   }, 30_000);
 
   it('reconstructs a complete modern two-wave victory in a fresh process', () => {
-    const result = assemble(acceptancePreset('break-moc').configuration);
-    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
-    const session = result.value;
-    // Translate the maintained synthetic route through its legal option order.
-    // The exported package contains only the new generic session and its own inputs.
-    const reference = new BattleRuntime(createScenarioDefinition('break-moc'));
-    for (const input of functional['break-moc']) {
-      if (Array.isArray(input) && input[2] === 'immediate') {
-        reference.queueUltimate(input[0]!, input[1]!);
-        session.runtime.queueUltimate(input[0]!, input[1]!);
-        continue;
-      }
-      const a = reference.advance().window!;
-      const b = session.runtime.advance().window!;
-      expect(b.kind).toBe(a.kind);
-      // Catalog names can differ from historical aliases. Both routes retain the
-      // same legal target order and count for this maintained synthetic fixture.
-      expect(b.options.length).toBe(a.options.length);
-      if (Array.isArray(input)) {
-        reference.queueUltimate(input[0]!, input[1]!, a.id);
-        session.runtime.queueUltimate(input[0]!, input[1]!, b.id);
-      } else {
-        const selected = b.options[a.options.findIndex(option => option.id === input)]!.id;
-        reference.submit(a.id, input);
-        session.runtime.submit(b.id, selected);
-      }
-    }
-    session.runtime.advance();
+    const session = completeBreakSession();
     const pack = exportPortableReplay(session);
     expect(pack.goal).toMatchObject({ status: 'won', wavesCleared: 2 });
     const child = spawnSync(process.execPath, ['--input-type=module', '--eval', `
