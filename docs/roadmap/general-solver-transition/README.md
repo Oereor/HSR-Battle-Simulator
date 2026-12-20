@@ -6,7 +6,7 @@
 
 ## 审阅入口
 
-**Phase 4 未通过维护者验收，转入 [Phase 4R 修复](phase-four-remediation.md)。** Phase 5 暂停。历史阶段保留 [Phase 1](phase-one.md)、[Phase 2](phase-two.md)、[Phase 3](phase-three.md) 和 [Phase 4 原交付](phase-four.md)。当前行为以版本化实现和 [验证记录](validation-log.md) 为准。首次阅读建议从 [22 项发现](audits/findings.tsv)、[总体设计](design/target-architecture.md)、[接口草案](design/interfaces.md) 和 [裁定清单](maintainer-questions.md) 开始。
+**Phase 4 已通过维护者最终验收并完成。** Phase 5 暂停，等待另行授权。修复过程与交付证据见 [Phase 4R 最终验收](phase-four-remediation.md#4r4-正式用户流程)。历史阶段保留 [Phase 1](phase-one.md)、[Phase 2](phase-two.md)、[Phase 3](phase-three.md) 和 [Phase 4 原交付](phase-four.md)。当前行为以版本化实现和 [验证记录](validation-log.md) 为准。首次阅读建议从 [22 项发现](audits/findings.tsv)、[总体设计](design/target-architecture.md)、[接口草案](design/interfaces.md) 和 [裁定清单](maintainer-questions.md) 开始。
 
 |领域|报告与结构化依据|目标设计|
 |---|---|---|

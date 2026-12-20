@@ -46,7 +46,9 @@ Phase 4 基线为 `5bcebfedd`，维护者使用和视觉验收未通过。通用
 - 目标与伤害 [单攻](visuals/phase-4r3/08-replay-single-target.png)、[扩散](visuals/phase-4r3/09-replay-blast.png)、[无主目标群攻](visuals/phase-4r3/10-replay-aoe.png)、[弹射和逐次命中](visuals/phase-4r3/11-replay-bounce-details.png)、[35 段伤害](visuals/phase-4r3/12-replay-many-hits.png)、[自动追击](visuals/phase-4r3/17-replay-follow-up.png)、[真伤](visuals/phase-4r3/18-replay-true-damage.png)
 - 状态与回放 [敌方召唤物](visuals/phase-4r3/13-replay-summon.png)、[首领第二阶段与忆灵](visuals/phase-4r3/14-replay-boss-phase.png)、[敌方击杀](visuals/phase-4r3/15-replay-enemy-defeated.png)、[Replay 终局](visuals/phase-4r3/16-replay-victory.png)
 
-## 4R.4 正式用户流程 · 等待维护者最终验收
+## 4R.4 正式用户流程
+
+维护者已通过最终使用及视觉验收，Phase 4 已完成。提交保留在本地。Phase 5 暂停，等待维护者另行授权。
 
 代码版本为 `aaa97e649d972d99c8c6c76979c68b9b7a0ca16d`。选用黄泉、花火、千冶·刃和灵砂，随机种子为 1，场景为混沌回忆第 1037 期第 12 层节点 2（`30127122`）。这条路线在同一场战斗中覆盖实际秘技、两波、首领第二阶段与胜利。
 
@@ -60,5 +62,3 @@ Chromium 通过正式配置入口导入本地 Enka 文件、选择四人、交�
 - 配置与开场 [导入与编队](visuals/phase-4r4/01-import-and-formation.png)、[三项秘技](visuals/phase-4r4/02-opening-techniques.png)、[连续结算](visuals/phase-4r4/03-opening-resolution.png)
 - 第二波 [首领入场](visuals/phase-4r4/04-wave-two.png)、[首领第二阶段](visuals/phase-4r4/05-boss-phase-two.png)
 - 终局对照 [实时胜利](visuals/phase-4r4/06-live-victory.png)、[新会话回放终局](visuals/phase-4r4/07-replayed-victory.png)
-
-Phase 4 仍待维护者真实使用及视觉验收。提交只保留在本地。Phase 5 暂停。

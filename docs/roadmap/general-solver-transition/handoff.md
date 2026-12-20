@@ -1,8 +1,6 @@
 # Phase 4 交接
 
-维护者在 `5bcebfedd` 的实际使用与视觉验收未通过。当前工作和后续审阅入口见 [Phase 4R 修复](phase-four-remediation.md)。Phase 5 暂停。
-
-维护者已通过 4R.2 配置界面和 [4R.3 战场验收](phase-four-remediation.md#4r3-战场整合--维护者已通过)。4R.4 的正式 UI 通关和导出重播证据见 [最终验收记录](phase-four-remediation.md#4r4-正式用户流程--等待维护者最终验收)。交付待维护者最终确认，Phase 5 暂停。
+维护者已通过配置界面、战场及最终使用与视觉验收，Phase 4 已完成。4R.4 的正式 UI 通关、导出重播及最初基线的验收问题均有记录。[最终验收](phase-four-remediation.md#4r4-正式用户流程) · [修复过程](phase-four-remediation.md)
 
 通用配置、Schema 4 Portable Replay、观察游标、攻击目标及节点伤害展示已实现。维护入口见 [Phase 4 交付](phase-four.md)，验证及性能见 [validation-log](validation-log.md#phase-4-本地验收)。基线为 `a5fe23f`，用 `git log --oneline a5fe23f..HEAD` 查看本地原子提交。未 push，未进入 Phase 5。
 

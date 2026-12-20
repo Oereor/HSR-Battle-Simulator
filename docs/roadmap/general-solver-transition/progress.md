@@ -1,18 +1,18 @@
 # 进度
 
-## Phase 4R
+## Phase 4R · 已完成
 
-维护者验收未通过。按 [Phase 4R 修复计划](phase-four-remediation.md) 恢复持续手动操作和现有视觉资源，依次重做配置及战场。两个界面阶段各设维护者视觉审阅检查点。Phase 5 暂停。
+原基线 `5bcebfedd` 未通过维护者验收。Phase 4R 恢复了连续手动操作和现有视觉资源，并完成配置及战场整合。[修复记录](phase-four-remediation.md)
 
 4R.1 已通过连续操作和资源回归，提交为 `a99e72b`。4R.2 的配置界面与浏览器验证已完成，提交为 `f328150`。维护者已通过 [4R.2 界面验收](phase-four-remediation.md#4r2-配置界面--维护者已通过)，进入 4R.3。
 
 4R.3 已整合实际目标、伤害和按模式显示的观察控制，界面提交为 `6c9c0f8`。维护者已通过 [4R.3 战场验收](phase-four-remediation.md#4r3-战场整合--维护者已通过)，进入 4R.4。
 
-4R.4 已通过正式 Chromium 界面完成本地配置导入、两波胜利、下载和新会话重播。参见 [最终验收证据](phase-four-remediation.md#4r4-正式用户流程--等待维护者最终验收)。等待维护者最终确认 Phase 4。
+4R.4 已通过正式 Chromium 界面完成本地配置导入、两波胜利、下载和新会话重播。维护者已通过最终使用及视觉验收。[最终验收证据](phase-four-remediation.md#4r4-正式用户流程)
 
-## Phase 4
+## Phase 4 · 已完成
 
-以 `a5fe23f` 开始，已实现通用会话、IndexedDB 角色库及草稿、自由编队选关、动态秘技、Bits UI、Schema 4 独立重建、观察节点播放和双方节点伤害。Schema 3 与历史研究入口保留。最终验收和性能记录见 [Phase 4](phase-four.md) 及 [validation-log](validation-log.md#phase-4-本地验收)。本地提交，不 push，不进入 Phase 5。
+以 `a5fe23f` 开始，已实现通用会话、IndexedDB 角色库及草稿、自由编队选关、动态秘技、Bits UI、Schema 4 独立重建、观察节点播放和双方节点伤害。Schema 3 与历史研究入口保留。提交保留在本地。Phase 5 暂停，等待维护者另行授权。[原交付与性能记录](phase-four.md) · [4R.4 验证记录](validation-log.md#phase-4r4-本地验收)
 
 ## Phase 0 历史进度
 

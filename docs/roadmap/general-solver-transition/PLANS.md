@@ -42,7 +42,7 @@ Phase 0–2 已交付。Phase 3 见[仓库整合与交接](phase-three.md)。每
 
 ## Phase 4 · 会话与播放
 
-维护者验收未通过。现行工作计划和审阅顺序见 [Phase 4R 修复](phase-four-remediation.md)。
+Phase 4R 已完成，维护者已通过最终使用及视觉验收。Phase 4 标记为完成。[修复与验收记录](phase-four-remediation.md#4r4-正式用户流程)
 
 维护者已批准补充要求，实际按 [Phase 4 实施计划](phase-four.md) 的 4.1–4.5 推进。新增独立的攻击目标与伤害可视化阶段，随后完成 UI 整合、性能和验收。
 
@@ -56,7 +56,7 @@ Phase 0–2 已交付。Phase 3 见[仓库整合与交接](phase-three.md)。每
 
 ## Phase 5 · 有限预算求解
 
-暂停，等待 Phase 4R 验收及维护者另行授权。
+暂停，等待维护者另行授权。
 
 |任务|依赖|改动与退出条件|
 |---|---|---|

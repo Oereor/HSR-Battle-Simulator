@@ -2,6 +2,8 @@
 
 基线为 `a5fe23f`。维护者已批准完整 Phase 4，角色库与配置草稿在浏览器本地持久保存。仅本地提交，不 push，不进入 Phase 5。
 
+Phase 4R 修复完成后，维护者通过了最终使用及视觉验收。Phase 4 已完成。[最终验收与交付证据](phase-four-remediation.md#4r4-正式用户流程)
+
 ## 实施顺序
 
 1. 通用会话、IndexedDB 角色库、独立编队与选关、秘技及 Bits UI。
