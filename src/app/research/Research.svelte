@@ -14,8 +14,8 @@
   let checkpoint = $derived(model.checkpoint);
   let snapshot = $derived(model.snapshot);
   // Runtime owns the mutable log. Clone it lazily only for mounted research views.
-  let actions = $derived.by(() => { void model.epoch; return model.checkpoint && (model.genericSession || model.explicitCheckpoint) ? projectActionHistory(model.battle.history().filter(e => e.sequence <= model.checkpoint!.trace), new Map([[model.checkpoint.action, model.checkpoint.id]])) : model.battle.actionHistory(); });
   let all = $derived.by(() => { void model.epoch; return model.battle.history(); });
+  let actions = $derived.by(() => { void model.epoch; return model.checkpoint && (model.genericSession || model.explicitCheckpoint) ? projectActionHistory(all.filter(e => e.sequence <= model.checkpoint!.trace), new Map([[model.checkpoint.action, model.checkpoint.id]])) : model.battle.actionHistory(); });
   let row = $derived(model.actionId ? actions.find(a => a.id === model.actionId) : undefined);
   let history = $derived.by(() => {
     if (!row && !checkpoint) return all;
