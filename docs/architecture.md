@@ -33,7 +33,15 @@ Stage Catalog 通过 StageID 或模式、赛期、层与节点的完整键定位
 
 Schema 3 Replay 记录规则版本、种子、输入位置、操作和终点等身份信息。现代验收预设由 [验收适配器](../src/battle/acceptance/presets.ts) 投影为规范输入，调用通用装配。已存的预设 Replay 由 [旧版适配器](../src/battle/acceptance/legacy-scene.ts) 的 `definitionForReplay` 选择兼容定义，交给 `BattleRuntime.replay` 对照有效输入指纹和规则严格重建。历史研究停止位置保存在预设内。遇到版本差异，保留原件并使用对应规则版本验证。
 
-Web 由 [主入口](../src/app/main.ts) 装载。开战配置从预设注册表取得，当前会话由 [BattleController](../src/app/controller.svelte.ts) 操作同一运行时。检查区从行动投影和检查点读取历史，独立操作区依据实时输入窗口工作。导入 Replay 先在新实例中验证，通过后替换现有会话。未来 Solver 通过 Headless 的合法输入和节点结果接入；通用网页会话和新版 Replay 由后续阶段处理。
+[Schema 4](../src/battle/portable-replay.ts) 内嵌规范参战配置、站位、开场、Stage occurrence、seed、算法与数据身份、执行预算和有效输入指纹。精确有序输入按位置执行，随机候选、概率、选择和 roll 从 seed 重算并逐项比较，最后核对结束位置、节点结果和版本化状态摘要。它提供同步及可取消的异步重建。所有校验在候选会话完成，成功后才替换当前会话。Schema 3 继续走已有版本化适配器，原件保持原版本。
+
+Web 由 [主入口](../src/app/main.ts) 装载。通用配置控制器以 IndexedDB 保存版本化规范角色库及草稿，原始文件不保存。随机本地成员键与站位分离，Runtime 保留已有实体标识，会话显式记录两者映射。历史预设可快速填入，独立研究入口保留旧规则交换能力。
+
+[PlaybackProjection](../src/battle/playback.ts) 按实际检查点生成顺序增量收取 Trace 区间。队列保存摘要和检查点引用，完整状态按需读取，父子行动使用互不重叠的伤害区间。[BattleController](../src/app/controller.svelte.ts) 分开管理实时位置、收取位置、观察游标与逐命中子游标。Timeline、战场、资源、操作和 Inspector 读取同一观察状态，历史、播放及只读 Replay 同时在 UI 和控制器禁止战斗输入。输入没有新增观察节点时仍保留有序日志。
+
+攻击元数据在构造及结算处记录，保留实际属性、范围、主目标与重复弹射的事实。合法目标预览与实际结算标记独立。节点总伤害按来源队伍分列，使用已有计入统计口径。理论伤害、计入伤害与 HP 损失保留各自含义，禁止从快照 HP 差推算伤害。逐命中浏览沿用节点边界状态，无中间快照的事实不生成虚拟状态。
+
+未来 Solver 可复用规范配置、合法有序输入和严格 Replay。本阶段没有引入搜索。
 
 ### 节点结果
 

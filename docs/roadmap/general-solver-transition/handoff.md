@@ -1,4 +1,12 @@
-# Phase 3 交接
+# Phase 4 交接
+
+通用配置、Schema 4 Portable Replay、观察游标、攻击目标及节点伤害展示已实现。维护入口见 [Phase 4 交付](phase-four.md)，验证及性能见 [validation-log](validation-log.md#phase-4-本地验收)。基线为 `a5fe23f`，用 `git log --oneline a5fe23f..HEAD` 查看本地原子提交。未 push，未进入 Phase 5。
+
+维护者复核时重点关注第三方声明 `skipLibCheck` 兼容处理、未知攻击语义的展示降级、长 Replay 的单 tick 及最终同步投影成本和保留的大包体提示。Q2 原有异叠影实测待决项继续有效。角色库只在当前浏览器持久保存规范数据，Replay 只内嵌参战配置。
+
+Phase 5 可以复用 `assemble` 的规范配置与身份、合法有序输入、节点结果和严格 Replay 重建。搜索预算、分支策略和求解器 UI 尚未实现，需要另行授权。不得从展示检查点恢复战斗执行，也不得操纵 seeded 随机结果。
+
+## Phase 3 历史交接
 
 统一单节点目标、全仓审计、通用组装与历史适配器分离、工具及文档整合已完成。验收结果、保留的兼容债和 Phase 4 接续边界见 [Phase 3 交付](phase-three.md)。维护者审阅后再进入 Phase 4。
 

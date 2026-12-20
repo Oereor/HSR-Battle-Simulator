@@ -6,8 +6,9 @@
 
 - Headless 可从本地 Enka JSON 导入角色配置，核对技能和装备支持度，并为已实现的角色、敌人和节点创建独立会话。
 - Stage Catalog 收录四个节点。普通混沌回忆与 Tierce 都按单节点全波清除判定胜利。部分支持的亚婆离节点保留两个研究入口，分别停在首波结束和第二阶段入场。
-- Web 提供六个版本化战斗预设、战斗检查和 Schema 3 Replay 导入导出。伤害计算可从网页、CLI 或 Headless API 使用。历史 Replay 按对应规则版本重放。
-- 当前范围以[角色、装备、敌方和场景清单](docs/roadmap/general-solver-transition/README.md)及运行时诊断为准。自由组队网页、实时 Enka API、新版 Replay 与自动求解仍在后续阶段。
+- Web 支持本地角色库、多配装、自由编队、独立选关与秘技开战。规范角色与草稿保存在当前浏览器 IndexedDB，原始 Enka 文件不保存、不上传。
+- Schema 4 Replay 内嵌参战配置，可独立严格重建。观察节点支持播放、历史跳转、实际目标及双方节点伤害。历史研究入口保留 Schema 3。伤害计算可从网页、CLI 或 Headless API 使用。
+- 当前范围以[角色、装备、敌方和场景清单](docs/roadmap/general-solver-transition/README.md)及运行时诊断为准。实时 Enka API、内容扩充与自动求解仍在后续阶段。
 
 ## 安装与运行
 
@@ -18,7 +19,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-根路径打开战斗配置，`#damage` 打开单次伤害工具。独立构建用 `pnpm build`。CLI 示例和 Headless 装配见[开发与验证](docs/development.md)。
+根路径打开通用战斗配置，`#research` 打开历史预设研究，`#damage` 打开单次伤害工具。独立构建用 `pnpm build`。CLI 示例和 Headless 装配见[开发与验证](docs/development.md)。
 
 ## 验证与生成数据
 

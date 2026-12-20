@@ -10,7 +10,7 @@ pnpm dev
 pnpm build
 ```
 
-`pnpm build:headless` 输出 ESM 库和 CLI 到 `dist/headless`。`pnpm build:ui` 构建网页到 `dist/ui`，可用 `pnpm preview` 查看。根路径和 `#battle` 打开战斗配置，`#damage` 打开单次伤害验证。
+`pnpm build:headless` 输出 ESM 库和 CLI 到 `dist/headless`。`pnpm build:ui` 构建网页到 `dist/ui`，可用 `pnpm preview` 查看。根路径和 `#battle` 打开通用战斗配置，`#research` 打开历史研究预设，`#damage` 打开单次伤害验证。
 
 ## Headless 使用
 
@@ -31,7 +31,23 @@ export function start(party, worldLevel) {
 
 示例脚本位于 `examples/` 时使用上述相对导入。也可从包名导入相同 API。`snapshot.window` 提供当前合法操作，选择后用 `submit(window.id, option.id)` 提交。单步推进用 `step()`。使用 `queueUltimate` 时以当前窗口和能力定义为准。区分实时输入和检查点，历史快照用于查看状态。输入字段、诊断粒度和会话边界见[架构说明](architecture.md)。
 
-如需立即试运行已维护的队伍和关卡，使用 `assembleAcceptancePreset(id)`。两项亚婆离研究预设保留各自停止位置。现有 Web 战斗入口提供版本化预设、开场设置、战斗检查和 Replay 交换。旧研究关联的 UI 操作和截图见[战斗检查器记录](investigations/game-inspired-ui/report.md)。
+如需立即试运行已维护的队伍和关卡，使用 `assembleAcceptancePreset(id)`。两项亚婆离研究预设保留各自停止位置。通用 Web 战斗入口提供角色库、编队选关、开场设置、观察节点播放和 Schema 4 Replay 交换，历史研究入口保留版本化预设及 Schema 3。旧研究关联的 UI 操作和截图见[战斗检查器记录](investigations/game-inspired-ui/report.md)。
+
+### 会话与 Portable Replay CLI
+
+```sh
+pnpm build:headless
+pnpm battle start configuration.json > replay.json
+pnpm battle verify replay.json
+```
+
+`start` 接受与 `assemble` 相同的规范配置，推进至首个输入窗口或终点，输出可恢复的 Schema 4 前缀。`verify` 在新会话严格重建，返回结果及重建后的 Replay。需要继续交互时通过 Headless 的合法输入提交，再调用 `exportPortableReplay(session)`。无效配置或校验失败返回非零退出码。
+
+公开重建接口为 `parsePortableReplay`、`restorePortableReplay` 和 `restorePortableReplayAsync`。异步接口接收 `AbortSignal` 与进度回调，运行时每 128 ticks 或累计 12ms 让出一次主线程，单个 tick 保持不可分割。前置限制为 64MiB、10 万输入、100 万随机记录和 200 万 ticks。UI 导入成功后默认只读，进度和取消不改变已有会话。
+
+长回放测量可运行 `node scripts/verification/benchmark-replay.mjs`，也可通过 `--input <schema3.json>` 指定同一历史样本。报告解析、组装、重建、校验、检查点、投影、内存及定时器延迟，详细方法及结果见 [Phase 4 验收](roadmap/general-solver-transition/validation-log.md#phase-4-本地验收)。
+
+Bits UI 锁定为 2.24.3，用于选择器、详情和清空确认弹窗、提示、标签页及秘技复选框。与当前 Svelte 5.57 和 TypeScript 5.9 组合时依赖声明触发 TS2590，因此启用 `skipLibCheck`，项目源码仍接受严格 TypeScript 与 Svelte 检查。锁文件保留 pnpm 为显式指定版本生成的单版本 minimumReleaseAgeExclude。
 
 ### 伤害 CLI
 

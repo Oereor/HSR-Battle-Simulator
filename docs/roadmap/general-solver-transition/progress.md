@@ -1,5 +1,11 @@
 # 进度
 
+## Phase 4
+
+以 `a5fe23f` 开始，已实现通用会话、IndexedDB 角色库及草稿、自由编队选关、动态秘技、Bits UI、Schema 4 独立重建、观察节点播放和双方节点伤害。Schema 3 与历史研究入口保留。最终验收和性能记录见 [Phase 4](phase-four.md) 及 [validation-log](validation-log.md#phase-4-本地验收)。本地提交，不 push，不进入 Phase 5。
+
+## Phase 0 历史进度
+
 - 已锁定四个仓库的工作版本，核对初始状态，启动本地 CI 等价检查。
 - A、G 与历史复核由主线负责，B、C、D–F 分组交叉检查。
 
