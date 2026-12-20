@@ -46,6 +46,7 @@ export interface SolverPrefix {
   readonly alternative: SolverMove;
   readonly score: number;
   readonly bucket?: string;
+  readonly guide?: readonly SolverMove[];
 }
 
 export interface SolverProgress {
@@ -389,7 +390,7 @@ export function solveBattle(configuration: BattleConfiguration, options: SolverO
             const score = strength(at.progress) + 14;
             for (const action of actions.slice(0, 3)) alternatives.push({
               version: 1, identity: fingerprint, opening, replay, moves: route.slice(0, index),
-              alternative: { context: at.context, action }, score, bucket: bucketOf(at.progress),
+              alternative: { context: at.context, action }, score, bucket: bucketOf(at.progress), guide: route.slice(index + 1),
             });
           };
         best = verify(session, route, sample, visit);
@@ -403,8 +404,9 @@ export function solveBattle(configuration: BattleConfiguration, options: SolverO
       }
     };
 
-    const roll = (session: BattleSession, route: SolverMove[], policy: number, maxCycle?: number) => {
+    const roll = (session: BattleSession, route: SolverMove[], policy: number, maxCycle?: number, guide?: readonly SolverMove[]) => {
       let decision = advance(session, maxCycle);
+      let guideIndex = 0;
       while (decision.kind === 'decision' && !stop() && route.length < budget.depth) {
         nodes++;
         const { progress, context } = decision;
@@ -415,13 +417,23 @@ export function solveBattle(configuration: BattleConfiguration, options: SolverO
           bestCycle = progress.cycle;
         }
         const ranked = rank(session, decision, random, policy);
-        const chosen = ranked[0];
+        let chosen = ranked[0];
+        if (guide && guideIndex < guide.length) {
+          for (let i = guideIndex; i < Math.min(guide.length, guideIndex + 6); i++) {
+            const key = signature(guide[i]!);
+            const matched = ranked.find(({ action }) => signature({ context, action }) === key);
+            if (!matched) continue;
+            chosen = matched;
+            guideIndex = i + 1;
+            break;
+          }
+        }
         if (!chosen) { unsupported++; break; }
         const opening = session.configuration.opening!;
         if (strategy !== 'rollout' && (target === undefined || progress.cycle <= target)
           && ranked.length > 1 && (route.length % 3 === policy % 3 || context.kind === 'skill')) {
           const threshold = queue.length < budget.frontier ? -Infinity : queue.at(-1)!.prefix.score;
-          const alternatives = ranked.slice(1, queue.length < budget.frontier / 2 ? 4 : 2);
+          const alternatives = ranked.filter(alternative => alternative !== chosen).slice(0, queue.length < budget.frontier / 2 ? 3 : 1);
           const replay = value + 8 >= threshold ? session.runtime.exportReplay() : undefined;
           if (replay) for (const alternative of alternatives) {
             const score = value + 8 * random() - (chosen.score - alternative.score) * 2;
@@ -493,7 +505,7 @@ export function solveBattle(configuration: BattleConfiguration, options: SolverO
       if (!action) throw new Error('恢复前缀的候选操作已不合法');
       applySolverAction(runtime, action);
       branches++;
-      roll({ ...session, runtime }, [...prefix.moves, { context: at.context, action }], attempt++, best ? target : undefined);
+      roll({ ...session, runtime }, [...prefix.moves, { context: at.context, action }], attempt++, best ? target : undefined, prefix.guide);
     }
     stopReason = meets() ? undefined : stop() ?? stopReason;
     phase = 'finished';
