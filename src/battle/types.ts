@@ -581,6 +581,8 @@ export interface BattleDefinition {
   readonly enemyCapacity?: number;
   readonly nextWaves?: readonly BattleWave[];
   readonly nodeObjective?: import('./node-objective.js').NodeObjective;
+  /** Retain the old post-attack modifier update for versioned playback. */
+  readonly legacyInactiveEntanglementRefresh?: boolean;
   /** Outcome reporting for a versioned Replay adapter with fixed execution semantics. */
   readonly reportedNodeObjective?: import('./node-objective.js').NodeObjective;
   /** Caller-imposed limit on cumulative AV. Actions at this AV may settle. */

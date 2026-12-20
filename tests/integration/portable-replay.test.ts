@@ -7,6 +7,7 @@ import { assemble, exportPortableReplay, restorePortableReplay, restorePortableR
   portableReplayLimits, acceptancePreset, type BattleSession, type PortableReplay } from '../../src/index.js';
 import skills from '../../src/battle/data/player-skills.json' with { type: 'json' };
 import { completeAcceptanceSession } from '../fixtures/complete-acceptance-session.js';
+import { assembleBattle } from '../../src/battle/assemble.js';
 import { formatOperationAxis } from '../../src/battle/operation-axis.js';
 
 function create(stage = 30127122): BattleSession {
@@ -32,6 +33,18 @@ function drive(session: BattleSession, inputs: number) {
 }
 
 describe('portable seeded Replay 4', () => {
+  it('strictly restores the Phase 4 engine identity using its original rules', () => {
+    const config = create().configuration;
+    const legacy = assembleBattle(config, undefined, 'endgame-node-1');
+    if (!legacy.ok) throw new Error('Legacy fixture did not assemble');
+    const pack = drive(legacy.value, 4);
+    expect(pack.identity.engine).toMatch(/^endgame-node-1\//);
+    expect(create().identity.engine).toMatch(/^endgame-node-2\//);
+    const restored = restorePortableReplay(pack);
+    expect(restored.definition.legacyInactiveEntanglementRefresh).toBe(true);
+    expect(exportPortableReplay(restored)).toEqual(pack);
+  });
+
   it('starts and verifies portable configurations through the formal CLI', () => {
     const directory = mkdtempSync(join(tmpdir(), 'hsr-portable-'));
     try {

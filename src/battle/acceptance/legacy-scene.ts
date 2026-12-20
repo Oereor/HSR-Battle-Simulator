@@ -272,7 +272,7 @@ export function waveOneOpening(): OpeningConfiguration {
 }
 
 export function createWaveOneDefinition({ opening = waveOneOpening() }: { opening?: OpeningConfiguration } = {}): BattleDefinition {
-  return archerScenario(opening, false);
+  return { ...archerScenario(opening, false), legacyInactiveEntanglementRefresh: true };
 }
 
 export function waveOneProvenance(): Readonly<Record<string, unknown>> {
@@ -308,7 +308,7 @@ export function createScenarioDefinition(id: string, {
 }: { enemySteering?: boolean; opening?: OpeningConfiguration } = {}): BattleDefinition {
   if (typeof enemySteering !== 'boolean') throw new Error('敌方控制选项必须为布尔值');
   const entry = registration(id);
-  const definition = entry.build(opening);
+  const definition = { ...entry.build(opening), legacyInactiveEntanglementRefresh: true };
   const reported: BattleDefinition = entry.stageId !== 30126122
     ? { ...definition, reportedNodeObjective: { kind: 'complete-waves', waves: 2, timeLimit: { kind: 'none' } } }
     : definition;

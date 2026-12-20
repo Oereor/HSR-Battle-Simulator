@@ -36,7 +36,9 @@ export interface BattleSession {
 }
 
 const defaultOpening: OpeningConfiguration = { techniques: [], initiation: { kind: 'entry' } };
-const rulesVersion = 'endgame-node-1';
+const activeRules = 'endgame-node-2';
+const legacyRules = 'endgame-node-1';
+type RulesVersion = typeof activeRules | typeof legacyRules;
 
 export interface BattleIdentity {
   readonly engine: string;
@@ -51,6 +53,14 @@ export interface BattleIdentity {
 }
 
 export function currentBattleIdentity(): BattleIdentity {
+  return battleIdentity(activeRules);
+}
+
+export function legacyBattleIdentity(): BattleIdentity {
+  return battleIdentity(legacyRules);
+}
+
+function battleIdentity(rulesVersion: RulesVersion): BattleIdentity {
   return { engine: rulesVersion + '/stable-av-1/portable-1', random: 'lcg32-1664525-1013904223-1',
     player: playerCatalog.identity, stage: stageCatalog.identity, game: stageCatalog.gameVersion,
     upstream: stageCatalog.upstreamCommit, database: stageCatalog.databaseCommit,
@@ -74,7 +84,8 @@ export function battleOpeningCapabilities(configuration: BattleConfiguration) {
 export type ResearchStop = { readonly kind: 'after-wave'; readonly wave: number } |
   { readonly kind: 'phase-entry'; readonly wave: number; readonly phase: number; readonly monsterId: number };
 
-export function assembleBattle(config: BattleConfiguration, researchStop?: ResearchStop): Result<BattleSession> {
+export function assembleBattle(config: BattleConfiguration, researchStop?: ResearchStop,
+  rulesVersion: RulesVersion = activeRules): Result<BattleSession> {
   if (!config || typeof config !== 'object' || Array.isArray(config)) return { ok: false, diagnostics: [
     diagnostic({ key: 'configuration' }, 'invalid', 'BATTLE_CONFIGURATION', 'configuration', 'configuration', '战斗配置格式无效')] };
   const selected = stageCatalog.lookup(config.stage);
@@ -118,7 +129,9 @@ export function assembleBattle(config: BattleConfiguration, researchStop?: Resea
         stageData: stageCatalog.identity, worldLevel, seed, tickBudget, actionBudget, activity, researchStop }),
     });
     if (!result.ok) return { ok: false, diagnostics: [...result.diagnostics, ...selected.diagnostics] };
-    const definition = result.value;
+    const definition = rulesVersion === legacyRules
+      ? { ...result.value, legacyInactiveEntanglementRefresh: true }
+      : result.value;
     const party: PartyConfiguration = config.party.map(({ slot, build }) => {
       const parsed = parseBuild(build);
       if (!parsed.ok) throw new Error('角色配置无法规范化');
@@ -135,7 +148,7 @@ export function assembleBattle(config: BattleConfiguration, researchStop?: Resea
       } }),
     });
     return { ok: true, diagnostics: [...selected.diagnostics, ...result.diagnostics],
-      value: { configuration, identity: currentBattleIdentity(), members: party.map(({ slot, build }) => {
+      value: { configuration, identity: battleIdentity(rulesVersion), members: party.map(({ slot, build }) => {
         const entity = definition.entities.find(entity => entity.team === 'ally' && !entity.summoner && entity.avatarId === build.avatarId);
         if (!entity) throw new Error('队员实体身份缺失');
         return { memberId: build.key, slot, entityId: entity.id };

@@ -122,6 +122,43 @@ describe('Headless battle runtime', () => {
     expect(() => BattleRuntime.replay(definition, { ...replay, inputs: replay.inputs.slice(0, -1) })).toThrow();
   });
 
+  it('ends an attack after its entangled shared-HP target enters Limbo', () => {
+    const hit = (label: string, flat: number): Step => ({ kind: 'attack', attack: {
+      actor: 'ally', category: 'basic', label, element: 'quantum', hits: [{ targets: ['proxy'], flat, crit: false }],
+    } });
+    const definition = scenario([
+      { kind: 'modifier', modifier: {
+        id: 'entangle', key: 'weakness-break:quantum', name: 'Entanglement', holder: 'proxy', source: 'ally', stacks: 1,
+        breakEffect: { actor: 'ally', target: 'proxy', element: 'quantum', attack: 'previous', hit: 1, cause: 'previous',
+          attackerLevel: 80, breakEffect: 0, maxToughness: 60 },
+      } },
+      hit('Nonlethal', 20),
+      hit('Phase depletion', 10_000),
+    ], [
+      actor('pool', 'enemy', { phaseHp: [1000], occupiesFormation: false, natural: false }),
+      actor('proxy', 'enemy', { hpOwner: 'pool', toughness: 60, natural: false }),
+    ]);
+    const battle = new BattleRuntime(definition);
+    const after = battle.advance();
+    expect(after.status).toBe('waiting');
+    expect(after.entities.find(unit => unit.definition.id === 'proxy')).toMatchObject({
+      hp: 1000, phase: 2, lifecycle: 'alive',
+    });
+    expect(after.modifiers).toHaveLength(0);
+    const history = battle.history();
+    expect(history.filter(entry => entry.label === 'modifierChanged')).toHaveLength(1);
+    const depleted = history.findIndex(entry => entry.label === 'phaseDepleted');
+    const ended = history.findIndex((entry, index) => index > depleted && entry.label === 'attackEnded');
+    const restored = history.findIndex(entry => entry.kind === 'phaseStarted');
+    expect(depleted).toBeGreaterThan(-1);
+    expect(ended).toBeGreaterThan(depleted);
+    expect(restored).toBeGreaterThan(ended);
+    expect(BattleRuntime.replay(definition, battle.exportReplay()).history()).toEqual(history);
+
+    const legacy = new BattleRuntime({ ...definition, legacyInactiveEntanglementRefresh: true });
+    expect(legacy.advance()).toMatchObject({ status: 'blocked', diagnostic: 'Inactive modifier holder proxy' });
+  });
+
   it('clears a summoner and its child before later target selection', () => {
     const battle = new BattleRuntime(scenario([
       { kind: 'spawn', entity: actor('child', 'enemy', { profile: 'target', summoner: 'target' }) },

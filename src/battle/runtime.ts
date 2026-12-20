@@ -1469,6 +1469,7 @@ export class BattleRuntime {
       for (const id of frame.entanglements) {
         const modifier = draft.modifiers.get(id);
         if (!modifier || !frame.targets.has(modifier.holder) || (modifier.stacks ?? 1) >= 5) continue;
+        if (!this.definition.legacyInactiveEntanglementRefresh && !alive(draft, modifier.holder)) continue;
         applyEffect(draft, { kind: 'modifier', modifier: { ...modifier, stacks: (modifier.stacks ?? 1) + 1 } }, frame.id, publish);
       }
       publish({
