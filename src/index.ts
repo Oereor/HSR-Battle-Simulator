@@ -43,11 +43,15 @@ export type { CalculationKind, DamageCategory, SuperBreakDamageRequest, SuperBre
   ElationDamageRequest, ElationDamageResult } from './damage/special.js';
 export { isBroken, hasWeakness } from './battle/toughness.js';
 export type { ExtraToughness } from './battle/toughness.js';
-export { actionDamageEntry } from './battle/presentation.js';
+export { actionDamageEntry, type ActionDamageEntry } from './battle/presentation.js';
 export * from './battle/build-contract.js';
 export { importLocal, type LocalLibrary } from './battle/import-local.js';
 export * from './battle/profiles/player-catalog.js';
 export { assemble, type BattleConfiguration, type BattleSession } from './battle/assemble.js';
+export { currentBattleIdentity, type BattleIdentity } from './battle/assemble.js';
+export { exportPortableReplay, restorePortableReplay, restorePortableReplayAsync, parsePortableReplay,
+  ReplayValidationError, portableReplayLimits } from './battle/portable-replay.js';
+export type { PortableReplay, RandomEvidence, ReplayRestoreOptions } from './battle/portable-replay.js';
 export { acceptancePreset, assembleAcceptancePreset } from './battle/acceptance/presets.js';
 export { stageCatalog, type StageCatalog, type StageKey, type StageProfile,
   type StageSelection, type EnemyCatalogData, type StageOccurrence } from './battle/stage-catalog.js';

@@ -153,6 +153,12 @@ export interface BattleReplay {
   readonly inputs: readonly ReplayInput[];
 }
 
+export interface ReplayExecutionOptions {
+  readonly onProgress?: (tick: number, end: number) => void;
+  readonly onTrace?: (entries: readonly TraceEntry[]) => void;
+  readonly signal?: AbortSignal;
+}
+
 interface HistoricalState { readonly checkpoint: BattleCheckpoint; readonly view: BattleView }
 
 interface Subscription {
@@ -314,8 +320,17 @@ export class BattleRuntime {
     return structuredClone(this.checkpoints.get(id)?.checkpoint);
   }
 
-  inspectionCheckpoints(): readonly BattleCheckpointSummary[] {
-    return [...this.checkpoints.values()].map(({ checkpoint }) => {
+  inspectionCheckpoints(after = 0): readonly BattleCheckpointSummary[] {
+    return [...this.checkpoints.values()].filter(({ checkpoint }) => checkpoint.trace > after).map(({ checkpoint }) => {
+      const { id, action, boundary, trace, snapshot } = checkpoint;
+      const window = boundary === 'input' ? snapshot.window : undefined;
+      return { id, action, boundary, trace, av: snapshot.av, revision: snapshot.revision,
+        ...(window ? { window: { id: window.id, label: window.label, origin: window.origin } } : {}) };
+    });
+  }
+
+  inspectionCheckpointsSince(index: number): readonly BattleCheckpointSummary[] {
+    return [...this.checkpoints.values()].slice(index).map(({ checkpoint }) => {
       const { id, action, boundary, trace, snapshot } = checkpoint;
       const window = boundary === 'input' ? snapshot.window : undefined;
       return { id, action, boundary, trace, av: snapshot.av, revision: snapshot.revision,
@@ -427,7 +442,26 @@ export class BattleRuntime {
     });
   }
 
-  static replay(definition: BattleDefinition, replay: BattleReplay): BattleRuntime {
+  static replay(definition: BattleDefinition, replay: BattleReplay, options: ReplayExecutionOptions = {}): BattleRuntime {
+    const steps = BattleRuntime.replaySteps(definition, replay, options);
+    let next = steps.next();
+    while (!next.done) next = steps.next();
+    return next.value;
+  }
+
+  static async replayAsync(definition: BattleDefinition, replay: BattleReplay, options: ReplayExecutionOptions = {}): Promise<BattleRuntime> {
+    const steps = BattleRuntime.replaySteps(definition, replay, options);
+    let next = steps.next();
+    while (!next.done) {
+      options.onProgress?.(next.value, replay.end);
+      await new Promise<void>(resolve => setTimeout(resolve, 0));
+      next = steps.next();
+    }
+    options.onProgress?.(replay.end, replay.end);
+    return next.value;
+  }
+
+  private static *replaySteps(definition: BattleDefinition, replay: BattleReplay, options: ReplayExecutionOptions): Generator<number, BattleRuntime> {
     if (replay.schema !== 3) throw new Error('不支持此回放版本，请重新生成 Schema 3 回放');
     if (typeof replay.mode !== 'string' || typeof replay.seed !== 'number' || typeof replay.budget !== 'number') {
       throw new Error('回放缺少有效执行参数 mode、seed 或 budget');
@@ -440,27 +474,41 @@ export class BattleRuntime {
       throw new Error('回放场景、版本或执行范围不匹配');
     }
     const battle = new BattleRuntime(definition, replay);
-    const reach = (tick: number) => {
+    let consumedTrace = 0;
+    const flush = () => {
+      if (options.signal?.aborted) throw new Error('回放重建已取消');
+      if (options.onTrace) {
+        const entries = battle.history(consumedTrace);
+        consumedTrace += entries.length;
+        options.onTrace(entries);
+      }
+    };
+    let lastYield = Date.now();
+    const reach = function* (tick: number) {
       if (!Number.isSafeInteger(tick) || tick < battle.tick || tick > replay.end) throw new Error('回放输入错位');
-      while (battle.tick < tick && battle.status === 'running') battle.advanceOne();
+      while (battle.tick < tick && battle.status === 'running') {
+        battle.advanceOne();
+        if (battle.tick % 128 === 0 || Date.now() - lastYield >= 12) { flush(); yield battle.tick; lastYield = Date.now(); }
+      }
+      flush();
       if (battle.tick !== tick) throw new Error(`回放缺少窗口 ${battle.pending?.window.id ?? '输入'} 的选择`);
     };
-    for (const input of replay.inputs) {
+    for (const [inputIndex, input] of replay.inputs.entries()) {
       if (!input || typeof input !== 'object') throw new Error('回放含无效输入');
       const { kind, ...fields } = input;
-      reach(input.tick);
+      yield* reach(input.tick);
       if (kind === 'ultimate' && 'actor' in fields && 'skill' in fields) {
         const { actor, skill, ...position } = fields;
-        if (!sameReplayValue(battle.position(), position)) throw new Error('回放输入上下文不匹配');
+        if (!sameReplayValue(battle.position(), position)) throw new Error(`回放输入上下文不匹配 · inputs[${inputIndex}] · tick=${battle.tick} · expected=${JSON.stringify(position)} · actual=${JSON.stringify(battle.position())}`);
         battle.queueUltimate(actor, skill, position.window?.id);
       } else if ((kind === 'choice' || kind === 'continue') && 'selected' in fields) {
         const { selected, ...position } = fields;
         if (!position.window || (kind === 'continue') !== (position.window.kind === 'postAction') ||
-            !sameReplayValue(battle.position(), position)) throw new Error('回放输入上下文不匹配');
+            !sameReplayValue(battle.position(), position)) throw new Error(`回放输入上下文不匹配 · inputs[${inputIndex}] · tick=${battle.tick} · expected=${JSON.stringify(position)} · actual=${JSON.stringify(battle.position())}`);
         battle.submit(position.window.id, selected);
       } else throw new Error('回放含未知输入');
     }
-    reach(replay.end);
+    yield* reach(replay.end);
     if (battle.status !== replay.endStatus || battle.trace.length !== replay.endTrace || !sameReplayValue(battle.position(), replay.endPosition)) throw new Error('回放结束检查点不匹配');
     return battle;
   }
@@ -540,7 +588,8 @@ export class BattleRuntime {
 
   private publish(facts: readonly Fact[], context = this.execution()): void {
     for (const input of facts) {
-      const fact = { ...input, context: input.context && Object.keys(input.context).length ? input.context : context };
+      const sourceTeam = input.sourceTeam ?? (input.actor ? this.store.current().entities.get(input.actor)?.definition.team : undefined);
+      const fact = { ...input, ...(sourceTeam ? { sourceTeam } : {}), context: input.context && Object.keys(input.context).length ? input.context : context };
       const { modifier, ...fields } = fact;
       if (modifier?.implant && (fact.kind === 'modifierAdded' || fact.kind === 'modifierChanged')) {
         const scope = this.frames.findLast(frame => frame.kind === 'attack' || frame.skillImplants !== undefined);
