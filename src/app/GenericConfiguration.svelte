@@ -14,10 +14,13 @@
   import Battle from './Battle.svelte';
   import ConfigSelect from './ConfigSelect.svelte';
   import ConfigurationDetails from './ConfigurationDetails.svelte';
+  import SolverPanel from './SolverPanel.svelte';
+  import { SolverController } from './solver.svelte.js';
   import './config-theme.css';
   import './configuration.css';
 
   const model = new ConfigurationController();
+  const solver = new SolverController();
   const slots = [1, 2, 3, 4];
   const stages = stageCatalog.keys().map(key => ({ value: String(key.stageId),
     label: [m.modes[key.mode], '第 ' + key.season + ' 期', '第 ' + key.floor + ' 层', '节点 ' + key.node].join(' · ') }));
@@ -70,7 +73,10 @@
     input.value = '';
   }
 
-  onMount(() => { void model.restore(); return () => model.dispose(); });
+  onMount(() => {
+    void model.restore();
+    return () => { solver.dispose(); model.dispose(); };
+  });
 </script>
 
 <svelte:window onkeydown={event => {
@@ -303,6 +309,9 @@
             <div class="config-panel-action">
               <Button class="config-primary-action" disabled={!model.ready || !!model.partyError || !!model.openingError} onclick={() => model.start()}>{m.start}</Button>
             </div>
+            <SolverPanel {solver} configuration={() => model.battleConfiguration()}
+              disabled={!model.ready || !!model.partyError || !!model.openingError}
+              loadingReplay={model.replayLoading} play={replay => model.importSolvedReplay(replay)}/>
           </Card.Root>
         </div>
       {/if}

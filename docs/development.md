@@ -49,6 +49,41 @@ pnpm battle verify replay.json
 
 Bits UI 锁定为 2.24.3，用于选择器、详情和清空确认弹窗、提示、标签页及秘技复选框。与当前 Svelte 5.57 和 TypeScript 5.9 组合时依赖声明触发 TS2590，因此启用 `skipLibCheck`，项目源码仍接受严格 TypeScript 与 Svelte 检查。锁文件保留 pnpm 为显式指定版本生成的单版本 minimumReleaseAgeExclude。
 
+### 自动求解
+
+```sh
+pnpm build:headless
+pnpm battle solve configuration.json --options search-options.json --out dist/solve/run-1
+pnpm battle solve configuration.json --options search-options.json --resume dist/solve/run-1/checkpoint.json --out dist/solve/run-2
+```
+
+输入与 `battle start` 使用同一规范配置。搜索设置可省略。示例为带 0T 目标的两分钟搜索，战斗种子来自配置，`searchSeed` 用于搜索排序。
+
+```json
+{
+  "targetCycle": 0,
+  "searchOpening": false,
+  "searchSeed": 42,
+  "strategy": "hybrid",
+  "sample": "boundaries",
+  "budget": { "ms": 120000, "nodes": 10000, "branches": 20000, "frontier": 16 },
+  "stabilitySeeds": [2, 3, 5]
+}
+```
+
+省略 `targetCycle` 时目标为通关。未开启 `searchOpening` 时使用配置指定的秘技和开战方式。`strategy` 支持 `hybrid`、`rollout` 和 `frontier`。`sample` 支持 `boundaries`、`every-step` 和 `windows`。预算可限制时间、已扩展节点、分支数、深度、前沿宽度、前缀总字节和试跑次数。
+
+CLI 将进度写入标准错误，将最终摘要写入标准输出及 `report.json`。按 Ctrl+C 让 Worker 在执行边界停下。检查点保留可重建的候选前缀，恢复时校验输入和规则身份。每次运行使用独立的输出目录，已验证胜利会生成 `replay.json`、`operation-axis.txt` 和 `independent-verification.json`。指定稳定性种子且达成目标时，还会生成 `stability.json`，列出同一条路线在其他种子上的结果或首个分歧。
+
+浏览器入口位于「秘技与开战」。它将求解放在独立 Worker，可在页面上取消、查看进度和打开已验证回放。浏览器支持 1–120 秒的墙钟预算，长任务使用 CLI。
+
+正式漆黑残响 12-2 盲测使用维护者指定的私有本地快照。下列准备命令只导出参战者的规范配置、预登记参数和规则身份，文件保存在 Git 忽略的 `dist` 目录。
+
+```sh
+node scripts/verification/prepare-solver-benchmark.mjs
+pnpm battle solve dist/phase5-benchmark/configuration.json --options dist/phase5-benchmark/options.json --out dist/phase5-benchmark/run-1
+```
+
 ### 伤害 CLI
 
 ```sh

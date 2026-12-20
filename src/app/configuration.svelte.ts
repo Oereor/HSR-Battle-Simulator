@@ -7,6 +7,7 @@ import { openingCapabilities, validateOpening } from '../battle/opening.js';
 import type { BattleInitiation, OpeningMember } from '../battle/opening.js';
 import { stageCatalog } from '../battle/stage-catalog.js';
 import { parsePortableReplay, restorePortableReplayAsync, portableReplayLimits } from '../battle/portable-replay.js';
+import type { PortableReplay } from '../battle/portable-replay.js';
 import { BattleController } from './controller.svelte.js';
 import { emptyLibrary, importLibrary, loadLibrary, moveParty, saveLibrary } from './library.js';
 import type { ConfigurationDraft, LibraryEntry, LibraryState } from './library.js';
@@ -57,15 +58,21 @@ export class ConfigurationController {
     catch (error) { this.storage = m.storageError + ' ' + String(error); }
     finally { this.ready = true; }
   }
-  async importReplay(file: File) {
+  importReplay(file: File) {
+    return this.loadReplay(async () => {
+      if (file.size > portableReplayLimits.bytes) throw new Error(m.fileTooLarge);
+      return parsePortableReplay(await file.text());
+    });
+  }
+  importSolvedReplay(pack: PortableReplay) { return this.loadReplay(async () => pack); }
+  private async loadReplay(read: () => Promise<PortableReplay>) {
     this.importAbort?.abort();
     const abort = new AbortController();
     this.importAbort = abort;
     const generation = ++this.importGeneration;
     this.replayLoading = true; this.replayProgress = 0; this.error = '';
     try {
-      if (file.size > portableReplayLimits.bytes) throw new Error(m.fileTooLarge);
-      const pack = parsePortableReplay(await file.text());
+      const pack = await read();
       const candidate = await restorePortableReplayAsync(pack, { signal: abort.signal, onProgress: (tick, end) => {
         if (generation === this.importGeneration) this.replayProgress = end ? tick / end : 1;
       } });
@@ -199,10 +206,12 @@ export class ConfigurationController {
     this.update({ opening: { ...this.draft.opening, techniques } });
   }
   resetOpening() { this.update({ opening: { techniques: [], initiation: { kind: 'entry' } } }); }
+  battleConfiguration(): BattleConfiguration {
+    return { ...this.draft, party: this.party.map(p => ({ slot: p.slot, build: p.detail.entry.build })) };
+  }
   start() {
     if (this.partyError || this.openingError) return;
-    const config: BattleConfiguration = { ...this.draft, party: this.party.map(p => ({ slot: p.slot, build: p.detail.entry.build })) };
-    const result = assemble(config);
+    const result = assemble(this.battleConfiguration());
     if (!result.ok) { this.error = this.diagnostics(result.diagnostics); return; }
     this.cancelImport();
     const candidate = BattleController.fromSession(result.value);
