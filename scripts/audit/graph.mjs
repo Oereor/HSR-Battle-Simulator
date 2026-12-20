@@ -105,12 +105,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const files = readdirSync('src', { recursive: true }).map(p => p.replaceAll('\\','/'))
     .filter(p => /\.(ts|svelte|json|css|svg)$/.test(p)).sort();
   const edges = [];
-  const options = { moduleResolution: ts.ModuleResolutionKind.NodeNext, resolveJsonModule: true };
+  const config = ts.readConfigFile('tsconfig.json', ts.sys.readFile);
+  const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, process.cwd());
+  const aliases = Object.keys(options.paths ?? {}).map(key => key.replace(/\*.*$/, ''));
   const unresolved = [];
   for (const file of files.filter(f => /\.(ts|svelte)$/.test(f))) {
     for (const [spec, kind] of imports(file, readFileSync('src/' + file, 'utf8'))) {
       let target = spec;
-      if (spec.startsWith('.')) {
+      if (spec.startsWith('.') || aliases.some(prefix => spec.startsWith(prefix))) {
         const resolved = ts.resolveModuleName(spec, resolve('src', file), options, ts.sys).resolvedModule;
         target = resolved ? relative('src', resolved.resolvedFileName).replaceAll('\\','/')
           : path.join(path.dirname(file), spec);

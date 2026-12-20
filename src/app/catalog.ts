@@ -51,6 +51,13 @@ export function equipmentName(id: string): string | undefined {
   return Object.hasOwn(equipment, id) ? equipment[id] : undefined;
 }
 
+const skillNames = new Map(Object.values(profiles).flatMap(row =>
+  Object.values(row.skills).map(skill => [skill.id, skill.name] as const)));
+
+export function skillTitle(id: number) {
+  return skillNames.get(id);
+}
+
 const decimal = (places: number, percent: boolean) => new Intl.NumberFormat('zh-CN', {
   style: percent ? 'percent' : 'decimal', minimumFractionDigits: places, maximumFractionDigits: places,
   roundingMode: 'trunc', signDisplay: 'negative',

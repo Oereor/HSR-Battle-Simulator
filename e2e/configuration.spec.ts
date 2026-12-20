@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { join } from 'node:path';
 import { syntheticEnka } from '../tests/fixtures/configuration.js';
 import { assemble } from '../src/battle/assemble.js';
 import { exportPortableReplay } from '../src/battle/portable-replay.js';
@@ -7,6 +8,15 @@ import { formatBattleNumber } from '../src/battle/presentation.js';
 import { importLibrary } from '../src/app/library.js';
 
 test.beforeEach(({ page }) => { page.on('pageerror', error => { throw error; }); });
+
+const stageOne = '混沌回忆 · 第 1037 期 · 第 12 层 · 节点 1';
+
+async function captureConfiguration(page: Page, name: string) {
+  if (process.env.CONFIG_SCREENSHOTS) {
+    await page.evaluate(async () => { await Promise.all(Array.from(document.images, image => image.decode())); });
+    await page.screenshot({ path: join(process.env.CONFIG_SCREENSHOTS, name + '.png'), animations: 'disabled', fullPage: true });
+  }
+}
 
 async function finishPresentation(page: Page) {
   const settlement = page.getByRole('button', { name: /继续结算/ });
@@ -30,20 +40,21 @@ test('generic local library, team, replay and history workflow', { tag: '@smoke'
   await expect(page.locator('[data-build]')).toHaveCount(6);
   await page.locator('[data-build]').nth(0).getByRole('button', { name: '加入队伍' }).click();
   await page.locator('[data-build]').nth(1).getByRole('button', { name: '加入队伍' }).click();
+  await page.getByRole('button', { name: '花火 · 站位与配装' }).click();
   await page.getByRole('button', { name: '后移站位 花火' }).click();
   await expect(page.locator('.party-member strong')).toHaveText(['风堇', '花火']);
   await page.getByRole('combobox', { name: '战斗节点', exact: true }).click();
-  await page.getByRole('option', { name: /30127121/ }).click();
+  await page.getByRole('option', { name: stageOne, exact: true }).click();
   await expect(page.locator('.party-member')).toHaveCount(2);
   await expect(page.getByText('角色库与草稿已保存在当前浏览器')).toBeVisible();
   await page.reload();
   await expect(page.locator('[data-build]')).toHaveCount(6);
   await expect(page.locator('.party-member strong')).toHaveText(['风堇', '花火']);
-  await expect(page.getByRole('combobox', { name: '战斗节点', exact: true })).toContainText('30127121');
+  await expect(page.getByRole('combobox', { name: '战斗节点', exact: true })).toContainText(stageOne);
   await page.getByLabel('导入本地 Enka JSON').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{') });
   await expect(page.getByText(/导入失败/)).toBeVisible();
   await expect(page.locator('[data-build]')).toHaveCount(6);
-  await page.getByRole('button', { name: '配置秘技 →' }).click();
+  await page.getByRole('button', { name: /配置秘技/ }).click();
   await page.getByRole('checkbox', { name: '花火', exact: true }).click();
   await page.getByRole('button', { name: '开始战斗', exact: true }).click();
   await expect(page.getByRole('heading', { name: '战斗模拟器', exact: true })).toBeVisible();
@@ -94,9 +105,12 @@ test('generic local library, team, replay and history workflow', { tag: '@smoke'
   await expect(page.getByText('只读回放', { exact: true })).toBeVisible();
   await expect(page.locator('.controls button[data-option]:enabled')).toHaveCount(0);
   await page.getByRole('button', { name: '返回配置', exact: true }).click();
+  await page.getByRole('button', { name: '配置管理' }).click();
   await page.getByRole('button', { name: '清空角色库与草稿', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click();
+  await page.getByRole('button', { name: '编队与站位', exact: true }).click();
   await expect(page.locator('[data-build]')).toHaveCount(6);
+  await page.getByRole('button', { name: '配置管理' }).click();
   await page.getByRole('button', { name: '清空角色库与草稿', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: '确认清空', exact: true }).click();
   await expect(page.locator('[data-build]')).toHaveCount(0);
@@ -202,8 +216,84 @@ test('narrow configuration and accessible build details', async ({ page }) => {
   await page.getByLabel('导入本地 Enka JSON').setInputFiles({ name: 'synthetic.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(syntheticEnka(1306))) });
   await page.getByRole('button', { name: '养成详情', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('heading', { name: '行迹与技能原始等级' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '技能与行迹' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test('configuration review covers empty slots, four builds, diagnostics and techniques', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('角色库为空')).toBeVisible();
+  await expect(page.getByRole('button', { name: '导入角色配置' })).toBeEnabled();
+  await expect(page.locator('.config-empty-slot')).toHaveCount(4);
+  await captureConfiguration(page, '01-empty-library');
+
+  const roster = syntheticEnka(1306, 1409, 1306, 1412, 1407);
+  roster.detailInfo.avatarDetailList.push({ ...roster.detailInfo.avatarDetailList[0]!, avatarId: 9999 });
+  roster.detailInfo.avatarDetailList[2]!.level = 80;
+  await page.getByLabel('导入本地 Enka JSON').setInputFiles({
+    name: 'review-roster.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(roster)),
+  });
+  const cards = page.locator('[data-build]');
+  await expect(cards).toHaveCount(6);
+  await expect(page.getByText('待支持')).toBeVisible();
+  for (const index of [0, 1, 3, 4]) await cards.nth(index).getByRole('button', { name: '加入队伍' }).click();
+  await expect(page.locator('.party-member')).toHaveCount(4);
+  await page.getByRole('button', { name: '花火 · 站位与配装' }).click();
+  await page.getByRole('combobox', { name: '配装 花火' }).click();
+  await page.getByRole('option', { name: /配装 3/ }).click();
+  await expect(page.locator('.party-member').first()).toContainText('Lv. 80');
+
+  await page.getByRole('combobox', { name: '战斗节点', exact: true }).click();
+  await expect(page.getByRole('option', { name: stageOne, exact: true })).toBeVisible();
+  await captureConfiguration(page, '02-stage-selection');
+  await page.getByRole('option', { name: stageOne, exact: true }).click();
+  await expect(page.locator('.party-member')).toHaveCount(4);
+  await expect(page.locator('.config-wave:first-of-type img').first()).toBeVisible();
+  await captureConfiguration(page, '03-four-member-team');
+
+  await cards.nth(0).getByRole('button', { name: '养成详情' }).click();
+  await expect(page.getByRole('heading', { name: '角色属性' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await cards.last().getByRole('button', { name: '养成详情' }).click();
+  await page.getByText('支持诊断', { exact: true }).click();
+  await expect(page.getByRole('dialog').locator('details[open] li').first()).toBeVisible();
+  await captureConfiguration(page, '05-support-diagnostics');
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: /配置秘技/ }).click();
+  const rows = page.locator('.config-technique');
+  await expect(rows).toHaveCount(4);
+  const names = await rows.getByRole('checkbox').evaluateAll(items => items.map(item => item.getAttribute('aria-label')!));
+  for (const name of names) {
+    const toggle = rows.getByRole('checkbox', { name, exact: true });
+    if (await toggle.isEnabled()) await toggle.check();
+  }
+  await expect(rows.filter({ has: page.getByRole('checkbox', { checked: true }) })).toHaveCount(4);
+  await rows.getByRole('button', { name: '提前施放 风堇' }).click();
+  await expect(rows.first()).toContainText('风堇');
+  const target = rows.getByRole('combobox', { name: '秘技目标 刻律德菈' });
+  await target.click();
+  await page.getByRole('option', { name: '遐蝶', exact: true }).click();
+  await expect(target).toContainText('遐蝶');
+  await expect(page.getByRole('button', { name: '开始战斗', exact: true })).toBeEnabled();
+  await expect(page.getByText('角色库与草稿已保存在当前浏览器')).toBeVisible();
+  await captureConfiguration(page, '06-techniques');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('button', { name: '开始战斗', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  await page.getByRole('button', { name: /返回编队/ }).click();
+  await expect(page.locator('.party-member')).toHaveCount(4);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  await captureConfiguration(page, '07-narrow-team');
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole('button', { name: '配置管理' }).click();
+  await page.getByRole('button', { name: '快速配置', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /流萤/ }).click();
+  await cards.filter({ hasText: '流萤' }).getByRole('button', { name: '养成详情' }).click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: '遗器', exact: true })).toBeVisible();
+  await captureConfiguration(page, '04-character-details');
 });

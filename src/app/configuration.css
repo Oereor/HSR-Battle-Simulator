@@ -1,0 +1,293 @@
+.config-shell {
+  width: 100%;
+  min-height: 100svh;
+  margin: 0;
+  color: var(--cfg-text);
+  background: radial-gradient(ellipse at 68% -10%, #25334f 0%, transparent 55%), var(--cfg-background);
+  font: 14px/1.55 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.config-frame { width: min(calc(100% - 3rem), 1230px); margin: 0 auto; padding: 2.5rem 0 2rem; }
+.config-header, .config-section-head, .config-header-actions, .config-flow {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+}
+.config-header, .config-section-head { justify-content: space-between; }
+.config-header { align-items: flex-end; padding-bottom: 1.1rem; }
+.config-header-actions { position: relative; justify-content: flex-end; flex-wrap: wrap; }
+.config-heading h1 { font-size: clamp(1.8rem, 4vw, 2.65rem); margin: .25rem 0 0; }
+.config-product { color: var(--cfg-gold); text-decoration: none; font-size: .83rem; font-weight: 650; }
+.config-flow { border-bottom: 1px solid var(--cfg-border); margin-bottom: 1.3rem; padding-bottom: .65rem; color: var(--cfg-muted); }
+.config-file { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); padding: 0; overflow: hidden; }
+.config-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, 360px); gap: 1.1rem; align-items: start; }
+.config-stack { display: grid; gap: 1.1rem; min-width: 0; }
+.config-shell .config-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.2rem;
+  border: 1px solid var(--cfg-border);
+  border-radius: 14px;
+  background: var(--cfg-panel);
+  color: var(--cfg-text);
+  box-shadow: 0 12px 28px #090d1754;
+}
+.config-section-head h2 { margin: 0; font-size: 1.1rem; letter-spacing: .015em; }
+.config-section-head small, .config-muted { color: var(--cfg-muted); font-size: .82rem; font-weight: 450; }
+.config-section-head h2 small { margin-left: .35rem; }
+.config-shell [data-slot="button"], .config-dialog [data-slot="button"] {
+  min-height: 34px;
+  height: auto;
+  border: 1px solid transparent;
+  color: var(--cfg-text);
+  background: transparent;
+  text-decoration: none;
+}
+.config-shell [data-variant="outline"], .config-dialog [data-variant="outline"] {
+  border-color: var(--cfg-border);
+  background: var(--cfg-background);
+}
+.config-shell [data-variant="default"], .config-dialog [data-variant="default"] {
+  background: var(--cfg-gold);
+  color: var(--cfg-ink);
+}
+.config-dialog [data-variant="destructive"] { background: #582e36; color: var(--cfg-danger); }
+.config-shell [data-slot="button"]:not(:disabled):hover, .config-dialog [data-slot="button"]:not(:disabled):hover {
+  background: var(--cfg-panel-hover);
+  border-color: var(--cfg-border);
+}
+.config-shell [data-variant="default"]:not(:disabled):hover, .config-dialog [data-variant="default"]:not(:disabled):hover { background: #ffe3ab; }
+.config-shell .config-step-active { color: var(--cfg-gold); background: #f3d39818; }
+.config-shell [data-slot="button"]:focus-visible, .config-dialog :focus-visible { outline: 2px solid var(--cfg-gold); outline-offset: 2px; }
+.config-shell .config-import, .config-shell .config-primary-action { font-weight: 720; }
+.config-shell .config-primary-action { width: 100%; min-height: 44px; }
+.config-panel-action { display: grid; gap: .55rem; margin-top: .25rem; }
+.config-panel-action p { margin: 0; }
+.config-error, .config-storage, .config-feedback { margin: 0; font-size: .85rem; overflow-wrap: anywhere; }
+.config-error { color: var(--cfg-danger); padding: .65rem .75rem; background: #582e364d; border-radius: 7px; }
+.config-storage { color: var(--cfg-muted); margin-top: 1rem; }
+.config-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .8rem;
+  color: var(--cfg-muted);
+  background: #101725;
+  padding: .6rem .75rem;
+  border-radius: 8px;
+}
+.config-feedback details { flex: 1 0 auto; }
+.config-feedback ul, .config-detail-section ul { margin: .5rem 0 0; padding-left: 1.2rem; }
+
+.config-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+.config-shell .party-member, .config-empty-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .14rem;
+  min-width: 0;
+  min-height: 146px;
+  padding: .65rem .42rem;
+  text-align: center;
+  border-radius: 11px;
+}
+.config-shell .party-member { border: 1px solid #4b5a74; background: linear-gradient(155deg, #293c58, #182131 72%); }
+.config-empty-slot { border: 1px dashed #4c5970; color: var(--cfg-muted); background: #131b29; }
+.config-empty-slot > span:not(.config-slot-index) { color: #8897b2; font-size: 1.4rem; line-height: 1.2; }
+.config-slot-index { position: absolute; top: .48rem; left: .55rem; color: var(--cfg-muted); font-size: .67rem; font-weight: 700; }
+.config-party-art, .config-detail-avatar, .config-technique-avatar, .config-character-art {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  background: #304360;
+  border: 1px solid #647897;
+}
+.config-party-art { width: 60px; height: 60px; border-radius: 15px; margin-bottom: .25rem; }
+.config-shell .party-member strong, .config-build-label { width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.config-shell .party-member small { color: var(--cfg-muted); font-size: .72rem; }
+.config-shell .party-member .config-build-label { font-size: .66rem; }
+.config-shell .config-slot-menu, .config-shell .config-character-more {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-height: 26px;
+  min-width: 26px;
+  padding: 0;
+  color: var(--cfg-muted);
+}
+.config-flyout {
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + 5px);
+  right: 0;
+  min-width: 170px;
+  padding: .35rem;
+  display: grid;
+  gap: .12rem;
+  border: 1px solid var(--cfg-border);
+  border-radius: 9px;
+  background: var(--cfg-panel-raised);
+  box-shadow: 0 10px 28px #080e19a6;
+}
+.config-flyout [data-slot="button"] { width: 100%; justify-content: flex-start; }
+.config-slot-actions { top: 29px; min-width: 178px; }
+.config-slots > :nth-child(-n+2) .config-slot-actions { right: auto; left: 0; }
+
+.config-library { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; max-height: 420px; overflow: auto; padding: 3px; }
+.config-character { position: relative; min-width: 0; border: 1px solid var(--cfg-border); border-radius: 10px; background: #121a28; }
+.config-character.chosen { border-color: #a38d64; background: #262a34; }
+.config-shell .config-character-pick {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: .65rem;
+  min-height: 76px;
+  padding: .48rem 1.5rem .48rem .48rem;
+  color: var(--cfg-text);
+  text-align: left;
+}
+.config-shell .config-character-pick:disabled { opacity: .8; }
+.config-character-art { width: 45px; height: 50px; border-radius: 8px; }
+.config-character-text { display: grid; min-width: 0; line-height: 1.38; }
+.config-character-text strong, .config-character-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.config-character-text small, .config-character-state { color: var(--cfg-muted); font-size: .68rem; }
+.config-character-state { position: absolute; bottom: 4px; right: 5px; font-size: .59rem; pointer-events: none; }
+.config-character.chosen .config-character-state { color: var(--cfg-gold); }
+.config-library-empty {
+  display: grid;
+  justify-items: center;
+  gap: .48rem;
+  min-height: 200px;
+  align-content: center;
+  text-align: center;
+  border: 1px dashed var(--cfg-border);
+  border-radius: 11px;
+  background: linear-gradient(135deg, #182336, #131b28);
+}
+.config-library-empty p { margin: 0 0 .35rem; color: var(--cfg-muted); }
+
+.config-stage-panel .config-section-head { margin-bottom: -.25rem; }
+.config-mechanism { margin: 0; color: var(--cfg-gold); font-size: .82rem; }
+.config-wave + .config-wave { border-top: 1px solid var(--cfg-border); padding-top: .8rem; }
+.config-wave h3 { margin: 0 0 .5rem; font-size: .8rem; color: var(--cfg-muted); }
+.config-wave ul { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.config-wave li { display: flex; align-items: center; gap: .65rem; min-height: 40px; }
+.config-enemy-art {
+  display: block;
+  flex: none;
+  width: 37px;
+  height: 37px;
+  border: 1px solid #8f6975;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #423144;
+}
+.config-enemy-art img { transform: scale(1.22); }
+.config-stage-settings, .config-field { color: var(--cfg-muted); font-size: .82rem; }
+.config-stage-settings summary { color: var(--cfg-text); }
+.config-field, .config-stage-settings label { display: grid; gap: .4rem; }
+.config-stage-settings label { margin-top: .5rem; }
+.config-shell .config-field input, .config-stage-settings select {
+  min-height: 38px;
+  color: var(--cfg-text);
+  background: var(--cfg-background);
+  border: 1px solid var(--cfg-border);
+  border-radius: 8px;
+}
+
+.config-techniques { display: grid; gap: .55rem; list-style: none; margin: 0; padding: 0; }
+.config-technique {
+  display: grid;
+  grid-template-columns: 26px 50px minmax(0, 1fr) auto;
+  gap: .65rem;
+  align-items: center;
+  min-height: 77px;
+  padding: .65rem;
+  border: 1px solid var(--cfg-border);
+  border-radius: 10px;
+  background: #131c2b;
+}
+.config-technique.active { border-color: #907956; background: #2b2c38; }
+.config-technique-index { color: var(--cfg-muted); text-align: center; font-weight: 700; }
+.config-technique.active .config-technique-index { color: var(--cfg-gold); }
+.config-technique-avatar { width: 50px; height: 50px; border-radius: 10px; }
+.config-technique-copy { display: grid; gap: .2rem; min-width: 0; }
+.config-technique-copy .config-select-trigger { max-width: 240px; }
+.config-technique-copy small { color: var(--cfg-muted); }
+.config-technique-skill { display: flex; align-items: center; gap: .35rem; color: var(--cfg-muted); font-size: .78rem; }
+.config-technique-icon { display: block; width: 20px; height: 20px; }
+.config-technique-actions { display: flex; align-items: center; justify-content: flex-end; gap: .25rem; }
+.config-technique-actions [role="checkbox"] {
+  width: 21px;
+  height: 21px;
+  min-height: 21px;
+  margin-right: .35rem;
+  padding: 0;
+  border: 1px solid var(--cfg-border);
+  color: var(--cfg-text);
+  background: #131c2b;
+}
+.config-technique-actions [role="checkbox"][data-state="checked"] { border-color: var(--cfg-gold); background: var(--cfg-gold); color: var(--cfg-ink); }
+.config-shell .config-technique-actions [data-slot="button"] { min-width: 26px; padding: 0 .23rem; }
+
+.config-dialog[data-slot="dialog-content"] {
+  max-width: min(540px, calc(100vw - 1.35rem));
+  max-height: min(83vh, 760px);
+  overflow: auto;
+  padding: 1.3rem;
+  color: var(--cfg-text);
+  border: 1px solid var(--cfg-border);
+  background: var(--cfg-panel-raised);
+  box-shadow: 0 24px 85px #040912c7;
+}
+.config-dialog.config-detail-dialog { max-width: min(650px, calc(100vw - 1.35rem)); }
+.config-dialog .config-detail-header { display: flex; flex-direction: row; align-items: center; gap: .75rem; }
+.config-detail-close { margin-left: auto; }
+.config-detail-avatar { width: 56px; height: 56px; border-radius: 12px; }
+.config-detail-section { display: grid; gap: .45rem; margin: 0; padding-top: .8rem; border-top: 1px solid var(--cfg-border); }
+.config-detail-section h3, .config-detail-section p, .config-detail-section dl { margin: 0; }
+.config-detail-section h3 { font-size: .94rem; }
+.config-detail-section summary { color: var(--cfg-gold); cursor: pointer; }
+.config-dialog [data-slot="dialog-footer"] { border-color: var(--cfg-border); }
+.config-detail-section p, .config-detail-section small, .config-detail-section dt { color: var(--cfg-muted); }
+.config-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: .4rem; }
+.config-stats div, .config-relics li { background: #162131; padding: .5rem; border-radius: 7px; }
+.config-detail-section dd { margin: 0; font-weight: 650; }
+.config-detail-section .config-relics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .4rem; list-style: none; padding: 0; }
+.config-relics li { display: grid; gap: .12rem; }
+.config-skill-levels div { display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--cfg-border); padding: .25rem 0; }
+.config-presets { display: grid; gap: .45rem; }
+.config-presets [data-slot="button"] { width: 100%; justify-content: flex-start; }
+
+@media (max-width: 980px) {
+  .config-library { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .config-frame { width: calc(100% - 1.5rem); padding-top: 1rem; }
+  .config-header { flex-wrap: wrap; align-items: start; }
+  .config-header-actions { justify-content: flex-start; }
+  .config-grid { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .config-stack { gap: .8rem; }
+  .config-shell .config-panel { padding: .85rem; }
+}
+@media (max-width: 460px) {
+  .config-slots { gap: .28rem; }
+  .config-shell .party-member, .config-empty-slot { min-height: 113px; padding-inline: .15rem; }
+  .config-party-art { width: 41px; height: 41px; border-radius: 10px; }
+  .config-shell .party-member strong { font-size: .77rem; }
+  .config-shell .party-member small { font-size: .65rem; }
+  .config-slot-index { left: .3rem; top: .33rem; }
+  .config-shell .config-slot-menu { min-width: 19px; min-height: 21px; }
+  .config-character-art { width: 35px; height: 40px; }
+  .config-shell .config-character-pick { gap: .35rem; min-height: 70px; }
+  .config-technique { grid-template-columns: 15px 36px minmax(0, 1fr) auto; padding: .45rem; gap: .35rem; }
+  .config-technique-avatar { width: 36px; height: 36px; }
+  .config-technique-actions { flex-direction: column; }
+  .config-technique-actions [role="checkbox"] { margin-right: 0; }
+  .config-shell .config-technique-actions [data-slot="button"] { min-height: 26px; }
+}

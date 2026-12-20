@@ -15,7 +15,7 @@ import { configText as m } from './phase4-messages.js';
 export function describeBuild(entry: LibraryEntry, worldLevel = entry.worldLevel) {
   const resolved = resolveCharacter(entry.build, worldLevel);
   const instance = instantiateCharacter(entry.build, 1, worldLevel);
-  return { entry, resolved, name: resolved.ok ? resolved.value.player.name : String(entry.build.avatarId),
+  return { entry, resolved, name: resolved.ok ? resolved.value.player.name : '未识别角色',
     diagnostics: instance.diagnostics, supported: instance.ok };
 }
 
@@ -25,7 +25,7 @@ export class ConfigurationController {
   busy = $state(false);
   error = $state('');
   storage = $state('');
-  report = $state<string[]>([]);
+  importSummary = $state.raw<{ added: number; errors: readonly string[] }>();
   step = $state<'party' | 'opening'>('party');
   session = $state.raw<BattleController>();
   configuring = $state(true);
@@ -109,17 +109,19 @@ export class ConfigurationController {
   async import(files: FileList | readonly File[]) {
     if (!this.ready || this.busy) return;
     this.busy = true;
-    const report: string[] = [];
+    const errors: string[] = [];
+    let added = 0;
     try {
       for (const [index, file] of Array.from(files).entries()) {
         try {
           if (file.size > 32 * 1024 * 1024) throw new Error(m.fileTooLarge);
           const result = importLibrary(JSON.parse(await file.text()));
           this.library = { ...this.library, entries: [...this.library.entries, ...result.entries] };
-          report.push(`${index + 1} · ${m.imported} ${result.entries.length}`, ...result.errors);
-        } catch (error) { report.push(`${index + 1} · ${m.importFailed} · ${String(error)}`); }
+          added += result.entries.length;
+          errors.push(...result.errors);
+        } catch (error) { errors.push(`第 ${index + 1} 个文件 · ${String(error)}`); }
       }
-      this.report = report;
+      this.importSummary = { added, errors };
       this.persist();
     } finally { this.busy = false; }
   }
@@ -142,7 +144,7 @@ export class ConfigurationController {
       draft: { ...this.draft, party: this.draft.party.filter(p => p.key !== key) } };
     this.persist();
   }
-  clear() { this.library = emptyLibrary(); this.report = []; this.step = 'party'; this.persist(); }
+  clear() { this.library = emptyLibrary(); this.importSummary = undefined; this.step = 'party'; this.persist(); }
   preset(id: string) {
     try {
       const configuration: BattleConfiguration = acceptancePreset(id).configuration;

@@ -3,6 +3,7 @@
     "target": "ES2023",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "paths": { "$lib/*": ["./src/app/lib/*"] },
     "strict": true,
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": true,

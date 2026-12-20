@@ -40,7 +40,7 @@ test('navigation, keyboard inspection and legal input', { tag: '@smoke' }, async
   await page.getByRole('link',{name:/单次伤害验证/}).click();
   await expect(page.locator('#final-damage')).toHaveText('6,480');
   await page.getByRole('link',{name:'战斗模拟器'}).click();
-  await expect(page.locator('.sim')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'战斗配置',exact:true})).toBeVisible();
 });
 
 test.beforeEach(({page}) => {
@@ -288,7 +288,7 @@ test('long replay import, progress, cancellation and historical state isolation'
   await checkpoint.selectOption(checkpointFor(({ entities }) =>
     entities.some(e => e.definition.team === 'enemy' && e.toughnessLocked && e.hp > 0 && !e.departed)));
   await expect(page.locator('.enemy-field')).toContainText('韧性锁定');
-  await page.locator('.playback').getByRole('button',{name:'返回实时',exact:true}).click();
+  await page.locator('.past').getByRole('button',{name:'返回实时',exact:true}).click();
   expect(await exported(page)).toEqual(replay);
   await page.getByRole('button',{name:'读取回放'}).click();
   await expect(page.locator('.playback [role=status]')).toBeVisible();
@@ -335,7 +335,7 @@ test('observation mode, explicit steps, historical anchor and rejected replay', 
   await page.locator('.battle-evidence td button').click();
   await expect(page.locator('.battle-trace-detail')).toBeVisible();
   await expect(page.locator('.choices button:enabled')).toHaveCount(0);
-  await page.locator('.playback').getByRole('button',{name:'返回实时',exact:true}).click();
+  await page.locator('.past').getByRole('button',{name:'返回实时',exact:true}).click();
   await page.locator('[data-option=griffin]').click();
   await expect(page.getByRole('button',{name:/推进到输入/})).toBeEnabled();
   const replay = await exported(page);
@@ -473,7 +473,7 @@ test('remembrance-black-echo-moc · manual random, read-only history and replay 
   await expect(page.locator('.choices button:enabled')).toHaveCount(0);
   await expect(page.locator('.past')).toContainText('checkpoint:system:opening');
   expect((await exported(page)).inputs).toHaveLength(0);
-  await page.locator('.playback').getByRole('button',{name:'返回实时',exact:true}).click();
+  await page.locator('.past').getByRole('button',{name:'返回实时',exact:true}).click();
   await choice.click();
   await page.locator('[data-tab=history]').click();
   const replay = await exported(page);

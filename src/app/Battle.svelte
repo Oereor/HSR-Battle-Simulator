@@ -85,7 +85,7 @@
   {#if model.view === 'history'}
     <div class="past">
       {model.checkpoint ? t('historical') + ' ' + model.checkpoint.id : t('unfinished')} · AV {formatAV(displayed.av)} · {t('points')} {displayed.points} / {displayed.pointLimit}
-      <button onclick={() => model.selectHistory()}>{t('backLive')} ↗</button>
+      <button onclick={() => model.selectHistory()}>{t('backLive')} <span aria-hidden="true">↗</span></button>
     </div>
   {/if}
   <Playback {model}/>

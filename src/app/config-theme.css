@@ -1,0 +1,41 @@
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "tw-animate-css";
+@source "./lib";
+@source "./GenericConfiguration.svelte";
+@source "./ConfigurationDetails.svelte";
+
+@theme inline {
+  --color-background: var(--cfg-background);
+  --color-foreground: var(--cfg-text);
+  --color-card: var(--cfg-panel);
+  --color-card-foreground: var(--cfg-text);
+  --color-popover: var(--cfg-panel-raised);
+  --color-popover-foreground: var(--cfg-text);
+  --color-primary: var(--cfg-gold);
+  --color-primary-foreground: var(--cfg-ink);
+  --color-secondary: var(--cfg-panel-raised);
+  --color-secondary-foreground: var(--cfg-text);
+  --color-muted: var(--cfg-panel-hover);
+  --color-muted-foreground: var(--cfg-muted);
+  --color-border: var(--cfg-border);
+  --color-input: var(--cfg-border);
+  --color-ring: var(--cfg-gold);
+  --color-destructive: var(--cfg-danger);
+  --radius: 10px;
+}
+
+.config-shell, .config-dialog, .config-select-content {
+  --cfg-background: #101521;
+  --cfg-panel: #171f2e;
+  --cfg-panel-raised: #202a3c;
+  --cfg-panel-hover: #2a374c;
+  --cfg-text: #edf0f8;
+  --cfg-muted: #a8b4c9;
+  --cfg-border: #37445b;
+  --cfg-gold: #f3d398;
+  --cfg-ink: #211b17;
+  --cfg-danger: #ffada8;
+  color-scheme: dark;
+}

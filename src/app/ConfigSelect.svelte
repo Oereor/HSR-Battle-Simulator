@@ -10,9 +10,10 @@
   </Select.Viewport></Select.Content></Select.Portal>
 </Select.Root>
 <style>
-  :global(.config-select-trigger) { display:flex; justify-content:space-between; gap:12px; width:100%; text-align:left; padding:9px 12px; background:#17273c; color:#edf1f7; border:1px solid #43536a; border-radius:6px }
-  :global(.config-select-content) { z-index:100; max-height:320px; max-width:92vw; overflow:auto; background:#142236; border:1px solid #728098; color:#edf1f7; border-radius:6px; padding:5px; min-width:var(--bits-select-anchor-width) }
+  :global(.config-select-trigger) { display:flex; justify-content:space-between; gap:12px; width:100%; text-align:left; padding:9px 12px; background:var(--cfg-background); color:var(--cfg-text); border:1px solid var(--cfg-border); border-radius:8px }
+  :global(.config-select-trigger:focus-visible) { outline:2px solid var(--cfg-gold); outline-offset:2px }
+  :global(.config-select-content) { z-index:100; max-height:320px; max-width:92vw; overflow:auto; background:var(--cfg-panel-raised); border:1px solid var(--cfg-border); color:var(--cfg-text); border-radius:8px; padding:5px; min-width:var(--bits-select-anchor-width) }
   :global(.config-select-item) { padding:9px 12px; cursor:pointer; border-radius:4px }
-  :global(.config-select-item[data-highlighted]) { background:#38516c; outline:none }
-  :global(.config-select-item[data-selected]) { color:#ead2a1 }
+  :global(.config-select-item[data-highlighted]) { background:var(--cfg-panel-hover); outline:none }
+  :global(.config-select-item[data-selected]) { color:var(--cfg-gold) }
 </style>
