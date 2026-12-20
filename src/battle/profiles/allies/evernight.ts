@@ -253,13 +253,6 @@ function listeners(data: PlayerData, servant: ServantData): readonly Listener[] 
         ? living(view, 'ally').filter(({ definition }) => definition.summoner)
           .map(({ definition }) => skillCritChild(view, data, definition.id, parent)) : [];
     } },
-    { kind: 'attackEnded', run(event, view) {
-      if (event.actor !== owner || !event.target || !entity(view, event.target)?.hp) return [];
-      const prior = view.modifiers.find(({ key, source }) => key === previousTarget && source === owner);
-      if (prior?.holder === event.target) return [];
-      return [...(prior ? [{ kind: 'removeModifier' as const, id: prior.id, reason: 'lastTargetChanged' }] : []),
-        buff(view, owner, previousTarget, '长夜月·上次目标', event.target, [], { visible: false })];
-    } },
     { kind: 'actionCompleted', run: (event, view) => guard(view, data, counter(view, owner, remembrance), event.actor) },
     { kind: 'entityDied', run(event, view) {
       const unit = event.target ? entity(view, event.target) : undefined;
@@ -322,8 +315,9 @@ export function evernightProfiles(data: PlayerData, servant: ServantData): reado
         ] },
         { kind: 'compute', run: view => {
           const unit = evey(view, owner);
-          return unit ? [attack(unit.definition.id, ultimate, 'ultimate', options(view, 'enemy').map(({ id }) => id), { stat: 'hp', aoe: true })] : [];
-        } }, ...grantEnergy(owner, ultimate),
+          return unit ? [...grantEnergy(owner, ultimate),
+            attack(unit.definition.id, ultimate, 'ultimate', options(view, 'enemy').map(({ id }) => id), { stat: 'hp', aoe: true })] : [];
+        } },
       ] },
     ],
     listeners: () => listeners(data, servant),
@@ -341,6 +335,14 @@ export function evernightProfiles(data: PlayerData, servant: ServantData): reado
       if (!activeTrace(data, '1413102') || (use.actor !== owner && !(actor?.team === 'ally' && actor.summoner && !actor.battleEvent))) return [];
       return [...gain(view, data, trace(data, '1413102', 0)),
         { kind: 'energy', entity: owner, ...(use.actor === owner ? {} : { source: use.actor }), amount: trace(data, '1413102', 3) }];
+    } }, { id: previousTarget, before(view, use) {
+      if (use.actor !== owner || use.skill !== 'basic' || !use.target) return [];
+      const prior = view.modifiers.find(({ key, source }) => key === previousTarget && source === owner);
+      if (prior?.holder === use.target) return [];
+      const target = entity(view, use.target);
+      return [...(prior ? [{ kind: 'removeModifier' as const, id: prior.id, reason: 'lastTargetChanged' }] : []),
+        ...(target && isFormationTarget(target)
+          ? [buff(view, owner, previousTarget, '长夜月·上次目标', use.target, [], { visible: false })] : [])];
     } }, { id: 'evernight-cyrene-poem', after(view, use) {
       const amount = poemValues(view, owner, nightPoem)?.memoria;
       return amount && use.actor === owner && (use.category === 'skill' || use.category === 'ultimate') ? gain(view, data, amount) : [];

@@ -6,7 +6,7 @@ import { BattleRuntime } from '../src/battle/runtime.js';
 import { hearseWave } from '../src/battle/profiles/hearse.js';
 import { BattleState, changeHp, enterPhase, entityAt } from '../src/battle/state.js';
 import type { EnemyData } from '../src/battle/scene-types.js';
-import type { BattleDefinition, EntityDefinition, Fact, Step } from '../src/battle/types.js';
+import type { BattleDefinition, BattleView, EntityDefinition, Fact, Skill, Step } from '../src/battle/types.js';
 
 const wave = locked.waves[1]!;
 const kit = hearseWave(wave.enemies as EnemyData[], wave.summons as EnemyData[]);
@@ -120,13 +120,170 @@ it('retargets ten times in Skill14 and excludes the previous target when another
 
 it('蓄力群攻击倒角色后只向仍存活的受击者授予荣耀', () => {
   const battle = new BattleRuntime({ ...fixture,
-    entities: fixture.entities.map(e => e.id === 'unit4' ? { ...e, stats: { ...e.stats, hp: stat(1) } } : e),
+    entities: fixture.entities.map(e => e.id === 'unit4' ? { ...e, stats: { ...e.stats, hp: stat(1) } }
+      : e.id === 'unit1' ? { ...e, initialAgRatio: 0 } : e),
     opening: [{ kind: 'enqueue', request: { actor: 'nikadory', kind: 'extraAction', skill: '401401209', label: '蓄力' } }],
   });
   const s = battle.advance();
   expect(s.diagnostic).toBeUndefined();
   expect(s.entities.find(e => e.definition.id === 'unit4')?.hp).toBe(0);
   expect(s.modifiers.filter(m => m.name === '荣耀').map(m => m.holder).sort()).toEqual(['unit1','unit2','unit3']);
+});
+
+const sprite = (id: string): EntityDefinition => ({
+  ...members[0]!, id, name: id, slot: 5, natural: false, summoner: 'unit1', energyOwner: 'summoner',
+});
+const gloryOf = (v: Pick<BattleView, 'modifiers'>, id: string) => v.modifiers.find(m => m.name === '荣耀' && m.holder === id)?.stacks;
+const titanShield = (v: Pick<BattleView, 'modifiers'>) => v.modifiers.find(m => m.name === '泰坦神躯')?.stacks;
+const read = (check: (v: BattleView) => void): Step => ({ kind: 'compute', run: v => { check(v); return []; } });
+const charge: Step = { kind: 'enqueue', request: { actor: 'nikadory', kind: 'extraAction', skill: '401401209', label: '蓄力' } };
+const strike = (actor: string, label: string, count = 1): Extract<Step, { kind: 'attack' }> => ({ kind: 'attack', attack: {
+  actor, label, category: 'basic', element: 'quantum', hits: Array.from({ length: count }, () => ({
+    targets: ['nikadory'], scaling: { stat: 'atk', ratio: 1 }, crit: false,
+  })),
+} });
+
+function chargedBattle(steps: Step[], skills: Skill[] = [], overrides: Partial<BattleDefinition> = {}) {
+  return new BattleRuntime({ ...fixture, opening: [charge],
+    entities: [{ ...members[0]!, path: 'Memory', energyMax: 200, initialEnergy: 100, initialAgRatio: 0 },
+      { ...members[1]!, energyMax: 100, natural: false },
+      { ...members[2]!, id: 'unmarked', natural: false, selectable: false }, sprite('sprite-1'),
+      ...kit.entities.map(unit => ({ ...unit, initialAgRatio: 1 }))],
+    profiles: [...kit.profiles, { id: 'unit', skills: [...skills,
+      { id: 'test', category: 'basic', name: 'test', plan: () => steps }] }], ...overrides,
+  });
+}
+
+function playTestSkill(battle: BattleRuntime) {
+  const before = battle.advance();
+  expect(before.window?.options).toContainEqual(expect.objectContaining({ id: 'test' }));
+  battle.submit(before.window!.id, 'test');
+  expect(battle.advance().diagnostic).toBeUndefined();
+}
+
+it('synchronizes Glory on skill use and respawn, and subtracts once per independent attack from its real attacker', () => {
+  const battle = chargedBattle([
+    read(v => {
+      expect([gloryOf(v, 'unit1'), gloryOf(v, 'sprite-1')]).toEqual([1, 1]);
+      expect(titanShield(v)).toBe(12);
+    }),
+    { kind: 'skillUse', use: { actor: 'sprite-1', skill: 'servant', category: 'skill', gameplayType: 'servant', execute: () => [] } },
+    read(v => expect([gloryOf(v, 'unit1'), gloryOf(v, 'sprite-1')]).toEqual([1, 1])),
+    { kind: 'skillUse', use: { actor: 'unit1', skill: 'skill', category: 'skill', execute: () => [] } },
+    read(v => {
+      expect([gloryOf(v, 'unit1'), gloryOf(v, 'sprite-1')]).toEqual([2, 2]);
+      for (const id of ['unit1', 'sprite-1']) {
+        expect(v.stat(id, 'all_dmg')).toBeCloseTo(0.6);
+        expect(v.stat(id, 'sp_rate')).toBeCloseTo(0.2);
+        expect(v.modifiers.some(m => m.holder === id && m.immuneToControl)).toBe(false);
+      }
+    }),
+    { kind: 'skillUse', use: { actor: 'unit1', skill: 'skill', category: 'skill', execute: () => [] } },
+    { kind: 'depart', entity: 'sprite-1', reason: 'recall' },
+    { kind: 'spawn', entity: sprite('sprite-2') },
+    read(v => expect([gloryOf(v, 'unit1'), gloryOf(v, 'sprite-1'), gloryOf(v, 'sprite-2')]).toEqual([2, undefined, 2])),
+    strike('sprite-2', 'multi-hit', 3),
+    read(v => expect(titanShield(v)).toBe(10)),
+    strike('unmarked', 'unmarked'),
+    read(v => expect(titanShield(v)).toBe(10)),
+    strike('unit2', 'independent 1'), strike('unit2', 'independent 2'),
+    read(v => expect(titanShield(v)).toBe(8)),
+    { kind: 'jointAttack', label: '连携', attacks: [strike('unit1', '忆师').attack, strike('sprite-2', '忆灵').attack] },
+    read(v => expect(titanShield(v)).toBe(4)),
+  ]);
+  playTestSkill(battle);
+});
+
+it('synchronizes Glory when the ultimate takes over and before its target is selected', () => {
+  const battle = chargedBattle([], [{ id: 'ultimate', name: 'ultimate', category: 'ultimate',
+    energyCost: 100, targets: () => [{ id: 'nikadory', label: '蛮神' }], plan: () => [] }]);
+  const before = battle.advance();
+  battle.queueUltimate('unit1', 'ultimate', before.window!.id);
+  expect(gloryOf(battle.snapshot(), 'unit1')).toBe(1);
+  expect(before.window?.origin).toBe('postAction');
+  battle.submit(before.window!.id, 'continue');
+  const prepared = battle.advance();
+  expect(prepared.window).toMatchObject({ origin: 'ultimateTarget' });
+  expect([gloryOf(prepared, 'unit1'), gloryOf(prepared, 'sprite-1')]).toEqual([2, 2]);
+  expect(battle.history().filter(e => e.kind === 'event' && e.label === 'ultimatePrepared')).toHaveLength(1);
+  expect(battle.history().some(e => e.kind === 'event' && e.label === 'skillStarted' && (e.detail as Fact).skill === 'ultimate')).toBe(false);
+  battle.submit(prepared.window!.id, 'nikadory');
+  expect(battle.advance().diagnostic).toBeUndefined();
+  expect(battle.history().filter(e => e.kind === 'event' && e.label === 'ultimatePrepared')).toHaveLength(1);
+});
+
+it.each([false, true])('breaks Titan Corpus once with Glory, including excess layers=%s', excess => {
+  const battle = chargedBattle([
+    { kind: 'skillUse', use: { actor: 'unit1', skill: 'skill', category: 'skill', execute: () => [] } },
+    ...Array.from({ length: 5 }, () => strike('sprite-1', 'shielded')),
+    ...(excess ? [strike('unit2', 'one layer')] : []),
+    read(v => expect(titanShield(v)).toBe(excess ? 1 : 2)),
+    strike('unmarked', 'before the break'), strike('sprite-1', 'break', 3),
+    read(v => {
+      expect(titanShield(v)).toBeUndefined();
+      expect(v.modifiers.find(m => m.name === '战甲' && m.holder === 'nikadory')?.stacks).toBe(0);
+      expect(v.stat('nikadory', 'all_dmg')).toBe(0);
+    }),
+    { kind: 'depart', entity: 'sprite-1', reason: 'recall' }, { kind: 'spawn', entity: sprite('sprite-2') },
+    read(v => expect(gloryOf(v, 'sprite-2')).toBe(2)),
+    strike('unmarked', 'after the break'),
+  ]);
+  playTestSkill(battle);
+  const history = battle.history();
+  const events = (kind: Fact['kind']) => history.filter(e => e.kind === 'event' && e.label === kind).map(e => e.detail as Fact);
+  const crack = events('fixedDamage').filter(e => e.hp?.requested === -wave.enemies[0]!.hp * 0.1);
+  expect(crack).toHaveLength(1);
+  expect(events('timelineAdjusted').filter(e => e.context?.attack === crack[0]!.context?.attack).map(e => e.target))
+    .toEqual(['nikadory', 'hearse']);
+  const gains = events('energyChanged').filter(e => e.gain?.origin === 'external');
+  expect(gains.map(e => [e.target, e.amount])).toEqual([['unit1', 36], ['unit2', 16.5]]);
+  const damage = (label: string) => (history.find(e => e.kind === 'damage' && e.label === label)?.detail as { result: { damage: number } }).result.damage;
+  expect(damage('before the break')).toBeCloseTo(damage('after the break') * 0.7);
+});
+
+it('clears Glory and Titan Corpus on phase recovery and restores ordinary armor', () => {
+  const battle = chargedBattle([{ kind: 'adjustHp', target: 'nikadory', source: 'unit1', amount: -wave.enemies[0]!.hp }], [], {
+    stopAfterPhase: { wave: 1, entity: 'hearse', phase: 2 },
+  });
+  playTestSkill(battle);
+  const state = battle.snapshot();
+  expect(state.entities.find(e => e.definition.id === 'hearse')?.phase).toBe(2);
+  expect(gloryOf(state, 'unit1')).toBeUndefined();
+  expect(gloryOf(state, 'sprite-1')).toBeUndefined();
+  expect(titanShield(state)).toBeUndefined();
+  expect(state.modifiers.some(m => m.key === 'nikadory-charge')).toBe(false);
+  expect(state.modifiers.find(m => m.name === '战甲' && m.holder === 'nikadory')?.stacks).toBe(7);
+});
+
+it('ends an unbroken charge by restoring ordinary armor as part of the finishing skill', () => {
+  const battle = chargedBattle([], [], {
+    opening: [charge, { kind: 'enqueue', request: { actor: 'nikadory', kind: 'extraAction', skill: '401401210', label: '结束蓄力' } }],
+  });
+  const first = battle.advance();
+  expect(first.diagnostic).toBeUndefined();
+  const action = battle.history().find(entry => entry.kind === 'event' && entry.label === 'skillStarted' &&
+    (entry.detail as Fact).skill === '401401210');
+  expect(action).toBeDefined();
+  const end = battle.inspectionCheckpoints().find(entry => entry.action === action?.context.action && entry.boundary === 'action');
+  const state = battle.checkpoint(end!.id)!.snapshot;
+  expect(gloryOf(state, 'unit1')).toBeUndefined();
+  expect(gloryOf(state, 'sprite-1')).toBeUndefined();
+  expect(titanShield(state)).toBeUndefined();
+  expect(state.modifiers.find(m => m.name === '战甲' && m.holder === 'nikadory')?.stacks).toBe(7);
+});
+
+it('resolves the Hearse strike from its own caster and excludes Servants from the HP-based damage', () => {
+  const battle = chargedBattle([], [], { opening: [charge,
+    { kind: 'modifier', modifier: { id: 'test-sign', source: 'hearse', holder: 'unit1', key: 'hearse-fear', name: '畏怖' } },
+    { kind: 'enqueue', request: { actor: 'hearse', kind: 'ability', skill: '401402003', label: '天谴之矛攻击' } },
+  ] });
+  expect(battle.advance().diagnostic).toBeUndefined();
+  const facts = battle.history().filter(e => e.kind === 'event' && e.context.skill === '401402003').map(e => e.detail as Fact);
+  expect(facts.filter(e => e.kind === 'attackEnded')).toEqual([
+    expect.objectContaining({ actor: 'hearse', targets: ['unit1', 'unit2'] }),
+  ]);
+  const controls = facts.filter(e => e.kind === 'modifierAdded' && String(e.modifier).includes('MCommon_Confine'));
+  expect(controls).toEqual([expect.objectContaining({ actor: 'hearse', target: 'unit1' })]);
 });
 
 it('shares delay batches and releases the pending follower from the next owner cycle', () => {

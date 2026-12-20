@@ -1,7 +1,8 @@
 // Synthetic choices only. No timestamps or video observations.
-export function play(battle) {
+export function play(battle, inspect) {
   for (let i = 0; i < 320; i++) {
     const state = battle.advance();
+    inspect?.(state);
     const input = state.window;
     if (!input) return state;
     const ultimate = battle.ultimateOptions()[0];

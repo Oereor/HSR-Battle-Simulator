@@ -121,6 +121,12 @@ export interface Modifier {
   /** Runs on the first lethal attack hit, before death removes the target's statuses. */
   readonly beforeLethalHit?: (view: BattleView, attacker: string) => readonly Effect[];
   readonly hpFloorRatio?: number;
+  readonly rememberOnDeath?: true;
+  readonly lethalDamageTransfer?: {
+    readonly receiver: string;
+    readonly floor: number;
+    readonly multiplier: number;
+  };
   readonly hpRecoveryBlockedRatio?: number;
   /** Block recovery from allied damage, retaining at most carryLimit across phases. */
   readonly damageSuppression?: { readonly fraction: number; readonly carryLimit: number };
@@ -139,6 +145,8 @@ export interface Modifier {
   readonly onRemove?: (event: Fact, view: BattleView) => readonly Effect[];
 }
 
+export type ModifierReference = Pick<Modifier, 'key' | 'holder' | 'source'>;
+
 export interface Request {
   readonly acrossWave?: 'retain' | 'cancel';
   readonly kind: InsertKind;
@@ -154,6 +162,8 @@ export interface Request {
   readonly onCancel?: readonly Effect[];
   readonly exclusive?: boolean;
   readonly interruptBeforeStart?: boolean;
+  readonly observeAbilityStart?: true;
+  readonly holderModifiers?: readonly ModifierReference[];
 }
 
 export interface PendingRequest {
@@ -196,7 +206,7 @@ export interface Fact {
   readonly id: string;
   readonly revision: number;
   readonly cause: string;
-  readonly kind: 'compoundEnded' | 'battleStarted' | 'turnStarted' | 'turnEnded' | 'skillStarted' | 'skillEnded' |
+  readonly kind: 'compoundEnded' | 'battleStarted' | 'turnStarted' | 'turnEnded' | 'ultimatePrepared' | 'insertAbilityStarted' | 'skillStarted' | 'skillEnded' |
     'attackEnded' | 'damage' | 'fixedDamage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'energyOverflow' | 'hpChanged' | 'healed' |
     'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken' |
     'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded' | 'entityDeparted' | 'toughnessChanged' | 'agChanged' | 'timelineAdjusted' | 'actionStarted' | 'actionCompleted' | 'actionSkipped' | 'resourceChanged' |
@@ -215,6 +225,7 @@ export interface Fact {
   readonly context?: ExecutionContext;
   readonly toughnessRecords?: readonly ToughnessRecord[];
   readonly dotSources?: readonly string[];
+  readonly holderModifiers?: readonly ModifierReference[];
   readonly breakLayer?: 'normal' | 'extra';
   readonly damageId?: string;
   readonly amount?: number;
@@ -228,7 +239,7 @@ export interface Fact {
 
 export interface HpChange {
   readonly includeInTotal?: boolean;
-  readonly kind: 'damage' | 'fixedDamage' | 'cost' | 'healing' | 'maxHp' | 'convertedLoss' | 'recoveryLimit' | 'adjustment' | 'synchronization' | 'summonerDeath';
+  readonly kind: 'damage' | 'fixedDamage' | 'damageTransfer' | 'cost' | 'healing' | 'maxHp' | 'convertedLoss' | 'recoveryLimit' | 'adjustment' | 'synchronization' | 'summonerDeath';
   readonly before: number;
   readonly after: number;
   readonly requested: number;
@@ -396,6 +407,7 @@ export type Step = Effect | CompoundAction
   | { readonly kind: 'compute'; readonly run: (view: BattleView) => readonly Step[] }
   | { readonly kind: 'batch'; readonly effects: readonly Effect[] }
   | { readonly kind: 'attack'; readonly attack: Attack }
+  | { readonly kind: 'jointAttack'; readonly label: string; readonly attacks: readonly Attack[] }
   | { readonly kind: 'call'; readonly label: string; readonly steps: readonly Step[]; readonly exclusive?: boolean }
   | { readonly kind: 'chance'; readonly label: string; readonly probability: (view: BattleView) => number;
       readonly success: (view: BattleView) => readonly Step[]; readonly failure?: (view: BattleView) => readonly Step[] }
@@ -600,6 +612,7 @@ export interface BattleWave {
 export interface ExecutionContext {
   readonly compound?: string;
   readonly turn?: string;
+  readonly turnActor?: string;
   readonly naturalTurn?: string;
   readonly naturalActor?: string;
   readonly action?: string;

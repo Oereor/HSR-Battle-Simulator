@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import data from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
-import { cyrenePassive, cyreneProfiles } from '../../src/battle/profiles/allies/cyrene.js';
+import { castoriceProfiles } from '../../src/battle/profiles/allies/castorice.js';
+import { cyrenePassive, cyreneProfiles, cyreneTechnique } from '../../src/battle/profiles/allies/cyrene.js';
 import { hyacineProfiles } from '../../src/battle/profiles/allies/hyacine.js';
 import { composeEquipment } from '../../src/battle/profiles/equipment.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
@@ -96,7 +97,7 @@ it('reproduces Evey’s first two attacks, Evey’s damage panel, and the first 
   battle.submit(enhanced.window!.id, 'unicorn');
   expect(battle.advance().window).toMatchObject({ kind: 'skill', actor: 'netherwing:1' });
   const blast = damages(battle).slice(normal.length);
-  expect(blast.filter(({ actor }) => actor === player.id).map(({ target, result }) => [target, Math.trunc(result.damage)]))
+  expect(blast.filter(({ trueDamage }) => trueDamage).map(({ target, result }) => [target, Math.trunc(result.damage)]))
     .toEqual([['griffin', 16947], ['unicorn', 33895]]);
   expect(Math.trunc(blast.reduce((sum, { result }) => sum + result.damage, 0))).toBe(262686);
   expect(resource(battle, player.id, recollection)).toBe(8);
@@ -149,6 +150,43 @@ it('retains Future for servants and counts multiple generations as one contribut
   expect(battle.inspectEntity(second.id).effects.some(({ name }) => name === '未来')).toBe(true);
 });
 
+it.each([true, false])('triggers Future once per Netherwing deathrattle (defeated: %s)', defeated => {
+  const castorice = data.players.find(({ id }) => id === 'castorice') as PlayerData;
+  const netherwing = data.servants.castorice as ServantData;
+  const owner = unit(castorice.id, 'ally', 2);
+  const dragon = { ...unit('netherwing:1', 'ally', 3), profile: netherwing.id, summoner: owner.id,
+    element: 'quantum' as const, natural: !defeated, initialAgRatio: 0 };
+  const failure: Step = defeated
+    ? { kind: 'loseHp', source: 'enemy', target: dragon.id, amount: 100_000 }
+    : { kind: 'counter', entity: dragon.id, key: 'netherwing-lifespan', amount: 1, set: true };
+  const fixture = scenario([...cyreneTechnique(player), failure], [owner, dragon]);
+  const battle = new BattleRuntime({ ...fixture,
+    entities: fixture.entities.map(e => e.id === 'enemy' ? { ...e, stats: { ...e.stats, hp: whiteSeed(10_000_000) } } : e),
+    profiles: [...fixture.profiles.filter(p => p.id !== owner.profile && p.id !== dragon.profile),
+      ...castoriceProfiles(castorice, netherwing)],
+  }, { mode: 'seeded', seed: 1 });
+  const opening = battle.advance();
+  if (!defeated) {
+    expect(opening.window).toMatchObject({ actor: dragon.id, kind: 'skill' });
+    battle.submit(opening.window!.id, 'basic');
+  }
+  const state = nextChoice(battle);
+  expect(state.diagnostic).toBeUndefined();
+  const trace = battle.history();
+  const starts = trace.filter(({ label }) => label === 'insertAbilityStarted');
+  expect(starts).toHaveLength(1);
+  expect(starts[0]?.detail).toMatchObject({ actor: dragon.id });
+  if (defeated) expect(starts[0]?.detail).toMatchObject({
+    holderModifiers: [{ key: 'cyrene/future', holder: dragon.id, source: player.id }],
+  });
+  expect(resource(battle, player.id, recollection)).toBe(defeated ? 1 : 2);
+  expect(battle.inspectEntity(player.id).entity.counters['cyrene/future-actors']).toBe(1);
+  expect(state.modifiers.some(m => m.key === 'cyrene/future' && m.holder === dragon.id)).toBe(false);
+  expect(damages(battle).filter(damage => damage.trueDamage)).toContainEqual(expect.objectContaining({
+    actor: dragon.id, target: 'enemy',
+  }));
+});
+
 it('adds Sky Poem stacks across Demiurge uses and spends one after Hyacine heals with a skill', () => {
   const build = data.players[2] as PlayerData;
   const ally = unit(build.id, 'ally', 2);
@@ -188,7 +226,7 @@ it('records the field’s true damage on the hit that depletes an enemy', () => 
   const battle = new BattleRuntime(fixture);
   battle.advance();
   const hits = damages(battle);
-  expect(hits.map(({ actor }) => actor)).toEqual([ally.id, player.id]);
+  expect(hits.map(({ actor }) => actor)).toEqual([ally.id, ally.id]);
   expect(hits[1]).toMatchObject({ hpBefore: 0, hpAfter: 0 });
   expect(hits[1]?.result.damage).toBeCloseTo(hits[0]!.result.damage * 0.24);
   expect(battle.history().filter(({ kind, label }) => kind === 'event' && label === 'entityDied')).toHaveLength(1);
@@ -205,7 +243,7 @@ it('triggers realm damage only when the hit reduces the enemy HP through its shi
   ], [ally]));
   battle.advance();
   const hits = damages(battle);
-  expect(hits.map(({ actor }) => actor)).toEqual([ally.id, ally.id, player.id]);
+  expect(hits.map(({ actor }) => actor)).toEqual([ally.id, ally.id, ally.id]);
   expect(hits[0]?.hpAfter).toBe(hits[0]?.hpBefore);
   expect(hits[1]!.hpAfter).toBeLessThan(hits[1]!.hpBefore);
   expect(hits[2]!.result.damage).toBeCloseTo(hits[1]!.result.damage * 0.24);
@@ -224,25 +262,26 @@ it('triggers realm damage for the direct break and the attack hit that caused it
   battle.advance();
   const hits = battle.history().filter(({ kind }) => kind === 'damage').map(({ detail }) => detail as BattleDamageTrace);
   expect(hits.map(({ actor, kind }) => [actor, kind])).toEqual([
-    [ally.id, 'regular'], [ally.id, 'break'], [player.id, 'regular'], [player.id, 'regular'],
+    [ally.id, 'regular'], [ally.id, 'break'], [ally.id, 'regular'], [ally.id, 'regular'],
   ]);
   expect(hits[2]?.result.damage).toBeCloseTo(hits[0]!.result.damage * 0.24);
   expect(hits[3]?.result.damage).toBeCloseTo(hits[1]!.result.damage * 0.24);
 });
 
 it('keeps the damage and realm callbacks for all hits in a segment that defers defeat', () => {
-  const ally = unit('ally', 'ally', 2);
+  const ally = { ...unit('healer', 'ally', 2), initialEnergy: 0, energyMax: 140 };
+  const sprite = { ...unit('sprite', 'ally', 3), summoner: ally.id, energyOwner: 'summoner' as const };
   const battle = new BattleRuntime(scenario([
     { kind: 'modifier', modifier: { id: 'field', key: 'cyrene/field', name: '结界',
       source: player.id, holder: player.id, values: { trueDamage: 0.24 } } },
     { kind: 'modifier', modifier: { id: 'vulnerability', key: 'vulnerability', name: '易伤',
       source: player.id, holder: 'enemy', damageTaken: { vulnerabilities: 0.5 } } },
-    { kind: 'attack', attack: { actor: ally.id, category: 'skill', label: '测试分段', element: 'ice',
+    { kind: 'attack', attack: { actor: sprite.id, category: 'skill', label: '测试分段', element: 'ice',
       deferDefeat: true, hits: Array.from({ length: 10 }, () => ({ targets: ['enemy'], flat: 90_000, crit: false })) } },
-  ], [ally]));
+  ], [ally, sprite]));
   battle.advance();
   const hits = damages(battle);
-  expect(hits[1]).toMatchObject({ actor: player.id, hpAfter: 0 });
+  expect(hits[1]).toMatchObject({ actor: sprite.id, hpAfter: 0 });
   expect(hits[1]!.hpBefore).toBeGreaterThan(0);
   expect(hits).toHaveLength(20);
   const total = hits[0]!.result.damage;
@@ -252,8 +291,12 @@ it('keeps the damage and realm callbacks for all hits in a segment that defers d
   const trace = battle.history();
   const deaths = trace.filter(({ label }) => label === 'entityDied');
   expect(deaths).toHaveLength(1);
-  expect(deaths[0]?.detail).toMatchObject({ actor: player.id, target: 'enemy' });
+  expect(deaths[0]?.detail).toMatchObject({ actor: sprite.id, target: 'enemy' });
   expect(deaths[0]!.sequence).toBeGreaterThan(trace.findLast(({ kind }) => kind === 'damage')!.sequence);
+  const energy = trace.filter(({ label }) => label === 'energyChanged');
+  expect(energy.map(({ detail }) => detail)).toEqual([expect.objectContaining({
+    actor: sprite.id, target: ally.id, amount: 10, gain: expect.objectContaining({ origin: 'defeat' }),
+  })]);
 });
 
 it('requires 24 Recollection for the first ultimate, spends 12, and returns up to three stored points', () => {

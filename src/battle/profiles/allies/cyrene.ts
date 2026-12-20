@@ -1,7 +1,7 @@
 import { lifePoem, nightPoem, skyPoem, skyBeneficiary, icaHealing, type PoemValues } from './poems.js';
 import type { SplitStatSeed } from '../../../stat/types.js';
 import type { PlayerData, ServantData, SkillData } from '../../scene-types.js';
-import type { BattleView, Effect, EntityProfile, EntityState, Listener, Modifier, Step } from '../../types.js';
+import type { BattleView, Effect, EntityProfile, EntityState, Listener, Modifier, ModifierReference, Step } from '../../types.js';
 import { activeTrace, buff, cleanDebuffs, counter, duration, entity, findModifier, living, modifierId, options, param, skill, trace } from '../queries.js';
 import { basic } from '../skill-steps.js';
 
@@ -68,12 +68,30 @@ function gain(view: BattleView, data: PlayerData, amount: number, source?: strin
 }
 
 function futureMark(view: BattleView, data: PlayerData, target: string): Effect {
-  return buff(view, data.id, future, '未来', target, [], { inspection: { kind: 'buff', recipients: [target] } });
+  const effect = buff(view, data.id, future, '未来', target, [], { inspection: { kind: 'buff', recipients: [target] } });
+  return { ...effect, modifier: { ...effect.modifier, rememberOnDeath: true } };
 }
 
 function grantFuture(view: BattleView, data: PlayerData, servant: ServantData): Effect[] {
   return living(view, 'ally').filter(({ definition }) => definition.id !== data.id &&
     definition.profile !== servant.id).map(({ definition }) => futureMark(view, data, definition.id));
+}
+
+function triggerFuture(view: BattleView, data: PlayerData, actor: string,
+  holderModifiers?: readonly ModifierReference[]): Effect[] {
+  const mark = findModifier(view, data.id, future, actor);
+  if (!mark && !holderModifiers?.some(m => m.key === future && m.holder === actor && m.source === data.id)) return [];
+  const holder = entity(view, actor)?.definition;
+  const retain = activeTrace(data, '1415101') && holder?.summoner !== undefined;
+  const first = `cyrene/future-seen/${holder?.avatarId ?? holder?.profile ?? actor}`;
+  return [
+    ...(mark && !retain ? [{ kind: 'removeModifier' as const, id: mark.id, reason: '未来消费' }] : []),
+    ...gain(view, data, param(skill(data, 'talent'), 0), actor),
+    ...(counter(view, data.id, first) === 0 ? [
+      { kind: 'counter' as const, entity: data.id, key: first, amount: 1, set: true },
+      { kind: 'counter' as const, entity: data.id, key: 'cyrene/future-actors', amount: 1 },
+    ] : []),
+  ];
 }
 
 function field(data: PlayerData, indefinite = false): Step {
@@ -185,6 +203,8 @@ function listeners(data: PlayerData, servant: ServantData): readonly Listener[] 
         ...(parent ? [genericGiftChild(view, target.definition.id, parent)] : [])];
     } },
     { kind: 'actionCompleted', run: (event, view) => event.actor === data.id ? grantFuture(view, data, servant) : [] },
+    { kind: 'insertAbilityStarted', run: (event, view) => event.actor
+      ? triggerFuture(view, data, event.actor, event.holderModifiers) : [] },
     { kind: 'resourceChanged', run(event, view) {
       const current = event.resource;
       const threshold = param(skill(data, 'talent'), 3);
@@ -320,30 +340,18 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
     },
     afterDamage(detail, original, view) {
       const active = findModifier(view, data.id, realm, data.id);
+      const attacker = entity(view, detail.actor)?.definition;
       const pendingDefeat = detail.kind === 'regular' && detail.targetPendingDefeat;
-      if (!active || (!pendingDefeat && detail.hpBefore <= detail.hpAfter) || entity(view, original.actor)?.definition.team !== 'ally' ||
+      if (!active || (!pendingDefeat && detail.hpBefore <= detail.hpAfter) || attacker?.team !== 'ally' || attacker.battleEvent ||
           entity(view, detail.target)?.definition.team !== 'enemy') return [];
-      return [{ kind: 'attack', attack: { actor: data.id, category: 'extra', element: data.element,
+      return [{ kind: 'attack', attack: { actor: attacker.id, category: 'extra', element: data.element,
         label: '盛放吧，来世的乐土·真实伤害', damageKind: 'additional', trueDamage: true, allowDepletedTarget: true,
+        ...(original.allowDefeatedSource ? { allowDefeatedSource: true } : {}),
         hits: [{ targets: [detail.target], flat: (detail.creditedDamage ?? detail.result.damage) * (active.values?.trueDamage ?? 0), crit: false }] } }];
     },
     skillUse: [{
       id: 'cyrene/future',
-      before(view, use) {
-        const mark = findModifier(view, data.id, future, use.actor);
-        if (!mark) return [];
-        const holder = entity(view, use.actor)?.definition;
-        const retain = activeTrace(data, '1415101') && holder?.summoner !== undefined;
-        const first = `cyrene/future-seen/${holder?.avatarId ?? holder?.profile ?? use.actor}`;
-        return [
-          ...(!retain ? [{ kind: 'removeModifier' as const, id: mark.id, reason: '未来消费' }] : []),
-          ...gain(view, data, param(skill(data, 'talent'), 0), use.actor),
-          ...(counter(view, data.id, first) === 0 ? [
-            { kind: 'counter' as const, entity: data.id, key: first, amount: 1, set: true },
-            { kind: 'counter' as const, entity: data.id, key: 'cyrene/future-actors', amount: 1 },
-          ] : []),
-        ];
-      },
+      before: (view, use) => triggerFuture(view, data, use.actor),
     }],
     skills: [
       { ...regularBasic, legal: view => !inRipples(view), plan: (view, actor, target) => [

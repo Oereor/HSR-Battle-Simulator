@@ -1,4 +1,4 @@
-import { assemble, assembleBattle, currentBattleIdentity, legacyBattleIdentity, type BattleConfiguration, type BattleIdentity,
+import { assemble, currentBattleIdentity, type BattleConfiguration, type BattleIdentity,
   type BattleSession } from './assemble.js';
 import type { NodeResult } from './node-objective.js';
 import { inputFingerprint, replayVersion } from './replay-identity.js';
@@ -126,10 +126,8 @@ export function exportPortableReplay(session: BattleSession): PortableReplay {
 
 function prepare(raw: unknown) {
   const pack = checked(raw);
-  const legacy = legacyBattleIdentity();
-  const useLegacy = pack.identity.engine === legacy.engine;
-  compare(pack.identity, useLegacy ? legacy : currentBattleIdentity(), 'identity');
-  const assembled = useLegacy ? assembleBattle(pack.configuration, undefined, 'endgame-node-1') : assemble(pack.configuration);
+  compare(currentBattleIdentity(), pack.identity, 'identity');
+  const assembled = assemble(pack.configuration);
   if (!assembled.ok) throw new ReplayValidationError('configuration', 'supported legal configuration', assembled.diagnostics, '无法组装回放');
   const session = assembled.value;
   compare(pack.configuration, session.configuration, 'configuration');

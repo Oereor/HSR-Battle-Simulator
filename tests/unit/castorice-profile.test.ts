@@ -57,6 +57,35 @@ function select(battle: BattleRuntime, id: string, actor = dragon) {
 }
 
 describe('遐蝶与死龙', () => {
+  it('同一次群攻由死龙接受全部致死溢出，攻击结束后只引爆与群疗一次', () => {
+    const ally: EntityDefinition = { ...owner, id: 'second', profile: 'second', slot: 2, natural: false };
+    const fixture = scenario([
+      ...techniqueOpening(),
+      { kind: 'attack', attack: { actor: 'target', category: 'skill', label: 'fatal blast', element: 'physical',
+        trueDamage: true, hits: [{ targets: [owner.id, ally.id], flat: 100_000, crit: false }] } },
+    ]);
+    const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities, ally],
+      profiles: [...fixture.profiles, { id: ally.profile, skills: [] }] });
+    const snapshot = battle.advance();
+    expect(snapshot.diagnostic).toBeUndefined();
+    const facts = battle.history().filter(event => event.kind === 'event').map(event => event.detail as Fact);
+    const transfers = facts.filter(fact => fact.hp?.kind === 'damageTransfer');
+    expect(transfers).toHaveLength(2);
+    expect(transfers[0]).toMatchObject({ target: dragon, hp: { after: 0 } });
+    expect(transfers[1]).toMatchObject({ target: dragon, hp: { before: 0, after: 0 } });
+    for (const [index, holder] of [owner.id, ally.id].entries()) {
+      const loss = facts.find(fact => fact.target === holder && fact.actor === 'target' && fact.kind === 'hpChanged')!;
+      expect(loss.hp?.after).toBe(1);
+      expect(transfers[index]?.hp?.requested).toBe(-(100_000 - loss.hp!.before + 1) * 5);
+      expect(facts.filter(fact => fact.kind === 'healed' && fact.actor === dragon && fact.target === holder)).toHaveLength(1);
+      expect(state(battle, holder).hp).toBeGreaterThan(1);
+    }
+    expect(facts.filter(fact => fact.kind === 'entityDied' && fact.target === dragon)).toHaveLength(1);
+    expect(facts.findIndex(fact => fact.kind === 'entityDied' && fact.target === dragon))
+      .toBeGreaterThan(facts.findIndex(fact => fact === transfers[1]));
+    expect(snapshot.modifiers.some(modifier => modifier.key === 'netherwing-protection')).toBe(false);
+  });
+
   it('在秘技进战时先召唤死龙，再以实际生命消耗恢复死龙', () => {
     const battle = new BattleRuntime(scenario(techniqueOpening()));
     const result = battle.advance();

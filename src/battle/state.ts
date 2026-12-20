@@ -140,7 +140,8 @@ export function removeModifier(state: State, id: string, reason: string, publish
 
 export function changeHp(state: State, id: string, amount: number, source: string, publish: Publish,
   kind: HpChange['kind'] = 'damage', requested = amount, consumeShield = kind === 'damage' || kind === 'fixedDamage',
-  deferDefeat = false, excludeFromTotal = false, includeOverkill = false, attack?: string, elation = false): number {
+  deferDefeat = false, excludeFromTotal = false, includeOverkill = false, attack?: string, elation = false,
+  transfer?: Modifier['lethalDamageTransfer']): number {
   const entity = entityAt(state, id);
   if (!isLiving(entity)) return 0;
   let absorbed = 0;
@@ -161,6 +162,11 @@ export function changeHp(state: State, id: string, amount: number, source: strin
       }
     }
   }
+  const rawHp = entity.hp + amount + absorbed;
+  const receiver = transfer && transfer.receiver !== id ? state.entities.get(transfer.receiver) : undefined;
+  const redirected = transfer && receiver && (isLiving(receiver) || receiver.lifecycle === 'depleted') && rawHp <= 0 &&
+    floor === 0 ? (Math.min(entity.hp, transfer.floor) - rawHp) * transfer.multiplier : 0;
+  if (redirected > 0) floor = transfer!.floor;
   const ceiling = amount > 0 ? recoverableHp(state.modifiers.values(), entity) : entity.maxHp;
   let hp = bounded(entity.hp + amount + absorbed, Math.min(entity.hp, floor), ceiling);
   const container = entity.definition.hpOwner ?? id;
@@ -207,6 +213,13 @@ export function changeHp(state: State, id: string, amount: number, source: strin
     publish({ kind: 'fixedDamage', ...(excludeFromTotal ? { excludeFromTotal } : {}), actor: source, target: id, amount: includeOverkill && !converted ? -requested : absorbed - change - converted, hp: hpDetail });
   }
   if (change !== 0) publish({ kind: 'hpChanged', actor: source, target: id, amount: change + converted, hp: hpDetail });
+  if (redirected > 0 && receiver) {
+    const receiverId = receiver.definition.id;
+    if (isLiving(receiver)) changeHp(state, receiverId, -redirected, source, publish,
+      'damageTransfer', -redirected, false, true);
+    else publish({ kind: 'hpChanged', actor: source, target: receiverId, amount: 0,
+      hp: { kind: 'damageTransfer', before: 0, after: 0, requested: -redirected } });
+  }
   if (converted > 0) publish({ kind: 'hpChanged', actor: source, target: id, amount: -converted,
     hp: { kind: 'convertedLoss', before: hp + converted, after: hp, requested: -converted } });
   if (hp === 0 && rescue?.repeatRecovery && (rescue.repeatRecovery.originalMaxHp === undefined ||
@@ -267,9 +280,10 @@ export function finishRecovery(state: State, attack: string, publish: Publish): 
 }
 
 export function applyAttackDamage(state: State, target: string, damage: number, source: string, publish: Publish,
-  deferDefeat: boolean, attackView?: BattleView, attack?: string, elation = false): void {
+  deferDefeat: boolean, attackView?: BattleView, attack?: string, elation = false,
+  transfer?: Modifier['lethalDamageTransfer']): void {
   const wasAlive = entityAt(state, target).hp > 0;
-  changeHp(state, target, -damage, source, publish, 'damage', -damage, true, true, false, false, attack, elation);
+  changeHp(state, target, -damage, source, publish, 'damage', -damage, true, true, false, false, attack, elation, transfer);
   if (!wasAlive || entityAt(state, target).hp > 0) return;
   if (attackView) {
     for (const m of attackView.modifiers) {
@@ -328,8 +342,11 @@ export function settleDefeat(state: State, id: string, source: string, publish: 
   for (const part of state.entities.values()) {
     if (part.definition.hpOwner === id) departEntity(state, part.definition.id, 'containerDefeated', publish);
   }
-  const dotSources = [...new Set([...state.modifiers.values()].filter(m => m.holder === id && m.dot).map(m => m.source))];
-  publish({ kind: 'entityDied', actor: source, target: id, ...(dotSources.length ? { dotSources } : {}), ...(summonerDied ? { reason: 'summonerDied' } : {}) });
+  const held = [...state.modifiers.values()].filter(m => m.holder === id);
+  const dotSources = [...new Set(held.filter(m => m.dot).map(m => m.source))];
+  const holderModifiers = held.filter(m => m.rememberOnDeath).map(({ key, holder, source }) => ({ key, holder, source }));
+  publish({ kind: 'entityDied', actor: source, target: id, ...(dotSources.length ? { dotSources } : {}),
+    ...(holderModifiers.length ? { holderModifiers } : {}), ...(summonerDied ? { reason: 'summonerDied' } : {}) });
   for (const modifier of state.modifiers.values()) {
     if (modifier.holder === id) removeModifier(state, modifier.id, 'holderDied', publish);
   }
@@ -534,9 +551,9 @@ export class BattleState {
     }
   }
 
-  effects(cause: string, effects: readonly Effect[], context?: Fact['context']): readonly Fact[] {
+  effects(cause: string, effects: readonly Effect[], context?: Fact['context'], deferDamage = false): readonly Fact[] {
     return this.commit(cause, (draft, publish) => {
-      for (const effect of effects) applyEffect(draft, effect, cause, publish, context);
+      for (const effect of effects) applyEffect(draft, effect, cause, publish, context, deferDamage);
     }, context);
   }
 }
@@ -552,7 +569,7 @@ export function consumeModifierTurn(draft: State, modifier: Modifier, publish: P
   }
 }
 
-export function applyEffect(state: State, effect: Effect, cause: string, publish: Publish, context?: Fact['context']): void {
+export function applyEffect(state: State, effect: Effect, cause: string, publish: Publish, context?: Fact['context'], deferDamage = false): void {
   switch (effect.kind) {
     case 'substituteTurn': {
       const clock = entityAt(state, effect.entity);
@@ -673,7 +690,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
           hp: { kind: 'fixedDamage', before: 0, after: 0, requested: -effect.amount } });
         return;
       }
-      changeHp(state, effect.target, -effect.amount, effect.source, publish, 'fixedDamage', -effect.amount, true, false,
+      changeHp(state, effect.target, -effect.amount, effect.source, publish, 'fixedDamage', -effect.amount, true, deferDamage,
         effect.excludeFromTotal, effect.includeOverkill);
       return;
     case 'adjustHp': {
@@ -682,7 +699,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
           publish({ ...event, hp: { ...event.hp, includeInTotal: true } });
         else publish(event);
       };
-      changeHp(state, effect.target, effect.amount, effect.source, emit, 'adjustment');
+      changeHp(state, effect.target, effect.amount, effect.source, emit, 'adjustment', effect.amount, false, deferDamage);
       return;
     }
     case 'syncHp': {
@@ -702,6 +719,12 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
         throw new Error('Invalid revive ratio');
       if (modifier.hpFloorRatio !== undefined && (!Number.isFinite(modifier.hpFloorRatio) || modifier.hpFloorRatio < 0 || modifier.hpFloorRatio > 1)) {
         throw new Error(`Invalid HP floor for ${modifier.id}`);
+      }
+      const transfer = modifier.lethalDamageTransfer;
+      if (transfer && (!state.entities.has(transfer.receiver) || transfer.receiver === modifier.holder
+          || !Number.isFinite(transfer.floor) || transfer.floor <= 0
+          || !Number.isFinite(transfer.multiplier) || transfer.multiplier <= 0)) {
+        throw new Error(`Invalid lethal damage transfer for ${modifier.id}`);
       }
       const recovery = modifier.repeatRecovery;
       if (recovery && (recipient.definition.hpOwner || recovery.pendingAttack !== undefined || recovery.originalMaxHp !== undefined ||

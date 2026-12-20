@@ -1,5 +1,5 @@
 import { effectProbability } from '../break.js';
-import { energyGain } from '../energy.js';
+import { energyGain, resolveEnergyOwner } from '../energy.js';
 import { availableEnemySlots, formationOccupants, formationPosition, isFormationTarget } from '../formation.js';
 import { inputFingerprint } from '../replay-identity.js';
 import type { EnemyData, SkillData } from '../scene-types.js';
@@ -61,10 +61,10 @@ export function armorBehavior(passive: SkillData): Required<Pick<EntityProfile, 
   const cracked = param(passive, boss ? 2 : 5);
   const subsequent = param(passive, boss ? 5 : 3);
   const reward = (v: BattleView, owner: string, attacker: string) => {
-    const source = entity(v, attacker)?.definition;
-    if (source?.team !== 'ally') return [];
+    const recipient = resolveEnergyOwner(v, attacker);
+    if (!recipient || entity(v, attacker)?.definition.team !== 'ally') return [];
     return energyGain(v, { origin: 'external', affected: attacker, source: owner, scaling: 'base',
-      amount: (source.energyMax ?? 0) * param(passive, boss ? 3 : 4) });
+      amount: (entity(v, recipient)?.definition.energyMax ?? 0) * param(passive, boss ? 3 : 4) });
   };
   const stack = (v: BattleView, owner: string, stacks: number) => buff(v, owner, armor, '战甲', owner, [], {
     stacks, dispellable: false, damageTaken: { reductions: stacks ? param(passive, boss ? 4 : 2) : 0 },

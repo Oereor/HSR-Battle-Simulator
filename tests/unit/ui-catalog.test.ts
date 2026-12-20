@@ -133,23 +133,27 @@ it('projects only active, source-matched profile parameters without touching the
   expect(runtime.history()).toEqual(control.history());
 });
 
-it('preserves registered replay identities with and without inspection parameters', () => {
+it('separates current replay identities by scenario, opening and enemy control', () => {
   const techniques = ['harmony-trailblazer', 'fugue', 'dahlia', 'firefly'];
   const cases = [
-    ['archer-moc', [], '2b0943641c700739', 'e8e8601b76db2ab0'],
-    ['acheron-moc', [], '2a05fff36ddfe8a1', '380849e189184a78'],
-    ['remembrance-moc', [], '70d299d54a063be0', '26197cee72254075'],
-    ['break-moc', [], '51c2e26f720a906e', 'ef8e6fab352f5117'],
-    ['break-moc', techniques, '682e6f915f710381', '644e4afa9b69b3f6'],
+    ['archer-moc', []],
+    ['acheron-moc', []],
+    ['remembrance-moc', []],
+    ['break-moc', []],
+    ['break-moc', techniques],
   ] as const;
-  for (const [scenario, actors, base, steered] of cases) {
+  const identities = new Set<string>();
+  for (const [scenario, actors] of cases) {
     for (const enemySteering of [false, true]) {
       const definition = createScenarioDefinition(scenario, { enemySteering, ...(actors.length ? { opening: {
         techniques: actors.map(actor => ({ actor })), initiation: { kind: 'technique' as const, actor: 'firefly' },
       } } : {}) });
       const replay = new BattleRuntime(definition).exportReplay();
       expect(replay.schema).toBe(3);
-      expect(replay.version.endsWith(':inputs-1-' + (enemySteering ? steered : base))).toBe(true);
+      expect(replay.version).toContain(':phase-5.1:');
+      expect(new BattleRuntime(definition).exportReplay().version).toBe(replay.version);
+      identities.add(replay.version);
     }
   }
+  expect(identities.size).toBe(cases.length * 2);
 });

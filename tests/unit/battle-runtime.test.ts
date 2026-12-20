@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { inputFingerprint } from '../../src/battle/replay-identity.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
-import type { BattleDefinition, Effect, EntityDefinition, Modifier, Step } from '../../src/battle/types.js';
+import type { BattleDefinition, Effect, EntityDefinition, Fact, Modifier, Step } from '../../src/battle/types.js';
 
 function actor(id: string, team: EntityDefinition['team'], options: Partial<EntityDefinition> = {}): EntityDefinition {
   const split = (white: number) => ({ white, mode: 'split' as const, convertible: white, converted: 0 });
@@ -28,6 +28,32 @@ function testModifier(id: string, listeners: Modifier['listeners'] = []): Effect
 }
 
 describe('Headless battle runtime', () => {
+  it('一起结算连携攻击，保留各攻击者与攻击结束事件，再恢复耗尽的共享生命阶段', () => {
+    const owner = actor('pool', 'enemy', { natural: false, selectable: false, phaseHp: [1000] });
+    const part = actor('part', 'enemy', { natural: false, hpOwner: owner.id });
+    const partner = actor('partner', 'ally', { natural: false, slot: 2 });
+    const fixture = scenario([{
+      kind: 'jointAttack', label: 'joint', attacks: ['ally', partner.id].map(source => ({
+        actor: source, label: source, category: 'skill', element: 'physical', trueDamage: true,
+        hits: [{ targets: [part.id], flat: 1100, crit: false }],
+      })),
+    }], [owner, part]);
+    const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities, partner],
+      profiles: [...fixture.profiles, { id: partner.profile, skills: [] }] });
+    const snapshot = battle.advance();
+    expect(snapshot.diagnostic).toBeUndefined();
+    const facts = battle.history().filter(event => event.kind === 'event').map(event => event.detail as Fact);
+    const actions = facts.filter(fact => fact.kind === 'damage' || fact.kind === 'attackEnded' || fact.kind === 'phaseDepleted');
+    expect(actions.map(fact => [fact.kind, fact.actor])).toEqual([
+      ['damage', 'ally'], ['damage', 'partner'], ['attackEnded', 'ally'], ['attackEnded', 'partner'], ['phaseDepleted', 'ally'],
+    ]);
+    expect(actions[0]?.attack).not.toBe(actions[1]?.attack);
+    expect(actions[0]?.attack).toBe(actions[2]?.attack);
+    expect(actions[1]?.attack).toBe(actions[3]?.attack);
+    expect(facts.filter(fact => fact.kind === 'phaseStarted' && fact.target === owner.id)).toHaveLength(1);
+    expect(snapshot.entities.find(entity => entity.definition.id === part.id)).toMatchObject({ hp: 1000, phase: 2 });
+  });
+
   it('dispatches fixed candidates in order against each newly committed revision', () => {
     const seen: string[] = [];
     const d = testModifier('D', [

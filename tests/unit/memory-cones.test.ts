@@ -13,10 +13,11 @@ function unit(id: string, speed: number, servant = false): EntityDefinition {
       all_dmg: { mode: 'split', convertible: 0, converted: 0 } } };
 }
 
-function fixture(cone: number, opening: Step[], plan: (actor: string) => Step[] = () => []) {
+function fixture(cone: number, opening: Step[], plan: (actor: string) => Step[] = () => [], otherSpeed?: number) {
   const build = remembrance.players.find(p => p.lightCone.id === cone) as PlayerData;
   const gear = composeEquipment({ ...build, id: 'owner', relicSets: [] });
-  const entities = [unit('owner', 150), unit('spirit:1', 140, true), unit('foe', 50)];
+  const entities = [unit('owner', 150), unit('spirit:1', 140, true), unit('foe', 50),
+    ...(otherSpeed === undefined ? [] : [{ ...unit('other', otherSpeed), slot: 3 }])];
   return new BattleRuntime({
     id: 'memory-cones', version: '1', entities, points: 3, pointLimit: 5, opening,
     profiles: entities.map(({ profile: id }) => ({
@@ -50,6 +51,23 @@ it('冥花允许主人回合扣忆灵生命及反向扣血，同回合只施加�
     'spirit:1', 'modifierAdded', 'owner', 'owner',
     'owner', 'modifierChanged', 'spirit:1', 'spirit:1',
   ]);
+});
+
+it.each([
+  { turnOwner: 'owner', insertedActor: 'other', otherSpeed: 100, applies: true },
+  { turnOwner: 'other', insertedActor: 'owner', otherSpeed: 200, applies: false },
+])('冥花按 $turnOwner 的回合判断 $insertedActor 的插入能力', ({ turnOwner, insertedActor, otherSpeed, applies }) => {
+  const battle = fixture(23040, [], actor => actor === turnOwner ? [{ kind: 'enqueue', request: {
+    kind: 'ability', actor: insertedActor, label: '测试插入能力', phase: 'actionEnd', steps: [loss('spirit:1')],
+  } }] : [], otherSpeed);
+  const { window } = battle.advance();
+  expect(window?.actor).toBe(turnOwner);
+  battle.submit(window!.id, 'test');
+  const state = battle.advance();
+  expect(state.status, state.diagnostic).toBe('waiting');
+  expect(facts(battle)).toContainEqual(expect.objectContaining({ kind: 'hpChanged', target: 'spirit:1',
+    context: expect.objectContaining({ actor: insertedActor, turnActor: turnOwner }) }));
+  expect(state.modifiers.some(({ key }) => key === 'netherbloom')).toBe(applies);
 });
 
 it('未眠尚未建立时首代忆灵死亡不回能', () => {

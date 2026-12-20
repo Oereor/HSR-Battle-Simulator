@@ -32,6 +32,8 @@ function validateOptions(label: string, options: readonly Option[]) {
 
 interface Intent { readonly actor: string; readonly skill: Skill; readonly target?: string }
 type Instruction = Step
+  | { readonly kind: 'jointParticipant'; readonly attack: Attack }
+  | { readonly kind: 'closeJointAttacks' }
   | { readonly kind: 'member'; readonly actor: string; readonly skill: string }
   | { readonly kind: 'settleCompound' }
   | { readonly kind: 'selectSkill'; readonly actor: string; readonly natural?: boolean }
@@ -62,7 +64,9 @@ interface AbilityFrame {
   actionRoot?: 'natural' | 'inserted' | 'member';
   compound?: { definition: CompoundAction; completed: string[]; damage: number; hpLoss: number };
   started?: boolean;
+  ultimatePrepared?: boolean;
   deferredAttack?: AttackFrame;
+  joint?: JointAttack;
   skillImplants?: { actor: string; targets: Set<string> };
 }
 
@@ -76,6 +80,9 @@ interface AttackFrame {
   readonly entanglements: readonly string[];
   readonly hitOffset?: number;
   readonly pendingDefeats?: Map<string, string>;
+  readonly joint?: JointAttack;
+  readonly transfers?: ReadonlyMap<string, NonNullable<Modifier['lethalDamageTransfer']>>;
+  readonly transferDefeats?: Map<string, string>;
   position: number;
   targetIndex: number;
   selectedTarget?: string;
@@ -90,6 +97,12 @@ interface AttackFrame {
   batches?: ConversionBatch[];
   conversionSample?: { provider: string; id: string; multiplier: number };
   finishing?: boolean;
+}
+
+interface JointAttack {
+  readonly defeats: Map<string, string>;
+  readonly attacks: AttackFrame[];
+  closing: boolean;
 }
 
 type Frame = AbilityFrame | AttackFrame;
@@ -671,8 +684,25 @@ export class BattleRuntime {
   private apply(cause: string, effects: readonly Effect[], context = this.execution()): void {
     if (effects.length === 0) return;
     for (const effect of effects) if (effect.kind === 'spawn') this.profile(effect.entity.profile);
-    this.publish(this.store.effects(cause, effects, context), context);
+    const joint = this.frames.findLast(frame => frame.kind === 'ability' && frame.joint)?.joint;
+    const facts = this.store.effects(cause, effects, context, joint !== undefined);
+    if (joint) this.collectDefeats(joint.defeats, facts);
+    this.publish(facts, context);
     this.record('commit', effects.map(({ kind }) => kind).join(', '), cause, this.effectDetails(effects), context);
+  }
+
+  private collectDefeats(defeats: Map<string, string>, facts: readonly Fact[]): void {
+    for (const fact of facts) {
+      if (fact.kind === 'hpChanged' && fact.actor && fact.target && fact.hp && fact.hp.before > 0 &&
+          fact.hp.after === 0 && fact.hp.kind !== 'synchronization') defeats.set(fact.target, fact.actor);
+    }
+  }
+
+  private settleDefeats(defeats: Map<string, string>, cause: string, context: ExecutionContext): void {
+    if (defeats.size) this.commit(cause, (draft, publish) => {
+      for (const [target, source] of defeats) settleDefeat(draft, target, source, publish);
+    }, context);
+    defeats.clear();
   }
 
   private effectDetails(effects: readonly Effect[]): unknown {
@@ -886,6 +916,14 @@ export class BattleRuntime {
       if (natural) this.selection(actor, true);
       else if (request) this.cancelRequest(request, '技能已失去执行资格');
       else throw new Error(`技能已失去执行资格：${actor} / ${skill.id}`);
+      return;
+    }
+    if (request?.kind === 'ultimate' && !frame.ultimatePrepared) {
+      frame.ultimatePrepared = true;
+      frame.resume = { kind: 'prepareSkill', actor, skill };
+      this.commit(request.id, (_draft, publish) => publish({
+        kind: 'ultimatePrepared', actor, skill: skill.id, category: 'ultimate', request: request.id,
+      }));
       return;
     }
     const accept = (target?: string) => {
@@ -1142,6 +1180,7 @@ export class BattleRuntime {
         if (!this.legal(actor, skill)) return;
         const child = this.push(skill.name, [{ kind: 'prepareSkill', actor, skill }], {
           compound: frame.id, actor, action: frame.id + '/' + frame.position, actionKind: 'extraAction',
+          ...(frame.context.turnActor ? { turnActor: frame.context.turnActor } : {}),
           ...(frame.context.action ? { parentAction: frame.context.action } : {}),
         });
         child.actionRoot = 'member';
@@ -1181,8 +1220,32 @@ export class BattleRuntime {
           if (procedure) this.push(instruction.label, procedure(this.store.view()));
         });
         return;
+      case 'jointAttack': {
+        if (instruction.attacks.some(attack => attack.completion || attack.deferDefeat)) {
+          throw new Error('连携参与者必须各自提供完整的攻击');
+        }
+        const joint = this.push(instruction.label, [
+          ...instruction.attacks.map(attack => ({ kind: 'jointParticipant', attack }) as const),
+          { kind: 'closeJointAttacks' },
+        ]);
+        joint.exclusive = true;
+        joint.joint = { defeats: new Map(), attacks: [], closing: false };
+        return;
+      }
+      case 'closeJointAttacks': {
+        const joint = frame.joint!;
+        joint.closing = true;
+        const attack = joint.attacks.shift();
+        if (attack) {
+          frame.resume = instruction;
+          this.frames.push(attack);
+        } else this.settleDefeats(joint.defeats, cause, this.execution());
+        return;
+      }
+      case 'jointParticipant':
       case 'attack': {
         const { attack } = instruction;
+        const joint = instruction.kind === 'jointParticipant' ? frame.joint : undefined;
         if (!alive(this.store.current(), attack.actor) && !attack.allowDefeatedSource) return;
         const root = attack.completion !== undefined ? this.frames.findLast((entry): entry is AbilityFrame =>
           entry.kind === 'ability' && entry.actionRoot !== undefined && entry.context.action === frame.context.action) : undefined;
@@ -1198,6 +1261,11 @@ export class BattleRuntime {
             scope.skillImplants.targets.clear();
           }
         }
+        const state = this.store.current();
+        const attached = attack.damageKind === 'additional' && this.frames.some(entry => entry.kind === 'attack');
+        const transfers = previous?.transfers ?? (attached ? undefined : new Map([...state.modifiers.values()]
+          .flatMap(({ holder, lethalDamageTransfer }) => lethalDamageTransfer && alive(state, lethalDamageTransfer.receiver)
+            ? [[holder, lethalDamageTransfer] as const] : [])));
         const current: AttackFrame = {
           implantedTargets,
           kind: 'attack', id: previous?.id ?? `attack:${++this.id}`, label: attack.label, attack,
@@ -1205,8 +1273,9 @@ export class BattleRuntime {
           entanglements: previous?.entanglements ?? this.store.view().modifiers
             .filter(({ breakEffect }) => breakEffect?.element === 'quantum').map(({ id }) => id),
           ...(previous ? { hitOffset: (previous.hitOffset ?? 0) + previous.attack.hits.length } : {}),
-          ...(attack.deferDefeat || previous?.attack.deferDefeat === 'chain'
+          ...(joint ? { joint, pendingDefeats: joint.defeats } : attack.deferDefeat || previous?.attack.deferDefeat === 'chain'
             ? { pendingDefeats: previous?.pendingDefeats ?? new Map() } : {}),
+          ...(transfers?.size ? { transfers, transferDefeats: previous?.transferDefeats ?? new Map() } : {}),
         };
         if (root) {
           if (attack.completion === 'chainEnd') delete root.deferredAttack;
@@ -1234,14 +1303,22 @@ export class BattleRuntime {
     const hit = frame.attack.hits[frame.position];
     if (!hit) {
       const context = this.execution();
+      if (frame.joint && !frame.joint.closing) {
+        frame.joint.attacks.push(frame);
+        this.frames.pop();
+        return;
+      }
       if (!frame.finishing && frame.attack.completion !== 'action' && this.closeToughness(frame)) return;
       if (!frame.finishing && frame.attack.completion !== 'action' && this.attackCallbacks(frame, context)) return;
-      const defeats = frame.attack.completion === 'action' && frame.attack.deferDefeat === 'chain'
-        ? undefined : frame.pendingDefeats;
-      if (defeats?.size) this.commit(frame.id, (draft, publish) => {
-        for (const [target, source] of defeats) settleDefeat(draft, target, source, publish);
-      }, { ...context, hit: (frame.hitOffset ?? 0) + frame.attack.hits.length });
-      defeats?.clear();
+      const end = { ...context, hit: (frame.hitOffset ?? 0) + frame.attack.hits.length };
+      if (frame.attack.completion !== 'action' || frame.attack.deferDefeat !== 'chain') {
+        if (frame.pendingDefeats && !frame.joint) this.settleDefeats(frame.pendingDefeats, frame.id, end);
+      }
+      if (frame.transferDefeats && frame.attack.completion !== 'action') {
+        if (frame.joint) {
+          for (const [target, source] of frame.transferDefeats) frame.joint.defeats.set(target, source);
+        } else this.settleDefeats(frame.transferDefeats, frame.id, end);
+      }
       this.frames.pop();
       const parent = this.frames.at(-1);
       const ability = parent?.kind === 'ability' ? parent : undefined;
@@ -1273,11 +1350,16 @@ export class BattleRuntime {
     }
     const defender = this.store.current().entities.get(target);
     const batching = this.frames.findLast((entry): entry is AttackFrame => entry.kind === 'attack' && !!entry.pendingDefeats);
-    const defeats = batching?.pendingDefeats;
+    const defeats = batching?.pendingDefeats ??
+      this.frames.findLast(entry => entry.kind === 'ability' && entry.joint)?.joint?.defeats;
     const pendingDefeat = defeats?.has(target) === true;
     if (!defender || defender.lifecycle === 'departed' ||
         (!isLiving(defender) && !frame.attack.allowDepletedTarget && !(batching === frame && pendingDefeat))) return;
-    const settlement = pendingDefeat ? 'pendingDefeat' : defeats ? 'deferred' : 'immediate';
+    const protection = this.frames.findLast(entry => entry.kind === 'attack' && entry.transfers !== undefined);
+    const protecting = protection?.kind === 'attack' ? protection : undefined;
+    const transfer = protecting?.transfers?.get(target);
+    const receiver = protecting?.transfers && [...protecting.transfers.values()].some(rule => rule.receiver === target);
+    const settlement = pendingDefeat ? 'pendingDefeat' : defeats || receiver ? 'deferred' : 'immediate';
     const number = (frame.hitOffset ?? 0) + frame.position + 1;
     if (!prepared) {
       const before = this.behaviors((behavior, view, owner) => {
@@ -1305,9 +1387,14 @@ export class BattleRuntime {
     const chance = criticalChance(this.store, frame.attack.actor, resolvedHit);
     this.chance(`${frame.label} · 第 ${number} 段 · ${target} · 暴击`, chance, (critical) => {
       const id = 'damage:' + ++this.id;
-      const { detail, facts } = resolveHit(this.store, this.profiles, frame.attack, resolvedHit, target, frame.id, number, critical, id, settlement);
+      const { detail, facts } = resolveHit(this.store, this.profiles, frame.attack, resolvedHit, target, frame.id, number, critical, id, settlement, transfer);
       frame.targets.add(target);
       if (detail.hpBefore > 0 && detail.hpAfter === 0) defeats?.set(target, detail.actor);
+      if (receiver && detail.hpBefore > 0 && detail.hpAfter === 0 && !defeats)
+        protecting?.transferDefeats?.set(target, detail.actor);
+      if (transfer && protecting?.transferDefeats) {
+        this.collectDefeats(protecting.transferDefeats, facts.filter(fact => fact.hp?.kind === 'damageTransfer'));
+      }
       this.publish(facts);
       this.recordDamage(frame.label, frame.id, detail);
       const steps: Instruction[] = [];
@@ -1435,7 +1522,8 @@ export class BattleRuntime {
 
   private closeDeferredAttack(attack: AttackFrame, context: ExecutionContext, parent: AbilityFrame): void {
     const scope = { ...context, attack: attack.id, rootAttack: attack.id };
-    if (attack.pendingDefeats?.size || this.behaviors(behavior => behavior.conversions || behavior.closingReductions ? [true] : []).length) {
+    if (attack.pendingDefeats?.size || attack.transferDefeats?.size ||
+        this.behaviors(behavior => behavior.conversions || behavior.closingReductions ? [true] : []).length) {
       this.frames.push({ ...attack, context: scope, attack: { ...attack.attack, completion: 'chainEnd' } });
       return;
     }
@@ -1612,6 +1700,10 @@ export class BattleRuntime {
         if (entry.kind === 'extra') {
           publish({ kind: 'extraTurnStarted', actor: entry.actor, request: entry.id, turn: `extraTurn:${entry.sequence}` });
         }
+        if (entry.kind === 'ability' && entry.request.observeAbilityStart) {
+          publish({ kind: 'insertAbilityStarted', actor: entry.actor, request: entry.id,
+            ...(entry.request.holderModifiers ? { holderModifiers: entry.request.holderModifiers } : {}) });
+        }
       }
       if (root && context.action) publish({ kind: 'actionStarted', action: context.action, ...(context.actor ? { actor: context.actor } : {}),
         ...(context.turn ? { turn: context.turn } : {}), ...(context.request ? { request: context.request } : {}) });
@@ -1753,8 +1845,10 @@ export class BattleRuntime {
     const parent = this.frames.at(-1);
     const resumed = parent?.context;
     const standalone = request.scope !== 'attached' && typeof request.phase !== 'object';
+    const turnActor = next.kind === 'extra' ? next.actor : resumed?.turnActor ?? this.natural?.actor;
     const frame = this.push(next.label, steps, standalone ? {
       ...(this.natural ? { naturalTurn: this.natural.turn!, naturalActor: this.natural.actor! } : {}),
+      ...(turnActor ? { turnActor } : {}),
       ...(resumed?.action ? { parentAction: resumed.action } : {}),
       ...(next.kind === 'extra' ? { turn: `extraTurn:${next.sequence}` } :
         (resumed?.turn ?? this.natural?.turn) ? { turn: (resumed?.turn ?? this.natural?.turn)! } : {}),
@@ -1839,7 +1933,7 @@ export class BattleRuntime {
     this.frozenTurn = false;
     this.skippedNatural = false;
     const turn = `turn:${++this.turnId}`;
-    const context = { turn, naturalTurn: turn, naturalActor: actor, actor, action, actionKind: 'natural' as const };
+    const context = { turn, turnActor: actor, naturalTurn: turn, naturalActor: actor, actor, action, actionKind: 'natural' as const };
     this.natural = context;
     this.commit('naturalTurnStart', (draft, publish) => {
       draft.timeline.move(next.at);

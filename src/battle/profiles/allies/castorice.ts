@@ -1,8 +1,9 @@
 import { lifePoem, poemValues } from './poems.js';
 import type { EntityStatSeed } from '../../../stat/types.js';
 import { formationNeighbors, formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
+import { isLiving } from '../../lifecycle.js';
 import type { PlayerData, ServantData, SkillData } from '../../scene-types.js';
-import type { BattleView, Effect, EntityProfile, Fact, Hit, Listener, Step } from '../../types.js';
+import type { BattleView, Effect, EntityProfile, Fact, Hit, Listener, ModifierReference, Step } from '../../types.js';
 import { activeTrace, buff, counter, duration, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from '../queries.js';
 import { basic } from '../skill-steps.js';
 
@@ -17,6 +18,7 @@ const field = 'netherworld';
 const exploding = 'netherwing-exploding';
 const summonOverflow = 'netherwing-summon-overflow';
 const explosionBonus = 'netherwing-explosion-bonus';
+const protection = 'netherwing-protection';
 
 function servantSkill(servant: ServantData, id: string): SkillData {
   const row = servant.skills[id];
@@ -26,6 +28,13 @@ function servantSkill(servant: ServantData, id: string): SkillData {
 
 function dragon(view: BattleView, owner: string, servant: ServantData) {
   return living(view, 'ally').find(({ definition }) => definition.summoner === owner && definition.profile === servant.id);
+}
+
+function protect(view: BattleView, servant: ServantData, receiver: string, target: string, parent: string): Effect {
+  const effect = buff(view, receiver, protection, '死龙护佑', target, [], { parent, dispellable: false });
+  return { ...effect, modifier: {
+    ...effect.modifier, lethalDamageTransfer: { receiver, floor: 1, multiplier: param(servantSkill(servant, '1140703'), 0) },
+  } };
 }
 
 function newbudLimit(view: BattleView, worldLevel?: number): number | undefined {
@@ -131,6 +140,8 @@ function summon(data: PlayerData, servant: ServantData, initialHp: number, world
         id, profile: servant.id, team: 'ally', element: data.element, name: '死龙•玻吕刻斯', slot: owner.definition.slot,
         level: owner.definition.level, position, summoner: data.id, energyOwner: 'summoner', occupiesAfterDeath: false, stats,
       } },
+      ...living(view, 'ally').filter(({ definition }) => !definition.summoner)
+        .map(({ definition }) => protect(view, servant, id, definition.id, parent)),
       { kind: 'advanceBatch', targets: [{ entity: id, ratio: 1 }] },
       ...(initialHp < 1 ? [{ kind: 'adjustHp' as const, source: data.id, target: id, amount: -hp * (1 - initialHp) }] : []),
       { kind: 'counter', entity: id, key: lifespan, amount: param(ultimate, 1), set: true },
@@ -170,7 +181,7 @@ function ownerListeners(data: PlayerData, servant: ServantData, worldLevel?: num
         const holders = spirit === undefined ? [source] : [source, spirit];
         const stacks = holders.map(holder => talentDamage(view, data, holder, Math.min(param(skill(data, 'talent'), 2),
           (findModifier(view, source, 'desolation', holder)?.stacks ?? 0) + 1)));
-        return target.definition.id === spirit ? stacks
+        return target.definition.summoner === source && target.definition.profile === servant.id ? stacks
           : [...stacks, ...hpCredit(data, servant, view, -(event.amount ?? 0), target.definition.id, worldLevel)];
       },
     },
@@ -197,8 +208,12 @@ function ownerListeners(data: PlayerData, servant: ServantData, worldLevel?: num
       kind: 'entitySpawned', run(event, view) {
         const target = event.target;
         const parent = findModifier(view, source, field, source);
-        return parent && target && entity(view, target)?.definition.team === 'enemy'
-          ? [resistance(view, data, target, parent.id)] : [];
+        const spawned = target === undefined ? undefined : entity(view, target);
+        if (!parent || !spawned || !isLiving(spawned)) return [];
+        if (spawned.definition.team === 'enemy') return [resistance(view, data, spawned.definition.id, parent.id)];
+        const spirit = dragon(view, source, servant);
+        return spirit && spawned.definition.team === 'ally' && !spawned.definition.summoner && !spawned.definition.battleEvent
+          ? [protect(view, servant, spirit.definition.id, spawned.definition.id, parent.id)] : [];
       },
     },
     {
@@ -252,10 +267,11 @@ function explosion(data: PlayerData, servant: ServantData, actor: string, active
   } }];
 }
 
-function enqueueExplosion(data: PlayerData, servant: ServantData, actor: string): Effect {
+function enqueueExplosion(data: PlayerData, servant: ServantData, actor: string, marks?: readonly ModifierReference[]): Effect {
   return { kind: 'enqueue', request: {
     kind: 'ability', actor, actorPolicy: 'present', priority: 'reaction', label: '死龙消散', exclusive: true,
-    steps: explosion(data, servant, actor, false),
+    steps: explosion(data, servant, actor, false), observeAbilityStart: true,
+    ...(marks ? { holderModifiers: marks } : {}),
   } };
 }
 
@@ -274,7 +290,8 @@ function dragonListeners(data: PlayerData, servant: ServantData, actor: string):
     },
     {
       kind: 'entityDied', run(event) {
-        return event.target === actor && event.reason !== 'summonerDied' ? [enqueueExplosion(data, servant, actor)] : [];
+        return event.target === actor && event.reason !== 'summonerDied'
+          ? [enqueueExplosion(data, servant, actor, event.holderModifiers)] : [];
       },
     },
   ];
@@ -353,10 +370,13 @@ function castoriceAttack(data: PlayerData, servant: ServantData, view: BattleVie
   const toughness = (row.toughness?.[1] ?? 0) / 2;
   return [
     hpLoss(data, servant, param(row, 0)),
-    dragonStrike(data, spirit.definition.id, row, [{ targets, presentation: { pattern: 'aoe' },
-      scaling: { entity: data.id, stat: 'hp', ratio: param(row, 2) }, toughness }]),
-    { kind: 'attack', attack: { actor: data.id, label: row.name ?? '骸爪，冥龙之环拥', category: 'skill',
-      element: data.element, presentation: { pattern: 'aoe' }, hits: [damage(targets, param(row, 1), toughness)] } },
+    { kind: 'jointAttack', label: row.name ?? '骸爪，冥龙之环拥', attacks: [
+      { actor: data.id, label: row.name ?? '骸爪，冥龙之环拥', category: 'skill',
+        element: data.element, presentation: { pattern: 'aoe' }, hits: [damage(targets, param(row, 1), toughness)] },
+      { actor: spirit.definition.id, label: row.name ?? '骸爪，冥龙之环拥', category: 'skill',
+        element: data.element, presentation: { pattern: 'aoe' },
+        hits: [{ targets, scaling: { entity: data.id, stat: 'hp', ratio: param(row, 2) }, toughness }] },
+    ] },
   ];
 }
 

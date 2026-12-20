@@ -202,7 +202,7 @@ it.each([
     expect(owner.energy).toBeCloseTo(11.94394015, 8);
     const gains = battle.history().filter(({ label }) => label === 'energyChanged').map(({ detail }) => detail as Fact);
     expect(gains.filter(({ actor, target }) => actor === ica.definition.id && target === owner.definition.id)
-      .map(({ amount }) => Math.round(amount! * 1e6))).toEqual([45_000_000, 5_971_970]);
+      .map(({ amount }) => Math.round(amount! * 1e6))).toEqual([53_747_731, 5_971_970]);
 
     const stats = Object.fromEntries(battle.inspect(ica.definition.id).map((stat) => [stat.effective.ref.stat, stat]));
     expect(['hp', 'atk', 'def'].map((key) => {

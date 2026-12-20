@@ -1,10 +1,11 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { cpus, platform, release } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { play } from '../../scenarios/remembrance-black-echo-moc/functional.mjs';
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const mib = bytes => Math.round(bytes / 1024 / 1024 * 1000) / 1000;
@@ -68,18 +69,8 @@ async function worker(mode) {
 
 function generate() {
   const runtime = new engine.BattleRuntime(engine.createScenarioDefinition('remembrance-black-echo-moc'));
-  const inputs = JSON.parse(readFileSync('tests/fixtures/functional-inputs.json', 'utf8'))['remembrance-black-echo-moc'];
-  for (const input of inputs) {
-    if (Array.isArray(input) && input[2] === 'immediate') {
-      runtime.queueUltimate(input[0], input[1]);
-      continue;
-    }
-    const snapshot = runtime.advance();
-    if (!snapshot.window) throw new Error('Synthetic fixture ended before all inputs');
-    if (Array.isArray(input)) runtime.queueUltimate(input[0], input[1], snapshot.window.id);
-    else runtime.submit(snapshot.window.id, input);
-  }
-  runtime.advance();
+  const state = play(runtime);
+  if (state.status !== 'victory') throw new Error(state.diagnostic ?? 'Synthetic fixture did not reach victory');
   return JSON.stringify(runtime.exportReplay());
 }
 
@@ -87,8 +78,8 @@ async function main() {
   const args = process.argv.slice(2);
   if (args[0] === '--worker') return worker(args[1]);
   const inputFlag = args.indexOf('--input');
-  const defaultFile = 'test-results/phase4-baseline-f.json';
-  const filename = inputFlag >= 0 ? args[inputFlag + 1] : existsSync(defaultFile) ? defaultFile : undefined;
+  const filename = inputFlag >= 0 ? args[inputFlag + 1] : undefined;
+  if (inputFlag >= 0 && !filename) throw new Error('Missing Replay path after --input');
   const generationStart = performance.now();
   const input = filename ? readFileSync(filename, 'utf8') : generate();
   const generationMs = round(performance.now() - generationStart);
@@ -103,7 +94,7 @@ async function main() {
   if (!isDeepStrictEqual(runs[0].parity, runs[1].parity)) throw new Error('Sync/async execution or projection mismatch');
   process.stdout.write(JSON.stringify({ environment: { node: process.version, platform: platform(), osRelease: release(),
     cpu: cpus()[0]?.model, logicalProcessors: cpus().length },
-  source: filename ?? 'regenerated committed synthetic F fixture', generationMs,
+  source: filename ?? 'current synthetic Remembrance Black Echo route', generationMs,
   notes: ['Each mode runs in a fresh child process.', 'Runtime input, position and end validation remain enabled.',
     'Sync and async random evidence, end state, inputs, checkpoints and projections must match.',
     'Heap is sampled after projection. maxRSS is process high-water RSS, not peak JavaScript heap.',

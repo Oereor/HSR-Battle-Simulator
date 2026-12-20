@@ -7,7 +7,7 @@ import type { Adjustment, DamageRequest } from '../damage/types.js';
 import type { StatBreakdown, StatKey } from '../stat/types.js';
 import { applyAttackDamage, applyEffect, bounded, entityAt } from './state.js';
 import type { BattleState, FactInput } from './state.js';
-import type { Attack, BattleView, DamageAdjustment, DamageTrace, ElationDamageTrace, Element, EntityProfile, Hit } from './types.js';
+import type { Attack, BattleView, DamageAdjustment, DamageTrace, ElationDamageTrace, Element, EntityProfile, Hit, Modifier } from './types.js';
 
 export function damageTerms(...values: readonly (number | undefined)[]): Adjustment[] {
   return values.filter((value): value is number => value !== undefined && value !== 0).map((value) => ({ value }));
@@ -52,6 +52,7 @@ export function resolveHit(
   didCrit: boolean,
   damageId: string,
   settlement: 'immediate' | 'deferred' | 'pendingDefeat' = 'immediate',
+  transfer?: Modifier['lethalDamageTransfer'],
 ): { readonly detail: DamageTrace | ElationDamageTrace; readonly facts: ReturnType<BattleState['commit']> } {
   const view = state.view();
   const attacker = entityAt(state.current(), attack.actor);
@@ -124,7 +125,7 @@ export function resolveHit(
     };
     publish(event);
     applyAttackDamage(draft, target, result.damage, attack.actor, publish, settlement === 'deferred',
-      attack.damageKind === 'additional' || attack.damageKind === 'dot' ? undefined : view, attackId, !!hit.elation);
+      attack.damageKind === 'additional' || attack.damageKind === 'dot' ? undefined : view, attackId, !!hit.elation, transfer);
     const entity = entityAt(draft, target);
     if (entity.hp <= 0 && attack.deferDefeat !== 'chain') return;
     applyToughness(draft, publish, toughness, attack.actor, target, damageId);

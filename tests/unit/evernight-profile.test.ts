@@ -104,7 +104,43 @@ it('credits Hyacine E1 after Evey’s hit and consumes Memoria before the lethal
   expect(heal.sequence).toBeLessThan(sacrifice.sequence);
 });
 
-it('applies the active Deliverer HP halo to the replacement Evey', () => {
+it('replaces Evey’s preferred target before a lethal Evernight basic attack', () => {
+  const basic = evernightProfiles(build, servant)[0]!.skills.find(({ id }) => id === 'basic')!;
+  const use = (target: string): Step => ({ kind: 'skillUse', use: {
+    actor: build.id, target, skill: basic.id, category: basic.category,
+    execute: view => basic.plan(view, build.id, target),
+  } });
+  const fixture = scenario(build, [use('enemy'), use('fragile')]);
+  const enemy = fixture.entities[1]!;
+  const runtime = new BattleRuntime({ ...fixture, entities: [...fixture.entities,
+    { ...enemy, id: 'fragile', slot: 2, stats: { ...enemy.stats, hp: { mode: 'total', effective: 1 } } },
+  ] });
+  expect(runtime.advance().diagnostic).toBeUndefined();
+  const opening = runtime.checkpoint('checkpoint:system:opening')!;
+  expect(opening.snapshot.entities.find(({ definition }) => definition.id === 'fragile')?.hp).toBe(0);
+  expect(opening.snapshot.modifiers.some(({ key }) => key === 'evernight-previous-target')).toBe(false);
+  const trace = runtime.history();
+  const mark = trace.find(({ kind, label, detail }) => kind === 'event' && label === 'modifierAdded' &&
+    (detail as Fact).target === 'fragile');
+  const damage = trace.find(({ kind, detail }) => kind === 'damage' && (detail as DamageTrace).target === 'fragile');
+  expect(mark?.sequence).toBeLessThan(damage!.sequence);
+});
+
+it('credits Evernight’s ultimate energy before Evey deals the ultimate damage', () => {
+  const runtime = new BattleRuntime(scenario(build, [
+    { kind: 'energy', entity: build.id, amount: build.energyMax! },
+    { kind: 'enqueue', request: { kind: 'ultimate', actor: build.id, skill: 'ultimate', label: '长夜月终结技' } },
+  ]));
+  expect(runtime.advance().diagnostic).toBeUndefined();
+  const trace = runtime.history();
+  const refund = trace.find(({ kind, label, detail, context }) => kind === 'event' && label === 'energyChanged' &&
+    context.skill === 'ultimate' && (detail as Fact).target === build.id && (detail as Fact).gain?.amount === 5);
+  const damage = trace.find(({ kind, detail, context }) => kind === 'damage' && context.skill === 'ultimate' &&
+    (detail as DamageTrace).actor === evey);
+  expect(refund?.sequence).toBeLessThan(damage!.sequence);
+});
+
+it('retains the Deliverer halo for replacement servants and excludes battle events', () => {
   const nextEvey = 'evernight:evey:2';
   const fixture = scenario(build, [
     { kind: 'skillUse', use: { actor: build.id, skill: 'skill', category: 'skill', execute: () => [] } },
@@ -114,7 +150,9 @@ it('applies the active Deliverer HP halo to the replacement Evey', () => {
     } }] },
   ]);
   const equipment = composeEquipment(build).filter(({ id }) => id === 'set/127/4');
-  const runtime = new BattleRuntime({ ...fixture, profiles: fixture.profiles.map(profile =>
+  const battleEvent = { ...fixture.entities[1]!, id: 'battle-event', team: 'ally' as const, slot: 3,
+    battleEvent: true, selectable: false, occupiesFormation: false };
+  const runtime = new BattleRuntime({ ...fixture, entities: [...fixture.entities, battleEvent], profiles: fixture.profiles.map(profile =>
     profile.id === build.id ? { ...profile, behaviors: equipment } : profile) });
   expect(runtime.advance().diagnostic).toBeUndefined();
   const opening = runtime.checkpoint('checkpoint:system:opening')!;
@@ -122,6 +160,8 @@ it('applies the active Deliverer HP halo to the replacement Evey', () => {
   const boost = hp.contributions.filter(({ source }) => source.effectId === 'deliverer-hp');
   expect(boost).toHaveLength(1);
   expect(boost[0]!.amount).toBeCloseTo(hp.seed!.white! * 0.24);
+  expect(opening.snapshot.modifiers).toContainEqual(expect.objectContaining({ key: 'deliverer-damage', holder: nextEvey }));
+  expect(opening.snapshot.modifiers).not.toContainEqual(expect.objectContaining({ key: 'deliverer-damage', holder: battleEvent.id }));
 });
 
 it('isolates per-attack, per-target and per-event reactions across runtimes', () => {

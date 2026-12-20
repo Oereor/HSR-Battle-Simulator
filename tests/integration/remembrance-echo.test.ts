@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { play } from '../../scenarios/remembrance-black-echo-moc/functional.mjs';
 import { BattleRuntime, createScenarioDefinition as scene, definitionForReplay, openingPreset, scenarioTeam } from '../../src/index.js';
 import { formationOccupants } from '../../src/battle/formation.js';
 import { inputFingerprint } from '../../src/battle/replay-identity.js';
@@ -43,9 +43,12 @@ it('isolates concurrent runtimes and rejects stale windows and foreign identitie
   }
 });
 
-it('restores the committed functional route through resummons, conquest and shared boss phases', () => {
-  const replay = JSON.parse(readFileSync('scenarios/' + id + '/functional-stable-av-1.json', 'utf8'));
-  const battle = BattleRuntime.replay(scene(id), replay);
+it('round-trips a current functional route through resummons, conquest and shared boss phases', () => {
+  const definition = scene(id);
+  const live = new BattleRuntime(definition);
+  play(live);
+  const replay = JSON.parse(JSON.stringify(live.exportReplay()));
+  const battle = BattleRuntime.replay(definition, replay);
   expect(battle.snapshot()).toMatchObject({ status: 'victory', wave: 2 });
   const units = battle.snapshot().entities;
   const ids = units.map(e => e.definition.id);

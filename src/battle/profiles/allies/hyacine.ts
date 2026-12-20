@@ -1,5 +1,6 @@
 import { icaHealing } from './poems.js';
 import type { LiveContribution } from '../../../stat/types.js';
+import { energyGain } from '../../energy.js';
 import { formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
 import type { PlayerData, SkillData, WaveOneData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Listener, RequestWindow, Step } from '../../types.js';
@@ -127,7 +128,10 @@ function summon(data: PlayerData, servant: Servant): Step {
           { kind: 'counter' as const, entity: data.id, key: 'ica-healing-reserve', amount: 0, set: true },
         ] : []),
       ] },
-      { kind: 'energy', entity: data.id, source: id, amount: param(origin, 0) + (generation === 1 ? param(origin, 1) : 0) },
+      { kind: 'compute', run: current => energyGain(current, {
+        affected: data.id, source: id, origin: 'talent', scaling: 'base',
+        amount: param(origin, 0) + (generation === 1 ? param(origin, 1) : 0),
+      }) },
     ];
   } };
 }
@@ -269,7 +273,7 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
         const id = event.target;
         const target = id === undefined ? undefined : entity(view, id);
         if (!id || event.reason === 'maxHpChanged' || (event.amount ?? 0) >= 0 ||
-            target?.definition.team !== 'ally' || !target.hp) return [];
+            target?.definition.team !== 'ally' || target.definition.battleEvent || !target.hp) return [];
         const spirit = ica(view, data);
         const grantSpeed = data.eidolon >= 2;
         return [
@@ -306,9 +310,10 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
     },
     {
       kind: 'attackEnded', run(event, view) {
-        if (data.eidolon < 1 || !event.actor || entity(view, event.actor)?.definition.team !== 'ally' ||
+        const actor = event.actor ? entity(view, event.actor)?.definition : undefined;
+        if (data.eidolon < 1 || actor?.team !== 'ally' || actor.battleEvent ||
             !findModifier(view, data.id, 'after-rain', data.id)) return [];
-        return healing(view, data, data.id, event.actor, rank(data, '140901', 1), 0);
+        return healing(view, data, data.id, actor.id, rank(data, '140901', 1), 0);
       },
     },
     {

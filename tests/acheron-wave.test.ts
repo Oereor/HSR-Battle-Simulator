@@ -15,8 +15,8 @@ const hero = (slot: number): EntityDefinition => ({
   stats: { hp: white(100000), spd: white(100 - slot), atk: white(1200), def: white(900),
     sp_rate: { mode: 'total', effective: 0.2 } },
 });
-function attack(target: string, toughness = 0, amount = 100): Step {
-  return { kind: 'attack', attack: { actor: 'hero1', category: 'skill', label: 'multihit', element: 'thunder',
+function attack(target: string, toughness = 0, amount = 100, actor = 'hero1'): Step {
+  return { kind: 'attack', attack: { actor, category: 'skill', label: 'multihit', element: 'thunder',
     hits: [1, 2].map(() => ({ targets: [target], toughness, flat: amount, crit: false })) } };
 }
 function run(opening: Step[] = [], roster = [1, 2, 3, 4].map(hero), stationary = false, extra: Partial<BattleDefinition> = {}) {
@@ -62,6 +62,17 @@ it('consumes armor once per attack, restores scaled energy once, delays and appl
   const cracks = events(battle, 'fixedDamage').filter(e => e.actor === 'claymore');
   expect(cracks.every(e => e.excludeFromTotal)).toBe(true);
   expect(cracks.map(e => e.hp!.requested * -1)).toEqual([hp * 0.15, hp * 0.03]);
+});
+
+it('credits the last ordinary armor layer to the attacking Servant’s shared energy gauge', () => {
+  const summoner = hero(1);
+  const servant: EntityDefinition = { id: 'servant', name: 'Servant', profile: summoner.profile,
+    team: 'ally', level: 80, slot: 2, summoner: summoner.id, natural: false,
+    energyOwner: 'summoner', stats: { ...summoner.stats, sp_rate: { mode: 'total', effective: 0.4 } } };
+  const battle = run(Array.from({ length: 6 }, () => attack('claymore', 0, 100, servant.id)), [summoner, servant], true);
+  expect(events(battle, 'energyChanged')).toEqual([expect.objectContaining({ target: summoner.id, amount: 42,
+    gain: expect.objectContaining({ affected: servant.id, rateOwner: servant.id, amount: 30 }) })]);
+  expect(battle.snapshot().modifiers.find(m => m.name === '战甲')?.stacks).toBe(0);
 });
 
 it('uses Nikadory parameter order for the same shield callbacks', () => {

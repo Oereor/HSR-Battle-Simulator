@@ -36,9 +36,7 @@ export interface BattleSession {
 }
 
 const defaultOpening: OpeningConfiguration = { techniques: [], initiation: { kind: 'entry' } };
-const activeRules = 'endgame-node-2';
-const legacyRules = 'endgame-node-1';
-type RulesVersion = typeof activeRules | typeof legacyRules;
+const activeRules = 'endgame-node-3';
 
 export interface BattleIdentity {
   readonly engine: string;
@@ -53,15 +51,7 @@ export interface BattleIdentity {
 }
 
 export function currentBattleIdentity(): BattleIdentity {
-  return battleIdentity(activeRules);
-}
-
-export function legacyBattleIdentity(): BattleIdentity {
-  return battleIdentity(legacyRules);
-}
-
-function battleIdentity(rulesVersion: RulesVersion): BattleIdentity {
-  return { engine: rulesVersion + '/stable-av-1/portable-1', random: 'lcg32-1664525-1013904223-1',
+  return { engine: activeRules + '/stable-av-1/portable-1', random: 'lcg32-1664525-1013904223-1',
     player: playerCatalog.identity, stage: stageCatalog.identity, game: stageCatalog.gameVersion,
     upstream: stageCatalog.upstreamCommit, database: stageCatalog.databaseCommit,
     playerUpstream: playerManifest.upstream, playerDatabase: playerManifest.database };
@@ -84,8 +74,7 @@ export function battleOpeningCapabilities(configuration: BattleConfiguration) {
 export type ResearchStop = { readonly kind: 'after-wave'; readonly wave: number } |
   { readonly kind: 'phase-entry'; readonly wave: number; readonly phase: number; readonly monsterId: number };
 
-export function assembleBattle(config: BattleConfiguration, researchStop?: ResearchStop,
-  rulesVersion: RulesVersion = activeRules): Result<BattleSession> {
+export function assembleBattle(config: BattleConfiguration, researchStop?: ResearchStop): Result<BattleSession> {
   if (!config || typeof config !== 'object' || Array.isArray(config)) return { ok: false, diagnostics: [
     diagnostic({ key: 'configuration' }, 'invalid', 'BATTLE_CONFIGURATION', 'configuration', 'configuration', '战斗配置格式无效')] };
   const selected = stageCatalog.lookup(config.stage);
@@ -118,20 +107,18 @@ export function assembleBattle(config: BattleConfiguration, researchStop?: Resea
       stopAfterPhase = { wave: researchStop.wave, entity: target.id, phase: researchStop.phase };
     }
     const result = composePlayerScenario(config.party, {
-      ...composition, id: String(stage.stageId), version: rulesVersion,
+      ...composition, id: String(stage.stageId), version: activeRules,
       ...(worldLevel === undefined ? {} : { worldLevel }),
       points: 3, pointLimit: 5, enemyCapacity: stage.capacity,
       nodeObjective: stage.objective, ...(actionBudget === undefined ? {} : { nodeActionBudget: actionBudget }),
       ...(stopAfterPhase ? { stopAfterPhase } : {}),
       ...(researchStop?.kind === 'after-wave' ? { stopAfterWave: researchStop.wave } : {}),
       openingConfiguration: opening,
-      inputKey: inputFingerprint({ stage, rulesVersion, player: playerCatalog.identity,
+      inputKey: inputFingerprint({ stage, rulesVersion: activeRules, player: playerCatalog.identity,
         stageData: stageCatalog.identity, worldLevel, seed, tickBudget, actionBudget, activity, researchStop }),
     });
     if (!result.ok) return { ok: false, diagnostics: [...result.diagnostics, ...selected.diagnostics] };
-    const definition = rulesVersion === legacyRules
-      ? { ...result.value, legacyInactiveEntanglementRefresh: true }
-      : result.value;
+    const definition = result.value;
     const party: PartyConfiguration = config.party.map(({ slot, build }) => {
       const parsed = parseBuild(build);
       if (!parsed.ok) throw new Error('角色配置无法规范化');
@@ -148,7 +135,7 @@ export function assembleBattle(config: BattleConfiguration, researchStop?: Resea
       } }),
     });
     return { ok: true, diagnostics: [...selected.diagnostics, ...result.diagnostics],
-      value: { configuration, identity: battleIdentity(rulesVersion), members: party.map(({ slot, build }) => {
+      value: { configuration, identity: currentBattleIdentity(), members: party.map(({ slot, build }) => {
         const entity = definition.entities.find(entity => entity.team === 'ally' && !entity.summoner && entity.avatarId === build.avatarId);
         if (!entity) throw new Error('队员实体身份缺失');
         return { memberId: build.key, slot, entityId: entity.id };

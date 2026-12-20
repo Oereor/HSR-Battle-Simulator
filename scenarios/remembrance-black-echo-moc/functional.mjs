@@ -1,9 +1,10 @@
 import { verifyFunctional } from '../functional.mjs';
 
 // Synthetic, state-driven choices. No video decisions.
-export function play(battle) {
+export function play(battle, inspect) {
   for (let i = 0; i < 800; i++) {
     const s = battle.advance();
+    inspect?.(s);
     const input = s.window;
     if (!input) return s;
     const ultimate = battle.ultimateOptions()[0];

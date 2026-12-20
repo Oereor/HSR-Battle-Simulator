@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { BattleRuntime, createScenarioDefinition } from '../../src/index.js';
 
@@ -35,7 +35,7 @@ it('只导出满足全部已知观测的同一条合法回放，保护已有文�
     const script = 'scripts/verify-scenario.mjs';
     mkdirSync(join(root, source), { recursive: true });
     mkdirSync(join(root, 'scripts/verification'), { recursive: true });
-    symlinkSync(resolve('dist'), join(root, 'dist'), 'junction');
+    cpSync('dist/headless', join(root, 'dist/headless'), { recursive: true });
     for (const file of [script, 'scripts/verification/verify-scenario.mjs', 'scripts/recorded-opening.mjs',
       join(source, 'video-evidence.json'), join(source, 'operations.json')]) {
       copyFileSync(file, join(root, file));

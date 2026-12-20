@@ -244,6 +244,64 @@ describe('第一波我方 Profile', () => {
     expect(afterSpawn.entities.find(({ definition }) => definition.id === prior)?.counters['ica-healing']).toBe(0);
   });
 
+  it.each([0, 1])('风堇终结技在小伊卡已召唤 %i 次后按风堇效率结算召唤回能', generation => {
+    const definition = createWaveOneDefinition();
+    const owner = definition.entities.find(({ id }) => id === 'hyacine')!;
+    const enemy = definition.entities.find(({ id }) => id === 'griffin')!;
+    const amount = generation === 0 ? 45 : 15;
+    const ica = `ica:${generation + 1}`;
+    const battle = new BattleRuntime({ ...definition,
+      entities: [{ ...owner, initialAgRatio: 0, initialEnergy: owner.energyMax! }, { ...enemy, natural: false }],
+      opening: [
+        { kind: 'counter', entity: owner.id, key: 'ica-generations', amount: generation, set: true },
+        { kind: 'modifier', modifier: {
+          id: 'test-energy-rate', key: 'test-energy-rate', name: '测试回能倍率', holder: owner.id, source: owner.id,
+          resolved: [{ id: 'test-energy-rate/sp_rate', source: {
+            instanceId: 'test-energy-rate', effectId: 'test-energy-rate', entity: owner.id,
+          }, target: { entity: owner.id, stat: 'sp_rate' }, operation: 'add', value: 0.25, layer: 'convertible' }],
+        } },
+      ],
+    });
+    const { window } = battle.advance();
+    battle.queueUltimate(owner.id, 'ultimate', window!.id);
+    const next = battle.advance();
+    expect(next.diagnostic).toBeUndefined();
+    const gains = battle.history().filter(({ label }) => label === 'energyChanged').map(({ detail }) => detail as Fact)
+      .filter(({ actor, gain }) => actor === ica && gain?.origin === 'talent');
+    expect(gains).toHaveLength(1);
+    expect(gains[0]).toMatchObject({ target: owner.id, gain: { amount, rateOwner: owner.id, scaling: 'base' } });
+    expect(gains[0]!.amount).toBeCloseTo(amount * 1.444394015);
+  });
+
+  it('风堇 E1/E2 保留不可选队友的攻击后治疗与掉血加速，排除战斗事件', () => {
+    const definition = createWaveOneDefinition();
+    const owner = definition.entities.find(({ id }) => id === 'hyacine')!;
+    const enemy = definition.entities.find(({ id }) => id === 'griffin')!;
+    const ally = { ...owner, id: 'unselectable-ally', profile: 'fixture', slot: 2,
+      selectable: false, occupiesFormation: false, natural: false };
+    const field = { ...ally, id: 'ally-battle-event', slot: 3, battleEvent: true };
+    const opening: Step[] = [
+      { kind: 'modifier', modifier: {
+        id: 'rain', source: owner.id, holder: owner.id, key: 'after-rain', name: '雨过天晴', stacks: 2,
+      } },
+      ...[ally, field].flatMap(({ id }): Step[] => [
+        { kind: 'loseHp', source: enemy.id, target: id, amount: 500 },
+        { kind: 'attack', attack: { actor: id, label: '测试攻击', category: 'basic', element: 'wind',
+          hits: [{ targets: [enemy.id], flat: 100, crit: false }] } },
+      ]),
+    ];
+    const battle = new BattleRuntime({ ...definition,
+      entities: [{ ...owner, initialAgRatio: 0 }, ally, field, { ...enemy, natural: false }],
+      profiles: [...definition.profiles, { id: 'fixture', skills: [] }],
+      opening,
+    });
+    const snapshot = battle.advance();
+    expect(snapshot.diagnostic).toBeUndefined();
+    expect(snapshot.modifiers.filter(({ key }) => key === 'garden').map(({ holder }) => holder)).toEqual([ally.id]);
+    const healed = battle.history().filter(({ label }) => label === 'healed').map(({ detail }) => detail as Fact);
+    expect(healed.map(({ actor, target }) => [actor, target])).toEqual([[owner.id, ally.id]]);
+  });
+
   it.each(['skill', 'ultimate'])('风堇的 %s 治疗可选忆灵并跳过不可选的德谬歌', (skill) => {
     const definition = createWaveOneDefinition();
     const owner = definition.entities.find(({ id }) => id === 'hyacine')!;

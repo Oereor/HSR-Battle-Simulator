@@ -1,12 +1,12 @@
 import { effectProbability } from '../break.js';
-import { energyGain } from '../energy.js';
+import { energyGain, teamEnergyTargets } from '../energy.js';
 import { formationNeighbors, formationOccupants, formationTargets } from '../formation.js';
 import { isLiving } from '../lifecycle.js';
 import type { EnemyData } from '../scene-types.js';
 import type { AttackPresentation, BattleView, Effect, EntityDefinition, EntityProfile, Hit, Listener, Skill, Step } from '../types.js';
 import { armorBehavior } from './acheron-wave.js';
 import { aggroTargets } from './aggro.js';
-import { buff, counter, duration, entity, findModifier, modifierId, options, param } from './queries.js';
+import { buff, counter, duration, entity, findModifier, living, modifierId, options, param } from './queries.js';
 import { enemyDefinition, nextSummonGeneration, repeatEnemyAction, type BoundEnemyData } from './enemies.js';
 
 const link = 'conquest-link';
@@ -98,17 +98,17 @@ export function hearseEncounter(main: BoundEnemyData, titan: EnemyData, soul: En
   const purge = (v: BattleView, keys: string[]): Effect[] => v.modifiers
     .filter(m => keys.includes(m.key) && (!main.occurrenceId || m.source === warrior ||
       entity(v, m.source)?.definition.summoner === boss)).map(m => ({ kind: 'removeModifier', id: m.id, reason: 'resolved' }));
-  const confine = (target: string, chance: number, delay: number): Step => ({
+  const confine = (source: string, target: string, chance: number, delay: number): Step => ({
     kind: 'chance', label: '禁锢 · ' + target,
     probability(v) {
       const unit = entity(v, target);
       if (!unit?.hp || unit.definition.immuneToDebuffs || unit.definition.immuneToControl ||
           v.modifiers.some(m => m.holder === target && m.immuneToControl)) return 0;
-      return effectProbability(chance, v.stat(warrior, 'effect_hit'),
+      return effectProbability(chance, v.stat(source, 'effect_hit'),
         unit.definition.stats.effect_res ? v.stat(target, 'effect_res') : 0);
     },
     success: v => [{ kind: 'modifier', modifier: {
-      id: modifierId(v, warrior, 'MCommon_Confine', target), source: warrior, holder: target,
+      id: modifierId(v, source, 'MCommon_Confine', target), source, holder: target,
       key: 'MCommon_Confine', name: '禁锢', values: { control: 1, debuff: 1 },
       blocksAction: true, lifetime: duration(v, target, 1),
     } }, { kind: 'advanceBatch', targets: [{ entity: target, ratio: -delay }] }],
@@ -119,22 +119,42 @@ export function hearseEncounter(main: BoundEnemyData, titan: EnemyData, soul: En
   });
   const brave = 'nikadory-brave';
   const shell = 'nikadory-shield';
+  const charge = 'nikadory-charge';
   const stone = 'MMonster_Heaven_StoneShield';
   const charging = row(titan, 9);
   const armor = row(titan, 11);
   const glory = row(titan, 12);
+  const maxGlory = param(glory, 1);
   const layers = (v: BattleView, id: string, key: string) => findModifier(v, warrior, key, id)?.stacks ?? 0;
-  function honor(v: BattleView, target: string): Effect {
-    const stacks = Math.min(param(glory, 1), layers(v, target, brave) + 1);
+  const isCharging = (v: BattleView) => !!findModifier(v, warrior, charge, warrior);
+  // Playable Servants share their summoner's energy gauge.
+  const servants = (v: BattleView, summoner: string) => living(v, 'ally').filter(({ definition }) =>
+    definition.energyOwner === 'summoner' && definition.summoner === summoner).map(({ definition }) => definition.id);
+  function honor(v: BattleView, target: string, stacks: number): Effect {
     return buff(v, warrior, brave, '荣耀', target, [
       { stat: 'all_dmg', amount: stacks * param(glory, 0) },
       { stat: 'sp_rate', amount: stacks * param(glory, 2) },
     ], { stacks, dispellable: false });
   }
+  function grantGlory(v: BattleView): Effect[] {
+    const allies = options(v, 'ally').map(({ id }) => id);
+    const recipients = new Set([...allies, ...allies.flatMap(id => servants(v, id))]);
+    return Array.from(recipients, id => honor(v, id, Math.min(maxGlory, layers(v, id, brave) + 1)));
+  }
+  function increaseGlory(v: BattleView, actor: string | undefined): Effect[] {
+    if (!actor || !layers(v, actor, brave)) return [];
+    const stacks = Math.min(maxGlory, layers(v, actor, brave) + 1);
+    return [actor, ...servants(v, actor)].filter(id => layers(v, id, brave) !== stacks).map(id => honor(v, id, stacks));
+  }
   function shield(v: BattleView, stacks: number): Effect {
-    return buff(v, warrior, shell, '泰坦神躯', warrior, [
-      { stat: 'all_dmg', amount: param(glory, 3) },
-    ], { stacks, dispellable: false, damageTaken: { reductions: param(charging, 2) } });
+    return buff(v, warrior, shell, '泰坦神躯', warrior, [], {
+      stacks, dispellable: false, damageTaken: { reductions: param(charging, 2) },
+    });
+  }
+  function ordinaryArmor(v: BattleView, stacks: number): Effect {
+    return buff(v, warrior, stone, '战甲', warrior, [], {
+      stacks, dispellable: false, damageTaken: { reductions: stacks ? param(armor, 4) : 0 },
+    });
   }
   const controller: EntityProfile = {
     id: boss,
@@ -163,13 +183,13 @@ export function hearseEncounter(main: BoundEnemyData, titan: EnemyData, soul: En
           ];
           const absorbed = counter(v, boss, 'absorbed');
           const ratio = param(script, 0) - param(script, 3) * (4 - absorbed) + (absorbed === 4 ? param(script, 4) : 0);
-          const targets = options(v, 'ally');
-          return [{ kind: 'attack', attack: { actor: warrior, category: 'skill', label: script.name,
+          const targets = options(v, 'ally').filter(({ id }) => entity(v, id)?.definition.energyOwner !== 'summoner');
+          return [{ kind: 'attack', attack: { actor: boss, category: 'skill', label: script.name,
             element: 'imaginary', hits: [0.1, 0.1, 0.1, 0.7].flatMap(share => targets.map(({ id }) => ({
               targets: [id], scaling: { entity: id, stat: 'hp' as const, ratio: ratio * share },
               defenseIgnore: 1, crit: false, energyOnHit: script.energy! * share,
             }))) } },
-            ...v.modifiers.filter(m => m.key === fear).map(m => confine(m.holder, param(script, 1), param(script, 2))),
+            ...v.modifiers.filter(m => m.key === fear).map(m => confine(boss, m.holder, param(script, 1), param(script, 2))),
             ...purge(v, [link, fear, blood]), set(boss, 'absorbed', 0),
             { kind: 'lockToughness', entity: warrior, locked: false }];
         } };
@@ -177,7 +197,7 @@ export function hearseEncounter(main: BoundEnemyData, titan: EnemyData, soul: En
     listeners: () => [
       { kind: 'phaseDepleted', run: (e, v) => e.target === boss ? clear(v) : [] },
       { kind: 'phaseStarted', run: (e, v) => e.target === boss
-        ? [set(warrior, flag, 1), set(boss, 'linked-turns', 0), ...purge(v, [shell, brave])] : [] },
+        ? [set(warrior, flag, 1), set(boss, 'linked-turns', 0), ...purge(v, [shell, brave, charge])] : [] },
     ],
   };
 
@@ -228,12 +248,17 @@ export function hearseEncounter(main: BoundEnemyData, titan: EnemyData, soul: En
     const all = options(v, 'ally').map(o => o.id);
     if (n === 6) return [attack(Array.from({ length: 5 }, () => hit(all, param(row(titan!, 5), 1) / 5, 0.2)), { pattern: 'aoe' })];
     if (n === 9) return [
+      ...purge(v, [stone, charge]), shield(v, param(charging, 1)),
       attack([hit(all, param(skill, 0), 1)], { pattern: 'aoe' }),
-      ...purge(v, [stone]), shield(v, param(charging, 1)), { kind: 'compute', run: current => all.filter(id => entity(current, id)?.hp).map(id => honor(current, id)) },
+      { kind: 'compute', run: current => [...grantGlory(current), buff(current, warrior, charge, '蓄力', warrior,
+        [{ stat: 'all_dmg', amount: param(glory, 3) }], { visible: false, dispellable: false })] },
     ];
     return [attack([hit(all, param(skill, 0) / all.length, 1)], { pattern: 'aoe' }),
-      ...(layers(v, warrior, shell) ? all.map(id => confine(id, param(glory, 4), param(glory, 5))) : []),
-      ...purge(v, [brave, shell])];
+      { kind: 'compute', run: current => [
+        ...purge(current, [brave, shell, charge]),
+        ...(entity(current, warrior)?.hp && !findModifier(current, warrior, stone, warrior)
+          ? [ordinaryArmor(current, param(armor, 0))] : []),
+      ] }];
   }
   const linked: Listener = { kind: 'turnEnded', run(e, v) {
     if (e.actor !== warrior || !entity(v, boss)?.hp) return [];
@@ -247,25 +272,43 @@ export function hearseEncounter(main: BoundEnemyData, titan: EnemyData, soul: En
   const fighter: EntityProfile = {
     id: warrior, autoSelectSkill: true, behaviors: [armorBehavior(armor)],
     skillUse: [{ id: brave, before(v, use) {
-      const type = use.gameplayType ?? use.category;
-      return (type === 'skill' || type === 'ultimate') && layers(v, use.actor, brave)
-        ? [honor(v, use.actor)] : [];
+      return (use.gameplayType ?? use.category) === 'skill' ? increaseGlory(v, use.actor) : [];
     } }],
     afterAttack(v, attack, targets) {
-      const current = layers(v, warrior, shell);
-      if (!current || !targets.includes(warrior) || entity(v, attack.actor)?.definition.team !== 'ally') return [];
-      const remaining = current - (layers(v, attack.actor, brave) || 1);
-      if (remaining > 0) return [shield(v, remaining)];
-      return [...purge(v, [shell]),
-        buff(v, warrior, stone, '战甲', warrior, [], { stacks: 0, dispellable: false }),
-        { kind: 'advanceBatch', targets: [{ entity: warrior, ratio: -param(armor, 1) }] },
-        ...options(v, 'ally').flatMap(({ id }) => energyGain(v, {
-          affected: id, origin: 'external', source: warrior, scaling: 'base',
-          amount: (entity(v, id)?.definition.energyMax ?? 0) * param(charging, 3),
-        })),
-        { kind: 'fixedDamage', source: warrior, target: warrior, amount: v.stat(warrior, 'hp') * param(armor, 2) }];
+      if (attack.actor === warrior && isCharging(v)) return targets
+        .filter(id => entity(v, id)?.hp && !findModifier(v, warrior, 'MCommon_Confine', id))
+        .map(id => confine(warrior, id, param(glory, 4), param(glory, 5)));
+      if (!targets.includes(warrior) || entity(v, attack.actor)?.definition.team !== 'ally' || !isCharging(v)) return [];
+      return [{ kind: 'compute', run(current) {
+        const stacks = layers(current, warrior, shell);
+        const attackerGlory = layers(current, attack.actor, brave);
+        if (!stacks || !attackerGlory || !isCharging(current) || !entity(current, warrior)?.hp) return [];
+        const remaining = stacks - attackerGlory;
+        if (remaining > 0) return [shield(current, remaining)];
+        return [...purge(current, [shell, charge]),
+          ordinaryArmor(current, 0),
+          { kind: 'advanceBatch', targets: [{ entity: warrior, ratio: -param(armor, 1) }] },
+          ...teamEnergyTargets(current).flatMap(id => energyGain(current, {
+            affected: id, origin: 'external', source: warrior, scaling: 'base',
+            amount: (entity(current, id)?.definition.energyMax ?? 0) * param(charging, 3),
+          })),
+          { kind: 'fixedDamage', source: warrior, target: warrior, amount: current.stat(warrior, 'hp') * param(armor, 2) }];
+      } }];
     },
-    listeners: () => [repeatEnemyAction(warrior), linked],
+    listeners: () => [repeatEnemyAction(warrior), linked,
+      { kind: 'ultimatePrepared', run: (e, v) => increaseGlory(v, e.actor) },
+      { kind: 'entitySpawned', run(e, v) {
+        const unit = e.target && entity(v, e.target);
+        if (!unit || !isLiving(unit) || unit.definition.team !== 'ally' || unit.definition.battleEvent) return [];
+        const { id, summoner, energyOwner } = unit.definition;
+        if (layers(v, id, brave)) return [];
+        const inherited = energyOwner === 'summoner' && summoner ? layers(v, summoner, brave) : 0;
+        const stacks = inherited || (isCharging(v) ? 1 : 0);
+        return stacks ? [honor(v, id, stacks)] : [];
+      } },
+      { kind: 'entityDeparted', run: (e, v) => e.target === warrior ? purge(v, [brave]) : [] },
+      { kind: 'entityDied', run: (e, v) => e.target === warrior ? purge(v, [brave]) : [] },
+    ],
     skills: [2, 4, 6, 8, 9, 10].map(n => ({
       id: String(row(titan, n).id), name: row(titan, n).name, category: 'skill',
       enemyAi: v => next(v)[0] === n,

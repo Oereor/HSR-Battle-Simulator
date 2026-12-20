@@ -241,7 +241,7 @@ function farewell(owner: string, cone: LightConeData): EquipmentBehavior {
       kind: 'hpChanged', run(event, view) {
         // Ability23040 independently checks the turn owner and the unit losing HP.
         if ((event.amount ?? 0) >= 0 || event.hp?.kind === 'maxHp' || !covered(view, event.target) ||
-            !covered(view, event.context?.actor ?? view.active) || counter(view, owner, cooldown)) return [];
+            !covered(view, event.context?.turnActor ?? event.context?.naturalActor ?? view.active) || counter(view, owner, cooldown)) return [];
         return [buff(view, owner, flower, '冥花', owner, [], { lifetime: duration(view, owner, read(2)) }),
           { kind: 'counter', entity: owner, key: cooldown, amount: 1, set: true }];
       },
@@ -382,7 +382,8 @@ function deliverer(owner: string, values: readonly number[]): EquipmentBehavior 
     return [{ kind: 'batch', effects: [
       buff(view, owner, key, '再创天地的救世主', owner, health),
       buff(view, owner, 'deliverer-hp', '再创天地的救世主', spirit.definition.id, health, { parent: root }),
-      ...living(view, 'ally').map(member => cover(view, member.definition.id, root)),
+      ...living(view, 'ally').filter(({ definition }) => !definition.battleEvent)
+        .map(({ definition }) => cover(view, definition.id, root)),
     ] }];
   } }], listeners: () => [{ kind: 'entitySpawned', run(event, view) {
     const root = findModifier(view, owner, key, owner);
