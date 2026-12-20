@@ -1,0 +1,26 @@
+{
+  "legalInputs": 190,
+  "targetSelections": 77,
+  "ultimates": 35,
+  "settlementsAdvanced": 117,
+  "sawWaveTwo": true,
+  "sawPhaseTwo": true,
+  "goal": {
+    "wavesCleared": 2,
+    "cycle": 4,
+    "actionValue": 671.0145003525973,
+    "status": "won"
+  },
+  "end": {
+    "end": 22195,
+    "endTrace": 11517,
+    "endPosition": {
+      "tick": 22195,
+      "revision": 4089,
+      "trace": 11517,
+      "context": {},
+      "ultimates": []
+    },
+    "endStatus": "victory"
+  }
+}

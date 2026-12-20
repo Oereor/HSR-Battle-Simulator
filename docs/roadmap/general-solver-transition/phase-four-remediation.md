@@ -29,7 +29,7 @@ Phase 4 基线为 `5bcebfedd`，维护者使用和视觉验收未通过。通用
 
 维护者已通过配置界面验收，并授权进入 4R.3 战场整合。
 
-## 4R.3 战场整合 · 等待维护者审阅
+## 4R.3 战场整合 · 维护者已通过
 
 界面版本为 `6c9c0f80a7fbadfad6ef5af53d7e41d2843a5a39`。已实际构建并查看 Phase 3 提交 `a5fe23faa681b438e22a6ec8520a8e55512ba89a`，保留其左侧行动序列、中央敌方舞台、底部队伍和右下操作区。
 
@@ -46,8 +46,19 @@ Phase 4 基线为 `5bcebfedd`，维护者使用和视觉验收未通过。通用
 - 目标与伤害 [单攻](visuals/phase-4r3/08-replay-single-target.png)、[扩散](visuals/phase-4r3/09-replay-blast.png)、[无主目标群攻](visuals/phase-4r3/10-replay-aoe.png)、[弹射和逐次命中](visuals/phase-4r3/11-replay-bounce-details.png)、[35 段伤害](visuals/phase-4r3/12-replay-many-hits.png)、[自动追击](visuals/phase-4r3/17-replay-follow-up.png)、[真伤](visuals/phase-4r3/18-replay-true-damage.png)
 - 状态与回放 [敌方召唤物](visuals/phase-4r3/13-replay-summon.png)、[首领第二阶段与忆灵](visuals/phase-4r3/14-replay-boss-phase.png)、[敌方击杀](visuals/phase-4r3/15-replay-enemy-defeated.png)、[Replay 终局](visuals/phase-4r3/16-replay-victory.png)
 
-## 4R.4 正式用户流程与最终验收
+## 4R.4 正式用户流程 · 等待维护者最终验收
 
-4R.3 经维护者视觉审阅后，使用正式浏览器入口从本地导入编队打到胜利，导出 Replay 并在新会话播放。候选为已有两波通关证据的流萤队与节点 `30127121`。执行 CI 流程并记录遗留问题。
+代码版本为 `aaa97e649d972d99c8c6c76979c68b9b7a0ca16d`。选用黄泉、花火、千冶·刃和灵砂，随机种子为 1，场景为混沌回忆第 1037 期第 12 层节点 2（`30127122`）。这条路线在同一场战斗中覆盖实际秘技、两波、首领第二阶段与胜利。
+
+Chromium 通过正式配置入口导入本地 Enka 文件、选择四人、交换站位并切换关卡。开战前按顺序启用灵砂、花火和黄泉的秘技，以黄泉秘技开战。从实时战场提交 190 次合法输入，其中 77 次为目标选择，35 次为终结技指令。期间继续展示结算 117 次，并观察到第二波与首领第二阶段。第 4 轮以累计 AV 671.01 通关。测试使用仓库原有的合法操作路线作为选择依据，通过浏览器可见控件提交每个操作。
+
+通过战场底部「回放交换」中的「下载 Replay」导出了可直接导入的 Schema 4 文件。在角色库为空的新 Chromium 会话导入该文件，实际播放、暂停并跳到第 224 个观察节点。终局回放与现场显示的队伍、资源、波次、阶段、轮次和 AV 一致。校验同时覆盖完整合法输入、随机证据与终点。
+
+本地 CI 对应流程全部通过。815 项自动化测试、6 项 Chromium smoke 用例、3 项配置与窄屏回归及 1 项完整通关用例均通过。CLI 独立验证导出文件的结果为 `won`。构建仍有 Vite 包体积提示。[本地验证记录](validation-log.md#phase-4r4-本地验收)
+
+- 复现文件 [合成 Enka 配置](visuals/phase-4r4/review-acheron-enka.json)、[浏览器导出的胜利 Replay](visuals/phase-4r4/review-acheron-victory-replay.json)、[操作计数和战斗结果](visuals/phase-4r4/review-result.json)
+- 配置与开场 [导入与编队](visuals/phase-4r4/01-import-and-formation.png)、[三项秘技](visuals/phase-4r4/02-opening-techniques.png)、[连续结算](visuals/phase-4r4/03-opening-resolution.png)
+- 第二波 [首领入场](visuals/phase-4r4/04-wave-two.png)、[首领第二阶段](visuals/phase-4r4/05-boss-phase-two.png)
+- 终局对照 [实时胜利](visuals/phase-4r4/06-live-victory.png)、[新会话回放终局](visuals/phase-4r4/07-replayed-victory.png)
 
 Phase 4 仍待维护者真实使用及视觉验收。提交只保留在本地。Phase 5 暂停。
