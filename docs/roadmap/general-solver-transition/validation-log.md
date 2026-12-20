@@ -91,3 +91,27 @@ Windows，Node 24.21.0、pnpm 11.9.0，复用已安装的 Chromium。生产代�
 - 新增超过 30 轮后仍可胜利、最终清波与团灭同结算、未完成全部波次时团灭以及仅召唤物存活的回归。旧 Replay 的执行规则与版本身份保持兼容。
 - 类型检查、lint、架构、UI 构建、产物生成和 Windows 检出字节检查通过。Chromium 11/11，长 Replay 导入通过。
 - 首轮 Vitest 与 Chromium 并行运行时有三项 Vitest 超时。随后单独执行 `pnpm test --maxWorkers=2`，Headless 构建、前沿回归和 Vitest 83 文件 777/777 通过。测试时限保持原值。
+
+## Phase 3 本地验收
+
+在 Windows 使用 Node 24.21.0、pnpm 11.9.0 和 Chromium 执行工作流等价流程。GitHub Actions 使用 Node 22 和 Linux，本轮未启动该远程作业。
+
+| 检查 | 结果 |
+| --- | --- |
+| `pnpm install --offline --frozen-lockfile` | 通过，锁文件及已安装依赖可用 |
+| `pnpm typecheck`、`pnpm lint` | 通过，Svelte 检查无错误或警告 |
+| `pnpm check:architecture` | 架构测试 4/4，无值循环、违规依赖或未解析路径 |
+| `pnpm data:check`、`pnpm check:assets` | 通过，4 个节点、22 条敌方定义及生成资源一致。独立目录探针可拒绝损坏数据和无效 occurrence 引用 |
+| `pnpm test --maxWorkers=2` | Headless 构建通过，Vitest 83 文件 778/778 |
+| `pnpm build:ui`、三个 `pnpm damage` 示例 | 通过，Vite 仍报告大包体提示 |
+| Chromium 安装检查及 `pnpm test:browser:smoke` | 通过，4/4 |
+| `pnpm test:browser` | 完整套件首轮 9/11。遐蝶队四代忆灵及漆黑残响遐蝶队用例在点击「读取回放」时均触及 7 秒动作时限，首次定向复跑仍超时，最终定向复跑 2/2 |
+| `pnpm test:research` | 合成见证搜索恢复 1/1 |
+| `pnpm generate:player --check`、`pnpm generate:stage --check` | 读取锁定兄弟仓库数据复验，产物逐字节一致 |
+| 文档与入口 | 检查 223 个 Markdown 文件的本地路径及 package 中的 Node 脚本入口。开发文档新增链接、锚点和 23 项项目命令已核对 |
+
+语义定向回归 28/28。模块、角色目录及敌方显式关联定向回归 36/36。六个 Schema 3 Replay 版本指纹与 `a3e2e15` 构建逐字相同，保留场景仍验证同版重放及跨版本拒绝。899 个基线路径的职责与 Git 对象已核对，原始场景和研究证据清单的 SHA‑256 复算一致。
+
+首次运行组合类型检查时，Windows 上的子进程以 `3221225477` 异常退出。拆分复跑 TypeScript 和 Svelte 均通过，随后原 `pnpm typecheck` 命令也通过。工具迁移中发现验证 CLI 的一个动态相对导入仍指向旧位置，修正后定向及全量测试通过。
+
+历史浏览器对照使用临时目录从 `a3e2e15` 分别构建 UI 和 Headless，使用同一 Chromium 与原用例设置。漆黑残响遐蝶队用例在基线复现同一导入点击超时。四代忆灵用例在基线对照运行中通过，耗时 24.8 秒。随后当前版本两项定向复跑均通过，共 32.4 秒。两项用例均保留原断言和时限。

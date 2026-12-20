@@ -1,4 +1,8 @@
-# Phase 2 交接
+# Phase 3 交接
+
+统一单节点目标、全仓审计、通用组装与历史适配器分离、工具及文档整合已完成。验收结果、保留的兼容债和 Phase 4 接续边界见 [Phase 3 交付](phase-three.md)。维护者审阅后再进入 Phase 4。
+
+## Phase 2 历史交接
 
 已建立四个节点的 Stage Catalog、敌方注册与绑定和六个预设的通用组装入口。普通 MoC 胜负按维护者裁定闭合。阶段交付、研究范围及 Phase 3 的接续边界见 [Phase 2 交付](phase-two.md)。
 

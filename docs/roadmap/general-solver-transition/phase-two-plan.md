@@ -25,6 +25,8 @@
 - 更新 `PLANS.md`、`progress.md`、`decisions.md`、`maintainer-questions.md`、两个审计 TSV、`validation-log.md` 和 `handoff.md`，补充实现设计与交付报告。报告按 StageID 列明可正式模拟、部分支持及阻断原因。
 - 本地交付，按任务或独立修复使用原子提交，不推送。范围限于既有角色和敌方行为。Phase 3 目录整理、Phase 4 完整 UI 和 Replay 4、Phase 5 求解器留到对应阶段。交付后进入 Phase 2 审阅。
 
-## 最终裁定
+## Phase 2 阶段裁定
 
 维护者确认普通 MoC 单场消灭所有波次敌人即胜利，清完前队伍全员阵亡即失败，轮次仅作统计。30127121 和 30127122 采用该目标。30126122 仍缺亚婆离后续机制，历史研究预设保持各自停止点。30127123 采用独立 Tierce 分类，目标仍待裁定。
+
+Phase 3 已将 Tierce 纳入同一胜利口径，见[当前裁定](decisions.md#phase-3-维护者裁定)。
