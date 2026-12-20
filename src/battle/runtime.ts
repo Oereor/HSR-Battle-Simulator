@@ -134,6 +134,8 @@ export interface BattleOptions {
   readonly mode?: Mode;
   readonly seed?: number;
   readonly budget?: number;
+  /** Keep the Trace markers but skip retaining read-only inspection views. */
+  readonly checkpoints?: boolean;
 }
 
 export interface BattleReplay {
@@ -157,6 +159,8 @@ export interface ReplayExecutionOptions {
   readonly onProgress?: (tick: number, end: number) => void;
   readonly onTrace?: (entries: readonly TraceEntry[]) => void;
   readonly signal?: AbortSignal;
+  readonly cancelled?: () => boolean;
+  readonly checkpoints?: boolean;
 }
 
 interface HistoricalState { readonly checkpoint: BattleCheckpoint; readonly view: BattleView }
@@ -200,6 +204,8 @@ export class BattleRuntime {
   private readonly mode: Mode;
   private readonly seed: number;
   private readonly budget: number;
+  private readonly captureCheckpoints: boolean;
+  private cachedReplayVersion?: string;
   private randomState: number;
   private dispatch: Dispatch | undefined;
   private pending: PendingInput | undefined;
@@ -212,6 +218,7 @@ export class BattleRuntime {
   private id = 0;
   private turnId = 0;
   private tick = 0;
+  private searchBoundary = true;
   private status: BattleStatus = 'running';
   private diagnostic: string | undefined;
   private supportDiagnostic?: UnsupportedEquipmentError['diagnostic'];
@@ -230,6 +237,7 @@ export class BattleRuntime {
     this.mode = options.mode ?? 'seeded';
     this.seed = options.seed ?? 1;
     this.budget = options.budget ?? 100_000;
+    this.captureCheckpoints = options.checkpoints !== false;
     if (!Number.isSafeInteger(this.seed) || this.seed < 0 || this.seed > 0xffffffff ||
       !Number.isSafeInteger(this.budget) || this.budget < 1 ||
       (this.mode !== 'seeded' && this.mode !== 'observed')) throw new Error('Invalid battle execution options');
@@ -263,6 +271,39 @@ export class BattleRuntime {
 
   snapshot(): BattleSnapshot {
     return structuredClone(this.readSnapshot());
+  }
+
+  searchPosition() {
+    const { wave, cycle } = this.store.current();
+    return { tick: this.tick, trace: this.trace.length, status: this.status, wave, cycle, boundary: this.searchBoundary };
+  }
+
+  searchContext(): ExecutionContext {
+    return { ...(this.pending?.window.context ?? this.completedBoundary ?? this.execution()) };
+  }
+
+  searchWindow() {
+    const window = this.pending?.window;
+    if (!window) return undefined;
+    const actor = window.actor ?? window.context.actor;
+    const entity = actor === undefined ? undefined : this.store.current().entities.get(actor)?.definition;
+    return { window: structuredClone(window), actor: entity && { team: entity.team, battleEvent: entity.battleEvent === true } };
+  }
+
+  searchProgress() {
+    const { timeline, entities, points, fieldResources } = this.store.current();
+    return { ...this.searchPosition(), av: timeline.av, cycleRemainingAV: timeline.cycleRemainingAV, points,
+      fieldResources: Object.fromEntries(fieldResources), units: [...entities.values()].map(unit => ({
+        id: unit.definition.id, profile: unit.definition.profile, team: unit.definition.team,
+        hpOwner: unit.definition.hpOwner, summoner: unit.definition.summoner,
+        battleEvent: unit.definition.battleEvent, hp: unit.hp, maxHp: unit.maxHp, phase: unit.phase, lifecycle: unit.lifecycle,
+        energy: unit.energy, counters: { ...unit.counters },
+      })) };
+  }
+
+  searchSupported(): boolean {
+    return this.mode === 'seeded' && !this.definition.enemySteering && this.definition.stopAfterWave === undefined &&
+      this.definition.stopAfterPhase === undefined && this.definition.nodeObjective?.kind === 'complete-waves';
   }
 
   nodeResult(interruption?: NodeInterruption): NodeResult {
@@ -357,8 +398,9 @@ export class BattleRuntime {
 
   private saveCheckpoint(boundary: BattleCheckpoint['boundary'], action: string, context?: ExecutionContext): void {
     const id = 'checkpoint:' + action;
-    const view = this.store.view();
     const trace = this.record('checkpoint', boundary, id, undefined, context).sequence;
+    if (!this.captureCheckpoints) return;
+    const view = this.store.view();
     const checkpoint = { id, boundary, action, trace, snapshot: this.readSnapshot(view) };
     this.checkpoints.set(id, { checkpoint, view });
     this.checkpointsByAction.set(action, id);
@@ -393,6 +435,7 @@ export class BattleRuntime {
     const position = this.position();
     this.apply(pending?.window.id ?? 'ultimateIntent', [{ kind: 'enqueue', request: { kind: 'ultimate', actor, skill, label: option.label } }], position.context);
     this.inputs.push({ ...position, kind: 'ultimate', actor, skill });
+    this.searchBoundary = true;
     this.record('ultimateIntent', option.label, window ?? 'ultimateIntent', { actor, skill }, position.context);
     if (pending?.window.kind === 'postAction') {
       this.pending = { ...pending, window: { ...pending.window, ultimates: this.ultimateOptions() } };
@@ -416,6 +459,7 @@ export class BattleRuntime {
     this.status = 'running';
     const kind = pending.window.kind === 'postAction' ? 'continue' : 'choice';
     this.inputs.push({ ...position, kind, selected });
+    this.searchBoundary = true;
     this.record(kind, pending.window.label, window, { selected }, position.context);
     try {
       pending.select(selected);
@@ -429,6 +473,16 @@ export class BattleRuntime {
     return this.snapshot();
   }
 
+  /** Run the same tick as step(). Report boundaries where ultimate opportunities may have changed. */
+  stepForSearch(): void {
+    const before = this.store.current();
+    const action = this.frames.at(-1)?.context.action;
+    const boundary = this.completedBoundary;
+    this.advanceOne();
+    this.searchBoundary = before !== this.store.current() || action !== this.frames.at(-1)?.context.action ||
+      boundary !== this.completedBoundary;
+  }
+
   advance(): BattleSnapshot {
     while (this.status === 'running') this.advanceOne();
     return this.snapshot();
@@ -437,7 +491,8 @@ export class BattleRuntime {
   exportReplay(): BattleReplay {
     return structuredClone({
       schema: 3, scenarioKey: this.definition.scenarioKey ?? null, opening: this.definition.configuration ?? null,
-      enemySteering: this.definition.enemySteering ?? false, scenario: this.definition.id, version: replayVersion(this.definition), mode: this.mode, seed: this.seed,
+      enemySteering: this.definition.enemySteering ?? false, scenario: this.definition.id,
+      version: this.cachedReplayVersion ??= replayVersion(this.definition), mode: this.mode, seed: this.seed,
       budget: this.budget, end: this.tick, endTrace: this.trace.length, endStatus: this.status, endPosition: this.position(), inputs: this.inputs,
     });
   }
@@ -473,10 +528,11 @@ export class BattleRuntime {
       !Number.isSafeInteger(replay.end) || replay.end < 0 || replay.end > replay.budget + 1 || !Array.isArray(replay.inputs)) {
       throw new Error('回放场景、版本或执行范围不匹配');
     }
-    const battle = new BattleRuntime(definition, replay);
+    const battle = new BattleRuntime(definition, { ...replay, checkpoints: options.checkpoints ?? true });
+    battle.cachedReplayVersion = replay.version;
     let consumedTrace = 0;
     const flush = () => {
-      if (options.signal?.aborted) throw new Error('回放重建已取消');
+      if (options.signal?.aborted || options.cancelled?.()) throw new Error('回放重建已取消');
       if (options.onTrace) {
         const entries = battle.history(consumedTrace);
         consumedTrace += entries.length;
@@ -487,7 +543,7 @@ export class BattleRuntime {
     const reach = function* (tick: number) {
       if (!Number.isSafeInteger(tick) || tick < battle.tick || tick > replay.end) throw new Error('回放输入错位');
       while (battle.tick < tick && battle.status === 'running') {
-        battle.advanceOne();
+        battle.stepForSearch();
         if (battle.tick % 128 === 0 || Date.now() - lastYield >= 12) { flush(); yield battle.tick; lastYield = Date.now(); }
       }
       flush();
@@ -662,6 +718,7 @@ export class BattleRuntime {
     this.pending = { window, select, ...(resume === undefined ? {} : { resume }) };
     this.status = 'waiting';
     const trace = this.record('window', label, window.id, window, context).sequence;
+    if (!this.captureCheckpoints) return;
     const id = `checkpoint:${window.id}`;
     const view = this.store.view();
     const checkpoint = { id, boundary: 'input' as const, action: context.action ?? window.id, trace, snapshot: this.readSnapshot(view) };

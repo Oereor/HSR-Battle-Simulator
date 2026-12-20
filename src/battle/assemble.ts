@@ -1,6 +1,6 @@
 import { diagnostic, type PartyConfiguration, type Result } from './build-contract.js';
 import { EnemyBindingError } from './enemy-registry.js';
-import type { OpeningConfiguration } from './opening.js';
+import { openingCapabilities, type OpeningConfiguration } from './opening.js';
 import { playerCatalog, composePlayerScenario } from './profiles/player-catalog.js';
 import { inputFingerprint } from './replay-identity.js';
 import { BattleRuntime } from './runtime.js';
@@ -59,6 +59,16 @@ export function currentBattleIdentity(): BattleIdentity {
 
 export function assemble(config: BattleConfiguration): Result<BattleSession> {
   return assembleBattle(config);
+}
+
+/** The same capabilities used during assembly, for callers enumerating opening configurations. */
+export function battleOpeningCapabilities(configuration: BattleConfiguration) {
+  const players = configuration.party.map(({ build }) => {
+    const resolved = playerCatalog.resolve(build, configuration.worldLevel);
+    if (!resolved.ok) throw new Error(resolved.diagnostics.map(item => item.reason).join(' · '));
+    return resolved.value.player;
+  });
+  return openingCapabilities(playerCatalog.characters, players);
 }
 
 export type ResearchStop = { readonly kind: 'after-wave'; readonly wave: number } |

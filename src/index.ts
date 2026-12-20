@@ -48,6 +48,10 @@ export * from './battle/build-contract.js';
 export { importLocal, type LocalLibrary } from './battle/import-local.js';
 export * from './battle/profiles/player-catalog.js';
 export { assemble, type BattleConfiguration, type BattleSession } from './battle/assemble.js';
+export { solveBattle, checkSolverStability } from './battle/solver.js';
+export type { SolverOptions, SolverBudget, SolverHooks, SolverPrefix, SolverProgress, SolverStability,
+  SolverResult, SolverStatus, SolverVictory } from './battle/solver.js';
+export { formatOperationAxis } from './battle/operation-axis.js';
 export { currentBattleIdentity, type BattleIdentity } from './battle/assemble.js';
 export { exportPortableReplay, restorePortableReplay, restorePortableReplayAsync, parsePortableReplay,
   ReplayValidationError, portableReplayLimits } from './battle/portable-replay.js';
