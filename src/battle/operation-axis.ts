@@ -8,12 +8,17 @@ function describeWindow(window: InputWindow | undefined, context: ExecutionConte
   if (window?.kind === 'postAction') return actor + ' 行动结束窗口';
   if (window?.kind === 'skill' || window?.kind === 'enemy') return actor + ' 的技能选择窗口';
   if (window?.kind === 'target') {
-    return window.origin === 'chainTarget' ? actor + ' 的「' + window.label + '」窗口' : actor + ' 的「' + skill + '」选目标窗口';
+    return window.origin === 'chainTarget' ? actor + ' 的「' + window.label + '」窗口' : actor + ' 的「' + window.label + '」选目标窗口';
   }
   if (!context.action) return '下次行动开始前';
   if (!context.frame) return actor + ' 行动结算后';
   if (recent?.kind === 'skillEnded') return actor + ' 的「' + skill + '」结束后';
   if (recent?.kind === 'damage' && recent.target) return actor + ' 的「' + skill + '」命中' + target(recent.target) + '后';
+  if (recent?.kind === 'healed' && recent.target) {
+    const healer = target(recent.actor ?? actor);
+    const cast = healer === actor ? actor + ' 的「' + skill + '」' : actor + ' 的「' + skill + '」触发' + healer;
+    return cast + '治疗' + target(recent.target) + '后';
+  }
   if (recent?.kind === 'skillStarted') return actor + ' 的「' + skill + '」开始后';
   return actor + ' 的「' + skill + '」结算中（步骤 ' + (context.position ?? 0) + '）';
 }
@@ -29,8 +34,10 @@ export function formatOperationAxis(session: BattleSession): string {
     if (!id) return '当前行动';
     const entity = entities.get(id);
     if (!entity) return id;
-    const duplicate = [...entities.values()].some(other => other.id !== id && other.name === entity.name);
-    return duplicate ? entity.name + '（' + (entity.slot + 1) + '号位）' : entity.name;
+    const duplicates = [...entities.values()].filter(other => other.team === entity.team && other.name === entity.name);
+    if (duplicates.length <= 1) return entity.name;
+    if (entity.summoner && entity.team === 'ally') return entity.name + '（第' + (duplicates.indexOf(entity) + 1) + '代）';
+    return entity.name + '（' + entity.slot + '号位）';
   };
   const skillName = (actor: string | undefined, skill: string | undefined) => {
     const profile = actor ? entities.get(actor)?.profile : undefined;
@@ -38,6 +45,7 @@ export function formatOperationAxis(session: BattleSession): string {
   };
   const windows = new Map<string, InputWindow>();
   const recentByAction = new Map<string, Fact>();
+  const requests = new Map<string, string>();
   const manualCasts = new Set<string>();
   const lines = ['开战前'];
   for (const use of opening?.techniques ?? []) {
@@ -61,7 +69,9 @@ export function formatOperationAxis(session: BattleSession): string {
       const window = input.window ? windows.get(input.window.id) : undefined;
       const actor = window?.actor ?? context.actor;
       const recent = context.action ? recentByAction.get(context.action) : undefined;
-      const currentSkill = skillName(actor, context.skill ?? recent?.skill);
+      const request = context.request && requests.get(context.request);
+      const currentSkill = context.skill || recent?.skill ? skillName(actor, context.skill ?? recent?.skill)
+        : request || '当前技能';
       const where = describeWindow(window, context, name(actor), currentSkill, recent, name);
       if (input.kind === 'ultimate') {
         operation(av, '在' + where + '排入' + name(input.actor) + '的终结技「' + skillName(input.actor, input.skill) + '」');
@@ -85,11 +95,12 @@ export function formatOperationAxis(session: BattleSession): string {
   };
 
   const observe = (entry: TraceEntry) => {
+    if (entry.kind === 'requestStarted') requests.set(entry.cause, entry.label);
     if (entry.kind === 'window') windows.set(entry.cause, entry.detail as InputWindow);
     if (entry.kind === 'choice' || entry.kind === 'continue' || entry.kind === 'windowSuspended') windows.delete(entry.cause);
     if (entry.kind !== 'event') return;
     const fact = entry.detail as Fact;
-    if (entry.context.action && (fact.kind === 'skillStarted' || fact.kind === 'skillEnded' || fact.kind === 'damage'))
+    if (entry.context.action && (fact.kind === 'skillStarted' || fact.kind === 'skillEnded' || fact.kind === 'damage' || fact.kind === 'healed'))
       recentByAction.set(entry.context.action, fact);
     if (fact.kind === 'waveStarted' && fact.amount && fact.amount > wave) {
       wave = fact.amount;
