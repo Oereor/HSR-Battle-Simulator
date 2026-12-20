@@ -35,6 +35,9 @@ const write = (name, data) => writeFileSync(join(output, name), JSON.stringify(d
 write('configuration.json', configuration);
 write('options.json', options);
 write('registration.json', { source: 'static/acheron-team-config.json', stage: configuration.stage,
-  formation: party.map(({ slot, build }) => ({ slot, avatarId: build.avatarId })),
-  battleSeed: configuration.seed, searchOpening: options.searchOpening, identity });
+  formation: party.map(({ slot, build }) => ({ slot, avatarId: build.avatarId, level: build.level,
+    promotion: build.promotion, eidolon: build.eidolon, lightCone: build.lightCone,
+    relicCount: build.relics.length, traceCount: build.traces.length })),
+  battleSeed: configuration.seed, searchOpening: options.searchOpening,
+  verificationSeeds: options.stabilitySeeds, identity });
 process.stdout.write(JSON.stringify({ output, identity }) + '\n');

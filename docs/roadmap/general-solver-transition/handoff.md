@@ -1,4 +1,10 @@
-# Phase 4 交接
+# 迁移交接
+
+## Phase 5
+
+当前求解器从通用配置搜索正式玩家选择，由新 Runtime 独立复验后导出 Schema 4 与实机操作轴。高预算任务走 CLI，浏览器 Worker 用于交互搜索。规范配装、报告、Replay 和恢复前缀保存在本地。本轮最好的 1T 路线位于 `dist/phase5-benchmark-fixed/rollout`，两个未完成的 0T 候选位于 `hybrid` 与 `resumed`，后者的 `checkpoint.json` 可用于新版恢复。正式 0T 及实机验收仍待达成。[实施计划](phase-five-plan.md) · [实验记录](phase-five-experiments.md) · [命令用法](../../development.md)
+
+## Phase 4
 
 维护者已通过配置界面、战场及最终使用与视觉验收，Phase 4 已完成。4R.4 的正式 UI 通关、导出重播及最初基线的验收问题均有记录。[最终验收](phase-four-remediation.md#4r4-正式用户流程) · [修复过程](phase-four-remediation.md)
 
@@ -6,7 +12,7 @@
 
 维护者复核时重点关注第三方声明 `skipLibCheck` 兼容处理、未知攻击语义的展示降级、长 Replay 的单 tick 及最终同步投影成本和保留的大包体提示。Q2 原有异叠影实测待决项继续有效。角色库只在当前浏览器持久保存规范数据，Replay 只内嵌参战配置。
 
-Phase 5 可以复用 `assemble` 的规范配置与身份、合法有序输入、节点结果和严格 Replay 重建。搜索预算、分支策略和求解器 UI 尚未实现，需要另行授权。不得从展示检查点恢复战斗执行，也不得操纵 seeded 随机结果。
+Phase 4 的 `assemble` 规范配置与身份、合法有序输入、节点结果和严格 Replay 重建构成 Phase 5 基础。展示检查点留给观察游标。
 
 ## Phase 3 历史交接
 

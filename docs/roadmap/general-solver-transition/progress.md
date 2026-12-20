@@ -1,5 +1,9 @@
 # 进度
 
+## Phase 5 · 自动战斗求解
+
+维护者已确认配装来源并批准实施。技能目标与操作轴、合法决策驱动、严格前缀恢复、启发式搜索、CLI 和浏览器 Worker 已交付。从指定真实 Enka 配装完成正式盲测，最佳独立验证结果为 1T、242.1957 AV，保存了仍有 0T 资格的第二波候选。0T 与实机验收仍待达成。[计划](phase-five-plan.md) · [实验](phase-five-experiments.md)
+
 ## Phase 4R · 已完成
 
 原基线 `5bcebfedd` 未通过维护者验收。Phase 4R 恢复了连续手动操作和现有视觉资源，并完成配置及战场整合。[修复记录](phase-four-remediation.md)
@@ -12,7 +16,7 @@
 
 ## Phase 4 · 已完成
 
-以 `a5fe23f` 开始，已实现通用会话、IndexedDB 角色库及草稿、自由编队选关、动态秘技、Bits UI、Schema 4 独立重建、观察节点播放和双方节点伤害。Schema 3 与历史研究入口保留。提交保留在本地。Phase 5 暂停，等待维护者另行授权。[原交付与性能记录](phase-four.md) · [4R.4 验证记录](validation-log.md#phase-4r4-本地验收)
+以 `a5fe23f` 开始，已实现通用会话、IndexedDB 角色库及草稿、自由编队选关、动态秘技、Bits UI、Schema 4 独立重建、观察节点播放和双方节点伤害。Schema 3 与历史研究入口保留。提交保留在本地。[原交付与性能记录](phase-four.md) · [4R.4 验证记录](validation-log.md#phase-4r4-本地验收)
 
 ## Phase 0 历史进度
 
