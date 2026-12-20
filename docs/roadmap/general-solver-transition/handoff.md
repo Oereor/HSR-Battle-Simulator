@@ -1,8 +1,12 @@
 # 迁移交接
 
+## Phase 5.1 · 已验收完成
+
+当前求解与战斗规则为 `endgame-node-3`。2026-12-20 维护者已在游戏内复现独立搜索交付的流程并取得 0T，确认流程总体正确，本次验收通过。实机伤害因 RNG 等因素存在差异。Phase 5 的 0T 实机验收目标已闭合。当前报告、对照方法、完整 Replay 与操作轴入口见 [Phase 5.1](phase-five-one.md)。旧结果用对应构建严格回放。
+
 ## Phase 5
 
-当前求解器从通用配置搜索正式玩家选择，由新 Runtime 独立复验后导出 Schema 4 与实机操作轴。高预算任务走 CLI，浏览器 Worker 用于交互搜索。规范配装、报告、Replay 和恢复前缀保存在本地。本轮最好的 1T 路线位于 `dist/phase5-benchmark-fixed/rollout`，两个未完成的 0T 候选位于 `hybrid` 与 `resumed`，后者的 `checkpoint.json` 可用于新版恢复。正式 0T 及实机验收仍待达成。[实施计划](phase-five-plan.md) · [实验记录](phase-five-experiments.md) · [命令用法](../../development.md)
+当前求解器从通用配置搜索正式玩家选择，由新 Runtime 独立复验后导出 Schema 4 与实机操作轴。高预算任务走 CLI，浏览器 Worker 用于交互搜索。规范配装、报告、Replay 和恢复前缀保存在本地。初次实验的 1T 路线位于 `dist/phase5-benchmark-fixed/rollout`，历史候选位于 `hybrid` 与 `resumed`，对应检查点仅供匹配规则身份的构建恢复。Phase 5.1 的 0T 及实机验收已完成。[实施计划](phase-five-plan.md) · [初始实验](phase-five-experiments.md) · [最终验收](phase-five-one.md) · [命令用法](../../development.md)
 
 ## Phase 4
 

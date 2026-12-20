@@ -56,7 +56,7 @@ Phase 4R 已完成，维护者已通过最终使用及视觉验收。Phase 4 标
 
 ## Phase 5 · 有限预算求解
 
-Phase 4 已通过验收。Phase 5 求解功能已交付，真实配装盲测已验证 1T 胜利，0T 与实机验收仍待达成。[实施计划](phase-five-plan.md) · [真实盲测和性能实验](phase-five-experiments.md)
+Phase 5 求解功能及 Phase 5.1 战斗语义修复已交付。2026-12-20 维护者在游戏内复现独立求解流程并取得 0T，验收通过。[实施计划](phase-five-plan.md) · [初始盲测和性能实验](phase-five-experiments.md) · [Phase 5.1 最终验收](phase-five-one.md)
 
 |任务|依赖|改动与退出条件|
 |---|---|---|

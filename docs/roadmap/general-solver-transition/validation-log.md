@@ -213,3 +213,8 @@ Inspector 定向复跑 9/9，80.92 秒。随后沙箱内全量为 811/812，297.
 - Lint、TypeScript、Svelte、依赖图、资源和锁表数据检查通过。生产构建通过，Chromium smoke 7/7，另有实际求解 Replay 在干净会话导入、跳转胜利及操作轴比对 1/1。Vite 保留包体提示，Worker 约 1.34 MB，开始搜索时加载。
 - 新 CLI 严格重建旧规则盲测 Replay，以及新规则最佳路线与黄泉队对照胜利。单节点预算、检查点恢复和 Windows 控制台取消通过。超时停滞保留了原始文件，恢复实验按墙钟正常退出。
 - 真实配装性能、搜索资源、独立复验及可恢复候选见 [Phase 5 实验记录](phase-five-experiments.md)。
+
+## Phase 5.1 验证与实机验收
+
+- 战斗规则为 `endgame-node-3/stable-av-1/portable-1`。完整本地 CI 对应命令通过，Vitest 90 文件、847 项，Chromium smoke 7 项、追加浏览器回归 4 项；独立 CLI 和浏览器均复验实际 0T Replay。[检查与实验明细](phase-five-one.md)
+- 2026-12-20 维护者确认已在游戏内复现交付流程并取得 0T，流程总体正确。实机伤害因 RNG 等因素存在差异，本次工作验收通过，Phase 5 的实机验收目标闭合。

@@ -6,7 +6,9 @@
 
 ## 审阅入口
 
-**Phase 4 已通过维护者最终验收并完成。** Phase 5 暂停，等待另行授权。修复过程与交付证据见 [Phase 4R 最终验收](phase-four-remediation.md#4r4-正式用户流程)。历史阶段保留 [Phase 1](phase-one.md)、[Phase 2](phase-two.md)、[Phase 3](phase-three.md) 和 [Phase 4 原交付](phase-four.md)。当前行为以版本化实现和 [验证记录](validation-log.md) 为准。首次阅读建议从 [22 项发现](audits/findings.tsv)、[总体设计](design/target-architecture.md)、[接口草案](design/interfaces.md) 和 [裁定清单](maintainer-questions.md) 开始。
+Phase 5.1 已完成「漆黑残响」第二节点的战斗语义修复和独立求解，2026-12-20 维护者已实机复现 0T 并验收通过，Phase 5 的实机验收目标闭合。当前入口见 [Phase 5.1 验收及实验](phase-five-one.md) 和 [战斗语义报告](../../investigations/phase-five-one-battle-semantics.md)。
+
+Phase 4 的维护者验收见 [Phase 4R 最终验收](phase-four-remediation.md#4r4-正式用户流程)，Phase 5 的求解器与初始结果见 [Phase 5 实验](phase-five-experiments.md)。历史阶段保留 [Phase 1](phase-one.md)、[Phase 2](phase-two.md)、[Phase 3](phase-three.md) 和 [Phase 4 原交付](phase-four.md)。当前行为以版本化实现和 [验证记录](validation-log.md) 为准。首次阅读可从 [22 项发现](audits/findings.tsv)、[总体设计](design/target-architecture.md)、[接口草案](design/interfaces.md) 和 [裁定清单](maintainer-questions.md) 开始。
 
 |领域|报告与结构化依据|目标设计|
 |---|---|---|

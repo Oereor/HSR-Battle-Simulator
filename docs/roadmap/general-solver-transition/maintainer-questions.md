@@ -30,4 +30,4 @@
 
 ## Phase 5 验收
 
-维护者已确认盲测配装为本地 `static/acheron-team-config.json`。最终实机验收按独立验证通过的 0T 操作轴进行；模拟结果、分波耗时、随机性调查及本地文件见 [实验记录](phase-five-experiments.md)。
+维护者已确认盲测配装为本地 `static/acheron-team-config.json`。2026-12-20 维护者在游戏内复现 Phase 5.1 交付的流程并取得 0T，确认流程总体正确，验收通过。实机伤害因 RNG 等因素存在差异。模拟结果、分波耗时、随机性调查及本地文件见 [最终验收](phase-five-one.md) 和 [初始实验](phase-five-experiments.md)。
