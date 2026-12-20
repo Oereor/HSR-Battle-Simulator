@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { completeBreakSession } from '../tests/fixtures/break-moc-session.js';
+import { completeAcceptanceSession } from '../tests/fixtures/complete-acceptance-session.js';
 import { reachBlackEchoPhase } from '../tests/fixtures/black-echo-phase.js';
 import { formationOccupants } from '../src/battle/formation.js';
 import { actualAttackTargets, PlaybackProjection, type PlaybackNode } from '../src/battle/playback.js';
@@ -63,7 +63,7 @@ test('battlefield shows live input, target preview and explicit read-only histor
 
 test('battlefield replay shows observed targets, ordered bounce hits, summons and victory', async ({ page }) => {
   page.on('pageerror', error => { throw error; });
-  const session = completeBreakSession();
+  const session = completeAcceptanceSession('break-moc');
   const replay = exportPortableReplay(session);
   expect(replay.goal).toMatchObject({ status: 'won', wavesCleared: 2 });
   const projection = new PlaybackProjection(0);

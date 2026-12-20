@@ -5,12 +5,12 @@ import { createScenarioDefinition } from '../../src/battle/scene.js';
 import functional from './functional-inputs.json' with { type: 'json' };
 
 /** Replay the maintained route against the generic session using legal choice order. */
-export function completeBreakSession(): BattleSession {
-  const result = assemble(acceptancePreset('break-moc').configuration);
+export function completeAcceptanceSession(scenario: 'break-moc' | 'acheron-moc'): BattleSession {
+  const result = assemble(acceptancePreset(scenario).configuration);
   if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
   const session = result.value;
-  const reference = new BattleRuntime(createScenarioDefinition('break-moc'));
-  for (const input of functional['break-moc']) {
+  const reference = new BattleRuntime(createScenarioDefinition(scenario));
+  for (const input of functional[scenario]) {
     if (Array.isArray(input) && input[2] === 'immediate') {
       reference.queueUltimate(input[0]!, input[1]!);
       session.runtime.queueUltimate(input[0]!, input[1]!);

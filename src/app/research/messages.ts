@@ -46,6 +46,7 @@ export const messages = {
   battle: '战斗', missingCheckpoint: '此行动尚未生成历史检查点', invalidReading: '请选择可核对的单位或伤害节点，并填写非负游戏读数',
   invalidTolerance: '显示容差必须是非负数', missingAnchor: '对应检查点或轨迹节点不可用', damageNode: '伤害节点',
   json: '回放 JSON', generate: '生成回放', load: '读取回放', generated: '已生成回放与独立观察记录',
+  download: '下载 Replay', downloaded: '已导出可重新导入的回放文件',
   restored: '已还原回放检查点', invalidJson: '请选择一个回放 JSON 对象', missing: '回放或观察记录缺失',
   invalidObservation: '游戏观察记录有无效字段', exchangeHint: '可直接粘贴回放，或导入附带观测记录的 JSON。读取成功后将替换当前战斗。',
 } as const;

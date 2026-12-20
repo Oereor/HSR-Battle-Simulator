@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { assemble, exportPortableReplay, restorePortableReplay, restorePortableReplayAsync, parsePortableReplay,
   portableReplayLimits, acceptancePreset, type BattleSession, type PortableReplay } from '../../src/index.js';
 import skills from '../../src/battle/data/player-skills.json' with { type: 'json' };
-import { completeBreakSession } from '../fixtures/break-moc-session.js';
+import { completeAcceptanceSession } from '../fixtures/complete-acceptance-session.js';
 
 function create(stage = 30127122): BattleSession {
   const form = skills.forms['1306/1'];
@@ -58,7 +58,7 @@ describe('portable seeded Replay 4', () => {
   }, 30_000);
 
   it('reconstructs a complete modern two-wave victory in a fresh process', () => {
-    const session = completeBreakSession();
+    const session = completeAcceptanceSession('break-moc');
     const pack = exportPortableReplay(session);
     expect(pack.goal).toMatchObject({ status: 'won', wavesCleared: 2 });
     const child = spawnSync(process.execPath, ['--input-type=module', '--eval', `

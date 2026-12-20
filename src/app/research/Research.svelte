@@ -95,6 +95,24 @@
     });
   }
 
+  function download() {
+    attempt(() => {
+      const replay = model.exportReplay();
+      if (replay.schema !== 4) return;
+      const file = new Blob([JSON.stringify(replay, null, 2) + '\n'], { type: 'application/json' });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'hsr-battle-replay.json';
+      try {
+        link.click();
+        status = { epoch: model.epoch, text: m.downloaded };
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 0);
+      }
+    });
+  }
+
   async function load(text: string) {
     model.error = '';
     status = undefined;
@@ -201,6 +219,7 @@
         <p>{m.exchangeHint}</p>
         <label>{m.json}<textarea aria-label={m.json} bind:this={area} bind:value={json} spellcheck="false" rows="8"></textarea></label>
         <div class="research-controls">
+          {#if model.genericSession}<button disabled={model.loading} onclick={download}>{m.download}</button>{/if}
           <button onclick={generate}>{m.generate}</button>
           <button disabled={model.loading} onclick={() => load(area.value)}>{m.load}</button>
           <span role="status">{status?.epoch === model.epoch ? status.text : ''}</span>
