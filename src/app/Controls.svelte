@@ -11,6 +11,9 @@
   const input = $derived(live.window);
   const actor = $derived(live.entities.find(e => e.definition.id === input?.actor));
   const steering = $derived(input?.aiOptions);
+  const cast = $derived(model.currentNode?.skill);
+  const castTargets = $derived(cast?.target ? [cast.target] : cast?.automatic ?? []);
+  const identify = (id: string) => [model.name(id), model.marker(id)].filter(Boolean).join(' · ');
   const label = $derived(model.view === 'replay' ? p.readonly : model.view === 'history' ? '历史回看'
     : model.view === 'settlement' ? p.between : t('live'));
 </script>
@@ -23,6 +26,12 @@
     </span>
     <strong>{live.points} / {live.pointLimit}</strong>
   </div>
+  {#if cast}
+    <p class="cast-summary" data-skill-cast aria-label="当前技能目标">
+      <strong>{identify(cast.actor)} · {cast.name} → {castTargets.length ? castTargets.map(identify).join('、') : '无主目标'}</strong>
+      {#if cast.recipients.length}<small>效果对象 · {cast.recipients.map(identify).join('、')}</small>{/if}
+    </p>
+  {/if}
   {#if model.view === 'replay' && live.status !== 'running' && live.status !== 'waiting'}
     <div class="battle-input"><h3>{states[live.status]}</h3></div>
   {:else if model.view === 'settlement'}
@@ -92,6 +101,8 @@
 </section>
 
 <style>
+  .cast-summary { display:grid; gap:.12rem; margin:.2rem 0; overflow-wrap:anywhere; color:#c8edf1; }
+  .cast-summary small { color:var(--muted); }
   .settlement-input { display:grid; place-items:center; gap:.3rem; padding:.45rem 0; text-align:center; }
   .settlement-input small { color:var(--muted); letter-spacing:.03em; }
 </style>

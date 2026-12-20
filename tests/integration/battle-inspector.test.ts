@@ -96,6 +96,30 @@ it('uses runtime windows and keeps game observations separate from replay inputs
   expect(host.querySelector('.battle-evidence')?.textContent).toContain('首次记录差异');
 });
 
+it('shows the chosen target of a non-damaging ally skill only after it is cast', () => {
+  const host = document.createElement('div');
+  const recipient = { ...actor('recipient','ally'), name: '辅助对象', slot: 2, profile: 'enemy' };
+  mountBattleInspector(host, {
+    ...definition, entities: [...definition.entities, recipient],
+    profiles: [{
+      id: 'ally', skills: [{
+        id: 'heal-ally', name: '测试治疗', category: 'skill',
+        targets: () => [{ id: 'recipient', label: '辅助对象' }],
+        plan: (_view, caster, target) => target ? [{ kind: 'heal', source: caster, target, amount: 10 }] : [],
+      }],
+    }, definition.profiles[1]!],
+  });
+  click(host, '推进到输入');
+  click(host, '测试治疗');
+  expect(host.querySelector('[data-entity="recipient"][data-target-preview]')).not.toBeNull();
+  expect(host.querySelector('[data-skill-cast]')).toBeNull();
+
+  click(host, '辅助对象');
+  expect(host.querySelector('[data-skill-cast]')?.textContent).toContain('测试队员 · 测试治疗 → 辅助对象');
+  expect(host.querySelector('[data-entity="recipient"][data-skill-target]')).not.toBeNull();
+  expect(host.querySelector('[data-entity="recipient"][data-hit-role]')).toBeNull();
+});
+
 it('shows per-target and total damage for each attack, truncating only after summing', () => {
   const host = document.createElement('div');
   const ally = actor('ally', 'ally');

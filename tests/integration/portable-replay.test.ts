@@ -7,6 +7,7 @@ import { assemble, exportPortableReplay, restorePortableReplay, restorePortableR
   portableReplayLimits, acceptancePreset, type BattleSession, type PortableReplay } from '../../src/index.js';
 import skills from '../../src/battle/data/player-skills.json' with { type: 'json' };
 import { completeAcceptanceSession } from '../fixtures/complete-acceptance-session.js';
+import { formatOperationAxis } from '../../src/battle/operation-axis.js';
 
 function create(stage = 30127122): BattleSession {
   const form = skills.forms['1306/1'];
@@ -132,7 +133,16 @@ describe('portable seeded Replay 4', () => {
         expect(previous.tick).toBe(latest.tick);
         expect(previous.window?.id).toBe(latest.window?.id);
       }
-      expect(exportPortableReplay(restorePortableReplay(pack))).toEqual(pack);
+      const restored = restorePortableReplay(pack);
+      expect(exportPortableReplay(restored)).toEqual(pack);
+      const axis = formatOperationAxis(session);
+      expect(formatOperationAxis(restored)).toBe(axis);
+      const intents = axis.split('\n').filter(line => line.includes('排入'));
+      expect(intents).toHaveLength(mode === 'same-window' ? 2 : 1);
+      if (mode === 'same-window') {
+        expect(intents.every(line => line.includes('行动结束窗口'))).toBe(true);
+        expect(intents[0]).not.toBe(intents[1]);
+      }
     }
   });
 

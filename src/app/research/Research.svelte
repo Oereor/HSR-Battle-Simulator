@@ -5,6 +5,7 @@
   import { observation, readExchange, sameReading, type Observation, type Metric } from './exchange.js';
   import { projectActionHistory } from '../../battle/presentation.js';
   import { parsePortableReplay } from '../../battle/portable-replay.js';
+  import { formatOperationAxis } from '../../battle/operation-axis.js';
   import { playbackText as p } from '../playback-messages.js';
   import History from './History.svelte';
   import Damage from './Damage.svelte';
@@ -14,6 +15,7 @@
   let checkpoint = $derived(model.checkpoint);
   let traceLimit = $derived(checkpoint && (model.genericSession || model.explicitCheckpoint) ? checkpoint.trace : model.revealedTrace);
   let snapshot = $derived(model.snapshot);
+  let axis = $state<{ session: number; text: string }>();
   // Runtime owns the mutable log. Clone it lazily only for mounted research views.
   let all = $derived.by(() => { void model.epoch; return model.battle.history(); });
   let scopedTrace = $derived(traceLimit === undefined ? all : all.filter(entry => entry.sequence <= traceLimit!));
@@ -220,10 +222,19 @@
         <label>{m.json}<textarea aria-label={m.json} bind:this={area} bind:value={json} spellcheck="false" rows="8"></textarea></label>
         <div class="research-controls">
           {#if model.genericSession}<button disabled={model.loading} onclick={download}>{m.download}</button>{/if}
+          {#if model.genericSession && (model.readOnly || model.live.status === 'victory' || model.live.status === 'defeat')}
+            <button disabled={model.loading} onclick={() => {
+              const session = model.genericSession;
+              if (session) axis = { session: model.session, text: formatOperationAxis(session) };
+            }}>查看操作轴</button>
+          {/if}
           <button onclick={generate}>{m.generate}</button>
           <button disabled={model.loading} onclick={() => load(area.value)}>{m.load}</button>
           <span role="status">{status?.epoch === model.epoch ? status.text : ''}</span>
         </div>
+        {#if axis?.session === model.session}
+          <label>操作轴<textarea readonly aria-label="操作轴" value={axis.text} rows="12"></textarea></label>
+        {/if}
       </section>
     {/if}
   </section>

@@ -2,6 +2,7 @@ import { actionDamageEntry, projectActionHistory } from './presentation.js';
 import type { BattleRuntime } from './runtime.js';
 import type { BattleCheckpointSummary } from './inspection.js';
 import type { ActionHistoryRow, AttackPresentation, BattleDamageTrace, BattleSnapshot, Element, Fact, TraceEntry } from './types.js';
+import { SkillObservations, type SkillObservation } from './skill-observation.js';
 
 export interface PlaybackDamage {
   readonly sequence: number;
@@ -25,6 +26,7 @@ export interface PlaybackNode {
   readonly checkpoint: BattleCheckpointSummary;
   readonly fromTrace: number;
   readonly label: string;
+  readonly skill?: SkillObservation;
   readonly actions: readonly ActionHistoryRow[];
   readonly damage: readonly PlaybackDamage[];
   readonly totals: Readonly<Record<'ally' | 'enemy' | 'unknown', number>>;
@@ -55,6 +57,7 @@ export class PlaybackProjection {
   private checkpointCount = 0;
   private entries: TraceEntry[] = [];
   private readonly rows: PlaybackNode[] = [];
+  private readonly skills = new SkillObservations();
 
   constructor(readonly session: number) {}
 
@@ -70,6 +73,7 @@ export class PlaybackProjection {
     this.checkpointCount += checkpoints.length;
     if (!checkpoints.length) return [];
     const snapshot = runtime.snapshot();
+    const entities = new Map(snapshot.entities.map(({ definition }) => [definition.id, definition]));
     for (const checkpoint of checkpoints) {
       while (position < this.entries.length && this.entries[position]!.sequence <= checkpoint.trace) segment.push(this.entries[position++]!);
       const entries = segment;
@@ -79,11 +83,12 @@ export class PlaybackProjection {
       if (!major && !observable) continue;
       const damage = projectPlaybackDamage(entries, snapshot);
       const actions = projectActionHistory(entries, new Map());
+      const skill = this.skills.collect(entries, checkpoint.action, entities);
       const totals = { ally: 0, enemy: 0, unknown: 0 };
       for (const hit of damage) totals[hit.side] += hit.amount;
       const row = { session: this.session, checkpoint, fromTrace: this.boundaryTrace,
         label: actions.find(action => action.id === checkpoint.action)?.label ?? entries.at(-2)?.label ?? checkpoint.boundary,
-        actions, damage, totals };
+        ...(skill ? { skill } : {}), actions, damage, totals };
       this.rows.push(row);
       added.push(row);
       this.boundaryTrace = checkpoint.trace;

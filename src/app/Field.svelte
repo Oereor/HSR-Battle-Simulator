@@ -18,6 +18,9 @@
   const enemyDepartures = $derived(offField.filter(([id]) => model.units.get(id)?.definition.team !== 'ally'));
   const allyDepartures = $derived(offField.filter(([id]) => model.units.get(id)?.definition.team === 'ally'));
   const totals = $derived(model.currentNode?.totals);
+  const cast = $derived(model.currentNode?.skill);
+  const castTargets = $derived(new Set(cast?.target ? [cast.target] : cast?.automatic));
+  const recipients = $derived(new Set(cast?.recipients));
   const scoreSides = $derived(totals ? Object.values(totals).filter(Boolean).length : 0);
   const outcome = $derived(model.snapshot.status === 'victory' || model.snapshot.status === 'defeat' ||
     model.snapshot.status === 'scenarioCompleted' ? states[model.snapshot.status] : undefined);
@@ -55,6 +58,8 @@
   {@const name = entityName(unit)}
   {@const identified = [name,model.marker(id)].filter(Boolean).join(' · ')}
   {@const target = model.targets.has(id)}
+  {@const skillTarget = castTargets.has(id)}
+  {@const effectRecipient = recipients.has(id)}
   {@const hits = byTarget.get(id) ?? []}
   {@const attackHits = actualAttackTargets(hits)}
   {@const primary = attackHits.some(hit => hit.presentation?.primary === id)}
@@ -64,10 +69,11 @@
   {@const effects = model.inspections(id).effects.filter(e => e.visible !== false)}
   {@const burning = effects.some(e => e.key === 'complete-combustion')}
   {@const windowId = model.live.window?.id}
-  <div class="combatant" data-entity={id} data-hit-role={role} data-target-preview={target || undefined} class:active={model.actor === id}
+  <div class="combatant" data-entity={id} data-hit-role={role} data-target-preview={target || undefined}
+    data-skill-target={skillTarget || undefined} data-effect-recipient={effectRecipient || undefined} class:active={model.actor === id}
     class:target class:hit={!!role} class:primary-hit={primary} class:focused-hit={focused} class:fallen={unit.lifecycle === 'dead'} class:servant={!enemy && !!def.summoner} class:burning>
     <button class="battle-unit" aria-label={target ? t('aim',{name:identified}) : t('inspect',{name:identified})}
-      aria-describedby={hits.length || target ? 'unit-feedback-' + id : undefined}
+      aria-describedby={hits.length || target || skillTarget || effectRecipient ? 'unit-feedback-' + id : undefined}
       onclick={() => target && windowId ? model.submit(windowId,id) : model.inspect(id)}>
       <span class="artwork">
         <Art src={model.portrait(unit,enemy)} fallback={model.portrait(unit)} alt=""/>
@@ -83,9 +89,12 @@
         {#if burning}<small>{t('burning')}</small>{/if}
       </span>
       <Resources {model} {unit}/>
-      {#if hits.length || target}
+      {#if hits.length || target || skillTarget || effectRecipient}
         <span class="unit-feedback" id={'unit-feedback-' + id}>
           {#if target}<small class="preview-label">{p.preview}</small>{/if}
+          {#if skillTarget}
+            <small class="skill-target-label">{cast?.chosen ? '所选目标' : '自动目标'}</small>
+          {:else if effectRecipient && !role}<small class="effect-recipient-label">效果对象</small>{/if}
           {#if role}<small class="hit-label">{p[role]}</small>{/if}
           {#if hits.length}{@render damageFigures(id,hits)}{/if}
         </span>
@@ -141,13 +150,16 @@
   .combatant.hit .battle-unit { border-color:#dabe7954; }
   .combatant.primary-hit .battle-unit { border-color:#f8d07f; box-shadow:inset 0 0 0 1px #f8d07f45; background:#dabe7912; }
   .combatant.focused-hit .battle-unit { outline:2px solid #f7e1a7; outline-offset:-2px; }
+  .combatant[data-skill-target]:not(.hit) .battle-unit { box-shadow:inset 0 0 0 2px #a6d6e1a0; }
   .unit-feedback, .damage-numbers { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.22rem .35rem; }
   .unit-feedback { align-self:center; max-width:100%; }
   .damage-numbers { font-size:clamp(.83rem,1.55vw,1.13rem); font-weight:800; font-variant-numeric:tabular-nums; }
   .damage-numbers > span { display:inline-flex; align-items:center; gap:.08rem; line-height:1.05; padding:.18rem .29rem; border-radius:.3rem; background:#0a1325df; }
   .damage-numbers small { color:inherit; font-size:.6em; }
-  .preview-label, .hit-label { padding:.1rem .31rem; font-size:.66rem; border-radius:.25rem; }
+  .preview-label, .hit-label, .skill-target-label, .effect-recipient-label { padding:.1rem .31rem; font-size:.66rem; border-radius:.25rem; }
   .preview-label { border:1px dashed #91c8ef; color:#b9e5ff; }
+  .skill-target-label { border:1px solid #9ccbd4; color:#c8edf1; }
+  .effect-recipient-label { color:#c8edf1; }
   .hit-label { border:1px solid #dabe797b; color:#f0d59a; background:#352d267d; }
   .primary-hit .hit-label { border-color:#f6d38a; color:#241c12; background:#f6d38a; font-weight:750; }
   .squad .unit-feedback { grid-column:1/-1; }
