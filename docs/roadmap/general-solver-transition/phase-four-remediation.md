@@ -11,7 +11,7 @@ Phase 4 基线为 `5bcebfedd`，维护者使用和视觉验收未通过。通用
 - 浏览器回归通过正式配置入口导入、选关和开战，检查图片实际加载，验证连续技能与目标选择和主动历史回看。保存状态显示最新草稿写入是否已完成。
 - 本地验证通过 16 项控制器与资源测试、类型检查、Lint、生产构建及 4 项 Chromium 测试。浏览器中的裸装导入队用于验证导入与回放，流萤四人预设用于验证连续技能、选敌和自动结算。通关验收仍留给 4R.4。
 
-## 4R.2 配置界面 · 等待维护者审阅
+## 4R.2 配置界面 · 维护者已通过
 
 界面版本为 `f3281505d2a1eb688ac84765d19553d720d55d0b`。接入 shadcn-svelte 按钮、卡片、弹窗和复选框。配置界面使用范围受限的深色主题，Tailwind 未启用全局 Preflight。
 
@@ -27,11 +27,27 @@ Phase 4 基线为 `5bcebfedd`，维护者使用和视觉验收未通过。通用
 - [四人秘技、顺序与目标](visuals/phase-4r2/06-techniques.png)
 - [390 像素窄屏编队](visuals/phase-4r2/07-narrow-team.png)
 
-维护者确认 4R.2 设计后进入战场整合。
+维护者已通过配置界面验收，并授权进入 4R.3 战场整合。
 
-## 后续检查点
+## 4R.3 战场整合 · 等待维护者审阅
 
-- 4R.3 对照 `a5fe23faa681b438e22a6ec8520a8e55512ba89a` 战场，将目标、伤害及观察控制融入战斗并保留研究工具。提供运行截图、结论及 commit 后等待维护者视觉审阅。
-- 4R.4 用正式浏览器入口从导入编队打到胜利，导出 Replay 并在新会话播放。候选为已有两波通关证据的流萤队与节点 `30127121`。执行 CI 流程并记录遗留问题。
+界面版本为 `6c9c0f80a7fbadfad6ef5af53d7e41d2843a5a39`。已实际构建并查看 Phase 3 提交 `a5fe23faa681b438e22a6ec8520a8e55512ba89a`，保留其左侧行动序列、中央敌方舞台、底部队伍和右下操作区。
+
+- 待选目标使用蓝色虚线，实际命中采用金色标记。主目标使用更清晰的边框与标签，无主目标的群攻只标记实际受击对象。弹射按记录顺序显示，可逐次查看。
+- 伤害显示在受击单位旁，按实际属性着色，同属性多段在场上聚合。真伤为白字并标记【真伤】。右上角按来源分列当前节点总额，无伤害时隐藏。明细保留理论值、计入统计值、实际 HP 损失和伤害分析入口。
+- 实时战斗在右下推进结算或提交合法选择。主动历史回看显示返回实时入口。独立 Replay 提供播放、暂停、倍速、进度和跳转。战场、行动序列、资源、Inspector 及伤害沿同一观察位置，结算未展示的检查点不会提前出现。
+
+20 项 Chromium 用例通过，覆盖通用配置与战斗、历史场景、长回放重建和取消。已对照引擎记录核对单攻、扩散、无主目标群攻、弹射命中顺序、35 段聚合、真伤、自动追击、召唤物图片、共享 HP 的首领换阶段、击杀后离场伤害及胜利。815 项自动化测试、类型检查、Lint、架构检查和生产构建通过。Vite 构建仍有包体积提示。
+
+已查看并保存以下 20 张实际运行截图。流程用例采用实时界面，稀有节点用正式 Replay 导入和历史界面复现。
+
+- Phase 3 对照 [初始战场](visuals/phase-4r3/00-phase-three-initial.png)、[技能选择](visuals/phase-4r3/00-phase-three-skill.png)
+- 实时界面 [初始战场](visuals/phase-4r3/01-live-initial.png)、[自动结算](visuals/phase-4r3/02-automatic-action.png)、[技能选择](visuals/phase-4r3/03-live-skill.png)、[待选目标](visuals/phase-4r3/04-pending-target.png)、[Inspector](visuals/phase-4r3/05-live-inspector.png)、[主动回看](visuals/phase-4r3/06-explicit-history.png)、[390 像素窄屏](visuals/phase-4r3/07-narrow-target.png)
+- 目标与伤害 [单攻](visuals/phase-4r3/08-replay-single-target.png)、[扩散](visuals/phase-4r3/09-replay-blast.png)、[无主目标群攻](visuals/phase-4r3/10-replay-aoe.png)、[弹射和逐次命中](visuals/phase-4r3/11-replay-bounce-details.png)、[35 段伤害](visuals/phase-4r3/12-replay-many-hits.png)、[自动追击](visuals/phase-4r3/17-replay-follow-up.png)、[真伤](visuals/phase-4r3/18-replay-true-damage.png)
+- 状态与回放 [敌方召唤物](visuals/phase-4r3/13-replay-summon.png)、[首领第二阶段与忆灵](visuals/phase-4r3/14-replay-boss-phase.png)、[敌方击杀](visuals/phase-4r3/15-replay-enemy-defeated.png)、[Replay 终局](visuals/phase-4r3/16-replay-victory.png)
+
+## 4R.4 正式用户流程与最终验收
+
+4R.3 经维护者视觉审阅后，使用正式浏览器入口从本地导入编队打到胜利，导出 Replay 并在新会话播放。候选为已有两波通关证据的流萤队与节点 `30127121`。执行 CI 流程并记录遗留问题。
 
 Phase 4 仍待维护者真实使用及视觉验收。提交只保留在本地。Phase 5 暂停。
