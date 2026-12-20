@@ -38,7 +38,7 @@
       </svg>
       <div>
         {#if configure}
-          <h1>{model.definition.scenarioKey && battleScenarios.find(s => s.id === model.scenario)?.label}</h1>
+          <h1>{(model.definition.scenarioKey && battleScenarios.find(s => s.id === model.scenario)?.label) || t('battle')}</h1>
         {:else if model.registry}
           <select aria-label={t('scene')} value={model.scenario} onchange={e => {
             model.restart(e.currentTarget.value);
@@ -47,7 +47,7 @@
             {#each model.registry.scenarios as scene (scene.id)}<option value={scene.id}>{scene.label}</option>{/each}
           </select>
         {:else}<h1>{t('battle')}</h1>{/if}
-        <small class="battle-location">{model.location ?? battleScenarios.find(s => s.id === model.scenario)?.location ?? t('battle')}</small>
+        <small class="battle-location">{model.genericSession ? [model.genericSession.stage.mode, model.genericSession.stage.season, model.genericSession.stage.floor, model.genericSession.stage.node, model.genericSession.stage.stageId].join(' · ') : model.location ?? battleScenarios.find(s => s.id === model.scenario)?.location ?? t('battle')}</small>
       </div>
     </div>
     <div class="counters">
