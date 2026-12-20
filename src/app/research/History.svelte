@@ -19,7 +19,7 @@
   let order = $derived(model.snapshot.actionOrder);
   let checkpoints = $derived.by(() => { void model.epoch; return model.battle.inspectionCheckpoints().toReversed(); });
   const kinds = Object.keys(actionNames) as ActionKind[];
-  let actorIds = $derived([...new Set([...model.live.entities.map(e => e.definition.id),
+  let actorIds = $derived([...new Set([...model.snapshot.entities.map(e => e.definition.id),
     ...actions.flatMap(a => a.context.actor ? [a.context.actor] : [])])]);
   let actor = $derived(actorIds.includes(filters.actor) ? filters.actor : '');
   let visible = $derived(actions.filter(a => filters.kinds.includes(a.kind) && (!actor || a.context.actor === actor)
@@ -164,7 +164,7 @@
       {/if}
       <details><summary>{m.order}</summary><pre>{JSON.stringify(order, null, 2)}</pre></details>
       <details><summary>{m.frames}</summary><pre>{JSON.stringify(model.snapshot.frames, null, 2)}</pre></details>
-      {#if checkpoint}<details><summary>{m.liveFrames}</summary><pre>{JSON.stringify(model.live.frames, null, 2)}</pre></details>{/if}
+      {#if checkpoint && !model.genericSession}<details><summary>{m.liveFrames}</summary><pre>{JSON.stringify(model.live.frames, null, 2)}</pre></details>{/if}
     </details>
     {#if decisions.length}
       <h3 class="choices">{m.decisions}</h3>

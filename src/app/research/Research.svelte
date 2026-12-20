@@ -3,6 +3,9 @@
   import { actionNames, checkpointNames, formatAV, waveLabel } from '../messages.js';
   import { messages as m, metrics, eventNames } from './messages.js';
   import { observation, readExchange, sameReading, type Observation, type Metric } from './exchange.js';
+  import { projectActionHistory } from '../../battle/presentation.js';
+  import { parsePortableReplay } from '../../battle/portable-replay.js';
+  import { playbackText as p } from '../playback-messages.js';
   import History from './History.svelte';
   import Damage from './Damage.svelte';
   import Trace from './Trace.svelte';
@@ -11,14 +14,14 @@
   let checkpoint = $derived(model.checkpoint);
   let snapshot = $derived(model.snapshot);
   // Runtime owns the mutable log. Clone it lazily only for mounted research views.
-  let actions = $derived.by(() => { void model.epoch; return model.battle.actionHistory(); });
+  let actions = $derived.by(() => { void model.epoch; return model.checkpoint && (model.genericSession || model.explicitCheckpoint) ? projectActionHistory(model.battle.history().filter(e => e.sequence <= model.checkpoint!.trace), new Map([[model.checkpoint.action, model.checkpoint.id]])) : model.battle.actionHistory(); });
   let all = $derived.by(() => { void model.epoch; return model.battle.history(); });
   let row = $derived(model.actionId ? actions.find(a => a.id === model.actionId) : undefined);
   let history = $derived.by(() => {
     if (!row && !checkpoint) return all;
     const ids = row ? new Set(row.trace) : undefined;
     return all.filter(entry => (!ids || ids.has(entry.sequence)) &&
-      (!model.explicitCheckpoint || !checkpoint || entry.sequence <= checkpoint.trace));
+      (!(model.genericSession || model.explicitCheckpoint) || !checkpoint || entry.sequence <= checkpoint.trace));
   });
 
   let scope = $derived(JSON.stringify([model.session, model.actionId, checkpoint?.id, model.explicitCheckpoint]));
@@ -79,19 +82,28 @@
 
   function generate() {
     attempt(() => {
-      json = JSON.stringify({ battle: model.battle.exportReplay(), observations: model.observations }, null, 2);
+      json = JSON.stringify({ battle: model.exportReplay(), observations: model.observations }, null, 2);
       area.value = json;
       area.select();
       status = { epoch: model.epoch, text: m.generated };
     });
   }
 
-  function load(text: string) {
-    attempt(() => {
+  async function load(text: string) {
+    model.error = '';
+    status = undefined;
+    try {
+      const raw = JSON.parse(text);
+      if ((raw.battle ?? raw).schema === 4) {
+        await model.loadPortable(parsePortableReplay(JSON.stringify(raw.battle ?? raw)));
+        status = { epoch: model.epoch, text: m.restored };
+        return;
+      }
       const transfer = readExchange(text);
-      model.importReplay(transfer.replay, transfer.observations);
+      if (transfer.replay.end <= 128) model.importReplay(transfer.replay, transfer.observations);
+      else await model.importReplayAsync(transfer.replay, transfer.observations);
       status = { epoch: model.epoch, text: m.restored };
-    });
+    } catch (error) { model.error = error instanceof Error ? error.message : String(error); }
   }
 </script>
 
@@ -180,11 +192,12 @@
       </section>
     {:else if model.tab === 'replay'}
       <section class="battle-exchange">
+        {#if model.loading}<p role="status">{p.importing} {Math.floor(model.loadProgress * 100)}%</p><button onclick={() => model.cancelImport()}>{p.cancel}</button>{/if}
         <p>{m.exchangeHint}</p>
         <label>{m.json}<textarea aria-label={m.json} bind:this={area} bind:value={json} spellcheck="false" rows="8"></textarea></label>
         <div class="research-controls">
           <button onclick={generate}>{m.generate}</button>
-          <button onclick={() => load(area.value)}>{m.load}</button>
+          <button disabled={model.loading} onclick={() => load(area.value)}>{m.load}</button>
           <span role="status">{status?.epoch === model.epoch ? status.text : ''}</span>
         </div>
       </section>

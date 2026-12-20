@@ -5,7 +5,7 @@
   import { skillName, entityName } from './catalog.js';
   import Art from './Art.svelte';
   let { model }: { model: BattleController } = $props();
-  const live = $derived(model.live);
+  const live = $derived(model.snapshot);
   const input = $derived(live.window);
   const actor = $derived(live.entities.find(e => e.definition.id === input?.actor));
   const steering = $derived(input?.aiOptions);
@@ -30,14 +30,14 @@
           {@const unit = input.kind === 'target' && live.entities.find(e => e.definition.id === option.id)}
           {@const label = skill && actor ? skillName(actor, option.id, option.label) : unit ? entityName(unit) : option.label}
           {@const category = actor && skill && model.definition.profiles.find(p => p.id === actor.definition.profile)?.skills.find(s => s.id === option.id)?.category}
-          <button disabled={!!model.checkpoint} class:gold={input.kind === 'postAction'} data-option={option.id}
+          <button disabled={!model.canOperate} class:gold={input.kind === 'postAction'} data-option={option.id}
             onclick={() => model.submit(input.id, option.id)}>
             {#if skill && actor}<span class="skill-icon"><Art src={input.kind === 'enemy' ? portrait(actor) : skillIcon(actor,option.id)} alt="" kind="skill"/></span>
             {:else if unit}<span class="skill-icon"><Art src={portrait(unit)} alt=""/></span>{/if}
             <span>
               {#if steering}<small>{steering.includes(option.id) ? t('ai') : t('manual')}</small>
               {:else if category === 'basic' || category === 'skill'}<small>{t(category)}</small>
-              {:else if unit && model.liveMarkers.has(option.id)}<small>{model.liveMarkers.get(option.id)}</small>{/if}
+              {:else if unit && model.markers.has(option.id)}<small>{model.marker(option.id)}</small>{/if}
               <span>{label}</span>
             </span>
           </button>
@@ -47,7 +47,7 @@
     {#if model.ultimates.length}
       <div class="ultimates">
         {#each model.ultimates as option (option.actor + '/' + option.skill)}
-          <button disabled={!!model.checkpoint} data-ultimate={option.actor} onclick={() => model.queue(option,input?.id)}>
+          <button disabled={!model.canOperate} data-ultimate={option.actor} onclick={() => model.queue(option,input?.id)}>
             {input?.ultimate === 'interrupt' ? t('insert') : t('queued')} {option.label}
           </button>
         {/each}
@@ -58,12 +58,12 @@
     {/if}
   </div>
   <div class="advance">
-    <button title={t('next')} disabled={!!model.checkpoint || live.status !== 'running'} onclick={() => model.advance(true)}>▷ {t('step')}</button>
+    <button title={t('next')} disabled={!model.canOperate || live.status !== 'running'} onclick={() => model.advance(true)}>▷ {t('step')}</button>
     {#if !input}
       {#if live.status === 'running'}
-        <button disabled={!!model.checkpoint} class="gold" onclick={() => model.advance()}>{t('advance')} <span aria-hidden="true">▸▸</span></button>
+        <button disabled={!model.canOperate} class="gold" onclick={() => model.advance()}>{t('advance')} <span aria-hidden="true">▸▸</span></button>
       {:else}
-        <button disabled={!!model.checkpoint} class="gold" onclick={() => model.restart()}>{t('restart')}</button>
+        <button disabled={!model.canOperate} class="gold" onclick={() => model.restart()}>{t('restart')}</button>
       {/if}
     {:else}
       <label class="auto"><input type="checkbox" bind:checked={model.auto}/>{t('automatic')}</label>

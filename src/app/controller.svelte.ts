@@ -1,5 +1,8 @@
 /* Immutable per snapshot. The inspection memo is private to its projection, never a reactive input. */
 /* eslint-disable svelte/prefer-svelte-reactivity */
+import { assemble, type BattleSession } from '../battle/assemble.js';
+import { exportPortableReplay, restorePortableReplayAsync, type PortableReplay } from '../battle/portable-replay.js';
+import { PlaybackProjection, type PlaybackNode } from '../battle/playback.js';
 import { formationOccupants } from '../battle/formation.js';
 import { isLiving } from '../battle/lifecycle.js';
 import { definitionForReplay } from '../battle/scene.js';
@@ -43,6 +46,19 @@ function duplicateMarkers(entities: readonly EntityState[]) {
 }
 
 export class BattleController {
+  genericSession: BattleSession | undefined;
+  readOnly = $state(false);
+  loading = $state(false);
+  loadProgress = $state(0);
+  nodes = $state.raw<readonly PlaybackNode[]>([]);
+  cursor = $state(-1);
+  playing = $state(false);
+  speed = $state(1);
+  hitCursor = $state(-1);
+  private projection = new PlaybackProjection(0);
+  private timer?: ReturnType<typeof setTimeout>;
+  private importAbort?: AbortController;
+  private loadGeneration = 0;
   readonly registry?: BattleInspectorScenarios;
   definition: BattleDefinition;
   battle: BattleRuntime;
@@ -62,6 +78,87 @@ export class BattleController {
   error = $state('');
   scenario = $state('');
   snapshot = $derived(this.checkpoint?.snapshot ?? this.live);
+  currentNode = $derived(this.checkpoint ? this.nodes.find(node => node.checkpoint.id === this.checkpoint?.id) : undefined);
+  canOperate = $derived(!this.checkpoint && !this.playing && !this.readOnly && !this.loading);
+
+  static fromSession(session: BattleSession) {
+    const model = new BattleController(session.definition);
+    model.genericSession = session;
+    model.seed = session.configuration.seed ?? 1;
+    model.mode = 'seeded';
+    model.battle = session.runtime;
+    model.refresh();
+    return model;
+  }
+
+  exportReplay(): PortableReplay | BattleReplay {
+    return this.genericSession ? exportPortableReplay({ ...this.genericSession, runtime: this.battle }) : this.battle.exportReplay();
+  }
+
+  async loadPortable(replay: PortableReplay) {
+    this.importAbort?.abort();
+    const abort = new AbortController();
+    this.importAbort = abort;
+    const generation = ++this.loadGeneration;
+    this.loading = true;
+    this.loadProgress = 0;
+    try {
+      const candidate = await restorePortableReplayAsync(replay, { signal: abort.signal,
+        onProgress: (tick, end) => { if (generation === this.loadGeneration) this.loadProgress = end ? tick / end : 1; } });
+      if (generation !== this.loadGeneration || abort.signal.aborted) return;
+      this.replace(candidate.definition, candidate.runtime, []);
+      this.genericSession = candidate;
+      this.seed = candidate.configuration.seed ?? 1;
+      this.mode = 'seeded';
+      this.readOnly = true;
+      if (this.nodes.length) this.observe(0);
+    } finally { if (generation === this.loadGeneration) this.loading = false; }
+  }
+
+  cancelImport() { this.importAbort?.abort(); }
+
+  observe(index: number) {
+    this.pause();
+    this.hitCursor = -1;
+    if (index < 0 || index >= this.nodes.length) {
+      this.cursor = -1;
+      this.checkpoint = undefined;
+      this.actionId = undefined;
+    } else {
+      const node = this.nodes[index]!;
+      this.cursor = index;
+      this.checkpoint = this.battle.checkpoint(node.checkpoint.id);
+      this.actionId = node.checkpoint.action;
+    }
+    this.explicitCheckpoint = true;
+    this.reconcile();
+  }
+
+  nextObservation(delta = 1) {
+    const current = this.cursor < 0 ? this.nodes.length : this.cursor;
+    this.observe(current + delta);
+  }
+
+  pause() { this.playing = false; clearTimeout(this.timer); }
+
+  play() {
+    this.pause();
+    if (!this.nodes.length) return;
+    if (this.cursor < 0) this.observe(0);
+    this.playing = true;
+    const session = this.session;
+    const advance = () => {
+      if (!this.playing || session !== this.session) return;
+      if (this.cursor >= this.nodes.length - 1) { this.observe(-1); return; }
+      this.observe(this.cursor + 1);
+      this.playing = true;
+      this.timer = setTimeout(advance, 900 / this.speed);
+    };
+    this.timer = setTimeout(advance, 900 / this.speed);
+  }
+
+  dispose() { this.pause(); this.importAbort?.abort(); this.loadGeneration++; this.loading = false; }
+
   enemies = $derived(formationOccupants(this.snapshot.entities, 'enemy'));
   groups = $derived(party(this.snapshot.entities));
   units = $derived(new Map(this.snapshot.entities.map(e => [e.definition.id, e])));
@@ -76,8 +173,9 @@ export class BattleController {
       return cache.get(id)!;
     };
   });
-  ultimates = $derived.by(() => this.live.window?.ultimates ?? this.battle.ultimateOptions());
-  targets = $derived(this.checkpoint || this.live.window?.kind !== 'target'
+  ultimates = $derived.by(() => this.checkpoint ? this.snapshot.window?.ultimates ?? []
+    : this.live.window?.ultimates ?? this.battle.ultimateOptions());
+  targets = $derived(!this.canOperate || this.live.window?.kind !== 'target'
     ? new Set<string>() : new Set(this.live.window.options.map(o => o.id)));
   markers = $derived(duplicateMarkers(this.snapshot.entities));
   liveMarkers = $derived(duplicateMarkers(this.live.entities));
@@ -86,7 +184,8 @@ export class BattleController {
     return this.markers.get(id);
   }
 
-  actor = $derived(this.snapshot.actionOrder.current?.context.actor ?? this.snapshot.active);
+  actor = $derived(this.currentNode?.actions.find(row => row.id === this.currentNode?.checkpoint.action)?.context.actor
+    ?? this.snapshot.actionOrder.current?.context.actor ?? this.snapshot.active);
   location = $derived(this.registry?.scenarios.find(s => s.id === this.scenario)?.location);
 
   constructor(source: BattleDefinition | BattleInspectorScenarios, options: { mode: Mode; seed: number } = { mode: 'seeded', seed: 1 }) {
@@ -125,21 +224,34 @@ export class BattleController {
   }
 
   selectHistory(actionId?: string, checkpointId?: string) {
+    this.pause();
+    this.hitCursor = -1;
     const id = checkpointId ?? (actionId && this.battle.actionHistory().find(row => row.id === actionId)?.checkpoint);
     this.explicitCheckpoint = checkpointId !== undefined;
     this.checkpoint = id ? this.battle.checkpoint(id) : undefined;
     this.actionId = actionId ?? this.checkpoint?.action;
+    this.cursor = this.checkpoint ? this.nodes.findIndex(node => node.checkpoint.id === this.checkpoint?.id) : -1;
     this.reconcile();
   }
 
   private refresh() {
     this.live = this.battle.snapshot();
+    const previous = this.nodes.length;
+    this.projection.collect(this.battle);
+    this.nodes = [...this.projection.nodes()];
+    if (this.genericSession && this.nodes.length > previous && !this.checkpoint) this.observe(previous);
     this.epoch++;
     if (this.actionId && !this.checkpoint) this.selectHistory(this.actionId);
     this.reconcile();
   }
 
   private replace(definition: BattleDefinition, battle: BattleRuntime, observations: Observation[]) {
+    this.pause();
+    this.projection = new PlaybackProjection(this.session + 1);
+    this.nodes = [];
+    this.cursor = -1;
+    this.hitCursor = -1;
+    this.readOnly = false;
     this.battle = battle;
     this.definition = definition;
     this.scenario = definition.scenarioKey ?? this.key(definition.id);
@@ -154,29 +266,64 @@ export class BattleController {
   }
 
   restart(id = this.scenario) {
+    this.dispose();
+    this.loading = false;
     try {
       if (this.seed === undefined || !Number.isSafeInteger(this.seed) || this.seed < 0 || this.seed > 4294967295)
         throw new Error(t('invalidSeed'));
+      if (this.genericSession) {
+        const candidate = assemble({ ...this.genericSession.configuration, seed: this.seed });
+        if (!candidate.ok) throw new Error(candidate.diagnostics.map(item => item.reason).join(' / '));
+        this.genericSession = candidate.value;
+        this.replace(candidate.value.definition, candidate.value.runtime, []);
+        return;
+      }
       const definition = id === this.scenario ? this.definition : this.registry?.createDefinition(id) ?? this.definition;
       this.replace(definition, new BattleRuntime(definition, {mode: this.mode, seed: this.seed}), []);
     } catch (error) { this.error = String(error); }
   }
 
-  importReplay(replay: BattleReplay, observations: Observation[]) {
-    const definition = this.definition.scenarioKey && this.definition.scenarioKey !== 'wave-one'
+  private replayDefinition(replay: BattleReplay) {
+    const definition = this.definition.scenarioKey && this.definition.scenarioKey !== 'wave-one' || this.genericSession
       ? definitionForReplay(replay)
       : this.registry && replay.scenario !== this.definition.id
       ? this.registry.createDefinition(this.key(replay.scenario)) : this.definition;
     if (this.definition.scenarioKey !== 'wave-one' && definition.scenarioKey === 'wave-one')
       throw new Error('此回放属于独立首波研究场景');
+    return definition;
+  }
+
+  importReplay(replay: BattleReplay, observations: Observation[]) {
+    const definition = this.replayDefinition(replay);
     const battle = BattleRuntime.replay(definition, replay);
+    this.dispose();
+    this.genericSession = undefined;
     this.mode = replay.mode;
     this.seed = replay.seed;
     this.replace(definition, battle, observations);
   }
 
+  async importReplayAsync(replay: BattleReplay, observations: Observation[]) {
+    this.importAbort?.abort();
+    const abort = new AbortController();
+    this.importAbort = abort;
+    const generation = ++this.loadGeneration;
+    this.loading = true;
+    this.loadProgress = 0;
+    try {
+      const definition = this.replayDefinition(replay);
+      const battle = await BattleRuntime.replayAsync(definition, replay, { signal: abort.signal,
+        onProgress: (tick, end) => { if (generation === this.loadGeneration) this.loadProgress = end ? tick / end : 1; } });
+      if (generation !== this.loadGeneration || abort.signal.aborted) return;
+      this.genericSession = undefined;
+      this.mode = replay.mode;
+      this.seed = replay.seed;
+      this.replace(definition, battle, observations);
+    } finally { if (generation === this.loadGeneration) this.loading = false; }
+  }
+
   private execute(operation: () => void) {
-    if (this.checkpoint) return;
+    if (!this.canOperate) return;
     this.error = '';
     try { operation(); }
     catch (error) { this.error = error instanceof Error ? error.message : String(error); }

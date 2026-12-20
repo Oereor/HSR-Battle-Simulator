@@ -3,6 +3,8 @@
   import { tick } from 'svelte';
   import { tabs, type BattleController } from './controller.svelte.js';
   import { t, formatAV, waveLabel, states } from './messages.js';
+  import Playback from './Playback.svelte';
+  import NodeDamage from './NodeDamage.svelte';
   import Timeline from './Timeline.svelte';
   import Field from './Field.svelte';
   import Controls from './Controls.svelte';
@@ -86,6 +88,8 @@
       <button onclick={() => model.selectHistory()}>{t('backLive')} ↗</button>
     </div>
   {/if}
+  <Playback {model}/>
+  <NodeDamage {model}/>
   <div class="stage">
     <Timeline {model}/>
     <Field {model}/>
