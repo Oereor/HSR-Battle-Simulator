@@ -52,6 +52,8 @@ export { currentBattleIdentity, type BattleIdentity } from './battle/assemble.js
 export { exportPortableReplay, restorePortableReplay, restorePortableReplayAsync, parsePortableReplay,
   ReplayValidationError, portableReplayLimits } from './battle/portable-replay.js';
 export type { PortableReplay, RandomEvidence, ReplayRestoreOptions } from './battle/portable-replay.js';
+export { PlaybackProjection, projectPlaybackDamage, aggregatePlaybackDamage } from './battle/playback.js';
+export type { PlaybackNode, PlaybackDamage } from './battle/playback.js';
 export { acceptancePreset, assembleAcceptancePreset } from './battle/acceptance/presets.js';
 export { stageCatalog, type StageCatalog, type StageKey, type StageProfile,
   type StageSelection, type EnemyCatalogData, type StageOccurrence } from './battle/stage-catalog.js';
