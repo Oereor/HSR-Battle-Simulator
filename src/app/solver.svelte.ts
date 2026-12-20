@@ -5,6 +5,7 @@ import type { SolverRequest, SolverUpdate } from './solver-worker.js';
 export class SolverController {
   private worker: Worker | undefined;
   private cancellation: Int32Array<SharedArrayBuffer> | undefined;
+  private deadline: ReturnType<typeof setTimeout> | undefined;
   running = $state(false);
   cancelling = $state(false);
   status = $state<SolverResult['status']>();
@@ -14,6 +15,8 @@ export class SolverController {
 
   private finish(active: Worker) {
     if (this.worker !== active) return;
+    clearTimeout(this.deadline);
+    this.deadline = undefined;
     active.terminate();
     this.worker = undefined;
     this.cancellation = undefined;
@@ -64,6 +67,12 @@ export class SolverController {
         ...(this.cancellation ? { cancel: this.cancellation.buffer } : {}),
       };
       active.postMessage(request);
+      this.deadline = setTimeout(() => {
+        this.status = !this.best ? 'budget' : options.targetCycle === undefined || this.best.result.cycle <= options.targetCycle
+          ? 'solved' : 'ordinary-win';
+        this.diagnostic = '求解进程超过墙钟预算及复验宽限期';
+        this.finish(active);
+      }, (options.budget?.ms ?? 30_000) + 45_000);
     } catch (error) {
       this.dispose();
       this.status = 'execution-failed';
@@ -72,13 +81,19 @@ export class SolverController {
   }
 
   cancel() {
-    if (!this.worker) return;
+    const active = this.worker;
+    if (!active) return;
     if (this.cancellation) {
       Atomics.store(this.cancellation, 0, 1);
       this.cancelling = true;
+      clearTimeout(this.deadline);
+      this.deadline = setTimeout(() => {
+        this.finish(active);
+        this.status = 'cancelled';
+      }, 5_000);
       return;
     }
-    this.finish(this.worker);
+    this.finish(active);
     this.status = 'cancelled';
   }
 

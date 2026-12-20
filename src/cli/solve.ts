@@ -122,21 +122,50 @@ export async function runSolverCommand(args: readonly string[]) {
       waveActionValues: best.waveActionValues, endPosition: best.replay.end }));
   };
   const cancellation = new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT);
-  const cancel = () => { Atomics.store(new Int32Array(cancellation), 0, 1); };
+  const started = performance.now();
+  const requestedBudget = Number.isSafeInteger(options.budget?.ms) ? options.budget!.ms! : 30_000;
+  let cancelAt: number | undefined;
+  const cancel = () => {
+    cancelAt ??= performance.now();
+    Atomics.store(new Int32Array(cancellation), 0, 1);
+  };
   const payload: WorkerRequest = { configuration, options: { ...options, seedPrefixes: prefixes }, cancellation, stabilitySeeds };
   const runner = new Worker(new URL(import.meta.url), { workerData: payload });
+  let watchdog: ReturnType<typeof setInterval> | undefined;
+  let latest: SolverProgress | undefined;
+  let candidate: SolverResult | undefined;
   process.on('SIGINT', cancel);
   if (process.platform === 'win32') process.on('SIGBREAK', cancel);
   try {
     const final = await new Promise<Extract<WorkerMessage, { type: 'result' }>>((accept, reject) => {
       runner.once('error', reject);
       runner.once('exit', code => reject(new Error(`Solver worker exited before reporting a result (${code})`)));
+      watchdog = setInterval(() => {
+        const now = performance.now();
+        const cancelled = cancelAt !== undefined && now - cancelAt >= 5_000;
+        if (!cancelled && now - started < requestedBudget + 45_000) return;
+        const base = latest ?? {
+          nodes: 0, branches: 0, depth: 0, bestWave: 0, bestCycle: 0, pruned: 0,
+          unsupported: 0, frontier: prefixes.length, prefixBytes: 0, bestScore: 0,
+        };
+        const { heapUsed, rss } = process.memoryUsage();
+        accept({ type: 'result', result: {
+          status: cancelled ? 'cancelled' : candidate?.status ?? 'budget',
+          diagnostic: cancelled ? '求解进程在取消后未响应' : '求解进程超过墙钟预算及复验宽限期',
+          progress: { ...base, elapsedMs: now - started, phase: 'finished',
+            stopReason: cancelled ? 'cancelled-worker' : 'worker-timeout' },
+          prefixes, ...(candidate?.best ? { best: candidate.best } : {}),
+        }, stability: [], memory: { heapUsed, rss, maxRss: process.resourceUsage().maxRSS * 1024 } });
+      }, 250);
       runner.on('message', (message: WorkerMessage) => {
         try {
           switch (message.type) {
-            case 'progress': process.stderr.write(JSON.stringify(message) + '\n'); break;
+            case 'progress': latest = message.progress; process.stderr.write(JSON.stringify(message) + '\n'); break;
             case 'candidate':
-              if (message.result.best) saveVictory(message.result.best);
+              if (message.result.best) {
+                candidate = message.result;
+                saveVictory(message.result.best);
+              }
               break;
             case 'checkpoint': prefixes = message.prefixes; saveCheckpoint(); break;
             case 'result': accept(message); break;
@@ -162,6 +191,7 @@ export async function runSolverCommand(args: readonly string[]) {
     writeAtomic(report, json(summary));
     process.stdout.write(json(summary));
   } finally {
+    clearInterval(watchdog);
     process.off('SIGINT', cancel);
     if (process.platform === 'win32') process.off('SIGBREAK', cancel);
     await runner.terminate();
