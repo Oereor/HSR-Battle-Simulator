@@ -17,7 +17,11 @@
   let table: HTMLDivElement;
   let checkpoint = $derived(model.checkpoint);
   let order = $derived(model.snapshot.actionOrder);
-  let checkpoints = $derived.by(() => { void model.epoch; return model.battle.inspectionCheckpoints().toReversed(); });
+  let checkpoints = $derived.by(() => {
+    void model.epoch;
+    const limit = model.view === 'settlement' ? checkpoint?.trace : undefined;
+    return model.battle.inspectionCheckpoints().filter(point => limit === undefined || point.trace <= limit).toReversed();
+  });
   const kinds = Object.keys(actionNames) as ActionKind[];
   let actorIds = $derived([...new Set([...model.snapshot.entities.map(e => e.definition.id),
     ...actions.flatMap(a => a.context.actor ? [a.context.actor] : [])])]);

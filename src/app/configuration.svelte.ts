@@ -82,9 +82,14 @@ export class ConfigurationController {
   resume() { this.cancelImport(); this.configuring = false; }
   dispose() { this.importAbort?.abort(); this.importGeneration++; this.session?.dispose(); }
   private persist() {
+    const library = this.library;
     const state = $state.snapshot(this.library) as LibraryState;
-    this.saving = this.saving.catch(() => {}).then(() => saveLibrary(state)).then(() => { this.storage = m.stored; })
-      .catch(() => { this.storage = m.storageError; });
+    this.storage = m.saving;
+    this.saving = this.saving.then(() => saveLibrary(state)).then(() => {
+      if (this.library === library) this.storage = m.stored;
+    }).catch(() => {
+      if (this.library === library) this.storage = m.storageError;
+    });
   }
   update(patch: Partial<ConfigurationDraft>) {
     this.library = { ...this.library, draft: { ...this.draft, ...patch } };

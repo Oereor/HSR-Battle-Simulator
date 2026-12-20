@@ -4,7 +4,7 @@
   import type { EntityState } from '../battle/types.js';
   import { formatBattlePercent, formatBattleNumber } from '../battle/presentation.js';
   import { t, formatAV, effectNames, statNames, elementNames } from './messages.js';
-  import { portrait, elementIcon, effectIcon, pathIcon } from './art.js';
+  import { elementIcon, effectIcon, pathIcon } from './art.js';
   import { describeEffect, entityName } from './catalog.js';
   import Art from './Art.svelte';
   import Resources from './Resources.svelte';
@@ -47,9 +47,9 @@
     <button aria-label={t('close')} onclick={() => model.drawer = false}>×</button>
   </header>
   {#key def.id}
-    {#if model.checkpoint}<p class="warning" title={String(model.snapshot.av)}>{t('historical')} · AV {formatAV(model.snapshot.av)}</p>{/if}
+    {#if model.view === 'history'}<p class="warning" title={String(model.snapshot.av)}>{t('historical')} · AV {formatAV(model.snapshot.av)}</p>{/if}
     <div class="profile">
-      <div class="headshot"><Art src={portrait(unit)} alt=""/></div>
+      <div class="headshot"><Art src={model.portrait(unit)} alt=""/></div>
       <div>
         <h2>{entityName(unit)} <small>Lv.{def.level}</small>
           {#if def.element}<span class="element"><Art src={elementIcon(def.element)} alt={elementNames[def.element]}/></span>{/if}
@@ -73,7 +73,7 @@
         {#if group.rows.length}
           <h4>{group.label}</h4>
           {#each group.rows as effect (effect.id)}
-            {@const info = describeEffect(effect,model.snapshot,def.id)}
+            {@const info = describeEffect(effect,model.snapshot,def.id,occurrence => model.enemyMonster(occurrence))}
             {@const life = effect.lifetime}
             <details class="effect">
               <summary>

@@ -7,22 +7,25 @@
 </script>
 
 <section class="playback" aria-label={p.position}>
-  <button disabled={!model.nodes.length || model.cursor === 0} onclick={() => model.nextObservation(-1)}>◂ {p.previous}</button>
-  <button disabled={!model.nodes.length || model.cursor < 0} onclick={() => model.nextObservation()}>{p.next} ▸</button>
-  <button disabled={!model.nodes.length} onclick={() => model.playing ? model.pause() : model.play()}>{model.playing ? p.pause : p.play}</button>
+  <button disabled={model.previousObservationIndex < 0} onclick={() => model.nextObservation(-1)}>◂ {p.previous}</button>
+  {#if model.readOnly}
+    <button disabled={model.cursor >= model.nodes.length - 1} onclick={() => model.nextObservation()}>{p.next} ▸</button>
+    <button disabled={model.nodes.length < 2} onclick={() => model.playing ? model.pause() : model.play()}>{model.playing ? p.pause : p.play}</button>
+  {/if}
   <label>{p.position}
     <select aria-label={p.position} value={model.cursor} onchange={e => model.observe(Number(e.currentTarget.value))}>
-      <option value={-1}>{p.live}</option>
-      {#each model.nodes as node, index (node.checkpoint.id)}
+      {#if !model.readOnly}<option value={-1}>{p.livePosition}</option>{/if}
+      {#each model.availableObservations as node, index (node.checkpoint.id)}
         <option value={index}>{index + 1} · {node.label}</option>
       {/each}
     </select>
   </label>
-  <label>{p.speed}<select aria-label={p.speed} bind:value={model.speed}>
-    {#each [0.5, 1, 2, 4, 8] as speed (speed)}<option value={speed}>{speed}×</option>{/each}
-  </select></label>
-  <button onclick={() => model.observe(-1)}>{p.live}</button>
-  {#if model.readOnly}<strong>{p.readonly}</strong>{/if}
+  {#if model.readOnly}
+    <label>{p.speed}<select aria-label={p.speed} bind:value={model.speed}>
+      {#each [0.5, 1, 2, 4, 8] as speed (speed)}<option value={speed}>{speed}×</option>{/each}
+    </select></label>
+    <strong>{p.readonly}</strong><span>{model.cursor + 1} / {model.nodes.length}</span>
+  {/if}
   {#if model.loading}<span role="status">{p.importing} {Math.floor(model.loadProgress * 100)}%</span><button onclick={() => model.cancelImport()}>{p.cancel}</button>{/if}
 </section>
 

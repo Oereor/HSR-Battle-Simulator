@@ -2,7 +2,7 @@
   import type { BattleController } from './controller.svelte.js';
   import type { EntityState } from '../battle/types.js';
   import { t, elementNames } from './messages.js';
-  import { elementIcon, portrait, effectIcon, skillIcon } from './art.js';
+  import { elementIcon, effectIcon, skillIcon } from './art.js';
   import { describeEffect, entityName } from './catalog.js';
   import { actualAttackTargets, aggregatePlaybackDamage } from '../battle/playback.js';
   import { formatBattleNumber } from '../battle/presentation.js';
@@ -31,7 +31,7 @@
     <button class="battle-unit" aria-label={target ? t('aim',{name:identified}) : t('inspect',{name:identified})}
       onclick={() => target && windowId ? model.submit(windowId,id) : model.inspect(id)}>
       <span class="artwork">
-        <Art src={portrait(unit,enemy)} fallback={portrait(unit)} alt=""/>
+        <Art src={model.portrait(unit,enemy)} fallback={model.portrait(unit)} alt=""/>
         {#if target}<span class="reticle" aria-hidden="true"></span>{/if}
       </span>
       <span class="identity">
@@ -56,7 +56,7 @@
       {#if effects.length}
         <span class="icons">
           {#each effects.slice(0, 5) as effect (effect.id)}
-            {@const info = describeEffect(effect,model.snapshot,id)}
+            {@const info = describeEffect(effect,model.snapshot,id,occurrence => model.enemyMonster(occurrence))}
             <span class={effect.kind} title={info.name + ' · ' + info.description}>
               <Art src={effectIcon(info.iconPath, effect.values?.length === 1 ? effect.values[0]?.label : undefined)}
                 alt={info.name} kind={effect.kind}/>

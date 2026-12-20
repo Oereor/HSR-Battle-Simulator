@@ -11,6 +11,7 @@ import type { BattleReplay } from '../battle/runtime.js';
 import type { BattleCheckpoint, BattleDefinition, BattleSnapshot, EntityState, Mode, UltimateOption } from '../battle/types.js';
 import type { Observation } from './research/exchange.js';
 import { entityName } from './catalog.js';
+import { portrait } from './art.js';
 import { t } from './messages.js';
 
 export interface BattleInspectorScenarios {
@@ -46,12 +47,13 @@ function duplicateMarkers(entities: readonly EntityState[]) {
 }
 
 export class BattleController {
-  genericSession: BattleSession | undefined;
+  genericSession = $state.raw<BattleSession>();
   readOnly = $state(false);
   loading = $state(false);
   loadProgress = $state(0);
   nodes = $state.raw<readonly PlaybackNode[]>([]);
   cursor = $state(-1);
+  private settlementCursor = $state(-1);
   playing = $state(false);
   speed = $state(1);
   hitCursor = $state(-1);
@@ -63,7 +65,7 @@ export class BattleController {
   definition: BattleDefinition;
   battle: BattleRuntime;
   live: BattleSnapshot = $state.raw()!;
-  checkpoint = $state.raw<BattleCheckpoint>();
+  private historyCheckpoint = $state.raw<BattleCheckpoint>();
   actionId = $state<string>();
   explicitCheckpoint = $state(false);
   selectedId = $state<string>();
@@ -77,9 +79,20 @@ export class BattleController {
   drawer = $state(false);
   error = $state('');
   scenario = $state('');
+  view = $derived(this.readOnly ? 'replay' : this.historyCheckpoint || this.actionId ? 'history'
+    : this.settlementCursor >= 0 ? 'settlement' : 'live');
+  previousObservationIndex = $derived((this.view === 'settlement' ? this.settlementCursor
+    : this.cursor < 0 ? this.nodes.length : this.cursor) - 1);
+  availableObservations = $derived(this.settlementCursor < 0 ? this.nodes : this.nodes.slice(0, this.settlementCursor + 1));
+  checkpoint = $derived.by(() => {
+    const node = this.view === 'settlement' ? this.nodes[this.settlementCursor] : undefined;
+    return node ? this.battle.checkpoint(node.checkpoint.id) : this.historyCheckpoint;
+  });
   snapshot = $derived(this.checkpoint?.snapshot ?? this.live);
-  currentNode = $derived(this.checkpoint ? this.nodes.find(node => node.checkpoint.id === this.checkpoint?.id) : undefined);
-  canOperate = $derived(!this.checkpoint && !this.playing && !this.readOnly && !this.loading);
+  currentNode = $derived(this.view === 'settlement' ? this.nodes[this.settlementCursor]
+    : this.view === 'live' && this.genericSession ? this.nodes.at(-1)
+    : this.checkpoint ? this.nodes[this.cursor] : undefined);
+  canOperate = $derived(this.view === 'live' && !this.loading);
 
   static fromSession(session: BattleSession) {
     const model = new BattleController(session.definition);
@@ -120,14 +133,16 @@ export class BattleController {
   observe(index: number) {
     this.pause();
     this.hitCursor = -1;
-    if (index < 0 || index >= this.nodes.length) {
+    if (this.readOnly && this.nodes.length) index = Math.max(0, Math.min(index, this.nodes.length - 1));
+    if (index >= this.availableObservations.length) return;
+    if (index < 0) {
       this.cursor = -1;
-      this.checkpoint = undefined;
+      this.historyCheckpoint = undefined;
       this.actionId = undefined;
     } else {
       const node = this.nodes[index]!;
       this.cursor = index;
-      this.checkpoint = this.battle.checkpoint(node.checkpoint.id);
+      this.historyCheckpoint = this.battle.checkpoint(node.checkpoint.id);
       this.actionId = node.checkpoint.action;
     }
     this.explicitCheckpoint = true;
@@ -135,7 +150,8 @@ export class BattleController {
   }
 
   nextObservation(delta = 1) {
-    const current = this.cursor < 0 ? this.nodes.length : this.cursor;
+    const current = this.previousObservationIndex + 1;
+    if (current + delta < 0) return;
     this.observe(current + delta);
   }
 
@@ -143,14 +159,14 @@ export class BattleController {
 
   play() {
     this.pause();
-    if (!this.nodes.length) return;
-    if (this.cursor < 0) this.observe(0);
+    if (!this.readOnly || !this.nodes.length) return;
+    if (this.cursor < 0 || this.cursor >= this.nodes.length - 1) this.observe(0);
     this.playing = true;
     const session = this.session;
     const advance = () => {
       if (!this.playing || session !== this.session) return;
-      if (this.cursor >= this.nodes.length - 1) { this.observe(-1); return; }
       this.observe(this.cursor + 1);
+      if (this.cursor >= this.nodes.length - 1) return;
       this.playing = true;
       this.timer = setTimeout(advance, 900 / this.speed);
     };
@@ -184,7 +200,8 @@ export class BattleController {
     return this.markers.get(id);
   }
 
-  actor = $derived(this.currentNode?.actions.find(row => row.id === this.currentNode?.checkpoint.action)?.context.actor
+  actor = $derived((this.view === 'live' ? undefined
+    : this.currentNode?.actions.find(row => row.id === this.currentNode?.checkpoint.action)?.context.actor)
     ?? this.snapshot.actionOrder.current?.context.actor ?? this.snapshot.active);
   location = $derived(this.registry?.scenarios.find(s => s.id === this.scenario)?.location);
 
@@ -204,8 +221,19 @@ export class BattleController {
     return this.registry?.scenarios.find(row => (row.replayId ?? row.id) === id)?.id ?? id;
   }
 
+  private enemyMonsters = $derived(new Map(this.genericSession?.stage.occurrences
+    .map(occurrence => [occurrence.occurrenceId, occurrence.monsterId])));
+
+  enemyMonster(occurrence: string | undefined) {
+    return occurrence === undefined ? undefined : this.enemyMonsters.get(occurrence);
+  }
+
+  portrait(unit: EntityState, figure = false) {
+    return portrait(unit, figure, this.enemyMonster(unit.definition.enemyOccurrence));
+  }
+
   name(id: string) {
-    const unit = this.units.get(id) ?? this.live.entities.find(e => e.definition.id === id);
+    const unit = this.units.get(id) ?? (!this.checkpoint && this.live.entities.find(e => e.definition.id === id));
     return unit ? entityName(unit) : id;
   }
 
@@ -224,24 +252,27 @@ export class BattleController {
   }
 
   selectHistory(actionId?: string, checkpointId?: string) {
+    if (!actionId && !checkpointId && this.readOnly) return;
     this.pause();
     this.hitCursor = -1;
     const id = checkpointId ?? (actionId && this.battle.actionHistory().find(row => row.id === actionId)?.checkpoint);
     this.explicitCheckpoint = checkpointId !== undefined;
-    this.checkpoint = id ? this.battle.checkpoint(id) : undefined;
-    this.actionId = actionId ?? this.checkpoint?.action;
-    this.cursor = this.checkpoint ? this.nodes.findIndex(node => node.checkpoint.id === this.checkpoint?.id) : -1;
+    this.historyCheckpoint = id ? this.battle.checkpoint(id) : undefined;
+    this.actionId = actionId ?? this.historyCheckpoint?.action;
+    this.cursor = this.historyCheckpoint ? this.nodes.findIndex(node => node.checkpoint.id === this.historyCheckpoint?.id) : -1;
     this.reconcile();
   }
 
-  private refresh() {
+  private refresh(present = false) {
     this.live = this.battle.snapshot();
     const previous = this.nodes.length;
     this.projection.collect(this.battle);
     this.nodes = [...this.projection.nodes()];
-    if (this.genericSession && this.nodes.length > previous && !this.checkpoint) this.observe(previous);
+    if (present && this.genericSession && this.nodes.length - previous > 1) {
+      this.settlementCursor = previous;
+      this.hitCursor = -1;
+    } else if (this.nodes.length > previous) this.hitCursor = -1;
     this.epoch++;
-    if (this.actionId && !this.checkpoint) this.selectHistory(this.actionId);
     this.reconcile();
   }
 
@@ -250,6 +281,7 @@ export class BattleController {
     this.projection = new PlaybackProjection(this.session + 1);
     this.nodes = [];
     this.cursor = -1;
+    this.settlementCursor = -1;
     this.hitCursor = -1;
     this.readOnly = false;
     this.battle = battle;
@@ -258,7 +290,7 @@ export class BattleController {
     this.session++;
     if (definition.scenarioKey && !this.registry) this.tab = undefined;
     this.explicitCheckpoint = false;
-    this.selectedId = this.checkpoint = this.actionId = undefined;
+    this.selectedId = this.historyCheckpoint = this.actionId = undefined;
     this.observations = observations;
     this.drawer = false;
     this.error = '';
@@ -327,10 +359,18 @@ export class BattleController {
     this.error = '';
     try { operation(); }
     catch (error) { this.error = error instanceof Error ? error.message : String(error); }
-    this.refresh();
+    this.refresh(true);
   }
 
   advance(single = false) {
+    if (this.view === 'settlement' && !this.loading) {
+      const next = this.settlementCursor + 1;
+      // Present the last node together with the live window. No extra navigation step.
+      this.settlementCursor = next < this.nodes.length - 1 ? next : -1;
+      this.hitCursor = -1;
+      this.reconcile();
+      return;
+    }
     this.execute(() => single ? this.battle.step() : this.battle.advance());
   }
 

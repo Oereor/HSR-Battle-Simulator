@@ -1,5 +1,7 @@
 # Phase 4 交接
 
+维护者在 `5bcebfedd` 的实际使用与视觉验收未通过。当前工作和后续审阅入口见 [Phase 4R 修复](phase-four-remediation.md)。Phase 5 暂停。
+
 通用配置、Schema 4 Portable Replay、观察游标、攻击目标及节点伤害展示已实现。维护入口见 [Phase 4 交付](phase-four.md)，验证及性能见 [validation-log](validation-log.md#phase-4-本地验收)。基线为 `a5fe23f`，用 `git log --oneline a5fe23f..HEAD` 查看本地原子提交。未 push，未进入 Phase 5。
 
 维护者复核时重点关注第三方声明 `skipLibCheck` 兼容处理、未知攻击语义的展示降级、长 Replay 的单 tick 及最终同步投影成本和保留的大包体提示。Q2 原有异叠影实测待决项继续有效。角色库只在当前浏览器持久保存规范数据，Replay 只内嵌参战配置。

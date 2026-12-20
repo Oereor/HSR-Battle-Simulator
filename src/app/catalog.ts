@@ -8,6 +8,7 @@ import { effectMessages as m, partialDescriptions } from './catalogMessages.js';
 type Modifier = BattleSnapshot['modifiers'][number];
 type Profile = { name: string; gameId: number; skills: Record<string, { name: string; id: number }> };
 const profiles: Readonly<Record<string, Profile>> = data.profiles;
+const profilesByGameId = new Map(Object.entries(profiles).map(([key, row]) => [row.gameId, key]));
 const statuses: Readonly<Record<string, (typeof data.statuses)[keyof typeof data.statuses]>> = data.statuses;
 const equipment: Readonly<Record<string, string>> = data.equipment;
 const commandKeys: Readonly<Record<string, Record<string, string>>> = {
@@ -31,9 +32,10 @@ export function entityName(entity: EntityState): string {
   return profile(entity)?.name ?? entity.definition.name;
 }
 
-function skillEntry(entity: EntityState, skillId: string) {
-  const key = commandKeys[entity.definition.profile]?.[skillId] ?? skillId;
-  const skills = profile(entity)?.skills;
+function skillEntry(entity: EntityState, skillId: string, monsterId?: number) {
+  const staticKey = monsterId === undefined ? undefined : profilesByGameId.get(monsterId);
+  const key = commandKeys[staticKey ?? entity.definition.profile]?.[skillId] ?? skillId;
+  const skills = (staticKey ? profiles[staticKey] : profile(entity))?.skills;
   return skills && Object.hasOwn(skills, key) ? skills[key] : undefined;
 }
 
@@ -41,8 +43,8 @@ export function skillGameId(entity: EntityState, skillId: string): number | unde
   return skillEntry(entity, skillId)?.id;
 }
 
-export function skillName(entity: EntityState, skillId: string, fallback: string): string {
-  return skillEntry(entity, skillId)?.name ?? fallback;
+export function skillName(entity: EntityState, skillId: string, fallback: string, monsterId?: number): string {
+  return skillEntry(entity, skillId, monsterId)?.name ?? fallback;
 }
 
 export function equipmentName(id: string): string | undefined {
@@ -125,7 +127,8 @@ function fallback(key: string, effect: InspectionEffect, snapshot: BattleSnapsho
   return clauses.join('') || m.unknown;
 }
 
-export function describeEffect(effect: InspectionEffect, snapshot: BattleSnapshot, subject: string) {
+export function describeEffect(effect: InspectionEffect, snapshot: BattleSnapshot, subject: string,
+  enemyMonster?: (occurrence: string | undefined) => number | undefined) {
   const modifier = snapshot.modifiers.find(entry => entry.id === effect.id);
   let key = effect.key ?? modifier?.key;
   if (!key && effect.parent) {
@@ -138,7 +141,11 @@ export function describeEffect(effect: InspectionEffect, snapshot: BattleSnapsho
   const caster = snapshot.entities.find(entity => entity.definition.id === effect.source);
   if (key === 'wrath-aura' && modifier?.values?.ultimateBoost === 0)
     key += effect.holder === effect.source ? '/self' : '/ally';
-  if ((key === 'enemy-charge' || key === 'chargingAction') && caster) key += '/' + caster.definition.profile;
+  if ((key === 'enemy-charge' || key === 'chargingAction') && caster) {
+    const monsterId = enemyMonster?.(caster.definition.enemyOccurrence);
+    const staticKey = monsterId === undefined ? undefined : profilesByGameId.get(monsterId);
+    key += '/' + (staticKey ?? caster.definition.profile);
+  }
   const row = key && Object.hasOwn(statuses, key) ? statuses[key] : undefined;
   const scoped = modifier?.damageTaken?.element || modifier?.damageTaken?.attackerTeam;
   const rendered = row && !scoped && renderTemplate(row.template, row.sources.map(source =>

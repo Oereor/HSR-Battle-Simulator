@@ -6,7 +6,7 @@ export const configText = {
   moveUp: '前移站位', moveDown: '后移站位', unsupported: '存在未支持或非法配置', supported: '当前配置支持',
   seed: '随机种子', world: '均衡等级', direct: '直接入场', attack: '场景攻击', technique: '秘技开战', initiation: '开战方式', target: '秘技目标',
   up: '提前施放', down: '延后施放', invalidated: '队伍已变化，请修正失效的秘技或开战引用。', noTechnique: '无可用秘技',
-  stored: '角色库与草稿已保存在当前浏览器', storageError: '本地保存不可用，当前数据仍保留在页面内。', storageInvalid: '本地存档格式或版本无效，未载入。',
+  saving: '正在保存草稿…', stored: '角色库与草稿已保存在当前浏览器', storageError: '本地保存不可用，当前数据仍保留在页面内。', storageInvalid: '本地存档格式或版本无效，未载入。',
   importing: '正在本地导入…', importFailed: '导入失败', imported: '新增配装', fileTooLarge: '文件超过 32 MiB 导入上限',
   full: '队伍最多四名角色', missing: '请先选择一至四名角色', preset: '快速配置', presetHelp: '使用预设填入后仍可自由编队与选关。',
   research: '历史研究入口', general: '通用战斗配置', wave: '波次', mechanism: '关卡机制', level: '等级', eidolon: '星魂', form: '形态',

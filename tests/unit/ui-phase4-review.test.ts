@@ -86,3 +86,60 @@ it('uses only captured historical ultimate options and never reads future live c
     expect(mock).not.toHaveBeenCalled();
   } finally { mock.mockRestore(); model.dispose(); }
 });
+
+it('shows each automatic boundary in order before permitting the current decision', () => {
+  const model = BattleController.fromSession(session(7));
+  let decisions = 0;
+  let shown = 0;
+  for (let step = 0; step < 35 && decisions < 5; step++) {
+    if (model.view === 'settlement') {
+      const first = model.nodes.indexOf(model.currentNode!);
+      const replay = model.exportReplay();
+      const future = model.live.window;
+      if (future) model.submit(future.id, future.options[0]!.id);
+      for (let index = first; index < model.nodes.length - 1; index++) {
+        expect(model.view).toBe('settlement');
+        expect(model.currentNode).toBe(model.nodes[index]);
+        expect(model.canOperate).toBe(false);
+        expect(model.checkpoint?.id).toBe(model.currentNode?.checkpoint.id);
+        model.advance();
+        shown++;
+      }
+      expect(model.exportReplay()).toEqual(replay);
+      expect(model.view).toBe('live');
+      expect(model.currentNode).toBe(model.nodes.at(-1));
+      expect(model.snapshot).toBe(model.live);
+      expect(model.canOperate).toBe(true);
+      shown++;
+    }
+    const input = model.live.window;
+    if (input) {
+      model.submit(input.id, input.options[0]!.id);
+      decisions++;
+    } else model.advance();
+  }
+  expect(decisions).toBe(5);
+  expect(shown).toBeGreaterThan(1);
+  model.dispose();
+});
+
+it('resumes pending presentation after an explicit history detour', () => {
+  const model = BattleController.fromSession(session(7));
+  for (let step = 0; step < 12 && model.view === 'live'; step++) {
+    const input = model.live.window;
+    if (input) model.submit(input.id, input.options[0]!.id);
+    else model.advance();
+  }
+  expect(model.view).toBe('settlement');
+  const node = model.currentNode;
+  const replay = model.exportReplay();
+  model.observe(0);
+  expect(model.view).toBe('history');
+  expect(model.canOperate).toBe(false);
+  model.advance();
+  model.selectHistory();
+  expect(model.view).toBe('settlement');
+  expect(model.currentNode).toBe(node);
+  expect(model.exportReplay()).toEqual(replay);
+  model.dispose();
+});

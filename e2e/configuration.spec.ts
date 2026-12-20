@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { syntheticEnka } from '../tests/fixtures/configuration.js';
 import { assemble } from '../src/battle/assemble.js';
 import { exportPortableReplay } from '../src/battle/portable-replay.js';
@@ -7,6 +7,21 @@ import { formatBattleNumber } from '../src/battle/presentation.js';
 import { importLibrary } from '../src/app/library.js';
 
 test.beforeEach(({ page }) => { page.on('pageerror', error => { throw error; }); });
+
+async function finishPresentation(page: Page) {
+  const settlement = page.getByRole('button', { name: /继续结算/ });
+  const battleView = page.locator('main[data-view]');
+  let observations = 0;
+  for (let remaining = 40; remaining > 0 && await settlement.isVisible(); remaining--) {
+    await expect(battleView).toHaveAttribute('data-view', 'settlement');
+    await expect(page.locator('.controls button[data-option]:enabled')).toHaveCount(0);
+    await expect(page.locator('.past')).toHaveCount(0);
+    await settlement.click();
+    observations++;
+  }
+  await expect(battleView).toHaveAttribute('data-view', 'live');
+  return observations;
+}
 
 test('generic local library, team, replay and history workflow', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/#battle');
@@ -20,6 +35,7 @@ test('generic local library, team, replay and history workflow', { tag: '@smoke'
   await page.getByRole('combobox', { name: '战斗节点', exact: true }).click();
   await page.getByRole('option', { name: /30127121/ }).click();
   await expect(page.locator('.party-member')).toHaveCount(2);
+  await expect(page.getByText('角色库与草稿已保存在当前浏览器')).toBeVisible();
   await page.reload();
   await expect(page.locator('[data-build]')).toHaveCount(6);
   await expect(page.locator('.party-member strong')).toHaveText(['风堇', '花火']);
@@ -32,7 +48,22 @@ test('generic local library, team, replay and history workflow', { tag: '@smoke'
   await page.getByRole('button', { name: '开始战斗', exact: true }).click();
   await expect(page.getByRole('heading', { name: '战斗模拟器', exact: true })).toBeVisible();
   await expect(page.locator('.battle-location')).toContainText('30127121');
+  const battlefieldArt = page.locator('.enemy-field .artwork img');
+  const timelineArt = page.locator('.rail .hostile .medallion img');
+  await expect(battlefieldArt).toHaveCount(2);
+  await expect(timelineArt).toHaveCount(2);
+  for (const [images, folder] of [[battlefieldArt, 'figures'], [timelineArt, 'icons']] as const) {
+    const loaded = await images.evaluateAll(async elements => Promise.all(elements.map(async element => {
+      const image = element as HTMLImageElement;
+      await image.decode();
+      return image.naturalWidth > 0 ? new URL(image.src).pathname : '';
+    })));
+    expect(loaded.sort()).toEqual(['4033030', '5013010'].map(id => '/art/' + folder + '/Monster_' + id + '.webp'));
+  }
+
+  const battleView = page.locator('main[data-view]');
   await page.getByRole('button', { name: /推进到输入/ }).click();
+  expect(await finishPresentation(page)).toBeGreaterThan(0);
   await expect(page.getByRole('combobox', { name: '观察节点', exact: true })).toBeVisible();
   if (!await page.getByLabel('回放 JSON').isVisible()) await page.locator('[data-tab=replay]').click();
   await page.getByRole('button', { name: '生成回放' }).click();
@@ -42,10 +73,13 @@ test('generic local library, team, replay and history workflow', { tag: '@smoke'
   expect(exchange.battle.configuration.party).toHaveLength(2);
   expect(json).not.toContain('SYNTHETIC-ACCOUNT-MARKER');
   await page.getByRole('combobox', { name: '观察节点', exact: true }).selectOption('0');
+  await expect(battleView).toHaveAttribute('data-view', 'history');
   await expect(page.locator('.controls button[data-option]:enabled')).toHaveCount(0);
   await page.keyboard.press('1');
   await page.getByRole('button', { name: '生成回放' }).click();
   expect(JSON.parse(await page.getByLabel('回放 JSON').inputValue()).battle).toEqual(exchange.battle);
+  await page.locator('.past button').click();
+  await expect(battleView).toHaveAttribute('data-view', 'live');
   await page.getByRole('button', { name: '返回配置', exact: true }).click();
   const invalid = structuredClone(exchange.battle);
   invalid.identity.engine = 'unsupported-engine';
@@ -67,11 +101,34 @@ test('generic local library, team, replay and history workflow', { tag: '@smoke'
   await page.getByRole('dialog').getByRole('button', { name: '确认清空', exact: true }).click();
   await expect(page.locator('[data-build]')).toHaveCount(0);
   await expect(page.locator('.party-member')).toHaveCount(0);
+  await expect(page.getByText('角色库与草稿已保存在当前浏览器')).toBeVisible();
   await page.getByRole('button', { name: '返回当前战斗', exact: true }).click();
   await expect(page.getByText('只读回放', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.locator('[data-build]')).toHaveCount(0);
   await expect(page.locator('.party-member')).toHaveCount(0);
+});
+
+test('a generic battle keeps accepting skills and targets after automatic actions', { tag: '@smoke' }, async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('快速配置', { exact: true }).click();
+  await page.getByRole('button', { name: /流萤/ }).click();
+  await page.getByRole('button', { name: /配置秘技/ }).click();
+  await page.getByRole('button', { name: '开始战斗', exact: true }).click();
+  await page.getByRole('button', { name: /推进到输入/ }).click();
+  let observations = await finishPresentation(page);
+  let attacks = 0;
+  for (let decision = 0; decision < 18 && attacks < 3; decision++) {
+    const choices = page.locator('.controls .choices button:enabled');
+    const targets = page.locator('.controls .choices.targets button:enabled');
+    await expect(choices.first()).toBeVisible();
+    const selectingTarget = await targets.first().isVisible();
+    await choices.first().click();
+    observations += await finishPresentation(page);
+    if (selectingTarget) attacks++;
+  }
+  expect(attacks).toBe(3);
+  expect(observations).toBeGreaterThan(0);
 });
 
 test('portable playback preserves damage facts and export while navigation and replacement cancel timers', async ({ page }) => {

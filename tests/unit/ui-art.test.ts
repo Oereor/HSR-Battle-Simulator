@@ -2,7 +2,11 @@
 import { flushSync, mount, unmount } from 'svelte';
 import { expect, it } from 'vitest';
 import { BattleRuntime, battleScenarios, createScenarioDefinition } from '../../src/index.js';
-import { effectIcon, elementIcon, pathIcon, portrait, skillIcon } from '../../src/app/art.js';
+import { effectIcon, elementIcon, enemyPortrait, pathIcon, portrait, skillIcon } from '../../src/app/art.js';
+import { BattleController } from '../../src/app/controller.svelte.js';
+import { assemble } from '../../src/battle/assemble.js';
+import { acceptancePreset } from '../../src/battle/acceptance/presets.js';
+import { stageCatalog } from '../../src/battle/stage-catalog.js';
 import Art from '../../src/app/Art.svelte';
 
 it('resolves each registered avatar, path, element and player command offline', () => {
@@ -54,4 +58,29 @@ it('uses supported attribute effects and handles image failure without a network
   expect(target.querySelector('img')).toBeNull();
   expect(target.querySelector('svg')?.getAttribute('aria-label')).toBe('test');
   await unmount(component);
+});
+
+it('resolves assembled enemy occurrences and reuses assets by static monster identity', () => {
+  const assembled = assemble(acceptancePreset('break-moc').configuration);
+  if (!assembled.ok) throw new Error(JSON.stringify(assembled.diagnostics));
+  const model = BattleController.fromSession(assembled.value);
+  for (const enemy of model.enemies) {
+    const occurrence = assembled.value.stage.occurrences.find(row => row.occurrenceId === enemy.definition.enemyOccurrence)!;
+    expect(model.portrait(enemy)).toBe(enemyPortrait(occurrence.monsterId));
+    expect(model.portrait(enemy, true)).toContain('/figures/Monster_');
+  }
+  model.dispose();
+
+  for (const key of stageCatalog.keys()) {
+    const stage = stageCatalog.lookup(key);
+    if (!stage.ok) throw new Error(JSON.stringify(stage.diagnostics));
+    for (const row of stage.value.occurrences) {
+      expect(enemyPortrait(row.monsterId), row.occurrenceId).toContain('/icons/Monster_');
+      expect(enemyPortrait(row.monsterId, true), row.occurrenceId).toContain('/figures/Monster_');
+    }
+  }
+  expect(enemyPortrait(8022012)).toContain('Monster_8022010.webp');
+  expect(enemyPortrait(4014012)).toContain('Monster_4014010.webp');
+  expect(enemyPortrait(4014012)).not.toBe(enemyPortrait(4014020));
+  expect(enemyPortrait(5023011)).toBe(enemyPortrait(5023012));
 });

@@ -16,7 +16,8 @@
   // Runtime owns the mutable log. Clone it lazily only for mounted research views.
   let all = $derived.by(() => { void model.epoch; return model.battle.history(); });
   let actions = $derived.by(() => { void model.epoch; return model.checkpoint && (model.genericSession || model.explicitCheckpoint) ? projectActionHistory(all.filter(e => e.sequence <= model.checkpoint!.trace), new Map([[model.checkpoint.action, model.checkpoint.id]])) : model.battle.actionHistory(); });
-  let row = $derived(model.actionId ? actions.find(a => a.id === model.actionId) : undefined);
+  let inspectedAction = $derived(model.actionId ?? (model.view === 'settlement' ? checkpoint?.action : undefined));
+  let row = $derived(actions.find(a => a.id === inspectedAction));
   let history = $derived.by(() => {
     if (!row && !checkpoint) return all;
     const ids = row ? new Set(row.trace) : undefined;
@@ -57,7 +58,7 @@
     attempt(() => {
       if (row && !checkpoint) throw new Error(m.missingCheckpoint);
       const item = observation(metric, observed.valueAsNumber, tolerance.valueAsNumber, snapshot, checkpoint,
-        model.selectedId, metric === 'cut' ? event : all.at(-1));
+        model.selectedId, metric === 'cut' ? event : history.at(-1));
       model.observations = [...model.observations.filter(r => !sameReading(item, r)), item];
       observed.value = '';
     });

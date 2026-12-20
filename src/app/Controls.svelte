@@ -1,7 +1,8 @@
 <script lang="ts">
   import { t, states } from './messages.js';
   import type { BattleController } from './controller.svelte.js';
-  import { skillIcon, portrait } from './art.js';
+  import { skillIcon } from './art.js';
+  import { playbackText as p } from './playback-messages.js';
   import { skillName, entityName } from './catalog.js';
   import Art from './Art.svelte';
   let { model }: { model: BattleController } = $props();
@@ -12,7 +13,7 @@
 </script>
 
 <section class="controls" aria-label={t('live')}>
-  {#if model.checkpoint}<small class="warning">{t('historyHint')}</small>{/if}
+  {#if model.view === 'history'}<small class="warning">{t('historyHint')}</small>{/if}
   <div class="battle-progress">
     <span>{t('points')}</span>
     <span class="pips" aria-hidden="true">
@@ -28,12 +29,12 @@
         {#each input.options as option (input.id + '/' + option.id)}
           {@const skill = actor && (input.kind === 'skill' || input.kind === 'enemy')}
           {@const unit = input.kind === 'target' && live.entities.find(e => e.definition.id === option.id)}
-          {@const label = skill && actor ? skillName(actor, option.id, option.label) : unit ? entityName(unit) : option.label}
+          {@const label = skill && actor ? skillName(actor, option.id, option.label, model.enemyMonster(actor.definition.enemyOccurrence)) : unit ? entityName(unit) : option.label}
           {@const category = actor && skill && model.definition.profiles.find(p => p.id === actor.definition.profile)?.skills.find(s => s.id === option.id)?.category}
           <button disabled={!model.canOperate} class:gold={input.kind === 'postAction'} data-option={option.id}
             onclick={() => model.submit(input.id, option.id)}>
-            {#if skill && actor}<span class="skill-icon"><Art src={input.kind === 'enemy' ? portrait(actor) : skillIcon(actor,option.id)} alt="" kind="skill"/></span>
-            {:else if unit}<span class="skill-icon"><Art src={portrait(unit)} alt=""/></span>{/if}
+            {#if skill && actor}<span class="skill-icon"><Art src={input.kind === 'enemy' ? model.portrait(actor) : skillIcon(actor,option.id)} alt="" kind="skill"/></span>
+            {:else if unit}<span class="skill-icon"><Art src={model.portrait(unit)} alt=""/></span>{/if}
             <span>
               {#if steering}<small>{steering.includes(option.id) ? t('ai') : t('manual')}</small>
               {:else if category === 'basic' || category === 'skill'}<small>{t(category)}</small>
@@ -58,15 +59,21 @@
     {/if}
   </div>
   <div class="advance">
-    <button title={t('next')} disabled={!model.canOperate || live.status !== 'running'} onclick={() => model.advance(true)}>▷ {t('step')}</button>
-    {#if !input}
-      {#if live.status === 'running'}
-        <button disabled={!model.canOperate} class="gold" onclick={() => model.advance()}>{t('advance')} <span aria-hidden="true">▸▸</span></button>
-      {:else}
-        <button disabled={!model.canOperate} class="gold" onclick={() => model.restart()}>{t('restart')}</button>
+    {#if model.view === 'settlement'}
+      <button disabled={model.loading} class="gold" onclick={() => model.advance()}>{p.settle} <span aria-hidden="true">▸</span></button>
+    {:else if model.view === 'live'}
+      {#if !model.genericSession}
+        <button title={t('next')} disabled={!model.canOperate || live.status !== 'running'} onclick={() => model.advance(true)}>▷ {t('step')}</button>
       {/if}
-    {:else}
-      <label class="auto"><input type="checkbox" bind:checked={model.auto}/>{t('automatic')}</label>
+      {#if !input}
+        {#if live.status === 'running'}
+          <button disabled={!model.canOperate} class="gold" onclick={() => model.advance()}>{t('advance')} <span aria-hidden="true">▸▸</span></button>
+        {:else}
+          <button disabled={!model.canOperate} class="gold" onclick={() => model.restart()}>{t('restart')}</button>
+        {/if}
+      {:else}
+        <label class="auto"><input type="checkbox" bind:checked={model.auto}/>{t('automatic')}</label>
+      {/if}
     {/if}
   </div>
 </section>

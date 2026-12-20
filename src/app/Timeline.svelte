@@ -1,6 +1,5 @@
 <script lang="ts">
   import { t, formatAV, actionNames, executionPhases } from './messages.js';
-  import { portrait } from './art.js';
   import Art from './Art.svelte';
   import type { BattleController } from './controller.svelte.js';
   let { model }: { model: BattleController } = $props();
@@ -15,7 +14,7 @@
   <button class="turn {style}" class:hostile={unit?.definition.team === 'enemy'}
     data-entity={id} title={av === undefined ? subtitle : subtitle + ' · ' + av + ' AV'}
     onclick={() => model.inspect(id)}>
-    <span class="medallion"><Art src={unit && portrait(unit)} alt=""/></span>
+    <span class="medallion"><Art src={unit && model.portrait(unit)} alt=""/></span>
     <span class="turn-label"><strong>{model.name(id)}</strong>
       {#if model.marker(id)}<small>{model.marker(id)}</small>{/if}
       {#if subtitle || resource}<small>{subtitle} {resource ? model.snapshot.fieldResources?.[resource] ?? '' : ''}</small>{/if}

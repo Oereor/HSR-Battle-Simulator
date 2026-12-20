@@ -28,7 +28,7 @@
     else model.tab = undefined;
   }
 }} />
-<main class="sim">
+<main class="sim" data-view={model.view}>
   <header class="hud">
     <div class="brand">
       <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true">
@@ -79,10 +79,10 @@
       </div>
     {/if}
   </header>
-  {#if model.error || model.live.diagnostic}
-    <div role="alert" class="battle-error">{model.error || model.live.diagnostic}</div>
+  {#if model.error || displayed.diagnostic}
+    <div role="alert" class="battle-error">{model.error || displayed.diagnostic}</div>
   {/if}
-  {#if model.checkpoint || model.actionId}
+  {#if model.view === 'history'}
     <div class="past">
       {model.checkpoint ? t('historical') + ' ' + model.checkpoint.id : t('unfinished')} · AV {formatAV(displayed.av)} · {t('points')} {displayed.points} / {displayed.pointLimit}
       <button onclick={() => model.selectHistory()}>{t('backLive')} ↗</button>
@@ -100,7 +100,7 @@
       {#each tabs as tab (tab)}
         <button data-tab={tab} aria-expanded={model.tab === tab} onclick={() => toggle(tab)}>{t(tab)}</button>
       {/each}
-      <small><i></i>{t('liveState')} · {states[model.live.status]}</small>
+      <small><i></i>{states[displayed.status]}</small>
     </nav>
     <Research {model}/>
   </div>

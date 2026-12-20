@@ -12,12 +12,22 @@ function url(path: string | undefined) {
   return path ? import.meta.env.BASE_URL + 'art/' + path : undefined;
 }
 
-export function portrait(entity: EntityState, figure = false): string | undefined {
-  const { team, profile, avatarId } = entity.definition;
+const enemiesByMonster = new Map(Object.values(art.enemies).map(enemy => [enemy.monsterId, enemy]));
+
+function enemyImage(monster: (typeof art.enemies)[keyof typeof art.enemies] | undefined, figure: boolean) {
+  return url(figure ? monster?.figure ?? monster?.icon : monster?.icon ?? monster?.figure);
+}
+
+export function enemyPortrait(monsterId: number, figure = false): string | undefined {
+  return enemyImage(enemiesByMonster.get(monsterId), figure);
+}
+
+export function portrait(entity: EntityState, figure = false, monsterId?: number): string | undefined {
+  const { team, profile, avatarId, enemyOccurrence } = entity.definition;
   if (team === 'enemy') {
-    // The registered multistage enemies keep one profile/template across phases.
-    const monster = lookup(art.enemies, profile);
-    return url(figure ? monster?.figure ?? monster?.icon : monster?.icon ?? monster?.figure);
+    if (monsterId !== undefined) return enemyPortrait(monsterId, figure);
+    if (enemyOccurrence === undefined) return enemyImage(lookup(art.enemies, profile), figure);
+    return undefined;
   }
   if (avatarId !== undefined) return url(lookup(art.avatars, avatarId));
   return url(lookup(art.symbols, profile));
