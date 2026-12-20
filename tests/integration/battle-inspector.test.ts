@@ -202,7 +202,8 @@ it('preserves the multi-ultimate window until returning from a read-only histori
   tab(host, 'observations');
   field<HTMLInputElement>(host, '游戏读数').value = '99';
   click(host, '登记读数');
-  expect(host.querySelector<HTMLButtonElement>('[data-ultimate]')?.disabled).toBe(true);
+  expect(host.querySelectorAll('[data-ultimate]:not(:disabled)')).toHaveLength(0);
+  expect(host.querySelectorAll('[data-ultimate]')).toHaveLength(0);
   click(host, '返回实时');
   click(host, '排入 测试队员 · 测试终结技');
   click(host, '排入 第二队员 · 测试终结技');
