@@ -14,7 +14,7 @@ async function picture(page: Page, name: string) {
 
 test('navigation, keyboard inspection and legal input', { tag: '@smoke' }, async ({page}) => {
 
-  await page.goto('/');
+  await page.goto('/#research');
   await expect(page.locator('.sim')).toBeVisible();
   await picture(page,'config-archer');
   await page.getByRole('button',{name:'开始战斗'}).click();
@@ -55,7 +55,7 @@ function reference(scenario: string) {
 }
 
 async function exported(page: Page) {
-  await page.locator('[data-tab=replay]').click();
+  if (!await page.getByLabel('回放 JSON').isVisible()) await page.locator('[data-tab=replay]').click();
   await page.getByRole('button',{name:'生成回放'}).click();
   return JSON.parse(await page.getByLabel('回放 JSON').inputValue()).battle;
 }
@@ -63,7 +63,7 @@ async function exported(page: Page) {
 for (const scenario of ['archer-moc','break-moc']) {
   test(scenario + ' · play the entire headless path via live controls', async ({page}) => {
     const expected = reference(scenario);
-    await page.goto('/#battle');
+    await page.goto('/#research');
     await page.getByLabel('场景',{exact:true}).selectOption(scenario);
     if (scenario === 'break-moc') await page.getByRole('button',{name:'无秘技'}).click();
     await page.getByRole('button',{name:'开始战斗'}).click();
@@ -136,7 +136,7 @@ for (const scenario of ['archer-moc','break-moc']) {
 test('acheron-moc · recorded opening, live choices, domain, summons and replay', async ({page}) => {
   test.setTimeout(180_000);
   const expected = reference('acheron-moc');
-  await page.goto('/#battle');
+  await page.goto('/#research');
   await page.getByLabel('场景',{exact:true}).selectOption('acheron-moc');
   await expect(page.locator('article.active strong')).toHaveText(['灵砂', '花火', '黄泉']);
   await picture(page,'config-acheron');
@@ -179,9 +179,16 @@ test('acheron-moc · recorded opening, live choices, domain, summons and replay'
   expect(await exported(page)).toEqual(expected);
 });
 
+test.describe('remembrance lifecycle and long replay', () => {
+  let replay: BattleReplay;
+  let model: BattleRuntime;
+  test.beforeAll(() => {
+    replay = reference('remembrance-moc');
+    model = BattleRuntime.replay(definitionForReplay(replay), replay);
+  });
+
 test('four generations, separate HP, shared energy and historical input isolation', async ({page}) => {
-  const replay = reference('remembrance-moc');
-  await page.goto('/');
+  await page.goto('/#research');
   await page.getByLabel('场景',{exact:true}).selectOption('remembrance-moc');
   await page.getByRole('button',{name:'开始战斗'}).click();
   await page.getByText('推进到输入',{exact:false}).click();
@@ -219,18 +226,41 @@ test('four generations, separate HP, shared energy and historical input isolatio
   }
   await expect(page.locator('.battle-input')).toContainText('已到达场景验收终点');
   expect(await exported(page)).toEqual(replay);
-  await page.getByRole('button',{name:'返回配置'}).click();
+});
+
+test('long replay import, progress, cancellation and historical state isolation', async ({page}) => {
+  await page.goto('/#research');
   await page.getByLabel('场景',{exact:true}).selectOption('archer-moc');
   await page.getByRole('button',{name:'开始战斗'}).click();
   if (!(await page.getByLabel('回放 JSON').isVisible())) await page.locator('[data-tab=replay]').click();
   await page.getByLabel('回放 JSON').fill(JSON.stringify(replay));
+  await page.evaluate(() => {
+    const state = { started: performance.now(), last: performance.now(), maxGap: 0, runs: 0, timer: 0 };
+    state.timer = window.setInterval(() => {
+      const now = performance.now(); state.maxGap = Math.max(state.maxGap, now - state.last); state.last = now; state.runs++;
+    }, 5);
+    Object.assign(window, { phase4Measurement: state });
+  });
   await page.getByRole('button',{name:'读取回放'}).click();
+  await expect(page.locator('.playback [role=status]')).toHaveCount(0, {timeout:60_000});
+  const measurement = await page.evaluate(async () => {
+    const state = (window as typeof window & { phase4Measurement: { started: number; last: number; maxGap: number; runs: number; timer: number } }).phase4Measurement;
+    const completed = performance.now();
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    clearInterval(state.timer);
+    const memory = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
+    return { importThroughAssertionMs: completed - state.started, afterTwoFramesMs: performance.now() - completed,
+      heartbeatRuns: state.runs, maxHeartbeatGapMs: state.maxGap, heapUsedMiB: memory ? memory.usedJSHeapSize / 1024 / 1024 : undefined,
+      nodes: document.querySelectorAll('.playback select[aria-label="观察节点"] option').length - 1 };
+  });
+  await test.info().attach('phase4-browser-replay-metrics', { body: JSON.stringify(measurement, null, 2), contentType: 'application/json' });
+  console.log('PHASE4_BROWSER_METRICS ' + JSON.stringify(measurement));
+  expect(measurement.heartbeatRuns).toBeGreaterThan(0);
   await expect(page.locator('.brand')).toContainText('遐蝶队伍');
   await expect(page.locator('.counters')).toContainText('第 2 阶段');
   await page.locator('[data-tab=history]').click();
   const checkpoint = page.getByLabel('历史检查点',{exact:true});
   // Select observable states in the current replay. Request/trace IDs change with rule revisions.
-  const model = BattleRuntime.replay(definitionForReplay(replay), replay);
   const windows = model.inspectionCheckpoints().filter(cp => cp.boundary === 'input');
   function checkpointFor(matches: (snapshot: BattleSnapshot) => boolean) {
     const found = windows.find(cp => matches(model.checkpoint(cp.id)!.snapshot));
@@ -243,7 +273,8 @@ test('four generations, separate HP, shared energy and historical input isolatio
   await page.evaluate(() => scrollTo(0,0));
   await expect(page.locator('.squad .combatant')).toHaveCount(8);
   await expect(page.locator('.servant .ally-hp')).toHaveCount(4);
-  await expect(page.locator('.servant .energy,.target,[data-option]')).toHaveCount(0);
+  await expect(page.locator('.servant .energy,.target')).toHaveCount(0);
+  await expect(page.locator('.controls button[data-option]:enabled')).toHaveCount(0);
   await picture(page,'remembrance');
   await page.locator('[data-entity="demiurge:1"] .info').click();
   await expect(page.getByRole('dialog')).toContainText('普通能量归属');
@@ -257,12 +288,19 @@ test('four generations, separate HP, shared energy and historical input isolatio
   await checkpoint.selectOption(checkpointFor(({ entities }) =>
     entities.some(e => e.definition.team === 'enemy' && e.toughnessLocked && e.hp > 0 && !e.departed)));
   await expect(page.locator('.enemy-field')).toContainText('韧性锁定');
-  await page.getByRole('button',{name:/返回实时/}).click();
+  await page.locator('.playback').getByRole('button',{name:'返回实时',exact:true}).click();
   expect(await exported(page)).toEqual(replay);
+  await page.getByRole('button',{name:'读取回放'}).click();
+  await expect(page.locator('.playback [role=status]')).toBeVisible();
+  await page.locator('.playback').getByRole('button', { name: '取消重建', exact: true }).click();
+  await expect(page.locator('.playback [role=status]')).toHaveCount(0);
+  await expect(page.getByRole('alert')).toContainText('取消');
+  expect(await exported(page)).toEqual(replay);
+});
 });
 
 test('desktop and narrow viewport layouts', { tag: '@smoke' }, async ({page}) => {
-  await page.goto('/');
+  await page.goto('/#research');
   await page.getByLabel('场景',{exact:true}).selectOption('break-moc');
   await page.getByRole('button',{name:'无秘技'}).click();
   await page.getByRole('button',{name:'开始战斗'}).click();
@@ -277,7 +315,7 @@ test('desktop and narrow viewport layouts', { tag: '@smoke' }, async ({page}) =>
 });
 
 test('observation mode, explicit steps, historical anchor and rejected replay', { tag: '@smoke' }, async ({page}) => {
-  await page.goto('/');
+  await page.goto('/#research');
   await page.getByLabel('场景',{exact:true}).selectOption('remembrance-moc');
   await page.getByLabel('决策模式').selectOption('observed');
   await page.getByLabel('种子',{exact:true}).fill('35');
@@ -296,8 +334,8 @@ test('observation mode, explicit steps, historical anchor and rejected replay', 
   await expect(page.locator('.battle-evidence')).toContainText('首次记录差异');
   await page.locator('.battle-evidence td button').click();
   await expect(page.locator('.battle-trace-detail')).toBeVisible();
-  await expect(page.locator('[data-option=griffin]')).toBeDisabled();
-  await page.getByRole('button',{name:/返回实时/}).click();
+  await expect(page.locator('.choices button:enabled')).toHaveCount(0);
+  await page.locator('.playback').getByRole('button',{name:'返回实时',exact:true}).click();
   await page.locator('[data-option=griffin]').click();
   await expect(page.getByRole('button',{name:/推进到输入/})).toBeEnabled();
   const replay = await exported(page);
@@ -306,12 +344,13 @@ test('observation mode, explicit steps, historical anchor and rejected replay', 
   expect(replay.inputs).toHaveLength(1);
   await page.getByLabel('回放 JSON').fill(JSON.stringify({...replay, version:'old'}));
   await page.getByRole('button',{name:'读取回放'}).click();
+  await expect(page.locator('.playback [role=status]')).toHaveCount(0, {timeout:60_000});
   await expect(page.getByRole('alert')).toContainText('版本');
   await expect(page.getByRole('button',{name:/推进到输入/})).toBeEnabled();
 });
 
 test('opening choices, restart, return and same-scene replay', { tag: '@smoke' }, async ({page}) => {
-  await page.goto('/');
+  await page.goto('/#research');
   const click = (name: string) => page.getByRole('button',{name, exact:true}).click();
   await expect(page.locator('.stage')).toHaveCount(0);
   await page.getByLabel('秘技目标').selectOption('sparkle');
@@ -353,6 +392,7 @@ test('opening choices, restart, return and same-scene replay', { tag: '@smoke' }
   await page.locator('[data-tab=replay]').click();
   await page.getByLabel('回放 JSON').fill(JSON.stringify(replay));
   await click('读取回放');
+  await expect(page.locator('.playback [role=status]')).toHaveCount(0, {timeout:60_000});
   await expect(page.locator('.implant')).not.toHaveCount(0);
   await picture(page,'replay-restored');
   await click('返回配置');
@@ -361,7 +401,7 @@ test('opening choices, restart, return and same-scene replay', { tag: '@smoke' }
 
 test('elation-moc · live party, recovery bar and two-wave replay', async ({page}) => {
   const expected = reference('elation-moc');
-  await page.goto('/#battle');
+  await page.goto('/#research');
   await page.getByLabel('场景',{exact:true}).selectOption('elation-moc');
   await page.getByRole('button',{name:'无秘技'}).click();
   await page.getByRole('button',{name:'开始战斗'}).click();
@@ -387,12 +427,13 @@ test('elation-moc · live party, recovery bar and two-wave replay', async ({page
   await expect(page.locator('.battle-input')).toContainText('战斗胜利');
   expect(await exported(page)).toEqual(expected);
   await page.getByRole('button',{name:'读取回放'}).click();
+  await expect(page.locator('.playback [role=status]')).toHaveCount(0, {timeout:60_000});
   await expect(page.locator('.battle-input')).toContainText('战斗胜利');
 });
 
 test('elation-moc · Sparxie internal choice and historical damage inspection', async ({page}) => {
   const expected = reference('elation-moc');
-  await page.goto('/#battle');
+  await page.goto('/#research');
   await page.getByLabel('场景',{exact:true}).selectOption('elation-moc');
   await page.getByRole('button',{name:'无秘技'}).click();
   await page.getByRole('button',{name:'开始战斗'}).click();
@@ -418,7 +459,7 @@ test('elation-moc · Sparxie internal choice and historical damage inspection', 
 test('remembrance-black-echo-moc · manual random, read-only history and replay exchange', async ({page}) => {
   const id = 'remembrance-black-echo-moc';
   const click = (name: string) => page.getByRole('button',{ name, exact:true }).click();
-  await page.goto('/');
+  await page.goto('/#research');
   await page.getByLabel('场景',{exact:true}).selectOption(id);
   await expect(page.getByRole('button',{name:'录像配置'})).toHaveCount(0);
   await page.getByLabel('决策模式').selectOption('observed');
@@ -429,10 +470,10 @@ test('remembrance-black-echo-moc · manual random, read-only history and replay 
   await expect(choice).toBeEnabled();
   await page.locator('[data-tab=history]').click();
   await page.getByLabel('历史检查点',{exact:true}).selectOption('checkpoint:system:opening');
-  await expect(choice).toBeDisabled();
+  await expect(page.locator('.choices button:enabled')).toHaveCount(0);
   await expect(page.locator('.past')).toContainText('checkpoint:system:opening');
   expect((await exported(page)).inputs).toHaveLength(0);
-  await page.getByRole('button',{name:/返回实时/}).click();
+  await page.locator('.playback').getByRole('button',{name:'返回实时',exact:true}).click();
   await choice.click();
   await page.locator('[data-tab=history]').click();
   const replay = await exported(page);
@@ -446,6 +487,7 @@ test('remembrance-black-echo-moc · manual random, read-only history and replay 
     if (!await box.isVisible()) await page.locator('[data-tab=replay]').click();
     await box.fill(JSON.stringify(saved));
     await click('读取回放');
+  await expect(page.locator('.playback [role=status]')).toHaveCount(0, {timeout:60_000});
     await expect(page.locator('.brand')).toContainText('遐蝶队伍');
     if (await box.isVisible()) await page.locator('[data-tab=replay]').click();
     expect(await exported(page)).toEqual(saved);
