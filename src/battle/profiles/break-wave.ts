@@ -1,9 +1,11 @@
 import { clearRally, rallyAmount, rallyListener } from './rally.js';
 import { availableEnemySlots, formationOccupants, isFormationTarget } from '../formation.js';
+import { isLiving } from '../lifecycle.js';
 import { inputFingerprint } from '../replay-identity.js';
 import type { EnemyData } from '../scene-types.js';
+import { isBroken } from '../toughness.js';
 import type { BattleView, Effect, EntityProfile, Skill, Step } from '../types.js';
-import { buff, counter, duration, entity, findModifier, need, options, param } from './queries.js';
+import { buff, cleanDebuffs, counter, duration, entity, findModifier, need, options, param } from './queries.js';
 import { enemyDefinition, nextSummonGeneration, repeatEnemyAction, type BoundEnemyData } from './enemies.js';
 
 const sequence = 'AIFlag';
@@ -54,6 +56,12 @@ function summon(v: BattleView, boss: BoundEnemyData, archer: EnemyData): Step[] 
     return { kind: 'spawn', entity: { ...enemyDefinition(shadow, slot, archer.id + '/' + v.revision + '/' + i, boss.id, generation),
       natural: false } };
   });
+}
+
+function archerCanAttack(view: BattleView, id: string): boolean {
+  const actor = entity(view, id);
+  return !!actor && isLiving(actor) && !isBroken(actor) && !view.modifiers.some(modifier =>
+    modifier.holder === id && (modifier.blocksAction || modifier.values?.control === 1));
 }
 
 function elite(data: EnemyData, archer?: EnemyData): EntityProfile {
@@ -115,10 +123,19 @@ function elite(data: EnemyData, archer?: EnemyData): EntityProfile {
       } },
       { kind: 'attackEnded', run(event, v) {
         if (!archer || event.actor !== owner) return [];
-        return v.entities.filter(e => e.definition.summoner === owner && isFormationTarget(e) && !e.weaknessBroken)
-          .map(e => ({ kind: 'enqueue', request: { kind: 'ability', actor: e.definition.id, actorPolicy: 'living',
+        return v.entities.filter(e => e.definition.summoner === owner && e.definition.monsterId === archer.monsterId
+          && isLiving(e)).map(({ definition: { id } }): Effect => {
+          if (archerCanAttack(v, id)) return { kind: 'enqueue', request: {
+            kind: 'ability', actor: id, actorPolicy: 'living', eligible: current => archerCanAttack(current, id),
             label: skill(archer, 403205001).name, steps: [{ kind: 'compute', run: current =>
-              [strike(current, e.definition.id, archer, 403205001)] }] } }));
+              [strike(current, id, archer, 403205001)] }],
+          } };
+          return { kind: 'enqueue', request: { kind: 'ability', actor: id, actorPolicy: 'living', priority: 'afterUltimate',
+            label: archer.name + ' · 恢复行动', steps: [{ kind: 'compute', run: current => [
+              ...cleanDebuffs(current, id, 'control', Infinity), { kind: 'exitBreak', target: id },
+            ] }],
+          } };
+        });
       } },
     ],
   };

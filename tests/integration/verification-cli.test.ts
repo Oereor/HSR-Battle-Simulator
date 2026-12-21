@@ -53,7 +53,7 @@ it('只导出满足全部已知观测的同一条合法回放，保护已有文�
     expect(existsSync(witness)).toBe(false);
 
     const found = run('--branches', '6', '--out-witness', witness, '--out-replay', prefix);
-    expect(found.status).toBe(0);
+    expect(found.status, found.stderr || found.stdout).toBe(0);
     expect(JSON.parse(found.stdout)).toMatchObject({ joint: 'alternative', witnesses: [1] });
     const replay = run('--replay', witness, '--strict', '--out-witness', join(root, 'copy.json'));
     expect(replay.status).toBe(0);

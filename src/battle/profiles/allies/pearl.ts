@@ -81,24 +81,21 @@ export function pearlTechnique(data: Build, target?: string): Step[] {
   } }];
 }
 
-function restore(data: Build, row: SkillData, flat: number): Step {
-  return { kind: 'compute', run(v) {
-    const members = allies(v);
-    const lowest = members.toSorted((a,b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-    const amount = v.stat(data.id, 'def') * param(row, 1) + param(row, flat);
-    const effects: Effect[] = [];
-    for (const member of members) {
-      const target = member.definition.id;
-      for (const m of v.modifiers.filter(m => m.holder === target && m.dispellable !== false &&
-        (m.values?.debuff || m.blocksAction || m.inspection?.kind === 'debuff')).slice(0, trace(data, '1503102', 3))) {
-        effects.push({ kind: 'removeModifier', id: m.id, reason: 'dispelled' });
-      }
-      effects.push({ kind: 'heal', source: data.id, target, amount, scaling: 'base', bonus: v.stat(data.id, 'elation_dmg') * trace(data, '1503101', 5) });
-    }
-    if (lowest) effects.push({ kind: 'heal', source: data.id, target: lowest.definition.id, amount, scaling: 'base',
-      bonus: v.stat(data.id, 'elation_dmg') * trace(data, '1503101', 5) });
-    return effects;
-  } };
+function restore(data: Build, row: SkillData, flat: number): Step[] {
+  const heal = (view: BattleView, target: string): Effect => ({
+    kind: 'heal', source: data.id, target, amount: view.stat(data.id, 'def') * param(row, 1) + param(row, flat),
+    scaling: 'base', bonus: view.stat(data.id, 'elation_dmg') * trace(data, '1503101', 5),
+  });
+  return [
+    { kind: 'compute', run: v => allies(v).flatMap(({ definition }) => v.modifiers.filter(m =>
+      m.holder === definition.id && m.dispellable !== false && (m.values?.debuff || m.blocksAction || m.inspection?.kind === 'debuff'))
+      .toReversed().slice(0, trace(data, '1503102', 3)).map((m): Effect => ({ kind: 'removeModifier', id: m.id, reason: 'dispelled' }))) },
+    { kind: 'compute', run: v => allies(v).map(({ definition }) => heal(v, definition.id)) },
+    { kind: 'compute', run(v) {
+      const lowest = allies(v).toSorted((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+      return lowest ? [heal(v, lowest.definition.id)] : [];
+    } },
+  ];
 }
 
 export function pearlProfile(data: Build): EntityProfile {
@@ -137,14 +134,14 @@ export function pearlProfile(data: Build): EntityProfile {
           const left = (current.stacks ?? 1) - 1;
           return [attack(actor, row, 'basic', targets, { stat: 'def', aoe: true }),
             ...(key === 'enhancedBasic' && certifiedBanger(v, actor) ? [add(v, actor, targets, param(row, 4), row.name!)] : []),
-            restore(data, row, 3), { kind: 'points', actor, amount: param(row, 2) }, ...grantEnergy(actor, row),
+            ...restore(data, row, 3), { kind: 'points', actor, amount: param(row, 2) }, ...grantEnergy(actor, row),
             left ? { kind: 'modifier', modifier: { ...current, stacks: left } }
               : { kind: 'removeModifier', id: current.id, reason: 'completed' }];
         } };
     }),
     { id: 'skill', category: 'skill', name: heal.name!, legal: v => v.points >= heal.cost!,
       pay: () => [{ kind: 'points', actor, amount: -heal.cost! }],
-      plan: v => [award(v, data, param(heal, 0)), restore(data, heal, 2), ...grantEnergy(actor, heal)] },
+      plan: v => [award(v, data, param(heal, 0)), ...restore(data, heal, 2), ...grantEnergy(actor, heal)] },
     { id: 'ultimate', category: 'ultimate', name: ultimate.name!, energyCost: data.energyMax!,
       targets: v => options(v, 'ally').filter(o => o.id !== actor && !entity(v, o.id)?.definition.summoner),
       plan(v, _, target) {

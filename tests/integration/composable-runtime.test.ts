@@ -11,14 +11,14 @@ function unit(id: string, team: EntityDefinition['team'], hp: number): EntityDef
 
 it('锁定记忆队的开场来源及实际入场结算', () => {
   const battle = new BattleRuntime(createScenarioDefinition('remembrance-moc'), { mode: 'observed' });
-  const state = battle.advance();
-  expect(state.status).toBe('waiting');
+  expect(battle.advance().status).toBe('waiting');
+  const state = battle.checkpoint('checkpoint:system:opening')!.snapshot;
   expect(state.entities.filter(({ definition }) => definition.team === 'ally' && !definition.summoner)
     .map(({ definition, hp }) => [definition.id, Math.trunc(hp)])).toEqual([
     ['castorice', 10338], ['evernight', 9199], ['hyacine', 5972], ['cyrene', 6755],
   ]);
   expect(state.entities.find(({ definition }) => definition.id === 'evernight')?.counters.memoria).toBe(14);
-  expect(battle.inspectEntity('cyrene').resources.find(resource => resource.name === '追忆')?.value).toBe(6);
+  expect(battle.inspectEntity('cyrene', 'checkpoint:system:opening').resources.find(resource => resource.name === '追忆')?.value).toBe(6);
 });
 
 it('只在显式指定模式开放敌方策略以外且满足执行条件的技能，并严格重放该选择', () => {

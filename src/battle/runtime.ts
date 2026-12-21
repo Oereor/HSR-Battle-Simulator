@@ -1052,6 +1052,9 @@ export class BattleRuntime {
         this.recoverToughness(instruction.actor, cause);
         frame.insertion = { kind: 'turnStart' };
         return;
+      case 'exitBreak':
+        this.recoverToughness(instruction.target, cause, true);
+        return;
       case 'selfBreak': {
         const { target, element } = instruction;
         const unit = entityAt(this.store.current(), target);
@@ -1651,10 +1654,10 @@ export class BattleRuntime {
     });
   }
 
-  private recoverToughness(actor: string, cause: string): void {
+  private recoverToughness(actor: string, cause: string, forced = false): void {
     const entity = entityAt(this.store.current(), actor);
     const toughness = entity.definition.toughness ?? 0;
-    if (entity.hp <= 0 || this.frozenTurn || !isBroken(entity) || toughness === 0) return;
+    if (entity.hp <= 0 || !isBroken(entity) || toughness === 0 || (!forced && this.frozenTurn)) return;
     this.commit(cause, (draft, publish) => {
       const recovered = { ...entity, toughness, weaknessBroken: false };
       const extra = entity.extraToughness;

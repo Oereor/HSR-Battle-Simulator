@@ -1,7 +1,7 @@
 import type { BattleSession } from './assemble.js';
 import { windowControl } from './input-control.js';
 import { formatBattleNumber } from './presentation.js';
-import type { ExecutionContext, Fact, InputWindow, TraceEntry } from './types.js';
+import type { BattleDamageTrace, ExecutionContext, Fact, InputWindow, TraceEntry } from './types.js';
 
 function describeWindow(window: InputWindow | undefined, context: ExecutionContext, actor: string, skill: string,
   recent: Fact | undefined, target: (id: string) => string): string {
@@ -47,6 +47,18 @@ export function formatOperationAxis(session: BattleSession): string {
   const recentByAction = new Map<string, Fact>();
   const requests = new Map<string, string>();
   const manualCasts = new Set<string>();
+  const settledPrimaryTargets = new Map<string, Set<string>>();
+  const skillKey = (action: string, actor: string, label: string) => JSON.stringify([action, actor, label]);
+  for (const entry of trace) {
+    if (entry.kind !== 'damage' || !entry.context.action) continue;
+    const damage = entry.detail as BattleDamageTrace;
+    const primary = damage.attackPresentation?.primary;
+    if (!primary) continue;
+    const key = skillKey(entry.context.action, damage.actor, entry.label);
+    const targets = settledPrimaryTargets.get(key) ?? new Set();
+    targets.add(primary);
+    settledPrimaryTargets.set(key, targets);
+  }
   const lines = ['开战前'];
   for (const use of opening?.techniques ?? []) {
     lines.push('- ' + name(use.actor) + '使用秘技' + (use.target ? ' → ' + name(use.target) : ''));
@@ -108,8 +120,11 @@ export function formatOperationAxis(session: BattleSession): string {
     }
     if (fact.kind !== 'skillStarted' || !fact.actor || !fact.skill) return;
     const manual = manualCasts.has(JSON.stringify([entry.context.action, fact.actor, fact.skill]));
-    const who = name(fact.actor) + ' · 「' + (fact.skillName ?? skillName(fact.actor, fact.skill)) + '」';
-    const target = fact.target ? ' → ' + name(fact.target) : '';
+    const label = fact.skillName ?? skillName(fact.actor, fact.skill);
+    const who = name(fact.actor) + ' · 「' + label + '」';
+    const settled = entry.context.action && settledPrimaryTargets.get(skillKey(entry.context.action, fact.actor, label));
+    const primary = fact.target ?? (settled && settled.size === 1 ? [...settled][0] : undefined);
+    const target = primary ? ' → ' + name(primary) : '';
     if (manual && !fact.target) lines.push('   结算｜' + who + '，无主目标');
     if (!manual) lines.push('   ' + (fact.category === 'ultimate' && entities.get(fact.actor)?.team === 'ally' ? '终结技执行' : '自动行动') +
       '｜' + who + target);

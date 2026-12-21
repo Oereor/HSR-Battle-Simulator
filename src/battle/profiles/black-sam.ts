@@ -114,7 +114,8 @@ function profile(data: BoundEnemyData, sting: EnemyData): EntityProfile {
       initialAgRatio: param(swarm, 2) + i * param(swarm, 3),
     }));
     return [
-      buff(view, owner, clone, '基因复制', owner, [{ stat: 'spd', operation: 'whiteRatio', amount: param(gene, 0) }]),
+      buff(view, owner, clone, '基因复制', owner, [{ stat: 'spd', operation: 'whiteRatio', amount: param(gene, 0) }],
+        { autoTargetPriority: 'lower' }),
       ...units.map((unit): Step => ({ kind: 'spawn', entity: unit })),
       ...units.map(unit => buff(view, owner, evolve, '速效进化', unit.id, [])),
       { kind: 'choose', label: '选择天敌', input: 'player',

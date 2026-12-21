@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { verificationExitCode } from '../../src/cli/verification-exit.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
-import { createScenarioDefinition, createWaveOneDefinition } from '../../src/battle/scene.js';
+import { createWaveOneDefinition } from '../../src/battle/scene.js';
 import { compareObservations, projectSimulationPoints } from '../../src/battle/verification.js';
 import type { GameObservation, SimulationPoint } from '../../src/battle/verification.js';
 
@@ -67,8 +67,22 @@ describe('video observation comparison', () => {
 
   it('rejects the mutually exclusive griffin and unicorn HP readings in either order', () => {
     const branch = (target: string) => {
-      const battle = new BattleRuntime(createScenarioDefinition('remembrance-moc'), { mode: 'observed', seed: 1 });
-      for (const selected of [target, 'unicorn']) battle.submit(battle.advance().window!.id, selected);
+      const enemies = ['griffin', 'unicorn'];
+      const ids = ['ally', ...enemies];
+      const battle = new BattleRuntime({
+        id: 'observation-branches', version: 'test', points: 0, pointLimit: 5,
+        entities: ids.map((id, slot) => ({
+          id, slot, profile: id, name: id, level: 80, team: id === 'ally' ? 'ally' : 'enemy', natural: false,
+          stats: { hp: { mode: 'total', effective: 1_000 } },
+        })),
+        profiles: ids.map(id => ({ id, skills: [] })),
+        opening: [{ kind: 'choose', input: 'random', label: '测试减伤目标',
+          options: () => enemies.map(id => ({ id, label: id })),
+          select: id => [{ kind: 'loseHp', source: 'ally', target: id, amount: 100 }],
+        }],
+      }, { mode: 'observed' });
+      battle.submit(battle.advance().window!.id, target);
+      battle.advance();
       return projectSimulationPoints(battle);
     };
     const primary = branch('griffin');
@@ -76,9 +90,9 @@ describe('video observation comparison', () => {
     const hp = (entity: string, value: number) => ({
       metric: 'hp', entity, comparison: { kind: 'display', format: 'integerTruncated', value },
     } as const);
-    const readings = [hp('unicorn', 3584163), hp('griffin', 4038068)];
+    const readings = [hp('unicorn', 900), hp('griffin', 900)];
     for (const metrics of [readings, readings.toReversed()]) {
-      const facts = observation('impossible', 1, metrics, { wave: 1, boundary: 'turnEnded', actor: 'evernight:evey:1' });
+      const facts = observation('impossible', 1, metrics);
       for (const path of [primary, alternative]) expect(compareObservations([facts], path).counts.mismatched).toBe(1);
       expect(compareObservations([facts], primary, [alternative])).toMatchObject({
         counts: { mismatched: 1 }, joint: 'incompatible', witnesses: [],

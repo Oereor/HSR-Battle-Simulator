@@ -113,7 +113,8 @@ function listeners(data: PlayerData): Listener[] {
       ? [{ kind: 'counter', entity: owner, key: 'inspired', amount: 0, set: true }] : [] },
     { kind: 'entitySpawned', run(event, view) {
       const root = findModifier(view, owner, aura, owner);
-      return root && event.target ? cover(view, data, event.target, root.id) : [];
+      const partner = findModifier(view, owner, dancer, owner) ? partnerLost(event, view) : [];
+      return [...partner, ...(root && event.target ? cover(view, data, event.target, root.id) : [])];
     } },
     { kind: 'attackEnded', run(event, view) {
       if (!event.actor || event.actor === owner || !event.targets?.length || !findModifier(view, owner, dancer, event.actor) ||

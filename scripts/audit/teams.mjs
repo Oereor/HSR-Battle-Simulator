@@ -17,7 +17,7 @@ function make(team, opening) {
 function step(r) {
   const {window:w} = r.advance();
   if (!w) return false;
-  const priority = ['continue','enhancedSkill','skill','basic','griffin', 'archer','hyacine','end'];
+  const priority = ['continue','enhancedSkill','skill','basic','griffin', 'archer','hyacine','claw','end'];
   const id = priority.find(x => w.options.some(o => o.id === x)) ?? w.options[0].id;
   r.submit(w.id,id);
   return true;

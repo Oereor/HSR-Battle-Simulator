@@ -3,7 +3,7 @@ import { play } from '../../scenarios/remembrance-black-echo-moc/functional.mjs'
 import { BattleRuntime, createScenarioDefinition as scene, definitionForReplay, openingPreset, scenarioTeam } from '../../src/index.js';
 import { formationOccupants } from '../../src/battle/formation.js';
 import { inputFingerprint } from '../../src/battle/replay-identity.js';
-import type { Fact } from '../../src/battle/types.js';
+import type { DamageTrace, Fact } from '../../src/battle/types.js';
 
 const id = 'remembrance-black-echo-moc';
 const team = 'remembrance-moc';
@@ -24,10 +24,12 @@ it('combines B allies with D waves without recording constraints', () => {
 
 it('isolates concurrent runtimes and rejects stale windows and foreign identities', () => {
   const d = scene(id);
-  const a = new BattleRuntime(d, { mode: 'observed' });
-  const b = new BattleRuntime(d, { mode: 'observed' });
+  const a = new BattleRuntime(d);
+  const b = new BattleRuntime(d);
   const w = a.advance().window!;
-  expect(w.origin).toBe('observation');
+  const firstEveyHit = a.history().find(e => e.kind === 'damage' && e.label === '追忆，蹁跹，如雨');
+  expect((firstEveyHit?.detail as DamageTrace | undefined)?.target).toBe('eater');
+  expect(w.origin).toBe('naturalSkill');
   const before = a.exportReplay();
   expect(() => a.submit(w.id, 'invalid')).toThrow();
   expect(a.exportReplay()).toEqual(before);
@@ -45,7 +47,7 @@ it('isolates concurrent runtimes and rejects stale windows and foreign identitie
 
 it('round-trips a current functional route through resummons, conquest and shared boss phases', () => {
   const definition = scene(id);
-  const live = new BattleRuntime(definition);
+  const live = new BattleRuntime(definition, { checkpoints: false });
   play(live);
   const replay = JSON.parse(JSON.stringify(live.exportReplay()));
   const battle = BattleRuntime.replay(definition, replay);

@@ -16,6 +16,7 @@ export type Mode = 'seeded' | 'observed';
 
 export interface EntityDefinition {
   readonly avatarId?: number;
+  readonly monsterId?: number;
   readonly path?: string;
   readonly element?: Element;
   /** A selectable damage receiver whose HP belongs to another entity. */
@@ -114,6 +115,7 @@ export interface Modifier {
   readonly lifetime?: Lifetime;
   readonly stacks?: number;
   readonly blocksAction?: boolean;
+  readonly autoTargetPriority?: 'higher' | 'lower';
   readonly immuneToControl?: boolean;
   readonly dispellable?: false;
   readonly breakEffect?: BreakOrigin;
@@ -402,6 +404,7 @@ export interface CompoundAction {
 
 export type Step = Effect | CompoundAction
   | { readonly kind: 'selfBreak'; readonly target: string; readonly element: Element }
+  | { readonly kind: 'exitBreak'; readonly target: string }
   | { readonly kind: 'activateUltimates'; readonly source: string }
   | { readonly kind: 'skillUse'; readonly use: SkillUse }
   | { readonly kind: 'compute'; readonly run: (view: BattleView) => readonly Step[] }

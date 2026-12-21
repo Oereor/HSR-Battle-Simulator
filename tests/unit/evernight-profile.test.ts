@@ -7,7 +7,7 @@ import { evernightPassive, evernightProfiles, evernightTechnique } from '../../s
 import { hyacineProfiles } from '../../src/battle/profiles/allies/hyacine.js';
 import { composeEquipment } from '../../src/battle/profiles/equipment.js';
 import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
-import type { BattleDefinition, DamageTrace, Fact, Step } from '../../src/battle/types.js';
+import type { BattleDefinition, DamageTrace, Fact, Modifier, Step } from '../../src/battle/types.js';
 
 const build = data.players.find(({ id }) => id === 'evernight') as PlayerData;
 const servant = data.servants.evernight as ServantData;
@@ -25,6 +25,54 @@ function scenario(player: PlayerData = build, afterOpening: readonly Step[] = []
     opening: [...evernightPassive(player, servant), ...evernightTechnique(player), ...afterOpening],
   };
 }
+
+function enemyFormation(steps: readonly Step[] = [], hidden?: string): BattleDefinition {
+  const fixture = scenario(build, steps);
+  const [player, enemy] = fixture.entities;
+  return { ...fixture, entities: [player!, ...['right', 'left', 'middle'].map((id, index) => ({
+    ...enemy!, id, slot: [3, 1, 2][index]!, selectable: id !== hidden,
+  }))] };
+}
+
+function eveyFirstTarget(definition: BattleDefinition): string | undefined {
+  const runtime = new BattleRuntime(definition);
+  expect(runtime.advance().diagnostic).toBeUndefined();
+  const hit = runtime.history().find(({ label, kind }) => kind === 'damage' && label === '追忆，蹁跹，如雨');
+  return (hit?.detail as DamageTrace | undefined)?.target;
+}
+
+it('uses the most neighboring targets and keeps ordinary automatic targeting out of observation windows', () => {
+  const fixture = enemyFormation();
+  expect(eveyFirstTarget(fixture)).toBe('middle');
+  const observed = new BattleRuntime(fixture, { mode: 'observed' });
+  const snapshot = observed.advance();
+  expect(snapshot.diagnostic).toBeUndefined();
+  expect(snapshot.window?.origin === 'observation' &&
+    snapshot.window.options.some(({ id }) => ['left', 'middle', 'right'].includes(id))).toBe(false);
+});
+
+it('uses the legal target of Evernight’s previous basic attack before scoring unmarked enemies', () => {
+  expect(eveyFirstTarget(enemyFormation([{ kind: 'skillUse', use: {
+    actor: build.id, target: 'left', skill: 'basic', category: 'basic', execute: () => [],
+  } }]))).toBe('left');
+});
+
+it('re-scores legal enemies when the marked enemy is defeated or cannot be selected', () => {
+  const mark = (target: string): Step => ({ kind: 'modifier', modifier: {
+    id: 'test-mark', key: 'evernight-previous-target', source: build.id, holder: target, name: '长夜月·上次目标',
+  } });
+  expect(eveyFirstTarget(enemyFormation([mark('middle')], 'middle'))).toBe('right');
+  expect(eveyFirstTarget(enemyFormation([mark('left'), {
+    kind: 'loseHp', target: 'left', source: 'left', amount: 1_000_000,
+  }]))).toBe('right');
+});
+
+it.each([{ priority: 'higher', holder: 'left', target: 'left' }, { priority: 'lower', holder: 'middle', target: 'right' }] as const)(
+  'applies a $priority targeting modifier before resolving the highest normal score', ({ priority, holder, target }) => {
+    const modifier: Modifier = { id: 'test-target-priority', key: 'test-target-priority', name: 'AI 目标优先级',
+      holder, source: holder, autoTargetPriority: priority };
+    expect(eveyFirstTarget(enemyFormation([{ kind: 'modifier', modifier }]))).toBe(target);
+  });
 
 it('summons an independent fast servant and applies E1 to its six actual hits', () => {
   const runtime = new BattleRuntime(scenario());

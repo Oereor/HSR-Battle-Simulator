@@ -1,7 +1,7 @@
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Listener, Step } from '../../types.js';
 import { activeTrace, buff, counter, duration, energyMax, entity, options, param, pointLimitAura, rank, skill, trace } from '../queries.js';
-import { attack, basic, chooseLivingEnemy, grantEnergy } from '../skill-steps.js';
+import { attack, basic, grantEnergy } from '../skill-steps.js';
 
 function resetCircuit(actor: string): Effect[] {
   return ['circuit-attacks', 'circuit-manual'].map(key => ({
@@ -32,16 +32,21 @@ function archerListeners(data: PlayerData): Listener[] {
           { kind: 'points', actor: data.id, amount: 1 },
           ...grantEnergy(data.id, row),
         ];
-        const retarget: Step = event.target
-          ? chooseLivingEnemy(event.target, '心眼（真）·备用目标', execute)
-          : { kind: 'choose', label: '心眼（真）·目标', input: 'random',
-            options: next => options(next, 'enemy'), select: execute };
+        const struck = new Set(event.targets);
+        const retarget: Step = { kind: 'compute', run: next => {
+          const enemies = options(next, 'enemy');
+          if (enemies.length === 0) return [];
+          if (event.target && enemies.some(({ id }) => id === event.target)) return execute(event.target);
+          const struckEnemies = enemies.filter(({ id }) => struck.has(id));
+          return [{ kind: 'choose', label: '心眼（真）·目标', input: 'random',
+            options: () => struckEnemies.length ? struckEnemies : enemies, select: execute }];
+        } };
         return [
           { kind: 'counter', entity: data.id, key: 'pending-followups', amount: 1 },
           { kind: 'enqueue', request: { actor: data.id, kind: 'followUp', label: '心眼（真）', exclusive: true,
             onCancel: [{ kind: 'counter', entity: data.id, key: 'pending-followups', amount: -1, min: 0 }], steps: [
             { kind: 'counter', entity: data.id, key: 'pending-followups', amount: -1, min: 0 },
-            { kind: 'compute', run: next => options(next, 'enemy').length > 0 ? [retarget] : [] },
+            retarget,
           ] } },
         ];
       },

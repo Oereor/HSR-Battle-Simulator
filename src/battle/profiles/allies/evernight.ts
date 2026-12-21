@@ -1,9 +1,10 @@
 import { nightPoem, poemValues } from './poems.js';
-import { formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
+import { formationNeighbors, formationOccupants, formationPosition, isFormationTarget } from '../../formation.js';
 import type { PlayerData, ServantData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, EntityState, Listener, Modifier, Step } from '../../types.js';
 import { activeTrace, buff, cleanDebuffs, counter, energyMax, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from '../queries.js';
 import { attack, basic, grantEnergy } from '../skill-steps.js';
+import { highestScoringEnemy } from '../target-scoring.js';
 
 const remembrance = 'memoria';
 const charges = 'evernight-darkest-riddle';
@@ -168,17 +169,24 @@ function flash(view: BattleView, data: PlayerData, target: string, sacrificeSpee
 }
 
 function reserveTargets(view: BattleView, data: PlayerData, servant: string, row: ReturnType<typeof servantSkill>): Step[] {
-  const target = view.modifiers.find(({ key, source }) => key === previousTarget && source === data.id)?.holder;
-  const use = (selected: string): Step => ({ kind: 'skillUse', use: { actor: servant, skill: 'servant-skill', gameplayType: 'servant',
-    category: 'skill', target: selected, execute: (current: BattleView) => [
-      attack(servant, row, 'skill', [selected], { stat: 'hp', split: [0.1, 0.1, 0.1, 0.1, 0.1, 0.5],
+  const target = highestScoringEnemy(view, 'rightToLeft', id => {
+    const marked = findModifier(view, data.id, previousTarget, id) !== undefined;
+    const targetModifiers = view.modifiers.filter(({ holder }) => holder === id);
+    const priority = marked ? 1200 : 0; // Player_Specified / PROG_Default.
+    if (targetModifiers.some(modifier => modifier.autoTargetPriority === 'lower')) return { priority, score: 0.01 };
+    const neighbors = formationNeighbors(view.entities, 'enemy', id).length;
+    const neighborScore = [1, 50, 100][neighbors]!;
+    const higher = targetModifiers.some(modifier => modifier.autoTargetPriority === 'higher');
+    return { priority, score: 100 + neighborScore + (higher ? 16_406_250 : 0) };
+  });
+  if (!target) return [];
+  return [{ kind: 'skillUse', use: { actor: servant, skill: 'servant-skill', gameplayType: 'servant',
+    category: 'skill', target, execute: (current: BattleView) => [
+      attack(servant, row, 'skill', [target], { stat: 'hp', split: [0.1, 0.1, 0.1, 0.1, 0.1, 0.5],
         ratio: param(row, 0) + param(row, 1) * Math.floor(counter(current, data.id, remembrance) / param(row, 2)) }),
       ...grantEnergy(servant, row, servant),
       { kind: 'compute', run: (next: BattleView) => gain(next, data, param(row, 3)) },
-    ] } } as const);
-  if (target && view.entities.some(unit => unit.definition.id === target && isFormationTarget(unit))) return [use(target)];
-  return options(view, 'enemy').length ? [{ kind: 'choose', input: 'random', label: '长夜·自动选择目标',
-    options: current => options(current, 'enemy'), select: selected => [use(selected)] }] : [];
+    ] } }];
 }
 
 function enhancedAttack(data: PlayerData, servant: ServantData, actor: string, target: string): Step[] {

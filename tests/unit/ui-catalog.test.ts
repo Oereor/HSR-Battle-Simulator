@@ -150,7 +150,7 @@ it('separates current replay identities by scenario, opening and enemy control',
       } } : {}) });
       const replay = new BattleRuntime(definition).exportReplay();
       expect(replay.schema).toBe(3);
-      expect(replay.version).toContain(':phase-5.1:');
+      expect(replay.version).toContain(':phase-5.2:');
       expect(new BattleRuntime(definition).exportReplay().version).toBe(replay.version);
       identities.add(replay.version);
     }

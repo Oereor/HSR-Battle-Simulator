@@ -3,7 +3,8 @@ import { energyGain } from '../energy.js';
 import { formationOccupants, formationPosition } from '../formation.js';
 import { inputFingerprint } from '../replay-identity.js';
 import type { EnemyData, SkillData } from '../scene-types.js';
-import type { BattleView, Effect, EntityProfile, Skill, Step } from '../types.js';
+import { isBroken } from '../toughness.js';
+import type { BattleView, Effect, EntityProfile, Hit, Skill, Step } from '../types.js';
 import { aggroTargets } from './aggro.js';
 import { punchline } from './elation.js';
 import { enemyDefinition, repeatEnemyAction } from './enemies.js';
@@ -56,6 +57,49 @@ function mark(v: BattleView, actor: string, target: string, skill: SkillData): E
   })];
 }
 
+function celestialLaugh(view: BattleView, actor: string, skill: SkillData & { readonly name: string }): Step[] {
+  // The family member executes the assist animation; the current caster's damage task uses Skill02[0] * Skill02[2].
+  const assists = Math.min(4, living(view, 'enemy').filter(e => {
+    const { id, monsterId } = e.definition;
+    return id !== actor && monsterId !== undefined && monsterId >= 5023010 && monsterId <= 5023012 &&
+      !isBroken(e) && !view.modifiers.some(m => m.holder === id && (m.blocksAction || m.values?.control));
+  }).length);
+  const assistRatio = param(skill, 2);
+  const hit = (ratio: number, targets: readonly string[], randomTarget?: Hit['randomTarget']): Hit => ({
+    targets, ...(randomTarget ? { randomTarget } : {}), scaling: { stat: 'atk', ratio: param(skill, 0) * ratio },
+    crit: false, energyOnHit: (skill.energy ?? 0) * ratio,
+    after: (_current, target) => [{ kind: 'chance', label: '极乐', probability: () => param(skill, 1) * ratio,
+      success: latest => mark(latest, actor, target, skill) }],
+  });
+  return Array.from({ length: 4 }, (_, index): Step => ({
+    kind: 'choose', input: 'random', label: skill.name,
+    options(current) {
+      const candidates = options(current, 'ally');
+      if (index === 3) return candidates;
+      if (index === 0) {
+        const taunt = current.modifiers.findLast(m => m.holder === actor && m.values?.taunt &&
+          candidates.some(target => target.id === m.source));
+        if (taunt) return candidates.filter(target => target.id === taunt.source);
+      }
+      const unmarked = candidates.filter(target => !current.modifiers.some(m => m.key === bliss && m.holder === target.id));
+      return unmarked.length ? unmarked : candidates;
+    },
+    onEmpty: () => [],
+    select(target) {
+      const extra = Array.from({ length: assists }, () => hit(assistRatio, [], {
+        label: `${skill.name}·协攻`,
+        options(current) {
+          const candidates = options(current, 'ally');
+          const secondary = candidates.filter(candidate => candidate.id !== target);
+          return secondary.length ? secondary : candidates;
+        },
+      }));
+      return [{ kind: 'attack', attack: { actor, label: skill.name, category: 'skill', element: 'wind',
+        presentation: { pattern: 'bounce' }, completion: 'action', hits: [hit(1, [target]), ...extra] } }];
+    },
+  }));
+}
+
 function celestial(data: EnemyData, stage: number, child?: EnemyData): EntityProfile {
   function decision(v: BattleView, actor: string): [number, number] {
     const second = entity(v, actor)?.counters.extraActionTurn === entity(v, actor)?.turns;
@@ -93,18 +137,14 @@ function celestial(data: EnemyData, stage: number, child?: EnemyData): EntityPro
               } }] } });
           return steps;
         }
-        const group = n === 1 ? [actor] : [actor, ...living(v, 'enemy').filter(t => t.definition.id !== actor &&
-          ['celestial', 'celestial-start', 'celestial-end'].includes(t.definition.profile)).map(t => t.definition.id)];
-        for (let i = 0; i < (n === 1 ? 1 : 3); i++) steps.push({
-          kind: 'choose', input: 'random', label: s.name, options: next => n === 1 ? aggroTargets(next, actor) : options(next, 'ally'),
-          onEmpty: () => [], select: target => group.map((source): Step => ({ kind: 'attack', attack: {
-            actor: source, label: s.name, category: 'skill', element: 'wind',
-            hits: [{ targets: [target], scaling: { stat: 'atk', ratio: param(s, 0) }, crit: false, energyOnHit: s.energy ?? 0,
-              after: () => n === 1 || source !== actor ? [] : [{ kind: 'chance', label: '极乐', probability: () => param(s, 1),
-                success: latest => mark(latest, actor, target, s) }] }],
-          } })),
-        });
-        return steps;
+        if (n === 2) return [...steps, ...celestialLaugh(v, actor, s)];
+        return [...steps, {
+          kind: 'choose', input: 'random', label: s.name, options: next => aggroTargets(next, actor),
+          onEmpty: () => [], select: target => [{ kind: 'attack', attack: {
+            actor, label: s.name, category: 'skill', element: 'wind',
+            hits: [{ targets: [target], scaling: { stat: 'atk', ratio: param(s, 0) }, crit: false, energyOnHit: s.energy ?? 0 }],
+          } }],
+        }];
       } };
   });
   return { id: data.id, autoSelectSkill: true, inputKey: inputFingerprint({ data, child, stage }), skills,

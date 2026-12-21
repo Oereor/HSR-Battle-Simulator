@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import acheron from '../../src/battle/data/acheron-moc.json' with { type: 'json' };
+import breakMoc from '../../src/battle/data/break-moc.json' with { type: 'json' };
 import elation from '../../src/battle/data/elation-moc.json' with { type: 'json' };
 import waveOne from '../../src/battle/data/wave-one.json' with { type: 'json' };
 import { bindEnemyWave, EnemyBindingError, type EnemyOccurrence } from '../../src/battle/enemy-registry.js';
+import { breakEnemyProfile } from '../../src/battle/profiles/break-wave.js';
+import { enemyDefinition } from '../../src/battle/profiles/enemies.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { EnemyData, WaveOneData } from '../../src/battle/scene-types.js';
-import type { EntityDefinition, EntityProfile } from '../../src/battle/types.js';
+import type { DamageTrace, EntityDefinition, EntityProfile, Step } from '../../src/battle/types.js';
 import { continuePostActions } from '../fixtures/battle-input.js';
 
 const { enemies, summon } = waveOne as WaveOneData;
@@ -100,6 +103,70 @@ describe('敌方 occurrence 绑定', () => {
     expect(children).toHaveLength(2);
     expect(children.every(e => e.definition.summoner === undefined && e.definition.summonGeneration === 1)).toBe(true);
     expect(snapshot.status).not.toBe('victory');
+  });
+
+  it.each([true, false])('天人协攻使用怪物身份并检查击破状态（可协攻：%s）', canAssist => {
+    const [middle, final] = elation.waves[0]!.summons as EnemyData[];
+    const wave = bindEnemyWave([
+      { id: 'singer', slot: 1, data: middle!, relations: { summons: ['fission-child'] } },
+      { id: 'fission-child', data: final! },
+      { id: 'sibling', slot: 2, data: final! },
+    ], { namespace: 'tierce' });
+    const [singer, sibling] = wave.entities;
+    const opening: Step[] = [
+      { kind: 'counter', entity: singer!.id, key: 'AIFlag', amount: 7, set: true },
+      ...(!canAssist ? [{ kind: 'selfBreak' as const, target: sibling!.id, element: 'wind' as const }] : []),
+    ];
+    const battle = new BattleRuntime({
+      id: 'tierce-assist', version: 'test', points: 0, pointLimit: 5,
+      entities: [
+        { ...ally, stats: { ...ally.stats, spd: white(900) } },
+        { ...ally, id: 'second-ally', slot: 2 },
+        { ...singer!, initialAgRatio: 0 },
+        { ...sibling!, natural: false },
+      ],
+      profiles: [wait, ...wave.profiles], opening,
+    }, { seed: 13, mode: 'seeded' });
+    const snapshot = continuePostActions(battle);
+    expect(snapshot.diagnostic).toBeUndefined();
+    const history = battle.history();
+    const hits = history.filter(entry => entry.kind === 'damage')
+      .map(entry => entry.detail as DamageTrace).filter(hit => hit.actor === singer!.id);
+    expect(hits).toHaveLength(canAssist ? 8 : 4);
+    expect(hits.map(hit => hit.hit)).toEqual(hits.map((_, index) => index + 1));
+    expect(new Set(hits.map(hit => hit.attack)).size).toBe(1);
+    expect(history.filter(entry => entry.label === 'attackEnded')).toHaveLength(1);
+    if (canAssist) for (let i = 0; i < hits.length; i += 2) {
+      expect(hits[i + 1]!.target).not.toBe(hits[i]!.target);
+      expect(hits[i + 1]!.result.damage / hits[i]!.result.damage).toBeCloseTo(0.35);
+    }
+  });
+
+  it('黑日狮鹫攻击后，受控且被击破的弓手清控制并恢复韧性', () => {
+    const fixture = breakMoc.waves[0]!;
+    const boss = (fixture.enemies as EnemyData[]).find(enemy => enemy.monsterId === 4033030)!;
+    const archer = (fixture.summons as EnemyData[])[0]!;
+    const bow = { ...enemyDefinition(archer, 2, archer.id, boss.id), natural: false };
+    const battle = new BattleRuntime({
+      id: 'bow-recovery', version: 'test', points: 3, pointLimit: 5,
+      entities: [ally, { ...enemyDefinition(boss, 1), natural: false }, bow],
+      profiles: [wait, breakEnemyProfile(boss, archer), breakEnemyProfile(archer)],
+      opening: [
+        { kind: 'selfBreak', target: bow.id, element: 'wind' },
+        { kind: 'modifier', modifier: { id: 'stun', key: 'stun', name: '控制', source: ally.id, holder: bow.id,
+          blocksAction: true, values: { control: 1 } } },
+        { kind: 'attack', attack: { actor: boss.id, label: 'host attack', category: 'skill', element: 'wind',
+          hits: [{ targets: [ally.id], flat: 1, crit: false }] } },
+      ],
+    });
+    const snapshot = battle.advance();
+    expect(snapshot.diagnostic).toBeUndefined();
+    expect(snapshot.entities.find(({ definition }) => definition.id === bow.id)).toMatchObject({
+      toughness: bow.toughness, weaknessBroken: false,
+    });
+    expect(snapshot.modifiers.some(({ id }) => id === 'stun')).toBe(false);
+    expect(battle.history().some(({ kind, detail }) => kind === 'damage' && (detail as DamageTrace).actor === bow.id &&
+      (detail as DamageTrace).target === ally.id)).toBe(false);
   });
 
   it('共享 HP 的隐藏主池与在场代理在重排后仍保有独立的关联', () => {

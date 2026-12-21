@@ -24,7 +24,11 @@ function healing(view: BattleView, data: PlayerData, source: string, target: str
   const defender = entity(view, target);
   if (!defender?.hp || defender.departed || !entity(view, source)?.hp) return [];
   const criticalHp = defender.hp <= defender.maxHp * trace(data, '1409101', 1) ? trace(data, '1409101', 2) : 0;
-  return [{ kind: 'heal', source, target, scaling: 'base', bonus: criticalHp, amount: view.stat(data.id, 'hp') * ratio + flat }];
+  const spirit = ica(view, data);
+  return [
+    ...(spirit ? [dawnHealing(view, data, spirit.definition.id)] : []),
+    { kind: 'heal', source, target, scaling: 'base', bonus: criticalHp, amount: view.stat(data.id, 'hp') * ratio + flat },
+  ];
 }
 
 function healTarget(data: PlayerData, source: string, target: string, ratio: number, flat: number): Step {
@@ -221,23 +225,21 @@ function pointSpeed(view: BattleView, data: PlayerData, id: string): Effect {
     { lifetime: duration(view, id, rank(data, '140902', 1)) });
 }
 
+function dawnHealing(view: BattleView, data: PlayerData, holder: string): Effect {
+  const talent = skill(data, 'talent');
+  const prior = findModifier(view, data.id, 'dawn-healing', holder)?.stacks ?? 0;
+  const stacks = Math.min(prior + 1, param(talent, 4));
+  return buff(view, data.id, 'dawn-healing', '疗愈世间的晨曦', holder,
+    [{ stat: 'all_dmg', amount: stacks * param(talent, 2) }], {
+      stacks, lifetime: duration(view, holder, param(talent, 3)),
+    });
+}
+
 function healingListener(data: PlayerData, event: Fact, view: BattleView): Effect[] {
   if (!event.actor || !event.target || event.nominalAmount === undefined) return [];
   const source = entity(view, event.actor);
   if (event.actor !== data.id && !(source?.definition.profile === 'ica' && source.definition.summoner === data.id)) return [];
-  const effects: Effect[] = [{ kind: 'counter', entity: event.actor, key: icaHealing, amount: event.nominalAmount }];
-  const spirit = ica(view, data);
-  if (spirit) {
-    const talent = skill(data, 'talent');
-    const holder = spirit.definition.id;
-    const prior = findModifier(view, data.id, 'dawn-healing', holder)?.stacks ?? 0;
-    const stacks = Math.min(prior + 1, param(talent, 4));
-    effects.push(buff(view, data.id, 'dawn-healing', '疗愈世间的晨曦', holder,
-      [{ stat: 'all_dmg', amount: stacks * param(talent, 2) }], {
-        stacks, lifetime: duration(view, holder, param(talent, 3)),
-      }));
-  }
-  return effects;
+  return [{ kind: 'counter', entity: event.actor, key: icaHealing, amount: event.nominalAmount }];
 }
 
 function saveIcaHealing(view: BattleView, data: PlayerData, target: string): Effect[] {

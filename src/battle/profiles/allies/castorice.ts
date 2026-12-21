@@ -15,6 +15,7 @@ const breaths = 'netherwing-breaths';
 const breathDamage = 'netherwing-breath-damage';
 const lifespan = 'netherwing-lifespan';
 const field = 'netherworld';
+const armedExplosion = 'netherwing-armed-explosion';
 const exploding = 'netherwing-exploding';
 const summonOverflow = 'netherwing-summon-overflow';
 const explosionBonus = 'netherwing-explosion-bonus';
@@ -278,6 +279,14 @@ function enqueueExplosion(data: PlayerData, servant: ServantData, actor: string,
 function dragonListeners(data: PlayerData, servant: ServantData, actor: string): Listener[] {
   return [
     {
+      kind: 'hpChanged', run(event, view) {
+        const spirit = event.target === actor ? entity(view, actor) : undefined;
+        if (!spirit || (event.hp?.after ?? spirit.hp) <= breathThreshold(servant, spirit.maxHp)
+          || counter(view, actor, armedExplosion) === 0) return [];
+        return [clearArmedExplosion(actor)];
+      },
+    },
+    {
       kind: 'turnStarted', run(event) {
         return event.actor === actor ? [{ kind: 'counter', entity: actor, key: lifespan, amount: -1, min: 0 }] : [];
       },
@@ -297,17 +306,44 @@ function dragonListeners(data: PlayerData, servant: ServantData, actor: string):
   ];
 }
 
+function breathThreshold(servant: ServantData, maxHp: number): number {
+  return maxHp * param(servantSkill(servant, '1140702'), 4);
+}
+
+function clearArmedExplosion(actor: string): Effect {
+  return { kind: 'counter', entity: actor, key: armedExplosion, amount: 0, set: true };
+}
+
+function aboveBreathThreshold(view: BattleView, servant: ServantData, actor: string): boolean {
+  const spirit = entity(view, actor);
+  return spirit !== undefined && spirit.hp > breathThreshold(servant, spirit.maxHp);
+}
+
+function canClaw(view: BattleView, servant: ServantData, actor: string): boolean {
+  return aboveBreathThreshold(view, servant, actor) && counter(view, actor, lifespan) > 0
+    && counter(view, actor, exploding) === 0 && options(view, 'enemy').length > 0;
+}
+
+function claw(data: PlayerData, servant: ServantData, view: BattleView, actor: string, afterBreath = false): Step {
+  const row = servantSkill(servant, '1140701');
+  return dragonStrike(data, actor, row, [{
+    targets: options(view, 'enemy').map(entry => entry.id), presentation: { pattern: 'aoe' },
+    scaling: { entity: data.id, stat: 'hp', ratio: param(row, 0) }, toughness: row.toughness?.[1] ?? 0,
+  }], afterBreath ? 'chainEnd' : undefined);
+}
+
 function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
   const row = servantSkill(servant, '1140702');
   return [{ kind: 'compute', run(view) {
     const spirit = entity(view, actor);
     if (!spirit?.hp || options(view, 'enemy').length === 0) return [];
     // BPCost_3 still maps to a breath. Its Phase02 arms Skill23 before paying HP and dealing the ten hits.
-    const armed = spirit.hp <= spirit.maxHp * param(row, 4);
+    const armed = spirit.hp <= breathThreshold(servant, spirit.maxHp);
     const used = counter(view, actor, breaths);
     const stacks = Math.min(trace(data, '1407103', 1),
       (findModifier(view, data.id, breathDamage, actor)?.stacks ?? 0) + 1);
     return [
+      ...(armed ? [{ kind: 'counter' as const, entity: actor, key: armedExplosion, amount: 1, set: true }] : []),
       { kind: 'counter', entity: actor, key: breaths, amount: 1, max: 2 },
       ...(stacks > 0 ? [buff(view, data.id, breathDamage, '燃过后的重量', actor, [
         { stat: 'all_dmg', amount: stacks * trace(data, '1407103', 0) },
@@ -321,25 +357,33 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
         };
         return [dragonStrike(data, actor, row, Array<Hit>(10).fill(hit), 'deferred')];
       } },
-      { kind: 'compute', run: next => {
-        if (living(next, 'enemy').length === 0) return [
+      { kind: 'compute', run(next) {
+        const spirit = entity(next, actor);
+        if (!spirit) return [];
+        const pendingExplosion = counter(next, actor, armedExplosion) > 0;
+        const cleanup = pendingExplosion ? [clearArmedExplosion(actor)] : [];
+        if (!isLiving(spirit)) return cleanup;
+        if (options(next, 'enemy').length === 0) return [
+          ...cleanup,
           ...(activeTrace(data, '1407102') ? [buff(next, data.id, 'netherwing-torch-speed', '倒置的火炬', actor,
             [{ stat: 'spd', amount: trace(data, '1407102', 2), operation: 'whiteRatio' }],
             { lifetime: duration(next, actor, 1) })] : []),
         ];
-        if (armed) return explosion(data, servant, actor, true);
-        return [{ kind: 'choose', label: '燎尽黯泽的焰息·继续或结束', input: 'player', ultimateWindow: 'interrupt',
+        if (pendingExplosion) return [...cleanup, ...explosion(data, servant, actor, true)];
+        return [{ kind: 'choose', label: '死龙 · 选择后续技能', input: 'player', ultimateWindow: 'interrupt',
           options(latest) {
             const current = entity(latest, actor);
-            if (!current?.hp || options(latest, 'enemy').length === 0) return [];
+            if (!current || !isLiving(current) || options(latest, 'enemy').length === 0) return [];
             const continuation = { id: 'continue', label: row.name ?? '继续' };
-            return counter(latest, actor, lifespan) > 0 ? [continuation, { id: 'end', label: '结束焰息' }] : [continuation];
+            return canClaw(latest, servant, actor) ? [continuation, {
+              id: 'claw', label: servantSkill(servant, '1140701').name ?? '擘裂冥茫的爪痕',
+            }] : [continuation];
           },
-          select: choice => choice === 'continue' ? breath(data, servant, actor) : [],
+          select: (choice, latest) => choice === 'claw' ? [claw(data, servant, latest, actor, true)]
+            : breath(data, servant, actor),
           onEmpty: () => [],
         }];
-      },
-      },
+      } },
     ];
   } }];
 }
@@ -471,11 +515,7 @@ export function castoriceProfiles(data: PlayerData, servant: ServantData, worldL
     skills: [
       { id: 'basic', gameplayType: 'servant', name: dragonBasic.name ?? '擘裂冥茫的爪痕', category: 'basic',
         legal: view => options(view, 'enemy').length > 0,
-        plan: (view, actor) => [dragonStrike(data, actor, dragonBasic, [{
-            targets: options(view, 'enemy').map(entry => entry.id), presentation: { pattern: 'aoe' },
-          scaling: { entity: data.id, stat: 'hp', ratio: param(dragonBasic, 0) },
-          toughness: dragonBasic.toughness?.[1] ?? 0,
-        }])] },
+        plan: (view, actor) => [claw(data, servant, view, actor)] },
       { id: 'skill', name: dragonSkill.name ?? '燎尽黯泽的焰息', category: 'skill', managesUses: true,
         legal: view => options(view, 'enemy').length > 0, plan: (_view, actor) => [breathUse(data, servant, actor)] },
     ],

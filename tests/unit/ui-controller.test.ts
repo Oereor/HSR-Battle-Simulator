@@ -75,6 +75,13 @@ it('preserves the distinction between an observation decision, a selectable targ
   model.seed = 0;
   model.restart();
   model.advance();
+  expect(model.live.window).toMatchObject({ kind: 'target', actor: 'evernight:evey:1' });
+  expect(model.targets.has('unicorn')).toBe(true);
+  for (const id of ['unicorn', 'skill', 'continue', 'continue', 'continue']) {
+    const window = model.live.window!;
+    expect(window.options.map(option => option.id)).toContain(id);
+    model.submit(window.id, id);
+  }
   expect(model.live.window?.kind).toBe('decision');
   expect(model.targets.size).toBe(0);
   expect(model.ultimates).toEqual(model.battle.ultimateOptions());

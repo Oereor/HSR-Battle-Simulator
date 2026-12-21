@@ -59,7 +59,7 @@ export function nextSummonGeneration(view: BattleView, data: BoundEnemyData, sou
 export function enemyDefinition(data: BoundEnemyData, slot: number, id = data.id, summoner?: string,
   generation?: number, summonSource = summoner): EntityDefinition {
   return {
-    id, name: data.name, profile: enemyProfileId(data), team: 'enemy', slot, level: data.level,
+    id, name: data.name, profile: enemyProfileId(data), team: 'enemy', slot, level: data.level, monsterId: data.monsterId,
     initialAgRatio: data.initialAgRatio ?? (data.occurrenceId === undefined && data.monsterId === 402301001 ? 0.5 : 1),
     toughness: data.toughness, weaknesses: data.weaknesses, resistances: data.resistances,
     elite: data.rank === 'Elite' || data.rank === 'LittleBoss' || data.rank === 'BigBoss',

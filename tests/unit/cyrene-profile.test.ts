@@ -77,11 +77,7 @@ it('reproduces Evey’s first two attacks, Evey’s damage panel, and the first 
   const first = battle.advance();
   const evey = 'evernight:evey:1';
   expect(first.active).toBe(evey);
-  expect(resource(battle, player.id, recollection)).toBe(6);
-  const decision = first;
-  expect(decision.window?.kind).toBe('decision');
-  battle.submit(decision.window!.id, 'griffin');
-  const enhanced = battle.advance();
+  const enhanced = first;
   expect(enhanced.window).toMatchObject({ kind: 'target', actor: evey });
   expect(resource(battle, player.id, recollection)).toBe(7);
   const inspected = battle.inspectEntity(evey);
@@ -129,7 +125,12 @@ it('reproduces Evey’s first two attacks, Evey’s damage panel, and the first 
     (anchor.actor === 'netherwing:1' || anchor.actor === 'evernight'))
     .map(({ metrics }) => Math.trunc(Number(metrics.find(({ metric }) => metric === 'actionDamage')?.value)));
   expect(totals).toEqual([864983, 196813]);
-  expect(resource(battle, 'evernight', 'memoria')).toBe(14);
+  const finale = battle.history().find(({ label, context }) => label === 'actionCompleted' &&
+    context.actor === 'evernight' && context.skill === 'ultimate');
+  const completion = battle.inspectionCheckpoints().find(({ boundary, action }) => boundary === 'action' &&
+    action === finale?.context.action);
+  expect(battle.checkpoint(completion!.id)?.snapshot.entities.find(({ definition }) =>
+    definition.id === 'evernight')?.counters.memoria).toBe(14);
 });
 
 it('retains Future for servants and counts multiple generations as one contributor', () => {

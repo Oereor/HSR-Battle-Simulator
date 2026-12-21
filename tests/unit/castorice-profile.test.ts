@@ -324,6 +324,112 @@ describe('遐蝶与死龙', () => {
       kind === 'event' && label === 'entityDied' && (detail as Fact).target === dragon)).toBe(false);
   });
 
+  it('以有伤害和削韧的爪痕结束连喷，攻击结束后只触发一次风堇 E1', () => {
+    const hyacine = remembrance.players[2] as PlayerData;
+    const healer = { ...owner, id: hyacine.id, profile: hyacine.id, slot: 2, natural: false };
+    const target: EntityDefinition = { ...enemy(), toughness: 100, weaknesses: ['quantum'] };
+    const fixture = scenario([...techniqueOpening(), { kind: 'modifier', modifier: {
+      id: 'test-rain', key: 'after-rain', name: '雨过天晴', source: healer.id, holder: healer.id, stacks: 2,
+    } }], target);
+    const definition: BattleDefinition = { ...fixture, entities: [...fixture.entities, healer],
+      profiles: [...fixture.profiles, ...hyacineProfiles(hyacine, remembrance.servants.hyacine as ServantData)] };
+    const battle = new BattleRuntime(definition);
+    select(battle, 'skill');
+    const pending = battle.advance().window!;
+    expect(pending.options.map(({ id }) => id)).toEqual(['continue', 'claw']);
+    expect(() => battle.submit(pending.id, 'end')).toThrow();
+    expect(battle.history().some(({ label }) => label === 'attackEnded')).toBe(false);
+    const before = state(battle, target.id);
+    battle.submit(pending.id, 'claw');
+    const next = battle.advance();
+    expect(next.diagnostic).toBeUndefined();
+    expect(next.window?.origin).not.toBe('chainTarget');
+    expect(next.modifiers.some(({ key }) => key === 'netherwing-breath-damage')).toBe(false);
+    expect(state(battle, target.id).hp).toBeLessThan(before.hp);
+    expect(before.toughness - state(battle, target.id).toughness).toBeCloseTo(servant.skills['1140701']!.toughness![1]!);
+    const events = battle.history();
+    const breath = events.find(({ kind, label }) => kind === 'damage' && label === '燎尽黯泽的焰息')!;
+    const claw = events.find(({ kind, label }) => kind === 'damage' && label === '擘裂冥茫的爪痕')!;
+    expect((claw.detail as DamageTrace).attack).toBe((breath.detail as DamageTrace).attack);
+    const endings = events.filter(({ label, detail }) => label === 'attackEnded' && (detail as Fact).actor === dragon);
+    const heals = events.filter(({ label, detail }) => label === 'healed' &&
+      (detail as Fact).actor === healer.id && (detail as Fact).target === dragon);
+    expect(endings).toHaveLength(1);
+    expect(heals).toHaveLength(1);
+    expect(endings[0]!.sequence).toBeGreaterThan(claw.sequence);
+    expect(heals[0]!.sequence).toBeGreaterThan(endings[0]!.sequence);
+    expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(next);
+  });
+
+  it.each([[17_001, 2, true], [17_000, 2, false], [16_999, 2, false], [27_000, 1, false]])(
+    '一次焰息前生命 %i、寿命 %i 时按余量决定是否可用爪痕', (hp, lifetime, legal) => {
+      const fixture = scenario([...techniqueOpening(), { kind: 'compute', run: view => [{
+        kind: 'adjustHp', source: data.id, target: dragon,
+        amount: hp - view.entities.find(({ definition }) => definition.id === dragon)!.hp,
+      }, { kind: 'counter', entity: dragon, key: 'netherwing-lifespan', amount: lifetime, set: true }] }]);
+      const battle = new BattleRuntime(fixture);
+      select(battle, 'skill');
+      const next = battle.advance();
+      expect(state(battle, dragon).hp).toBe(hp - 8_500);
+      expect(next.window?.options.map(({ id }) => id)).toEqual(legal ? ['continue', 'claw'] : ['continue']);
+      if (!legal) expect(() => battle.submit(next.window!.id, 'claw')).toThrow();
+    });
+
+  it('低生命焰息期间回到阈值以上时，撤销已预备的主动引爆', () => {
+    const opening: Step[] = [...techniqueOpening(), { kind: 'compute', run: view => [{
+      kind: 'adjustHp', source: data.id, target: dragon,
+      amount: 8_500 - view.entities.find(({ definition }) => definition.id === dragon)!.hp,
+    }] }];
+    const battle = new BattleRuntime({ ...scenario(opening), fieldListeners: [{
+      kind: 'damage', oncePerAttack: () => ({ source: data.id, effect: 'recover-dragon' }),
+      run: fact => fact.actor === dragon ? [{ kind: 'heal', source: data.id, target: dragon, amount: 9_000 }] : [],
+    }] });
+    select(battle, 'skill');
+    expect(battle.advance().window?.options.map(({ id }) => id)).toEqual(['continue', 'claw']);
+    expect(state(battle, dragon).hp).toBeGreaterThan(8_500);
+    expect(battle.history().some(({ label }) => label === '灼掠幽墟的晦翼')).toBe(false);
+  });
+
+  it('焰息耗尽唯一的首领阶段时，先收束攻击再恢复阶段，无续选窗口', () => {
+    const boss = { ...enemy('boss', 1), phaseHp: [1_000_000] };
+    const battle = new BattleRuntime({ ...scenario(techniqueOpening(), boss),
+      stopAfterPhase: { wave: 1, entity: boss.id, phase: 2 } });
+    select(battle, 'skill');
+    const next = battle.advance();
+    expect(next.window?.origin).not.toBe('chainTarget');
+    expect(state(battle, boss.id).phase).toBe(2);
+    const history = battle.history();
+    const end = history.find(({ label, detail }) => label === 'attackEnded' && (detail as Fact).actor === dragon)!;
+    const recovery = history.find(({ label }) => label === 'phaseStarted')!;
+    expect(end.sequence).toBeLessThan(recovery.sequence);
+  });
+
+  it('焰息期间可预约终结技，爪痕完成攻击前不会执行终结技或普通追加请求', () => {
+    const support: EntityDefinition = { ...owner, id: 'support', profile: 'support', name: 'support', slot: 2, natural: false,
+      energyMax: 100, initialEnergy: 100 };
+    const fixture = scenario(techniqueOpening());
+    const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities, support],
+      profiles: [...fixture.profiles, { id: support.profile, skills: [{
+        id: 'ultimate', name: 'test-ultimate', category: 'ultimate', energyCost: 100, plan: () => [],
+      }] }], fieldListeners: [{
+        kind: 'damage', oncePerAttack: () => ({ source: support.id, effect: 'test-follow-up' }),
+        run: fact => fact.actor === dragon ? [{ kind: 'enqueue', request: {
+          kind: 'followUp', actor: support.id, label: 'test-follow-up', steps: [],
+        } }] : [],
+      }],
+    });
+    select(battle, 'skill');
+    const pending = battle.advance().window!;
+    battle.queueUltimate(support.id, 'ultimate', pending.id);
+    select(battle, 'claw');
+    expect(battle.advance().diagnostic).toBeUndefined();
+    const history = battle.history();
+    const end = history.find(({ label, detail }) => label === 'attackEnded' && (detail as Fact).actor === dragon)!;
+    const requests = history.filter(({ kind }) => kind === 'requestStarted');
+    expect(requests.map(({ label }) => label)).toEqual(expect.arrayContaining(['test-follow-up', 'support · test-ultimate']));
+    expect(requests.every(({ sequence }) => sequence > end.sequence)).toBe(true);
+  });
+
   it('在清空首波的焰息后让同一代死龙带着剩余生命进入下一波的新回合', () => {
     const fixture = scenario([...techniqueOpening(), { kind: 'advanceBatch', targets: [{ entity: owner.id, ratio: 0.5 }] }], enemy('first', 1));
     const definition: BattleDefinition = {
@@ -430,7 +536,7 @@ it.each(['basic', 'skill'])('recognizes the gameplay type of dragon %s for Rainb
   }));
 });
 
-it('settles the Rainbow ledger once after the last breath when the player stops', () => {
+it('settles the Rainbow ledger once when claw ends the breath chain', () => {
   const fixture = scenario([...techniqueOpening(),
     { kind: 'skillUse', use: { actor: data.id, skill: 'skill', category: 'skill', execute: () => [] } },
   ], enemy('target', 10_000_000));
@@ -440,8 +546,7 @@ it('settles the Rainbow ledger once after the last breath when the player stops'
     p.id === data.id ? { ...p, behaviors } : p) });
   const extra = () => battle.history().filter(e => e.kind === 'damage' && e.label === '愿虹光永驻天空·附加伤害');
   select(battle, 'skill');
-  select(battle, 'continue');
-  select(battle, 'end');
+  select(battle, 'claw');
   expect(extra()).toHaveLength(0);
   expect(state(battle, data.id).counters['cone-hp']).toBeGreaterThan(0);
   expect(battle.advance().diagnostic).toBeUndefined();
@@ -457,7 +562,7 @@ it.each(['basic', 'skill'])('keeps %s accounting alive through attackEnded dispa
     run: fact => fact.actor === dragon ? [{ kind: 'counter', entity: data.id, key: 'ends', amount: 1 }] : [],
   }] });
   select(battle, id);
-  if (id === 'skill') select(battle, 'end');
+  if (id === 'skill') select(battle, 'claw');
   expect(battle.advance().diagnostic).toBeUndefined();
   expect(state(battle, data.id).counters.ends).toBe(1);
 });

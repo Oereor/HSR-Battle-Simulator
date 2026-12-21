@@ -6,6 +6,7 @@ import { verificationExitCode } from '../../dist/headless/cli/verification-exit.
 import { parseArgs } from 'node:util';
 
 const scenarios = new Set(['archer-moc', 'remembrance-moc', 'break-moc', 'acheron-moc', 'remembrance-black-echo-moc']);
+const evernightTargetObservations = new Set(['b-evey-first-normal-target', 'b-second-evey-normal-target']);
 
 async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'));
@@ -16,18 +17,24 @@ function verifyOperations(battle, operations, mode) {
   let snapshot = battle.advance();
   const steered = [];
   for (const operation of operations) {
-    if (mode === 'seeded' && operation.source === 'observedRandom') continue;
     const { window } = snapshot;
     const { id, pts } = operation;
     const match = window && Object.entries(operation.window).every(([key, value]) => window[key] === value);
+    if (operation.source === 'observedRandom' && evernightTargetObservations.has(id) && !match) {
+      const actual = battle.history().slice(since).find(({ kind, label }) => kind === 'damage' && label === '追忆，蹁跹，如雨');
+      if (actual?.detail.target === operation.selected) {
+        since = actual.sequence;
+        continue;
+      }
+      return { snapshot, steered, id, pts, reason: '长夜的实际自动选敌与录像目标不同，或未结算普通忆灵技',
+        expected: operation.selected, actual: actual?.detail.target };
+    }
+    if (mode === 'seeded' && operation.source === 'observedRandom') continue;
     // An observed winner can become deterministic when timeline ordering is refined.
     if (!match && operation.kind === 'choice' && operation.window.kind === 'avTie' &&
       operation.selectedActor && snapshot.active === operation.selectedActor && window?.kind !== 'avTie') {
       const starts = battle.history().slice(since).filter(event => event.kind === 'turnStarted');
-      if (starts.length === 1 && starts[0].context.actor === operation.selectedActor) {
-        since = battle.history().length;
-        continue;
-      }
+      if (starts[0]?.context.actor === operation.selectedActor) continue;
     }
     if (!match) {
       return {

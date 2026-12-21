@@ -46,6 +46,20 @@ function promote(cerydra: PlayerData): Step {
   return { kind: 'compute', run: view => promotion(view, cerydra) };
 }
 
+function ensureMerit(cerydra: PlayerData): Step {
+  return { kind: 'compute', run: view => {
+    if (view.modifiers.some(item => item.key === 'military-merit' && item.source === cerydra.id)) return [];
+    const allies = living(view, 'ally').filter(({ definition }) => !definition.summoner);
+    const first = allies.find(({ definition }) => definition.slot === 1);
+    if (first) return [merit(view, cerydra, first.definition.id)];
+    if (allies.length === 0) return [];
+    return [{ kind: 'choose', input: 'random', label: '军功·备用目标',
+      options: () => allies.map(({ definition }) => ({ id: definition.id, label: definition.name })),
+      select: (target, next) => [merit(next, cerydra, target)],
+    }];
+  } };
+}
+
 function finishRaid(view: BattleView, cerydra: PlayerData, target: string): Step[] {
   const militaryTitle = findModifier(view, cerydra.id, 'peerage', target);
   if (!militaryTitle) return [];
@@ -181,15 +195,11 @@ export function cerydraProfile(cerydra: PlayerData): EntityProfile {
     { id: 'ultimate', name: ultimate.name ?? '世事如棋，四步堪杀', category: 'ultimate', energyCost: energyMax(cerydra),
       plan: (view, actor) => [
         { kind: 'counter', entity: actor, key: 'pursued', amount: 0, set: true },
+        ensureMerit(cerydra),
         charge(cerydra, param(ultimate, 1)),
+        promote(cerydra),
         attack(actor, ultimate, 'ultimate', options(view, 'enemy').map(option => option.id), { aoe: true }),
         ...grantEnergy(actor, ultimate),
-        { kind: 'compute', run: next => {
-          if (meritTarget(next, actor)) return [];
-          const first = living(next, 'ally').find(member => !member.definition.summoner);
-          return first ? [merit(next, cerydra, first.definition.id)] : [];
-        } },
-        promote(cerydra),
       ],
     },
   ], listeners: () => listeners(cerydra), skillUse: [{

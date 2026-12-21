@@ -140,12 +140,12 @@ it.each([1, 2, 3, 4])('matches the observed Ica panel before Hyacine ultimate at
     expect(state.window?.options.some(o => o.id === id), state.diagnostic ?? state.window?.label).toBe(true);
     battle.submit(state.window!.id, id);
   };
-  for (const id of ['griffin', 'unicorn', 'skill', 'continue', 'continue', 'continue',
+  for (const id of ['unicorn', 'skill', 'continue', 'continue', 'continue',
     'unicorn', 'unicorn', 'griffin', 'griffin', 'griffin', 'griffin']) select(id);
   const dragonEnd = battle.advance().window!;
   expect(dragonEnd).toMatchObject({ kind: 'postAction', actor: 'netherwing:1' });
   battle.queueUltimate('evernight', 'ultimate', dragonEnd.id);
-  for (const id of ['continue', 'griffin', 'unicorn', '402301001', 'cyrene', '402301002']) select(id);
+  for (const id of ['continue', 'unicorn', '402301001', 'cyrene', '402301002']) select(id);
   expect(battle.advance().window).toMatchObject({ kind: 'skill', actor: 'hyacine' });
   select('skill');
   const state = battle.advance();
