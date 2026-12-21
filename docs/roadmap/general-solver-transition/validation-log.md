@@ -218,3 +218,10 @@ Inspector 定向复跑 9/9，80.92 秒。随后沙箱内全量为 811/812，297.
 
 - 战斗规则为 `endgame-node-3/stable-av-1/portable-1`。完整本地 CI 对应命令通过，Vitest 90 文件、847 项，Chromium smoke 7 项、追加浏览器回归 4 项；独立 CLI 和浏览器均复验实际 0T Replay。[检查与实验明细](phase-five-one.md)
 - 2026-12-20 维护者确认已在游戏内复现交付流程并取得 0T，流程总体正确。实机伤害因 RNG 等因素存在差异，本次工作验收通过，Phase 5 的实机验收目标闭合。
+
+## Phase 5.2 · 2026-12-21 本地验收
+
+- Win32、Node 24.21.0、pnpm 11.9.0。冻结安装使用本地包缓存。TypeScript、Svelte 和 ESLint 检查通过。架构测试 4 项通过，运行时依赖无值循环、解析失败或违规。锁定数据和资产校验通过，涵盖 4 个节点、22 个敌方定义及 18 个角色形态的资产。
+- `pnpm test --maxWorkers=2` 构建 Headless 后通过 91 个文件、868 项测试，涵盖六个功能预设和 Replay。首次并行验证遇到长场景超时。记录旧版与新版同机耗时后，将该长场景的上限调整到 120 秒，保留原有回放和阶段断言。独立前沿恢复测试通过。
+- Web 生产构建和三份伤害 CLI 示例通过。Windows 使用已安装的 Playwright Chromium，在本地预览服务上执行全部 7 项 smoke，覆盖手动选技、自动行动、自由编队选关、浏览器求解与 Replay 交换。最终补搜 Replay 另行导入、播放、跳到胜利节点。浏览器证据为 `dist/phase5-2/final/browser-verification.json`。
+- Phase 5.1 原件的五个 SHA-256 一致。旧规则严格重建 0T。新规则重投在第一代死龙 25% HP 的爪痕资格处停止。150 秒补搜获得两波 1T，CLI 与浏览器复验通过。[产物位置、规则身份及对照明细](phase-five-two.md)
