@@ -57,6 +57,8 @@ export const playerCatalog: PlayerCatalog = Object.freeze({
 
 type Member = { slot: number; input: NormalizedCharacterBuild } & ResolvedCharacterBuild;
 type Prepared = { registry: ProfileRegistry; party: PartyMember[]; members: Member[] };
+const trailblazer = (id: number) => id === 8006 || id === 8007 || id === 8008;
+
 function prepare(party: PartyConfiguration, worldLevel?: number): Result<Prepared> {
   const diagnostics: SupportDiagnostic[] = [];
   const members: Member[] = [];
@@ -68,7 +70,8 @@ function prepare(party: PartyConfiguration, worldLevel?: number): Result<Prepare
     const input = parsed.value;
     const slot = entry.slot;
     if (!Number.isInteger(slot) || slot < 1 || slot > 4 || members.some(m =>
-      m.slot === slot || m.input.key === input.key || m.input.avatarId === input.avatarId)) {
+      m.slot === slot || m.input.key === input.key || m.input.avatarId === input.avatarId ||
+      (trailblazer(m.input.avatarId) && trailblazer(input.avatarId)))) {
       diagnostics.push(diagnostic(input, 'invalid', 'PARTY_MEMBER', 'party', input.avatarId, '站位非法或角色、配置键、站位重复'));
       continue;
     }
@@ -84,6 +87,8 @@ function prepare(party: PartyConfiguration, worldLevel?: number): Result<Prepare
         '队伍最高等级不足 80，无法确定新蕊上限', '提供开战时的均衡等级'));
     if (input.avatarId === 1415 && members.some(m => m.input.avatarId === 1412))
       diagnostics.push(diagnostic(input, 'partial', 'DEDICATED_POEM', 'party', 1141523, '尚未实现刻律德菈的专属诗歌'));
+    if (input.avatarId === 1415 && members.some(m => m.input.avatarId === 8007 || m.input.avatarId === 8008))
+      diagnostics.push(diagnostic(input, 'partial', 'DEDICATED_POEM', 'party', 1141513, '尚未实现开拓者·记忆的专属诗歌'));
   }
   if (supportStatus(diagnostics) !== 'full') return { ok: false, diagnostics };
   // Private to this assembly. Factories see only fresh resolver output, never caller-supplied coefficients.

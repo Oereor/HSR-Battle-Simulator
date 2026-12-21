@@ -43,6 +43,7 @@ export interface EntityDefinition {
   readonly immuneToDebuffs?: boolean;
   readonly immuneToControl?: boolean;
   readonly elite?: boolean;
+  readonly debuffRes?: Readonly<Record<string, number>>;
   readonly breakEffectResistance?: Readonly<Partial<Record<Element, number>>>;
   readonly breakEffectImmunities?: readonly Element[];
   readonly weaknesses?: readonly Element[];
@@ -144,6 +145,8 @@ export interface Modifier {
   readonly resolved?: readonly ResolvedContribution[];
   readonly live?: readonly LiveContribution[];
   readonly listeners?: readonly Listener[];
+  /** Runs for damage credited to this holder, after the source hit's callbacks. */
+  readonly damageSettled?: (detail: BattleDamageTrace, view: BattleView) => readonly Step[];
   readonly onRemove?: (event: Fact, view: BattleView) => readonly Effect[];
 }
 
@@ -273,7 +276,8 @@ export interface NaturalActionGroup {
 interface TimelineTarget { readonly entity: string; readonly ratio: number }
 
 export type TimelineAdjustment =
-  | { readonly kind: 'advanceBatch'; readonly targets: readonly TimelineTarget[]; readonly order?: readonly ActionOrderRelation[] }
+  | { readonly kind: 'advanceBatch'; readonly targets: readonly TimelineTarget[]; readonly order?: readonly ActionOrderRelation[];
+    readonly adjustCurrentTurn?: true }
   | { readonly kind: 'breakDelay'; readonly targets: readonly TimelineTarget[]; readonly reason: 'base' | 'quantum' | 'imaginary' }
   | { readonly kind: 'thawAdvance'; readonly targets: readonly TimelineTarget[] };
 
@@ -447,6 +451,7 @@ export interface SkillUse {
   readonly category: SkillCategory;
   readonly target?: string;
   readonly copied?: boolean;
+  readonly automatic?: boolean;
   readonly copyable?: boolean;
   readonly pay?: (view: BattleView, actor: string) => readonly Step[];
   readonly execute: (view: BattleView, use: SkillUse) => readonly Step[];
@@ -461,8 +466,8 @@ export interface SkillCopy {
 export interface SkillUseHook {
   readonly id: string;
   readonly copy?: (view: BattleView, use: SkillUse, owner: string) => SkillCopy | undefined;
-  readonly before?: (view: BattleView, use: SkillUse, owner: string) => readonly Step[];
-  readonly after?: (view: BattleView, use: SkillUse, owner: string) => readonly Step[];
+  readonly before?: (view: BattleView, use: SkillUse, owner: string, context: ExecutionContext) => readonly Step[];
+  readonly after?: (view: BattleView, use: SkillUse, owner: string, context: ExecutionContext) => readonly Step[];
 }
 
 export interface DamageHookContext {
@@ -480,6 +485,7 @@ export interface DamageAdjustment {
   readonly defenseIgnore?: number;
   readonly penetration?: number;
   readonly critDamage?: number;
+  readonly critRate?: number;
 }
 
 export interface TargetDamageAdjustment {
@@ -623,6 +629,14 @@ export interface ExecutionContext {
   readonly actionKind?: ActionKind;
   readonly actor?: string;
   readonly skill?: string;
+  readonly skillUse?: {
+    readonly id: string;
+    readonly actor: string;
+    readonly skill: string;
+    readonly category: SkillCategory;
+    readonly copied?: boolean;
+    readonly automatic?: boolean;
+  };
   readonly frame?: string;
   readonly parentFrame?: string;
   readonly position?: number;
@@ -746,7 +760,7 @@ export interface BattleSnapshot extends Omit<BattleView, 'stat' | 'explain' | 'm
   readonly actionOrder: ActionOrderProjection;
   readonly frames: readonly { readonly id: string; readonly label: string; readonly position: number;
     readonly context: ExecutionContext }[];
-  readonly modifiers: readonly Omit<Modifier, 'resolved' | 'live' | 'listeners' | 'onRemove' | 'beforeLethalHit'>[];
+  readonly modifiers: readonly Omit<Modifier, 'resolved' | 'live' | 'listeners' | 'onRemove' | 'beforeLethalHit' | 'damageSettled'>[];
   readonly diagnostic?: string;
   readonly supportDiagnostic?: import('./build-contract.js').SupportDiagnostic;
 }

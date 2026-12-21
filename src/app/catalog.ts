@@ -20,12 +20,14 @@ const commandKeys: Readonly<Record<string, Record<string, string>>> = {
   netherwing: { basic: '1140701', skill: '1140702', continue: '1140702' },
   ica: { skill: '1140901' },
   demiurge: { basic: '1141501', skill: '1141502', story: '1141501' },
+  mimi: { 'servant-basic': '1800701', 'servant-skill': '1800707' },
 };
 
 function profile({ definition: unit }: EntityState) {
-  if (!Object.hasOwn(profiles, unit.profile)) return;
-  const row = profiles[unit.profile];
-  return unit.avatarId !== undefined && row?.gameId !== unit.avatarId ? undefined : row;
+  const row = Object.hasOwn(profiles, unit.profile) ? profiles[unit.profile] : undefined;
+  if (unit.avatarId === undefined || row?.gameId === unit.avatarId) return row;
+  const alias = profilesByGameId.get(unit.avatarId);
+  return alias === undefined ? undefined : profiles[alias];
 }
 
 export function entityName(entity: EntityState): string {

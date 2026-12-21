@@ -11,6 +11,9 @@ const profiles = [
   [1507, 'mortenax-blade', '千冶·刃'], [1222, 'lingsha', '灵砂'],
   [1506, 'silver-wolf-lv999', '银狼LV.999'], [1501, 'sparxie', '火花'],
   [1503, 'pearl', '真珠'], [1511, 'aeon-aha', '星神★阿哈'],
+  [8007, 'remembrance-trailblazer', '开拓者·记忆', 0, 18007, 'mimi'],
+  [8008, 'remembrance-trailblazer', '开拓者·记忆', 0, 18007, 'mimi'],
+  [1102, 'seele', '希儿', 1], [1004, 'welt', '瓦尔特', 1],
 ];
 const specialEnergy = new Set([1407, 1415, 1308, 1506, 1511]);
 const triggers = {

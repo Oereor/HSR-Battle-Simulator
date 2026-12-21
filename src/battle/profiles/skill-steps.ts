@@ -15,7 +15,7 @@ export function grantEnergy(entityId: string, row: SkillData, source?: string): 
 
 export function attack(actor: string, row: SkillData, category: SkillCategory, targets: readonly string[],
   options: { readonly ratio?: number; readonly stat?: StatKey; readonly split?: readonly number[];
-    readonly aoe?: boolean; readonly boosts?: number } = {}): Step {
+    readonly aoe?: boolean; readonly boosts?: number } = {}): Extract<Step, { kind: 'attack' }> {
   const ratio = options.ratio ?? param(row, 0);
   const toughness = row.toughness?.[options.aoe === true ? 1 : 0] ?? 0;
   const hits: Hit[] = (options.split ?? [1]).map(part => ({

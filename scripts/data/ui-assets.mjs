@@ -20,12 +20,18 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const fixtures = ['wave-one', 'remembrance-moc', 'break-moc', 'acheron-moc', 'elation-moc'].map(key => read(join(root, 'src/battle/data', key + '.json')));
 const players = fixtures.flatMap(f => f.players);
 const servants = fixtures.flatMap(f => f.servant ? [f.servant] : Object.values(f.servants ?? {}));
+const { forms } = read(join(root, 'src/battle/data/player-skills.json'));
+for (const [identity, form] of Object.entries(forms)) {
+  const avatarId = Number(identity.split('/')[0]);
+  if (!players.some(player => player.avatarId === avatarId)) players.push({ ...form, avatarId });
+  if (form.servant && !servants.some(servant => servant.id === form.servant.id)) servants.push(form.servant);
+}
 const enemies = fixtures.flatMap(f => [f, ...f.waves ?? []].flatMap(w => [
   ...w.enemies ?? [], ...w.summons ?? [], ...w.summon ? [w.summon] : [],
 ]));
 
 // Official skill emblems used only where StarRailRes lacks a dedicated servant portrait.
-const servantEmblems = { netherwing: 1140701, evey: 1141301, ica: 1140901, demiurge: 1141501 };
+const servantEmblems = { netherwing: 1140701, evey: 1141301, ica: 1140901, demiurge: 1141501, mimi: 1800701 };
 
 function generate() {
   const res = resolve(values.res ?? join(root, '../StarRailRes'));
@@ -56,7 +62,7 @@ function generate() {
   }
   for (const servant of servants) {
     const emblem = servantEmblems[servant.id];
-    assert(servant.skills[emblem], servant.id);
+    assert(Object.values(servant.skills).some(skill => skill.id === emblem), servant.id);
     index.symbols[servant.id] = skills[emblem].icon;
   }
   for (const owner of [...players, ...servants]) {

@@ -10,7 +10,7 @@ import { replayVersion } from './replay-identity.js';
 import { projectActionHistory } from './presentation.js';
 import { breakProbability, breakStatus, breakStatusName, captureBreak, resolveBreak, resolveConversion } from './break.js';
 import type { BreakOrigin } from './break.js';
-import { criticalChance, resolveHit } from './hit.js';
+import { criticalChance, damageAdjustments, resolveHit } from './hit.js';
 import { isFormationTarget } from './formation.js';
 import { inspectAttributes, projectEntityInspection } from './inspection.js';
 import type { BattleCheckpointSummary, EntityInspection } from './inspection.js';
@@ -359,6 +359,7 @@ export class BattleRuntime {
         delete visible.live;
         delete visible.listeners;
         delete visible.onRemove;
+        delete visible.damageSettled;
         delete visible.beforeLethalHit;
         return visible;
       }),
@@ -984,7 +985,7 @@ export class BattleRuntime {
       }, actor);
   }
 
-  private executeSkillUse(use: SkillUse): readonly Step[] {
+  private executeSkillUse(use: SkillUse, context: ExecutionContext): readonly Step[] {
     const view = this.store.view();
     const hooks = view.entities.filter(isLiving).flatMap(({ definition }) => {
       const profile = this.profile(definition.profile);
@@ -1019,7 +1020,7 @@ export class BattleRuntime {
     const result: Step[] = [];
     if (!use.copied && use.pay) result.push(...use.pay(view, use.actor));
     for (const { hook, owner } of hooks) {
-      if (hook.before) result.push({ kind: 'compute', run: next => hook.before!(next, use, owner) });
+      if (hook.before) result.push({ kind: 'compute', run: next => hook.before!(next, use, owner, context) });
     }
     result.push({ kind: 'compute', run: next => use.execute(next, use) });
     const actor = entityAt(this.store.current(), use.actor).definition;
@@ -1027,7 +1028,7 @@ export class BattleRuntime {
       result.push({ kind: 'substituteTurn', entity: use.actor });
     }
     for (const { hook, owner } of hooks) {
-      if (hook.after) result.push({ kind: 'compute', run: next => hook.after!(next, use, owner) });
+      if (hook.after) result.push({ kind: 'compute', run: next => hook.after!(next, use, owner, context) });
     }
     return result;
   }
@@ -1141,8 +1142,13 @@ export class BattleRuntime {
         return;
       }
       case 'skillUse': {
-        this.push('技能结算', this.executeSkillUse(instruction.use)).skillImplants =
-          { actor: instruction.use.actor, targets: new Set() };
+        const { actor, skill, category, copied, automatic } = instruction.use;
+        const context: ExecutionContext = { ...frame.context, skillUse: {
+          id: `${frame.id}/skill-use/${frame.position}`, actor, skill, category,
+          ...(copied ? { copied } : {}), ...(automatic ? { automatic } : {}),
+        } };
+        this.push('技能结算', this.executeSkillUse(instruction.use, context), context).skillImplants =
+          { actor, targets: new Set() };
         return;
       }
       case 'activateUltimates': {
@@ -1387,10 +1393,12 @@ export class BattleRuntime {
     const prevented = hit.crit !== false && this.behaviors((behavior, view, owner) =>
       behavior.preventCritical?.(frame.attack, target, view, owner) ? [true] : []).length > 0;
     const resolvedHit = prevented ? { ...hit, crit: false } : hit;
-    const chance = criticalChance(this.store, frame.attack.actor, resolvedHit);
+    const adjustment = damageAdjustments(this.store.view(), this.profiles, frame.attack, resolvedHit, target);
+    const chance = criticalChance(this.store, frame.attack.actor, resolvedHit, adjustment);
     this.chance(`${frame.label} · 第 ${number} 段 · ${target} · 暴击`, chance, (critical) => {
       const id = 'damage:' + ++this.id;
-      const { detail, facts } = resolveHit(this.store, this.profiles, frame.attack, resolvedHit, target, frame.id, number, critical, id, settlement, transfer);
+      const { detail, facts } = resolveHit(this.store, this.profiles, frame.attack, resolvedHit, target, frame.id, number, critical,
+        id, settlement, transfer, adjustment);
       frame.targets.add(target);
       if (detail.hpBefore > 0 && detail.hpAfter === 0) defeats?.set(target, detail.actor);
       if (receiver && detail.hpBefore > 0 && detail.hpAfter === 0 && !defeats)
@@ -1415,6 +1423,7 @@ export class BattleRuntime {
           kind: 'compute', run: view => damageResults.flatMap(result =>
             afterDamage.flatMap(({ run, owner }) => run(result, frame.attack, view, owner))),
         });
+        steps.push(...this.modifierDamageCallbacks(damageResults));
       }
       if (steps.length > 0) this.push('命中后', steps, { ...this.execution(), hit: number });
     });
@@ -1486,7 +1495,8 @@ export class BattleRuntime {
     if (detail.hpAfter === 0) frame.pendingDefeats?.set(target, actor);
     this.publish(facts);
     this.recordDamage('超击破 · ' + batch.conversion.id, frame.id, detail);
-    const after = this.behaviors((behavior, view, owner) => behavior.afterDamage?.(detail, frame.attack, view, owner) ?? []);
+    const after = [...this.behaviors((behavior, view, owner) => behavior.afterDamage?.(detail, frame.attack, view, owner) ?? []),
+      ...this.modifierDamageCallbacks([detail])];
     if (after.length) this.push('超击破后', after, this.execution());
   }
 
@@ -1510,6 +1520,7 @@ export class BattleRuntime {
       this.record('reduction', '攻击后削韧', frame.id, { ...trace, source, target, element, hit: number, id });
       for (const damage of damages) steps.push(...this.behaviors((behavior, view, owner) =>
         behavior.afterDamage?.(damage, frame.attack, view, owner) ?? []));
+      steps.push(...this.modifierDamageCallbacks(damages));
       if (steps.length) this.push('削韧后', steps, { ...this.execution(), hit: number });
       return true;
     }
@@ -1582,6 +1593,13 @@ export class BattleRuntime {
     });
   }
 
+  private modifierDamageCallbacks(results: readonly BattleDamageTrace[]): Step[] {
+    const active = this.store.current().modifiers.values();
+    return [...active].some(modifier => modifier.damageSettled && results.some(({ actor }) => actor === modifier.holder))
+      ? [{ kind: 'compute', run: view => results.flatMap(result => view.modifiers.flatMap(modifier =>
+        modifier.holder === result.actor ? modifier.damageSettled?.(result, view) ?? [] : [])) }] : [];
+  }
+
   private applyBreakDamage(origin: BreakOrigin, modifier?: Modifier, deferDefeat = false): BreakDamageTrace | undefined {
     const id = 'damage:' + ++this.id;
     const resolved = resolveBreak(this.store, this.profiles, origin, id, modifier, deferDefeat);
@@ -1635,7 +1653,11 @@ export class BattleRuntime {
   private tickBreakStatus(id: string): void {
     const modifier = this.store.current().modifiers.get(id);
     if (!modifier?.breakEffect || !alive(this.store.current(), modifier.holder)) return;
-    this.applyBreakDamage(modifier.breakEffect, modifier);
+    const detail = this.applyBreakDamage(modifier.breakEffect, modifier);
+    if (detail) {
+      const callbacks = this.modifierDamageCallbacks([detail]);
+      if (callbacks.length) this.push('击破状态伤害后', callbacks);
+    }
     if (modifier.breakEffect.element === 'ice' && alive(this.store.current(), modifier.holder)) {
       this.blockedTurn = true;
       this.frozenTurn = true;
@@ -1931,8 +1953,10 @@ export class BattleRuntime {
     }
     const previousAV = state.timeline.av;
     const { entity: actor, id: action } = next.candidates[0]!;
-    this.blockedTurn = this.store.view().modifiers.some((modifier) =>
-      modifier.holder === actor && modifier.blocksAction && !modifier.breakEffect);
+    const upcomingTurn = entityAt(state, actor).turns + 1;
+    this.blockedTurn = this.store.view().modifiers.some(({ holder, blocksAction, breakEffect, lifetime }) =>
+      holder === actor && blocksAction && !breakEffect && !(lifetime?.entity === actor &&
+        lifetime.boundary === 'start' && lifetime.turns === 1 && (lifetime.firstTurn ?? 0) <= upcomingTurn));
     this.frozenTurn = false;
     this.skippedNatural = false;
     const turn = `turn:${++this.turnId}`;

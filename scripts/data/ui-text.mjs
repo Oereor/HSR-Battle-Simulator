@@ -205,6 +205,18 @@ function build(upstream) {
       for (const { id } of unit.relicSets ?? []) equipment[id] = sets.get(id);
     }
   }
+  const { forms } = JSON.parse(readFileSync(resolve(root, 'src/battle/data/player-skills.json'), 'utf8'));
+  for (const [identity, form] of Object.entries(forms)) {
+    const [avatarId, formId] = identity.split('/').map(Number);
+    const key = profiles[form.id] && profiles[form.id].gameId !== avatarId ? identity : form.id;
+    const skills = rows => Object.fromEntries(rows.map(s => [s.key, { id: s.id, name: s.levels[0].name }]));
+    profiles[key] ??= { gameId: avatarId, form: formId, name: form.name, skills: skills(form.skills) };
+    if (form.servant && !profiles[form.servant.id]) {
+      const servant = form.servant;
+      profiles[servant.id] = { gameId: servant.servantId, name: '迷迷', skills: skills(servant.skills) };
+    }
+  }
+  for (const id of [22006, 23004, 24001]) equipment[id] = cones.get(id);
   return { upstreamCommit, textMapSha256, tables, profiles, equipment, statuses };
 }
 

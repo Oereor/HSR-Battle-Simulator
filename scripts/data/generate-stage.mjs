@@ -185,6 +185,8 @@ function enemy(monsterId) {
     initialAgRatio: decimal(template.InitialDelayRatio ?? 1),
     resistances: Object.fromEntries((variant.DamageTypeResistance ?? []).map(entry =>
       [lower(entry.DamageType), decimal(entry.Value)])),
+    ...(variant.DebuffResist?.length ? { debuffRes: Object.fromEntries(variant.DebuffResist.map(entry =>
+      [entry.Key, decimal(entry.Value)])) } : {}),
     weaknesses: (variant.StanceWeakList ?? []).map(lower), skills,
   };
   const record = { template, variant, data, source: { monster, template: templateSource, skills: skillSources } };

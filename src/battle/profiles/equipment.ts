@@ -3,6 +3,7 @@ import { elationCones, elationSets } from './elation-equipment.js';
 import { energyGain } from '../energy.js';
 import { hasWeakness } from '../toughness.js';
 import { breakCones, breakSets } from './break-equipment.js';
+import { phaseSixCones } from './phase-six-equipment.js';
 import { isFormationTarget } from '../formation.js';
 import type { LightConeData, PlayerData } from '../scene-types.js';
 import type { BattleView, Effect, Fact, ProfileBehavior, SkillUse, Step } from '../types.js';
@@ -465,7 +466,8 @@ function izumo(owner: string, values: readonly number[]): EquipmentBehavior {
 }
 
 export const coneFactories: Readonly<Record<number, ConeFactory>> = {
-  ...elationCones, ...breakCones, 21021: exchange, 21044: boundless, 22000: tutorial, 21018: dance, 21046: bloom, 23040: farewell, 23042: healingCone, 23046: idealHell, 23049: night, 24005: memory,
+  ...elationCones, ...breakCones, ...phaseSixCones, 21021: exchange, 21044: boundless, 22000: tutorial,
+  21018: dance, 21046: bloom, 23040: farewell, 23042: healingCone, 23046: idealHell, 23049: night, 24005: memory,
 };
 export const setFactories: Readonly<Record<string, SetFactory>> = {
   ...elationSets, ...breakSets, '110/4': eagle, '314/2': izumo, '108/4': genius, '121/4': priest, '125/4': warrior, '308/2': vonwacq,

@@ -18,6 +18,9 @@ import { silverWolf, silverPassive, silverTechnique } from './allies/silver-wolf
 import { sparxieOpening, sparxieProfile } from './allies/sparxie.js';
 import { pearlProfile, pearlTechnique } from './allies/pearl.js';
 import { aeonAhaProfile, aeonTechnique } from './allies/aeon-aha.js';
+import { remembranceTrailblazerDefinition } from './allies/remembrance-trailblazer.js';
+import { seeleDefinition } from './allies/seele.js';
+import { weltDefinition } from './allies/welt.js';
 
 export function requireServant(servant: ServantData | undefined, owner: string): ServantData {
   if (!servant) throw new Error(`缺少忆灵数据 ${owner}`);
@@ -25,6 +28,7 @@ export function requireServant(servant: ServantData | undefined, owner: string):
 }
 
 export const characterDefinitions: readonly CharacterDefinition[] = [
+  remembranceTrailblazerDefinition(8007), remembranceTrailblazerDefinition(8008), seeleDefinition, weltDefinition,
   acheronDefinition, mortenaxBladeDefinition,
   { openingRules: {}, avatarId: 1222, form: 0, maxSupportedEidolon: 0, profiles: lingshaProfiles,
     passive: lingshaPassive, technique: lingshaOpening },

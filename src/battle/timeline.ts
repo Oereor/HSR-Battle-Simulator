@@ -264,7 +264,8 @@ export class Timeline {
       if (targets.has(entity)) throw new Error('Duplicate action adjustment target: ' + entity);
       targets.add(entity);
       const slot = before.get(entity);
-      if (!slot || slot.oneShot || !living(entity) || !slot.eligible && effect.kind !== 'breakDelay' && effect.kind !== 'thawAdvance') continue;
+      if (!slot || slot.oneShot || !living(entity) ||
+          (!slot.eligible && effect.kind === 'advanceBatch' && !effect.adjustCurrentTurn)) continue;
       const gauge = this.remaining(slot);
       const raw = subtract(gauge, adjustment);
       const next = raw.n < 0n ? zero : raw;

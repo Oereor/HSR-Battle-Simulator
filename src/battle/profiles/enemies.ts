@@ -62,6 +62,7 @@ export function enemyDefinition(data: BoundEnemyData, slot: number, id = data.id
     id, name: data.name, profile: enemyProfileId(data), team: 'enemy', slot, level: data.level, monsterId: data.monsterId,
     initialAgRatio: data.initialAgRatio ?? (data.occurrenceId === undefined && data.monsterId === 402301001 ? 0.5 : 1),
     toughness: data.toughness, weaknesses: data.weaknesses, resistances: data.resistances,
+    ...(data.debuffRes ? { debuffRes: data.debuffRes } : {}),
     elite: data.rank === 'Elite' || data.rank === 'LittleBoss' || data.rank === 'BigBoss',
     stats: {
       hp: seed(data.hp, true), atk: seed(data.atk, true), def: seed(data.def, true), spd: seed(data.spd, true),

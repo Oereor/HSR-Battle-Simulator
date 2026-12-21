@@ -13,9 +13,19 @@ export function damageTerms(...values: readonly (number | undefined)[]): Adjustm
   return values.filter((value): value is number => value !== undefined && value !== 0).map((value) => ({ value }));
 }
 
-export function criticalChance(state: BattleState, actor: string, hit: Hit): number {
-  if (hit.crit === false) return 0;
-  return bounded(readOptional(state, actor, 'crit_rate'), 0, 1);
+export function criticalChance(state: BattleState, actor: string, hit: Hit, adjustments: readonly DamageAdjustment[]): number {
+  if (hit.crit !== undefined) return Number(hit.crit);
+  return bounded(readOptional(state, actor, 'crit_rate') + adjustments.reduce((sum, term) => sum + (term.critRate ?? 0), 0), 0, 1);
+}
+
+export function damageAdjustments(view: BattleView, profiles: ReadonlyMap<string, EntityProfile>,
+  attack: Attack, hit: Hit, target: string): DamageAdjustment[] {
+  return view.entities.flatMap(entity => {
+    const profile = entity.hp > 0 ? profiles.get(entity.definition.profile) : undefined;
+    if (!profile) return [];
+    return [profile, ...(profile.behaviors ?? [])].flatMap(behavior =>
+      behavior.hit ? [behavior.hit({ attack, hit, target }, view, entity.definition.id)] : []);
+  });
 }
 
 function readOptional(state: BattleState, id: string, key: StatKey): number {
@@ -53,6 +63,7 @@ export function resolveHit(
   damageId: string,
   settlement: 'immediate' | 'deferred' | 'pendingDefeat' = 'immediate',
   transfer?: Modifier['lethalDamageTransfer'],
+  adjustment = damageAdjustments(state.view(), profiles, attack, hit, target),
 ): { readonly detail: DamageTrace | ElationDamageTrace; readonly facts: ReturnType<BattleState['commit']> } {
   const view = state.view();
   const attacker = entityAt(state.current(), attack.actor);
@@ -66,14 +77,6 @@ export function resolveHit(
   };
   const defense = view.explain({ entity: target, stat: 'def', view: 'effective' });
   reads.push(defense);
-  const adjustment: DamageAdjustment[] = [];
-  for (const entity of view.entities) {
-    const profile = entity.hp > 0 ? profiles.get(entity.definition.profile) : undefined;
-    if (!profile) continue;
-    for (const behavior of [profile, ...(profile.behaviors ?? [])]) {
-      if (behavior.hit) adjustment.push(behavior.hit({ attack, hit, target }, view, entity.definition.id));
-    }
-  }
   const toughness = planToughness(view, defender, attack.actor, attack.element, hit.toughness ?? 0,
     hit.ignoreWeakness ?? 0, !!hit.fixedToughness);
   const maxToughness = defender.definition.toughness ?? 0;
@@ -82,13 +85,14 @@ export function resolveHit(
     throw new Error('欢愉伤害不能同时使用真伤或普通基础伤害');
   }
   const reference = hit.scaling ? read(hit.scaling.entity ?? attack.actor, hit.scaling.stat) * hit.scaling.ratio : 0;
+  if (hit.crit !== false) read(attack.actor, 'crit_rate');
   const elementBoost: StatKey = `${attack.element}_dmg`;
   const request: DamageRequest = {
     kind: attack.damageKind ?? 'skill',
     base: { mode: 'evaluated', value: reference + (hit.flat ?? 0) },
     original: damageTerms(...(hit.original ?? []), ...adjustment.flatMap(entry => entry.original ?? [])),
     critical: hit.crit === false ? { mode: 'disabled' } : {
-      mode: 'normal', didCrit, critRate: read(attack.actor, 'crit_rate'),
+      mode: 'normal', didCrit, critRate: criticalChance(state, attack.actor, hit, adjustment),
       critDamage: read(attack.actor, 'crit_dmg') + (hit.critDamage ?? 0)
         + adjustment.reduce((sum, entry) => sum + (entry.critDamage ?? 0), 0),
     },

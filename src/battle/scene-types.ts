@@ -80,6 +80,7 @@ export interface EnemyData {
   readonly def: number;
   readonly effectRes: number;
   readonly effectHit?: number;
+  readonly debuffRes?: Readonly<Record<string, number>>;
   readonly resistances: Readonly<Partial<Record<Element, number>>>;
   readonly weaknesses: readonly Element[];
   readonly skills: Readonly<Record<string, SkillData>>;

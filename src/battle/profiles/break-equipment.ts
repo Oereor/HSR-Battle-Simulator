@@ -56,7 +56,7 @@ function dream(owner: string, cone: LightConeData): EquipmentBehavior {
   }, beforeBreakDamage({ actor, target, kind }, view) {
     if (actor !== owner || !isImmediateBreak(kind) || entity(view, target)?.definition.team !== 'enemy') return [];
     return [buff(view, owner, key, '溃败', target, [{ stat: 'spd', operation: 'whiteRatio', amount: -read(2) }], {
-      values: { debuff: 1 }, lifetime: duration(view, target, read(3)),
+      values: { debuff: 1, speedDown: 1 }, lifetime: duration(view, target, read(3)),
       stacking: { policy: 'replace', group: key, variant: String(cone.rank) },
     })];
   }, breakDamage({ actor, target, kind }, view) {

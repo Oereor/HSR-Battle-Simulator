@@ -8,7 +8,7 @@ import type { PamEvents } from './profiles/pam-king.js';
 
 /** Static content and provenance before any occurrence-level scaling. */
 export type EnemyCatalogData = Pick<EnemyData,
-  'id' | 'monsterId' | 'name' | 'rank' | 'initialAgRatio' | 'resistances' | 'weaknesses' | 'skills'> & {
+  'id' | 'monsterId' | 'name' | 'rank' | 'initialAgRatio' | 'resistances' | 'debuffRes' | 'weaknesses' | 'skills'> & {
   readonly templateId: number;
   readonly base: Readonly<Pick<EnemyData, 'hp' | 'atk' | 'def' | 'spd' | 'toughness' | 'effectRes'>>;
   readonly variant: Readonly<Partial<Record<'hardLevelGroup' | 'eliteGroup' | 'hpRatio' | 'hpDelta' |

@@ -14,7 +14,8 @@ assert.deepEqual([player.game, player.upstream, player.database, player.runtime]
   [pin.gameVersion, pin.upstreamCommit, pin.databaseCommit, pin.playerRuntimeSha256], 'Player provenance does not match the lock');
 
 const playerOutputs = [
-  data + 'player-properties.json', data + 'player-skills.json', 'tests/unit/property-reference.json',
+  data + 'player-properties.json', data + 'player-skills.json',
+  'tests/unit/cone-reference.json', 'tests/unit/property-reference.json',
 ];
 assert.deepEqual(Object.keys(player.outputs).sort(), playerOutputs.toSorted(), 'Player manifest output list');
 for (const file of playerOutputs) {

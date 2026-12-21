@@ -56,6 +56,17 @@ if (only !== 'skills') {
   const { data, reference } = await generateProperties({ table, runtime, ...stats });
   await emit(dir + 'properties.json', data);
   await emit('tests/unit/property-reference.json', reference);
+  const coneIds = new Set([21015, 21018, 21021, 21044, 21046, 21056, 21064, 22000, 22006, 23004, 23025,
+    23040, 23042, 23046, 23049, 23053, 23054, 23057, 24001, 24003, 24005]);
+  const equipment = table('EquipmentConfig').filter(row => coneIds.has(row.EquipmentID));
+  const skillRows = table('EquipmentSkillConfig');
+  await emit('tests/unit/cone-reference.json', equipment.map(row => ({
+    id: row.EquipmentID, path: row.AvatarBaseType, skillId: row.SkillID,
+    ranks: skillRows.flatMap((skill, index) => skill.SkillID === row.SkillID ? [{
+      index, rank: skill.Level, params: skill.ParamList.map(p => Number(p.Value)),
+      properties: skill.AbilityProperty.map(p => ({ propertyType: p.PropertyType, value: Number(p.Value.Value) })),
+    }] : []),
+  })));
 }
 if (!['skills', 'properties'].includes(only)) {
   await emit(dir + 'manifest.json', {
