@@ -1,8 +1,12 @@
 # 迁移交接
 
-## Phase 5.2 · 当前接手入口
+## Phase 6.1 · 当前接手入口
 
-当前战斗规则为 `endgame-node-6`。黄泉队伍真实配置求解、战甲修复及实机交付入口见 [Phase 5.2 补充验收](acheron-team-optimization.md)。`endgame-node-5` 的死龙可用性补正、原轴重投和历史记录见 [Phase 5.2 审计和交付](phase-five-two.md)。
+当前规则为 `endgame-node-7/stable-av-1/portable-1`，Portable Replay 维持 Schema 4。审阅各新角色的机制报告、装备叠影证据和正式胜利 Replay。已审计的既有角色缺口在 Phase 6.2 计划中，待维护者审阅后再实施。[本轮交付](phase-six-one.md) · [Phase 6.2 计划](phase-six-two-plan.md)
+
+## Phase 5.2 · 历史基线
+
+阶段末战斗规则为 `endgame-node-6`。黄泉队伍真实配置求解、战甲修复及实机交付入口见 [Phase 5.2 补充验收](acheron-team-optimization.md)。`endgame-node-5` 的死龙可用性补正、原轴重投和历史记录见 [Phase 5.2 审计和交付](phase-five-two.md)。
 
 Phase 5.1 的实机 0T 验收继续对应 `9986eb7` 和 `endgame-node-3`。2026-12-20 维护者已在游戏内复现独立搜索流程并取得 0T。历史结果可用匹配构建严格重放。[Phase 5.1 实验及精选产物](phase-five-one.md)
 
