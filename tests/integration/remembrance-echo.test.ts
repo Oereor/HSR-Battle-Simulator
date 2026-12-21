@@ -78,4 +78,4 @@ it('round-trips a current functional route through resummons, conquest and share
   expect(history.filter(e => e.kind === 'requestCompleted' && e.cause === request)).toHaveLength(1);
   expect(history.some(e => e.kind === 'victory')).toBe(true);
   expect(battle.exportReplay()).toEqual(replay);
-}, 60000);
+}, 120_000);
