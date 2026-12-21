@@ -31,5 +31,5 @@ pnpm battle verify dist/phase-six-one/representative-victory.json
 ## 本地工程验证
 
 - 冻结依赖安装、TypeScript 和 Svelte 类型检查、ESLint、架构约束通过。数据摘要、资产及锁定上下游的两套生成脚本复验通过。
-- `pnpm test --maxWorkers=4` 通过 96 个文件、1152 项测试。Headless 和 Web 生产构建及三份伤害 CLI 示例通过。Web 构建报告大块体积提示。
+- Headless 构建后运行 `pnpm exec vitest run --maxWorkers=3`，通过 96 个文件、1153 项测试。Web 生产构建及三份伤害 CLI 示例通过。Web 构建报告大块体积提示。
 - Chromium 冒烟测试 7 项通过。本地使用已安装的 Playwright Chromium 和独立预览端口。
