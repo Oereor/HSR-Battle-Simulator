@@ -106,6 +106,27 @@ it.each([false, true])('credits the last armor layer before defeat, deferred=%s'
   expect(order.map(e => e.label)).toEqual(['modifierRemoved', 'energyChanged', 'entityDied', 'energyChanged']);
 });
 
+it('skips armor callbacks for reinforcements removed by the vanguard’s crack damage', () => {
+  const spawn = first.profiles[0]!.skills.find(s => s.id === '401301005')!;
+  const hp = first.entities[0]!.stats.hp!.white!;
+  const battle = run([
+    { kind: 'compute', run: v => spawn.plan(v, 'claymore') },
+    ...Array.from({ length: 5 }, () => attack('claymore')),
+    { kind: 'adjustHp', source: 'hero1', target: 'claymore', amount: -hp * 0.9 },
+    { kind: 'compute', run: v => {
+      const soldiers = v.entities.filter(e => e.definition.summoner === 'claymore').map(e => e.definition.id);
+      return [
+        attack(soldiers[0]!), attack(soldiers[0]!),
+        { kind: 'attack', attack: { actor: 'hero1', category: 'skill', label: 'group hit', element: 'thunder',
+          hits: [{ targets: ['claymore', ...soldiers], flat: 100, crit: false }] } },
+      ];
+    } },
+  ], [hero(1)], true);
+  expect(events(battle, 'entityDied').filter(e => e.reason === 'summonerDied')).toHaveLength(2);
+  expect(events(battle, 'fixedDamage').map(e => e.target)).toEqual(['claymore']);
+  expect(events(battle, 'energyChanged').filter(e => e.gain?.origin === 'external').map(e => e.amount)).toEqual([36]);
+});
+
 it('offers both positions for the sole remaining reinforcement', () => {
   const spawn = first.profiles[0]!.skills.find(s => s.id === '401301005')!;
   const battle = run([{ kind: 'compute', run: v => spawn.plan(v, 'claymore') }], [hero(1)], true, { enemyCapacity: 3 });

@@ -87,18 +87,22 @@ export function armorBehavior(passive: SkillData): Required<Pick<EntityProfile, 
       } },
     ],
     afterAttack(v, attack, targets, owner) {
-      if (!targets.includes(owner) || entity(v, attack.actor)?.definition.team !== 'ally') return [];
-      const count = findModifier(v, owner, armor, owner)?.stacks;
-      if (count === undefined) return [];
-      const effects: Step[] = [];
-      if (count === 1) {
-        effects.push(...reward(v, owner, attack.actor),
-          { kind: 'advanceBatch', targets: [{ entity: owner, ratio: -param(passive, 1) }] });
-      }
-      if (count > 0 && entity(v, owner)?.hp) effects.push(stack(v, owner, count - 1));
-      if (count <= 1) effects.push({ kind: 'fixedDamage', source: owner, target: owner,
-        amount: v.stat(owner, 'hp') * (count ? cracked : subsequent), excludeFromTotal: !boss, includeOverkill: boss });
-      return effects;
+      if (!targets.includes(owner) || entity(v, attack.actor)?.definition.team !== 'ally'
+        || !findModifier(v, owner, armor, owner)) return [];
+      // An earlier target's crack damage can remove the owner and its armor.
+      return [{ kind: 'compute', run: current => {
+        const count = findModifier(current, owner, armor, owner)?.stacks;
+        if (count === undefined) return [];
+        const effects: Step[] = [];
+        if (count === 1) {
+          effects.push(...reward(current, owner, attack.actor),
+            { kind: 'advanceBatch', targets: [{ entity: owner, ratio: -param(passive, 1) }] });
+        }
+        if (count > 0 && entity(current, owner)?.hp) effects.push(stack(current, owner, count - 1));
+        if (count <= 1) effects.push({ kind: 'fixedDamage', source: owner, target: owner,
+          amount: current.stat(owner, 'hp') * (count ? cracked : subsequent), excludeFromTotal: !boss, includeOverkill: boss });
+        return effects;
+      } }];
     },
   };
 }
