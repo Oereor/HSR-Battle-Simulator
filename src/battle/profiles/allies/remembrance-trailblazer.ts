@@ -47,7 +47,7 @@ function gainCharge(view: BattleView, id: string, amount: number, source: string
   const before = counter(view, id, charge);
   if (!(amount > 0) || before >= chargeLimit) return [];
   return [{ kind: 'counter', entity: id, key: charge, amount, max: chargeLimit, resource: { source } },
-    ...(before + amount >= chargeLimit ? [{ kind: 'advanceBatch' as const, targets: [{ entity: id, ratio: 1 }],
+    ...(before + amount >= chargeLimit ? [{ kind: 'setActionReady' as const, targets: [{ entity: id }],
       ...(view.active === id ? { adjustCurrentTurn: true as const } : {}) }] : [])];
 }
 

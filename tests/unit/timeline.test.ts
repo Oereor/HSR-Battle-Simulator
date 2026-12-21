@@ -10,6 +10,20 @@ function pull(timeline: Timeline, targets: Record<string, number>, order?: reado
 const next = (timeline: Timeline) => timeline.next().candidates.map(({ entity }) => entity);
 
 describe('精确自然时间轴', () => {
+  it('把受过延后且锁定的下一自然行动置零，解锁后按调整顺序入列', () => {
+    const timeline = new Timeline();
+    timeline.add('summon', 0, 100);
+    timeline.begin('summon');
+    timeline.add('ally', 0, 100);
+    pull(timeline, { summon: -0.5 });
+    timeline.adjust({ kind: 'advanceBatch', adjustCurrentTurn: true, targets: [{ entity: 'summon', ratio: -0.5 }] }, () => true);
+    expect(timeline.project().at(-1)?.remainingAV).toBe(150);
+    timeline.adjust({ kind: 'setActionReady', targets: [{ entity: 'summon' }], adjustCurrentTurn: true }, () => true);
+    expect(timeline.project()[0]?.actions.map(action => action.entity)).toEqual(['summon', 'ally']);
+    expect(next(timeline)).toEqual(['ally']);
+    timeline.unlock('summon');
+    expect(next(timeline)).toEqual(['summon']);
+  });
   it('按独立生成后的调整批次建立同 AV 先后关系', () => {
     const timeline = new Timeline();
     timeline.add('longnight', 0, 100);

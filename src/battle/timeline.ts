@@ -259,19 +259,21 @@ export class Timeline {
     const applied: { entity: string; action: string; amount: number }[] = [];
     this.slots = new Map(before);
     const targets = new Set<string>();
-    for (const { entity, ratio } of effect.targets) {
-      const adjustment = multiply(decimal(ratio), full);
+    for (const target of effect.targets) {
+      const { entity } = target;
       if (targets.has(entity)) throw new Error('Duplicate action adjustment target: ' + entity);
       targets.add(entity);
       const slot = before.get(entity);
       if (!slot || slot.oneShot || !living(entity) ||
-          (!slot.eligible && effect.kind === 'advanceBatch' && !effect.adjustCurrentTurn)) continue;
+          (!slot.eligible && (effect.kind === 'advanceBatch' || effect.kind === 'setActionReady') &&
+            !effect.adjustCurrentTurn)) continue;
       const gauge = this.remaining(slot);
-      const raw = subtract(gauge, adjustment);
+      const ratio = 'ratio' in target ? target.ratio : undefined;
+      const raw = ratio === undefined ? zero : subtract(gauge, multiply(decimal(ratio), full));
       const next = raw.n < 0n ? zero : raw;
       const due = add(this.clock, divide(next, slot.speed));
       this.slots.set(entity, { ...slot, due });
-      if (effect.kind !== 'breakDelay' && ratio > 0) touched.add(slot.id);
+      if (effect.kind !== 'breakDelay' && (ratio === undefined || ratio > 0)) touched.add(slot.id);
       const amount = asNumber(subtract(next, gauge));
       applied.push({ entity, action: slot.id, amount });
       for (const child of before.values()) {

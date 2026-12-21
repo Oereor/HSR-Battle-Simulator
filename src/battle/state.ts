@@ -791,6 +791,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       removeModifier(state, effect.id, effect.reason, publish);
       return;
     case 'advanceBatch':
+    case 'setActionReady':
     case 'breakDelay':
     case 'thawAdvance': {
       const batch = `advanceBatch:${++state.id}`;

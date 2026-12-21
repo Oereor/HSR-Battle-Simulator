@@ -7,6 +7,7 @@
 | 机制 | 当前规则与证据入口 |
 | --- | --- |
 | 拉条批次与精确平局 | 使用未舍入的 AV，保留由独立拉条批次或显式关联形成的顺序。按适用规则仍相等时，保留原有相对顺序。直接为召唤物设置初始行动值和生成后另行拉条属于独立操作。[行动顺序规格](design/action-order.md) · [AS-005 与 AS-006](investigations/action-scheduling-audit/semantics.md) |
+| 迷迷充满与自然行动 | 充能到顶将下一自然行动直接置零。若在自己的回合内充满，已锁定的下一槽也可置零，当前行动和合法插入动作按原边界结算。置零适用于已经延后到超过一个完整行动间隔的槽位。[记忆开拓者与迷迷](investigations/phase-six-one-remembrance-trailblazer.md) |
 | 队列与插入行动 | 预约或头像入列表示输入或请求已受理。执行边界、资格和启动分别判断。只在当前可执行请求中比较优先级，保护同一逻辑攻击尚未结算的区间。[调度语义](investigations/action-scheduling-audit/semantics.md#dimensions) · [Q5](roadmap/general-solver-transition/decisions.md) |
 | 首领阶段与清理 | 耗尽阶段 HP 会进入 Limbo。按机制在有效结算边界完成关联召唤物的强制离场，然后执行阶段恢复。阶段恢复在符合启动资格的独立插入行动中优先。恢复后重查其他待执行请求的目标和资格。[Q4](roadmap/general-solver-transition/decisions.md) · [AS-007](investigations/action-scheduling-audit/decisions.md#as-007-lifecycle) |
 | 敌方数值与关系 | 以 HSR-Database 已验证的继承规则和锁定版本派生出现实例。召唤技能的附加倍率独立应用，HP 所有权、行动跟随及离场关系分别绑定。[敌方与关卡设计](roadmap/general-solver-transition/design/enemy-stage-composition.md) · [敌方审计](roadmap/general-solver-transition/audits/enemy-support.tsv) |

@@ -278,6 +278,8 @@ interface TimelineTarget { readonly entity: string; readonly ratio: number }
 export type TimelineAdjustment =
   | { readonly kind: 'advanceBatch'; readonly targets: readonly TimelineTarget[]; readonly order?: readonly ActionOrderRelation[];
     readonly adjustCurrentTurn?: true }
+  | { readonly kind: 'setActionReady'; readonly targets: readonly { readonly entity: string }[];
+    readonly adjustCurrentTurn?: true }
   | { readonly kind: 'breakDelay'; readonly targets: readonly TimelineTarget[]; readonly reason: 'base' | 'quantum' | 'imaginary' }
   | { readonly kind: 'thawAdvance'; readonly targets: readonly TimelineTarget[] };
 
