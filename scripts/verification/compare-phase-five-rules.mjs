@@ -4,9 +4,12 @@ import { pathToFileURL } from 'node:url';
 import { assemble, exportPortableReplay, formatOperationAxis, parsePortableReplay, restorePortableReplay } from '../../dist/headless/index.js';
 import { windowControl } from '../../dist/headless/battle/input-control.js';
 
-const [oldBuild, oldFile, output, independentFile] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const delayHyacineUltimate = args.includes('--delay-hyacine-ultimate');
+const targetNikadory = args.includes('--target-nikadory');
+const [oldBuild, oldFile, output, independentFile] = args.filter(arg => !arg.startsWith('--'));
 if (!oldBuild || !oldFile || !output) {
-  throw new Error('Usage: node scripts/verification/compare-phase-five-rules.mjs <old-headless> <old-replay.json> <output-directory> [new-solver-replay.json]');
+  throw new Error('Usage: node scripts/verification/compare-phase-five-rules.mjs <old-headless> <old-replay.json> <output-directory> [new-solver-replay.json] [--delay-hyacine-ultimate] [--target-nikadory]');
 }
 const legacy = await import(pathToFileURL(resolve(oldBuild, 'index.js')).href);
 const oldPack = legacy.parsePortableReplay(await readFile(oldFile, 'utf8'));
@@ -34,26 +37,37 @@ const oldHistory = previous.runtime.history();
 const oldWindows = new Map(oldHistory.filter(entry => entry.kind === 'window').map(entry => [entry.cause, entry.detail]));
 const waveEntries = oldHistory.filter(entry => entry.kind === 'event' && entry.label === 'waveStarted');
 const oldActors = identities(previous.runtime.searchProgress().units);
+const automaticMoves = [];
 const moves = oldPack.inputs.flatMap((input, sourceIndex) => {
   if (input.kind === 'continue') return [];
   const window = oldWindows.get(input.window?.id);
-  const claw = input.kind === 'choice' && input.selected === 'end' && window?.origin === 'chainTarget' &&
-    window.label === '燎尽黯泽的焰息·继续或结束';
+  const legacyBreath = window?.origin === 'chainTarget' && window.label === '燎尽黯泽的焰息·继续或结束';
+  if (legacyBreath && input.kind === 'choice' && input.selected === 'continue' && window.options.length === 1) {
+    automaticMoves.push({ sourceIndex, actor: window.actor, from: 'continue', to: 'automatic' });
+    return [];
+  }
+  const claw = legacyBreath && input.kind === 'choice' && input.selected === 'end';
+  const choice = input.kind === 'choice' ? oldActors.get(input.selected) ?? input.selected : undefined;
+  const retarget = targetNikadory && window?.origin === 'ordinaryTarget' && Array.isArray(choice) &&
+    choice[0] === '30127122/2/Monster0/summon/4012060' &&
+    (sourceIndex === 74 && window.actor === 'evernight:evey:6' || sourceIndex === 77 && window.actor === 'cyrene');
+  const selection = claw ? 'claw' : retarget ? ['30127122/2/Monster0/summon/4014012', 3, null] : choice;
   return [{ sourceIndex, input, timing: timing(waveEntries.findLast(entry => entry.sequence <= input.trace)?.detail.amount ?? 1,
-    input.context, window, oldActors), selection: claw ? 'claw' : input.kind === 'choice' ?
-    oldActors.get(input.selected) ?? input.selected : undefined,
-  ...(claw ? { migration: { from: 'end', to: 'claw' } } : {}) }];
+    input.context, window, oldActors), selection,
+  ...(claw || retarget ? { migration: { from: choice, to: selection } } : {}) }];
 });
 
 function reapply(session) {
   const { runtime } = session;
   let index = 0;
   let unavailable;
+  let delayed;
+  let retimed;
   while (true) {
     const expected = moves[index];
     const position = runtime.searchPosition();
     if (position.status !== 'running' && position.status !== 'waiting') {
-      return { matched: index, ...(expected ? { divergence: { expected, position } } : {}) };
+      return { matched: index, retimed, ...(expected ? { divergence: { expected, position } } : {}) };
     }
     const pending = position.status === 'waiting' ? runtime.searchWindow() : undefined;
     const context = runtime.searchContext();
@@ -65,10 +79,23 @@ function reapply(session) {
       const actors = identities(progress.units);
       const here = timing(position.wave, context, window, actors);
       const sameTiming = JSON.stringify(expected?.timing) === JSON.stringify(here);
-      if (sameTiming && expected.input.kind === 'ultimate') {
+      const delay = delayHyacineUltimate && expected?.sourceIndex === 54 && expected.input.kind === 'ultimate' &&
+        expected.input.actor === 'hyacine' && expected.input.skill === 'ultimate';
+      if (delay && sameTiming && !delayed) {
+        delayed = { trace: position.trace, turn: context.naturalTurn, from: here };
+      }
+      const icaCompleted = delayed && runtime.history(delayed.trace).find(event => event.kind === 'event' &&
+        event.label === 'actionCompleted' && event.context.naturalTurn === delayed.turn &&
+        progress.units.some(unit => unit.id === event.detail.actor && unit.profile === 'ica' && unit.summoner === 'hyacine'));
+      if ((delay ? icaCompleted : sameTiming) && expected.input.kind === 'ultimate') {
         const { actor, skill } = expected.input;
         if (options.some(entry => entry.actor === actor && entry.skill === skill)) {
           runtime.queueUltimate(actor, skill, window?.id);
+          if (icaCompleted) {
+            retimed = { sourceIndex: expected.sourceIndex, from: delayed.from, to: here, av: progress.av,
+              after: { actor: icaCompleted.detail.actor, trace: icaCompleted.sequence } };
+            delayed = undefined;
+          }
           index++;
           unavailable = undefined;
           continue;
@@ -93,7 +120,7 @@ function reapply(session) {
       if (window || (unavailable && context.action !== unavailable.action)) {
         const relevant = progress.units.filter(unit => unit.id === window?.actor ||
           unit.team === 'enemy' && unit.hp > 0).map(({ id, hp, maxHp, counters }) => ({ id, hp, maxHp, counters }));
-        return { matched: index, divergence: unavailable ?? { expected, here, av: progress.av,
+        return { matched: index, retimed, divergence: unavailable ?? { expected, here, av: progress.av,
           options: window?.options ?? options, units: relevant } };
       }
     }
@@ -190,6 +217,8 @@ const newSettlements = settlements(current.runtime);
 const report = { previous: summarize(previous), reapplied: { ...reapplied, ...summarize(current) },
   migratedMoves: moves.flatMap(({ migration, sourceIndex }, index) => migration ?
     [{ sourceIndex, ...migration, applied: index < reapplied.matched }] : []),
+  automaticMoves: automaticMoves.map(move => ({ ...move,
+    passed: (moves[reapplied.matched - 1]?.sourceIndex ?? -1) > move.sourceIndex })),
   differences: Object.fromEntries(Object.keys(oldSettlements).map(key =>
     [key, firstDifference(oldSettlements[key], newSettlements[key])])),
   random: { previous: oldRandom.length, reapplied: newRandom.length,

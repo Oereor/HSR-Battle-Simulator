@@ -314,14 +314,14 @@ function clearArmedExplosion(actor: string): Effect {
   return { kind: 'counter', entity: actor, key: armedExplosion, amount: 0, set: true };
 }
 
-function aboveBreathThreshold(view: BattleView, servant: ServantData, actor: string): boolean {
+function canBreath(view: BattleView, actor: string): boolean {
   const spirit = entity(view, actor);
-  return spirit !== undefined && spirit.hp > breathThreshold(servant, spirit.maxHp);
+  return spirit !== undefined && isLiving(spirit) && counter(view, actor, exploding) === 0
+    && options(view, 'enemy').length > 0;
 }
 
-function canClaw(view: BattleView, servant: ServantData, actor: string): boolean {
-  return aboveBreathThreshold(view, servant, actor) && counter(view, actor, lifespan) > 0
-    && counter(view, actor, exploding) === 0 && options(view, 'enemy').length > 0;
+function canClaw(view: BattleView, actor: string): boolean {
+  return counter(view, actor, lifespan) > 0 && canBreath(view, actor);
 }
 
 function claw(data: PlayerData, servant: ServantData, view: BattleView, actor: string, afterBreath = false): Step {
@@ -336,7 +336,8 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
   const row = servantSkill(servant, '1140702');
   return [{ kind: 'compute', run(view) {
     const spirit = entity(view, actor);
-    if (!spirit?.hp || options(view, 'enemy').length === 0) return [];
+    if (!spirit || !isLiving(spirit)) return [];
+    if (counter(view, actor, lifespan) > 0 && options(view, 'enemy').length === 0) return [];
     // BPCost_3 still maps to a breath. Its Phase02 arms Skill23 before paying HP and dealing the ten hits.
     const armed = spirit.hp <= breathThreshold(servant, spirit.maxHp);
     const used = counter(view, actor, breaths);
@@ -363,21 +364,22 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
         const pendingExplosion = counter(next, actor, armedExplosion) > 0;
         const cleanup = pendingExplosion ? [clearArmedExplosion(actor)] : [];
         if (!isLiving(spirit)) return cleanup;
-        if (options(next, 'enemy').length === 0) return [
+        const expired = counter(next, actor, lifespan) === 0;
+        // Expiry forces UseSkillOneMore even if this breath cleared all damageable enemies.
+        if (!expired && options(next, 'enemy').length === 0) return [
           ...cleanup,
           ...(activeTrace(data, '1407102') ? [buff(next, data.id, 'netherwing-torch-speed', '倒置的火炬', actor,
             [{ stat: 'spd', amount: trace(data, '1407102', 2), operation: 'whiteRatio' }],
             { lifetime: duration(next, actor, 1) })] : []),
         ];
         if (pendingExplosion) return [...cleanup, ...explosion(data, servant, actor, true)];
+        if (expired) return breath(data, servant, actor);
         return [{ kind: 'choose', label: '死龙 · 选择后续技能', input: 'player', ultimateWindow: 'interrupt',
           options(latest) {
-            const current = entity(latest, actor);
-            if (!current || !isLiving(current) || options(latest, 'enemy').length === 0) return [];
-            const continuation = { id: 'continue', label: row.name ?? '继续' };
-            return canClaw(latest, servant, actor) ? [continuation, {
+            if (!canClaw(latest, actor)) return [];
+            return [{ id: 'continue', label: row.name ?? '继续' }, {
               id: 'claw', label: servantSkill(servant, '1140701').name ?? '擘裂冥茫的爪痕',
-            }] : [continuation];
+            }];
           },
           select: (choice, latest) => choice === 'claw' ? [claw(data, servant, latest, actor, true)]
             : breath(data, servant, actor),
@@ -514,10 +516,10 @@ export function castoriceProfiles(data: PlayerData, servant: ServantData, worldL
     listeners: actor => dragonListeners(data, servant, actor),
     skills: [
       { id: 'basic', gameplayType: 'servant', name: dragonBasic.name ?? '擘裂冥茫的爪痕', category: 'basic',
-        legal: view => options(view, 'enemy').length > 0,
+        legal: canClaw,
         plan: (view, actor) => [claw(data, servant, view, actor)] },
       { id: 'skill', name: dragonSkill.name ?? '燎尽黯泽的焰息', category: 'skill', managesUses: true,
-        legal: view => options(view, 'enemy').length > 0, plan: (_view, actor) => [breathUse(data, servant, actor)] },
+        legal: canBreath, plan: (_view, actor) => [breathUse(data, servant, actor)] },
     ],
   }];
 }

@@ -2,7 +2,7 @@
 
 ## Phase 5.2 · 当前接手入口
 
-当前战斗规则为 `endgame-node-4`。专项修复、覆盖矩阵、命令、产物位置与历史完整性摘要见 [Phase 5.2 审计和交付](phase-five-two.md)。先读该页，再按需进入[验证记录](validation-log.md)与[开发指南](../../profile-development.md)。
+当前战斗规则为 `endgame-node-5`。死龙可用性补正、0T 原轴重投结果和 Phase 5.2 历史记录见 [Phase 5.2 审计和交付](phase-five-two.md)。先读该页，再按需进入[验证记录](validation-log.md)与[开发指南](../../profile-development.md)。
 
 Phase 5.1 的实机 0T 验收继续对应 `9986eb7` 和 `endgame-node-3`。2026-12-20 维护者已在游戏内复现独立搜索流程并取得 0T。历史结果可用匹配构建严格重放。[Phase 5.1 实验及精选产物](phase-five-one.md)
 

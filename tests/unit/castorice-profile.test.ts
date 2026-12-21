@@ -358,22 +358,80 @@ describe('遐蝶与死龙', () => {
     expect(heals).toHaveLength(1);
     expect(endings[0]!.sequence).toBeGreaterThan(claw.sequence);
     expect(heals[0]!.sequence).toBeGreaterThan(endings[0]!.sequence);
+    expect(events.find(({ kind, label, context }) => kind === 'event' && label === 'turnEnded' &&
+      context.turn === pending.context.turn)?.sequence).toBeGreaterThan(heals[0]!.sequence);
     expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(next);
   });
 
-  it.each([[17_001, 2, true], [17_000, 2, false], [16_999, 2, false], [27_000, 1, false]])(
-    '一次焰息前生命 %i、寿命 %i 时按余量决定是否可用爪痕', (hp, lifetime, legal) => {
+  it.each([8_501, 8_500, 8_499])('起手时生命 %i 可直接使用爪痕并结束回合', hp => {
+    const definition = scenario([...techniqueOpening(), { kind: 'compute', run: view => [{
+      kind: 'adjustHp', source: data.id, target: dragon,
+      amount: hp - view.entities.find(({ definition }) => definition.id === dragon)!.hp,
+    }] }]);
+    const battle = new BattleRuntime(definition);
+    const opening = select(battle, 'basic');
+    expect(opening.options.map(({ id }) => id)).toEqual(['basic', 'skill']);
+    expect(state(battle, dragon).hp).toBe(hp);
+    battle.advance();
+    expect(battle.history().filter(({ context }) => context.turn === opening.context.turn).map(({ label }) => label))
+      .toEqual(expect.arrayContaining(['擘裂冥茫的爪痕', 'turnEnded']));
+    expect(state(battle, dragon)).toMatchObject({ hp, lifecycle: 'alive' });
+  });
+
+  it.each([17_001, 17_000, 16_999])(
+    '一次焰息前生命 %i 时，续选提供喷吐和爪痕', hp => {
       const fixture = scenario([...techniqueOpening(), { kind: 'compute', run: view => [{
         kind: 'adjustHp', source: data.id, target: dragon,
         amount: hp - view.entities.find(({ definition }) => definition.id === dragon)!.hp,
-      }, { kind: 'counter', entity: dragon, key: 'netherwing-lifespan', amount: lifetime, set: true }] }]);
+      }] }]);
       const battle = new BattleRuntime(fixture);
       select(battle, 'skill');
       const next = battle.advance();
       expect(state(battle, dragon).hp).toBe(hp - 8_500);
-      expect(next.window?.options.map(({ id }) => id)).toEqual(legal ? ['continue', 'claw'] : ['continue']);
-      if (!legal) expect(() => battle.submit(next.window!.id, 'claw')).toThrow();
+      expect(next.window?.options.map(({ id }) => id)).toEqual(['continue', 'claw']);
+      select(battle, 'claw');
+      battle.advance();
+      expect(state(battle, dragon).hp).toBe(hp - 8_500);
     });
+
+  it.each(['存活', '清波', '耗尽阶段'] as const)('寿命到期只选首喷并自动消散，敌人%s', result => {
+    const target = result === '存活' ? enemy() : enemy('target', 1);
+    const fixture = scenario([...techniqueOpening(), { kind: 'compute', run: view => {
+      const spirit = view.entities.find(({ definition }) => definition.id === dragon)!;
+      return [
+        { kind: 'adjustHp', source: data.id, target: dragon, amount: spirit.maxHp - spirit.hp },
+        { kind: 'counter', entity: dragon, key: 'netherwing-lifespan', amount: 1, set: true },
+      ];
+    } }], result === '耗尽阶段' ? { ...target, phaseHp: [1_000_000] } : target);
+    const definition = result === '耗尽阶段' ? { ...fixture, stopAfterPhase: { wave: 1, entity: target.id, phase: 2 } }
+      : result === '清波' ? { ...fixture, nextWaves: [{ entities: [enemy('second')] }] } : fixture;
+    const battle = new BattleRuntime(definition);
+    const opening = battle.advance().window!;
+    expect(opening).toMatchObject({ actor: dragon, origin: 'naturalSkill' });
+    expect(opening.options.map(({ id }) => id)).toEqual(['skill']);
+    expect(() => battle.submit(opening.id, 'basic')).toThrow();
+    battle.submit(opening.id, 'skill');
+    const next = battle.advance();
+    expect(next.diagnostic).toBeUndefined();
+    expect(state(battle, dragon)).toMatchObject({ hp: 0, departed: true });
+    const history = battle.history();
+    const events = history.filter(({ context }) => context.turn === opening.context.turn);
+    expect(events.filter(({ kind }) => kind === 'window').map(({ detail }) => detail)).not.toContainEqual(
+      expect.objectContaining({ origin: 'chainTarget' }));
+    expect(events.filter(({ label, detail }) => label === 'hpChanged' && (detail as Fact).actor === dragon &&
+      (detail as Fact).target === dragon).map(({ detail }) => (detail as Fact).hp?.after)).toEqual([25_500, 17_000, 8_500, 1]);
+    const hits = events.filter(({ kind, detail }) => kind === 'damage' && (detail as DamageTrace).actor === dragon);
+    expect(hits).toHaveLength(result === '存活' ? 46 : 10);
+    expect(new Set(hits.map(({ detail }) => (detail as DamageTrace).attack)).size).toBe(1);
+    expect(events.filter(({ label }) => label === 'attackEnded')).toHaveLength(1);
+    const departures = events.filter(({ label }) => label === 'entityDeparted');
+    expect(departures).toHaveLength(1);
+    if (result !== '存活') {
+      const transition = history.find(({ label }) => label === (result === '清波' ? 'waveStarted' : 'phaseStarted'));
+      expect(transition?.sequence).toBeGreaterThan(departures[0]!.sequence);
+    }
+    expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(next);
+  });
 
   it('低生命焰息期间回到阈值以上时，撤销已预备的主动引爆', () => {
     const opening: Step[] = [...techniqueOpening(), { kind: 'compute', run: view => [{

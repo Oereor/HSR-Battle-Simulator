@@ -36,7 +36,7 @@ export interface BattleSession {
 }
 
 const defaultOpening: OpeningConfiguration = { techniques: [], initiation: { kind: 'entry' } };
-const activeRules = 'endgame-node-4';
+const activeRules = 'endgame-node-5';
 
 export interface BattleIdentity {
   readonly engine: string;

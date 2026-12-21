@@ -460,7 +460,7 @@ test('elation-moc · Sparxie internal choice and historical damage inspection', 
   await expect(page.locator('.battle-trace-detail')).toBeVisible();
 });
 
-test('remembrance-black-echo-moc · manual random, read-only history and replay exchange', async ({page}) => {
+test('remembrance-black-echo-moc · observed mode, read-only history and replay exchange', async ({page}) => {
   const id = 'remembrance-black-echo-moc';
   const click = (name: string) => page.getByRole('button',{ name, exact:true }).click();
   await page.goto('/#research');
@@ -470,7 +470,7 @@ test('remembrance-black-echo-moc · manual random, read-only history and replay 
   await click('开始战斗');
   await page.getByRole('button',{name:/单步/}).click();
   await page.getByRole('button',{name:/推进到输入/}).click();
-  const choice = page.locator('[data-option=claymore]');
+  const choice = page.locator('[data-option=skill]');
   await expect(choice).toBeEnabled();
   await page.locator('[data-tab=history]').click();
   await page.getByLabel('历史检查点',{exact:true}).selectOption('checkpoint:system:opening');
@@ -481,19 +481,18 @@ test('remembrance-black-echo-moc · manual random, read-only history and replay 
   await choice.click();
   await page.locator('[data-tab=history]').click();
   const replay = await exported(page);
-  expect(replay).toMatchObject({ scenarioKey:id, mode:'observed', inputs:[{selected:'claymore'}] });
+  expect(replay).toMatchObject({ scenarioKey:id, mode:'observed', inputs:[{selected:'skill'}] });
   await click('返回配置');
   await page.getByLabel('场景',{exact:true}).selectOption('acheron-moc');
   await click('开始战斗');
   await page.locator('[data-tab=replay]').click();
-  for (const saved of [replay, JSON.parse(readFileSync('scenarios/' + id + '/functional-stable-av-1.json','utf8'))]) {
-    const box = page.getByLabel('回放 JSON');
-    if (!await box.isVisible()) await page.locator('[data-tab=replay]').click();
-    await box.fill(JSON.stringify(saved));
-    await click('读取回放');
+  const box = page.getByLabel('回放 JSON');
+  await box.fill(readFileSync('scenarios/' + id + '/functional-stable-av-1.json', 'utf8'));
+  await click('读取回放');
+  await expect(page.getByText('回放场景、版本或执行范围不匹配', { exact: true })).toBeVisible();
+  await box.fill(JSON.stringify(replay));
+  await click('读取回放');
   await expect(page.locator('.playback [role=status]')).toHaveCount(0, {timeout:60_000});
-    await expect(page.locator('.brand')).toContainText('遐蝶队伍');
-    if (await box.isVisible()) await page.locator('[data-tab=replay]').click();
-    expect(await exported(page)).toEqual(saved);
-  }
+  await expect(page.locator('.brand')).toContainText('遐蝶队伍');
+  expect(await exported(page)).toEqual(replay);
 });

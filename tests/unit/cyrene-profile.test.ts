@@ -151,7 +151,7 @@ it('retains Future for servants and counts multiple generations as one contribut
   expect(battle.inspectEntity(second.id).effects.some(({ name }) => name === '未来')).toBe(true);
 });
 
-it.each([true, false])('triggers Future once per Netherwing deathrattle (defeated: %s)', defeated => {
+it.each([true, false])('triggers Future once when Netherwing is defeated or uses its final breath chain (defeated: %s)', defeated => {
   const castorice = data.players.find(({ id }) => id === 'castorice') as PlayerData;
   const netherwing = data.servants.castorice as ServantData;
   const owner = unit(castorice.id, 'ally', 2);
@@ -168,19 +168,19 @@ it.each([true, false])('triggers Future once per Netherwing deathrattle (defeate
   }, { mode: 'seeded', seed: 1 });
   const opening = battle.advance();
   if (!defeated) {
-    expect(opening.window).toMatchObject({ actor: dragon.id, kind: 'skill' });
-    battle.submit(opening.window!.id, 'basic');
+    expect(opening.window).toMatchObject({ actor: dragon.id, kind: 'skill', options: [{ id: 'skill' }] });
+    battle.submit(opening.window!.id, 'skill');
   }
   const state = nextChoice(battle);
   expect(state.diagnostic).toBeUndefined();
   const trace = battle.history();
   const starts = trace.filter(({ label }) => label === 'insertAbilityStarted');
-  expect(starts).toHaveLength(1);
-  expect(starts[0]?.detail).toMatchObject({ actor: dragon.id });
+  expect(starts).toHaveLength(defeated ? 1 : 0);
   if (defeated) expect(starts[0]?.detail).toMatchObject({
+    actor: dragon.id,
     holderModifiers: [{ key: 'cyrene/future', holder: dragon.id, source: player.id }],
   });
-  expect(resource(battle, player.id, recollection)).toBe(defeated ? 1 : 2);
+  expect(resource(battle, player.id, recollection)).toBe(1);
   expect(battle.inspectEntity(player.id).entity.counters['cyrene/future-actors']).toBe(1);
   expect(state.modifiers.some(m => m.key === 'cyrene/future' && m.holder === dragon.id)).toBe(false);
   expect(damages(battle).filter(damage => damage.trueDamage)).toContainEqual(expect.objectContaining({

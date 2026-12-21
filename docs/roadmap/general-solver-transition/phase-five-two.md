@@ -2,6 +2,36 @@
 
 本轮使用 `TurnBasedGameData` 4.7.0 `957e082a26122ad5a9f41d7b7746a363c7fcef25` 和 HSR-Database `7c14aacfafed74592ecb6cef682a8bbc35a8071c`。规则身份为 `endgame-node-4/stable-av-1/portable-1`，便携 Replay 仍为 Schema 4。历史验收基线为 `9986eb7`，对应 `endgame-node-3`。
 
+## 死龙可用性补正
+
+`endgame-node-5` 更正了下文 `endgame-node-4` 对爪痕的生命值门控。相同的上游版本中，`Config/ConfigCharacter/Servant/Servant_CastoriceServant_00_Config.json` 54–75 行以 `Disable` 决定 `Skill01` 的可见性。`Config/ConfigAbility/Servant/Servant_CastoriceServant_00_Ability.json` 7004–7144 行的 `BPCost_3` 仍把 `ControlSkill02` 映射到喷吐。25% 阈值用于预备主动引爆，前两回合的起手与连喷续选均可在此血量选择爪痕。
+
+寿命 Modifier 移除时添加 `TiggerKiller`，进而禁用 `ControlSkill01`。第三回合起手仅提供一次手动喷吐，后续按上游的自动连喷路径消散。目标全部耗尽时仍完成该次连喷的耗血与消散。相关链路见 Ability 配置 630–652、5801–5820、5959–5998、7146–7164、8121–8144 和 8357–8379 行。爪痕按 `Skill01_Phase02` 的 `BP_OneMore_Clean` 收束攻击并结束回合。
+
+```sh
+pnpm build:headless
+node scripts/verification/compare-phase-five-rules.mjs dist/phase5-2/phase5-1-headless dist/phase5-1/final-boundaries/replay.json dist/phase5-2/netherwing-correction
+pnpm battle verify dist/phase5-2/netherwing-correction/reapplied-replay.json
+```
+
+归档构建严格重现原版两波 0T。新版接受第 10 条操作在 `8,500 / 34,000 HP` 使用爪痕，保留第 16 条首喷和第 17 条终结技预约，并自动结算原第 18–20 条续喷。第 55 条预约风堇终结技时发生新的分歧，至此共重投 51 条输入。累计 `168.47558031463657 AV`，已清一波，第二波仍在第 0 轮。原轴第 74 条爪痕尚未到达。
+
+原轴与新版在开场长夜自动选敌时即出现随机序列差异。第二波累计 `156.37140637140638 AV` 的「将生者掀入死水」在原轴两次命中小伊卡，为风堇转入约 `17.91591` 能量。新版两次命中昔涟。风堇在第 55 条操作处为 `137.467431425 / 140` 能量。新版合法前缀已通过 CLI 严格重建，Replay、操作轴和差分保存在 `dist/phase5-2/netherwing-correction`。
+
+按维护者指定，将第 55 条风堇终结技预约移至同一回合小伊卡攻击完成后，累计 AV 仍为 `168.47558031463657`。这次预约成功，第 74 条爪痕也成功重投。新版接着停在第 78 条，昔涟强化普攻的原目标为第 2 批第 5 槽「征服或被征服」，此时的合法目标为蛮神和第 3 批第 2 槽的征服单位。累计 `229.39825456028277 AV`，已清一波，第二波仍在第 0 轮。改轴前缀已严格重建。
+
+```sh
+node scripts/verification/compare-phase-five-rules.mjs dist/phase5-2/phase5-1-headless dist/phase5-1/final-boundaries/replay.json dist/phase5-2/netherwing-correction/retimed --delay-hyacine-ultimate
+pnpm battle verify dist/phase5-2/netherwing-correction/retimed/reapplied-replay.json
+```
+
+继续按实机差异调整第二波的两次主目标。原第 75 条长夜强化忆灵技和第 78 条昔涟强化普攻均改选蛮神，保留第 55 条风堇终结技的后移。新版两波胜利，`cycle: 0`，累计 `242.02330027395683 AV`，第二波 `148.7832070338636 AV`。战斗在第七代死龙行动前已结束，原第 89–92 条无需提交。通关 Replay 已通过 CLI 严格重建。
+
+```sh
+node scripts/verification/compare-phase-five-rules.mjs dist/phase5-2/phase5-1-headless dist/phase5-1/final-boundaries/replay.json dist/phase5-2/netherwing-correction/retargeted --delay-hyacine-ultimate --target-nikadory
+pnpm battle verify dist/phase5-2/netherwing-correction/retargeted/reapplied-replay.json
+```
+
 ## 专项修复
 
 - 长夜的普通忆灵技在 Runtime 读取有效标记、敌方阵型和生效的优先级。维护者确认，长夜月未普攻且场上只有两只精英敌人时，普通忆灵技始终选择右侧。常规分支直接结算自动目标，强化忆灵技沿用其自身选敌流程。配置引用、候选与随机读数的待验项见[长夜专项调查](../../investigations/phase-five-two-evernight-ai.md)。
