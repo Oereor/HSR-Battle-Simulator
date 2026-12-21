@@ -91,7 +91,8 @@ const effect = (unit: string, stat: string, value: number) => check(v => expect(
 const power = (unit: string, value: number) => check(v => expect(entity(v, unit)?.energy).toBeCloseTo(value));
 
 function run(gear: EquipmentBehavior, steps: readonly Step[], supplied: {
-  avatarId?: number; skill?: readonly Step[]; allySkill?: readonly Step[]; second?: EquipmentBehavior;
+  avatarId?: number; skill?: readonly Step[]; allySkill?: readonly Step[];
+  second?: EquipmentBehavior; pointLimit?: number;
 } = {}) {
   const split = (amount: number) => ({ mode: 'split' as const, convertible: amount, converted: 0 });
   const white = (amount: number) => ({ ...split(amount), white: amount });
@@ -109,7 +110,7 @@ function run(gear: EquipmentBehavior, steps: readonly Step[], supplied: {
     },
   }));
   const runtime = new BattleRuntime({
-    id: 'cone-ranks', version: '1', entities, pointLimit: 5, points: 5,
+    id: 'cone-ranks', version: '1', entities, pointLimit: supplied.pointLimit ?? 5, points: 5,
     profiles: entities.map(({ id }) => ({ id, behaviors: id === holder ? [gear] : id === ally && supplied.second ? [supplied.second] : [],
       skills: [{ id: 'wait', name: 'Wait', category: 'basic',
         plan: () => id === holder ? supplied.skill ?? [] : id === ally ? supplied.allySkill ?? [] : [] }] })),
@@ -140,7 +141,8 @@ it.each(rounds)('$id S$rank uses its rank-dependent parameters in battle', ({ id
   switch (id) {
     case 21015: {
       const battle = run(gear, [strike()]);
-      expect(battle.history().find(row => row.label.includes('攻陷'))?.detail).toBeDefined();
+      expect(battle.history().find(row => row.kind === 'decision' && row.label.includes('攻陷'))?.detail)
+        .toMatchObject({ probability: p[0] });
       expect(events(battle, 'modifierAdded').some(row => row.target === foe)).toBe(true);
       expect(battle.inspectEntity(foe).attributes.find(a => a.effective.ref.stat === 'def')?.effective.value).toBeCloseTo(1000 * (1 - p[1]!));
       break;
@@ -208,7 +210,7 @@ it.each(rounds)('$id S$rank uses its rank-dependent parameters in battle', ({ id
     }
     case 23046:
       run(gear, [effect(holder, 'atk', 100), cast('skill'), cast('skill'), effect(holder, 'atk', 100 * (1 + 2 * p[3]!))]);
-      run(gear, [check(v => expect(v.stat(holder, 'atk')).toBe(100))]);
+      run(gear, [effect(holder, 'atk', 100 * (1 + p[2]!))], { pointLimit: p[1]! });
       break;
     case 23049: {
       const hits = regular(run(gear, [cast('skill', [strike({ actor: spirit })], { actor: spirit, servant: true }),
