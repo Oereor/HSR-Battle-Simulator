@@ -6,7 +6,7 @@
 
 ## 审阅入口
 
-Phase 5.1 已完成「漆黑残响」第二节点的战斗语义修复和独立求解，2026-12-20 维护者已实机复现 0T 并验收通过，Phase 5 的实机验收目标闭合。当前入口见 [Phase 5.1 验收及实验](phase-five-one.md) 和 [战斗语义报告](../../investigations/phase-five-one-battle-semantics.md)。
+当前规则与支持范围见 [Phase 5.2 审计和阶段收尾](phase-five-two.md)。它记录长夜、死龙专项证据，覆盖现有角色、装备、敌人与关卡，并提供旧轴重投入口。2026-12-20 维护者在实机复现的漆黑残响 12-2 0T 及原始产物见 [Phase 5.1 验收及实验](phase-five-one.md)。
 
 Phase 4 的维护者验收见 [Phase 4R 最终验收](phase-four-remediation.md#4r4-正式用户流程)，Phase 5 的求解器与初始结果见 [Phase 5 实验](phase-five-experiments.md)。历史阶段保留 [Phase 1](phase-one.md)、[Phase 2](phase-two.md)、[Phase 3](phase-three.md) 和 [Phase 4 原交付](phase-four.md)。当前行为以版本化实现和 [验证记录](validation-log.md) 为准。首次阅读可从 [22 项发现](audits/findings.tsv)、[总体设计](design/target-architecture.md)、[接口草案](design/interfaces.md) 和 [裁定清单](maintainer-questions.md) 开始。
 

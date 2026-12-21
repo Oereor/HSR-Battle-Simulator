@@ -1,5 +1,7 @@
 # 开发与验证
 
+新增或审计单位、装备与关卡效果时，按 [Profile 开发指南](profile-development.md) 核对上游配置、事件时序、跨实体归属和验收证据。
+
 ## 环境与常用命令
 
 从仓库根目录运行命令。项目使用 Node.js 22.13+ 的 22.x 或 Node.js 24+，以及 pnpm 11.9.0。普通构建和测试使用已提交的数据，无需兄弟仓库、私人 Enka 文件或实机录像。
@@ -43,7 +45,7 @@ pnpm battle verify replay.json
 
 `start` 接受与 `assemble` 相同的规范配置，推进至首个输入窗口或终点，输出可恢复的 Schema 4 前缀。`verify` 在新会话严格重建，返回结果及重建后的 Replay。需要继续交互时通过 Headless 的合法输入提交，再调用 `exportPortableReplay(session)`。无效配置或校验失败返回非零退出码。
 
-严格回放要求完整规则身份一致。Phase 5.1 当前为 `endgame-node-3`。历史 Replay 及其搜索检查点应交给当时的构建，Phase 5 的对应提交为 `e463148`。需要比较新旧规则时，用 [Phase 5.1 的对照工具](roadmap/general-solver-transition/phase-five-one.md) 重投旧玩家操作。
+严格回放要求完整规则身份一致。当前为 `endgame-node-4`，Phase 5.1 的 `endgame-node-3` 对应提交 `9986eb7`，Phase 5 的 `endgame-node-2` 对应 `e463148`。历史 Replay 及其搜索检查点用匹配构建恢复。需要比较新旧规则时，按 [Phase 5.2 的跨版本流程](roadmap/general-solver-transition/phase-five-two.md) 重投旧玩家操作。
 
 公开重建接口为 `parsePortableReplay`、`restorePortableReplay` 和 `restorePortableReplayAsync`。异步接口接收 `AbortSignal` 与进度回调，运行时每 128 ticks 或累计 12ms 让出一次主线程，单个 tick 保持不可分割。前置限制为 64MiB、10 万输入、100 万随机记录和 200 万 ticks。UI 导入成功后默认只读，进度和取消不改变已有会话。
 
