@@ -22,7 +22,9 @@ function identities(units) {
 }
 
 function timing(wave, context, window, actors) {
-  return { wave, kind: window?.kind ?? 'no-window', origin: window?.origin, label: window?.label,
+  const label = window?.origin === 'chainTarget' && window.label === '燎尽黯泽的焰息·继续或结束'
+    ? '死龙 · 选择后续技能' : window?.label;
+  return { wave, kind: window?.kind ?? 'no-window', origin: window?.origin, label,
     actor: actors.get(window?.actor ?? context.actor) ?? context.actor, skill: context.skill,
     naturalActor: actors.get(context.naturalActor) ?? context.naturalActor,
     actionKind: context.actionKind, hit: context.hit, ...(!window ? { position: context.position } : {}) };
@@ -32,12 +34,16 @@ const oldHistory = previous.runtime.history();
 const oldWindows = new Map(oldHistory.filter(entry => entry.kind === 'window').map(entry => [entry.cause, entry.detail]));
 const waveEntries = oldHistory.filter(entry => entry.kind === 'event' && entry.label === 'waveStarted');
 const oldActors = identities(previous.runtime.searchProgress().units);
-const moves = oldPack.inputs.filter(input => input.kind !== 'continue').map(input => ({
-  input,
-  timing: timing(waveEntries.findLast(entry => entry.sequence <= input.trace)?.detail.amount ?? 1,
-    input.context, oldWindows.get(input.window?.id), oldActors),
-  selection: input.kind === 'choice' ? oldActors.get(input.selected) ?? input.selected : undefined,
-}));
+const moves = oldPack.inputs.flatMap((input, sourceIndex) => {
+  if (input.kind === 'continue') return [];
+  const window = oldWindows.get(input.window?.id);
+  const claw = input.kind === 'choice' && input.selected === 'end' && window?.origin === 'chainTarget' &&
+    window.label === '燎尽黯泽的焰息·继续或结束';
+  return [{ sourceIndex, input, timing: timing(waveEntries.findLast(entry => entry.sequence <= input.trace)?.detail.amount ?? 1,
+    input.context, window, oldActors), selection: claw ? 'claw' : input.kind === 'choice' ?
+    oldActors.get(input.selected) ?? input.selected : undefined,
+  ...(claw ? { migration: { from: 'end', to: 'claw' } } : {}) }];
+});
 
 function reapply(session) {
   const { runtime } = session;
@@ -85,7 +91,10 @@ function reapply(session) {
         continue;
       }
       if (window || (unavailable && context.action !== unavailable.action)) {
-        return { matched: index, divergence: unavailable ?? { expected, here, av: progress.av, options: window?.options ?? options } };
+        const relevant = progress.units.filter(unit => unit.id === window?.actor ||
+          unit.team === 'enemy' && unit.hp > 0).map(({ id, hp, maxHp, counters }) => ({ id, hp, maxHp, counters }));
+        return { matched: index, divergence: unavailable ?? { expected, here, av: progress.av,
+          options: window?.options ?? options, units: relevant } };
       }
     }
     runtime.stepForSearch();
@@ -135,10 +144,54 @@ function randomValues({ random }, runtime) {
     label: trace[index]?.label, av: trace[index]?.av,
   }));
 }
+
+function settlements(runtime) {
+  const actors = identities(runtime.searchProgress().units);
+  const identified = id => actors.get(id) ?? id;
+  const damage = [];
+  const boundaries = [];
+  const actions = [];
+  const attacks = new Map();
+  for (const entry of runtime.history()) {
+    const { kind, label, detail, context, av } = entry;
+    if (kind === 'damage') {
+      const hit = { actor: identified(detail.actor), target: identified(detail.target), label,
+        hit: detail.hit, damage: detail.creditedDamage ?? detail.result.damage,
+        hpBefore: detail.hpBefore, hpAfter: detail.hpAfter };
+      damage.push({ ...hit, av });
+      attacks.set(detail.attack, (attacks.get(detail.attack) ?? 0) + 1);
+    } else if (kind === 'event' && label === 'attackEnded') {
+      boundaries.push({ actor: identified(detail.actor), targets: detail.targets?.map(identified),
+        hitCount: attacks.get(detail.attack) ?? 0, category: detail.category, av });
+    } else if (kind === 'event' && (label === 'actionCompleted' || label === 'phaseStarted' || label === 'waveStarted')) {
+      actions.push({ label, actor: identified(detail.actor ?? context.actor), skill: detail.skill ?? context.skill,
+        target: identified(detail.target), amount: detail.amount, av });
+    }
+  }
+  return { damage, boundaries, actions };
+}
+
+function firstDifference(previous, reapplied) {
+  const compared = Math.min(previous.length, reapplied.length);
+  const mismatch = previous.slice(0, compared).findIndex((item, index) =>
+    JSON.stringify(item) !== JSON.stringify(reapplied[index]));
+  const index = mismatch >= 0 ? mismatch : compared;
+  return { previous: previous.length, reapplied: reapplied.length,
+    ...(mismatch < 0 && previous.length === reapplied.length ? {} : {
+      divergence: { index, previous: previous[index], reapplied: reapplied[index] },
+    }) };
+}
+
 const oldRandom = randomValues(oldPack, previous.runtime);
 const newRandom = randomValues(newPack, current.runtime);
 const randomDivergence = newRandom.findIndex(({ value }, index) => JSON.stringify(value) !== JSON.stringify(oldRandom[index]?.value));
+const oldSettlements = settlements(previous.runtime);
+const newSettlements = settlements(current.runtime);
 const report = { previous: summarize(previous), reapplied: { ...reapplied, ...summarize(current) },
+  migratedMoves: moves.flatMap(({ migration, sourceIndex }, index) => migration ?
+    [{ sourceIndex, ...migration, applied: index < reapplied.matched }] : []),
+  differences: Object.fromEntries(Object.keys(oldSettlements).map(key =>
+    [key, firstDifference(oldSettlements[key], newSettlements[key])])),
   random: { previous: oldRandom.length, reapplied: newRandom.length,
     ...(randomDivergence >= 0 ? { divergence: randomDivergence, previousDecision: oldRandom[randomDivergence],
       reappliedDecision: newRandom[randomDivergence] } : {}) } };
