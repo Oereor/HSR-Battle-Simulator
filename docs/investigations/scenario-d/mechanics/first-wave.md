@@ -25,3 +25,5 @@ Observed AIFlag 1 → 2 → 1，OneMorePerTurn。暴食祭两段 30% / 70% 分�
 ## 验证范围
 
 pnpm exec vitest run tests/acheron-wave.test.ts 覆盖战甲、蛮神参数、单目标仇恨权重、嘲讽、群伤、召唤、吸收、蓄力、回能、吞噬与三种解除。缺员横扫仍需取证。孤立空位按维护者允许的自选解释开放 before / after 两个分支，权重相同，真实分布未知，最后一层战甲在致死前回能。OneMore 表示还有第二动，第 2 回合先横扫再蓄力。吞噬的 HealByTargetMaxHP 引用公共治疗公式，含受疗加成，录像 126.6 秒及 132.95 秒刃为 3162 / 3812。
+
+`endgame-node-6` 复核战甲的攻击后回调。黄泉奇缘星魂的同次攻击命中先锋及斗士，先锋破甲伤害致死并清除随主退场的斗士和其战甲。之后轮到斗士的战甲回调时，读取实时 Modifier，只有仍持有战甲的目标继续处理。锁定上游 `957e082a` 的 `Config/ConfigAbility/Monster/Monster_W4_Claymore_00_Ability.json` 5329–5366 行在 `OnAfterBeingAttacked` 中检查战甲与层数。相同文件的 5382–5408 行继续处理最后一层和回能。以合成群攻复现同次攻击内的退场顺序，并核对退场斗士无额外破甲伤害或回能。[黄泉队伍实验](../../../roadmap/general-solver-transition/acheron-team-optimization.md)

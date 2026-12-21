@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 30126122 · 1036 第 12 层第 2 节点 | StageConfig `/6747`，ChallengeMazeConfig `/626`，EliteGroup `/139`。两波先天马、狮鹫及其铁鹰，再亚婆离及胚芽。普通入口为两波目标，目录返回 `STAGE_MECHANISM` 部分支持。 | `stage-manifest`、`stage-assembly`、`fallen-profile`。Archer 预设首波结束、记忆预设二阶段入场结束均为研究边界。亚婆离二阶段持续战斗仍不支持。 |
 | 30127121 · 1037 第 12 层第 1 节点 | StageConfig `/6771`，ChallengeMazeConfig `/638`，EliteGroup `/141`。风化、侵蚀、复制前后均由敌方发生，战斗保留召唤者归属。 | `break-moc-data`、`black-sam`、`break-moc`。目录单节点清两波。 |
-| 30127122 · 1037 第 12 层第 2 节点 | StageConfig `/6772`，EliteGroup `/142`。天谴先锋／吞神子嗣与天谴之矛／蛮神两波。已知良好阶段证据见 [Phase 5.1](../../../investigations/phase-five-one-battle-semantics.md)。 | `stage-assembly` 验证换队、波次切换和共享血池。黄泉和记忆两种预设共用此关卡。 |
+| 30127122 · 1037 第 12 层第 2 节点 | StageConfig `/6772`，EliteGroup `/142`。天谴先锋／吞神子嗣与天谴之矛／蛮神两波。阶段证据见 [Phase 5.1](../../../investigations/phase-five-one-battle-semantics.md)。 | `stage-assembly` 验证换队、波次切换和共享血池。`endgame-node-6` 另覆盖先锋裂甲击杀后的斗士随主清理和战甲回调复检。[黄泉队实验](../acheron-team-optimization.md) |
 | 30127123 · 1037 第 12 层 Tierce 第 3 节点 | StageConfig `/6773`，ChallengeMazeTierce `/4`，EliteGroup `/150`。第一波两级裂变，第二波帕姆王和保姆事件，入侵和支援各自可配置。 | `stage-assembly` 覆盖无欢愉角色队伍、共享阿哈宿主和两类活动等级独立变更。整层计时、跨节点和 Tierce 星数不支持。 |
 | 30149 · 记忆紊流 | MazeBuff `/2005` [5,20]，BattleEventConfig `/499`，阿哈事件 `/408` 和 `StageAbility_Elation.json#/AbilityList/5`。终结技产生笑点，跨波保留阿哈行动进度；轮次插入用固定笑点，阿哈自然行动走自己余额。 | `moc-turbulence`、`stage-assembly`。当前随机侧权重与弹射次数从上游读入。 |
 | 30150 · 记忆紊流 | MazeBuff `/2027`，BattleEventConfig `/512`，`Config/ConfigAbility/BattleEvent/BattleEventAbility_2.json` 29704–30346 行。普攻增伤、按技能行为记数、15 层上限，轮次按敌方阶级随机命中。 | `break-turbulence` 和 Phase 5.1 的跨波记录。支持与参演共用阿哈实体。 |
