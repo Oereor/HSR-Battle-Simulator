@@ -68,6 +68,7 @@ interface AbilityFrame {
   deferredAttack?: AttackFrame;
   joint?: JointAttack;
   skillImplants?: { actor: string; targets: Set<string> };
+  activeSkillUse?: SkillUse;
 }
 
 interface AttackFrame {
@@ -1062,7 +1063,7 @@ export class BattleRuntime {
         if (unit.hp <= 0 || unit.toughness <= 0 || isBroken(unit)) return;
         this.apply(cause, [{ kind: 'depleteToughness', entity: target, source: target }]);
         this.apply(cause, this.behaviors((behavior, view, owner) =>
-          behavior.beforeBreakDamage?.({ actor: target, target, element, kind: 'direct' }, view, owner) ?? []));
+          behavior.beforeBreakDamage?.({ actor: target, target, element, kind: 'direct', layer: 'normal' }, view, owner) ?? []));
         // TriggerStanceCountDown has no allied attacker. Use the monster's level
         // without importing any party member's break stats, passives or kill credit.
         const origin: BreakOrigin = { actor: target, target, element, cause, attack: cause, hit: 1,
@@ -1147,8 +1148,9 @@ export class BattleRuntime {
           id: `${frame.id}/skill-use/${frame.position}`, actor, skill, category,
           ...(copied ? { copied } : {}), ...(automatic ? { automatic } : {}),
         } };
-        this.push('技能结算', this.executeSkillUse(instruction.use, context), context).skillImplants =
-          { actor, targets: new Set() };
+        const ability = this.push('技能结算', this.executeSkillUse(instruction.use, context), context);
+        ability.skillImplants = { actor, targets: new Set() };
+        ability.activeSkillUse = instruction.use;
         return;
       }
       case 'activateUltimates': {
@@ -1253,7 +1255,7 @@ export class BattleRuntime {
       }
       case 'jointParticipant':
       case 'attack': {
-        const { attack } = instruction;
+        const attack = this.classifyAttack(instruction.attack, frame.context);
         const joint = instruction.kind === 'jointParticipant' ? frame.joint : undefined;
         if (!alive(this.store.current(), attack.actor) && !attack.allowDefeatedSource) return;
         const root = attack.completion !== undefined ? this.frames.findLast((entry): entry is AbilityFrame =>
@@ -1296,6 +1298,20 @@ export class BattleRuntime {
       default:
         this.apply(cause, [instruction]);
     }
+  }
+
+  private classifyAttack(attack: Attack, context: ExecutionContext): Attack {
+    if (attack.damageKind && attack.damageKind !== 'skill') return attack;
+    const scope = context.skillUse;
+    const use = scope?.actor === attack.actor ? this.frames.findLast((entry): entry is AbilityFrame =>
+      entry.kind === 'ability' && entry.activeSkillUse !== undefined && entry.context.skillUse?.id === scope.id &&
+      entry.context.action === context.action)?.activeSkillUse : undefined;
+    const aliases = this.behaviors((behavior, view, owner) =>
+      behavior.attackCategoryAliases?.(use ? { attack, use } : { attack }, view, owner) ?? []);
+    if (!aliases.length && !attack.categoryAliases?.length) return attack;
+    const categoryAliases = [...new Set([...(attack.categoryAliases ?? []), ...aliases])].filter(category =>
+      category !== attack.category || category !== (attack.damageCategory ?? attack.category));
+    return { ...attack, categoryAliases };
   }
 
   private hit(frame: AttackFrame): void {
@@ -1445,7 +1461,7 @@ export class BattleRuntime {
       if (!alive(this.store.current(), target) &&
           !(frame.attack.deferDefeat === 'chain' && defeats?.has(target))) continue;
       this.apply(id, this.behaviors((behavior, view, owner) =>
-        behavior.beforeBreakDamage?.({ actor, target, element, kind: 'direct' }, view, owner) ?? []));
+        behavior.beforeBreakDamage?.({ actor, target, element, kind: 'direct', layer }, view, owner) ?? []));
       const state = this.store.current();
       const { category } = frame.attack;
       const origin = { layer, ...captureBreak(this.store.view(),
@@ -1579,6 +1595,7 @@ export class BattleRuntime {
       publish({
         ...(frame.records.length ? { toughnessRecords: frame.records.slice() } : {}),
         kind: 'attackEnded', actor: frame.attack.actor, attack: frame.id, category: frame.attack.category, targets: [...frame.targets],
+        ...(frame.attack.categoryAliases?.length ? { categoryAliases: frame.attack.categoryAliases } : {}),
         ...(frame.attack.followUpTarget === undefined ? {} : { target: frame.attack.followUpTarget }),
       });
     }, context);

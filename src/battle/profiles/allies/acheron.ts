@@ -1,8 +1,9 @@
+import { hasDamageCategory } from '../../attack-category.js';
 import type { CharacterDefinition } from '../../composition.js';
 import { formationNeighbors } from '../../formation.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Hit, Listener, Modifier, Option, Step } from '../../types.js';
-import { activeTrace, buff, counter, duration, entity, findModifier, need, options, param, skill, trace } from '../queries.js';
+import { activeTrace, buff, counter, duration, entity, findModifier, need, options, param, rank, skill, trace } from '../queries.js';
 import { basic } from '../skill-steps.js';
 
 const dream = 'slashed-dream';
@@ -18,6 +19,7 @@ function actionLock(event: Fact) {
   return context?.parentAction && context.actionKind !== 'system' ? debuffLock + '/' + context.action : debuffLock;
 }
 const resistance = 'rainblade-resistance';
+const ultimateVulnerability = 'acheron-ultimate-vulnerability';
 const exRank = '130801';
 const all = (view: BattleView) => options(view, 'enemy').map(target => target.id);
 const maxDream = (data: PlayerData) => param(skill(data, 'talent'), 0);
@@ -135,6 +137,16 @@ function reactions(data: PlayerData): Listener[] {
     return [{ kind: 'enqueue', request: { actor, label: '集真赤·转移', kind: 'ability', actorPolicy: 'living',
       priority: 'reaction', steps: [transfer(data)] } }];
   };
+  const turnDream: Listener['run'] = (event, view) => {
+    if (event.actor !== actor || data.eidolon < 2) return [];
+    const targets = ranked(view, actor);
+    const effects = gain(data, view, 1, actor, targets.length === 1 ? targets[0]!.id : undefined);
+    if (targets.length > 1 && counter(view, actor, dream) < maxDream(data)) {
+      effects.push({ kind: 'enqueue', request: { actor, label: '集真赤·回合开始', kind: 'ability',
+        actorPolicy: 'living', priority: 'reaction', steps: [transfer(data)] } });
+    }
+    return effects;
+  };
   return [
     { kind: 'modifierAdded', run: onStack }, { kind: 'modifierChanged', run: onStack },
     { kind: 'actionStarted', run: event => actionLock(event) === debuffLock ? [set(actor, debuffLock, 0)] : [] },
@@ -144,6 +156,13 @@ function reactions(data: PlayerData): Listener[] {
     } },
     { kind: 'waveStarted', run: (_, view) => [set(actor, debuffLock, 0), ...redirect(view)] },
     { kind: 'turnStarted', run: event => event.actor === actor && limit ? [set(actor, used, 0)] : [] },
+    { kind: 'turnStarted', run: turnDream },
+    { kind: 'entitySpawned', run: ({ target }, view) => data.eidolon >= 4 && target &&
+      entity(view, target)?.definition.team === 'enemy' ? [
+        buff(view, actor, ultimateVulnerability, '终结技伤害易伤', target, [], {
+          damageTaken: { damageCategory: 'ultimate', vulnerabilities: rank(data, '130804', 0) }, dispellable: false,
+        }),
+      ] : [] },
     { kind: 'attackEnded', run(event, view) {
       if (!event.actor || event.actor === actor || entity(view, event.actor)?.definition.team !== 'ally' ||
           counter(view, actor, used) >= limit || !event.targets?.some(id => knots(view, actor, id))) return [];
@@ -246,10 +265,15 @@ export function acheronProfile(data: PlayerData): EntityProfile {
   const cost = need(row.cost, String(row.id));
   const limit = maxDream(data);
   const exLimit = data.exRanks?.[exRank]?.[2];
+  const basicSkill = basic(data);
+  const bypass = data.eidolon >= 6 ? { ignoreWeakness: 1 } : {};
   return {
     id: actor, listeners: () => reactions(data),
     skills: [
-      basic(data),
+      data.eidolon < 6 ? basicSkill : { ...basicSkill, plan: (view, owner, target) =>
+        basicSkill.plan(view, owner, target).map(step => step.kind === 'attack' ? {
+          ...step, attack: { ...step.attack, hits: step.attack.hits.map(hit => ({ ...hit, ...bypass })) },
+        } : step) },
       { id: 'skill', category: 'skill', name: row.name!, copyable: true,
         legal: view => view.points >= cost, targets: view => options(view, 'enemy'),
         pay: () => [{ kind: 'points', actor, amount: -cost }],
@@ -259,9 +283,9 @@ export function acheronProfile(data: PlayerData): EntityProfile {
           const hits: Hit[] = [];
           for (const part of [0.1, 0.1, 0.1, 0.7]) {
             hits.push({ targets: [target], scaling: { stat: 'atk', ratio: param(row, 0) * part },
-              toughness: need(row.toughness?.[0], String(row.id)) * part });
+              toughness: need(row.toughness?.[0], String(row.id)) * part, ...bypass });
             if (adjacent.length) hits.push({ targets: adjacent, scaling: { stat: 'atk', ratio: param(row, 1) * part },
-              toughness: need(row.toughness?.[2], String(row.id)) * part });
+              toughness: need(row.toughness?.[2], String(row.id)) * part, ...bypass });
           }
           return [...gain(data, view, param(row, 2), owner, target), { kind: 'attack', attack: {
             actor, label: row.name!, category: 'skill', element: data.element, hits, followUpTarget: target, deferDefeat: true,
@@ -288,12 +312,20 @@ export function acheronProfile(data: PlayerData): EntityProfile {
       return counter(view, actor, redirection) && !counter(view, actor, special) ?
         [transfer(data, attack.followUpTarget ? [attack.followUpTarget, ...targets] : targets)] : [];
     },
-    hit({ attack }, view) {
-      if (attack.actor !== actor || attack.category === 'technique' || attack.damageKind === 'additional' ||
-          attack.damageKind === 'dot' || !activeTrace(data, '1308102')) return {};
+    attackCategoryAliases: ({ attack }) => data.eidolon >= 6 && attack.actor === actor &&
+      (attack.category === 'basic' || attack.category === 'skill') ? ['ultimate'] : [],
+    hit({ attack, target }, view) {
+      if (attack.actor !== actor) return {};
+      const critRate = data.eidolon >= 1 && view.modifiers.some(modifier => modifier.holder === target && debuff(modifier))
+        ? rank(data, '130801', 0) : 0;
+      const penetration = data.eidolon >= 6 && hasDamageCategory(attack, 'ultimate') ? rank(data, '130806', 0) : 0;
+      const adjustment = { critRate, penetration };
+      if (attack.category === 'technique' || attack.damageKind === 'additional' ||
+          attack.damageKind === 'dot' || !activeTrace(data, '1308102')) return adjustment;
       const allies = view.entities.filter(e => e.definition.id !== actor && e.definition.team === 'ally' &&
         e.definition.path === data.path && !e.departed).length;
-      return allies ? { original: [trace(data, '1308102', Math.min(2, allies) - 1)] } : {};
+      const effectiveAllies = Math.min(2, allies + Number(data.eidolon >= 2 && allies >= 1));
+      return effectiveAllies ? { ...adjustment, original: [trace(data, '1308102', effectiveAllies - 1)] } : adjustment;
     },
     inspection(owner, subject, view) {
       if (subject !== owner) {
@@ -342,7 +374,7 @@ export function acheronOpening(data: PlayerData): Step[] {
 }
 
 export const acheronDefinition: CharacterDefinition = {
-  avatarId: 1308, form: 0, maxSupportedEidolon: 0, openingRules: { initiates: true },
+  avatarId: 1308, form: 0, maxSupportedEidolon: 6, openingRules: { initiates: true },
   profiles: data => [acheronProfile(data)], passive: acheronPassive,
   entryParts(choice, data) {
     if (choice.kind === 'passive') return [{ phase: 'enter', priority: -80, steps: acheronPassive(data) }];

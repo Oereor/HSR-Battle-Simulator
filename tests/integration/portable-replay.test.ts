@@ -34,10 +34,10 @@ function drive(session: BattleSession, inputs: number) {
 describe('portable seeded Replay 4', () => {
   it('rejects earlier battle rule identities before replaying any inputs', () => {
     const pack = drive(create(), 4);
-    expect(pack.identity.engine).toMatch(/^endgame-node-7\//);
-    for (const version of ['endgame-node-1', 'endgame-node-2', 'endgame-node-3', 'endgame-node-4', 'endgame-node-5', 'endgame-node-6']) {
+    expect(pack.identity.engine).toMatch(/^endgame-node-8\//);
+    for (const version of ['endgame-node-1', 'endgame-node-2', 'endgame-node-3', 'endgame-node-4', 'endgame-node-5', 'endgame-node-6', 'endgame-node-7']) {
       expect(() => restorePortableReplay({ ...pack, identity: {
-        ...pack.identity, engine: pack.identity.engine.replace('endgame-node-7', version),
+        ...pack.identity, engine: pack.identity.engine.replace('endgame-node-8', version),
       } })).toThrow(/identity/);
     }
     expect(exportPortableReplay(restorePortableReplay(pack))).toEqual(pack);

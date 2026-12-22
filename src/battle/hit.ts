@@ -1,3 +1,4 @@
+import { hasDamageCategory } from './attack-category.js';
 import { damageCredit } from './recovery.js';
 import { energyGain } from './energy.js';
 import { applyToughness, planToughness } from './toughness.js';
@@ -44,10 +45,11 @@ export function getDefense(detail: StatBreakdown): DamageRequest['defense'] {
   return { base, flat: damageTerms(flat), boosts: damageTerms(Math.max(0, ratio)), reductions: damageTerms(Math.max(0, -ratio)) };
 }
 
-export function targetDamageTerms(view: BattleView, actor: string, target: string, element: Element) {
+export function targetDamageTerms(view: BattleView, actor: string, target: string, element: Element, attack?: Attack) {
   const attackerTeam = view.entities.find(({ definition }) => definition.id === actor)?.definition.team;
   return view.modifiers.flatMap(({ holder, damageTaken }) =>
     holder === target && damageTaken && (damageTaken.element === undefined || damageTaken.element === element) &&
+      (damageTaken.damageCategory === undefined || attack && hasDamageCategory(attack, damageTaken.damageCategory)) &&
       (damageTaken.attackerTeam === undefined || damageTaken.attackerTeam === attackerTeam) ? [damageTaken] : []);
 }
 
@@ -80,7 +82,7 @@ export function resolveHit(
   const toughness = planToughness(view, defender, attack.actor, attack.element, hit.toughness ?? 0,
     hit.ignoreWeakness ?? 0, !!hit.fixedToughness);
   const maxToughness = defender.definition.toughness ?? 0;
-  const targetTerms = targetDamageTerms(view, attack.actor, target, attack.element);
+  const targetTerms = targetDamageTerms(view, attack.actor, target, attack.element, attack);
   if (hit.elation && (attack.trueDamage || hit.flat !== undefined || hit.scaling)) {
     throw new Error('欢愉伤害不能同时使用真伤或普通基础伤害');
   }
@@ -113,6 +115,8 @@ export function resolveHit(
   const calculation = hit.elation ? {
     kind: 'elation' as const, result: calculateElationDamage({
       kind: 'elation', element: attack.element, attackerLevel: attacker.definition.level, ...hit.elation, original: request.original ?? [],
+      effectivePunchline: hit.elation.effectivePunchline +
+        adjustment.reduce((sum, entry) => sum + (entry.effectivePunchlineDelta ?? 0), 0),
       elation: read(attack.actor, 'elation_dmg'), merrymake: read(attack.actor, 'merrymake'),
       defense: request.defense, resistance: request.resistance, toughness: request.toughness,
       vulnerabilities: request.vulnerabilities ?? [], reductions: request.reductions ?? [], critical: request.critical,
@@ -126,6 +130,7 @@ export function resolveHit(
   const facts = state.commit(damageId, (draft, publish) => {
     const event: FactInput = {
       kind: 'damage', actor: attack.actor, target, category: attack.damageCategory ?? attack.category, amount: credit.creditedDamage ?? result.damage, damageId, attack: attackId,
+      ...(attack.categoryAliases?.length ? { categoryAliases: attack.categoryAliases } : {}),
     };
     publish(event);
     applyAttackDamage(draft, target, result.damage, attack.actor, publish, settlement === 'deferred',

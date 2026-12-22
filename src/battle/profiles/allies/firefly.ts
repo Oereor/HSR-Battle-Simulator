@@ -2,7 +2,7 @@ import { isImmediateBreak } from '../../../damage/special.js';
 import type { CharacterDefinition } from '../../composition.js';
 import { formationNeighbors } from '../../formation.js';
 import type { PlayerData } from '../../scene-types.js';
-import type { BattleView, Effect, EntityProfile, Hit, Skill, Step } from '../../types.js';
+import type { BattleView, Effect, EntityProfile, Fact, Hit, Skill, Step } from '../../types.js';
 import { activeTrace, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier, modifierId, need, options, param, rank, skill, trace } from '../queries.js';
 import { attack, basic, grantEnergy } from '../skill-steps.js';
 
@@ -10,6 +10,7 @@ const mode = 'complete-combustion';
 const enhanced = 'combustion-attack';
 const overdrive = 'combustion-skill';
 const delays = 'combustion-delays';
+const bonusCooldown = 'combustion-extra-turn-cooldown';
 const split = [0.15, 0.15, 0.15, 0.15, 0.4];
 
 function implants(view: BattleView, owner: string, targets: readonly string[], turns: number): Effect[] {
@@ -65,6 +66,22 @@ function profiles(data: PlayerData): EntityProfile[] {
   const countdown = (view: BattleView) => view.entities.find(e => e.definition.profile === timer && e.hp > 0);
   const defense = (view: BattleView) => data.eidolon >= 1 && findModifier(view, owner, overdrive, owner)
     ? rank(data, '1131001', 0) : 0;
+  const firePenetration = (view: BattleView, element: string) =>
+    data.eidolon >= 6 && element === 'fire' && burning(view) ? rank(data, '1131006', 0) : 0;
+  const setCooldown = (amount: number): Effect => ({ kind: 'counter', entity: owner, key: bonusCooldown, set: true, amount });
+
+  function extraTurn(event: Fact, view: BattleView): Effect[] {
+    const cast = event.context?.skillUse;
+    if (data.eidolon < 2 || event.actor !== owner || !event.target || event.reason === 'summonerDied' ||
+      entity(view, event.target)?.definition.team !== 'enemy' || !burning(view) || counter(view, owner, bonusCooldown) ||
+      cast?.actor !== owner || !['enhancedBasic', 'enhancedSkill'].includes(cast.skill) ||
+      event.kind === 'toughnessBroken' && event.breakLayer === 'extra' &&
+      entity(view, event.target)?.extraToughness?.onBreak !== 'standard') return [];
+    return [setCooldown(1), { kind: 'enqueue', request: {
+      kind: 'extra', actor: owner, label: '完全燃烧·额外回合', priority: 'standard', acrossWave: 'retain',
+      onCancel: [setCooldown(0)],
+    } }];
+  }
 
   function enhancedAction(isSkill: boolean): Skill {
     const id = isSkill ? 'enhancedSkill' : 'enhancedBasic';
@@ -91,7 +108,8 @@ function profiles(data: PlayerData): EntityProfile[] {
         }
         const key = isSkill ? overdrive : enhanced;
         return [
-          buff(view, owner, key, label, owner, [{ stat: 'break_efficiency', amount: param(ultimate, 1) }]),
+          buff(view, owner, key, label, owner, [{ stat: 'break_efficiency',
+            amount: param(ultimate, 1) + (data.eidolon >= 6 ? rank(data, '1131006', 1) : 0) }]),
           { kind: 'heal', source: actor, target: actor, amount: heal, scaling: 'base' },
           ...(isSkill ? implants(view, actor, [target, ...adjacent], 2) : []),
           { kind: 'attack', attack: { actor, label, category: isSkill ? 'skill' : 'basic', element: data.element,
@@ -133,6 +151,7 @@ function profiles(data: PlayerData): EntityProfile[] {
           stats: { hp: { mode: 'total', effective: 1 }, spd: { mode: 'total', effective: param(ultimate, 3) } } } },
         buff(view, owner, mode, '完全燃烧', owner, [
           { stat: 'spd', amount: param(ultimate, 2) }, { stat: 'effect_res', amount: param(talent, 3) },
+          ...(data.eidolon >= 4 ? [{ stat: 'effect_res' as const, amount: rank(data, '1131004', 0) }] : []),
           ...(activeTrace(data, '11310101') ? [{ stat: 'break_dmg' as const, amount: trace(data, '11310101', 0) }] : []),
         ], { onRemove: (_event, next) => {
           const clock = countdown(next);
@@ -152,6 +171,15 @@ function profiles(data: PlayerData): EntityProfile[] {
           { kind: 'advanceBatch', targets: [{ entity: owner, ratio: uses * param(standard, 3) }] }];
       },
     }, {
+      kind: 'turnStarted', run: (event, view) =>
+        event.actor === owner && counter(view, owner, bonusCooldown) ? [setCooldown(0)] : [],
+    }, {
+      kind: 'entityDied', run: extraTurn,
+    }, {
+      kind: 'phaseDepleted', run: extraTurn,
+    }, {
+      kind: 'toughnessBroken', run: extraTurn,
+    }, {
       kind: 'energyChanged', run: (event, view) => event.target === owner && (event.amount ?? 0) > 0 &&
         entity(view, owner)?.energy === energyMax(data) ? cleanDebuffs(view, owner, 'debuff', view.modifiers.length) : [],
     }, {
@@ -169,11 +197,13 @@ function profiles(data: PlayerData): EntityProfile[] {
         const ratio = burning(view) ? 1 : Math.min(1, (1 - unit.hp / unit.maxHp) / (1 - param(talent, 2)));
         return { reductions: ratio * param(talent, 0) };
       }
-      return attack.actor === owner ? { defenseIgnore: defense(view) } : {};
+      return attack.actor === owner ? { defenseIgnore: defense(view), penetration: firePenetration(view, attack.element) } : {};
     },
-    breakDamage({ actor, kind }, view) {
-      return actor === owner && attacking(view) && isImmediateBreak(kind)
-        ? { defenseIgnore: defense(view), vulnerabilities: param(ultimate, 0) } : {};
+    breakDamage({ actor, kind, element }, view) {
+      if (actor !== owner) return {};
+      const penetration = firePenetration(view, element);
+      return attacking(view) && isImmediateBreak(kind)
+        ? { defenseIgnore: defense(view), vulnerabilities: param(ultimate, 0), penetration } : { penetration };
     },
     conversions(attack, _target, view, _provider, scope) {
       if (scope !== 'attack' || attack.actor !== owner || !burning(view) || !activeTrace(data, '11310102')) return [];
@@ -193,7 +223,7 @@ function profiles(data: PlayerData): EntityProfile[] {
 
 export const fireflyDefinition: CharacterDefinition = {
   openingRules: { initiates: true },
-  avatarId: 1310, form: 1, maxSupportedEidolon: 1, profiles, passive,
+  avatarId: 1310, form: 1, maxSupportedEidolon: 6, profiles, passive,
   entryParts: (choice, data) => choice.kind === 'technique' ? [
     { phase: 'enter', priority: -80, steps: [technique(data, true),
       { kind: 'compute', run: view => [buff(view, data.id, 'scorched-earth', '焦土陨击', data.id, [], {

@@ -220,6 +220,8 @@ export interface Fact {
   readonly target?: string;
   readonly targets?: readonly string[];
   readonly category?: SkillCategory;
+  /** Additional qualification for attackEnded and damage facts only. */
+  readonly categoryAliases?: readonly SkillCategory[];
   readonly skill?: string;
   readonly skillName?: string;
   readonly request?: string;
@@ -367,6 +369,8 @@ export interface Attack {
   readonly presentation?: AttackPresentation;
   /** Overrides only damage classification, never attack hooks or scheduling. */
   readonly damageCategory?: SkillCategory;
+  /** Additional qualifications of the attack and its damage. The original categories survive. */
+  readonly categoryAliases?: readonly SkillCategory[];
   readonly estimate?: DamageEstimate;
   readonly actor: string;
   readonly label: string;
@@ -478,6 +482,12 @@ export interface DamageHookContext {
   readonly hit: Hit;
 }
 
+export interface AttackClassificationContext {
+  readonly attack: Attack;
+  /** Actual skill use of this actor in the current action, if any. */
+  readonly use?: Pick<SkillUse, 'actor' | 'category' | 'target' | 'gameplayType'>;
+}
+
 export interface DamageAdjustment {
   readonly original?: readonly number[];
   readonly resistanceReduction?: number;
@@ -488,11 +498,14 @@ export interface DamageAdjustment {
   readonly penetration?: number;
   readonly critDamage?: number;
   readonly critRate?: number;
+  /** Punchline counted for this hit only. Does not grant or spend field resources. */
+  readonly effectivePunchlineDelta?: number;
 }
 
 export interface TargetDamageAdjustment {
   readonly element?: Element;
   readonly attackerTeam?: Team;
+  readonly damageCategory?: SkillCategory;
   readonly resistanceBoost?: number;
   readonly resistanceReduction?: number;
   readonly vulnerabilities?: number;
@@ -504,6 +517,7 @@ export interface BreakDamageHookContext {
   readonly target: string;
   readonly element: Element;
   readonly kind: BreakDamageResult['kind'] | 'super-break';
+  readonly layer?: 'normal' | 'extra';
   readonly attackerModifiers?: readonly Pick<Modifier, 'key' | 'source'>[];
 }
 
@@ -560,6 +574,8 @@ export interface ProfileBehavior {
     scope: Conversion['scope']) => readonly Conversion[];
   readonly inspection?: (owner: string, subject: string, view: BattleView) => InspectionContribution;
   readonly listeners?: (owner: string) => readonly Listener[];
+  readonly attackCategoryAliases?: (context: AttackClassificationContext, view: BattleView, owner: string) =>
+    readonly SkillCategory[];
   readonly hit?: DamageHook;
   readonly breakDamage?: BreakDamageHook;
   readonly skillUse?: readonly SkillUseHook[];

@@ -1,9 +1,11 @@
 import { expect, it } from 'vitest';
 import scene from '../src/battle/data/acheron-moc.json' with { type: 'json' };
 import { mortenaxBladeDefinition as blade } from '../src/battle/profiles/allies/mortenax-blade.js';
+import { resolveSkills } from '../src/battle/resolve-skills.js';
 import { BattleRuntime } from '../src/battle/runtime.js';
 import type { BattleDefinition, DamageTrace, EntityDefinition, Fact, Step } from '../src/battle/types.js';
 import type { PlayerData } from '../src/battle/scene-types.js';
+import { acceptancePreset, assemble } from '../src/index.js';
 
 const data = scene.players.find(p => p.avatarId === 1507)! as PlayerData;
 const owner = data.id;
@@ -16,14 +18,18 @@ function unit(id: string, team: 'ally' | 'enemy', slot: number): EntityDefinitio
       all_dmg: zero, heal_taken: zero, crit_rate: zero, crit_dmg: zero, sp_rate: zero },
   };
 }
-function fixture(actions: Step[], opening: Step[] = [], energy = 160, otherWarlock = true, rate = 0): BattleDefinition {
+function fixture(actions: Step[], opening: Step[] = [], energy = 160, otherWarlock = true, rate = 0, eidolon = 0): BattleDefinition {
+  const resolved = resolveSkills({ key: owner, avatarId: data.avatarId, form: data.form, promotion: data.promotion,
+    level: data.level, eidolon, traces: data.traces, exRankIds: [], relics: [] });
+  if (!resolved.ok) throw new Error(JSON.stringify(resolved.diagnostics));
+  const player = { ...data, ...resolved.value.player };
   const self = unit(owner, 'ally', 2);
   const members = [{ ...self, stats: { ...self.stats, sp_rate: { ...zero, convertible: rate } }, initialEnergy: energy, energyMax: 160, trackEnergyOverflow: true, path: 'Warlock' },
-    { ...unit('other', 'ally', 1), path: otherWarlock ? 'Warlock' : 'Shaman' },
+    { ...unit('other', 'ally', 1), avatarId: 1308, path: otherWarlock ? 'Warlock' : 'Shaman' },
     unit('a', 'enemy', 1), unit('b', 'enemy', 2)];
   return { id: 'blade', version: '1', entities: members, points: 3, pointLimit: 5,
-    opening: [...blade.entryParts!({ actor: owner, kind: 'passive' }, data)!.flatMap(p => p.steps), ...opening],
-    profiles: [...blade.profiles(data, undefined), ...members.slice(1).map(e => ({
+    opening: [...blade.entryParts!({ actor: owner, kind: 'passive' }, player)!.flatMap(p => p.steps), ...opening],
+    profiles: [...blade.profiles(player, undefined), ...members.slice(1).map(e => ({
       id: e.id, skills: [{ id: 'go', name: 'go', category: 'basic' as const, plan: () => actions }],
     }))] };
 }
@@ -206,6 +212,89 @@ it('额外战技结束后由普通追击响应，父自然回合只结算一次'
     .toEqual(['刃下，归葬', '反应追击']);
   expect(events.filter(e => e.kind === 'turnEnded' && e.actor === 'other')).toHaveLength(1);
   expect(self.counters['wrath-charge']).toBe(2);
+});
+
+it.each([0, 1, 2, 4, 6])('E%i 的触发阈值、结界抗性、倒计时与全伤加成独立', eidolon => {
+  const { battle, events, state } = run(fixture([stack(6), strike()], [], 160, true, 0, eidolon));
+  const paid = events.find(event => event.kind === 'resourceChanged' && event.resource?.key === 'wrath-charge' && (event.amount ?? 0) < 0);
+  expect(paid?.amount).toBe(eidolon >= 2 ? -7 : undefined);
+  expect(state.modifiers.find(m => m.key === 'wrath-resistance')?.damageTaken?.resistanceReduction)
+    .toBe(eidolon >= 1 ? 0.2 : undefined);
+  expect(events.filter(event => event.kind === 'timelineAdjusted' && event.target?.startsWith(owner + '/countdown/')))
+    .toHaveLength(eidolon >= 2 ? 1 : 0);
+  const damage = battle.history().find(entry => entry.kind === 'damage')!.detail as DamageTrace;
+  expect(damage.result.boost.multiplier).toBeCloseTo(eidolon >= 4 ? 2 : 1.5);
+  const extraDamage = battle.history().find(entry => entry.kind === 'damage' && entry.context?.skill === 'extraSkill');
+  if (eidolon >= 2) {
+    const detail = extraDamage!.detail as DamageTrace;
+    expect(detail.result.boost.multiplier).toBeCloseTo((eidolon >= 4 ? 2 : 1.5) + 0.75);
+  }
+});
+
+it.each([0, 2, 6])('E%i 对敌终结技附加追击资格，保留终结技施放与原始攻击类别', eidolon => {
+  const def = fixture([], [], 160, true, 0, eidolon);
+  const other = def.entities.find(entity => entity.id === 'other')!;
+  const strikeUltimate: Step = { kind: 'attack', attack: { actor: 'other', label: '终结技出伤',
+    category: 'ultimate', element: 'fire', hits: [{ targets: ['a'], flat: 100, crit: false }] } };
+  const runtime = new BattleRuntime({
+    ...def,
+    entities: def.entities.map(entity => entity === other ? { ...entity, energyMax: 10, initialEnergy: 10 } : entity),
+    profiles: def.profiles.map(profile => profile.id !== 'other' ? profile : {
+      ...profile,
+      skills: [...profile.skills, { id: 'testUltimate', name: '对敌终结技', category: 'ultimate', energyCost: 10,
+        targets: () => [{ id: 'a', label: 'a' }], plan: () => [strikeUltimate] }],
+    }),
+  });
+  let state = runtime.advance();
+  runtime.queueUltimate('other', 'testUltimate', state.window!.id);
+  for (let i = 0; i < 8; i++) {
+    state = runtime.advance();
+    if (facts(runtime).some(event => event.kind === 'skillEnded' && event.skill === 'testUltimate')) break;
+    if (state.window) runtime.submit(state.window.id, state.window.options[0]!.id);
+  }
+  const events = facts(runtime).filter(event => event.actor === 'other');
+  expect(events.find(event => event.kind === 'skillStarted')).toMatchObject({
+    skill: 'testUltimate', category: 'ultimate', context: { actionKind: 'ultimate' },
+  });
+  expect(events.find(event => event.kind === 'skillStarted')?.categoryAliases).toBeUndefined();
+  for (const kind of ['attackEnded', 'damage'] as const) {
+    const event = events.find(event => event.kind === kind)!;
+    expect(event.category).toBe('ultimate');
+    expect(event.categoryAliases).toEqual(eidolon >= 2 ? ['followUp'] : undefined);
+  }
+  const hit = runtime.history().find(entry => entry.kind === 'damage')!.detail as DamageTrace;
+  expect(hit.result.boost.multiplier).toBeCloseTo(eidolon >= 2 ? 1.75 : 1);
+});
+
+it('E6 同回合多段实际扣血只充能一次，下一回合可重新触发', () => {
+  const pay: Step = { kind: 'loseHp', source: owner, target: owner, amount: 100, floor: 1 };
+  const { battle, events } = run(fixture([pay, pay], [], 160, true, 0, 6));
+  const chargeGains = (all: readonly Fact[]) => all.filter(event => event.kind === 'resourceChanged' &&
+    event.resource?.key === 'wrath-charge' && event.amount === 1);
+  expect(chargeGains(events)).toHaveLength(1);
+  for (let i = 0; i < 12 && chargeGains(facts(battle)).length < 2; i++) {
+    const state = battle.advance();
+    if (state.window) battle.submit(state.window.id, state.window.options[0]!.id);
+  }
+  expect(chargeGains(facts(battle))).toHaveLength(2);
+});
+
+it('每档用正式队伍装配并消费星魂增级后的技能 ID', () => {
+  const { configuration } = acceptancePreset('acheron-moc');
+  const member = configuration.party.find(member => member.build.avatarId === 1507)!;
+  for (const eidolon of [0, 1, 2, 3, 4, 5, 6]) {
+    const build = { ...member.build, eidolon };
+    const result = assemble({ ...configuration, party: configuration.party.map(entry => entry === member ? { ...entry, build } : entry) });
+    expect(result.ok, JSON.stringify(result.diagnostics)).toBe(true);
+    const skills = resolveSkills(build);
+    if (!skills.ok) throw new Error(JSON.stringify(skills.diagnostics));
+    for (const row of skills.value.levels) {
+      const delta = [150703, 150704, 150714].includes(row.skillId) && eidolon >= 3 ? 2
+        : row.skillId === 150702 && eidolon >= 5 ? 2
+        : [150701, 150708].includes(row.skillId) && eidolon >= 5 ? 1 : 0;
+      expect(row.effective).toBe(row.raw + delta);
+    }
+  }
 });
 
 it.each([[0, 0], [37, 0.25], [80, 0.5]] as const)('首大储能 %i、效率加成 %f，拒绝提前强化大招', (stock, rate) => {
