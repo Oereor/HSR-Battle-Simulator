@@ -1,8 +1,12 @@
 # 迁移交接
 
-## Phase 6.1 · 当前接手入口
+## Phase 6.2 · 当前接手入口
 
-当前规则为 `endgame-node-7/stable-av-1/portable-1`，Portable Replay 维持 Schema 4。审阅各新角色的机制报告、装备叠影证据和正式胜利 Replay。已审计的既有角色缺口在 Phase 6.2 计划中，待维护者审阅后再实施。[本轮交付](phase-six-one.md) · [Phase 6.2 计划](phase-six-two-plan.md)
+当前规则为 `endgame-node-8/stable-av-1/portable-1`，Portable Replay 维持 Schema 4。按[本阶段进度](phase-six-two-progress.md)核对正式角色支持范围、维护者裁定和阵容复验。
+
+## Phase 6.1 · 历史基线
+
+Phase 6.1 严格回放使用 `endgame-node-7/stable-av-1/portable-1` 对应的 `4dc6bdec` 构建。角色、叠影和正式胜利证据见[交付记录](phase-six-one.md)。
 
 ## Phase 5.2 · 历史基线
 

@@ -1,5 +1,9 @@
 # 进度
 
+## Phase 6.2 · 既有角色星魂与机制
+
+从 Phase 6.1 审计接续。角色支持档位、上游坐标、维护者裁定和正式组合证据持续记录于[本阶段进度](phase-six-two-progress.md)。
+
 ## Phase 6.1 · 角色与装备扩充
 
 加入记忆开拓者与迷迷、加强希儿、加强瓦尔特，完成 21 张光锥的 S1–S5 验证。正式节点两波胜利已保存并用独立进程验证 Schema 4 Replay。既有角色的补齐范围见 Phase 6.2 计划。[交付与证据](phase-six-one.md) · [补齐计划](phase-six-two-plan.md)
