@@ -121,6 +121,8 @@ export interface Modifier {
   readonly dispellable?: false;
   readonly breakEffect?: BreakOrigin;
   readonly reviveRatio?: number;
+  /** Consume a charge on the modifier source before settling the protected defeat. */
+  readonly sharedRevive?: { readonly counter: string; readonly limit: number };
   /** Runs on the first lethal attack hit, before death removes the target's statuses. */
   readonly beforeLethalHit?: (view: BattleView, attacker: string) => readonly Effect[];
   readonly hpFloorRatio?: number;
@@ -331,7 +333,7 @@ export type Effect =
 export interface Hit {
   /** Overrides display semantics for mixed attacks, without changing hit targets. */
   readonly presentation?: AttackPresentation;
-  readonly elation?: { readonly skillMultiplier: number; readonly effectivePunchline: number };
+  readonly elation?: { readonly skillMultiplier: number; readonly effectivePunchline: number; readonly statSource?: string };
   readonly targets: readonly string[];
   readonly randomTarget?: { readonly label: string; readonly options: (view: BattleView, previous?: string) => readonly Option[] };
   readonly scaling?: { readonly stat: StatKey; readonly ratio: number; readonly entity?: string };
@@ -500,6 +502,11 @@ export interface DamageAdjustment {
   readonly critRate?: number;
   /** Punchline counted for this hit only. Does not grant or spend field resources. */
   readonly effectivePunchlineDelta?: number;
+  readonly damageBuffer?: {
+    readonly fraction: number;
+    readonly capacity: number;
+    readonly spend: (amount: number) => Effect;
+  };
 }
 
 export interface TargetDamageAdjustment {
@@ -523,7 +530,7 @@ export interface BreakDamageHookContext {
 
 export type BreakDamageHook = (context: BreakDamageHookContext, view: BattleView, owner: string) =>
   Pick<DamageAdjustment, 'original' | 'vulnerabilities' | 'reductions' | 'defenseIgnore' | 'penetration' | 'resistanceReduction'> &
-  { readonly breakBoost?: number; readonly superBreakBoost?: number };
+  { readonly breakBoost?: number; readonly superBreakBoost?: number; readonly defenseReduction?: number };
 
 export type DamageHook = (context: DamageHookContext, view: BattleView, owner: string) => DamageAdjustment;
 
@@ -559,6 +566,8 @@ export interface ClosingReduction {
   readonly amount: number;
   readonly fixed: boolean;
   readonly ignoreWeakness?: number;
+  readonly targetMask?: AliveMask;
+  readonly after?: readonly Effect[];
 }
 
 export interface ProfileBehavior {
@@ -741,6 +750,7 @@ export interface DamageTrace extends DamageIdentity {
   readonly result: DamageResult;
   readonly toughness: ToughnessTrace;
   readonly targetPendingDefeat?: boolean;
+  readonly absorbedDamage?: number;
 }
 
 export interface BreakDamageTrace extends DamageIdentity {

@@ -4,6 +4,7 @@ import { castoriceEntry, castoriceProfiles, castoriceTechnique } from '../../src
 import { cyreneProfiles } from '../../src/battle/profiles/allies/cyrene.js';
 import { hyacineProfiles } from '../../src/battle/profiles/allies/hyacine.js';
 import { composeEquipment } from '../../src/battle/profiles/equipment.js';
+import { resolveSkills } from '../../src/battle/resolve-skills.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
 import type { BattleDefinition, DamageTrace, EntityDefinition, Fact, Step } from '../../src/battle/types.js';
@@ -41,6 +42,22 @@ function techniqueOpening(): Step[] {
   return [...castoriceTechnique(data), ...castoriceEntry(data, servant, true)];
 }
 
+function rankScenario(eidolon: number, opening: readonly Step[] = [], initial = enemy()) {
+  const resolution = resolveSkills({ avatarId: 1407, form: 0, key: data.id, level: data.level, promotion: data.promotion,
+    eidolon, traces: data.traces, exRankIds: [], relics: [] });
+  if (!resolution.ok) throw new Error(JSON.stringify(resolution.diagnostics));
+  const build = { ...data, ...resolution.value.player };
+  const spirit = resolution.value.servant!;
+  const profiles = castoriceProfiles(build, spirit);
+  const baseline = scenario([], initial);
+  const castorice = { ...owner, stats: { ...owner.stats, heal_taken: { mode: 'split' as const, convertible: 0, converted: 0 } } };
+  const fixture: BattleDefinition = {
+    ...baseline, profiles: [...profiles, { id: 'enemy', skills: [] }], entities: [castorice, initial],
+    opening: [...castoriceTechnique(build), ...castoriceEntry(build, spirit, true), ...opening],
+  };
+  return { fixture, levels: resolution.value.levels, build, spirit };
+}
+
 function state(battle: BattleRuntime, id: string) {
   const result = battle.snapshot().entities.find(entry => entry.definition.id === id);
   if (!result) throw new Error(`Missing test entity ${id}`);
@@ -55,6 +72,107 @@ function select(battle: BattleRuntime, id: string, actor = dragon) {
   battle.submit(window.id, id);
   return window;
 }
+
+it.each([0, 1, 6])('E%i uses the current target HP thresholds for the dragon claw', eidolon => {
+  const { fixture } = rankScenario(eidolon, [
+    { kind: 'adjustHp', source: owner.id, target: 'target', amount: -200_000 },
+    { kind: 'adjustHp', source: owner.id, target: 'low', amount: -500_000 },
+  ]);
+  const low = { ...enemy('low'), slot: 2 };
+  const full = { ...enemy('full'), slot: 3 };
+  const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities, low, full] });
+  if (eidolon >= 2) select(battle, 'enhancedSkill', owner.id);
+  select(battle, 'basic');
+  expect(battle.advance().diagnostic).toBeUndefined();
+  const hits = battle.history().filter(entry => entry.kind === 'damage' && entry.label === servant.skills['1140701']!.name)
+    .map(entry => entry.detail as DamageTrace);
+  expect(hits.map(hit => [hit.target, hit.result.original.multiplier])).toEqual([
+    ['target', eidolon >= 1 ? 1.2 : 1], [low.id, eidolon >= 1 ? 1.4 : 1], [full.id, 1],
+  ]);
+});
+
+it.each([2, 6])('E%i advances Castorice before the dragon and spends two free breaths independently from Newbud', eidolon => {
+  const { fixture } = rankScenario(eidolon);
+  const battle = new BattleRuntime(fixture);
+  select(battle, 'enhancedSkill', owner.id);
+  select(battle, 'skill');
+  const first = battle.advance();
+  expect(first.window?.options.map(option => option.id)).toContain('continue');
+  expect(state(battle, owner.id).counters.newbud).toBe(10200);
+  const healthy = state(battle, dragon).hp;
+  expect(state(battle, dragon).counters['netherwing-temper']).toBe(1);
+  select(battle, 'continue');
+  expect(battle.advance().window?.options.map(option => option.id)).toContain('continue');
+  expect(state(battle, dragon).hp).toBe(healthy);
+  expect(state(battle, dragon).counters['netherwing-temper']).toBe(0);
+  select(battle, 'continue');
+  expect(battle.advance().diagnostic).toBeUndefined();
+  expect(state(battle, dragon).hp).toBe(healthy - 0.25 * state(battle, dragon).maxHp);
+});
+
+it.each([3, 4, 6])('E%i includes its receiving bonus in nominal healing of newly spawned allies', eidolon => {
+  const recipient = { ...owner, id: 'recipient', profile: 'enemy', slot: 2, natural: false,
+    stats: { ...owner.stats, heal_taken: { mode: 'split' as const, convertible: 0, converted: 0 } } };
+  const { fixture } = rankScenario(eidolon, [
+    { kind: 'spawn', entity: recipient },
+    { kind: 'heal', source: owner.id, target: recipient.id, scaling: 'base', amount: 1000 },
+  ]);
+  const battle = new BattleRuntime(fixture);
+  expect(battle.advance().diagnostic).toBeUndefined();
+  const heal = battle.history().find(entry => entry.kind === 'event' && entry.label === 'healed' &&
+    (entry.detail as Fact).target === recipient.id)?.detail as Fact;
+  expect(heal.nominalAmount).toBeCloseTo(1000 * (1 + (data.stats.heal_rate ?? 0) + (eidolon >= 4 ? 0.2 : 0)));
+  expect(heal.amount).toBe(0);
+});
+
+it.each([5, 6])('E%i gates Quantum penetration and weakness-independent dragon toughness damage', eidolon => {
+  const target = { ...enemy(), toughness: 400, weaknesses: ['fire'] as const };
+  const { fixture } = rankScenario(eidolon, [], target);
+  const battle = new BattleRuntime(fixture);
+  select(battle, 'enhancedSkill', owner.id);
+  select(battle, 'basic');
+  expect(battle.advance().diagnostic).toBeUndefined();
+  const hits = battle.history().filter(entry => entry.kind === 'damage').map(entry => entry.detail as DamageTrace);
+  expect(hits).toHaveLength(3);
+  expect(hits.map(hit => hit.result.resistance.penetration)).toEqual(Array.from({ length: 3 }, () => eidolon >= 6 ? 0.2 : 0));
+  expect(hits.map(hit => hit.toughness.ratio)).toEqual(eidolon >= 6 ? [0, 1, 1] : [0, 0, 0]);
+});
+
+it.each([[2, false], [3, false], [5, true], [6, true], [6, false]] as const)(
+  'E%i uses its effective explosion Skill ID with active route %s', (eidolon, active) => {
+    const target = { ...enemy(), toughness: 600, weaknesses: ['fire'] as const };
+    const { fixture, levels, spirit } = rankScenario(eidolon, active ? [
+      { kind: 'counter', entity: dragon, key: 'netherwing-temper', amount: 0, set: true },
+      { kind: 'compute', run: view => [{
+        kind: 'adjustHp', target: dragon, source: owner.id,
+        amount: 1 - view.entities.find(entry => entry.definition.id === dragon)!.hp,
+      }] },
+    ] : [{ kind: 'fixedDamage', target: dragon, source: target.id, amount: 1e6 }], target);
+    for (const [id, threshold, delta] of [[140701, 3, 1], [140703, 3, 2], [1140703, 3, 1], [1140705, 3, 1],
+      [1140706, 3, 1], [1140712, 3, 1], [140702, 5, 2], [140704, 5, 2], [140709, 5, 2],
+      [1140701, 5, 1], [1140702, 5, 1]] as const) {
+      expect(levels.find(row => row.skillId === id)).toMatchObject({ delta: eidolon >= threshold ? delta : 0 });
+    }
+    const battle = new BattleRuntime(fixture, { mode: 'seeded', seed: 1 });
+    if (active) {
+      select(battle, 'enhancedSkill', owner.id);
+      select(battle, 'skill');
+    }
+    expect(battle.advance().diagnostic).toBeUndefined();
+    const row = spirit.skills[active ? '1140712' : '1140706']!;
+    const hits = battle.history().filter(entry => entry.kind === 'damage' && entry.label === row.name)
+      .map(entry => entry.detail as DamageTrace);
+    expect(hits).toHaveLength(eidolon >= 6 ? 9 : 6);
+    expect(new Set(hits.map(hit => hit.attack)).size).toBe(1);
+    expect(state(battle, dragon).departed).toBe(true);
+    for (const hit of hits) {
+      const hp = hit.reads.find(read => read.ref.entity === owner.id && read.ref.stat === 'hp')!.value;
+      expect(hit.result.base.damage).toBeCloseTo(hp * row.params[0]!);
+      expect(hit.result.resistance.penetration).toBe(eidolon >= 6 ? 0.2 : 0);
+      expect(hit.toughness.ratio).toBe(eidolon >= 6 ? 1 : 0);
+    }
+  },
+);
 
 describe('遐蝶与死龙', () => {
   it('同一次群攻由死龙接受全部致死溢出，攻击结束后只引爆与群疗一次', () => {

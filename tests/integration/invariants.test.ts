@@ -5,12 +5,31 @@ import { play as playRemembrance } from '../../scenarios/remembrance-black-echo-
 import { BattleRuntime, battleScenarios, createScenarioDefinition } from '../../src/index.js';
 import { checkSnapshot, checkTrace } from './invariants.js';
 
+function playElation(battle: BattleRuntime) {
+  const preferred = ['enhancedSkill', 'enhancedBasic', 'skill', 'basic'];
+  for (let input = 0; input < 800; input++) {
+    const state = battle.advance();
+    checkSnapshot(state);
+    const window = state.window;
+    if (!window) return;
+    const ultimate = battle.ultimateOptions()[0];
+    if (ultimate) battle.queueUltimate(ultimate.actor, ultimate.skill, window.id);
+    else {
+      const choices = window.options.map(option => option.id);
+      const selected = window.kind === 'skill' ? preferred.find(id => choices.includes(id)) : undefined;
+      battle.submit(window.id, selected ?? choices[0]!);
+    }
+  }
+  throw new Error('欢愉队未在固定操作策略的预算内结算');
+}
+
 for (const { id } of battleScenarios) {
   it(id + ' 逐窗检查状态与事件，终局拒绝输入', () => {
     const definition = createScenarioDefinition(id);
     const battle = new BattleRuntime(definition);
     if (id === 'break-moc') playBreak(battle, checkSnapshot);
     else if (id === 'remembrance-moc' || id === 'remembrance-black-echo-moc') playRemembrance(battle, checkSnapshot);
+    else if (id === 'elation-moc') playElation(battle);
     else {
       for (const input of inputs[id]) {
         if (Array.isArray(input) && input[2] === 'immediate') {

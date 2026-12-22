@@ -2,12 +2,15 @@ import { expect, it } from 'vitest';
 import data from '../../src/battle/data/remembrance-moc.json' with { type: 'json' };
 import { castoriceProfiles } from '../../src/battle/profiles/allies/castorice.js';
 import { cyrenePassive, cyreneProfiles, cyreneTechnique } from '../../src/battle/profiles/allies/cyrene.js';
+import { cerydraProfile, train } from '../../src/battle/profiles/allies/cerydra.js';
+import { resolveSkills } from '../../src/battle/resolve-skills.js';
 import { hyacineProfiles } from '../../src/battle/profiles/allies/hyacine.js';
+import { remembranceTrailblazerDefinition } from '../../src/battle/profiles/allies/remembrance-trailblazer.js';
 import { composeEquipment } from '../../src/battle/profiles/equipment.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import { createScenarioDefinition } from '../../src/battle/scene.js';
 import type { PlayerData, ServantData } from '../../src/battle/scene-types.js';
-import type { BattleDamageTrace, BattleDefinition, DamageTrace, EntityDefinition, Step } from '../../src/battle/types.js';
+import type { BattleDamageTrace, BattleDefinition, DamageTrace, EntityDefinition, Fact, Step } from '../../src/battle/types.js';
 import { projectSimulationPoints } from '../../src/battle/verification.js';
 
 const player = data.players.find(({ id }) => id === 'cyrene') as PlayerData;
@@ -23,17 +26,27 @@ function unit(id: string, team: EntityDefinition['team'], slot: number): EntityD
     stats: { hp: whiteSeed(100_000), def: whiteSeed(1000), spd: whiteSeed(100), crit_rate: seed(0), crit_dmg: seed(0.5) } };
 }
 
-function scenario(opening: readonly Step[], actors: readonly EntityDefinition[], speed = whiteSeed(180)): BattleDefinition {
+function scenario(opening: readonly Step[], actors: readonly EntityDefinition[], speed = whiteSeed(180),
+  ownerData = player, servantData = servant): BattleDefinition {
   const owner = unit(player.id, 'ally', 1);
   const enemy = unit('enemy', 'enemy', 1);
   return {
     id: 'cyrene-test', version: 'test', points: 3, pointLimit: 5,
     entities: [{ ...owner, natural: true, stats: { ...owner.stats, spd: speed } }, ...actors, enemy],
-    profiles: [...cyreneProfiles(player, servant), { id: enemy.id, skills: [] }, ...[...new Set(actors
+    profiles: [...cyreneProfiles(ownerData, servantData), { id: enemy.id, skills: [] }, ...[...new Set(actors
       .map(({ profile }) => profile).filter(profile => profile !== servant.id))]
       .map(id => ({ id, skills: [] }))],
-    opening: [...cyrenePassive(player, servant), ...opening],
+    opening: [...cyrenePassive(ownerData, servantData), ...opening],
   };
+}
+
+function ranked(eidolon: number) {
+  const result = resolveSkills({ avatarId: 1415, form: 0, key: player.id, level: 80, promotion: 6, eidolon,
+    relics: [], exRankIds: [], traces: [1415001, 1415002, 1415003, 1415004, 1415007, 1415301, 1415302]
+      .map(id => ({ pointId: String(id), rawLevel: id === 1415007 ? 1 : 2 })),
+  });
+  if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+  return { character: { ...player, ...result.value.player }, spirit: result.value.servant! };
 }
 
 function damages(battle: BattleRuntime): DamageTrace[] {
@@ -427,4 +440,191 @@ it('recognizes a queued story by skill even when the display label changes', () 
   expect(state.status, state.diagnostic).toBe('waiting');
   expect(state.requests.filter(r => r.actor === demiurge && r.skill === 'story')).toHaveLength(1);
   expect(battle.history().filter(e => e.label === '德谬歌·故事' && e.kind === 'requestStarted')).toHaveLength(0);
+});
+
+it.each([0, 1, 2, 3, 4, 5, 6])('Cyrene E%i gates the Story refund and extra bounces, applies E4 before its cap, and adds E6 defense', eidolon => {
+  const { character, spirit } = ranked(eidolon);
+  const plot = cyreneProfiles(character, spirit)[1]!;
+  const playDance = plot.skills.find(row => row.id === 'basic')!;
+  const spiritEntity = { ...unit(demiurge, 'ally', 7), profile: spirit.id, summoner: player.id, stats: {
+    ...unit(demiurge, 'ally', 7).stats, hp: whiteSeed(1000),
+  } };
+  const castStory: Step[] = [
+    { kind: 'counter', entity: demiurge, key: story, amount: 3 },
+    { kind: 'enqueue', request: { actor: demiurge, kind: 'extra', skill: 'story', label: '测试故事' } },
+  ];
+  const battle = new BattleRuntime(scenario([
+    { kind: 'counter', entity: player.id, key: 'cyrene/future-actors', amount: 1 },
+    { kind: 'counter', entity: player.id, key: 'cyrene/dance-count', amount: 23 },
+    { kind: 'compute', run: view => playDance.plan(view, demiurge) }, ...castStory,
+  ], [spiritEntity], whiteSeed(180), character, spirit));
+  const final = nextChoice(battle);
+  expect(final.status, final.diagnostic).toBe('waiting');
+  const hits = damages(battle).filter(hit => hit.actor === demiurge);
+  expect(hits).toHaveLength(eidolon >= 1 ? 16 : 4);
+  expect(resource(battle, player.id, recollection)).toBe((eidolon >= 1 ? 6 : 0) + (eidolon >= 2 ? 12 : 0));
+  expect(hits[0]!.result.base.damage).toBeCloseTo(spirit.skills['1141501']!.params[0]! * 1000);
+  const bounce = spirit.skills['1141526']!.params[0]!;
+  expect(hits[1]!.result.base.damage).toBeCloseTo((bounce + (eidolon >= 4 ? 23 * 0.06 : 0)) * 1000);
+  expect(hits[3]!.result.base.damage).toBeCloseTo((bounce + (eidolon >= 4 ? 24 * 0.06 : 0)) * 1000);
+  expect(hits[0]!.result.defense.reduction).toBe(0);
+  expect(hits[2]!.result.defense.reduction).toBe(eidolon >= 6 ? 0.2 : 0);
+  expect(final.entities.find(row => row.definition.id === player.id)?.counters['cyrene/dance-count'])
+    .toBe(eidolon >= 4 ? 24 : 23);
+});
+
+it.each([2, 5])('Cyrene E%i counts the summoner and distinct recipients once and caps the field multiplier', eidolon => {
+  const { character, spirit } = ranked(eidolon);
+  const castPoem = cyreneProfiles(character, spirit)[1]!.skills.find(row => row.id === 'skill')!;
+  const allies = ['one', 'two', 'three', 'four'].map((id, i) => unit(id, 'ally', i + 2));
+  const spiritEntity = { ...unit(demiurge, 'ally', 7), profile: spirit.id, summoner: player.id };
+  const scenarioData = scenario([cyreneTechnique(character)[0]!,
+    ...['one', 'one', 'two', 'three', 'four'].map(target => ({ kind: 'compute' as const,
+      run: (view: Parameters<typeof castPoem.plan>[0]) => castPoem.plan(view, demiurge, target) })),
+    { kind: 'attack', attack: { actor: player.id, element: 'ice', category: 'skill', label: '测试真伤',
+      hits: [{ targets: ['enemy'], flat: 100, crit: false }] } },
+  ], [spiritEntity, ...allies], whiteSeed(180), character, spirit);
+  const battle = new BattleRuntime(scenarioData);
+  const state = nextChoice(battle);
+  expect(state.status, state.diagnostic).toBe('waiting');
+  expect(state.entities.find(row => row.definition.id === player.id)?.counters['cyrene/gift-recipients']).toBe(5);
+  expect(state.modifiers.find(row => row.key === 'cyrene/field')?.values?.trueDamage)
+    .toBeCloseTo(character.skills.skill!.params[0]! + 0.24);
+  const hits = damages(battle);
+  expect(hits[1]?.result.damage).toBeCloseTo(hits[0]!.result.damage * (character.skills.skill!.params[0]! + 0.24));
+});
+
+it.each([0, 3, 5, 6])('Cyrene E%i applies level gains to both ultimates and each affected servant and poem row', eidolon => {
+  const { character, spirit } = ranked(eidolon);
+  const levels = Object.fromEntries([...Object.values(character.skills), ...Object.values(spirit.skills)]
+    .map(row => [row.id, row.level]));
+  for (const id of [141503, 141504, 141514]) expect(levels[id], String(id)).toBe(eidolon >= 3 ? 4 : 2);
+  for (const id of [1141501, 1141502, ...Array.from({ length: 14 }, (_, i) => 1141513 + i)]) {
+    expect(levels[id], String(id)).toBe(eidolon >= 3 ? 3 : 2);
+  }
+  for (const id of [141501, 141508, 1141503, 1141505]) expect(levels[id], String(id)).toBe(eidolon >= 5 ? 3 : 2);
+  expect(levels[141502]).toBe(eidolon >= 5 ? 4 : 2);
+});
+
+it('Cerydra’s dedicated poem follows the Merit holder and returns its charge only when Peerage is spent', () => {
+  const { character, spirit } = ranked(3);
+  const build = resolveSkills({ avatarId: 1412, form: 0, key: 'cerydra', level: 80, promotion: 6, eidolon: 0,
+    relics: [], exRankIds: [], traces: [1, 2, 3, 4, 7].map(index => ({ pointId: `141200${index}`, rawLevel: 1 })),
+  });
+  if (!build.ok) throw new Error(JSON.stringify(build.diagnostics));
+  const cerydra = { ...player, ...build.value.player };
+  const spiritEntity = { ...unit(demiurge, 'ally', 7), profile: spirit.id, summoner: player.id };
+  const leader = { ...unit('cerydra', 'ally', 2), avatarId: 1412, energyMax: 130, stats: {
+    ...unit('cerydra', 'ally', 2).stats, atk: whiteSeed(1000),
+  } };
+  const option = cyreneProfiles(character, spirit)[1]!.skills.find(row => row.id === 'skill')!;
+  const scene = scenario([
+    { kind: 'compute', run: view => train(view, cerydra, 'first') },
+    { kind: 'compute', run: view => option.plan(view, demiurge, leader.id) },
+    { kind: 'compute', run: view => train(view, cerydra, 'second') },
+    { kind: 'counter', entity: leader.id, key: 'military-charge', set: true, amount: 5 },
+    { kind: 'compute', run: view => train(view, cerydra, 'second') },
+    { kind: 'skillUse', use: { actor: 'second', skill: 'skill', category: 'skill', target: 'enemy', copyable: true,
+      execute: () => [] } },
+  ], [spiritEntity, leader, { ...unit('first', 'ally', 3), stats: { ...leader.stats } },
+    { ...unit('second', 'ally', 4), stats: { ...leader.stats } }], whiteSeed(180), character, spirit);
+  const battle = new BattleRuntime({ ...scene, profiles: scene.profiles.map(profile => profile.id === leader.id
+    ? cerydraProfile(cerydra) : profile) });
+  const state = nextChoice(battle);
+  expect(state.status, state.diagnostic).toBe('waiting');
+  expect(state.modifiers.filter(row => row.key === 'cyrene/cerydra-poem/recipient').map(row => row.holder)).toEqual(['second']);
+  const crit = battle.inspectEntity('second').attributes.find(row => row.effective.ref.stat === 'crit_dmg')!.effective.value;
+  expect(crit).toBeCloseTo(0.5 + spirit.skills['1141523']!.params[0]!);
+  expect(state.entities.find(row => row.definition.id === leader.id)?.counters['military-charge']).toBe(1);
+});
+
+it.each([8007, 8008])('Remembrance Trailblazer %i and each Mimi generation use the dedicated gift and trigger the retained dance', avatarId => {
+  const { character, spirit } = ranked(6);
+  const build = resolveSkills({ avatarId, form: 0, key: 'trailblazer', level: 80, promotion: 6, eidolon: 0,
+    relics: [], exRankIds: [], traces: [1, 2, 3, 4, 7, 301, 302].map(index => ({
+      pointId: String(avatarId * 1000 + index), rawLevel: 1,
+    })),
+  });
+  if (!build.ok) throw new Error(JSON.stringify(build.diagnostics));
+  const trailblazer = { ...player, ...build.value.player };
+  const mimi = build.value.servant!;
+  const [ownerProfile, mimiProfile] = remembranceTrailblazerDefinition(avatarId).profiles(trailblazer, mimi);
+  const enhanced = ownerProfile!.skills.find(row => row.id === 'enhancedBasic')!;
+  const hero = { ...unit(trailblazer.id, 'ally', 2), avatarId, energyMax: 160, stats: {
+    ...unit(trailblazer.id, 'ally', 2).stats, atk: whiteSeed(1000),
+  } };
+  const first = { ...unit('mimi:1', 'ally', 5), profile: mimi.id, summoner: hero.id, stats: hero.stats };
+  const second = { ...first, id: 'mimi:2' };
+  const spiritEntity = { ...unit(demiurge, 'ally', 7), profile: spirit.id, summoner: player.id };
+  const giftSkill = cyreneProfiles(character, spirit)[1]!.skills.find(row => row.id === 'skill')!;
+  const scene = scenario([
+    { kind: 'spawn', entity: first },
+    { kind: 'compute', run: view => giftSkill.plan(view, demiurge, hero.id) },
+    { kind: 'depart', entity: first.id, reason: 'test' }, { kind: 'spawn', entity: second },
+    { kind: 'counter', entity: hero.id, key: 'mimi-epic', amount: 1 },
+    { kind: 'skillUse', use: { actor: hero.id, skill: 'enhancedBasic', category: 'basic',
+      execute: view => enhanced.plan(view, hero.id) } },
+  ], [spiritEntity, hero], whiteSeed(180), character, spirit);
+  const battle = new BattleRuntime({ ...scene,
+    profiles: [...scene.profiles.map(p => p.id === hero.id ? ownerProfile! : p), mimiProfile!],
+    entities: scene.entities.map(entity => entity.id === 'enemy' ? { ...entity, stats: { ...entity.stats, hp: whiteSeed(50) } }
+      : entity.id === character.id ? { ...entity, stats: { ...entity.stats, crit_rate: { mode: 'split', convertible: 0.2, converted: 0.3 } } }
+        : entity),
+    nextWaves: [{ entities: [{ ...unit('wave-two-foe', 'enemy', 1), profile: 'enemy', stats: {
+      ...unit('enemy', 'enemy', 1).stats, hp: whiteSeed(1e7),
+    } }] }],
+  });
+  const state = nextChoice(battle);
+  expect(state.status, state.diagnostic).toBe('waiting');
+  expect(state.wave).toBe(2);
+  const expected = spirit.skills['1141513']!.params;
+  expect(state.modifiers.filter(row => row.key === 'cyrene/trailblazer-poem').map(row => row.holder)).toEqual([hero.id, second.id]);
+  for (const id of [hero.id, second.id]) {
+    const attributes = battle.inspectEntity(id).attributes;
+    expect(attributes.find(row => row.effective.ref.stat === 'atk')!.effective.value).toBeCloseTo(1000 + 100_000 * expected[0]!);
+    expect(attributes.find(row => row.effective.ref.stat === 'crit_rate')!.effective.value).toBeCloseTo(0.2 * expected[1]!);
+  }
+  expect(damages(battle).filter(hit => hit.actor === demiurge).map(hit => hit.target)).toEqual(['wave-two-foe', 'wave-two-foe']);
+  expect(battle.history().filter(row => row.label === '德谬歌·献予「创世」之诗' && row.kind === 'requestStarted')).toHaveLength(1);
+  expect(resource(battle, demiurge, story)).toBe(0);
+  expect(resource(battle, player.id, recollection)).toBe(13);
+});
+
+it('Cyrene E6 advances teammates during the first Ultimate without prematurely starting the Story halo', () => {
+  const { character, spirit } = ranked(6);
+  const ally = { ...unit('ally', 'ally', 2), natural: true };
+  const battle = new BattleRuntime(scenario([
+    { kind: 'counter', entity: player.id, key: recollection, amount: 12 },
+  ], [ally], whiteSeed(180), character, spirit));
+  const before = nextChoice(battle);
+  expect(before.window?.actor).toBe(player.id);
+  battle.queueUltimate(player.id, 'ultimate', before.window!.id);
+  const after = nextChoice(battle);
+  expect(after.window?.actor).toBe(demiurge);
+  expect(after.modifiers.some(row => row.key === 'cyrene/story-defense/recipient')).toBe(false);
+  const advances = battle.history().filter(row => row.label === 'timelineAdjusted').map(row => row.detail as Fact);
+  expect(advances.filter(row => row.target === ally.id)).toEqual([expect.objectContaining({ amount: expect.any(Number) })]);
+  expect(advances.find(row => row.target === ally.id)!.amount).toBeLessThan(-2000);
+});
+
+it('Cyrene E6 reapplies the Story halo to new enemies and advances once on the second Story', () => {
+  const { character, spirit } = ranked(6);
+  const skill = cyreneProfiles(character, spirit)[1]!.skills.find(row => row.id === 'story')!;
+  const spiritEntity = { ...unit(demiurge, 'ally', 7), profile: spirit.id, summoner: player.id, stats: {
+    ...unit(demiurge, 'ally', 7).stats, hp: whiteSeed(1000),
+  } };
+  const hit: Step = { kind: 'attack', attack: { actor: player.id, category: 'basic', element: 'ice', label: '测试光环',
+    hits: [{ targets: ['new'], flat: 100, crit: false }],
+  } };
+  const secondEnemy = { ...unit('new', 'enemy', 2), profile: 'enemy' };
+  const battle = new BattleRuntime(scenario([
+    { kind: 'compute', run: view => skill.plan(view, demiurge) },
+    { kind: 'compute', run: view => skill.plan(view, demiurge) },
+    { kind: 'spawn', entity: secondEnemy }, hit, { kind: 'depart', entity: demiurge, reason: 'test' }, hit,
+  ], [spiritEntity], whiteSeed(180), character, spirit));
+  const after = nextChoice(battle);
+  expect(after.status, after.diagnostic).toBe('waiting');
+  const advances = battle.history().filter(row => row.label === 'timelineAdjusted').map(row => row.detail as Fact);
+  expect(advances.filter(row => row.target === player.id).map(row => row.amount)).toEqual([-2400]);
+  expect(damages(battle).filter(hit => hit.target === secondEnemy.id).map(hit => hit.result.defense.reduction)).toEqual([0.2, 0]);
 });

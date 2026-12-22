@@ -1,16 +1,20 @@
 import { isImmediateBreak } from '../../../damage/special.js';
 import { energyGain } from '../../energy.js';
-import { isFormationTarget } from '../../formation.js';
+import { formationPosition, isFormationTarget } from '../../formation.js';
+import { isLiving } from '../../lifecycle.js';
 import type { PlayerData, SkillData } from '../../scene-types.js';
 import { hasWeakness } from '../../toughness.js';
-import type { BattleView, Effect, EntityProfile, Listener, Option, Step } from '../../types.js';
-import { activeTrace, buff, counter, duration, energyMax, entity, findModifier, living, modifierId, options, param, skill, trace } from '../queries.js';
+import type { BattleView, Effect, EntityProfile, Hit, Listener, Option, Step } from '../../types.js';
+import { activeTrace, buff, counter, duration, energyMax, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from '../queries.js';
 import { attack, basic, grantEnergy } from '../skill-steps.js';
 
 const actions = 'fuyuan-actions';
 const generation = 'fuyuan-generation';
 const cooldown = 'MAvatar_Lingsha_00_PointB3_CD';
 const befog = 'MAvatar_Lingsha_BreakDamageUp';
+const e1Efficiency = 'MAvatar_Lingsha_00_Rank01_Listen';
+const e1Defense = 'MAvatar_Lingsha_Rank01_PassiveStackProperty';
+const e2BreakEffect = 'MAvatar_Lingsha_Rank02_BreakDamageAttackRatio';
 
 function companion(view: BattleView, owner: string) {
   return view.entities.find(({ definition, hp, departed }) =>
@@ -18,10 +22,14 @@ function companion(view: BattleView, owner: string) {
 }
 
 export function lingshaPassive(data: PlayerData): Step[] {
-  if (!activeTrace(data, '1222101')) return [];
   const owner = data.id;
+  const steps: Step[] = data.eidolon >= 1 ? [{ kind: 'compute', run: view => [
+    buff(view, owner, e1Efficiency, '灵砂·星魂一', owner,
+      [{ stat: 'break_efficiency', amount: rank(data, '122201', 1) }]),
+  ] }] : [];
+  if (!activeTrace(data, '1222101')) return steps;
   const key = 'MAvatar_Lingsha_PointB1_OnListen';
-  return [{ kind: 'compute', run: view => {
+  return [...steps, { kind: 'compute', run: view => {
     const instanceId = modifierId(view, owner, key, owner);
     const source = { instanceId, effectId: key, entity: owner };
     const effect = { entity: owner, stat: 'break_dmg', view: 'convertible' } as const;
@@ -81,6 +89,10 @@ function cast(data: PlayerData, view: BattleView, ultimate: boolean): Step[] {
   const type = ultimate ? 'ultimate' : 'skill';
   const row = skill(data, type);
   return [
+    ...(ultimate && data.eidolon >= 2 ? [{ kind: 'compute' as const, run: (current: BattleView) =>
+      options(current, 'ally').map(({ id }) => buff(current, data.id, e2BreakEffect, '灵砂·星魂二',
+        id, [{ stat: 'break_dmg', amount: rank(data, '122202', 0) }],
+        { lifetime: duration(current, id, rank(data, '122202', 1)) })) }] : []),
     ...(ultimate ? [applyBefog(data, param(row, 4))] : []),
     attack(data.id, row, type, options(view, 'enemy').map(t => t.id), { aoe: true }),
     ...(!ultimate ? [summon(data)] : []),
@@ -103,6 +115,14 @@ function extraTargets(view: BattleView, original: readonly Option[]): readonly O
   return intact.length ? intact : fire.length ? fire : alive.length ? alive : original;
 }
 
+function bounce(original: readonly Option[], label: string, ratio: number, toughness: number): Hit {
+  return {
+    targets: [], presentation: { pattern: 'bounce' },
+    randomTarget: { label, options: view => extraTargets(view, original) },
+    scaling: { stat: 'atk', ratio }, toughness,
+  };
+}
+
 function followUp(data: PlayerData, actor: string, emergency: boolean): Effect {
   const row = skill(data, 'talent');
   const label = emergency ? '浮元·遗爇' : '浮元·追加攻击';
@@ -116,17 +136,25 @@ function followUp(data: PlayerData, actor: string, emergency: boolean): Effect {
     { kind: 'compute', run: view => {
       const enemies = options(view, 'enemy');
       const toughness = row.toughness?.[1] ?? 0;
+      const rankBounces = data.eidolon >= 6 ? Array.from({ length: rank(data, '122206', 1) }, () =>
+        bounce(enemies, '浮元·星魂追加目标', rank(data, '122206', 2), rank(data, '122206', 3) * 3)) : [];
       return [{ kind: 'attack', attack: { actor: data.id, label, element: 'fire', category: 'followUp',
         deferDefeat: true, allowDepletedTarget: true, hits: [
           { targets: enemies.map(t => t.id), presentation: { pattern: 'aoe' }, scaling: { stat: 'atk', ratio: param(row, 1) }, toughness },
-          { targets: [], presentation: { pattern: 'bounce' }, randomTarget: { label: '浮元·额外目标', options: next => extraTargets(next, enemies) },
-            scaling: { stat: 'atk', ratio: param(row, 7) }, toughness },
+          bounce(enemies, '浮元·额外目标', param(row, 7), toughness),
+          ...rankBounces,
         ] } }];
     } },
     { kind: 'compute', run: view => options(view, 'ally').flatMap(({ id }) =>
       view.modifiers.toReversed().filter(m => m.holder === id && m.values?.debuff === 1 && m.dispellable !== false)
         .slice(0, param(row, 5)).map((m): Effect => ({ kind: 'removeModifier', id: m.id, reason: 'dispelled' }))) },
     heal(data, row, 2),
+    ...(data.eidolon >= 4 ? [{ kind: 'compute' as const, run: (view: BattleView): Effect[] => {
+      const target = living(view, 'ally').filter(isFormationTarget).toSorted((a, b) => a.hp - b.hp ||
+        formationPosition(a.definition) - formationPosition(b.definition))[0];
+      return target ? [{ kind: 'heal', source: data.id, target: target.definition.id, scaling: 'base',
+        amount: view.stat(data.id, 'atk') * rank(data, '122204', 0) }] : [];
+    } }] : []),
     { kind: 'compute', run: view => counter(view, actor, actions) === 0
       ? [{ kind: 'depart', entity: actor, reason: '浮元行动次数耗尽' }] : [] },
   );
@@ -142,6 +170,10 @@ function controlled(view: BattleView, owner: string): boolean {
 
 function listeners(data: PlayerData): Listener[] {
   return [
+    ...(data.eidolon >= 1 ? [{ kind: 'toughnessChanged', run(event, view) {
+      const effect = event.reason === 'restored' && event.target && findModifier(view, data.id, e1Defense, event.target);
+      return effect ? [{ kind: 'removeModifier', id: effect.id, reason: '韧性恢复' }] : [];
+    } } satisfies Listener] : []),
     { kind: 'turnStarted', run(event, view) {
       const actor = companion(view, data.id)?.definition.id;
       if (!actor || actor !== event.actor) return [];
@@ -167,10 +199,32 @@ export function lingshaProfiles(data: PlayerData): EntityProfile[] {
   const standard = skill(data, 'skill');
   const ultimate = skill(data, 'ultimate');
   const vulnerability = param(ultimate, 3);
+  const resistance = (view: BattleView, target: string) =>
+    data.eidolon >= 6 && entity(view, target)?.definition.team === 'enemy' && companion(view, data.id)
+      ? rank(data, '122206', 0) : 0;
   return [{
     id: data.id, listeners: () => listeners(data),
-    breakDamage: ({ target, kind }, view) => isImmediateBreak(kind) && findModifier(view, data.id, befog, target)
-      ? { vulnerabilities: vulnerability } : {},
+    hit: ({ target }, view) => ({ resistanceReduction: resistance(view, target) }),
+    beforeBreakDamage({ target, kind }, view) {
+      const defender = entity(view, target);
+      if (data.eidolon < 1 || kind !== 'direct' || !defender || defender.definition.team !== 'enemy' || !isLiving(defender))
+        return [];
+      const parent = findModifier(view, data.id, e1Efficiency, data.id);
+      return parent ? [buff(view, data.id, e1Defense, '灵砂·星魂一', target,
+        [{ stat: 'def', amount: -rank(data, '122201', 0), operation: 'whiteRatio' }],
+        { parent: parent.id, values: { debuff: 1 } })] : [];
+    },
+    breakDamage({ target, kind }, view) {
+      const defender = entity(view, target);
+      // Chain settlement can calculate a direct break after the same hit depletes HP. Such a target cannot hold a new modifier.
+      const depletedBreak = data.eidolon >= 1 && kind === 'direct' && defender?.definition.team === 'enemy' &&
+        defender.lifecycle === 'depleted' && !findModifier(view, data.id, e1Defense, target);
+      return {
+        resistanceReduction: resistance(view, target),
+        ...(isImmediateBreak(kind) && findModifier(view, data.id, befog, target) ? { vulnerabilities: vulnerability } : {}),
+        ...(depletedBreak ? { defenseReduction: rank(data, '122201', 0) } : {}),
+      };
+    },
     inspection(owner, subject, view) {
       const rabbit = companion(view, owner)?.definition.id;
       const effect = findModifier(view, owner, befog, subject);

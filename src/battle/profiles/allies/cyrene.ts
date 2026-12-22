@@ -1,8 +1,8 @@
-import { lifePoem, nightPoem, skyPoem, skyBeneficiary, icaHealing, type PoemValues } from './poems.js';
+import { lifePoem, meritPoem, nightPoem, skyPoem, skyBeneficiary, icaHealing, type PoemValues } from './poems.js';
 import type { SplitStatSeed } from '../../../stat/types.js';
 import type { PlayerData, ServantData, SkillData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, EntityState, Listener, Modifier, ModifierReference, Step } from '../../types.js';
-import { activeTrace, buff, cleanDebuffs, counter, duration, entity, findModifier, living, modifierId, options, param, skill, trace } from '../queries.js';
+import { activeTrace, buff, cleanDebuffs, counter, duration, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from '../queries.js';
 import { basic } from '../skill-steps.js';
 
 const future = 'cyrene/future';
@@ -15,6 +15,11 @@ const genericPoem = 'cyrene/gift';
 const teamAura = 'cyrene/team-aura';
 const teamDamage = 'cyrene/talent-damage';
 const triadDamage = 'cyrene/triad-damage';
+const giftCount = 'cyrene/gift-recipients';
+const dances = 'cyrene/dance-count';
+const storyHalo = 'cyrene/story-defense';
+const memoryPoem = 'cyrene/trailblazer-poem';
+const memoryPoemDance = 'memory-poem-dance';
 
 function triad(view: BattleView, data: PlayerData) {
   const owner = entity(view, data.id);
@@ -94,18 +99,39 @@ function triggerFuture(view: BattleView, data: PlayerData, actor: string,
   ];
 }
 
+function fieldRatio(data: PlayerData, gifts: number): number {
+  const base = param(skill(data, 'skill'), 0);
+  return data.eidolon < 2 ? base : base + Math.min(gifts * rank(data, '141502', 2), rank(data, '141502', 3));
+}
+
 function field(data: PlayerData, indefinite = false): Step {
   const skillRow = skill(data, 'skill');
   return { kind: 'compute', run: view => [buff(view, data.id, realm, skillRow.name ?? '盛放吧，来世的乐土', data.id, [], {
     ...(!indefinite ? { stacks: param(skillRow, 1) } : {}),
-    values: { trueDamage: param(skillRow, 0) },
+    values: { trueDamage: fieldRatio(data, counter(view, data.id, giftCount)) },
     inspection: { kind: 'buff', recipients: living(view, 'ally').map(e => e.definition.id),
       description: '我方造成伤害后，按结界比例结算独立真伤。' },
   })] };
 }
 
+function noteGift(view: BattleView, data: PlayerData, target: string): Effect[] {
+  if (data.eidolon < 2) return [];
+  const recipient = entity(view, target)?.definition;
+  if (!recipient) return [];
+  const owner = data.id;
+  const key = `cyrene/gift-seen/${recipient.avatarId ?? recipient.id}`;
+  if (counter(view, owner, key)) return [];
+  const active = findModifier(view, owner, realm, owner);
+  return [
+    { kind: 'counter', entity: owner, key, amount: 1, set: true },
+    { kind: 'counter', entity: owner, key: giftCount, amount: 1 },
+    ...(active ? [{ kind: 'modifier' as const, modifier: { ...active,
+      values: { trueDamage: fieldRatio(data, counter(view, owner, giftCount) + 1) } } }] : []),
+  ];
+}
+
 const heirs: Readonly<Record<number, string>> = {
-  1407: '1141517', 1409: '1141519', 1412: '1141523', 1413: '1141524',
+  1407: '1141517', 1409: '1141519', 1412: '1141523', 1413: '1141524', 8007: '1141513', 8008: '1141513',
 };
 
 export function cyrenePassive(data: PlayerData, servant: ServantData): Step[] {
@@ -119,7 +145,10 @@ export function cyrenePassive(data: PlayerData, servant: ServantData): Step[] {
     return [{ kind: 'batch', effects: [
       buff(view, data.id, teamAura, talent.name ?? '众愿啊，汇流如歌', data.id, [], { visible: false }),
       ...recipients.flatMap(({ definition }) => damageAuras(view, data, definition.id, parent)),
-    ] }, ...grantFuture(view, data, servant), ...(opening > 0 ? gain(view, data, opening, data.id) : [])];
+    ] }, ...grantFuture(view, data, servant), ...(opening > 0 ? gain(view, data, opening, data.id) : []),
+      ...(data.eidolon >= 2 ? [{ kind: 'compute' as const, run: (current: BattleView) =>
+        gain(current, data, rank(data, '141502', 0), data.id) }] : []),
+    ];
   } }];
 }
 
@@ -130,6 +159,12 @@ export function cyreneTechnique(data: PlayerData): Step[] {
 function extraDemiurge(actor: string): Effect {
   return { kind: 'enqueue', request: { actor, kind: 'extra', priority: 'chain',
     label: '德谬歌·额外回合', acrossWave: 'retain' } };
+}
+
+function advanceTeam(ratio: number): Step {
+  return { kind: 'compute', run: view => [
+    { kind: 'advanceBatch', targets: living(view, 'ally').map(({ definition }) => ({ entity: definition.id, ratio })) },
+  ] };
 }
 
 function summon(view: BattleView, data: PlayerData, servant: ServantData): Step[] {
@@ -171,6 +206,7 @@ function summon(view: BattleView, data: PlayerData, servant: ServantData): Step[
     { kind: 'activateUltimates', source: data.id },
     field(data, true),
     { kind: 'counter', entity: id, key: story, amount: 1, resource: { source: data.id } },
+    ...(data.eidolon >= 6 ? [advanceTeam(rank(data, '141506', 0))] : []),
     extraDemiurge(id),
   ];
 }
@@ -186,22 +222,49 @@ function nextStory(view: BattleView, actor: string, data: PlayerData, servant: S
   return effects;
 }
 
+function storyDefense(view: BattleView, data: PlayerData, actor: string, parent: string, target: string): Effect {
+  return buff(view, actor, `${storyHalo}/recipient`, '防御力降低', target,
+    [{ stat: 'def', operation: 'whiteRatio', amount: -rank(data, '141506', 1) }],
+    { parent, dispellable: false, values: { debuff: 1 } });
+}
+
+function storyRankSix(view: BattleView, data: PlayerData, actor: string): Step[] {
+  if (findModifier(view, actor, storyHalo, actor)) return [advanceTeam(rank(data, '141506', 2))];
+  const parent = modifierId(view, actor, storyHalo, actor);
+  return [{ kind: 'batch', effects: [
+    buff(view, actor, storyHalo, '真我诗', actor, [], { visible: false, dispellable: false }),
+    ...living(view, 'enemy').map(({ definition }) => storyDefense(view, data, actor, parent, definition.id)),
+  ] }];
+}
+
 function listeners(data: PlayerData, servant: ServantData): readonly Listener[] {
+  const updateStoryDefense = (view: BattleView, target: string | undefined): Effect[] => {
+    const actor = alliedDemiurge(view, data.id, servant)?.definition.id;
+    const parent = actor && findModifier(view, actor, storyHalo, actor);
+    return actor && parent && target && entity(view, target)?.definition.team === 'enemy' &&
+      !findModifier(view, actor, `${storyHalo}/recipient`, target) ? [storyDefense(view, data, actor, parent.id, target)] : [];
+  };
   return [
     { kind: 'entitySpawned', run(event, view) {
       const target = event.target ? entity(view, event.target) : undefined;
       if (target?.definition.team === 'enemy') {
         const spirit = alliedDemiurge(view, data.id, servant);
-        return spirit ? nextStory(view, spirit.definition.id, data, servant, 0) : [];
+        return spirit ? [...updateStoryDefense(view, target.definition.id), ...nextStory(view, spirit.definition.id, data, servant, 0)] : [];
       }
       if (target?.definition.team !== 'ally' || target.definition.battleEvent) return [];
       const aura = findModifier(view, data.id, teamAura, data.id);
       const boosts = aura ? damageAuras(view, data, target.definition.id, aura.id) : [];
-      if (!target.definition.summoner || target.definition.profile === servant.id) return boosts;
+      if (target.definition.profile === servant.id && target.definition.summoner === data.id) {
+        return [...boosts, ...noteGift(view, data, data.id)];
+      }
+      if (!target.definition.summoner) return boosts;
       const parent = findModifier(view, data.id, genericPoem, target.definition.summoner);
+      const memory = findModifier(view, data.id, memoryPoem, target.definition.summoner);
       return [...boosts, ...(activeTrace(data, '1415101') ? [futureMark(view, data, target.definition.id)] : []),
-        ...(parent ? [genericGiftChild(view, target.definition.id, parent)] : [])];
+        ...(parent ? [genericGiftChild(view, target.definition.id, parent)] : []),
+        ...(memory ? [memoryGift(view, data, servantRow(servant, '1141513'), target.definition.id, memory.id)] : [])];
     } },
+    { kind: 'phaseStarted', run: (event, view) => updateStoryDefense(view, event.target) },
     { kind: 'actionCompleted', run: (event, view) => event.actor === data.id ? grantFuture(view, data, servant) : [] },
     { kind: 'insertAbilityStarted', run: (event, view) => event.actor
       ? triggerFuture(view, data, event.actor, event.holderModifiers) : [] },
@@ -250,6 +313,17 @@ function genericGiftChild(view: BattleView, target: string, parent: Modifier): E
     [{ stat: 'all_dmg', amount: parent.values?.amount ?? 0 }], { parent: parent.id });
 }
 
+function memoryGift(view: BattleView, data: PlayerData, row: SkillData, holder: string, parent: string): Effect {
+  const id = modifierId(view, data.id, memoryPoem, holder);
+  const source = { entity: data.id, effectId: memoryPoem, instanceId: id };
+  return buff(view, data.id, memoryPoem, row.name ?? '献予「创世」之诗', holder, [], { parent, live: [
+    { id: `${id}/atk`, source, target: { entity: holder, stat: 'atk' }, stage: 'conversion',
+      reads: [{ entity: data.id, stat: 'hp', view: 'convertible' }], evaluate: ([hp = 0]) => hp * param(row, 0) },
+    { id: `${id}/crit`, source, target: { entity: holder, stat: 'crit_rate' }, stage: 'conversion',
+      reads: [{ entity: data.id, stat: 'crit_rate', view: 'convertible' }], evaluate: ([crit = 0]) => crit * param(row, 1) },
+  ] });
+}
+
 function gift(view: BattleView, data: PlayerData, servant: ServantData, target: string): Step[] {
   const holder = entity(view, target);
   if (!holder) return [];
@@ -274,26 +348,48 @@ function gift(view: BattleView, data: PlayerData, servant: ServantData, target: 
     values: { servantDamage: param(row, 0), memoria: param(row, 1), critDamageRatio: param(row, 2) } satisfies PoemValues<typeof nightPoem>,
   })];
   if (avatar === 1409) return [{ kind: 'energy', entity: target, amount: param(row, 1), source: data.id }];
+  if (avatar === 1412) return [buff(view, data.id, meritPoem, name, target, [], {
+    values: { critDamage: param(row, 0), raidCharge: param(row, 1) } satisfies PoemValues<typeof meritPoem>,
+  })];
+  if (avatar === 8007 || avatar === 8008) {
+    const spirit = alliedDemiurge(view, data.id, servant);
+    if (!spirit) return [];
+    const anchor = buff(view, data.id, `${memoryPoem}/anchor`, name, spirit.definition.id, [], { visible: false });
+    const parent = memoryGift(view, data, row, target, anchor.modifier.id);
+    const id = modifierId(view, data.id, memoryPoem, target);
+    return [anchor, parent, ...living(view, 'ally').filter(member => member.definition.summoner === target)
+      .map(member => memoryGift(view, data, row, member.definition.id, id))];
+  }
   return [{ kind: 'unsupported', reason: `尚未支持昔涟联动 ${name}` }];
 }
 
-function demiurgeMove(data: PlayerData, servant: ServantData, actor: string, target?: string): Step {
+function demiurgeMove(data: PlayerData, servant: ServantData, actor: string, target?: string, fromStory = false): Step {
   const skillId = target === undefined ? '1141501' : '1141502';
   return { kind: 'skillUse', use: {
     actor, skill: 'servant-skill', gameplayType: 'servant', category: 'extra', ...(target === undefined ? {} : { target }),
     execute(view) {
-      if (target !== undefined) return gift(view, data, servant, target);
+      if (target !== undefined) {
+        const gifted = gift(view, data, servant, target);
+        return gifted.some(step => step.kind === 'unsupported') ? gifted : [...gifted, ...noteGift(view, data, target)];
+      }
       const row = servantRow(servant, skillId);
       const bounce = servantRow(servant, '1141526');
       const targets = options(view, 'enemy').map(option => option.id);
+      const bonusBounces = fromStory && data.eidolon >= 1 ? rank(data, '141501', 1) : 0;
+      const bounceRatio = param(bounce, 0) + (data.eidolon >= 4 ? counter(view, data.id, dances) * rank(data, '141504', 0) : 0);
       const hits = [
         { targets, presentation: { pattern: 'aoe' as const }, scaling: { stat: 'hp' as const, ratio: param(row, 0) }, toughness: row.toughness?.[1] ?? 0 },
-        ...Array.from({ length: counter(view, data.id, 'cyrene/future-actors') }, () => ({
+        ...Array.from({ length: counter(view, data.id, 'cyrene/future-actors') + bonusBounces }, () => ({
           targets: [], randomTarget: { label: '花与箭的舞曲·弹射目标', options: (next: BattleView) => options(next, 'enemy') },
-          scaling: { stat: 'hp' as const, ratio: param(bounce, 0) }, toughness: row.toughness?.[0] ?? 0,
+          scaling: { stat: 'hp' as const, ratio: bounceRatio }, toughness: row.toughness?.[0] ?? 0,
         })),
       ];
-      return [{ kind: 'attack', attack: { actor, element: 'ice', category: 'extra', label: row.name ?? '花与箭的舞曲', hits } }];
+      return [
+        ...(bonusBounces > 0 ? gain(view, data, rank(data, '141501', 0), actor) : []),
+        ...(fromStory && data.eidolon >= 6 ? storyRankSix(view, data, actor) : []),
+        { kind: 'attack', attack: { actor, element: 'ice', category: 'extra', label: row.name ?? '花与箭的舞曲', hits } },
+        ...(data.eidolon >= 4 ? [{ kind: 'counter' as const, entity: data.id, key: dances, amount: 1, max: rank(data, '141504', 1) }] : []),
+      ];
     },
   } };
 }
@@ -352,6 +448,15 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
     skillUse: [{
       id: 'cyrene/future',
       before: (view, use) => triggerFuture(view, data, use.actor),
+    }, {
+      id: memoryPoem,
+      after(view, use) {
+        if (use.skill !== 'enhancedBasic' || !findModifier(view, data.id, memoryPoem, use.actor)) return [];
+        const spirit = alliedDemiurge(view, data.id, servant);
+        const label = `德谬歌·${servantRow(servant, '1141513').name ?? '献予「创世」之诗'}`;
+        return spirit ? [{ kind: 'enqueue', request: { actor: spirit.definition.id, kind: 'extra',
+          skill: memoryPoemDance, label, priority: 'chain', acrossWave: 'retain' } }] : [];
+      },
     }],
     skills: [
       { ...regularBasic, legal: view => !inRipples(view), plan: (view, actor, target) => [
@@ -420,7 +525,10 @@ export function cyreneProfiles(data: PlayerData, servant: ServantData): readonly
       { id: 'story', name: servantRow(servant, '1141501').name ?? '花与箭的舞曲', category: 'extra', managesUses: true,
         legal: (view, actor) => counter(view, actor, story) >= param(servantRow(servant, '1141526'), 1) && options(view, 'enemy').length > 0,
         plan: (_view, actor) => [{ kind: 'counter', entity: actor, key: story, amount: 0, set: true, resource: { source: data.id } },
-          demiurgeMove(data, servant, actor)] },
+          demiurgeMove(data, servant, actor, undefined, true)] },
+      { id: memoryPoemDance, name: servantRow(servant, '1141501').name ?? '花与箭的舞曲', category: 'extra', managesUses: true,
+        legal: view => options(view, 'enemy').length > 0,
+        plan: (_view, actor) => [demiurgeMove(data, servant, actor)] },
     ],
   }];
 }

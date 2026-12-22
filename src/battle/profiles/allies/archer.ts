@@ -1,6 +1,7 @@
+import { hasAttackCategory } from '../../attack-category.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Listener, Step } from '../../types.js';
-import { activeTrace, buff, counter, duration, energyMax, entity, options, param, pointLimitAura, rank, skill, trace } from '../queries.js';
+import { activeTrace, buff, counter, duration, energyMax, entity, modifierId, options, param, pointLimitAura, rank, skill, trace } from '../queries.js';
 import { attack, basic, grantEnergy } from '../skill-steps.js';
 
 function resetCircuit(actor: string): Effect[] {
@@ -11,6 +12,10 @@ function resetCircuit(actor: string): Effect[] {
 
 function archerListeners(data: PlayerData): Listener[] {
   return [
+    {
+      kind: 'turnStarted', run: event => data.eidolon >= 6 && event.actor === data.id
+        ? [{ kind: 'points', actor: data.id, amount: 1 }] : [],
+    },
     {
       kind: 'pointsGained', run(event, view) {
         if (!activeTrace(data, '1015103') || !event.amount || view.points < trace(data, '1015103', 2)) return [];
@@ -58,7 +63,8 @@ function fire(data: PlayerData, view: BattleView, target: string, copied: boolea
   const actor = data.id;
   const row = skill(data, 'skill');
   const used = counter(view, actor, 'circuit-attacks');
-  const extra = Math.min(used, param(row, 2)) * param(row, 1);
+  const limit = param(row, 2) + (data.eidolon >= 6 ? rank(data, '101506', 0) : 0);
+  const extra = Math.min(used, limit) * param(row, 1);
   const counterAfter = used + 1;
   return [
     attack(actor, row, 'skill', [target], { boosts: extra }),
@@ -112,13 +118,31 @@ export function archerProfile(data: PlayerData): EntityProfile {
       plan: (_view, actor, target) => target ? [...resetCircuit(actor), shot(data, target), continuation(data)] : [],
     },
     { id: 'ultimate', name: ultimate.name ?? '无限剑制', category: 'ultimate',
-      energyCost: energyMax(data), targets: view => options(view, 'enemy'), plan: (_view, actor, target) => target ? [
+      energyCost: energyMax(data), targets: view => options(view, 'enemy'), plan: (view, actor, target) => target ? [
+        ...(data.eidolon >= 2 ? [quantumWeakness(data, view, target)] : []),
         attack(actor, ultimate, 'ultimate', [target], { split: [...Array<number>(14).fill(0.04), 0.44] }),
         { kind: 'counter', entity: actor, key: 'charge', amount: param(ultimate, 1), max: param(ultimate, 2) },
         ...grantEnergy(actor, ultimate),
       ] : [],
     },
-  ], listeners: () => archerListeners(data) };
+  ], listeners: () => archerListeners(data), hit: ({ attack: move }) => {
+    if (move.actor !== data.id) return {};
+    return {
+      ...(data.eidolon >= 4 && hasAttackCategory(move, 'ultimate') ? { boosts: rank(data, '101504', 0) } : {}),
+      ...(data.eidolon >= 6 && hasAttackCategory(move, 'skill') ? { defenseIgnore: rank(data, '101506', 1) } : {}),
+    };
+  } };
+}
+
+function quantumWeakness(data: PlayerData, view: BattleView, holder: string): Effect {
+  const source = data.id;
+  const key = 'archer-quantum-weakness';
+  return { kind: 'modifier', modifier: {
+    id: modifierId(view, source, key, holder), key, name: '量子属性弱点', holder, source,
+    implant: 'quantum', lifetime: duration(view, holder, rank(data, '101502', 1)),
+    damageTaken: { element: 'quantum', resistanceReduction: rank(data, '101502', 0) },
+    values: { debuff: 1 },
+  } };
 }
 
 export function archerPassive(data: PlayerData): Step[] {

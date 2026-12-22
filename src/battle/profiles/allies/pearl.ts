@@ -106,17 +106,29 @@ export function pearlProfile(data: Build): EntityProfile {
   const performance = skill(data, 'elation');
   const e1 = (i: number) => data.eidolon >= 1 ? rank(data, '150301', i) : 0;
   const e2 = (i: number) => data.eidolon >= 2 ? rank(data, '150302', i) : 0;
+  const e6 = (i: number) => data.eidolon >= 6 ? rank(data, '150306', i) : 0;
   const r = (i: number) => trace(data, '1503101', i);
   const normal = basic(data, undefined, 'def');
-  const boost = (v: BattleView, target: string) => buff(v, actor, 'pearl/aura', '珍珠，藏在海的留白处', target,
-    [{ stat: 'elation_dmg', amount: cast(v).length >= 2 ? e1(Math.min(4, cast(v).length) - 2) : 0 },
-      { stat: 'merrymake', amount: e2(0) }]);
+  const aura = 'pearl/aura';
+  function syncBoost(v: BattleView): Effect[] {
+    if (!data.eidolon) return [];
+    const roster = Math.min(4, cast(v).length);
+    const parent = modifierId(v, actor, aura, actor);
+    return allies(v).flatMap(({ definition: { id } }) => {
+      if (findModifier(v, actor, aura, id)?.values?.roster === roster) return [];
+      return [buff(v, actor, aura, '珍珠，藏在海的留白处', id,
+        [{ stat: 'elation_dmg', amount: roster >= 2 ? e1(roster - 2) : 0 },
+          { stat: 'merrymake', amount: e2(0) }], { ...(id === actor ? {} : { parent }), values: { roster } })];
+    }).toSorted((a, b) => Number(b.modifier.holder === actor) - Number(a.modifier.holder === actor));
+  }
   const protect = (v: BattleView, target: string): Effect => buff(v, actor, rescue, '珍珠，藏在海的留白处', target, [],
-    { reviveRatio: e1(3), dispellable: false });
-  const add = (v: BattleView, owner: string, targets: readonly string[], ratio: number, label: string, ice = true): Step =>
+    { reviveRatio: e1(3), dispellable: false, sharedRevive: { counter: rescue, limit: e1(4) } });
+  const add = (v: BattleView, owner: string, targets: readonly string[], ratio: number, label: string, ice = true,
+    statSource = owner): Step =>
     ({ kind: 'attack', attack: { actor: owner, category: 'extra', label, damageKind: 'additional',
       element: ice ? data.element : entity(v, owner)?.definition.element ?? data.element,
-      hits: [{ targets, elation: { skillMultiplier: ratio, effectivePunchline: certifiedBanger(v, owner) } }] } });
+      hits: [{ targets, elation: { skillMultiplier: ratio, effectivePunchline: certifiedBanger(v, statSource),
+        ...(statSource === owner ? {} : { statSource }) } }] } });
   return { id: actor, inputKey: inputFingerprint(data), inspection: (owner, subject, v) => owner === subject ? {
       resources: [{ id: mark, name: '美学底本', value: model(v, owner)?.stacks ?? 0, holder: owner }],
     } : {},
@@ -134,6 +146,11 @@ export function pearlProfile(data: Build): EntityProfile {
           const left = (current.stacks ?? 1) - 1;
           return [attack(actor, row, 'basic', targets, { stat: 'def', aoe: true }),
             ...(key === 'enhancedBasic' && certifiedBanger(v, actor) ? [add(v, actor, targets, param(row, 4), row.name!)] : []),
+            ...(e6(1) ? [{ kind: 'compute' as const, run: (next: BattleView) => {
+              const holder = model(next, actor)?.holder;
+              const currentTargets = options(next, 'enemy').map(e => e.id);
+              return holder && currentTargets.length ? [add(next, actor, currentTargets, e6(1), '深度学习', true, holder)] : [];
+            } }] : []),
             ...restore(data, row, 3), { kind: 'points', actor, amount: param(row, 2) }, ...grantEnergy(actor, row),
             left ? { kind: 'modifier', modifier: { ...current, stacks: left } }
               : { kind: 'removeModifier', id: current.id, reason: 'completed' }];
@@ -154,7 +171,8 @@ export function pearlProfile(data: Build): EntityProfile {
             actor: target!, label: extra, priority: 'standard' as const, acrossWave: 'retain' as const } }] : [])];
       } },
     { id: 'elation', category: 'elation', name: performance.name!, insertOnly: true, plan(v) {
-      const ratio = param(performance, Math.min(4, cast(v).length) - 1);
+      const ratio = param(performance, Math.min(4, cast(v).length) - 1) *
+        (1 + (data.eidolon >= 4 ? rank(data, '150304', 0) : 0));
       return [...allies(v).map(({ definition }) => buff(v, actor, trigger, performance.name!, definition.id, [],
         { values: { ratio } })), ...grantEnergy(actor, performance)];
     } },
@@ -162,23 +180,26 @@ export function pearlProfile(data: Build): EntityProfile {
     ...resistance(data),
     { kind: 'battleStarted', run(_, v) {
       const instanceId = modifierId(v, actor, 'pearl/def', actor);
-      return activeTrace(data, '1503101') ? [buff(v, actor, 'pearl/def', '洞察万物', actor, [], { live: [{
+      return [...syncBoost(v), ...(e1(4) ? allies(v).map(({ definition }) => protect(v, definition.id)) : []),
+        ...(activeTrace(data, '1503101') ? [buff(v, actor, 'pearl/def', '洞察万物', actor, [], { live: [{
         id: instanceId, source: { instanceId, effectId: 'pearl/def', entity: actor },
         target: { entity: actor, stat: 'elation_dmg' }, stage: 'conversion',
         reads: [{ entity: actor, stat: 'def', view: 'convertible' }],
         evaluate: ([def]) => def! < r(0) ? 0 : r(1) + Math.floor(Math.min(r(4), def! - r(0)) / r(2)) * r(3),
-      }] })] : [];
+      }] })] : [])];
     } },
     { kind: 'entitySpawned', run({ target }, v) {
       if (!target || !data.eidolon || !allies(v).some(e => e.definition.id === target)) return [];
-      return [boost(v, target), ...(counter(v, actor, rescue) < e1(4) ? [protect(v, target)] : [])];
+      return [...syncBoost(v), ...(counter(v, actor, rescue) < e1(4) && !findModifier(v, actor, rescue, target)
+        ? [protect(v, target)] : [])];
     } },
+    { kind: 'entityDied', run: (_, v) => syncBoost(v) },
+    { kind: 'entityDeparted', run: (_, v) => syncBoost(v) },
     { kind: 'modifierRemoved', run({ modifier, reason }, v) {
       if (modifier?.source !== actor || modifier.key !== rescue || reason !== 'revived') return [];
-      const remaining = counter(v, actor, rescue) + 1 < e1(4);
-      return [{ kind: 'counter', entity: actor, key: rescue, amount: 1 },
-        ...(remaining ? [protect(v, modifier.holder)] : v.modifiers.filter(m => m.source === actor && m.key === rescue)
-          .map((m): Effect => ({ kind: 'removeModifier', id: m.id, reason: 'completed' })))];
+      return counter(v, actor, rescue) < e1(4) ? [protect(v, modifier.holder)] :
+        v.modifiers.filter(m => m.source === actor && m.key === rescue)
+          .map((m): Effect => ({ kind: 'removeModifier', id: m.id, reason: 'completed' }));
     } },
     { kind: 'turnStarted', run({ actor: target }, v) {
       if (!target || !activeTrace(data, '1503102') || !allies(v).some(e => e.definition.id === target)) return [];
@@ -229,16 +250,23 @@ export function pearlProfile(data: Build): EntityProfile {
     }
     return steps;
   },
-  hit({ target }, v) {
+  hit({ attack, target }, v) {
     const ally = entity(v, target);
-    if (!ally || ally.definition.team !== 'ally') return {};
+    const source = entity(v, attack.actor)?.definition;
+    const penetration = source?.team === 'ally' && !source.battleEvent && model(v, actor) ? e6(0) : 0;
+    if (!ally || ally.definition.team !== 'ally') return { penetration };
     const reduction = ally.hp <= ally.maxHp * param(talent, 0) ? param(talent, 3) : 0;
-    const block = certifiedBanger(v, actor) > 0 ? param(talent, 1) : 0;
-    return { reductions: 1 - (1 - reduction) * (1 - block) };
+    const remaining = v.modifiers.find(m => m.id === echo + '/' + actor + '/permanent')?.stacks ?? 0;
+    if (!remaining) return { reductions: reduction, penetration };
+    const perPoint = param(talent, 4);
+    return { reductions: reduction, penetration, damageBuffer: {
+      fraction: param(talent, 1), capacity: remaining * perPoint,
+      spend: amount => award(v, data, -amount / perPoint),
+    } };
   },
-  afterDamage(detail, _, v) {
-    if (entity(v, detail.target)?.definition.team !== 'ally' || !certifiedBanger(v, actor)) return [];
-    const cost = Math.max(0, detail.hpBefore - detail.hpAfter) * param(talent, 1) / (1 - param(talent, 1));
-    return cost ? [award(v, data, -cost / param(talent, 4))] : [];
-  } };
+  breakDamage({ actor: source }, v) {
+    const applicant = entity(v, source)?.definition;
+    return applicant?.team === 'ally' && !applicant.battleEvent && model(v, actor) ? { penetration: e6(0) } : {};
+  },
+  };
 }

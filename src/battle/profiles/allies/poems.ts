@@ -5,11 +5,13 @@ import type { BattleView, EntityState } from '../../types.js';
 export const lifePoem = 'cyrene/castorice-poem';
 export const nightPoem = 'cyrene/evernight-poem';
 export const skyPoem = 'cyrene/sky-poem';
+export const meritPoem = 'cyrene/cerydra-poem';
 export const icaHealing = 'ica-healing';
 
 const fields = {
   [lifePoem]: ['capRatio', 'multiplierPerPercent', 'sparseMultiplierPerPercent', 'sparseThreshold'],
   [nightPoem]: ['servantDamage', 'memoria', 'critDamageRatio'],
+  [meritPoem]: ['critDamage', 'raidCharge'],
 } as const;
 
 export type PoemValues<K extends keyof typeof fields> = Record<(typeof fields)[K][number], number>;

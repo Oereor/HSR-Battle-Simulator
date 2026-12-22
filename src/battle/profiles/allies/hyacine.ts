@@ -41,7 +41,7 @@ function healTarget(data: PlayerData, source: string, target: string, ratio: num
 function healingBuffs(view: BattleView, data: PlayerData, holder: string): Effect[] {
   const owner = data.id;
   const threshold = trace(data, '1409103', 0);
-  const live = (key: string, stat: 'hp' | 'heal_rate', index: number, reads: LiveContribution['reads'],
+  const live = (key: string, stat: 'hp' | 'heal_rate' | 'crit_dmg', index: number, reads: LiveContribution['reads'],
     evaluate: LiveContribution['evaluate'], stage: LiveContribution['stage'] = 'conversion'): LiveContribution => {
     const instanceId = modifierId(view, owner, key, holder);
     return {
@@ -51,13 +51,15 @@ function healingBuffs(view: BattleView, data: PlayerData, holder: string): Effec
   };
   const speed = { entity: owner, stat: 'spd', view: 'convertible' } as const;
   const storm = 'storm-lull';
+  const overflow = (spd: number) => Math.min(trace(data, '1409103', 4), Math.max(0, spd - threshold));
   return [
     ...(activeTrace(data, '1409103') ? [buff(view, owner, storm, '暴风停歇', holder, [], { live: [
       live(storm, 'hp', 0, [speed, { entity: holder, stat: 'hp', view: 'white' }],
         ([spd, white]) => spd! > threshold ? white! * trace(data, '1409103', 1) : 0),
       live(storm, 'heal_rate', 1, [speed], ([spd]) =>
-        Math.min(trace(data, '1409103', 4), Math.floor(Math.max(0, spd! - threshold) / trace(data, '1409103', 2)))
-        * trace(data, '1409103', 3)),
+        Math.floor(overflow(spd!) / trace(data, '1409103', 2)) * trace(data, '1409103', 3)),
+      ...(data.eidolon >= 4 ? [live(storm, 'crit_dmg', 2, [speed], ([spd]) =>
+        Math.floor(overflow(spd!) / rank(data, '140904', 0)) * rank(data, '140904', 1))] : []),
     ] })] : []),
   ];
 }
@@ -179,11 +181,12 @@ function icaAttack(data: PlayerData, servant: Servant, actor: string): Step[] {
     { kind: 'skillUse', use: { actor, skill: 'servant-skill', gameplayType: 'servant', category: 'extra', execute: view => {
       if (!entity(view, actor)?.hp) return [];
       const cumulative = counter(view, data.id, icaHealing) + counter(view, actor, icaHealing);
+      const spent = data.eidolon >= 6 ? rank(data, '140906', 0) : param(row, 1);
       const targets = options(view, 'enemy').map(target => target.id);
       return [
         { kind: 'batch', effects: [
           { kind: 'counter', entity: data.id, key: icaHealing, amount: 0, set: true },
-          { kind: 'counter', entity: actor, key: icaHealing, amount: cumulative * (1 - param(row, 1)), set: true },
+          { kind: 'counter', entity: actor, key: icaHealing, amount: cumulative * (1 - spent), set: true },
         ] },
         { kind: 'attack', attack: { actor, label: row.name ?? '乌云乌云快走开！', category: 'extra',
           element: 'wind', deferDefeat: true,
@@ -340,9 +343,16 @@ function listeners(data: PlayerData, servant: Servant): Listener[] {
 
 export function hyacineProfiles(data: PlayerData, servant: Servant): EntityProfile[] {
   const basicMove = basic(data, undefined, 'hp');
+  const penetration = (view: BattleView, actor: string) => {
+    const source = entity(view, actor)?.definition;
+    return data.eidolon >= 6 && source?.team === 'ally' && !source.battleEvent && ica(view, data)
+      ? { penetration: rank(data, '140906', 1) } : {};
+  };
   return [{
     id: data.id,
     listeners: () => listeners(data, servant),
+    hit: ({ attack }, view) => penetration(view, attack.actor),
+    breakDamage: ({ actor }, view) => penetration(view, actor),
     skills: [
       basicMove,
       { id: 'skill', name: skill(data, 'skill').name ?? '爱在虹光洒落时', category: 'skill',

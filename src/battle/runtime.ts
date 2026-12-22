@@ -1524,7 +1524,8 @@ export class BattleRuntime {
     if (reduction) {
       const { source, target, amount, fixed, element, ignoreWeakness } = reduction;
       const state = this.store.current();
-      if (!frame.targets.has(target) || !alive(state, source) || !alive(state, target)) return true;
+      if (!frame.targets.has(target) || !alive(state, source) ||
+        !matchesAliveMask(entityAt(state, target), reduction.targetMask ?? 'alive')) return true;
       frame.closingCount = (frame.closingCount ?? 0) + 1;
       const number = (frame.hitOffset ?? 0) + frame.attack.hits.length + frame.closingCount;
       const id = 'reduction:' + ++this.id;
@@ -1534,6 +1535,7 @@ export class BattleRuntime {
       const damages: BattleDamageTrace[] = [];
       this.accountReduction(frame, trace, number, target, source, element, id, steps, damages, frame.pendingDefeats);
       this.record('reduction', '攻击后削韧', frame.id, { ...trace, source, target, element, hit: number, id });
+      if (reduction.after?.length) this.apply(id, reduction.after);
       for (const damage of damages) steps.push(...this.behaviors((behavior, view, owner) =>
         behavior.afterDamage?.(damage, frame.attack, view, owner) ?? []));
       steps.push(...this.modifierDamageCallbacks(damages));

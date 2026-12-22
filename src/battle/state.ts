@@ -2,7 +2,7 @@ import { UnsupportedEquipmentError } from './equipment-error.js';
 import { canRecover, recoverableHp, splitLoss } from './recovery.js';
 export { recoverableHp } from './recovery.js';
 import { allocatePayment } from './payment.js';
-import { isLiving, matchesAliveMask } from './lifecycle.js';
+import { isLiving, isPresent, matchesAliveMask } from './lifecycle.js';
 import { awaitingPhase, nextPhaseHp } from './phase.js';
 import { evaluateStats } from '../stat/evaluate.js';
 import type { StatFrame } from '../stat/types.js';
@@ -310,13 +310,22 @@ export function settleDefeat(state: State, id: string, source: string, publish: 
     settleDefeat(state, owner, source, publish, summonerDied);
     return;
   }
-  const rescue = !summonerDied && [...state.modifiers.values()].find(m => m.holder === id && m.reviveRatio);
+  const rescue = !summonerDied && [...state.modifiers.values()].find(m => {
+    if (m.holder !== id || !m.reviveRatio) return false;
+    if (!m.sharedRevive) return true;
+    const provider = state.entities.get(m.source);
+    return provider && isPresent(provider) && (provider.counters[m.sharedRevive.counter] ?? 0) < m.sharedRevive.limit;
+  });
   if (rescue && rescue.reviveRatio) {
+    if (rescue.sharedRevive) applyEffect(state, {
+      kind: 'counter', entity: rescue.source, key: rescue.sharedRevive.counter, amount: 1, max: rescue.sharedRevive.limit,
+      resource: { source: rescue.source },
+    }, rescue.id, publish);
     removeModifier(state, rescue.id, 'revived', publish);
     const requested = healingAmount(state, id, id, entity.maxHp * rescue.reviveRatio);
     const after = bounded(requested, 0, recoverableHp(state.modifiers.values(), entity));
     if (after > 0) {
-      putEntity(state, { ...entity, hp: after, lifecycle: 'alive' });
+      putEntity(state, { ...entityAt(state, id), hp: after, lifecycle: 'alive' });
       for (const part of state.entities.values()) {
         if (part.definition.hpOwner !== id || part.lifecycle !== 'depleted') continue;
         putEntity(state, { ...part, hp: after, lifecycle: 'alive' });

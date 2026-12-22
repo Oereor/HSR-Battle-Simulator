@@ -102,8 +102,11 @@ function breakTerms(view: BattleView, profiles: ReadonlyMap<string, EntityProfil
     return profile ? [profile, ...(profile.behaviors ?? [])].flatMap(({ breakDamage }) =>
       breakDamage ? [breakDamage(damageContext, view, definition.id)] : []) : [];
   });
+  const defenseInputs = getDefense(defense);
   const common = {
-    defense: getDefense(defense),
+    defense: { ...defenseInputs, reductions: [
+      ...(defenseInputs.reductions ?? []), ...damageTerms(...adjustments.map(term => term.defenseReduction)),
+    ] },
     resistance: {
       base: defender.definition.resistances?.[element] ?? 0,
       boosts: damageTerms(...targetTerms.map((term) => term.resistanceBoost)),

@@ -20,6 +20,10 @@ const exploding = 'netherwing-exploding';
 const summonOverflow = 'netherwing-summon-overflow';
 const explosionBonus = 'netherwing-explosion-bonus';
 const protection = 'netherwing-protection';
+const temper = 'netherwing-temper';
+const budCredit = 'castorice-rank-2-bud-credit';
+const recoveryAura = 'castorice-rank-4-aura';
+const recoveryChild = 'castorice-rank-4-heal-taken';
 
 function servantSkill(servant: ServantData, id: string): SkillData {
   const row = servant.skills[id];
@@ -110,6 +114,11 @@ function updateTorchSpeed(view: BattleView, data: PlayerData, holder: string, hp
   return effect ? [{ kind: 'removeModifier', id: effect.id, reason: '生命值低于行迹条件' }] : [];
 }
 
+function recoveryBonus(view: BattleView, data: PlayerData, target: string, parent: string): Effect {
+  return buff(view, data.id, recoveryChild, '遐蝶·星魂四', target,
+    [{ stat: 'heal_taken', amount: rank(data, '140704', 0) }], { parent });
+}
+
 function summon(data: PlayerData, servant: ServantData, initialHp: number, worldLevel?: number, opening = false): Step {
   return { kind: 'compute', run(view) {
     const owner = entity(view, data.id);
@@ -143,7 +152,12 @@ function summon(data: PlayerData, servant: ServantData, initialHp: number, world
       } },
       ...living(view, 'ally').filter(({ definition }) => !definition.summoner)
         .map(({ definition }) => protect(view, servant, id, definition.id, parent)),
-      { kind: 'advanceBatch', targets: [{ entity: id, ratio: 1 }] },
+      ...(data.eidolon >= 2 ? [
+        { kind: 'counter' as const, entity: id, key: temper, amount: rank(data, '140702', 0), set: true, resource: { source: data.id } },
+        { kind: 'counter' as const, entity: data.id, key: budCredit, amount: 1, set: true },
+        { kind: 'advanceBatch' as const, targets: [{ entity: data.id, ratio: 1 }, { entity: id, ratio: 1 }],
+          order: [{ before: data.id, after: id }] },
+      ] : [{ kind: 'advanceBatch' as const, targets: [{ entity: id, ratio: 1 }] }]),
       ...(initialHp < 1 ? [{ kind: 'adjustHp' as const, source: data.id, target: id, amount: -hp * (1 - initialHp) }] : []),
       { kind: 'counter', entity: id, key: lifespan, amount: param(ultimate, 1), set: true },
       ...(bonus > 0 ? [
@@ -210,11 +224,16 @@ function ownerListeners(data: PlayerData, servant: ServantData, worldLevel?: num
         const target = event.target;
         const parent = findModifier(view, source, field, source);
         const spawned = target === undefined ? undefined : entity(view, target);
-        if (!parent || !spawned || !isLiving(spawned)) return [];
-        if (spawned.definition.team === 'enemy') return [resistance(view, data, spawned.definition.id, parent.id)];
+        if (!spawned || !isLiving(spawned)) return [];
+        const { definition } = spawned;
+        if (definition.team === 'enemy') return parent ? [resistance(view, data, definition.id, parent.id)] : [];
+        if (definition.team !== 'ally' || definition.battleEvent) return [];
+        const aura = findModifier(view, source, recoveryAura, source);
         const spirit = dragon(view, source, servant);
-        return spirit && spawned.definition.team === 'ally' && !spawned.definition.summoner && !spawned.definition.battleEvent
-          ? [protect(view, servant, spirit.definition.id, spawned.definition.id, parent.id)] : [];
+        return [
+          ...(aura ? [recoveryBonus(view, data, definition.id, aura.id)] : []),
+          ...(parent && spirit && !definition.summoner ? [protect(view, servant, spirit.definition.id, definition.id, parent.id)] : []),
+        ];
       },
     },
     {
@@ -231,7 +250,8 @@ function ownerListeners(data: PlayerData, servant: ServantData, worldLevel?: num
 function dragonStrike(data: PlayerData, actor: string, row: SkillData, hits: readonly Hit[],
   timing?: 'deferred' | 'chainEnd' | 'afterDefeat'): Step {
   return { kind: 'attack', attack: { actor, label: row.name ?? String(row.id), category: 'extra',
-    element: data.element, hits, ...(timing === 'deferred' ? { completion: 'action', deferDefeat: true } : {}),
+    element: data.element, hits: data.eidolon >= 6 ? hits.map(hit => ({ ...hit, ignoreWeakness: 1 })) : hits,
+    ...(timing === 'deferred' ? { completion: 'action', deferDefeat: true } : {}),
     ...(timing === 'chainEnd' ? { completion: 'chainEnd' } : {}),
     ...(timing === 'afterDefeat' ? { allowDefeatedSource: true } : {}) } };
 }
@@ -339,7 +359,8 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
     if (!spirit || !isLiving(spirit)) return [];
     if (counter(view, actor, lifespan) > 0 && options(view, 'enemy').length === 0) return [];
     // BPCost_3 still maps to a breath. Its Phase02 arms Skill23 before paying HP and dealing the ten hits.
-    const armed = spirit.hp <= breathThreshold(servant, spirit.maxHp);
+    const free = counter(view, actor, temper) > 0;
+    const armed = !free && spirit.hp <= breathThreshold(servant, spirit.maxHp);
     const used = counter(view, actor, breaths);
     const stacks = Math.min(trace(data, '1407103', 1),
       (findModifier(view, data.id, breathDamage, actor)?.stacks ?? 0) + 1);
@@ -349,7 +370,8 @@ function breath(data: PlayerData, servant: ServantData, actor: string): Step[] {
       ...(stacks > 0 ? [buff(view, data.id, breathDamage, '燃过后的重量', actor, [
         { stat: 'all_dmg', amount: stacks * trace(data, '1407103', 0) },
       ], { stacks, lifetime: { entity: actor, turns: 1, firstTurn: spirit.turns, boundary: 'end' } })] : []),
-      { kind: 'loseHp', source: actor, target: actor, amount: spirit.maxHp * param(row, 0), floor: 1 },
+      free ? { kind: 'counter', entity: actor, key: temper, amount: -1, resource: { source: actor } }
+        : { kind: 'loseHp', source: actor, target: actor, amount: spirit.maxHp * param(row, 0), floor: 1 },
       { kind: 'compute', run(next) {
         const targets = options(next, 'enemy').map(entry => entry.id);
         const hit: Hit = {
@@ -396,7 +418,7 @@ function breathUse(data: PlayerData, servant: ServantData, actor: string): Step 
   } };
 }
 
-function castoriceAttack(data: PlayerData, servant: ServantData, view: BattleView, target?: string): Step[] {
+function castoriceAttack(data: PlayerData, servant: ServantData, view: BattleView, worldLevel?: number, target?: string): Step[] {
   const spirit = dragon(view, data.id, servant);
   const row = skill(data, spirit ? 'enhancedSkill' : 'skill');
   const targets = options(view, 'enemy').map(entry => entry.id);
@@ -421,8 +443,18 @@ function castoriceAttack(data: PlayerData, servant: ServantData, view: BattleVie
         element: data.element, presentation: { pattern: 'aoe' }, hits: [damage(targets, param(row, 1), toughness)] },
       { actor: spirit.definition.id, label: row.name ?? '骸爪，冥龙之环拥', category: 'skill',
         element: data.element, presentation: { pattern: 'aoe' },
-        hits: [{ targets, scaling: { entity: data.id, stat: 'hp', ratio: param(row, 2) }, toughness }] },
+        hits: [{ targets, scaling: { entity: data.id, stat: 'hp', ratio: param(row, 2) }, toughness,
+          ...(data.eidolon >= 6 ? { ignoreWeakness: 1 } : {}) }] },
     ] },
+    ...(data.eidolon >= 2 ? [{ kind: 'compute' as const, run: (next: BattleView): Effect[] => {
+      if (counter(next, data.id, budCredit) === 0 || !entity(next, data.id)?.hp) return [];
+      const limit = newbudLimit(next, worldLevel);
+      if (limit === undefined) return [{ kind: 'unsupported', reason: '新蕊上限需要均衡等级' }];
+      return [
+        { kind: 'counter', entity: data.id, key: budCredit, amount: 0, set: true },
+        ...gainNewbud(next, data.id, limit * rank(data, '140702', 2), limit, data.id),
+      ];
+    } }] : []),
   ];
 }
 
@@ -442,6 +474,10 @@ export function castoriceEntryParts(data: PlayerData, servant: ServantData, open
     if (limit === undefined) return [{ kind: 'unsupported', reason: '新蕊上限需要均衡等级' }];
     const owner = entity(view, data.id);
     const speed = owner ? updateTorchSpeed(view, data, data.id, owner.hp, owner.maxHp) : [];
+    if (owner?.hp && data.eidolon >= 4) {
+      const aura = buff(view, data.id, recoveryAura, '遐蝶·星魂四', data.id, [], { visible: false });
+      speed.push(aura, ...living(view, 'ally').map(({ definition }) => recoveryBonus(view, data, definition.id, aura.modifier.id)));
+    }
     if (!openingAttack || counter(view, data.id, techniqueReady) === 0)
       return [...speed, ...gainNewbud(view, data.id, limit * param(technique, 3), limit, data.id)];
     return [...speed, summon(data, servant, param(technique, 1), worldLevel, true)];
@@ -466,6 +502,11 @@ export function castoriceProfiles(data: PlayerData, servant: ServantData, worldL
   const ultimate = skill(data, 'ultimate');
   const dragonBasic = servantSkill(servant, '1140701');
   const dragonSkill = servantSkill(servant, '1140702');
+  const enhancedName = enhanced.name ?? '骸爪，冥龙之环拥';
+  const penetration = (actor: string, element: PlayerData['element'], view: BattleView) =>
+    data.eidolon >= 6 && element === 'quantum' && (actor === data.id ||
+      (entity(view, actor)?.definition.profile === servant.id && entity(view, actor)?.definition.summoner === data.id))
+      ? { penetration: rank(data, '140706', 0) } : {};
   const cost = (row: SkillData) => Math.max(0, row.cost ?? 0);
   function pay(row: SkillData): Step[] {
     const points = cost(row);
@@ -474,6 +515,20 @@ export function castoriceProfiles(data: PlayerData, servant: ServantData, worldL
   return [{
     id: data.id,
     listeners: () => ownerListeners(data, servant, worldLevel),
+    hit({ attack, target }, view) {
+      const caster = entity(view, attack.actor)?.definition;
+      const servantAttack = caster?.profile === servant.id && caster.summoner === data.id;
+      const enhancedAttack = attack.actor === data.id && attack.category === 'skill' && attack.label === enhancedName;
+      const defender = entity(view, target);
+      const resistance = penetration(attack.actor, attack.element, view);
+      if (data.eidolon < 1 || !defender || attack.trueDamage || (attack.damageKind && attack.damageKind !== 'skill') ||
+          !(servantAttack || enhancedAttack)) return resistance;
+      const health = defender.hp / defender.maxHp;
+      const amount = health <= rank(data, '140701', 1) ? rank(data, '140701', 3) :
+        health <= rank(data, '140701', 0) ? rank(data, '140701', 2) : 1;
+      return amount === 1 ? resistance : { ...resistance, original: [amount] };
+    },
+    breakDamage: ({ actor, element }, view) => penetration(actor, element, view),
     activateUltimate(view, owner, source) {
       const limit = newbudLimit(view, worldLevel);
       return limit === undefined ? [] : [
@@ -491,10 +546,10 @@ export function castoriceProfiles(data: PlayerData, servant: ServantData, worldL
       { id: 'skill', name: standard.name ?? '缄默，幽蝶之轻抚', category: 'skill', copyable: true,
         legal: view => view.points >= cost(standard) && !dragon(view, data.id, servant),
         targets: view => options(view, 'enemy'), pay: () => pay(standard),
-        plan: (view, _actor, target) => castoriceAttack(data, servant, view, target) },
-      { id: 'enhancedSkill', name: enhanced.name ?? '骸爪，冥龙之环拥', category: 'skill', copyable: true,
+        plan: (view, _actor, target) => castoriceAttack(data, servant, view, worldLevel, target) },
+      { id: 'enhancedSkill', name: enhancedName, category: 'skill', copyable: true,
         legal: view => view.points >= cost(enhanced) && !!dragon(view, data.id, servant) && options(view, 'enemy').length > 0,
-        pay: () => pay(enhanced), plan: view => castoriceAttack(data, servant, view) },
+        pay: () => pay(enhanced), plan: view => castoriceAttack(data, servant, view, worldLevel) },
       { id: 'ultimate', name: ultimate.name ?? '亡喉怒哮，苏生之颂铃', category: 'ultimate',
         legal(view) {
           const limit = newbudLimit(view, worldLevel);

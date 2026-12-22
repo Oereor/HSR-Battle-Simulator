@@ -28,12 +28,10 @@ it.each(['8006/0', '8008/0'])('rejects duplicate Trailblazers in a formal party 
   expect(result).toMatchObject({ ok: false, diagnostics: [expect.objectContaining({ code: 'PARTY_MEMBER' })] });
 });
 
-it('reports the dedicated poem gap for either Remembrance Trailblazer ID', () => {
+it('assembles Cyrene with the dedicated poem for either Remembrance Trailblazer ID', () => {
   for (const id of ['8007/0', '8008/0']) {
     const result = assemble({ stage: 30127122, party: [{ slot: 1, build: build(id) }, { slot: 2, build: build('1415/0') }] });
-    expect(result).toMatchObject({ ok: false, diagnostics: [expect.objectContaining({
-      code: 'DEDICATED_POEM', contentId: '1141513',
-    })] });
+    expect(result.ok, JSON.stringify(result.diagnostics)).toBe(true);
   }
 });
 

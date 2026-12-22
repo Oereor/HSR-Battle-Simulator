@@ -16,6 +16,8 @@ const thresholdGuard = 'evernight-threshold-guard';
 const previousTarget = 'evernight-previous-target';
 const sacrifice = 'evernight-sacrifice';
 const eveyAura = 'evey-damage-aura';
+const breakAura = 'evernight-rank-4-aura';
+const breakChild = 'evernight-rank-4-break';
 
 function servantSkill(servant: ServantData, skillId: number) {
   const row = servant.skills[String(skillId)];
@@ -126,6 +128,21 @@ function staticEffects(view: BattleView, data: PlayerData, target: string): Effe
   ];
 }
 
+function servantBreak(view: BattleView, data: PlayerData, unit: EntityState, parent: string): Effect[] {
+  const { definition } = unit;
+  if (definition.team !== 'ally' || !definition.summoner || definition.battleEvent) return [];
+  const amount = rank(data, '141304', 0) + (definition.summoner === data.id ? rank(data, '141304', 1) : 0);
+  return [buff(view, data.id, breakChild, '长夜月·星魂4', definition.id,
+    [{ stat: 'break_efficiency', amount }], { parent })];
+}
+
+function initialEffects(view: BattleView, data: PlayerData): Effect[] {
+  const effects = staticEffects(view, data, data.id);
+  if (data.eidolon < 4) return effects;
+  const parent = buff(view, data.id, breakAura, '长夜月·星魂4', data.id, [], { visible: false });
+  return [...effects, parent, ...living(view, 'ally').flatMap(unit => servantBreak(view, data, unit, parent.modifier.id))];
+}
+
 function servantAura(view: BattleView, data: PlayerData, servant: ServantData, holder: string): Effect[] {
   const passive = servantSkill(servant, 1141303);
   const name = passive.name ?? '孤独，浮游，漆黑';
@@ -143,7 +160,7 @@ export function evernightPassive(data: PlayerData, servant: ServantData): readon
 
 export function evernightEntryParts(data: PlayerData, servant: ServantData): readonly import('../../composition.js').OpeningPart[] {
   return [
-    { phase: 'initialize', steps: [{ kind: 'compute', run: view => staticEffects(view, data, data.id) }] },
+    { phase: 'initialize', steps: [{ kind: 'compute', run: view => initialEffects(view, data) }] },
     { phase: 'enter', priority: -92, steps: [summon(data, servant), { kind: 'compute', run(view) {
       const spirit = evey(view, data.id);
       return spirit ? [{ kind: 'advanceBatch', targets: [{ entity: spirit.definition.id, ratio: 1 }] }] : [];
@@ -196,11 +213,18 @@ function enhancedAttack(data: PlayerData, servant: ServantData, actor: string, t
     actor, skill: 'servant-skill', gameplayType: 'servant', category: 'skill', target,
     execute(view) {
       const before = counter(view, data.id, remembrance);
-      const remaining = data.eidolon >= 6 ? Math.floor(before * rank(data, '141306', 0)) : 0;
+      const refund = data.eidolon >= 6 ? Math.floor(before * rank(data, '141306', 0)) + rank(data, '141302', 0) : 0;
+      const threshold = findModifier(view, data.id, thresholdGuard, data.id);
       const speed = param(departure, 0) + Math.min(before, param(departure, 2)) * param(departure, 1);
       const boosts = poemValues(view, data.id, nightPoem)?.servantDamage ?? 0;
       const other = options(view, 'enemy').map(({ id }) => id).filter(id => id !== target);
       return [
+        ...(refund > 0 ? [{
+          kind: 'batch' as const, effects: [
+            { kind: 'counter' as const, entity: data.id, key: remembrance, amount: 0, set: true, resource: { source: actor } },
+            ...(threshold ? [{ kind: 'removeModifier' as const, id: threshold.id, reason: 'memoriaConsumed' }] : []),
+          ],
+        }] : []),
         { kind: 'attack', attack: { actor, label: row.name ?? String(row.id), element: 'ice', category: 'skill',
           followUpTarget: target, hits: [
             ...(other.length ? [{ targets: other, scaling: { stat: 'hp' as const, ratio: param(row, 1) * before },
@@ -212,12 +236,12 @@ function enhancedAttack(data: PlayerData, servant: ServantData, actor: string, t
           const current = entity(next, actor);
           const threshold = findModifier(next, data.id, thresholdGuard, data.id);
           return [
-            { kind: 'counter', entity: data.id, key: remembrance, amount: remaining, set: true, resource: { source: actor } },
+            { kind: 'counter', entity: data.id, key: remembrance, amount: refund, set: refund === 0, resource: { source: actor } },
             { kind: 'counter', entity: data.id, key: advanceUsed, amount: 0, set: true },
             { kind: 'counter', entity: data.id, key: charges, amount: -1, min: 0 },
             { kind: 'counter', entity: actor, key: sacrifice, amount: 1, set: true },
-            ...(threshold && remaining < param(skill(data, 'talent'), 5)
-              ? [{ kind: 'removeModifier' as const, id: threshold.id, reason: 'memoriaConsumed' }] : []),
+            ...(refund > 0 ? guard(next, data, counter(next, data.id, remembrance) + refund) :
+              threshold ? [{ kind: 'removeModifier' as const, id: threshold.id, reason: 'memoriaConsumed' }] : []),
             ...(activeTrace(data, '1413101') ? [{ kind: 'points' as const, actor, amount: 1 }] : []),
             flash(next, data, data.id, speed),
             ...(current?.hp ? [{ kind: 'loseHp' as const, source: actor, target: actor, amount: current.hp }] : []),
@@ -248,11 +272,10 @@ function listeners(data: PlayerData, servant: ServantData): readonly Listener[] 
       if (unit?.definition.team === 'enemy') return guard(view, data, counter(view, owner, remembrance));
       if (!unit?.definition.summoner || unit.definition.battleEvent) return [];
       const parent = findModifier(view, owner, sharedCrit, owner);
+      const rankAura = findModifier(view, owner, breakAura, owner);
       return [...(unit.definition.summoner === owner
         ? [...staticEffects(view, data, event.target), ...servantAura(view, data, servant, event.target)] : []),
-        ...(data.eidolon >= 4 && unit.definition.team === 'ally' ? [buff(view, owner, 'evernight-rank-4-break', '长夜月·星魂4',
-          event.target, [{ stat: 'break_efficiency', amount: rank(data, '141304', 0) +
-            (unit.definition.summoner === owner ? rank(data, '141304', 1) : 0) }])] : []),
+        ...(rankAura ? servantBreak(view, data, unit, rankAura.id) : []),
         ...(parent ? [skillCritChild(view, data, event.target, parent)] : [])];
     } },
     { kind: 'modifierAdded', run(event, view) {
@@ -293,6 +316,8 @@ export function evernightProfiles(data: PlayerData, servant: ServantData): reado
       entity(view, target)?.definition.team === 'enemy' ? param(ultimate, 3) : 0;
   const canBlast = (view: BattleView) => counter(view, owner, remembrance) >= param(enhanced, 2) &&
     !view.modifiers.some(modifier => modifier.holder === owner && modifier.blocksAction);
+  const penetration = (actor: EntityState['definition'] | undefined) =>
+    data.eidolon >= 6 && actor?.team === 'ally' && !actor.battleEvent ? { penetration: rank(data, '141306', 1) } : {};
   return [{
     id: owner,
     skills: [
@@ -362,12 +387,12 @@ export function evernightProfiles(data: PlayerData, servant: ServantData): reado
       return { boosts: own && dark ? param(ultimate, 2) : 0,
         vulnerabilities: enemyVulnerability(view, target),
         ...servantDamageRatio(data, view, hit.actor),
-        ...(data.eidolon >= 6 && actor?.team === 'ally' ? { penetration: rank(data, '141306', 1) } : {}),
+        ...penetration(actor),
       };
     },
     breakDamage: ({ actor, target, kind }, view) => ({ vulnerabilities: enemyVulnerability(view, target),
       ...(kind === 'direct' ? servantDamageRatio(data, view, actor) : {}),
-      ...(data.eidolon >= 6 && entity(view, actor)?.definition.team === 'ally' ? { penetration: rank(data, '141306', 1) } : {}) }),
+      ...penetration(entity(view, actor)?.definition) }),
     inspection: (source, subject, view) => {
       if (source === subject) return { resources: [
         { id: remembrance, name: '忆质', holder: owner, value: counter(view, owner, remembrance) },

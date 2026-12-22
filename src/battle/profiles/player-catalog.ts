@@ -85,10 +85,6 @@ function prepare(party: PartyConfiguration, worldLevel?: number): Result<Prepare
     if (input.avatarId === 1407 && worldLevel === undefined && members.every(m => m.player.level < 80))
       diagnostics.push(diagnostic(input, 'partial', 'NEWBUD_LIMIT', 'worldLevel', 1407,
         '队伍最高等级不足 80，无法确定新蕊上限', '提供开战时的均衡等级'));
-    if (input.avatarId === 1415 && members.some(m => m.input.avatarId === 1412))
-      diagnostics.push(diagnostic(input, 'partial', 'DEDICATED_POEM', 'party', 1141523, '尚未实现刻律德菈的专属诗歌'));
-    if (input.avatarId === 1415 && members.some(m => m.input.avatarId === 8007 || m.input.avatarId === 8008))
-      diagnostics.push(diagnostic(input, 'partial', 'DEDICATED_POEM', 'party', 1141513, '尚未实现开拓者·记忆的专属诗歌'));
   }
   if (supportStatus(diagnostics) !== 'full') return { ok: false, diagnostics };
   // Private to this assembly. Factories see only fresh resolver output, never caller-supplied coefficients.

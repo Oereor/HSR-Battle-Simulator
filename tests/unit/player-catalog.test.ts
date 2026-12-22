@@ -64,12 +64,12 @@ describe('general player assembly', () => {
     expect(() => composeBuild(profileRegistry, { slot: 1, build: { ...aha, ascension } })).toThrow(/快照/);
     expect(instantiateCharacter({ ...naked(1511), ...{ ascension } }).ok).toBe(false);
   });
-  it('resolves higher ranks for inspection but refuses unimplemented behavior', () => {
+  it('resolves and instantiates a verified high eidolon configuration', () => {
     const input = { ...naked(1015), eidolon: 6 };
     const result = resolveCharacter(input);
     expect(result.ok).toBe(true);
-    expect(supportStatus(result.diagnostics)).toBe('partial');
-    expect(instantiateCharacter(input).ok).toBe(false);
+    expect(supportStatus(result.diagnostics)).toBe('full');
+    expect(instantiateCharacter(input).ok).toBe(true);
     expect(instantiateCharacter({ ...input, avatarId: 999999 }).diagnostics[0]?.status).toBe('unsupported');
   });
   it('binds equipment from the selected instance and recomputes upon removal', () => {
@@ -82,13 +82,11 @@ describe('general player assembly', () => {
     expect(equipped.profiles[0]!.behaviors!.length).toBeGreaterThan(bare.profiles[0]!.behaviors!.length);
     expect(unwrap(instantiateCharacter(input)).inputKey).toEqual(bare.inputKey);
   });
-  it('registers a single neutral performer host only if necessary and gates dedicated gifts', () => {
+  it('registers a single neutral performer host only when needed and accepts Cerydra’s dedicated gift', () => {
     const actors = (ids: number[]) => unwrap(composePlayerScenario(team(...ids), stage())).profiles.filter(p => p.id === 'aha');
     expect(actors([1503, 1015, 1506])).toHaveLength(1);
     expect(actors([1415, 1015])).toHaveLength(0);
-    expect(composePlayerScenario(team(1415, 1412), stage())).toMatchObject({
-      ok: false, diagnostics: [{ code: 'DEDICATED_POEM' }],
-    });
+    expect(composePlayerScenario(team(1415, 1412), stage()).ok).toBe(true);
     expect(composePlayerScenario(team(1015, 1015), stage()).ok).toBe(false);
   });
 });

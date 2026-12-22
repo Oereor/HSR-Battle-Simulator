@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import data from '../../src/battle/data/break-moc.json' with { type: 'json' };
 import { fugueDefinition as fugue } from '../../src/battle/profiles/allies/fugue.js';
+import { resolveSkills } from '../../src/battle/resolve-skills.js';
 import type { PlayerData } from '../../src/battle/scene-types.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
 import type { BattleDamageTrace, BattleDefinition, EntityDefinition, Fact, Step } from '../../src/battle/types.js';
@@ -12,7 +13,7 @@ const owner = build.id;
 const profile = fugue.profiles(build, undefined)[0]!;
 const white = (value: number) => ({ mode: 'split' as const, white: value, convertible: value, converted: 0 });
 const split = (convertible: number) => ({ mode: 'split' as const, convertible, converted: 0 });
-function scenario(steps: Step[], count = 1, toughness = 60, resistance = 0): BattleDefinition {
+function scenario(steps: Step[], count = 1, toughness = 60, resistance = 0, player = build): BattleDefinition {
   const enemy: EntityDefinition = {
     id: 'enemy', profile: 'enemy', team: 'enemy', name: '敌人', slot: 1, level: 80, toughness, weaknesses: ['ice'],
     stats: { hp: white(1e7), def: white(1000), spd: white(80), effect_res: split(resistance) },
@@ -26,15 +27,15 @@ function scenario(steps: Step[], count = 1, toughness = 60, resistance = 0): Bat
         stats: { ...stats, break_dmg: split(0) } },
       ...Array.from({ length: count }, (_, i) => ({ ...enemy, id: 'foe' + i, slot: i + 1 })),
     ],
-    profiles: [profile, { id: 'other', skills: [] }, { id: 'enemy', skills: [
+    profiles: [fugue.profiles(player, undefined)[0]!, { id: 'other', skills: [] }, { id: 'enemy', skills: [
       { id: 'wait', name: '待机', category: 'basic', plan: () => [] },
     ] }],
-    opening: [...fugue.passive!(build, undefined), ...steps],
+    opening: [...fugue.passive!(player, undefined), ...steps],
   };
 }
 
-function cast(id: string, target = 'foe0'): Step {
-  const action = profile.skills.find(s => s.id === id)!;
+function cast(id: string, target = 'foe0', playerProfile = profile): Step {
+  const action = playerProfile.skills.find(s => s.id === id)!;
   return { kind: 'skillUse', use: {
     actor: owner, skill: id, category: action.category, target,
     ...(action.pay ? { pay: action.pay } : {}), execute: view => action.plan(view, owner, target),
@@ -47,6 +48,15 @@ const attack = (bars: number[], targets = ['foe0']): Step => ({ kind: 'attack', 
 } });
 const traces = (runtime: BattleRuntime) => runtime.history().filter(e => e.kind === 'damage')
   .map(e => e.detail as BattleDamageTrace);
+
+function ranked(eidolon: number) {
+  const result = resolveSkills({ key: owner, avatarId: 1225, form: 0, level: 80, promotion: 6, eidolon,
+    exRankIds: [], relics: [], traces: [1, 2, 3, 4, 7].map(index => ({ pointId: `122500${index}`, rawLevel: index === 7 ? 1 : 2 })),
+  });
+  if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+  const player = { ...build, ...result.value.player, id: owner };
+  return { player, active: fugue.profiles(player, undefined)[0]! };
+}
 
 it('狐祈只给最新目标，第一次战技返还战技点，强化普攻按邻接关系扩散', () => {
   const battle = new BattleRuntime(scenario([cast('skill', 'other'), cast('skill', owner), cast('enhancedBasic', 'foe1')], 3));
@@ -138,4 +148,56 @@ it('高档玑星太素在击破取样前生效，超击破自身不再触发层�
   expect(state.modifiers.find(m => m.name === '玑星太素')).toMatchObject({ stacks: 1, holder: 'other' });
   expect(traces(battle).filter(d => d.kind === 'break')[0]?.result.breakEffect).toBeCloseTo(0.48);
   expect(state.entities[2]!.extraToughness?.remaining).toBe(14);
+});
+
+it.each([0, 1, 2, 3, 4, 5, 6])('忘归人 E%i 按档读取实效等级、双条击破回能及超击破增伤', eidolon => {
+  const { player, active } = ranked(eidolon);
+  const battle = new BattleRuntime(scenario([
+    cast('skill', 'other', active), attack([110, 50, 50]), cast('enhancedBasic', 'foe0', active),
+  ], 1, 80, 0, player));
+  expect(battle.advance().diagnostic).toBeUndefined();
+  const hits = traces(battle);
+  const attacks = hits.filter(hit => hit.kind === 'regular');
+  expect(attacks[0]!.toughness.efficiency).toBe(eidolon >= 1 ? 0.5 : 0);
+  expect(attacks.at(-1)!.toughness.efficiency).toBe(eidolon >= 6 ? 1 : 0);
+  expect(attacks.at(-1)!.result.base.damage)
+    .toBeCloseTo(attacks.at(-1)!.reads.find(read => read.ref.stat === 'atk')!.value * player.skills.enhancedBasic!.params[0]!);
+  expect(player.skills.enhancedBasic!.level).toBe(eidolon >= 3 ? 3 : 2);
+  const breaks = hits.filter(hit => hit.kind === 'break');
+  expect(breaks.map(hit => hit.origin.layer)).toEqual(['normal', 'extra']);
+  const energy = battle.history().filter(row => row.label === 'energyChanged').map(row => row.detail as Fact)
+    .filter(fact => fact.gain?.origin === 'talent');
+  expect(energy.map(fact => fact.gain?.amount)).toEqual(eidolon >= 2 ? [3, 3] : []);
+  expect(breaks[0]?.origin.hit).not.toBe(breaks[1]?.origin.hit);
+  const directBoost = breaks.map(hit => hit.result.breakBoost.multiplier);
+  expect(directBoost).toEqual(eidolon >= 4 ? [1.2, 1.2] : [1, 1]);
+  const conversions = hits.filter(hit => hit.kind === 'super-break');
+  expect(conversions[0]?.result).toMatchObject({ conversionMultiplier: player.skills.talent!.params[0],
+    breakBoost: { multiplier: eidolon >= 4 ? 1.2 : 1 } });
+});
+
+it('忘归人 E2 终结技后为有未来行动的队友一次性拉条', () => {
+  const { player, active } = ranked(2);
+  const scene = scenario([cast('ultimate', 'foe0', active)], 1, 600, 0, player);
+  const entities = scene.entities.map(entity => entity.id === 'other' ? { ...entity, natural: true } : entity);
+  const battle = new BattleRuntime({ ...scene, entities });
+  expect(battle.advance().diagnostic).toBeUndefined();
+  const advances = battle.history().filter(row => row.label === 'timelineAdjusted').map(row => row.detail as Fact);
+  expect(advances.map(fact => fact.target).sort()).toEqual([owner, 'other']);
+  expect(advances.map(fact => fact.amount)).toEqual([-2400, -2400]);
+  expect(advances[0]?.batch).toBe(advances[1]?.batch);
+});
+
+it('忘归人 E6 的狐祈覆盖不可选忆灵，新代次继承且旧持有者退场不解除炽灼', () => {
+  const { player, active } = ranked(6);
+  const scene = scenario([], 1, 600, 0, player);
+  const dependent = { ...scene.entities[1]!, id: 'summon:1', selectable: false, occupiesFormation: false, summoner: owner };
+  const battle = new BattleRuntime({ ...scene, opening: [...scene.opening,
+    cast('skill', 'other', active), { kind: 'spawn', entity: dependent },
+    { kind: 'depart', entity: 'other', reason: 'test' }, { kind: 'depart', entity: dependent.id, reason: 'test' },
+    { kind: 'spawn', entity: { ...dependent, id: 'summon:2' } },
+  ] });
+  const snapshot = battle.advance();
+  expect(snapshot.diagnostic).toBeUndefined();
+  expect(snapshot.modifiers.filter(row => row.key === 'fugue-prayer').map(row => row.holder)).toEqual([owner, 'summon:2']);
 });

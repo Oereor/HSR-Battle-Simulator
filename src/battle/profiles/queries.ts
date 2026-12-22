@@ -74,7 +74,7 @@ export interface Change {
 
 export function buff(view: BattleView, source: string, key: string, name: string, holder: string, changes: readonly Change[],
   extra: Pick<Modifier, 'stacking' | 'lifetime' | 'stacks' | 'values' | 'live' | 'visible' | 'parent' | 'onRemove' | 'listeners' |
-    'damageTaken' | 'reviveRatio' | 'beforeLethalHit' | 'hpRecoveryBlockedRatio' | 'inspection' | 'dispellable' |
+    'damageTaken' | 'reviveRatio' | 'sharedRevive' | 'beforeLethalHit' | 'hpRecoveryBlockedRatio' | 'inspection' | 'dispellable' |
     'autoTargetPriority'> = {}):
   Extract<Effect, { kind: 'modifier' }> {
   const id = modifierId(view, source, key, holder);

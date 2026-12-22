@@ -38,10 +38,10 @@ describe('角色装配', () => {
     expect(() => make()).toThrow(/初始队伍/);
   });
 
-  it('区分超出当前实现的星魂和非法养成', () => {
+  it('区分缺少对应星魂快照和非法养成', () => {
     const archer = getBuild('archer');
     expect(() => composeBuild(profileRegistry, { build: { ...archer, eidolon: 6 }, slot: 1 }))
-      .toThrow(/尚未支持角色星魂效果/);
+      .toThrow(/养成快照不一致或未生成.*ranks/);
     expect(() => composeBuild(profileRegistry, { build: { ...archer, eidolon: 7 }, slot: 1 }))
       .toThrow(/角色养成无效/);
   });

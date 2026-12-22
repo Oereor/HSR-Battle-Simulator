@@ -1,18 +1,28 @@
+import { hasAttackCategory } from '../../attack-category.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Listener, Step } from '../../types.js';
-import { activeTrace, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier, living, modifierId, options, param, skill, trace } from '../queries.js';
+import { energyGain } from '../../energy.js';
+import { activeTrace, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier, living, modifierId, options, param, rank, skill, trace } from '../queries.js';
 import { attack, basic, grantEnergy } from '../skill-steps.js';
+import { meritPoem, poemValues } from './poems.js';
 
 export function meritTarget(view: BattleView, source: string): string | undefined {
   const target = view.modifiers.find(entry => entry.source === source && entry.key === 'military-merit')?.holder;
   return target && (entity(view, target)?.hp ?? 0) > 0 ? target : undefined;
 }
 
-function merit(view: BattleView, cerydra: PlayerData, target: string): Effect {
+function poemMerit(view: BattleView, cerydra: PlayerData, target: string, parent: string): Effect[] {
+  const poem = poemValues(view, cerydra.id, meritPoem);
+  return poem ? [buff(view, cerydra.id, `${meritPoem}/recipient`, '军功·暴击伤害提高', target,
+    [{ stat: 'crit_dmg', amount: poem.critDamage }], { parent })] : [];
+}
+
+function merit(view: BattleView, cerydra: PlayerData, target: string): Effect[] {
   const key = 'military-merit';
   const id = modifierId(view, cerydra.id, key, target);
   const ratio = param(skill(cerydra, 'talent'), 1);
-  return buff(view, cerydra.id, key, '军功', target, [], {
+  const base = buff(view, cerydra.id, key, '军功', target, cerydra.eidolon >= 2
+    ? [{ stat: 'all_dmg', amount: rank(cerydra, '141202', 0) }] : [], {
     listeners: [{ kind: 'entityDied', run: event =>
       event.target === cerydra.id ? [{ kind: 'removeModifier', id, reason: 'sourceDied' }] : [] }],
     live: [{
@@ -22,6 +32,10 @@ function merit(view: BattleView, cerydra: PlayerData, target: string): Effect {
       evaluate: values => (values[0] ?? 0) * ratio,
     }],
   });
+  const effects = [base, ...poemMerit(view, cerydra, target, id)];
+  if (cerydra.eidolon < 2 || target === cerydra.id) return effects;
+  return [...effects, buff(view, cerydra.id, `military-merit/self-damage/${target}`, '军功·伤害提高', cerydra.id,
+    [{ stat: 'all_dmg', amount: rank(cerydra, '141202', 1) }], { parent: id })];
 }
 
 function charge(cerydra: PlayerData, amount: number): Effect {
@@ -51,11 +65,11 @@ function ensureMerit(cerydra: PlayerData): Step {
     if (view.modifiers.some(item => item.key === 'military-merit' && item.source === cerydra.id)) return [];
     const allies = living(view, 'ally').filter(({ definition }) => !definition.summoner);
     const first = allies.find(({ definition }) => definition.slot === 1);
-    if (first) return [merit(view, cerydra, first.definition.id)];
+    if (first) return merit(view, cerydra, first.definition.id);
     if (allies.length === 0) return [];
     return [{ kind: 'choose', input: 'random', label: '军功·备用目标',
       options: () => allies.map(({ definition }) => ({ id: definition.id, label: definition.name })),
-      select: (target, next) => [merit(next, cerydra, target)],
+      select: (target, next) => merit(next, cerydra, target),
     }];
   } };
 }
@@ -63,9 +77,10 @@ function ensureMerit(cerydra: PlayerData): Step {
 function finishRaid(view: BattleView, cerydra: PlayerData, target: string): Step[] {
   const militaryTitle = findModifier(view, cerydra.id, 'peerage', target);
   if (!militaryTitle) return [];
+  const restored = poemValues(view, cerydra.id, meritPoem)?.raidCharge ?? 0;
   return [
     { kind: 'batch', effects: [
-      charge(cerydra, -param(skill(cerydra, 'skill'), 3)),
+      charge(cerydra, restored - param(skill(cerydra, 'skill'), 3)),
       { kind: 'removeModifier', id: militaryTitle.id, reason: '奇袭完成' },
       { kind: 'counter', entity: cerydra.id, key: 'raid', amount: 0, set: true },
     ] },
@@ -96,12 +111,15 @@ export function train(view: BattleView, cerydra: PlayerData, target: string, pai
         { kind: 'removeModifier' as const, id: previous.id, reason: '军功转移' },
         { kind: 'counter' as const, entity: cerydra.id, key: 'military-charge', amount: 0, set: true },
       ] : []),
-      merit(view, cerydra, target),
+      ...merit(view, cerydra, target),
       ...(activeTrace(cerydra, '1412103') ? [...new Set([cerydra.id, target])].map(holder =>
         buff(view, cerydra.id, 'conqueror', '征服者', holder,
           [{ stat: 'spd', amount: speed }], { lifetime: duration(view, holder, turns) })) : []),
       charge(cerydra, param(row, 1)),
     ] },
+    ...(cerydra.eidolon >= 1 ? [{ kind: 'compute' as const, run: (next: BattleView) => energyGain(next, {
+      origin: 'skill', source: cerydra.id, affected: target, amount: rank(cerydra, '141201', 2), scaling: 'fixed',
+    }) }] : []),
     ...grantEnergy(cerydra.id, row),
     promote(cerydra),
   ];
@@ -115,8 +133,14 @@ function paramCost(value: number | undefined): number {
 function listeners(cerydra: PlayerData): readonly Listener[] {
   const unit = cerydra.id;
   const talent = skill(cerydra, 'talent');
-  const bonus = param(talent, 2);
+  const bonus = param(talent, 2) + (cerydra.eidolon >= 6 ? rank(cerydra, '141206', 1) : 0);
   return [
+    ...(['modifierAdded', 'modifierChanged'] as const).map(kind => ({ kind, run(event, view) {
+      if (event.modifier?.key !== meritPoem || event.target !== unit) return [];
+      const target = meritTarget(view, unit);
+      const parent = target && findModifier(view, unit, 'military-merit', target);
+      return target && parent ? poemMerit(view, cerydra, target, parent.id) : [];
+    } } satisfies Listener)),
     {
       kind: 'attackEnded', priority: 10, run(event, view) {
         if (!event.attack || !event.actor || event.actor !== meritTarget(view, unit)) return [];
@@ -184,6 +208,18 @@ export function cerydraOpening(data: PlayerData, target: string): Step {
 export function cerydraProfile(cerydra: PlayerData): EntityProfile {
   const standard = skill(cerydra, 'skill');
   const ultimate = skill(cerydra, 'ultimate');
+  const adjustments = (view: BattleView, actor: string, isSkill: boolean) => {
+    const holder = meritTarget(view, cerydra.id);
+    const hasMerit = holder === actor;
+    const titled = hasMerit && !!findModifier(view, cerydra.id, 'peerage', actor);
+    return {
+      defenseIgnore: cerydra.eidolon >= 1 && hasMerit
+        ? rank(cerydra, '141201', 0) + (titled && isSkill ? rank(cerydra, '141201', 1) : 0) : 0,
+      penetration: (titled ? param(standard, 4) : 0) +
+        (cerydra.eidolon >= 6 && holder && (hasMerit || actor === cerydra.id) ? rank(cerydra, '141206', 0) : 0),
+      critDamage: titled && isSkill ? param(standard, 0) : 0,
+    };
+  };
   return { id: cerydra.id, skills: [
     basic(cerydra),
     { id: 'skill', name: standard.name ?? '升变，士皆可帅', category: 'skill',
@@ -198,7 +234,8 @@ export function cerydraProfile(cerydra: PlayerData): EntityProfile {
         ensureMerit(cerydra),
         charge(cerydra, param(ultimate, 1)),
         promote(cerydra),
-        attack(actor, ultimate, 'ultimate', options(view, 'enemy').map(option => option.id), { aoe: true }),
+        attack(actor, ultimate, 'ultimate', options(view, 'enemy').map(option => option.id),
+          { aoe: true, ratio: param(ultimate, 0) + (cerydra.eidolon >= 4 ? rank(cerydra, '141204', 0) : 0) }),
         ...grantEnergy(actor, ultimate),
       ],
     },
@@ -216,12 +253,10 @@ export function cerydraProfile(cerydra: PlayerData): EntityProfile {
         finish: next => finishRaid(next, cerydra, use.actor),
       };
     },
-  }], hit: ({ attack: move }, view) => {
-    const titled = view.modifiers.find(row => row.source === cerydra.id && row.key === 'peerage' && row.holder === move.actor);
-    if (!titled) return {};
-    return {
-      penetration: param(standard, 4),
-      critDamage: move.category === 'skill' ? param(standard, 0) : 0,
-    };
+  }], hit: ({ attack: move }, view) => adjustments(view, move.actor, hasAttackCategory(move, 'skill')),
+  breakDamage: ({ actor }, view) => {
+    if (cerydra.eidolon < 1) return {};
+    const { defenseIgnore, penetration } = adjustments(view, actor, false);
+    return { defenseIgnore, penetration: cerydra.eidolon >= 6 ? penetration : 0 };
   } };
 }

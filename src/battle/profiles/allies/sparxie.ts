@@ -113,6 +113,8 @@ export function sparxieProfile(data: Build): EntityProfile {
   const elation = skill(data, 'elation');
   const bonus = (v: BattleView) => data.eidolon >= 1 ?
     Math.min(pointsFor(v) * rank(data, '150101', 1), rank(data, '150101', 2)) : 0;
+  const penetration = (v: BattleView, source: string) => bonus(v) +
+    (data.eidolon >= 6 && source === actor ? rank(data, '150106', 2) : 0);
   const ignore = (view: BattleView) => {
     const row = raised(data, view);
     return row ? param(row, 0) : 0;
@@ -120,6 +122,12 @@ export function sparxieProfile(data: Build): EntityProfile {
   return { id: actor, inputKey: inputFingerprint(data), inspection: (owner, subject, v) => owner === subject ? {
       resources: [{ id: token, name: '爆点', value: counter(v, owner, token), holder: owner }],
     } : {},
+    skillUse: [{ id: 'sparxie-rank04', before(view, use) {
+      return data.eidolon >= 4 && use.actor === actor && use.category === 'ultimate' ? [
+        buff(view, actor, 'sparxie-rank04', '欢愉度提高', actor,
+          [{ stat: 'elation_dmg', amount: rank(data, '150104', 1) }], { lifetime: duration(view, actor, rank(data, '150104', 2)) }),
+      ] : [];
+    } }],
     skills: [
     basic(data),
     { id: 'skill', name: standard.name!, category: 'skill', managesUses: true,
@@ -134,7 +142,8 @@ export function sparxieProfile(data: Build): EntityProfile {
           scaling: { stat: 'atk', ratio: param(ultra, 1) + param(ultra, 2) * view.stat(actor, 'elation_dmg') } }];
         if (echo) hits.push({ targets: all,
           elation: { effectivePunchline: echo, skillMultiplier: param(skill(data, 'talent'), 1) } });
-        return [gain(actor, param(ultra, 0) + extra(0)), ...(activeTrace(data, '1501102') ? [grant(actor, extra(3))] : []),
+        const rankPoints = data.eidolon >= 4 ? rank(data, '150104', 0) : 0;
+        return [gain(actor, param(ultra, 0) + extra(0) + rankPoints), ...(activeTrace(data, '1501102') ? [grant(actor, extra(3))] : []),
           { kind: 'attack', attack: { actor, category: 'ultimate', label: ultra.name!, element: data.element, hits } },
           ...grantEnergy(actor, ultra)];
       } },
@@ -145,7 +154,10 @@ export function sparxieProfile(data: Build): EntityProfile {
         const scale = row ? 1 + param(row, 4) : 1;
         const hits: Hit[] = [{ targets: targets(view), toughness: elation.toughness?.[1] ?? 0,
           elation: { effectivePunchline, skillMultiplier: scale * param(elation, 1) } }];
-        for (let i = 0; i < param(elation, 2); i++) hits.push({ targets: [], toughness: elation.toughness?.[0] ?? 0,
+        const baseBounces = param(elation, 2);
+        const bounces = data.eidolon >= 6 ? Math.min(rank(data, '150106', 1),
+          baseBounces + Math.floor(effectivePunchline * rank(data, '150106', 0))) : baseBounces;
+        for (let i = 0; i < bounces; i++) hits.push({ targets: [], toughness: elation.toughness?.[0] ?? 0,
           randomTarget: { label: elation.name!, options: v => options(v, 'enemy') },
           elation: { effectivePunchline, skillMultiplier: scale * param(elation, 0) } });
         return [{ kind: 'attack', attack: { actor, category: 'elation', label: elation.name!, element: data.element, hits } },
@@ -179,8 +191,10 @@ export function sparxieProfile(data: Build): EntityProfile {
     } },
   ],
   hit: ({ attack }, view) => entity(view, attack.actor)?.definition.team === 'ally' ? {
-    defenseIgnore: ignore(view), penetration: bonus(view), critDamage: Math.min(pointsFor(view) * trace(data, '1501103', 0), trace(data, '1501103', 1)),
+    defenseIgnore: ignore(view), penetration: penetration(view, attack.actor),
+    critDamage: Math.min(pointsFor(view) * trace(data, '1501103', 0), trace(data, '1501103', 1)),
   } : {},
-  breakDamage: ({ actor }, view) => entity(view, actor)?.definition.team === 'ally' ? { defenseIgnore: ignore(view), penetration: bonus(view) } : {},
+  breakDamage: ({ actor }, view) => entity(view, actor)?.definition.team === 'ally'
+    ? { defenseIgnore: ignore(view), penetration: penetration(view, actor) } : {},
   };
 }

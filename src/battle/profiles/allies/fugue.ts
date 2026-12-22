@@ -1,9 +1,10 @@
 import { effectProbability } from '../../break.js';
 import type { CharacterDefinition } from '../../composition.js';
+import { energyGain } from '../../energy.js';
 import { formationNeighbors } from '../../formation.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Step } from '../../types.js';
-import { activeTrace, buff, counter, duration, energyMax, entity, findModifier, living, modifierId, need, options, param, skill, trace } from '../queries.js';
+import { activeTrace, buff, counter, duration, energyMax, entity, findModifier, living, modifierId, need, options, param, rank, skill, trace } from '../queries.js';
 import { basic, grantEnergy } from '../skill-steps.js';
 
 const scorching = 'fugue-scorching';
@@ -11,9 +12,14 @@ const prayer = 'fugue-prayer';
 const sharedBreak = 'fugue-break-effect';
 
 function passive(data: PlayerData): Step[] {
-  return activeTrace(data, '1225102') ? [{ kind: 'compute', run: view => [
-    buff(view, data.id, 'fugue-b2', '涂山玄设', data.id, [{ stat: 'break_dmg', amount: trace(data, '1225102', 0) }]),
-  ] }] : [];
+  if (!activeTrace(data, '1225102') && data.eidolon < 6) return [];
+  return [{ kind: 'compute', run: view => [
+    ...(activeTrace(data, '1225102') ? [
+      buff(view, data.id, 'fugue-b2', '涂山玄设', data.id, [{ stat: 'break_dmg', amount: trace(data, '1225102', 0) }]),
+    ] : []),
+    ...(data.eidolon >= 6 ? [buff(view, data.id, 'fugue-rank-six', '弱点击破效率提高', data.id,
+      [{ stat: 'break_efficiency', amount: rank(data, '122506', 0) }])] : []),
+  ] }];
 }
 
 function lowerDefense(data: PlayerData, target: string, chance: number): Step {
@@ -39,25 +45,35 @@ function technique(data: PlayerData): Step[] {
   ] }];
 }
 
-function grantPrayer(view: BattleView, data: PlayerData, target: string): Step[] {
+function prayerStatus(view: BattleView, data: PlayerData, target: string, parent: string): Effect {
   const owner = data.id;
   const row = skill(data, 'skill');
-  const parent = modifierId(view, owner, scorching, owner);
-  const prior = view.modifiers.find(m => m.source === owner && m.key === prayer && m.holder !== target);
   const binding = {
     parent, ignoreWeakness: param(row, 5),
     onRemove(event: Fact, next: BattleView): Effect[] {
-      if (event.reason === 'parentRemoved' || event.reason === 'retarget') return [];
+      if (data.eidolon >= 6 || event.reason === 'parentRemoved' || event.reason === 'retarget') return [];
       return next.modifiers.some(m => m.id === parent)
         ? [{ kind: 'removeModifier', id: parent, reason: 'prayerEnded' }] : [];
     },
   };
+  return buff(view, owner, prayer, '狐祈', target, [
+    { stat: 'break_dmg', amount: param(row, 1) },
+    ...(data.eidolon >= 1 ? [{ stat: 'break_efficiency' as const, amount: rank(data, '122501', 0) }] : []),
+  ], binding);
+}
+
+function grantPrayer(view: BattleView, data: PlayerData, target: string): Step[] {
+  const owner = data.id;
+  const row = skill(data, 'skill');
+  const parent = modifierId(view, owner, scorching, owner);
+  const recipients = data.eidolon >= 6 ? living(view, 'ally').map(e => e.definition.id) : [target];
+  const prior = view.modifiers.find(m => m.source === owner && m.key === prayer && !recipients.includes(m.holder));
   const effects: Effect[] = [];
   if (prior) effects.push({ kind: 'removeModifier', id: prior.id, reason: 'retarget' });
   effects.push(
     buff(view, owner, scorching, '炽灼', owner, [],
       { lifetime: { ...duration(view, owner, param(row, 0)), boundary: 'start' } }),
-    buff(view, owner, prayer, '狐祈', target, [{ stat: 'break_dmg', amount: param(row, 1) }], binding),
+    ...recipients.map(holder => prayerStatus(view, data, holder, parent)),
   );
   return [{ kind: 'batch', effects }, ...grantEnergy(owner, row)];
 }
@@ -113,13 +129,25 @@ function profile(data: PlayerData): EntityProfile {
       },
     }],
     skillUse: [{ id: 'fugue-first-refund', after(view, use) {
+      if (use.actor === owner && use.skill === 'ultimate' && data.eidolon >= 2) {
+        const ratio = rank(data, '122502', 1);
+        return [{ kind: 'advanceBatch', targets: living(view, 'ally').map(({ definition }) => ({ entity: definition.id, ratio })) }];
+      }
       if (use.actor !== owner || use.skill !== 'skill' || !activeTrace(data, '1225102') ||
           counter(view, owner, 'fugue-refunded')) return [];
       return [{ kind: 'counter', entity: owner, key: 'fugue-refunded', amount: 1 },
         { kind: 'points', actor: owner, amount: trace(data, '1225102', 1) }];
     } }],
     listeners: () => [
-      { kind: 'entitySpawned', run: addLayer }, { kind: 'phaseStarted', run: addLayer },
+      { kind: 'entitySpawned', run(event, view) {
+        const parent = data.eidolon >= 6 ? findModifier(view, owner, scorching, owner) : undefined;
+        const id = event.target;
+        if (parent && id && living(view, 'ally').some(({ definition }) => definition.id === id)) {
+          return [prayerStatus(view, data, id, parent.id)];
+        }
+        return addLayer(event, view);
+      } },
+      { kind: 'phaseStarted', run: addLayer },
       { kind: 'entityDied', run: removeLayers }, { kind: 'entityDeparted', run: removeLayers },
       { kind: 'toughnessBroken', run(event, view) {
         const target = event.target && entity(view, event.target);
@@ -127,6 +155,13 @@ function profile(data: PlayerData): EntityProfile {
         if (!delay || !target || !target.hp || target.definition.team !== 'enemy' ||
             !event.actor || entity(view, event.actor)?.definition.team !== 'ally') return [];
         return [{ kind: 'advanceBatch', targets: [{ entity: target.definition.id, ratio: -delay }] }];
+      } },
+      { kind: 'toughnessBroken', run(event, view) {
+        if (data.eidolon < 2 || !event.target) return [];
+        const target = entity(view, event.target);
+        if (target?.definition.team !== 'enemy' ||
+          event.breakLayer === 'extra' && target.extraToughness?.onBreak !== 'standard') return [];
+        return energyGain(view, { affected: owner, source: owner, origin: 'talent', scaling: 'base', amount: rank(data, '122502', 0) });
       } },
     ],
     beforeHitOnce: target => 'fugue-defense/' + target,
@@ -145,6 +180,8 @@ function profile(data: PlayerData): EntityProfile {
           { stacks, lifetime: duration(view, id, value(1)) });
       });
     },
+    breakDamage: ({ actor, kind }, view) => data.eidolon >= 4 && (kind === 'direct' || kind === 'super-break') &&
+      findModifier(view, owner, prayer, actor) ? { breakBoost: rank(data, '122504', 0) } : {},
     conversions(attack, target, view, _provider, scope) {
       if (scope !== 'attack' || entity(view, attack.actor)?.definition.team !== 'ally' ||
           entity(view, target)?.definition.team !== 'enemy') return [];
@@ -158,7 +195,7 @@ function profile(data: PlayerData): EntityProfile {
 
 export const fugueDefinition: CharacterDefinition = {
   openingRules: {},
-  avatarId: 1225, form: 0, maxSupportedEidolon: 0,
+  avatarId: 1225, form: 0, maxSupportedEidolon: 6,
   profiles: data => [profile(data)], passive, technique,
   entryParts: (choice, data) => choice.kind === 'technique'
     ? [{ phase: 'enter', priority: -80, steps: technique(data) }] : undefined,

@@ -10,6 +10,7 @@ const arrival = 'aha-arrival';
 const envoy = 'aha-envoy';
 const threshold = 'aha-threshold';
 const aid = 'aha-aid';
+const firstUltimate = 'aha-first-ultimate';
 const enemies = (view: BattleView) => options(view, 'enemy').map(o => o.id);
 
 export function aeonTechnique(data: PlayerData): Step[] {
@@ -29,6 +30,8 @@ export function aeonAhaProfile(data: PlayerData & { readonly ascension?: readonl
   const ascension = data.ascension?.find(s => s.level === (data.eidolon >= 2 ? 2 : 1));
   if (!ascension) throw new Error('Missing ascension 151129');
   const rank = data.eidolon >= 1 ? data.ranks['151101'] : undefined;
+  const fourth = data.eidolon >= 4 ? data.ranks['151104'] : undefined;
+  const sixth = data.eidolon >= 6 ? data.ranks['151106'] : undefined;
   const gain = (amount: number, source = actor): Effect => ({ kind: 'counter', entity: actor, key: wish,
     amount, max: param(talent, 10), resource: { source } });
   const raised = (v: BattleView) => !!findModifier(v, actor, arrival, actor);
@@ -62,10 +65,11 @@ export function aeonAhaProfile(data: PlayerData & { readonly ascension?: readonl
         if (!target || !activeTrace(data, '1511601')) return [];
         const unit = entity(v, target)?.definition;
         if (unit?.team !== 'enemy' || unit.battleEvent || unit.hpOwner) return [];
+        const minimum = sixth ? need(sixth[0], '151106/0') : 0;
         return [{ kind: 'modifier', modifier: {
           id: modifierId(v, actor, 'debt', target), key: 'debt', name: '欢愉负债', holder: target, source: actor,
-          dispellable: false, hpRecoveryBlockedRatio: 0,
-          damageSuppression: { fraction: trace(data, '1511601', 0), carryLimit: trace(data, '1511601', 2) },
+          dispellable: false, hpRecoveryBlockedRatio: minimum,
+          damageSuppression: { fraction: trace(data, '1511601', 0), carryLimit: sixth ? minimum : trace(data, '1511601', 2) },
         } }];
       } },
       { kind: 'entitySpawned', run: ({ target }, v) => rank && target && living(v, 'ally').some(e => e.definition.id === target)
@@ -94,9 +98,22 @@ export function aeonAhaProfile(data: PlayerData & { readonly ascension?: readonl
             [{ stat: 'crit_dmg', amount: param(talent, 8) }], { lifetime: duration(v, id, param(talent, 9)) }))];
       } },
     ],
-    skillUse: [{ id: 'aha-passive', after: (_, use) => use.actor === actor &&
-      ['basic', 'skill', 'elation'].includes(use.category) ? [gain(param(talent, 6))] : [] }],
-    hit: ({ attack }, v) => attack.actor === actor && raised(v) ? { defenseIgnore: param(ascension, 1) } : {},
+    skillUse: [{ id: 'aha-passive', after(v, use) {
+      if (use.actor !== actor) return [];
+      if (['basic', 'skill', 'elation'].includes(use.category)) return [gain(param(talent, 6))];
+      if (use.category !== 'ultimate' || !sixth || counter(v, actor, firstUltimate)) return [];
+      return [{ kind: 'counter', entity: actor, key: firstUltimate, amount: 1 },
+        { kind: 'fieldResource', key: punchline, source: actor, amount: need(sixth[1], '151106/1') },
+        ...(entity(v, neutral) ? [{ kind: 'advanceBatch' as const, targets: [{ entity: neutral, ratio: need(sixth[2], '151106/2') }] }] : []),
+      ];
+    } }],
+    hit: ({ attack, hit }, v) => {
+      if (attack.actor !== actor) return {};
+      const extraPoints = fourth && hit.elation ? living(v, 'ally').reduce((sum, { definition }) =>
+        definition.id !== actor && !definition.battleEvent ? sum + certifiedBanger(v, definition.id) : sum, 0) : 0;
+      return { ...(raised(v) ? { defenseIgnore: param(ascension, 1) } : {}),
+        ...(fourth && extraPoints ? { effectivePunchlineDelta: extraPoints * need(fourth[0], '151104/0') } : {}) };
+    },
     skills: [
       { id: 'basic', name: basic.name!, category: 'basic', targets: v => options(v, 'enemy'),
         plan: (v, _, target) => [{ kind: 'attack', attack: { actor, label: basic.name!, category: 'basic',
@@ -146,7 +163,8 @@ export function aeonAhaProfile(data: PlayerData & { readonly ascension?: readonl
             hits: [hit(v, enemies(v), param(performance, 0), performance.toughness![1]!, pointsFor(v, progress))] } },
           { kind: 'compute', run(current) {
             const targets = enemies(current);
-            const amount = (progress?.currentDamage() ?? 0) * param(performance, 1);
+            const factor = fourth ? 1 + need(fourth[1], '151104/1') : 1;
+            const amount = (progress?.currentDamage() ?? 0) * param(performance, 1) * factor;
             return amount > 0 && targets.length ? [{ kind: 'attack', attack: { actor, category: 'elation',
               label: performance.name! + '·真实伤害', element: data.element, damageKind: 'additional', trueDamage: true,
               hits: [{ targets, flat: amount / targets.length, crit: false }] } }] : [];
