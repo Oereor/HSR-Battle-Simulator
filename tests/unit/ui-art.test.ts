@@ -71,7 +71,7 @@ it('resolves assembled enemy occurrences and reuses assets by static monster ide
   }
   model.dispose();
 
-  for (const key of stageCatalog.keys()) {
+  for (const key of stageCatalog.keys().filter(key => key.mode !== 'arbitration')) {
     const stage = stageCatalog.lookup(key);
     if (!stage.ok) throw new Error(JSON.stringify(stage.diagnostics));
     for (const row of stage.value.occurrences) {

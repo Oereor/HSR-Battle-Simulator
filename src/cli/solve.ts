@@ -97,7 +97,7 @@ export async function runSolverCommand(args: readonly string[]) {
   const output = resolve(values.out);
   const configuration = readJson(filename) as BattleConfiguration;
   const { options, stabilitySeeds } = readOptions(values.options);
-  const identity = currentBattleIdentity();
+  const identity = currentBattleIdentity(configuration.stage);
   const input = inputFingerprint(configuration);
   let prefixes: readonly SolverPrefix[] = [];
   if (values.resume) {

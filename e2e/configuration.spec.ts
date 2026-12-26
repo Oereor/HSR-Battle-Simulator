@@ -33,6 +33,34 @@ async function finishPresentation(page: Page) {
   return observations;
 }
 
+test('starts an Arbitration King with its selected quadrant', { tag: '@smoke' }, async ({ page }) => {
+  await page.goto('/#battle');
+  await page.getByLabel('导入本地 Enka JSON').setInputFiles({
+    name: 'party.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(syntheticEnka(1306, 1409))),
+  });
+  await page.locator('[data-build]').nth(0).getByRole('button', { name: '加入队伍' }).click();
+  await page.getByRole('combobox', { name: '战斗节点', exact: true }).click();
+  await page.getByRole('option', { name: '异相仲裁 · 喜笑与悲泣 · 将杀王棋•绝境', exact: true }).click();
+  await expect(page.getByText('棋局特性 · 残秽+、均衡+、鳞甲+')).toBeVisible();
+  await expect(page.getByText('游戏内时限 · 500 AV')).toBeVisible();
+  const start = page.getByRole('button', { name: '开始战斗', exact: true });
+  const quadrant = page.getByRole('combobox', { name: '裁决象限', exact: true });
+  await expect(page.getByText('请选择裁决象限', { exact: true })).toBeVisible();
+  const next = page.getByRole('button', { name: '配置秘技', exact: true });
+  await expect(next).toBeDisabled();
+  await quadrant.click();
+  await page.getByRole('option', { name: '清扫时间', exact: true }).click();
+  await next.click();
+  await expect(start).toBeEnabled();
+  await start.click();
+  await expect(page.locator('.battle-location')).toHaveAttribute('data-stage', '30512022');
+  await expect(page.locator('.rail').getByText('剩余时限')).toContainText('500.00 / 500 AV');
+  if (!await page.getByLabel('回放 JSON').isVisible()) await page.locator('[data-tab=replay]').click();
+  await page.getByRole('button', { name: '生成回放' }).click();
+  const replay = JSON.parse(await page.getByLabel('回放 JSON').inputValue());
+  expect(replay.battle.configuration.quadrant).toBe(3033096);
+});
+
 test('generic local library, team, replay and history workflow', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/#battle');
   const file = { name: 'synthetic.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(syntheticEnka(1306, 1409, 1306))) };

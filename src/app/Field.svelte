@@ -22,8 +22,9 @@
   const castTargets = $derived(new Set(cast?.target ? [cast.target] : cast?.automatic));
   const recipients = $derived(new Set(cast?.recipients));
   const scoreSides = $derived(totals ? Object.values(totals).filter(Boolean).length : 0);
-  const outcome = $derived(model.snapshot.status === 'victory' || model.snapshot.status === 'defeat' ||
-    model.snapshot.status === 'scenarioCompleted' ? states[model.snapshot.status] : undefined);
+  const outcome = $derived(model.snapshot.gameTimer?.expired ? '战斗失败 · 游戏内时限耗尽' :
+    model.snapshot.status === 'victory' || model.snapshot.status === 'defeat' ||
+      model.snapshot.status === 'scenarioCompleted' ? states[model.snapshot.status] : undefined);
 </script>
 
 {#snippet damageFigures(id: string, hits: readonly PlaybackDamage[])}

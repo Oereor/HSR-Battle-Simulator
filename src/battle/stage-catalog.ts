@@ -1,10 +1,12 @@
 import manifest from './data/stage-manifest.json' with { type: 'json' };
+import arbitrationManifest from './data/arbitration-manifest.json' with { type: 'json' };
 import { diagnostic, type Result, type SupportDiagnostic } from './build-contract.js';
-import type { NodeObjective } from './node-objective.js';
+import type { NodeObjective, NodeTimeLimit } from './node-objective.js';
 import { inputFingerprint } from './replay-identity.js';
 import type { EnemyData } from './scene-types.js';
 import type { MocAhaData } from './profiles/moc-turbulence.js';
 import type { PamEvents } from './profiles/pam-king.js';
+import type { StageTiming } from './timeline.js';
 
 /** Static content and provenance before any occurrence-level scaling. */
 export type EnemyCatalogData = Pick<EnemyData,
@@ -17,11 +19,19 @@ export type EnemyCatalogData = Pick<EnemyData,
 };
 
 export interface StageKey {
-  readonly mode: 'moc' | 'moc-tierce';
+  readonly mode: 'moc' | 'moc-tierce' | 'arbitration';
   readonly season: number;
   readonly floor: number;
   readonly node: number;
   readonly stageId: number;
+}
+
+export interface StageEffectConfig {
+  readonly id: number;
+  readonly name: string;
+  readonly ability: string;
+  readonly params: readonly number[];
+  readonly source: readonly string[];
 }
 
 export interface StageOccurrence {
@@ -42,7 +52,14 @@ interface StageSource extends StageKey {
   readonly capacity: number;
   readonly level: number;
   readonly hardLevelGroup: number;
-  readonly eliteGroup: number;
+  readonly eliteGroup?: number;
+  readonly type?: 'knight' | 'king' | 'hard-king';
+  readonly name?: string;
+  readonly timing?: StageTiming;
+  readonly timeLimit?: NodeTimeLimit;
+  readonly effects?: readonly StageEffectConfig[];
+  readonly quadrantOptions?: readonly StageEffectConfig[];
+  readonly rage?: { readonly firstCycle: number; readonly increment: number };
   readonly fallenSummonEventSpeed?: number;
   readonly pamEvents?: PamEvents;
   readonly activityDefaults?: { readonly invasionLevel: 1 | 2 | 3; readonly supportLevel: 1 | 2 | 3;
@@ -71,10 +88,20 @@ export interface StageProfile extends StageSource {
 
 export type StageSelection = StageKey | number;
 
-const sources = manifest.stages as unknown as readonly StageSource[];
+const sources = [...manifest.stages, ...arbitrationManifest.stages] as unknown as readonly StageSource[];
 const byId = new Map(sources.map(source => [source.stageId, source]));
-const enemyData = new Map((manifest.enemies as unknown as readonly EnemyCatalogData[]).map(entry => [entry.monsterId, entry]));
+const enemyData = new Map(([...manifest.enemies, ...arbitrationManifest.enemies] as unknown as readonly EnemyCatalogData[])
+  .map(entry => [entry.monsterId, entry]));
 const dataVersion = inputFingerprint(manifest);
+const arbitrationVersion = inputFingerprint(arbitrationManifest);
+
+function provenance(selection?: StageSelection) {
+  const source = byId.get(typeof selection === 'number' ? selection : selection?.stageId ?? 0);
+  const data = source?.mode === 'arbitration' ? arbitrationManifest : manifest;
+  return { identity: data === arbitrationManifest ? arbitrationVersion : dataVersion,
+    gameVersion: data.gameVersion, upstreamCommit: data.upstreamCommit, databaseCommit: data.databaseCommit,
+    ...(source?.type === undefined ? {} : { type: source.type }) };
+}
 
 function keyOf(stage: StageKey): StageKey {
   const { mode, season, floor, node, stageId } = stage;
@@ -89,8 +116,8 @@ function lookup(stage: StageSelection): Result<StageProfile> {
     return { ok: false, diagnostics: [diagnostic({ key: 'stage', version: manifest.gameVersion },
       'invalid', 'UNKNOWN_STAGE', 'stage', String(id), '该版本目录中找不到对应关卡')] };
   }
-  const objective: NodeObjective = { kind: 'complete-waves', waves: source.waves.length, timeLimit: { kind: 'none' } };
-  const key = { key: String(source.stageId), version: manifest.gameVersion };
+  const objective: NodeObjective = { kind: 'complete-waves', waves: source.waves.length, timeLimit: source.timeLimit ?? { kind: 'none' } };
+  const key = { key: String(source.stageId), version: provenance(source.stageId).gameVersion };
   const diagnostics: SupportDiagnostic[] = [];
   if (source.stageId === 30126122) diagnostics.push(diagnostic(key, 'partial', 'STAGE_MECHANISM',
     'stage.waves[1]', 5034010, '亚婆离第二阶段入场后的完整机制尚未实现'));
@@ -102,6 +129,7 @@ export const stageCatalog = Object.freeze({
   gameVersion: manifest.gameVersion,
   upstreamCommit: manifest.upstreamCommit,
   databaseCommit: manifest.databaseCommit,
+  provenance,
   keys: (): readonly StageKey[] => sources.map(keyOf),
   enemyData: (monsterId: number): EnemyCatalogData | undefined => {
     const entry = enemyData.get(monsterId);

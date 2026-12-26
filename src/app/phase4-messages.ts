@@ -14,5 +14,5 @@ export const configText = {
   invasion: '入侵等级', support: '支援等级', partialStage: '该节点尚未完整支持，无法正式开战', mode: '正常 seeded 模式',
   build: '配装', rawLevel: '原始等级', promotion: '晋阶', rank: '叠影', none: '无', unknown: '未收录名称',
   replayImport: '导入 Schema 4 Replay', replayLoading: '正在重建及校验回放', replayCancel: '取消导入',
-  modes: { moc: '混沌回忆', 'moc-tierce': '异相仲裁' }, attributes: '角色属性',
+  modes: { moc: '混沌回忆', 'moc-tierce': '混沌回忆 · 第三节点', arbitration: '异相仲裁' }, attributes: '角色属性',
 } as const;

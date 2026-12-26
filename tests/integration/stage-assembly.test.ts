@@ -25,9 +25,9 @@ function session(input: Parameters<typeof assemble>[0]): BattleSession {
 const foes = (battle: BattleSession) => battle.definition.entities.filter(entity => entity.team === 'enemy');
 
 describe('independent stage and party assembly', () => {
-  it('indexes the same four locked nodes by ID and full key and returns detached data', () => {
+  it('indexes the locked nodes by ID and full key and returns detached data', () => {
     const keys = stageCatalog.keys();
-    expect(keys.map(key => key.stageId)).toEqual([30126122, 30127121, 30127122, 30127123]);
+    expect(keys.map(key => key.stageId)).toEqual([30126122, 30127121, 30127122, 30127123, 30512011, 30512021, 30512022]);
     for (const key of keys) {
       expect(stageCatalog.lookup(key)).toEqual(stageCatalog.lookup(key.stageId));
       expect(stageCatalog.lookup({ ...key, node: 9 })).toMatchObject({ ok: false, diagnostics: [{ code: 'UNKNOWN_STAGE' }] });

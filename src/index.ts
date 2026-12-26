@@ -60,6 +60,7 @@ export { PlaybackProjection, projectPlaybackDamage, aggregatePlaybackDamage } fr
 export type { PlaybackNode, PlaybackDamage } from './battle/playback.js';
 export { acceptancePreset, assembleAcceptancePreset } from './battle/acceptance/presets.js';
 export { stageCatalog, type StageCatalog, type StageKey, type StageProfile,
-  type StageSelection, type EnemyCatalogData, type StageOccurrence } from './battle/stage-catalog.js';
-export type { NodeInterruption, NodeObjective, NodeResult } from './battle/node-objective.js';
+  type StageEffectConfig, type StageSelection, type EnemyCatalogData, type StageOccurrence } from './battle/stage-catalog.js';
+export type { StageTiming } from './battle/timeline.js';
+export type { NodeInterruption, NodeObjective, NodeResult, NodeTimeLimit } from './battle/node-objective.js';
 export { bindEnemyWave, enemyRegistry, type EnemyOccurrence, type EnemyRelations } from './battle/enemy-registry.js';

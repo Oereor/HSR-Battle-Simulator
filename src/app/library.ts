@@ -11,6 +11,7 @@ export interface ConfigurationDraft {
   readonly seed: number;
   readonly worldLevel?: number;
   readonly activity?: NonNullable<BattleConfiguration['activity']>;
+  readonly quadrant?: number;
 }
 export interface LibraryState { readonly schema: 1; readonly entries: readonly LibraryEntry[]; readonly draft: ConfigurationDraft }
 export const emptyDraft = (): ConfigurationDraft => ({ party: [], stage: 30127122, opening: { techniques: [], initiation: { kind: 'entry' } }, seed: 1 });
@@ -69,7 +70,11 @@ export function validateLibrary(raw: unknown): LibraryState {
   const activity = draft.activity as { invasionLevel?: unknown; supportLevel?: unknown } | undefined;
   if (activity !== undefined && (!activity || typeof activity !== 'object' || [activity.invasionLevel, activity.supportLevel].some(v =>
     v !== undefined && v !== 1 && v !== 2 && v !== 3))) throw new Error(m.storageInvalid);
+  const quadrant = draft.quadrant;
+  if (quadrant !== undefined && (typeof quadrant !== 'number' || !Number.isSafeInteger(quadrant) || quadrant < 1))
+    throw new Error(m.storageInvalid);
   return { schema: 1, entries, draft: { party, stage: draft.stage, seed: draft.seed, opening: { techniques, initiation },
+    ...(quadrant === undefined ? {} : { quadrant }),
     ...(world === undefined ? {} : { worldLevel: world }), ...(activity ? { activity: {
       ...(activity.invasionLevel === undefined ? {} : { invasionLevel: activity.invasionLevel as 1 | 2 | 3 }),
       ...(activity.supportLevel === undefined ? {} : { supportLevel: activity.supportLevel as 1 | 2 | 3 }),

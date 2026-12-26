@@ -26,6 +26,12 @@
 <aside class="rail" aria-label={t('timeline')}>
   <h2>{t('timeline')}<small>AV</small></h2>
   <div class="cycle" title={String(order.cycleRemainingAV)}>{t('timer')} <b>{formatAV(order.cycleRemainingAV)}</b></div>
+  {#if model.snapshot.gameTimer}
+    <div class="cycle">剩余时限 <b>{formatAV(model.snapshot.gameTimer.remainingAV)} / {model.snapshot.gameTimer.limitAV} AV</b></div>
+    {#if model.snapshot.fieldResources?.['arbitration/rage-layers']}
+      <div class="cycle">轮次最终伤害提高 <b>{model.snapshot.fieldResources['arbitration/rage-layers']} 层</b></div>
+    {/if}
+  {/if}
   <div class="rail-scroll">
     {#if current?.context.actor}
       {@render entry(current.context.actor, actionNames[current.context.actionKind ?? 'system'] + ' · ' +

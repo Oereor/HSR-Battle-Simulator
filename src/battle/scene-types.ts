@@ -67,6 +67,18 @@ export interface ServantData {
 
 export interface EnemyData {
   readonly phases?: readonly { readonly hp: number }[];
+  readonly assistSpeed?: number;
+  readonly support?: {
+    readonly id: number;
+    readonly name: string;
+    readonly hp: number;
+    readonly energy: number;
+    readonly cost: number;
+    readonly maxHpRatio: number;
+    readonly toughness: number;
+    readonly hitSplits: readonly number[];
+    readonly source: readonly string[];
+  };
   readonly initialAgRatio?: number;
   readonly id: string;
   readonly monsterId: number;

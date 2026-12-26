@@ -51,7 +51,9 @@ export class ConfigurationController {
   });
   partyError = $derived(!this.party.length ? m.missing : this.party.some(p => !p.detail.supported) ? m.unsupported :
     this.party.some((p, index, all) => all.some((q, at) => at !== index && q.detail.entry.build.avatarId === p.detail.entry.build.avatarId)) ? m.unsupported :
-    !this.stage.ok || this.stage.diagnostics.some(d => d.affectsResult) ? m.partialStage : '');
+    !this.stage.ok || this.stage.diagnostics.some(d => d.affectsResult) ? m.partialStage :
+    this.stage.value.quadrantOptions?.length &&
+      !this.stage.value.quadrantOptions.some(option => option.id === this.draft.quadrant) ? '请选择裁决象限' : '');
 
   async restore() {
     try { this.library = await loadLibrary() ?? emptyLibrary(); }
@@ -105,6 +107,7 @@ export class ConfigurationController {
   }
   selectStage(stage: number) {
     const draft = { ...this.draft }; delete draft.activity;
+    delete draft.quadrant;
     this.library = { ...this.library, draft: { ...draft, stage } };
     this.persist();
   }

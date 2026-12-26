@@ -22,8 +22,12 @@
   const model = new ConfigurationController();
   const solver = new SolverController();
   const slots = [1, 2, 3, 4];
-  const stages = stageCatalog.keys().map(key => ({ value: String(key.stageId),
-    label: [m.modes[key.mode], '第 ' + key.season + ' 期', '第 ' + key.floor + ' 层', '节点 ' + key.node].join(' · ') }));
+  const stages = stageCatalog.keys().map(key => {
+    const stage = stageCatalog.lookup(key);
+    return { value: String(key.stageId),
+      label: key.mode === 'arbitration' && stage.ok ? '异相仲裁 · 喜笑与悲泣 · ' + stage.value.name :
+        [m.modes[key.mode], '第 ' + key.season + ' 期', '第 ' + key.floor + ' 层', '节点 ' + key.node].join(' · ') };
+  });
   const presets = battleScenarios.map(scene => ({ value: scene.id, label: scene.label }));
   let libraryFile = $state<HTMLInputElement>();
   let replayFile = $state<HTMLInputElement>();
@@ -217,6 +221,17 @@
             {#if model.stage.ok}
               {@const stage = model.stage.value}
               {#if stage.environment.aha}<p class="config-mechanism">关卡机制 · 欢愉使者</p>{/if}
+              {#if stage.objective.kind === 'complete-waves' && stage.objective.timeLimit.kind === 'action-value'}
+                <p class="config-mechanism">游戏内时限 · {stage.objective.timeLimit.max} AV</p>
+              {/if}
+              {#if stage.effects?.length}
+                <p class="config-mechanism">棋局特性 · {stage.effects.map(effect => effect.name).join('、')}</p>
+              {/if}
+              {#if stage.quadrantOptions?.length}
+                <ConfigSelect label="裁决象限" value={String(model.draft.quadrant ?? '')}
+                  items={stage.quadrantOptions.map(option => ({ value: String(option.id), label: option.name }))}
+                  onchange={value => model.update({ quadrant: Number(value) })}/>
+              {/if}
               {#each stage.waves as wave, index (index)}
                 <section class="config-wave">
                   <h3>第 {index + 1} 波</h3>

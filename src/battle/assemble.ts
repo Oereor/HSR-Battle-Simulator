@@ -20,6 +20,7 @@ export interface BattleConfiguration {
   readonly actionBudget?: number;
   /** Engine limit in execution ticks. */
   readonly tickBudget?: number;
+  readonly quadrant?: number;
   readonly activity?: {
     readonly invasionLevel?: 1 | 2 | 3;
     readonly supportLevel?: 1 | 2 | 3;
@@ -38,6 +39,10 @@ export interface BattleSession {
 const defaultOpening: OpeningConfiguration = { techniques: [], initiation: { kind: 'entry' } };
 const activeRules = 'endgame-node-8';
 
+function rulesForStage(type?: StageProfile['type']): string {
+  return type === undefined ? activeRules : 'arbitration-node-2';
+}
+
 export interface BattleIdentity {
   readonly engine: string;
   readonly random: string;
@@ -50,10 +55,12 @@ export interface BattleIdentity {
   readonly playerDatabase: string;
 }
 
-export function currentBattleIdentity(): BattleIdentity {
-  return { engine: activeRules + '/stable-av-1/portable-1', random: 'lcg32-1664525-1013904223-1',
-    player: playerCatalog.identity, stage: stageCatalog.identity, game: stageCatalog.gameVersion,
-    upstream: stageCatalog.upstreamCommit, database: stageCatalog.databaseCommit,
+export function currentBattleIdentity(stage?: StageSelection): BattleIdentity {
+  const source = stageCatalog.provenance(stage);
+  const rules = rulesForStage(source.type);
+  return { engine: rules + '/stable-av-1/portable-1', random: 'lcg32-1664525-1013904223-1',
+    player: playerCatalog.identity, stage: source.identity, game: source.gameVersion,
+    upstream: source.upstreamCommit, database: source.databaseCommit,
     playerUpstream: playerManifest.upstream, playerDatabase: playerManifest.database };
 }
 
@@ -80,8 +87,10 @@ export function assembleBattle(config: BattleConfiguration, researchStop?: Resea
   const selected = stageCatalog.lookup(config.stage);
   if (!selected.ok) return selected;
   const stage = selected.value;
-  const key = { key: String(stage.stageId), version: stageCatalog.gameVersion };
-  const { seed = 1, tickBudget = 100_000, actionBudget, opening = defaultOpening, worldLevel, activity } = config;
+  const identity = currentBattleIdentity(stage.stageId);
+  const version = rulesForStage(stage.type);
+  const key = { key: String(stage.stageId), version: identity.game };
+  const { seed = 1, tickBudget = 100_000, actionBudget, opening = defaultOpening, worldLevel, activity, quadrant } = config;
   if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff ||
       (tickBudget !== undefined && (!Number.isSafeInteger(tickBudget) || tickBudget < 1)) ||
       (actionBudget !== undefined && (!Number.isFinite(actionBudget) || actionBudget < 0))) {
@@ -93,11 +102,17 @@ export function assembleBattle(config: BattleConfiguration, researchStop?: Resea
     return { ok: false, diagnostics: [diagnostic(key, 'invalid', 'STAGE_ACTIVITY', 'activity',
       stage.stageId, '所选节点不支持该活动配置')] };
   }
+  const options = stage.quadrantOptions ?? [];
+  const selectedQuadrant = options.find(option => option.id === quadrant);
+  if (options.length ? !selectedQuadrant : quadrant !== undefined) {
+    return { ok: false, diagnostics: [diagnostic(key, 'invalid', 'STAGE_QUADRANT', 'quadrant',
+      stage.stageId, options.length ? '请选择一个当前关卡允许的裁决象限' : '所选节点不支持裁决象限')] };
+  }
   if (!researchStop && selected.diagnostics.some(item => item.code === 'STAGE_MECHANISM')) {
     return { ok: false, diagnostics: selected.diagnostics };
   }
   try {
-    const composition = composeStage(stage, activity);
+    const composition = composeStage(stage, activity, selectedQuadrant);
     let stopAfterPhase: BattleDefinition['stopAfterPhase'];
     if (researchStop?.kind === 'phase-entry') {
       const occurrence = stage.occurrences.find(member => member.wave === researchStop.wave && member.monsterId === researchStop.monsterId);
@@ -107,15 +122,16 @@ export function assembleBattle(config: BattleConfiguration, researchStop?: Resea
       stopAfterPhase = { wave: researchStop.wave, entity: target.id, phase: researchStop.phase };
     }
     const result = composePlayerScenario(config.party, {
-      ...composition, id: String(stage.stageId), version: activeRules,
+      ...composition, id: String(stage.stageId), version,
       ...(worldLevel === undefined ? {} : { worldLevel }),
       points: 3, pointLimit: 5, enemyCapacity: stage.capacity,
       nodeObjective: stage.objective, ...(actionBudget === undefined ? {} : { nodeActionBudget: actionBudget }),
+      ...(stage.timing ? { stageTiming: stage.timing } : {}),
       ...(stopAfterPhase ? { stopAfterPhase } : {}),
       ...(researchStop?.kind === 'after-wave' ? { stopAfterWave: researchStop.wave } : {}),
       openingConfiguration: opening,
-      inputKey: inputFingerprint({ stage, rulesVersion: activeRules, player: playerCatalog.identity,
-        stageData: stageCatalog.identity, worldLevel, seed, tickBudget, actionBudget, activity, researchStop }),
+      inputKey: inputFingerprint({ stage, rulesVersion: version, player: playerCatalog.identity,
+        stageData: identity.stage, worldLevel, seed, tickBudget, actionBudget, activity, researchStop, quadrant }),
     });
     if (!result.ok) return { ok: false, diagnostics: [...result.diagnostics, ...selected.diagnostics] };
     const definition = result.value;
@@ -129,13 +145,14 @@ export function assembleBattle(config: BattleConfiguration, researchStop?: Resea
       seed, tickBudget, opening: definition.configuration ?? opening,
       ...(worldLevel === undefined ? {} : { worldLevel }),
       ...(actionBudget === undefined ? {} : { actionBudget }),
+      ...(quadrant === undefined ? {} : { quadrant }),
       ...(activity === undefined ? {} : { activity: {
         ...(activity.invasionLevel === undefined ? {} : { invasionLevel: activity.invasionLevel }),
         ...(activity.supportLevel === undefined ? {} : { supportLevel: activity.supportLevel }),
       } }),
     });
     return { ok: true, diagnostics: [...selected.diagnostics, ...result.diagnostics],
-      value: { configuration, identity: currentBattleIdentity(), members: party.map(({ slot, build }) => {
+      value: { configuration, identity, members: party.map(({ slot, build }) => {
         const entity = definition.entities.find(entity => entity.team === 'ally' && !entity.summoner && entity.avatarId === build.avatarId);
         if (!entity) throw new Error('队员实体身份缺失');
         return { memberId: build.key, slot, entityId: entity.id };

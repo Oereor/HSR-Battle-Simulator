@@ -64,7 +64,7 @@ function compare(expected: unknown, actual: unknown, path: string): void {
 
 function assertConfiguration(raw: unknown): asserts raw is BattleConfiguration {
   const config = object(raw, 'configuration');
-  keys(config, ['party', 'stage', 'opening', 'worldLevel', 'seed', 'actionBudget', 'tickBudget', 'activity'], 'configuration');
+  keys(config, ['party', 'stage', 'opening', 'worldLevel', 'seed', 'actionBudget', 'tickBudget', 'activity', 'quadrant'], 'configuration');
   if (!Array.isArray(config.party) || config.party.length < 1 || config.party.length > 4)
     throw new ReplayValidationError('configuration.party', '1–4 members', config.party);
   config.party.forEach((entry, i) => keys(object(entry, `configuration.party[${i}]`), ['slot', 'build'], `configuration.party[${i}]`));
@@ -126,7 +126,7 @@ export function exportPortableReplay(session: BattleSession): PortableReplay {
 
 function prepare(raw: unknown) {
   const pack = checked(raw);
-  compare(currentBattleIdentity(), pack.identity, 'identity');
+  compare(currentBattleIdentity(pack.configuration.stage), pack.identity, 'identity');
   const assembled = assemble(pack.configuration);
   if (!assembled.ok) throw new ReplayValidationError('configuration', 'supported legal configuration', assembled.diagnostics, '无法组装回放');
   const session = assembled.value;

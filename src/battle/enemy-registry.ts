@@ -7,6 +7,8 @@ import { fallenOpening, fallenProfiles } from './profiles/fallen.js';
 import { hearseEncounter } from './profiles/hearse.js';
 import { pamKingWave, type PamEvents } from './profiles/pam-king.js';
 import { inputFingerprint } from './replay-identity.js';
+import { aurumatonProfile, dragonfishProfile, shellProfile, stellaronSamProfile } from './profiles/arbitration-knight.js';
+import { bindArbitrationKing } from './profiles/arbitration-king.js';
 import type { EnemyData } from './scene-types.js';
 import type { EntityDefinition, EntityProfile, Step } from './types.js';
 
@@ -42,7 +44,9 @@ export class EnemyBindingError extends Error {
 const summonIds = new Map<number, readonly number[]>([
   [402301001, [402201001]], [5034010, [503201002]], [4033030, [403205002]], [3024030, [8022012]],
   [5023010, [5023011]], [5023011, [5023012]], [5014020, [5012120]], [4013010, [4012010]], [4014020, [4012060]],
+  [2013010, [2012010]], [503501202, [503202201, 503203201, 503202301, 503203301]],
 ]);
+const kingParts = [503202201, 503203201, 503202301, 503203301];
 
 type Node = Omit<EnemyOccurrence, 'data'> & { readonly data: BoundEnemyData };
 type SimpleFactory = (data: EnemyData, dependent?: EnemyData) => EntityProfile;
@@ -52,13 +56,15 @@ const simpleFactories = new Map<number, SimpleFactory>([
   [5013010, breakEnemyProfile], [4033030, breakEnemyProfile], [403205002, breakEnemyProfile],
   [5023010, elationEnemyProfile], [5023011, elationEnemyProfile], [5023012, elationEnemyProfile],
   [3003050, elationEnemyProfile],
+  [2013010, (data, child) => aurumatonProfile(data, child!)], [2012010, dragonfishProfile],
+  [3013010, shellProfile], [3024020, stellaronSamProfile],
 ]);
 
 export const enemyRegistry = Object.freeze({
   has(id: number) {
     return simpleFactories.has(id) ||
       [402301001, 402302001, 402201001, 3024030, 8022012, 5034010, 503201002, 4014020, 4014012, 4012060,
-        5014020, 5012120].includes(id);
+        5014020, 5012120, 503501202, ...kingParts].includes(id);
   },
 });
 
@@ -152,11 +158,11 @@ export function bindEnemyWave(occurrences: readonly EnemyOccurrence[], context: 
   for (const node of ordered) {
     const { data, slot, relations } = node;
     const monster = data.monsterId;
-    if ([4014012, 4012060, 8022012, 503201002, 5012120].includes(monster)) {
+    if ([4014012, 4012060, 8022012, 503201002, 5012120, ...kingParts].includes(monster)) {
       if (!dependents.has(node.id)) throw new EnemyBindingError('ENEMY_RELATION', node.id, '敌方从属行为缺少来源');
       continue;
     }
-    if ([4014020, 3024030, 5034010, 5014020].includes(monster) && slot === undefined)
+    if ([4014020, 3024030, 5034010, 5014020, 503501202].includes(monster) && slot === undefined)
       throw new EnemyBindingError('ENEMY_ENCOUNTER_SLOT', node.id, '遭遇的主实体缺少初始站位');
 
     if (monster === 4014020) {
@@ -189,7 +195,10 @@ export function bindEnemyWave(occurrences: readonly EnemyOccurrence[], context: 
         } } : {}),
       });
     }
-    if (monster === 3024030) {
+    if (monster === 503501202) {
+      const parts = kingParts.map(id => summon(node, id).data);
+      bindArbitrationKing(data, parts.slice(0, 2), parts.slice(2)).profiles.forEach(register);
+    } else if (monster === 3024030) {
       blackSamProfiles(data, summon(node, 8022012).data).forEach(register);
     } else if (monster === 5034010) {
       const speed = context.fallenSummonEventSpeed;

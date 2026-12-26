@@ -1,9 +1,8 @@
 import { bindEnemyWave, type EnemyOccurrence } from './enemy-registry.js';
-import { createBreakTurbulence } from './profiles/break-turbulence.js';
 import { gluttony, gluttonySupport } from './profiles/gluttony.js';
-import { mocTurbulence, mocTurbulenceProfiles, turbulenceOpening } from './profiles/moc-turbulence.js';
 import type { PlayerScene } from './profiles/player-catalog.js';
-import type { StageProfile } from './stage-catalog.js';
+import { composeStageEffects } from './profiles/stage-effects.js';
+import type { StageEffectConfig, StageProfile } from './stage-catalog.js';
 import type { BattleWave } from './types.js';
 
 interface ActivityLevels {
@@ -14,7 +13,7 @@ interface ActivityLevels {
 type StageBattle = Pick<PlayerScene, 'enemies' | 'enemyProfiles' | 'fieldOpening' | 'nextWaves'
   | 'fieldListeners' | 'elationBaseSpeed' | 'composeField'>;
 
-export function composeStage(stage: StageProfile, activity?: ActivityLevels): StageBattle {
+export function composeStage(stage: StageProfile, activity?: ActivityLevels, quadrant?: StageEffectConfig): StageBattle {
   const waves = stage.waves.map((initial, index) => {
     const members = stage.occurrences.filter(occurrence => occurrence.wave === index + 1);
     for (const position of initial) {
@@ -57,7 +56,6 @@ export function composeStage(stage: StageProfile, activity?: ActivityLevels): St
       modifier: gluttony(boss.id, activity?.invasionLevel ?? activityDefaults.invasionLevel) }] };
   });
   const enemies = waves.flatMap(wave => wave.enemyData);
-  const { eventId, buffId, ability, params, aha } = stage.environment;
   return {
     enemies: first.entities,
     enemyProfiles: waves.flatMap(wave => wave.profiles),
@@ -65,18 +63,6 @@ export function composeStage(stage: StageProfile, activity?: ActivityLevels): St
     nextWaves,
     ...(activitySupport ? { fieldListeners: [activitySupport.listener] } : {}),
     ...(activityDefaults ? { elationBaseSpeed: activityDefaults.elationBaseSpeed } : {}),
-    composeField(host) {
-      if (eventId === 30150) {
-        const field = createBreakTurbulence({ id: buffId, battleEventId: eventId, ability, params }, enemies, host);
-        return { profiles: [field.profile], listeners: field.listeners, opening: field.opening };
-      }
-      if (eventId === 30149) {
-        const [ultimatePunchline, fixedPunchline] = params;
-        if (ultimatePunchline === undefined || fixedPunchline === undefined || !aha) throw new Error('30149 紊流参数缺失');
-        return { profiles: mocTurbulenceProfiles(aha, fixedPunchline, host),
-          listeners: mocTurbulence(ultimatePunchline), opening: turbulenceOpening(aha), providesAhaSpawn: true };
-      }
-      throw new Error('尚未实现该关卡的环境事件 ' + eventId);
-    },
+    composeField: host => composeStageEffects(stage, enemies, host, quadrant),
   };
 }
