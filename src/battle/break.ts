@@ -97,6 +97,9 @@ function breakTerms(view: BattleView, profiles: ReadonlyMap<string, EntityProfil
   const { actor, target, element } = damageContext;
   const defense = view.explain({ entity: target, stat: 'def', view: 'effective' });
   const targetTerms = targetDamageTerms(view, actor, target, element);
+  const outgoing = view.modifiers.flatMap(({ holder, damageDealt }) =>
+    holder === actor && damageDealt && !damageDealt.categories ? [damageDealt] : []);
+  const original = damageTerms(...outgoing.map(term => term.original));
   const adjustments = view.entities.flatMap(({ definition, hp }) => {
     const profile = hp > 0 ? profiles.get(definition.profile) : undefined;
     return profile ? [profile, ...(profile.behaviors ?? [])].flatMap(({ breakDamage }) =>
@@ -116,9 +119,9 @@ function breakTerms(view: BattleView, profiles: ReadonlyMap<string, EntityProfil
     reductions: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.reductions)),
     breakBoosts: damageTerms(...adjustments.map((term) => term.breakBoost)),
   };
-  return { defense, common, adjustments, immediate: {
+  return { defense, common, adjustments, original, immediate: {
     defense: { ...common.defense, ignores: damageTerms(...adjustments.map(term => term.defenseIgnore)) },
-    resistance: { ...common.resistance, penetrations: damageTerms(...adjustments.map(term => term.penetration)) },
+    resistance: { ...common.resistance, penetrations: damageTerms(...outgoing.map(term => term.penetration), ...adjustments.map(term => term.penetration)) },
   } };
 }
 
@@ -147,7 +150,7 @@ export function resolveConversion(state: BattleState, profiles: ReadonlyMap<stri
   const { target, attack } = first;
   const view = state.view();
   const defender = entityAt(state.current(), target);
-  const { defense, common, immediate, adjustments } = breakTerms(view, profiles, defender,
+  const { defense, common, immediate, adjustments, original } = breakTerms(view, profiles, defender,
     { actor, element, target, kind: 'super-break' });
   const read = (stat: 'break_dmg' | 'break_boost' | 'super_break_boost') => view.explain({ entity: actor, stat, view: 'effective' });
   const effect = read('break_dmg');
@@ -159,6 +162,7 @@ export function resolveConversion(state: BattleState, profiles: ReadonlyMap<stri
     conversionMultiplier: conversion.multiplier, breakEffect: effect.value,
     breakBoosts: [...common.breakBoosts, ...damageTerms(boost.value)],
     superBreakBoosts: damageTerms(superBoost.value, ...adjustments.map(term => term.superBreakBoost)),
+    ...(original.length ? { original } : {}),
     toughness: coefficient === 'settlement' ? toughnessState(defender) : first.brokenBefore ? 'broken' : 'unbroken',
   });
   const { facts, credit } = commitDamage(state, id, actor, target, result.damage, deferDefeat, attack);
@@ -191,12 +195,12 @@ export function resolveBreak(
   const breakEffect = liveBurn ? view.stat(actor, 'break_dmg') : origin.breakEffect;
   const damageContext = { actor, target, element, kind: delayed?.kind ?? 'direct',
     ...(modifier && origin.attackerModifiers ? { attackerModifiers: origin.attackerModifiers } : {}) } as const;
-  const { defense, common, immediate, adjustments } = breakTerms(view, profiles, defender, damageContext);
+  const { defense, common, immediate, adjustments, original } = breakTerms(view, profiles, defender, damageContext);
   const base = { ...common, attackerLevel, maxToughness, breakEffect,
     breakBoosts: [...common.breakBoosts, ...damageTerms(origin.breakBoost)] };
-  const request: BreakDamageRequest = delayed ? { ...base, ...delayed } : {
+  const request: BreakDamageRequest = delayed ? { ...base, ...delayed, ...(original.length ? { original } : {}) } : {
     ...base, ...immediate, kind: 'direct', element, layer: origin.layer ?? 'normal',
-    original: damageTerms(...adjustments.flatMap(term => term.original ?? [])),
+    original: [...original, ...damageTerms(...adjustments.flatMap(term => term.original ?? []))],
   };
   const result = calculateBreakDamage(request);
   const { facts, credit } = commitDamage(state, id, actor, target, result.damage, deferDefeat, modifier ? undefined : origin.attack);

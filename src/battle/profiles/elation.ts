@@ -66,6 +66,9 @@ export function instant(members: readonly Performer[], fixed?: number): Step {
     const start: Effect[] = view.modifiers.filter(m => m.blocksAction && m.dispellable !== false &&
       cast(view).some(e => e.definition.id === m.holder))
       .map(m => ({ kind: 'removeModifier', id: m.id, reason: 'dispelled' }));
+    const bonus = view.modifiers.reduce((sum, modifier) =>
+      modifier.holder === neutral ? sum + (modifier.values?.punchlineOnElationStart ?? 0) : sum, 0);
+    if (bonus) start.push({ kind: 'fieldResource', key: punchline, amount: bonus, reason: 'elation-start', source: neutral });
     const marker = 'elation/fixed/' + view.revision;
     if (fixed !== undefined) start.push({ kind: 'modifier', modifier: { id: marker, key: 'elation/fixed', name: '固定笑点',
       source: neutral, holder: neutral, values: { points: fixed } } });
@@ -77,7 +80,7 @@ export function instant(members: readonly Performer[], fixed?: number): Step {
           ...(fixed !== undefined ? [
             { kind: 'removeModifier' as const, id: marker, reason: 'completed' },
             { kind: 'fieldResource' as const, key: punchline, amount: cast(current).length, reason: 'gain', source: neutral },
-          ] : [
+          ] : current.modifiers.some(modifier => modifier.values?.retainPunchline === 1) ? [] : [
             { kind: 'fieldResource' as const, key: punchline, amount: -amount, floor: cast(current).length ? 1 : 0,
               reason: 'settlement', source: neutral },
           ]),

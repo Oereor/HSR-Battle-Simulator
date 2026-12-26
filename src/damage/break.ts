@@ -17,6 +17,7 @@ interface BreakDamageParameters {
   readonly vulnerabilities?: readonly Adjustment[];
   readonly reductions?: readonly Adjustment[];
   readonly breakBoosts?: readonly Adjustment[];
+  readonly original?: readonly Adjustment[];
 }
 
 type BreakDamageSource =
@@ -28,7 +29,7 @@ type BreakDamageSource =
   | { readonly kind: 'entanglement'; readonly element: 'quantum'; readonly stacks: number };
 
 export type BreakDamageRequest = BreakDamageParameters & (
-  | (Extract<BreakDamageSource, { readonly kind: 'direct' }> & Pick<DamageRequest, 'defense' | 'resistance' | 'original'>)
+  | (Extract<BreakDamageSource, { readonly kind: 'direct' }> & Pick<DamageRequest, 'defense' | 'resistance'>)
   | (Exclude<BreakDamageSource, { readonly kind: 'direct' }> & {
     readonly toughness: ToughnessState;
     readonly defense: Omit<DamageRequest['defense'], 'ignores'>;
@@ -64,12 +65,12 @@ function assertStacks(stacks: unknown): void {
 export function assertBreakDamageRequest(input: unknown): asserts input is BreakDamageRequest {
   const path = 'request';
   const common = ['kind', 'element', 'attackerLevel', 'maxToughness', 'breakEffect', 'defense',
-    'resistance', 'vulnerabilities', 'reductions', 'breakBoosts'];
-  const candidate = fields(input, path, [...common, 'original', 'layer', 'toughness', 'targetMaxHp', 'elite', 'stacks']);
+    'resistance', 'vulnerabilities', 'reductions', 'breakBoosts', 'original'];
+  const candidate = fields(input, path, [...common, 'layer', 'toughness', 'targetMaxHp', 'elite', 'stacks']);
   const kind = option(candidate.kind, `${path}.kind`, ['direct', 'dot', 'frozen', 'entanglement']);
   const allowedElements = { direct: elements, dot: dotElements, frozen: ['ice'], entanglement: ['quantum'] } as const;
   const element = option(candidate.element, `${path}.element`, allowedElements[kind]);
-  const allowed = [...common, ...(kind === 'direct' ? ['original', 'layer'] : ['toughness'])];
+  const allowed = [...common, ...(kind === 'direct' ? ['layer'] : ['toughness'])];
   if (kind === 'dot' && element === 'physical') allowed.push('targetMaxHp', 'elite');
   if (kind === 'entanglement' || kind === 'dot' && element === 'wind') allowed.push('stacks');
   const request = fields(candidate, path, allowed);
@@ -130,7 +131,7 @@ export function calculateBreakDamage(request: BreakDamageRequest): BreakDamageRe
   const maxToughnessMultiplier = 0.5 + request.maxToughness / 120;
   const { elementMultiplier, baseDamage } = baseFor(request, levelBase, maxToughnessMultiplier);
   const breakEffectMultiplier = 1 + breakEffect;
-  const original = kind === 'direct' && request.original?.length ? originalMultiplier(request.original) : undefined;
+  const original = request.original?.length ? originalMultiplier(request.original) : undefined;
   const breakBoost = additiveMultiplier(request.breakBoosts, 'result.breakBoost');
   const defense = calculateDefense(request.defense, attackerLevel);
   const resistance = calculateResistance(request.resistance);

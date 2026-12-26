@@ -6,6 +6,7 @@ export type InputControl = 'player' | 'automatic' | 'enemy' | 'observation' | 'u
 export function windowControl(window: InputWindow, actor?: Pick<EntityDefinition, 'team' | 'battleEvent'>): InputControl {
   if (window.origin === 'observation' || window.kind === 'decision') return 'observation';
   if (window.kind === 'postAction') return 'automatic';
+  if (window.origin === 'stageChoice') return 'player';
   if (window.kind === 'enemy' || actor?.team === 'enemy') return 'enemy';
   if (actor?.battleEvent || actor?.team === 'neutral') return 'automatic';
   return actor?.team === 'ally' ? 'player' : 'unknown';

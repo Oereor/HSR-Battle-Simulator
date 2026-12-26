@@ -72,6 +72,7 @@ function factDamageEntry(event: TraceEntry, fact: Fact, target: string, amount: 
     ...(actor === undefined ? {} : { actor }),
     ...(fact.sourceTeam === undefined ? {} : { sourceTeam: fact.sourceTeam }),
     ...(fact.attack === undefined ? {} : { attack: fact.attack }),
+    ...(fact.element === undefined ? {} : { element: fact.element }),
     ...(fact.hp === undefined ? {} : {
       theoreticalDamage: Math.max(0, -fact.hp.requested), hpLoss: Math.max(0, fact.hp.before - fact.hp.after),
     }) };

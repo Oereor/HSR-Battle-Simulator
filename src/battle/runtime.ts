@@ -346,12 +346,19 @@ export class BattleRuntime {
   private readSnapshot(view = this.store.view()): BattleSnapshot {
     const { revision, av, cycle, wave, phase, fieldResources, entities, modifiers, points, pointLimit, enemyCapacity, active, requests } = view;
     const actionOrder = this.actionOrder();
+    const objective = this.definition.nodeObjective;
+    const timeLimit = objective?.kind === 'complete-waves' && objective.timeLimit.kind === 'action-value'
+      ? objective.timeLimit.max : undefined;
     return {
       revision, av, cycle, entities, points, pointLimit, requests, ...(active === undefined ? {} : { active }),
       ...(wave === undefined ? {} : { wave }), ...(phase === undefined ? {} : { phase }),
       ...(fieldResources === undefined ? {} : { fieldResources }),
       ...(enemyCapacity === undefined ? {} : { enemyCapacity }),
       status: this.status, actionOrder,
+      ...(timeLimit === undefined ? {} : { gameTimer: {
+        limitAV: timeLimit, remainingAV: Math.max(0, timeLimit - av),
+        expired: this.nodeEnd === 'game-time-limit',
+      } }),
       queue: actionOrder.natural.flatMap(({ remainingAV, actions }) => actions.map((action) => ({ ...action, remainingAV }))),
       frames: this.frames.map(({ id, label, position, context }) => ({ id, label, position, context })),
       modifiers: modifiers.map((modifier) => {
@@ -873,6 +880,8 @@ export class BattleRuntime {
         this.attackClaims.set(attack, claims);
       }
       this.apply(fact.id, ownBattleData(effects), fact.context);
+      const steps = listener.steps?.(fact, this.store.view());
+      if (steps?.length) this.push('事件结算', steps, fact.context);
     }
     return true;
   }
@@ -939,6 +948,10 @@ export class BattleRuntime {
     const targets = skill.targets?.(this.store.view(), actor);
     if (!targets) {
       accept();
+      return;
+    }
+    if (skill.targetSelection === 'random') {
+      this.random(skill.name, targets, accept);
       return;
     }
     if (request?.stage === 'preparing') this.updateRequestStage(request, 'targeting');
@@ -1220,6 +1233,8 @@ export class BattleRuntime {
         }
         const select = (id: string) => this.push(instruction.label, instruction.select(id, this.store.view()));
         if (instruction.input === 'random') this.random(instruction.label, options, select);
+        else if (instruction.stageChoice) this.open('target', instruction.label, options, select,
+          { origin: 'stageChoice', ultimate: 'unavailable' }, frame.context.actor);
         else this.open('target', instruction.label, options, select, instruction.ultimateWindow === 'interrupt'
           ? { origin: 'chainTarget', ultimate: 'interrupt', resume: instruction }
           : { origin: 'ordinaryTarget', ultimate: 'queue' }, frame.context.actor);
@@ -1944,13 +1959,14 @@ export class BattleRuntime {
       this.checkpointDue = { boundary: 'turnEnd', action: context.action };
       return;
     }
-    const next = state.timeline.next();
     const objective = this.definition.nodeObjective;
     const timeLimit = objective?.kind === 'complete-waves' && objective.timeLimit.kind === 'action-value'
       ? objective.timeLimit.max : undefined;
+    const next = state.timeline.next(timeLimit !== undefined);
     const budget = this.definition.nodeActionBudget;
     const endsAt = Math.min(timeLimit ?? Infinity, budget ?? Infinity);
-    if (Number.isFinite(endsAt) && state.timeline.isAfterAV(next.at, endsAt)) {
+    const countdownDue = next.cycle && endsAt === timeLimit && state.timeline.isAtOrAfterAV(next.at, endsAt);
+    if (countdownDue || Number.isFinite(endsAt) && state.timeline.isAfterAV(next.at, endsAt)) {
       const reason = endsAt === timeLimit ? 'game-time-limit' : 'action-budget';
       this.commit(reason, (draft) => draft.timeline.moveToAV(endsAt));
       this.nodeEnd = reason;

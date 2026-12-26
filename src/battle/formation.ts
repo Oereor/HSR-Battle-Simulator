@@ -8,7 +8,7 @@ export function formationPosition(definition: EntityDefinition): number {
 }
 
 export function isFormationTarget(entity: EntityState): boolean {
-  return isLiving(entity) && entity.definition.selectable !== false;
+  return isLiving(entity) && entity.definition.selectable !== false && !entity.unselectable;
 }
 
 export function isFormationOccupant(entity: EntityState): boolean {

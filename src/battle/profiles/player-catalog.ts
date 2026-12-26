@@ -111,6 +111,7 @@ export interface PlayerField {
   readonly profiles: readonly EntityProfile[];
   readonly opening: readonly Step[];
   readonly listeners: readonly Listener[];
+  readonly entry?: SceneComposition['fieldEntry'];
   readonly providesAhaSpawn?: boolean;
 }
 
@@ -147,6 +148,7 @@ export function composePlayerScenario(party: PartyConfiguration, scene: PlayerSc
     ...(field ? {
       enemyProfiles: [...stage.enemyProfiles, ...field.profiles],
       fieldListeners: [...(stage.fieldListeners ?? []), ...field.listeners],
+      ...(field.entry ? { fieldEntry: [...(stage.fieldEntry ?? []), ...field.entry] } : {}),
       fieldOpening: field.providesAhaSpawn
         ? [...field.opening, ...entrance.slice(1), ...(stage.fieldOpening ?? [])]
         : [...entrance, ...field.opening, ...(stage.fieldOpening ?? [])],

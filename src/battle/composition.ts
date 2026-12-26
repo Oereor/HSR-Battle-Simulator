@@ -75,6 +75,7 @@ export interface SceneComposition extends Omit<BattleDefinition, 'entities' | 'p
   readonly enemyProfiles: readonly EntityProfile[];
   readonly opening?: readonly OpeningChoice[];
   readonly fieldOpening?: readonly Step[];
+  readonly fieldEntry?: readonly (OpeningPart & { readonly label: string })[];
 }
 
 function normalizedBuild(input: PlayerData): PlayerData {
@@ -185,7 +186,7 @@ export function composeBuild(registry: ProfileRegistry, input: PartyMember, worl
 }
 
 export function composeScenario(registry: ProfileRegistry, scene: SceneComposition): BattleDefinition {
-  const { party, enemies, enemyProfiles, opening, fieldOpening, ...rules } = scene;
+  const { party, enemies, enemyProfiles, opening, fieldOpening, fieldEntry, ...rules } = scene;
   if (party.length < 1 || party.length > 4) throw new Error('初始队伍须有 1 至 4 名角色');
   const duplicates = [
     party.map(member => member.slot), party.map(member => member.build.id), party.map(member => member.build.avatarId),
@@ -207,7 +208,7 @@ export function composeScenario(registry: ProfileRegistry, scene: SceneCompositi
     return declared.filter(part => part.steps.length).map(part => ({ ...part, label: `${choice.actor}／${choice.kind}` }));
   });
   // Only compare callbacks with configured priorities. Preserve opaque operations in their original slots.
-  const callbacks = parts.filter(part => part.phase === 'enter');
+  const callbacks = [...(fieldEntry ?? []), ...parts.filter(part => part.phase === 'enter')];
   const ranked = callbacks.filter(part => part.priority !== undefined).sort((a, b) => a.priority! - b.priority!);
   let rank = 0;
   const steps = [

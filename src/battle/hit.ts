@@ -22,12 +22,18 @@ export function criticalChance(state: BattleState, actor: string, hit: Hit, adju
 
 export function damageAdjustments(view: BattleView, profiles: ReadonlyMap<string, EntityProfile>,
   attack: Attack, hit: Hit, target: string): DamageAdjustment[] {
-  return view.entities.flatMap(entity => {
+  const modifiers = view.modifiers.flatMap(({ holder, damageDealt }): DamageAdjustment[] => {
+    if (holder !== attack.actor || !damageDealt ||
+      damageDealt.categories && !damageDealt.categories.some(category => hasDamageCategory(attack, category))) return [];
+    const { original, penetration } = damageDealt;
+    return [{ ...(original === undefined ? {} : { original: [original] }), ...(penetration === undefined ? {} : { penetration }) }];
+  });
+  return [...modifiers, ...view.entities.flatMap(entity => {
     const profile = entity.hp > 0 ? profiles.get(entity.definition.profile) : undefined;
     if (!profile) return [];
     return [profile, ...(profile.behaviors ?? [])].flatMap(behavior =>
       behavior.hit ? [behavior.hit({ attack, hit, target }, view, entity.definition.id)] : []);
-  });
+  })];
 }
 
 function readOptional(state: BattleState, id: string, key: StatKey): number {
@@ -103,7 +109,8 @@ export function resolveHit(
     boosts: hit.elation ? [] :
       damageTerms(read(attack.actor, 'all_dmg'), read(attack.actor, elementBoost), hit.boosts,
         ...adjustment.map((entry) => entry.boosts)),
-    effectiveWeaken: 0,
+    effectiveWeaken: bounded(view.modifiers.reduce((ratio, modifier) =>
+      modifier.holder === attack.actor ? ratio + (modifier.values?.effectiveWeaken ?? 0) : ratio, 0), 0, 1),
     attackerLevel: attacker.definition.level,
     defense: { ...getDefense(defense), ignores: damageTerms(hit.defenseIgnore, ...adjustment.map((entry) => entry.defenseIgnore)) },
     resistance: { base: defender.definition.resistances?.[attack.element] ?? 0,
@@ -124,10 +131,13 @@ export function resolveHit(
       defense: request.defense, resistance: request.resistance, toughness: request.toughness,
       vulnerabilities: request.vulnerabilities ?? [], reductions: request.reductions ?? [], critical: request.critical,
     }),
-  } : { kind: 'regular' as const, ...(attack.trueDamage ? { trueDamage: true } : {}), result: calculateDamage(attack.trueDamage ? {
-    kind: 'additional', base: request.base, critical: { mode: 'disabled' }, effectiveWeaken: 0,
-    attackerLevel: attacker.definition.level, defense: { base: 0 }, resistance: { base: 0 }, toughness: 'none',
-  } : request) };
+  } : { kind: 'regular' as const, ...(attack.trueDamage ? { trueDamage: true } : {}), result: calculateDamage(
+    attack.trueDamage || hit.baseDamageOnly ? {
+      kind: attack.trueDamage ? 'additional' : request.kind,
+      base: request.base, critical: { mode: 'disabled' }, effectiveWeaken: 0, attackerLevel: attacker.definition.level,
+      defense: { base: 0 }, resistance: { base: 0 }, toughness: 'none',
+      ...(!attack.trueDamage && request.original ? { original: request.original } : {}),
+    } : request) };
   const { result } = calculation;
   let remainingDamage = result.damage;
   const bufferCosts: Effect[] = [];
@@ -139,9 +149,11 @@ export function resolveHit(
     bufferCosts.push(damageBuffer.spend(absorbed));
   }
   const absorbedDamage = result.damage - remainingDamage;
+  const elationRecovery = !!hit.elation || hasDamageCategory(attack, 'basic') &&
+    view.modifiers.some(modifier => modifier.holder === attack.actor && modifier.values?.basicAsElationForGluttony === 1);
   const credit = {
     ...(absorbedDamage > 0 ? { creditedDamage: remainingDamage } : {}),
-    ...damageCredit(view.modifiers, defender, remainingDamage, !!hit.elation),
+    ...damageCredit(view.modifiers, defender, remainingDamage, elationRecovery),
   };
   const facts = state.commit(damageId, (draft, publish) => {
     const event: FactInput = {
@@ -151,7 +163,7 @@ export function resolveHit(
     publish(event);
     for (const cost of bufferCosts) applyEffect(draft, cost, damageId, publish);
     applyAttackDamage(draft, target, remainingDamage, attack.actor, publish, settlement === 'deferred',
-      attack.damageKind === 'additional' || attack.damageKind === 'dot' ? undefined : view, attackId, !!hit.elation, transfer);
+      attack.damageKind === 'additional' || attack.damageKind === 'dot' ? undefined : view, attackId, elationRecovery, transfer, hit.nonlethal);
     const entity = entityAt(draft, target);
     if (entity.hp <= 0 && attack.deferDefeat !== 'chain') return;
     applyToughness(draft, publish, toughness, attack.actor, target, damageId);

@@ -141,11 +141,11 @@ export function removeModifier(state: State, id: string, reason: string, publish
 export function changeHp(state: State, id: string, amount: number, source: string, publish: Publish,
   kind: HpChange['kind'] = 'damage', requested = amount, consumeShield = kind === 'damage' || kind === 'fixedDamage',
   deferDefeat = false, excludeFromTotal = false, includeOverkill = false, attack?: string, elation = false,
-  transfer?: Modifier['lethalDamageTransfer']): number {
+  transfer?: Modifier['lethalDamageTransfer'], nonlethal = false): number {
   const entity = entityAt(state, id);
   if (!isLiving(entity)) return 0;
   let absorbed = 0;
-  let floor = 0;
+  let floor = nonlethal ? 1 : 0;
   if (amount < 0 && (kind === 'damage' || consumeShield)) {
     for (const modifier of state.modifiers.values()) {
       if (modifier.holder !== id) continue;
@@ -175,7 +175,9 @@ export function changeHp(state: State, id: string, amount: number, source: strin
   if (hp < entity.hp && (kind === 'damage' || kind === 'fixedDamage')) {
     const attacker = state.entities.get(source)?.definition;
     for (const m of state.modifiers.values()) {
-      if (m.holder === container && m.repeatRecovery && nextPhaseHp(entityAt(state, container)) === undefined) rescue = m;
+      if (m.holder !== container || !m.repeatRecovery) continue;
+      const bar = entityAt(state, container);
+      if (m.repeatRecovery.phase === undefined ? nextPhaseHp(bar) === undefined : m.repeatRecovery.phase === bar.phase) rescue = m;
     }
     const conversion = rescue?.repeatRecovery;
     if (rescue && conversion?.originalMaxHp !== undefined) {
@@ -248,6 +250,7 @@ export function finishRecovery(state: State, attack: string, publish: Publish): 
     const entity = entityAt(state, m.holder);
     const { threshold, normal, elation, single, multiple, interrupt, originalMaxHp } = m.repeatRecovery;
     const updated = { ...m, repeatRecovery: { threshold, normal, elation, single, multiple, interrupt,
+      ...(m.repeatRecovery.phase === undefined ? {} : { phase: m.repeatRecovery.phase }),
       originalMaxHp: originalMaxHp ?? entity.maxHp } };
     state.modifiers.set(m.id, updated);
     let bar = entity;
@@ -281,9 +284,9 @@ export function finishRecovery(state: State, attack: string, publish: Publish): 
 
 export function applyAttackDamage(state: State, target: string, damage: number, source: string, publish: Publish,
   deferDefeat: boolean, attackView?: BattleView, attack?: string, elation = false,
-  transfer?: Modifier['lethalDamageTransfer']): void {
+  transfer?: Modifier['lethalDamageTransfer'], nonlethal = false): void {
   const wasAlive = entityAt(state, target).hp > 0;
-  changeHp(state, target, -damage, source, publish, 'damage', -damage, true, true, false, false, attack, elation, transfer);
+  changeHp(state, target, -damage, source, publish, 'damage', -damage, true, true, false, false, attack, elation, transfer, nonlethal);
   if (!wasAlive || entityAt(state, target).hp > 0) return;
   if (attackView) {
     for (const m of attackView.modifiers) {
@@ -298,7 +301,10 @@ function healingAmount(state: State, source: string, target: string, amount: num
   const frame = panel(state);
   const rate = (entity: string, stat: 'heal_rate' | 'heal_taken') => entityAt(state, entity).definition.stats[stat]
     ? frame.read({ entity, stat, view: 'effective' }) : 0;
-  return amount * (1 + (rate(source, 'heal_rate') + bonus) + rate(target, 'heal_taken'));
+  const owner = entityAt(state, source).definition.summoner ?? source;
+  const reduction = owner === target ? 0 : [...state.modifiers.values()].reduce((ratio, modifier) =>
+    modifier.holder === target ? ratio + (modifier.externalHealingReduction ?? 0) : ratio, 0);
+  return amount * Math.max(0, 1 + (rate(source, 'heal_rate') + bonus) + rate(target, 'heal_taken') - reduction);
 }
 
 export function settleDefeat(state: State, id: string, source: string, publish: Publish, summonerDied = false): void {
@@ -376,7 +382,8 @@ export function enterPhase(state: State, id: string, publish: Publish): number {
   const hp = nextPhaseHp(entity);
   if (entity.lifecycle !== 'limbo' || entity.definition.hpOwner || hp === undefined) throw new Error(`Unavailable phase for ${id}`);
   for (const modifier of state.modifiers.values()) {
-    if (modifier.holder === id && modifier.dispellable !== false && (modifier.breakEffect || modifier.blocksAction || modifier.values?.debuff === 1)) {
+    if (modifier.holder === id && (modifier.repeatRecovery?.phase !== undefined && modifier.repeatRecovery.phase === entity.phase ||
+      modifier.dispellable !== false && (modifier.breakEffect || modifier.blocksAction || modifier.values?.debuff === 1))) {
       removeModifier(state, modifier.id, 'phaseTransition', publish);
     }
   }
@@ -472,7 +479,8 @@ export class BattleState {
     this.state = {
       ...(enemyCapacity === undefined ? {} : { enemyCapacity }),
       entities: new Map(), modifiers: new Map(), retired: new Set(), requests: [], fieldResources: new Map(), id: 0,
-      timeline: new Timeline(), timelineSeeds: new Map(), cycle: 0, wave: 1, points: definition.points, pointLimit: definition.pointLimit,
+      timeline: new Timeline(definition.stageTiming), timelineSeeds: new Map(), cycle: 0, wave: 1,
+      points: definition.points, pointLimit: definition.pointLimit,
     };
     for (const entity of definition.entities) createEntity(this.state, entity, entity.initialAgRatio ?? 1);
     validateEnemyCapacity(this.state);
@@ -488,13 +496,16 @@ export class BattleState {
     const state = this.state;
     const frame = this.frame;
     const phase = [...state.entities.values()].find(entity => entity.phase !== undefined && !entity.departed)?.phase;
+    const obscured = new Set([...state.modifiers.values()].filter(modifier => modifier.unselectable).map(modifier => modifier.holder));
     return {
       ...(state.enemyCapacity === undefined ? {} : { enemyCapacity: state.enemyCapacity }),
       revision: this.version, av: state.timeline.av, cycle: state.cycle, wave: state.wave,
       ...(phase === undefined ? {} : { phase }), points: state.points, pointLimit: state.pointLimit,
       ...(state.fieldResources.size === 0 ? {} : { fieldResources: Object.fromEntries(state.fieldResources) }),
       ...(state.active === undefined ? {} : { active: state.active }),
-      entities: [...state.entities.values()], modifiers: [...state.modifiers.values()],
+      entities: [...state.entities.values()].map(entity =>
+        obscured.has(entity.definition.id) ? { ...entity, unselectable: true } : entity),
+      modifiers: [...state.modifiers.values()],
       requests: state.requests.filter(activeRequest)
         .map(({ id, kind, actor, label, cause, sequence, stage, phase, priority, context, request }) =>
           ({ id, kind, actor, label, cause, sequence, stage, phase, priority, ...(request.skill ? { skill: request.skill } : {}), ...(context ? { context } : {}) })),
@@ -696,10 +707,14 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
         const holder = entityAt(state, effect.target).definition.hpOwner ?? effect.target;
         if ([...state.modifiers.values()].some(m => m.holder === holder && m.repeatRecovery)) return;
         publish({ kind: 'fixedDamage', actor: effect.source, target: effect.target, amount: effect.amount,
-          hp: { kind: 'fixedDamage', before: 0, after: 0, requested: -effect.amount } });
+          hp: { kind: 'fixedDamage', before: 0, after: 0, requested: -effect.amount },
+          ...(effect.element === undefined ? {} : { element: effect.element }) });
         return;
       }
-      changeHp(state, effect.target, -effect.amount, effect.source, publish, 'fixedDamage', -effect.amount, true, deferDamage,
+      const { element } = effect;
+      const emit: Publish = element === undefined ? publish : event => publish(event.kind === 'fixedDamage'
+        ? { ...event, element } : event);
+      changeHp(state, effect.target, -effect.amount, effect.source, emit, 'fixedDamage', -effect.amount, true, deferDamage,
         effect.excludeFromTotal, effect.includeOverkill);
       return;
     case 'adjustHp': {
@@ -737,6 +752,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       }
       const recovery = modifier.repeatRecovery;
       if (recovery && (recipient.definition.hpOwner || recovery.pendingAttack !== undefined || recovery.originalMaxHp !== undefined ||
+          recovery.phase !== undefined && (!Number.isSafeInteger(recovery.phase) || recovery.phase < 1) ||
           ![recovery.single, recovery.multiple].every(n => Number.isFinite(n) && n > 0) ||
           ![recovery.threshold, recovery.normal, recovery.elation].every(n => Number.isFinite(n) && n >= 0) ||
           recovery.threshold > 1 || [...state.modifiers.values()].some(m =>

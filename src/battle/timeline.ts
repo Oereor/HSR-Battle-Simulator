@@ -20,8 +20,16 @@ function decimal(value: number): Fraction {
 }
 
 const zero = fraction(0n);
-const firstCycle = fraction(150n);
-const subsequentCycle = fraction(100n);
+export interface StageTiming {
+  readonly firstCycleAV: number;
+  readonly subsequentCycleAV: number;
+  readonly resetCycleOnWave: boolean;
+  readonly resetActionsOnWave: boolean;
+}
+
+export const defaultStageTiming: StageTiming = Object.freeze({
+  firstCycleAV: 150, subsequentCycleAV: 100, resetCycleOnWave: true, resetActionsOnWave: true,
+});
 export const FULL_AG = 10_000;
 const full = fraction(BigInt(FULL_AG));
 const add = (a: Fraction, b: Fraction) => fraction(a.n * b.d + b.n * a.d, a.d * b.d);
@@ -57,13 +65,23 @@ interface Slot {
 /** Mutable only inside a BattleState transaction. Public projections contain plain data. */
 export class Timeline {
   private clock = zero;
-  private cycleAt = firstCycle;
+  private cycleAt: Fraction;
+  private readonly firstCycle: Fraction;
+  private readonly subsequentCycle: Fraction;
   private serial = 0;
   private slots = new Map<string, Slot>();
   private relations: readonly ActionOrderRelation[] = [];
 
+  constructor(private readonly timing: StageTiming = defaultStageTiming) {
+    if (![timing.firstCycleAV, timing.subsequentCycleAV].every(av => Number.isFinite(av) && av > 0))
+      throw new Error('Invalid stage cycle length');
+    this.firstCycle = decimal(timing.firstCycleAV);
+    this.subsequentCycle = decimal(timing.subsequentCycleAV);
+    this.cycleAt = this.firstCycle;
+  }
+
   clone(): Timeline {
-    const draft = new Timeline();
+    const draft = new Timeline(this.timing);
     draft.clock = this.clock;
     draft.cycleAt = this.cycleAt;
     draft.serial = this.serial;
@@ -77,6 +95,8 @@ export class Timeline {
   get cycleRemainingAV(): number { return asNumber(subtract(this.cycleAt, this.clock)); }
 
   isAfterAV(at: Fraction, av: number): boolean { return compare(at, decimal(av)) > 0; }
+
+  isAtOrAfterAV(at: Fraction, av: number): boolean { return compare(at, decimal(av)) >= 0; }
 
   moveToAV(av: number): void { this.move(decimal(av)); }
 
@@ -168,7 +188,8 @@ export class Timeline {
   }
 
   resetForWave(entities: ReadonlySet<string>): void {
-    this.cycleAt = add(this.clock, firstCycle);
+    if (this.timing.resetCycleOnWave) this.cycleAt = add(this.clock, this.firstCycle);
+    if (!this.timing.resetActionsOnWave) return;
     const reset = new Set<string>();
     for (const [entity, slot] of this.slots) {
       if (!entities.has(entity)) continue;
@@ -235,8 +256,9 @@ export class Timeline {
     });
   }
 
-  next() {
+  next(allowUncontestedCycle = false) {
     const slot = [...this.slots.values()].find(({ eligible }) => eligible);
+    if (!slot && allowUncontestedCycle) return { at: this.cycleAt, candidates: [], cycle: true };
     if (!slot) throw new Error('没有可调度的自然行动');
     if (compare(this.cycleAt, slot.due) < 0) return { at: this.cycleAt, candidates: [], cycle: true };
     return { at: slot.due, candidates: [slot], cycle: false };
@@ -244,7 +266,7 @@ export class Timeline {
 
   startCycle(): void {
     this.move(this.cycleAt);
-    this.cycleAt = add(this.cycleAt, subsequentCycle);
+    this.cycleAt = add(this.cycleAt, this.subsequentCycle);
   }
 
   move(at: Fraction): void {

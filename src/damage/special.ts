@@ -35,6 +35,7 @@ export interface SuperBreakDamageRequest extends Common {
   readonly breakEffect: number;
   readonly breakBoosts?: readonly Adjustment[];
   readonly superBreakBoosts?: readonly Adjustment[];
+  readonly original?: readonly Adjustment[];
 }
 
 export interface ElationDamageRequest extends Common {
@@ -73,11 +74,11 @@ function targetZones(request: Common, sourceDamage: number) {
 
 export function assertSuperBreakDamageRequest(input: unknown): asserts input is SuperBreakDamageRequest {
   const data = validate(input, 'super-break', ['eligibleToughnessReduction', 'conversionMultiplier', 'breakEffect',
-    'breakBoosts', 'superBreakBoosts']);
+    'breakBoosts', 'superBreakBoosts', 'original']);
   for (const key of ['eligibleToughnessReduction', 'conversionMultiplier']) number(data[key], 'request.' + key, 'nonnegative');
   number(data.breakEffect, 'request.breakEffect');
   if (data.breakEffect < -1) throw new DamageError('request.breakEffect', 'expected at least -1');
-  for (const key of ['breakBoosts', 'superBreakBoosts']) adjustments(data, key, 'request');
+  for (const key of ['breakBoosts', 'superBreakBoosts', 'original']) adjustments(data, key, 'request');
 }
 
 export function calculateSuperBreakDamage(request: SuperBreakDamageRequest) {
@@ -89,9 +90,10 @@ export function calculateSuperBreakDamage(request: SuperBreakDamageRequest) {
   const breakEffectMultiplier = 1 + breakEffect;
   const breakBoost = additiveMultiplier(request.breakBoosts, 'result.breakBoost');
   const superBreakBoost = additiveMultiplier(request.superBreakBoosts, 'result.superBreakBoost');
+  const original = request.original?.length ? originalMultiplier(request.original) : undefined;
   return { kind, element, levelBase, eligibleToughnessReduction, conversionMultiplier, baseDamage, breakEffect,
-    breakEffectMultiplier, breakBoost, superBreakBoost,
-    ...targetZones(request, baseDamage * breakEffectMultiplier * breakBoost.multiplier * superBreakBoost.multiplier) };
+    breakEffectMultiplier, breakBoost, superBreakBoost, ...(original ? { original } : {}),
+    ...targetZones(request, baseDamage * breakEffectMultiplier * breakBoost.multiplier * superBreakBoost.multiplier * (original?.multiplier ?? 1)) };
 }
 
 export function assertElationDamageRequest(input: unknown): asserts input is ElationDamageRequest {

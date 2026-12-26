@@ -71,6 +71,7 @@ export type EntityLifecycle = 'alive' | 'depleted' | 'limbo' | 'dead' | 'departe
 export type AliveMask = 'alive' | 'aliveOrLimbo';
 
 export interface EntityState {
+  readonly unselectable?: boolean;
   readonly paymentSequence?: number;
   readonly weaknessBroken?: boolean;
   readonly extraToughness?: import('./toughness.js').ExtraToughness;
@@ -133,16 +134,25 @@ export interface Modifier {
     readonly multiplier: number;
   };
   readonly hpRecoveryBlockedRatio?: number;
+  /** Additive penalty to healing received from another owner. */
+  readonly externalHealingReduction?: number;
   /** Block recovery from allied damage, retaining at most carryLimit across phases. */
   readonly damageSuppression?: { readonly fraction: number; readonly carryLimit: number };
   /** Last-phase rescue at the attack boundary. Once active, convert damage into additional HP loss. */
   readonly repeatRecovery?: {
     readonly threshold: number; readonly normal: number; readonly elation: number;
     readonly single: number; readonly multiple: number; readonly interrupt: boolean;
+    readonly phase?: number;
     readonly originalMaxHp?: number; readonly pendingAttack?: string;
   };
   readonly hpShield?: number;
+  readonly unselectable?: boolean;
   readonly damageTaken?: TargetDamageAdjustment;
+  readonly damageDealt?: {
+    readonly categories?: readonly SkillCategory[];
+    readonly penetration?: number;
+    readonly original?: number;
+  };
   readonly values?: Readonly<Record<string, number>>;
   readonly resolved?: readonly ResolvedContribution[];
   readonly live?: readonly LiveContribution[];
@@ -237,6 +247,7 @@ export interface Fact {
   readonly holderModifiers?: readonly ModifierReference[];
   readonly breakLayer?: 'normal' | 'extra';
   readonly damageId?: string;
+  readonly element?: Element;
   readonly amount?: number;
   readonly nominalAmount?: number;
   readonly hp?: HpChange;
@@ -265,6 +276,8 @@ export interface Listener {
   readonly ownerMask?: AliveMask;
   readonly priority?: number;
   readonly run: (event: Fact, view: BattleView) => readonly Effect[];
+  /** Resolve an immediate reaction within the current execution boundary after the fact is dispatched. */
+  readonly steps?: (event: Fact, view: BattleView) => readonly Step[];
 }
 
 export interface ActionOrderRelation { readonly before: string; readonly after: string }
@@ -317,7 +330,7 @@ export type Effect =
   | { readonly kind: 'syncHp'; readonly source: string; readonly target: string }
   | { readonly kind: 'loseHp'; readonly source: string; readonly target: string; readonly amount: number;
     readonly floor?: number; readonly consumeShield?: boolean }
-  | { readonly kind: 'fixedDamage'; readonly includeOverkill?: boolean; readonly excludeFromTotal?: boolean; readonly source: string; readonly target: string; readonly amount: number }
+  | { readonly kind: 'fixedDamage'; readonly includeOverkill?: boolean; readonly excludeFromTotal?: boolean; readonly source: string; readonly target: string; readonly amount: number; readonly element?: Element }
   | { readonly kind: 'modifier'; readonly modifier: Modifier; readonly targetMask?: AliveMask }
   | { readonly kind: 'removeModifier'; readonly id: string; readonly reason: string }
   | TimelineAdjustment
@@ -339,6 +352,8 @@ export interface Hit {
   readonly scaling?: { readonly stat: StatKey; readonly ratio: number; readonly entity?: string };
   readonly original?: readonly number[];
   readonly flat?: number;
+  /** Preserve the base and explicit original multipliers for native base-damage attacks. */
+  readonly baseDamageOnly?: boolean;
   readonly toughness?: number;
   readonly fixedToughness?: boolean;
   readonly ignoreWeakness?: number;
@@ -349,6 +364,7 @@ export interface Hit {
   readonly penetration?: number;
   readonly critDamage?: number;
   readonly energyOnHit?: number;
+  readonly nonlethal?: boolean;
   readonly after?: (view: BattleView, target: string) => readonly Step[];
 }
 
@@ -428,6 +444,7 @@ export type Step = Effect | CompoundAction
       readonly success: (view: BattleView) => readonly Step[]; readonly failure?: (view: BattleView) => readonly Step[] }
   | { readonly kind: 'choose'; readonly label: string; readonly input: 'player' | 'random';
       readonly ultimateWindow?: 'interrupt';
+      readonly stageChoice?: true;
       readonly options: (view: BattleView) => readonly Option[]; readonly select: (id: string, view: BattleView) => readonly Step[];
       readonly onEmpty?: (view: BattleView) => readonly Step[] };
 
@@ -435,6 +452,7 @@ export type GameplaySkillType = SkillCategory | 'servant';
 
 export interface Skill {
   readonly insertOnly?: boolean;
+  readonly targetSelection?: 'random';
   readonly gameplayType?: GameplaySkillType;
   readonly id: string;
   readonly name: string;
@@ -629,6 +647,7 @@ export interface BattleDefinition {
   readonly enemyCapacity?: number;
   readonly nextWaves?: readonly BattleWave[];
   readonly nodeObjective?: import('./node-objective.js').NodeObjective;
+  readonly stageTiming?: import('./timeline.js').StageTiming;
   /** Retain the old post-attack modifier update for versioned playback. */
   readonly legacyInactiveEntanglementRefresh?: boolean;
   /** Outcome reporting for a versioned Replay adapter with fixed execution semantics. */
@@ -681,7 +700,7 @@ export interface InputWindow {
   readonly options: readonly Option[];
   readonly aiOptions?: readonly string[];
   readonly actor?: string;
-  readonly origin: 'naturalSkill' | 'insertSkill' | 'ordinaryTarget' | 'chainTarget' | 'ultimateTarget' | 'observation' | 'postAction';
+  readonly origin: 'naturalSkill' | 'insertSkill' | 'ordinaryTarget' | 'chainTarget' | 'ultimateTarget' | 'observation' | 'postAction' | 'stageChoice';
   readonly ultimate: 'interrupt' | 'queue' | 'unavailable';
   readonly context: ExecutionContext;
   readonly ultimates?: readonly UltimateOption[];
@@ -782,6 +801,7 @@ export type BattleStatus = 'running' | 'waiting' | 'waveCleared' | 'victory' | '
 
 export interface BattleSnapshot extends Omit<BattleView, 'stat' | 'explain' | 'modifiers'> {
   readonly status: BattleStatus;
+  readonly gameTimer?: { readonly limitAV: number; readonly remainingAV: number; readonly expired: boolean };
   readonly window?: InputWindow;
   readonly queue: readonly { readonly id: string; readonly entity: string; readonly remainingAV: number;
     readonly effectiveSpeed: number; readonly eligible: boolean }[];
