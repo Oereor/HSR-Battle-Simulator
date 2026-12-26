@@ -22,25 +22,29 @@ for (const file of playerOutputs) {
   assert.equal(sha256(await read(file)), player.outputs[file], file + ' differs from the player manifest');
 }
 
-const stageBytes = await read(data + 'stage-manifest.json');
-const stageDigest = (await read('scripts/data/stage-manifest.sha256')).toString('utf8').trim();
-assert.equal(sha256(stageBytes), stageDigest, 'Stage manifest differs from its generated checksum');
-const stageData = JSON.parse(stageBytes);
-assert.deepEqual([stageData.schema, stageData.gameVersion, stageData.upstreamCommit, stageData.databaseCommit, stageData.mocSha256],
-  [1, pin.gameVersion, pin.upstreamCommit, pin.databaseCommit, pin.mocSha256], 'Stage provenance does not match the lock');
-for (const [file, digest] of Object.entries(stageData.sources)) {
-  if (Object.hasOwn(player.sources, file)) assert.equal(digest, player.sources[file], 'Upstream source mismatch for ' + file);
-}
-
 function byKey(rows, key, label) {
   const indexed = new Map(rows.map(row => [row[key], row]));
   assert.equal(indexed.size, rows.length, 'Duplicate ' + label);
   return indexed;
 }
 
-const enemies = byKey(stageData.enemies, 'monsterId', 'enemy');
-const stages = byKey(stageData.stages, 'stageId', 'stage');
-for (const stage of stages.values()) {
+async function verifyStages(filename, lock, checksum) {
+  const bytes = await read(data + filename + '.json');
+  const digest = (await read('scripts/data/' + filename + '.sha256')).toString('utf8').trim();
+  assert.equal(sha256(bytes), digest, filename + ' differs from its generated checksum');
+  const stageData = JSON.parse(bytes);
+  assert.deepEqual([stageData.schema, stageData.gameVersion, stageData.upstreamCommit, stageData.databaseCommit, stageData[checksum]],
+    [1, lock.gameVersion, lock.upstreamCommit, lock.databaseCommit, lock[checksum]], 'Stage provenance does not match the lock');
+  if (lock.upstreamCommit === player.upstream) for (const [file, digest] of Object.entries(stageData.sources)) {
+    if (Object.hasOwn(player.sources, file)) assert.equal(digest, player.sources[file], 'Upstream source mismatch for ' + file);
+  }
+  const enemies = byKey(stageData.enemies, 'monsterId', 'enemy');
+  const stages = byKey(stageData.stages, 'stageId', 'stage');
+  for (const stage of stages.values()) verifyStage(stage, enemies);
+  console.log('Generated data verified for ' + lock.gameVersion + ' (' + stages.size + ' stages, ' + enemies.size + ' enemy definitions)');
+}
+
+function verifyStage(stage, enemies) {
   const occurrences = byKey(stage.occurrences, 'occurrenceId', 'occurrence in ' + stage.stageId);
   assert.ok(stage.waves.length > 0, 'Missing waves in ' + stage.stageId);
   for (const occurrence of occurrences.values()) {
@@ -67,4 +71,6 @@ for (const stage of stages.values()) {
     }
   }
 }
-console.log('Generated data verified for ' + pin.gameVersion + ' (' + stages.size + ' stages, ' + enemies.size + ' enemy definitions)');
+
+await verifyStages('stage-manifest', pin, 'mocSha256');
+await verifyStages('arbitration-manifest', await json('scripts/arbitration.lock.json'), 'aaSha256');

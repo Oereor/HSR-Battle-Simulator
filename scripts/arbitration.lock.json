@@ -1,0 +1,8 @@
+{
+  "gameVersion": "4.8.0",
+  "upstreamCommit": "dde48a7383175f4f12782d145f57c3054d3a5c93",
+  "databaseCommit": "ad3956672181a7dd6846e9d24134921e8581d445",
+  "databaseUpstream": "19bc581507c870c31024f8ff27acd31dac5c7c86",
+  "aaSha256": "2c3ac0f22b5fb3db7b8287df8ad87435762c9e3b1c97f399aa0cea1d976e2a54",
+  "losslessJson": "4.3.1"
+}

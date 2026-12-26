@@ -9,13 +9,14 @@ import { archiveDatabase, parseTable, sha256 } from '../player-source.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const database = resolve(root, '../HSR-Database');
 const upstream = resolve(root, '../TurnBasedGameData');
-const pin = JSON.parse(await readFile(new URL('../scenario.lock.json', import.meta.url), 'utf8'));
+const arbitration = process.argv.includes('--arbitration');
+const pin = JSON.parse(await readFile(new URL(arbitration ? '../arbitration.lock.json' : '../scenario.lock.json', import.meta.url), 'utf8'));
 const source = await archiveDatabase(database, root, pin);
 const dbLock = JSON.parse(await readFile(resolve(source, 'upstream.lock.json'), 'utf8'));
-assert.equal(dbLock.turnBasedGameData.commit, pin.upstreamCommit);
-const moc = await readFile(resolve(database, 'src/lib/generated/views/zh-CN/endgame/moc.json'));
-assert.equal(sha256(moc), pin.mocSha256, 'Generated DB MoC data differs from scenario.lock.json');
-const { groups } = JSON.parse(moc);
+assert.equal(dbLock.turnBasedGameData.commit, pin.databaseUpstream ?? pin.upstreamCommit);
+const encounterData = await readFile(resolve(database, 'src/lib/generated/views/zh-CN/endgame', arbitration ? 'aa.json' : 'moc.json'));
+assert.equal(sha256(encounterData), arbitration ? pin.aaSha256 : pin.mocSha256, 'Generated DB endgame data differs from its lock');
+const { groups } = JSON.parse(encounterData);
 const db = path => import(pathToFileURL(resolve(source, 'scripts/data', path)).href);
 const [{ resolveEnemyVariantStats }, { effectiveSkillParams }, { resolveSummonContext, summonConfigKeyHash }] = await Promise.all([
   db('enemy-detail.ts'), db('enemy-skill-params.ts'), db('endgame-summons.ts'),
@@ -29,11 +30,15 @@ function locked(path) {
   return contents;
 }
 const table = name => parseTable(locked('ExcelOutput/' + name + '.json'));
-const tables = Object.fromEntries([
-  'BattleEventConfig', 'BattleEventSkillConfig', 'ChallengeGroupConfig', 'ChallengeMazeConfig', 'ChallengeMazeTierce',
-  'ChallengeTargetConfig', 'ElationBasicLevelDamage', 'EliteGroup', 'HardLevelGroup', 'MazeBuff', 'MonsterConfig', 'MonsterTemplateConfig',
-  'MonsterSkillConfig', 'StageConfig',
-].map(name => [name, table(name)]));
+const commonTables = ['BattleEventConfig', 'EliteGroup', 'HardLevelGroup', 'MazeBuff', 'MonsterConfig',
+  'MonsterTemplateConfig', 'MonsterSkillConfig', 'StageConfig'];
+const tableNames = arbitration
+  ? [...commonTables, 'BattleEventSkillConfig', 'ChallengePeakGroupConfig', 'ChallengePeakConfig', 'ChallengePeakBossConfig', 'InfiniteEliteGroup',
+    'StageInfiniteGroup', 'StageInfiniteWaveConfig', 'StageInfiniteMonsterGroup']
+  : ['BattleEventConfig', 'BattleEventSkillConfig', 'ChallengeGroupConfig', 'ChallengeMazeConfig', 'ChallengeMazeTierce',
+    'ChallengeTargetConfig', 'ElationBasicLevelDamage', 'EliteGroup', 'HardLevelGroup', 'MazeBuff', 'MonsterConfig',
+    'MonsterTemplateConfig', 'MonsterSkillConfig', 'StageConfig'];
+const tables = Object.fromEntries(tableNames.map(name => [name, table(name)]));
 const textMap = JSON.parse(locked('TextMap/TextMapCHS.json'));
 const one = (rows, predicate, name) => {
   const matches = rows.filter(predicate);
@@ -111,7 +116,11 @@ function pamEvents(hard) {
 
 // Historical entity aliases let the preset adapters keep their Replay identities.
 // MonsterList and summon references determine whether an alias occurs in a node.
-const aliases = new Map([
+const aliases = new Map(arbitration ? [
+  [2013010, 'aurumaton'], [2012010, 'dragonfish'], [3013010, 'shell'], [3024020, 'stellaron-hunter-sam'],
+  [503501202, 'gluttony'], [503202201, 'gluttony-part-one'], [503203201, 'gluttony-part-two'],
+  [503202301, 'gluttony-part-one-attack'], [503203301, 'gluttony-part-two-attack'],
+] : [
   [402302001, 'unicorn'], [402301001, 'griffin'], [402201001, 'eagle'],
   [5034010, 'fallen'], [503201002, 'sprout'], [5013010, 'rocker'],
   [4033030, 'black-griffin'], [403205002, 'black-archer'], [3024030, 'sam'],
@@ -122,7 +131,7 @@ const aliases = new Map([
 ]);
 
 const splitPath = 'Config/ConfigAbility/Monster/Monster_XP_Elite02_03_Ability.json';
-const splitAbilities = parseTable(locked(splitPath)).AbilityList;
+const splitAbilities = arbitration ? [] : parseTable(locked(splitPath)).AbilityList;
 function splitTasks(value, pointer, hash) {
   if (!value || typeof value !== 'object') return [];
   const matches = value.$type === 'RPG.GameCore.SummonMonster'
@@ -170,7 +179,15 @@ function enemy(monsterId) {
     skillSources[id] = source;
     const element = skill.StanceDamageType ?? skill.DamageType;
     const delay = decimal(skill.DelayRatio ?? 1);
-    const params = effectiveSkillParams(skill, variant);
+    let params = effectiveSkillParams(skill, variant);
+    if (arbitration && monsterId === 503501202) {
+      // Maintainer decision for the two v4.8 King stages only.
+      params = params.map((value, index) => {
+        if (Number(value) !== -1) return value;
+        assert(skill.ParamList?.[index] !== undefined, 'King inherit has no base parameter');
+        return skill.ParamList[index].Value;
+      });
+    }
     assert(params.length >= (skill.ParamList?.length ?? 0), 'Skill variant parameters ' + id);
     return [id, {
       id, name: localized(skill.SkillName), level: skill.Level ?? 1, params: decimals(params),
@@ -203,15 +220,17 @@ function contextualData(monsterId, level, hard, elite, marker) {
   const record = enemy(monsterId);
   const [stats] = resolveEnemyVariantStats(record.template, record.variant, [hard], elite).levels;
   const noStance = !record.template.StanceBase && marker?.toughness?.internalStance.reason === 'missing-base';
-  const spd = statValue(stats.speed, 'Enemy speed ' + monsterId);
+  // A part without a native SpeedBase has no independent natural action slot.
+  const spd = record.template.SpeedBase === undefined && arbitration ? 0 : statValue(stats.speed, 'Enemy speed ' + monsterId);
   const toughness = noStance ? 0 : statValue(stats.toughness, 'Enemy toughness ' + monsterId) * 3;
-  if (marker?.speed.status === 'resolved') assert.equal(spd, decimal(marker.speed.configuredValue));
-  if (marker?.toughness.internalStance.status === 'resolved')
+  if (marker?.speed?.status === 'resolved') assert.equal(spd, decimal(marker.speed.configuredValue));
+  if (marker?.toughness?.internalStance.status === 'resolved')
     assert.equal(toughness, decimal(marker.toughness.internalStance.resolvedInternal));
-  const configuredHp = marker?.hp.final?.maxHpPerBar ?? marker?.hp.factors?.baseEncounterMaxHpPerBar;
+  const configuredHp = marker?.hp?.final?.maxHpPerBar ?? marker?.hp?.factors?.baseEncounterMaxHpPerBar;
   const hp = statValue(stats.hp, 'Enemy HP ' + monsterId);
   if (configuredHp !== undefined) assert.equal(hp, decimal(configuredHp));
-  const phases = marker?.hp.phases?.map(phase => ({ hp: decimal(phase.maxHp, 'Phase HP ' + monsterId) }));
+  const phases = marker?.hp?.phases?.map(phase => ({ hp: decimal(phase.maxHp, 'Phase HP ' + monsterId) }));
+  const support = arbitration && monsterId === 503501202 ? kingSupport() : undefined;
   return {
     ...record.data, level, hp, spd, toughness,
     atk: statValue(stats.attack, 'Enemy attack ' + monsterId),
@@ -219,7 +238,42 @@ function contextualData(monsterId, level, hard, elite, marker) {
     effectRes: statValue(stats.effectResistance, 'Enemy effect resistance ' + monsterId),
     effectHit: statValue(stats.effectHit, 'Enemy effect hit ' + monsterId),
     ...(phases?.length ? { phases } : {}),
+    ...(arbitration && monsterId === 503501202 ? {
+      assistSpeed: property(battleEvent(20043)[0], 'BaseSpeed') * decimal(hard.SpeedRatio),
+      support,
+    } : {}),
   };
+}
+
+let kingSupportData;
+function kingSupport() {
+  if (kingSupportData) return kingSupportData;
+  const [event, eventSource] = battleEvent(60051);
+  const [skill, skillSource] = eventSkill(6005101);
+  const configPath = 'Config/ConfigCharacter/BattleEvent/Avatar_MissionBattleEvent60051_Config.json';
+  const config = parseTable(locked(configPath));
+  assert.equal(config.IsPlayerControlled, true);
+  assert.equal(config.HaveActionDelay, false);
+  const abilityPath = 'Config/ConfigAbility/Monster/Monster_W5_Gluttony_01_Ability.json';
+  const abilities = parseTable(locked(abilityPath)).AbilityList;
+  const ability = one(abilities, item => item.Name === 'Monster_W5_Gluttony_01_BE_Phase02', 'King support release');
+  const hits = ability.OnStart.filter(task => task.$type.endsWith('.DamageByAttackProperty'));
+  assert(hits.length > 0 && hits.every(hit => hit.AttackProperty.FinalFormulaType === 'ByBaseDamage' &&
+    hit.AttackProperty.FormulaType === 'ByDefenderMaxHP'));
+  for (const path of ['Config/ConfigAI/Monster_W5_Gluttony_00_AI.json',
+    'Config/ConfigCharacter/Monster/Monster_W5_Gluttony_02_Config.json',
+    'Config/ConfigGlobalModifier/GlobalModifier_Common_Gluttony.json']) locked(path);
+  const ratio = key => config.DynamicValues.Floats[hits[0].AttackProperty[key].PostfixExpr.DynamicHashes[0]].ReadInfo.Index;
+  const params = decimals(skill.ParamList);
+  kingSupportData = {
+    id: skill.SkillID, name: localized(skill.SkillName), hp: property(event, 'BaseHP'),
+    energy: property(event, 'MaxSP'), cost: decimal(skill.SPNeed),
+    maxHpRatio: params[ratio('DamagePercentage')], toughness: params[ratio('StanceValue')],
+    hitSplits: hits.map(hit => decimal(hit.AttackProperty.HitSplitRatio.FixedValue)),
+    source: [eventSource, skillSource, configPath, abilityPath + '#/AbilityList/' + abilities.indexOf(ability)],
+  };
+  assert.equal(kingSupportData.hitSplits.reduce((sum, ratio) => sum + ratio, 0), 1);
+  return kingSupportData;
 }
 
 function readStage(floorId, node, singletonSlot = 1) {
@@ -346,17 +400,152 @@ function readStage(floorId, node, singletonSlot = 1) {
   };
 }
 
-const stages = [readStage(5512, 2), readStage(5612, 1, 3), readStage(5612, 2, 3), readStage(5612, 3)];
-assert.deepEqual(stages.map(stage => stage.stageId), [30126122, 30127121, 30127122, 30127123]);
+function arbitrationStages() {
+  const [season, seasonSource] = row('ChallengePeakGroupConfig', row => row.ID === 12, '喜笑与悲泣');
+  const [knightId] = season.PreLevelIDList;
+  const [knight, knightSource] = row('ChallengePeakConfig', row => row.ID === knightId, 'Knight I');
+  const [king, kingSource] = row('ChallengePeakConfig', row => row.ID === season.BossLevelID, 'King');
+  const [hard, hardSource] = row('ChallengePeakBossConfig', row => row.ID === season.BossLevelID, 'Hard King');
+  const dbSeason = one(groups, group => group.groupId === season.ID, 'DB Arbitration season');
+  const abilityPath = 'Config/ConfigAbility/BattleEventAbility_ChallengePeakBattle.json';
+  const abilities = parseTable(locked(abilityPath)).AbilityList;
+  const ability = one(abilities, item => item.Name === 'BattleEventAbility_ChallengePeakBattle_CountDown', 'Countdown');
+  const baseModifier = ability.OnAdd.find(task => task.ModifierName?.Value.endsWith('_CountDown'));
+  const readEventParam = (event, key) => {
+    const expression = baseModifier.DynamicValues[key].PostfixExpr;
+    assert.equal(expression.OpCodes, 'AQAR');
+    const { Type, Index } = ability.DynamicValues.Floats[expression.DynamicHashes[0]].ReadInfo;
+    assert.equal(Type, 'BattleEvent');
+    return decimal(event.ParamList[Index]);
+  };
+  const countdown = ability.Modifiers[baseModifier.ModifierName.Value];
+  const entered = one(countdown._CallbackList, callback => callback.Event === 'OnEnterBattle', 'Countdown initialization');
+  const firstWave = one(entered.CallbackConfig, task => task.Predicate?.$type.endsWith('.ByCompareWaveCount'), 'First wave only');
+  assert.equal(decimal(firstWave.Predicate.CompareValue.FixedValue), 1);
+  const delay = one(firstWave.SuccessTaskList, task => task.$type.endsWith('.ModifyActionDelay'), 'First countdown delay');
+  const lose = one(firstWave.SuccessTaskList, task => task.$type.endsWith('.SetLevelChallengeTurnLimit'), 'Countdown loser');
+  assert.equal(lose.LimitType, 'Lose');
+  assert.equal(String(lose.LimitCount.PostfixExpr.DynamicHashes[0]), summonConfigKeyHash('BattleEventTurnLeftParam'));
+  const lookupBuff = id => {
+    const [buff, source] = row('MazeBuff', record => record.ID === id, 'Arbitration MazeBuff ' + id);
+    assert.equal(buff.InBattleBindingType, 'StageAbilityBeforeCharacterBorn');
+    const binding = one(abilities, item => item.Name === buff.InBattleBindingKey, 'Arbitration ability ' + id);
+    return { id, name: localized(buff.BuffName), ability: binding.Name, params: decimals(buff.ParamList),
+      source: [source, abilityPath + '#/AbilityList/' + abilities.indexOf(binding)] };
+  };
+  const variants = [
+    { type: 'knight', stageIds: knight.EventIDList, tags: knight.TagList, source: knightSource, node: 1 },
+    { type: 'king', stageIds: king.EventIDList, tags: king.TagList, source: kingSource, node: 2 },
+    { type: 'hard-king', stageIds: hard.HardEventIDList, tags: hard.HardTagList, source: hardSource, node: 3 },
+  ];
+  const handPath = 'Config/ConfigAbility/Monster/Monster_W5_Gluttony_00_Ability.json';
+  const handAbilities = parseTable(locked(handPath)).AbilityList;
+  const summoning = one(handAbilities, item => item.Name === 'Monster_W5_Gluttony_00_Skill03_Phase02', 'King hand summon');
+  const handBindings = ['Skill03_SummonID01', 'Skill03_SummonID02'].map(key => {
+    const boss = enemy(503501202);
+    const binding = one(boss.variant.CustomValues, item => item.BFLIFKBEOPJ === key, 'King hand binding ' + key);
+    const paths = summoning.OnStart.flatMap((task, index) => (task.SummonMonsterDataList ?? []).flatMap((entry, j) =>
+      String(entry.MonsterID?.PostfixExpr?.DynamicHashes[0]) === summonConfigKeyHash(key)
+        ? [handPath + '#/AbilityList/' + handAbilities.indexOf(summoning) + '/OnStart/' + index + '/SummonMonsterDataList/' + j]
+        : []));
+    assert.equal(paths.length, 1);
+    return { monsterId: decimal(binding.MNDFOPKBHKP), paths };
+  });
+  return variants.map(({ type, stageIds, tags, source, node }) => {
+    assert.equal(stageIds.length, 1);
+    const [stageId] = stageIds;
+    const [stage, stageSource] = row('StageConfig', item => item.StageID === stageId, 'Stage ' + stageId);
+    const bindings = Object.fromEntries(stage.StageConfigData.map(item => [item.BFLIFKBEOPJ, item.MNDFOPKBHKP]));
+    const [event, eventSource] = battleEvent(decimal(bindings._CreateBattleEvent));
+    assert(event.AbilityList.includes(ability.Name));
+    const count = readEventParam(event, 'BattleEventTurnLeftParam');
+    const rageThreshold = readEventParam(event, 'BattleEventTurnLeftParam2');
+    const rageIncrement = readEventParam(event, 'BattleEventTurnLeftParam3');
+    const subsequentCycleAV = 10_000 / decimal(event.Speed);
+    const firstCycleAV = subsequentCycleAV * (1 + decimal(delay.AddNormalizedValue.FixedValue));
+    const [level, levelSource] = row('HardLevelGroup', item =>
+      item.HardLevelGroup === stage.HardLevelGroup && item.Level === stage.Level, 'Stage difficulty ' + stageId);
+    const [waveGroup, waveGroupSource] = row('StageInfiniteGroup',
+      item => item.WaveGroupID === decimal(bindings._StageInfiniteGroup), 'Infinite stage group ' + stageId);
+    const encounter = one(dbSeason.encounters, item => item.battles.some(battle =>
+      battle.stages.some(stage => stage.stageId === stageId)), 'DB Arbitration encounter ' + stageId);
+    const configured = one(encounter.battles.flatMap(battle => battle.stages), item => item.stageId === stageId, 'DB stage');
+    assert.equal(configured.waveModel.waveGroupId, waveGroup.WaveGroupID);
+    assert.equal(waveGroup.WaveIDList.length, decimal(bindings._Wave));
+    const occurrences = [];
+    const waveSources = [];
+    const waves = waveGroup.WaveIDList.map((waveId, waveIndex) => {
+      const wave = waveIndex + 1;
+      const [waveRow, waveSource] = row('StageInfiniteWaveConfig', item => item.InfiniteWaveID === waveId, 'Infinite wave');
+      assert.equal(waveRow.MonsterGroupIDList.length, 1);
+      const [monsterGroupId] = waveRow.MonsterGroupIDList;
+      const [spawn, spawnSource] = row('StageInfiniteMonsterGroup',
+        item => item.InfiniteMonsterGroupID === monsterGroupId, 'Infinite monster group');
+      const dbWave = one(configured.waveModel.waves, item => item.waveId === waveId, 'DB wave');
+      const dbSpawn = one(dbWave.monsterGroups, item => item.monsterGroupId === monsterGroupId, 'DB monster group');
+      assert.deepEqual(spawn.MonsterList, dbSpawn.orderedEnemies.map(item => item.monsterId));
+      assert.deepEqual(spawn.MonsterList, Object.values(stage.MonsterList[waveIndex]));
+      waveSources.push(waveSource, spawnSource);
+      function add(marker, occurrenceId, eliteCandidates, parent, slot) {
+        const { monsterId } = marker;
+        assert.equal(eliteCandidates.length, 1, 'Unresolved elite context ' + occurrenceId);
+        const [candidate] = eliteCandidates;
+        assert(['elite', 'infinite-elite'].includes(candidate.table));
+        const [elite, eliteSource] = row(candidate.table === 'elite' ? 'EliteGroup' : 'InfiniteEliteGroup',
+          item => item.EliteGroup === candidate.id, 'Enemy elite ' + occurrenceId);
+        occurrences.push({ occurrenceId, wave, monsterId, ...(slot === undefined ? {} : { slot }),
+          ...(parent ? { summonerOccurrenceId: parent } : {}),
+          data: contextualData(monsterId, stage.Level, level, elite, marker),
+          context: { level: stage.Level, hardLevelGroup: stage.HardLevelGroup, eliteGroup: candidate.id,
+            eliteGroupSource: eliteSource, source: parent ? marker.context.source : 'spawn-group',
+            ...(parent ? { evidence: marker.context.evidence } : {}) },
+        });
+        for (const summon of marker.summonTargets ?? []) {
+          assert.equal(summon.context.level, stage.Level);
+          assert.equal(summon.context.hardLevelGroup, stage.HardLevelGroup);
+          add(summon, occurrenceId + '/summon/' + summon.monsterId, summon.context.eliteCandidates, occurrenceId);
+        }
+        if (monsterId === 503501202) for (const hand of handBindings) {
+          add({ monsterId: hand.monsterId, context: { source: 'summoner-occurrence', evidence: hand.paths } },
+            occurrenceId + '/summon/' + hand.monsterId, eliteCandidates, occurrenceId);
+        }
+      }
+      return dbSpawn.orderedEnemies.map((marker, position) => {
+        const occurrenceId = stageId + '/' + wave + '/Monster' + position;
+        const slot = marker.monsterId === 503501202 ? 3 : position + 1;
+        assert.equal(marker.hp.eliteGroupId, spawn.EliteGroup);
+        add(marker, occurrenceId, [{ id: marker.hp.eliteGroupId, table: marker.hp.eliteGroupTable }], undefined, slot);
+        return { occurrenceId, monsterId: marker.monsterId, position, slot };
+      });
+    });
+    return {
+      stageId, mode: 'arbitration', type, name: encounter.name, season: season.ID, floor: 1, floorId: season.ID, node,
+      level: stage.Level, hardLevelGroup: stage.HardLevelGroup, capacity: 5,
+      timing: { firstCycleAV, subsequentCycleAV, resetCycleOnWave: false, resetActionsOnWave: false },
+      timeLimit: { kind: 'action-value', max: firstCycleAV + subsequentCycleAV * (count - 1) },
+      environment: { eventId: event.BattleEventID, buffId: 0, ability: ability.Name, params: decimals(event.ParamList) },
+      ...(rageThreshold > 0 ? { rage: { firstCycle: count - rageThreshold, increment: rageIncrement } } : {}),
+      effects: tags.map(lookupBuff),
+      quadrantOptions: type === 'knight' ? [] : hard.BuffList.map(lookupBuff),
+      waves, occurrences,
+      source: { season: seasonSource, encounter: source, stage: stageSource, hard: levelSource, event: eventSource,
+        ...(type === 'knight' ? {} : { quadrant: hardSource }), waveGroup: waveGroupSource, waves: waveSources,
+        countdown: abilityPath + '#/AbilityList/' + abilities.indexOf(ability) },
+    };
+  });
+}
+
+const stages = arbitration ? arbitrationStages() : [readStage(5512, 2), readStage(5612, 1, 3), readStage(5612, 2, 3), readStage(5612, 3)];
+assert.deepEqual(stages.map(stage => stage.stageId), arbitration ? [30512011, 30512021, 30512022] : [30126122, 30127121, 30127122, 30127123]);
 assert.equal(enemyRecords.size, aliases.size, 'Each reviewed enemy must have an occurrence');
 const output = {
   schema: 1, gameVersion: pin.gameVersion, upstreamCommit: pin.upstreamCommit, databaseCommit: pin.databaseCommit,
-  mocSha256: pin.mocSha256, sources, stages,
+  ...(arbitration ? { aaSha256: pin.aaSha256 } : { mocSha256: pin.mocSha256 }), sources, stages,
   enemies: [...enemyRecords.values()].map(({ data, template, variant, source }) => ({
     ...data,
     base: {
       hp: decimal(template.HPBase), atk: decimal(template.AttackBase), def: decimal(template.DefenceBase),
-      spd: decimal(template.SpeedBase), toughness: decimal(template.StanceBase ?? 0),
+      spd: decimal(template.SpeedBase ?? 0), toughness: decimal(template.StanceBase ?? 0),
       effectRes: decimal(template.StatusResistanceBase ?? 0),
     },
     variant: {
@@ -371,9 +560,10 @@ const output = {
     source,
   })),
 };
-const path = resolve(root, 'src/battle/data/stage-manifest.json');
+const filename = arbitration ? 'arbitration-manifest' : 'stage-manifest';
+const path = resolve(root, 'src/battle/data', filename + '.json');
 const content = JSON.stringify(output) + '\n';
-const digestPath = new URL('./stage-manifest.sha256', import.meta.url);
+const digestPath = new URL('./' + filename + '.sha256', import.meta.url);
 const digest = sha256(content);
 if (process.argv.includes('--check')) {
   assert.equal(sha256(await readFile(path)), digest, 'Generated stage drift');
@@ -382,4 +572,4 @@ if (process.argv.includes('--check')) {
   await writeFile(path, content);
   await writeFile(digestPath, digest + '\n');
 }
-console.log('stage-manifest.json', digest);
+console.log(filename + '.json', digest);

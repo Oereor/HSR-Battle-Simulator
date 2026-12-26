@@ -14,6 +14,7 @@
   "scripts": {
     "generate:player": "node scripts/data/generate-player.mjs",
     "generate:stage": "node scripts/data/generate-stage.mjs",
+    "generate:arbitration": "node scripts/data/generate-stage.mjs --arbitration",
     "data:check": "node scripts/data/check-generated.mjs",
     "typecheck": "tsc --noEmit && pnpm check:ui",
     "test": "pnpm build:headless && vitest run",
