@@ -122,6 +122,9 @@ CLI 接收一个 JSON 文件，在标准输出写入结果。无效输入写入�
 ```sh
 pnpm generate:player --check
 pnpm generate:stage --check
+pnpm generate:arbitration --check
 ```
+
+异相仲裁使用独立的 v4.8 版本锁。王棋与绝境王棋的配置需提供关卡允许的数值型 `quadrant` ID，骑士无该字段。公开接口直接使用 Stage Catalog 返回的候选象限和固定特性。 [异相仲裁机制和版本来源](investigations/phase-six-three-arbitration.md)
 
 UI 文本和图像分别由 `pnpm ui:text`、`pnpm ui:assets` 更新。资源维护按对应上游和许可证执行。[资源清单与授权](investigations/game-inspired-ui/assets.md)

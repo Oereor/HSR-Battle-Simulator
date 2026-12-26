@@ -12,6 +12,8 @@
 | 首领阶段与清理 | 耗尽阶段 HP 会进入 Limbo。按机制在有效结算边界完成关联召唤物的强制离场，然后执行阶段恢复。阶段恢复在符合启动资格的独立插入行动中优先。恢复后重查其他待执行请求的目标和资格。[Q4](roadmap/general-solver-transition/decisions.md) · [AS-007](investigations/action-scheduling-audit/decisions.md#as-007-lifecycle) |
 | 敌方数值与关系 | 以 HSR-Database 已验证的继承规则和锁定版本派生出现实例。召唤技能的附加倍率独立应用，HP 所有权、行动跟随及离场关系分别绑定。[敌方与关卡设计](roadmap/general-solver-transition/design/enemy-stage-composition.md) · [敌方审计](roadmap/general-solver-transition/audits/enemy-support.tsv) |
 | 单节点结果 | 普通 MoC 与 Tierce 都在当前节点全波敌人消灭且义务结算后获胜。清完前的队伍全员阵亡判为败北。轮次和 AV 为统计。预算与研究停止保留各自的原因。[关卡架构](architecture.md#节点结果) · [当前裁定](roadmap/general-solver-transition/decisions.md) |
+| 异相仲裁倒计时 | 首轮 300 AV，后续每轮 100 AV。切波保留轮次、剩余 AV 和既有单位行动进度。骑士和王棋在 900 AV、绝境王棋在 500 AV 失败，同刻的普通行动优先。 [异相仲裁原生调查](investigations/phase-six-three-arbitration.md#倒计时和关卡效果) |
+| 轮次最终伤害增益 | 骑士和王棋进入 3T 后每轮增加一层，每层增加 50% 最终伤害，真伤除外。新创建的我方单位同步继承，切波保留。绝境王棋无此效果。 |
 | 伤害和属性 | 伤害乘区、属性贡献、韧性、Modifier 与欢愉分别按对应设计规格维护。[伤害](design/damage-calculation.md) · [属性](design/in-combat-stat.md) · [韧性](design/break-mechanism.md) · [Modifier](design/modifier-system.md) · [欢愉](design/elation-mechanism.md) |
 | 击破与额外回合 | 真实韧性、虚韧性、HP 耗尽与最终击杀各有结算事实。加强流萤 E2 用真实额外回合请求，击杀、阶段耗尽和两类击破共享该自然回合的触发资格。忘归人虚韧性破裂触发流萤 E2、灵砂 E1 和忘归人 E2。[维护者裁定](roadmap/general-solver-transition/phase-six-two-progress.md#维护者裁定) |
 | 共享复苏和抵御 | 同批致命命中依次消耗同一复苏额度。真珠抵御按当次可用预算封顶，扣除实际抵御值，再按余下伤害写入目标 HP。 |

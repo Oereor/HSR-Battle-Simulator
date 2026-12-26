@@ -5,7 +5,7 @@
 ## 当前能力
 
 - Headless 可从本地 Enka JSON 导入角色配置，核对技能和装备支持度，并为已实现的角色、敌人和节点创建独立会话。
-- Stage Catalog 收录四个节点。普通混沌回忆与 Tierce 都按单节点全波清除判定胜利。部分支持的亚婆离节点保留两个研究入口，分别停在首波结束和第二阶段入场。
+- Stage Catalog 收录四个既有节点及 v4.8 喜笑与悲泣的骑士（一）、王棋和绝境王棋。普通混沌回忆与 Tierce 都按单节点全波清除判定胜利。部分支持的亚婆离节点保留两个研究入口，分别停在首波结束和第二阶段入场。 [异相仲裁关卡与机制覆盖](docs/investigations/phase-six-three-arbitration.md)
 - Web 支持本地角色库、多配装、自由编队、独立选关与秘技开战。规范角色与草稿保存在当前浏览器 IndexedDB，原始 Enka 文件不保存、不上传。
 - Schema 4 Replay 内嵌参战配置，可独立严格重建。观察节点支持播放、历史跳转、实际目标及双方节点伤害。历史研究入口保留 Schema 3。伤害计算可从网页、CLI 或 Headless API 使用。
 - CLI 和浏览器支持有限预算自动求解，输出可独立验证的 Replay 与操作轴。Phase 5.1 的漆黑残响 12-2 真实配装 0T 已通过维护者实机验收。Phase 5.2 修复长夜自动选敌和死龙连喷，提供当前规则的 Profile 覆盖矩阵和跨版本对照。[历史验收](docs/roadmap/general-solver-transition/phase-five-one.md) · [当前审计与验收](docs/roadmap/general-solver-transition/phase-five-two.md)

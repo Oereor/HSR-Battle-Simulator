@@ -15,7 +15,7 @@ Phase 4 的维护者验收见 [Phase 4R 最终验收](phase-four-remediation.md#
 |历史|[原问题复核](audits/historical-findings.md)|[分层验收](design/acceptance-strategy.md)|
 |A|[实例化](audits/A-character-instantiation.md) · [历史 18 个形态及附属单位](audits/character-support.tsv) · [Phase 6.1 扩充](phase-six-one.md)|[养成管线](design/progression-pipeline.md)|
 |B|[数据与装备](audits/B-progression-equipment.md) · [装备与效果档](audits/equipment-support.tsv)|[数据共享](design/progression-pipeline.md)|
-|C|[敌方与关卡](audits/C-enemy-stage.md) · [22 个敌方条目](audits/enemy-support.tsv) · [六预设](audits/scenario-matrix.tsv)|[关卡组装](design/enemy-stage-composition.md)|
+|C|[敌方与关卡](audits/C-enemy-stage.md) · [既有敌方条目](audits/enemy-support.tsv) · [六预设](audits/scenario-matrix.tsv) · [v4.8 异相仲裁三关](../../investigations/phase-six-three-arbitration.md)|[关卡组装](design/enemy-stage-composition.md)|
 |D|[配置与回放](audits/D-runtime-replay.md)|[统一配置](design/battle-configuration-replay.md)|
 |E|[求解基础](audits/E-solver-readiness.md)|[决策与搜索](design/solver-runtime.md)|
 |F|[展示缺口](audits/F-ui-playback.md)|[播放游标](design/ui-playback.md)|

@@ -1,6 +1,10 @@
 # 迁移交接
 
-## Phase 6.2 · 当前接手入口
+## Phase 6.3 · 当前接手入口
+
+异相仲裁支持骑士（一）`30512011`、王棋 `30512021` 与绝境王棋 `30512022`，规则标识为 `arbitration-node-2/stable-av-1/portable-1`。王棋类关卡要求在配置中选定一个 `quadrant`。数据复核使用 `pnpm generate:arbitration --check`，日常离线检查使用 `pnpm data:check`。既有混沌回忆独立使用其锁定数据和规则。 [交付、数据来源和回归证据](../../investigations/phase-six-three-arbitration.md)
+
+## Phase 6.2 · 混沌回忆与角色
 
 当前规则为 `endgame-node-8/stable-av-1/portable-1`，Portable Replay 维持 Schema 4。按[本阶段进度](phase-six-two-progress.md)核对正式角色支持范围、维护者裁定和阵容复验。
 
