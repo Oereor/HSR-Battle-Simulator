@@ -19,7 +19,7 @@
   const allyDepartures = $derived(offField.filter(([id]) => model.units.get(id)?.definition.team === 'ally'));
   const totals = $derived(model.currentNode?.totals);
   const cast = $derived(model.currentNode?.skill);
-  const castTargets = $derived(new Set(cast?.target ? [cast.target] : cast?.automatic));
+  const castTargets = $derived(new Set(cast?.target ? [cast.target, ...cast.automatic] : cast?.automatic));
   const recipients = $derived(new Set(cast?.recipients));
   const scoreSides = $derived(totals ? Object.values(totals).filter(Boolean).length : 0);
   const outcome = $derived(model.snapshot.gameTimer?.expired ? '战斗失败 · 游戏内时限耗尽' :
@@ -87,6 +87,7 @@
         {#if enemy}<small>Lv.{def.level}</small>{/if}
         {#if phase !== undefined}<small>{t('phase',{phase})}</small>{/if}
         {#if unit.lifecycle === 'limbo'}<small>{t('awaitingPhase')}</small>{/if}
+        {#if unit.temporaryDepartures}<small>{t('temporarilyAbsent')}</small>{/if}
         {#if burning}<small>{t('burning')}</small>{/if}
       </span>
       <Resources {model} {unit}/>
@@ -94,7 +95,7 @@
         <span class="unit-feedback" id={'unit-feedback-' + id}>
           {#if target}<small class="preview-label">{p.preview}</small>{/if}
           {#if skillTarget}
-            <small class="skill-target-label">{cast?.chosen ? '所选目标' : '自动目标'}</small>
+            <small class="skill-target-label">{cast?.chosen && cast.target === id ? '所选目标' : '自动目标'}</small>
           {:else if effectRecipient && !role}<small class="effect-recipient-label">效果对象</small>{/if}
           {#if role}<small class="hit-label">{p[role]}</small>{/if}
           {#if hits.length}{@render damageFigures(id,hits)}{/if}

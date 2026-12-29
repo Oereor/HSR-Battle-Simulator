@@ -32,7 +32,8 @@
     const name = entityName(unit);
     const ambiguous = unit.definition.summoner || model.snapshot.entities.some(e => e.definition.id !== id && entityName(e) === name);
     return name + (ambiguous ? ' · ' + id : '') + (unit.lifecycle === 'departed' ? ' · ' + t('gone') :
-      unit.lifecycle === 'dead' ? ' · ' + t('dead') : unit.lifecycle === 'limbo' ? ' · ' + t('awaitingPhase') : '');
+      unit.lifecycle === 'dead' ? ' · ' + t('dead') : unit.lifecycle === 'limbo' ? ' · ' + t('awaitingPhase') :
+        unit.temporaryDepartures ? ' · ' + t('temporarilyAbsent') : '');
   }
 </script>
 
@@ -58,6 +59,8 @@
         {#if def.summoner}
           <small>{def.battleEvent || def.team === 'enemy' ? t('summoner') : t('owner')} · {model.name(def.summoner)}</small>
         {/if}
+        {#if unit.actionAssociation}<small>{t('actionAssociation')} · {model.name(unit.actionAssociation)}</small>{/if}
+        {#if unit.temporaryDepartures}<small>{t('temporarilyAbsent')}</small>{/if}
         {#if def.natural === false}<small>{t('noNaturalTurn')}</small>{/if}
         {#if def.hpOwner}
           <small>{t('hpOwner')} · {model.name(def.hpOwner)}</small>

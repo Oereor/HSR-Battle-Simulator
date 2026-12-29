@@ -17,6 +17,7 @@ interface Cast {
   readonly chosen: boolean;
   readonly automatic: Set<string>;
   readonly recipients: Set<string>;
+  declaredTargets?: true;
 }
 
 const recipientKinds = new Set<Fact['kind']>(['healed', 'energyChanged', 'resourceChanged',
@@ -63,9 +64,16 @@ export class SkillObservations {
       if (fact?.target && recipientKinds.has(fact.kind)) {
         if (fact.kind !== 'energyChanged' || (fact.amount ?? 0) > 0) cast.recipients.add(fact.target);
       }
+      if (fact?.kind === 'skillTargetsResolved' && fact.actor === cast.actor && fact.skillTargeting) {
+        if (!cast.declaredTargets) cast.automatic.clear();
+        cast.declaredTargets = true;
+        for (const id of [...fact.skillTargeting.primary, ...fact.skillTargeting.secondary ?? []]) {
+          if (id !== cast.target) cast.automatic.add(id);
+        }
+      }
       if (entry.kind === 'damage') {
         const damage = entry.detail as BattleDamageTrace;
-        if (damage.actor === cast.actor && !cast.target && damage.attackPresentation?.primary) {
+        if (damage.actor === cast.actor && !cast.target && !cast.declaredTargets && damage.attackPresentation?.primary) {
           cast.automatic.add(damage.attackPresentation.primary);
         }
       }
@@ -76,7 +84,8 @@ export class SkillObservations {
     }
     const cast = current ?? this.actors.get(checkpointAction) ?? recent;
     if (!cast) return undefined;
-    return { ...cast, automatic: [...cast.automatic],
+    const { actor, name, target, chosen } = cast;
+    return { actor, name, ...(target === undefined ? {} : { target }), chosen, automatic: [...cast.automatic],
       recipients: [...cast.recipients].filter(id => id !== cast.target && !cast.automatic.has(id)) };
   }
 }
