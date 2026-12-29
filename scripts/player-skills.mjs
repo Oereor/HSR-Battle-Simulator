@@ -21,7 +21,7 @@ const triggers = {
   Skill21: 'enhancedSkill', Skill04: 'elation', Skill41: 'enhancedElation', Skill11: 'enhancedBasic',
   Skill31: 'enhancedUltimate',
 };
-const aliases = { 101509: 'end', 130814: 'rain', 130817: 'final', 150709: 'extraSkill', 141506: '141506' };
+const aliases = { 101509: 'end', 130814: 'rain', 130817: 'final', 140811: 'enhancedSkill2', 150709: 'extraSkill', 141506: '141506' };
 
 function number(value) {
   const n = Number(value?.Value ?? value);
@@ -44,7 +44,7 @@ function indexed(rows, field) {
   return result;
 }
 
-export async function generateSkills({ table, textMap }) {
+export async function generateSkills({ table, textMap, selection = profiles, noOrdinaryEnergy = specialEnergy, labels = {} }) {
   const standard = name => [...table(name), ...table(name + 'LD')];
   const avatars = standard('AvatarConfig');
   const enhanced = table('AvatarConfigEnhanced');
@@ -55,7 +55,7 @@ export async function generateSkills({ table, textMap }) {
   const servants = table('AvatarServantConfig');
   const servantSkills = table('AvatarServantSkillConfig');
   const forms = {};
-  for (const [avatarId, id, name, form = 0, servantId, companion] of profiles) {
+  for (const [avatarId, id, name, form = 0, servantId, companion] of selection) {
     const base = one(avatars, 'AvatarID', avatarId);
     const matches = row => row.AvatarID === avatarId && (row.EnhancedID ?? 0) === form;
     const active = form ? one(enhanced.filter(matches), 'AvatarID', avatarId) : base;
@@ -84,7 +84,7 @@ export async function generateSkills({ table, textMap }) {
       const key = owned ? String(id) : aliases[id] ?? triggers[first.SkillTriggerKey] ??
         (first.AttackType === 'MazeNormal' ? 'normalAttack' : String(id));
       const levels = rows.map(row => ({
-        id, name: textMap[row.SkillName?.Hash ?? row.SkillName] ?? '', level: row.Level,
+        id, name: textMap[row.SkillName?.Hash ?? row.SkillName] ?? labels[key] ?? '', level: row.Level,
         params: row.ParamList.map(number), toughness: row.ShowStanceList.map(number),
         energy: number(row.SPBase ?? row.SPHitBase ?? 0), energyRatio: number(row.SPMultipleRatio ?? 0),
         cost: number(row.BPNeed ?? 0),
@@ -119,7 +119,7 @@ export async function generateSkills({ table, textMap }) {
     }
     forms[`${avatarId}/${form}`] = {
       id, name, path: base.AvatarBaseType, element: base.DamageType.toLowerCase(),
-      energyMax: specialEnergy.has(avatarId) ? undefined : number(active.SPNeed),
+      energyMax: noOrdinaryEnergy.has(avatarId) ? undefined : number(active.SPNeed),
       skills, ascension, unbound, ranks, exRanks, traces, servant,
     };
   }

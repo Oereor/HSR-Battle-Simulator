@@ -22,6 +22,13 @@ for (const file of playerOutputs) {
   assert.equal(sha256(await read(file)), player.outputs[file], file + ' differs from the player manifest');
 }
 
+const phaseSixFour = await read(data + 'player-phase-six-four.json');
+const phaseSixFourLock = await json('scripts/arbitration.lock.json');
+const phaseSixFourDigest = (await read('scripts/data/player-phase-six-four.sha256')).toString('utf8').trim();
+assert.equal(sha256(phaseSixFour), phaseSixFourDigest, 'Phase 6.4 player data differs from its generated checksum');
+const { schema, game, upstream } = JSON.parse(phaseSixFour);
+assert.deepEqual([schema, game, upstream], [1, phaseSixFourLock.gameVersion, phaseSixFourLock.upstreamCommit]);
+
 function byKey(rows, key, label) {
   const indexed = new Map(rows.map(row => [row[key], row]));
   assert.equal(indexed.size, rows.length, 'Duplicate ' + label);
@@ -73,4 +80,4 @@ function verifyStage(stage, enemies) {
 }
 
 await verifyStages('stage-manifest', pin, 'mocSha256');
-await verifyStages('arbitration-manifest', await json('scripts/arbitration.lock.json'), 'aaSha256');
+await verifyStages('arbitration-manifest', phaseSixFourLock, 'aaSha256');
