@@ -1,4 +1,4 @@
-import type { EnergyGainTrace } from './energy.js';
+import type { EnergyGainTrace, EnergyRecoverySettlement } from './energy.js';
 import type { BreakDamageResult } from '../damage/break.js';
 import type { BreakOrigin } from './break.js';
 import type { DamageKind, DamageResult } from '../damage/types.js';
@@ -54,6 +54,8 @@ export interface EntityDefinition {
   readonly initialEnergy?: number;
   readonly natural?: boolean;
   readonly battleEvent?: boolean;
+  /** Assist events schedule actions, while dummy characters can take character effects. */
+  readonly battleEventType?: 'assist' | 'dummy';
   readonly trackEnergyOverflow?: boolean;
   /** Natural action gauge on wave change. Retained actors reset unless explicitly preserved. */
   readonly waveProgress?: 'reset' | 'preserve';
@@ -81,6 +83,10 @@ export interface EntityState {
   readonly lifecycle: EntityLifecycle;
   /** Compatibility projection of lifecycle === 'departed'. */
   readonly departed?: boolean;
+  /** Independent effects keeping this living instance out of ordinary field participation. */
+  readonly temporaryDepartures?: readonly string[];
+  /** Current link for effects that act on another unit and its associated actions. */
+  readonly actionAssociation?: string;
   readonly toughness: number;
   readonly toughnessLocked?: boolean;
   readonly energy: number;
@@ -117,6 +123,8 @@ export interface Modifier {
   readonly lifetime?: Lifetime;
   readonly stacks?: number;
   readonly blocksAction?: boolean;
+  /** Leaves the actor available for explicitly scheduled actions while suspending their natural slot. */
+  readonly blocksNaturalAction?: boolean;
   readonly autoTargetPriority?: 'higher' | 'lower';
   readonly immuneToControl?: boolean;
   readonly dispellable?: false;
@@ -218,15 +226,21 @@ export interface BattleView {
 export interface Fact {
   /** Source affiliation at publication, retained when the source later leaves the field. */
   readonly sourceTeam?: Team;
+  /** Effect identity when it differs from the actor who caused the fact. */
+  readonly effectSource?: string;
   readonly excludeFromTotal?: boolean;
   readonly gain?: EnergyGainTrace;
+  readonly energyRecovery?: EnergyRecoverySettlement;
+  readonly skillTargeting?: AbilityTargets & { readonly timing: 'beforeUse' | 'duringUse' };
+  readonly actionAssociation?: { readonly previous?: string; readonly current?: string };
   readonly id: string;
   readonly revision: number;
   readonly cause: string;
   readonly kind: 'compoundEnded' | 'battleStarted' | 'turnStarted' | 'turnEnded' | 'ultimatePrepared' | 'insertAbilityStarted' | 'skillStarted' | 'skillEnded' |
-    'attackEnded' | 'damage' | 'fixedDamage' | 'pointsSpent' | 'pointsGained' | 'energyChanged' | 'energyOverflow' | 'hpChanged' | 'healed' |
-    'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken' |
-    'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded' | 'entityDeparted' | 'toughnessChanged' | 'agChanged' | 'timelineAdjusted' | 'actionStarted' | 'actionCompleted' | 'actionSkipped' | 'resourceChanged' |
+    'skillTargetsResolved' | 'actionAssociationChanged' | 'attackEnded' | 'damage' | 'fixedDamage' | 'pointsSpent' | 'pointsGained' |
+    'energyChanged' | 'energyOverflow' | 'energyRecovery' | 'hpChanged' | 'healed' |
+    'modifierAdded' | 'modifierChanged' | 'modifierRemoved' | 'entitySpawned' | 'entityDied' | 'toughnessBroken' | 'toughnessRecoveryDelayed' |
+    'requestEnqueued' | 'requestCancelled' | 'extraTurnStarted' | 'extraTurnEnded' | 'entityDeparted' | 'entityTemporarilyDeparted' | 'entityReturned' | 'toughnessChanged' | 'agChanged' | 'timelineAdjusted' | 'actionStarted' | 'actionCompleted' | 'actionSkipped' | 'resourceChanged' |
     'waveClearing' | 'waveStarted' | 'phaseStarted' | 'phaseDepleted' | 'cycleStarted';
   readonly actor?: string;
   readonly target?: string;
@@ -292,11 +306,16 @@ export interface NaturalActionGroup {
 
 interface TimelineTarget { readonly entity: string; readonly ratio: number }
 
+interface ActionAdjustmentOptions {
+  readonly order?: readonly ActionOrderRelation[];
+  readonly adjustCurrentTurn?: true;
+  /** Apply to explicitly targeted, temporarily departed units without restoring their action slots. */
+  readonly includeTemporarilyDeparted?: true;
+}
+
 export type TimelineAdjustment =
-  | { readonly kind: 'advanceBatch'; readonly targets: readonly TimelineTarget[]; readonly order?: readonly ActionOrderRelation[];
-    readonly adjustCurrentTurn?: true }
-  | { readonly kind: 'setActionReady'; readonly targets: readonly { readonly entity: string }[];
-    readonly adjustCurrentTurn?: true }
+  | ({ readonly kind: 'advanceBatch'; readonly targets: readonly TimelineTarget[] } & ActionAdjustmentOptions)
+  | ({ readonly kind: 'setActionReady'; readonly targets: readonly { readonly entity: string }[] } & ActionAdjustmentOptions)
   | { readonly kind: 'breakDelay'; readonly targets: readonly TimelineTarget[]; readonly reason: 'base' | 'quantum' | 'imaginary' }
   | { readonly kind: 'thawAdvance'; readonly targets: readonly TimelineTarget[] };
 
@@ -319,11 +338,14 @@ export type Effect =
   | { readonly kind: 'points'; readonly amount: number; readonly actor?: string; readonly substitute?: Substitute }
   | { readonly kind: 'pointLimit'; readonly amount: number }
   | { readonly kind: 'energy'; readonly gain?: EnergyGainTrace; readonly entity: string; readonly amount: number; readonly source?: string }
+  | { readonly kind: 'skillTargeting'; readonly actor: string; readonly selection: NonNullable<Fact['skillTargeting']> }
+  | { readonly kind: 'associateAction'; readonly entity: string; readonly partner: string | null }
   | { readonly kind: 'fieldResource'; readonly reason?: string; readonly floor?: number; readonly key: string; readonly amount: number; readonly source?: string }
   | { readonly kind: 'clearCounter'; readonly entity: string; readonly key: string }
   | { readonly kind: 'counter'; readonly entity: string; readonly key: string; readonly amount: number;
       readonly set?: boolean; readonly min?: number; readonly max?: number; readonly resource?: { readonly source?: string } }
   | { readonly kind: 'heal'; readonly source: string; readonly target: string; readonly amount: number;
+      readonly effectSource?: string;
       /** Omit for already resolved HP restoration. Base heals read both rates at settlement. */
       readonly scaling?: 'base'; readonly bonus?: number }
   | { readonly kind: 'adjustHp'; readonly includeInTotal?: boolean; readonly source: string; readonly target: string; readonly amount: number }
@@ -331,10 +353,13 @@ export type Effect =
   | { readonly kind: 'loseHp'; readonly source: string; readonly target: string; readonly amount: number;
     readonly floor?: number; readonly consumeShield?: boolean }
   | { readonly kind: 'fixedDamage'; readonly includeOverkill?: boolean; readonly excludeFromTotal?: boolean; readonly source: string; readonly target: string; readonly amount: number; readonly element?: Element }
-  | { readonly kind: 'modifier'; readonly modifier: Modifier; readonly targetMask?: AliveMask }
+  | { readonly kind: 'modifier'; readonly modifier: Modifier; readonly targetMask?: AliveMask;
+      /** Add hpShield to this live modifier identity, limited by this application's cap. */
+      readonly shieldStackCap?: number }
   | { readonly kind: 'removeModifier'; readonly id: string; readonly reason: string }
   | TimelineAdjustment
   | { readonly kind: 'depart'; readonly entity: string; readonly reason: string }
+  | { readonly kind: 'temporarilyDepart' | 'returnToBattle'; readonly entity: string; readonly key: string }
   | { readonly kind: 'restoreToughness'; readonly entity: string }
   | { readonly kind: 'lockToughness'; readonly entity: string; readonly locked: boolean }
   | { readonly kind: 'depleteToughness'; readonly entity: string; readonly source: string }
@@ -432,6 +457,7 @@ export interface CompoundAction {
 
 export type Step = Effect | CompoundAction
   | { readonly kind: 'selfBreak'; readonly target: string; readonly element: Element }
+  | { readonly kind: 'breakDamage'; readonly actor: string; readonly target: string; readonly element: Element; readonly ratio: number }
   | { readonly kind: 'exitBreak'; readonly target: string }
   | { readonly kind: 'activateUltimates'; readonly source: string }
   | { readonly kind: 'skillUse'; readonly use: SkillUse }
@@ -450,6 +476,15 @@ export type Step = Effect | CompoundAction
 
 export type GameplaySkillType = SkillCategory | 'servant';
 
+/** Resolved Ability targets. Hit lists and effect recipients have their own events. */
+export interface AbilityTargets {
+  readonly ability: string;
+  readonly primary: readonly string[];
+  readonly secondary?: readonly string[];
+}
+
+type ResolveAbilityTargets = (view: BattleView, actor: string, selected?: string) => AbilityTargets;
+
 export interface Skill {
   readonly insertOnly?: boolean;
   readonly targetSelection?: 'random';
@@ -461,6 +496,9 @@ export interface Skill {
   /** Selection policy for enemy turns. Skill and target legality are checked separately. */
   readonly enemyAi?: (view: BattleView, actor: string) => boolean;
   readonly targets?: (view: BattleView, actor: string) => readonly Option[];
+  readonly abilityTargets?: ResolveAbilityTargets;
+  /** Hold external ultimate reservations until the skill finishes settling. */
+  readonly holdUltimateReservation?: true;
   readonly plan: (view: BattleView, actor: string, target?: string, compound?: CompoundProgress) => readonly Step[];
   readonly energyCost?: number;
   /** Skill plans such as a manually extended chain submit each use themselves. */
@@ -476,6 +514,10 @@ export interface SkillUse {
   readonly skill: string;
   readonly category: SkillCategory;
   readonly target?: string;
+  readonly abilityTargets?: ResolveAbilityTargets;
+  readonly holdUltimateReservation?: true;
+  /** Snapshot of declared targets when this use starts, available to skill hooks. */
+  readonly resolvedTargets?: AbilityTargets;
   readonly copied?: boolean;
   readonly automatic?: boolean;
   readonly copyable?: boolean;
@@ -595,6 +637,8 @@ export interface ProfileBehavior {
   readonly beforeHitOnce?: string | ((target: string) => string);
   readonly beforeHit?: (context: DamageHookContext & { attackId: string }, view: BattleView, owner: string) => readonly Step[];
   readonly beforeBreakDamage?: (context: BreakDamageHookContext, view: BattleView, owner: string) => readonly Effect[];
+  /** A nonempty reaction replaces one natural break recovery and its action. */
+  readonly delayBreakRecovery?: (view: BattleView, owner: string, target: string) => readonly Step[];
   readonly closingReductions?: (attack: Attack, targets: readonly string[], view: BattleView, owner: string,
     attackId: string, implantedTargets: readonly string[]) => readonly ClosingReduction[];
   readonly conversions?: (attack: Attack, target: string, view: BattleView, owner: string,

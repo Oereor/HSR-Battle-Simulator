@@ -120,6 +120,64 @@ describe('行动后窗口与 Headless 投影', () => {
     expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(turn);
   });
 
+  it('直接置零让关联召唤物在指定角色后行动，并保留未纳入效果的行动', () => {
+    const support = { ...entity('support', true), initialEnergy: 100 };
+    const principal = { ...entity('principal', true), initialAgRatio: 0.8 };
+    const companionA = { ...entity('companion-a', true), initialAgRatio: 0.2, summoner: support.id };
+    const companionB = { ...entity('companion-b', true), initialAgRatio: 0.4, summoner: support.id };
+    const clock = { ...entity('clock', true), initialAgRatio: 0.1, battleEvent: true, team: 'neutral' as const };
+    const recipients = [principal, companionA, companionB];
+    const definition = fixture([support, ...recipients, clock, entity('enemy')], [
+      { id: support.id, skills: skills([
+        { kind: 'associateAction', entity: companionB.id, partner: principal.id },
+        { kind: 'compute', run(view) {
+          const linked = view.entities.filter(unit => unit.actionAssociation === principal.id);
+          return [{ kind: 'setActionReady', targets: [{ entity: principal.id }, ...linked.map(unit => ({ entity: unit.definition.id }))],
+            order: linked.map(unit => ({ before: principal.id, after: unit.definition.id })) }];
+        } },
+      ]) },
+      ...recipients.map(({ id }) => ({ id, skills: skills() })),
+      { id: clock.id, skills: [] }, { id: 'enemy', skills: [] },
+    ], [
+      { kind: 'associateAction', entity: companionA.id, partner: principal.id },
+      { kind: 'associateAction', entity: companionB.id, partner: support.id },
+      { kind: 'advanceBatch', targets: [{ entity: principal.id, ratio: -0.5 }, { entity: companionB.id, ratio: -0.75 }] },
+    ]);
+    const battle = new BattleRuntime(definition);
+    const start = battle.advance();
+    expect(start.window).toMatchObject({ kind: 'skill', actor: support.id });
+    expect(start.queue.find(({ entity }) => entity === principal.id)?.remainingAV).toBe(130);
+    expect(start.queue.find(({ entity }) => entity === companionB.id)?.remainingAV).toBe(115);
+    battle.submit(start.window!.id, 'basic');
+
+    const pulled = battle.advance();
+    expect(pulled.window).toMatchObject({ kind: 'postAction', actor: support.id });
+    const ready = pulled.actionOrder.natural[0]!;
+    expect(ready.remainingAV).toBe(0);
+    expect(ready.actions.map(({ entity }) => entity)).toEqual(recipients.map(({ id }) => id));
+    expect(ready.candidates).toEqual([ready.actions[0]!.id]);
+    expect(battle.searchProgress().units.find(({ id }) => id === companionB.id)).toMatchObject({
+      actionAssociation: principal.id, summoner: support.id,
+    });
+    expect(battle.history().filter(entry => entry.label === 'actionAssociationChanged').at(-1)?.detail).toMatchObject({
+      target: companionB.id, actionAssociation: { previous: support.id, current: principal.id },
+    });
+    expect(pulled.queue.find(({ entity }) => entity === clock.id)?.remainingAV).toBe(10);
+    expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(pulled);
+
+    let state = pulled;
+    for (const [index, { id }] of recipients.entries()) {
+      battle.submit(state.window!.id, 'continue');
+      state = battle.advance();
+      expect(state.av).toBe(0);
+      expect(state.window).toMatchObject({ kind: 'skill', actor: id, context: { action: ready.actions[index]!.id } });
+      battle.submit(state.window!.id, 'basic');
+      state = battle.advance();
+      expect(state.window).toMatchObject({ kind: 'postAction', actor: id });
+    }
+    expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(state);
+  });
+
   it('没有合法终结技时执行已入队追击并进入下一回合', () => {
     const definition = fixture([entity('a', true), entity('enemy')], [
       { id: 'a', skills: skills([enqueue('followUp', 'a')]) }, { id: 'enemy', skills: [] },

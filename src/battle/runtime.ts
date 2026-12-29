@@ -1,7 +1,7 @@
 import { UnsupportedEquipmentError } from './equipment-error.js';
 import { awaitingPhase, depletedPhase } from './phase.js';
-import { isLiving, isPresent, matchesAliveMask } from './lifecycle.js';
-import { skillEligible, validateSkills } from './eligibility.js';
+import { contestsEncounter, isActive, isLiving, matchesAliveMask } from './lifecycle.js';
+import { skillEligible, skillTargets, validateSkills } from './eligibility.js';
 import { defeatEnergy } from './energy.js';
 import type { ClosingReduction, ToughnessRecord, ToughnessTrace, Conversion } from './types.js';
 import type { ConversionBatch } from './break.js';
@@ -28,6 +28,11 @@ function validateOptions(label: string, options: readonly Option[]) {
       new Set(options.map(o => o.id)).size !== options.length) {
     throw new Error(`没有有效且唯一的输入选项：${label}`);
   }
+}
+
+function declareSkillTargets(declare: NonNullable<Skill['abilityTargets']>, actor: string, selected?: string): Step {
+  return { kind: 'compute', run: view => [{ kind: 'skillTargeting', actor,
+    selection: { ...declare(view, actor, selected), timing: 'beforeUse' } }] };
 }
 
 interface Intent { readonly actor: string; readonly skill: Skill; readonly target?: string }
@@ -60,6 +65,7 @@ interface AbilityFrame {
   insertion?: Insertion;
   resume?: Instruction;
   exclusive?: boolean;
+  holdUltimateReservation?: true;
   requestRoot?: string;
   actionRoot?: 'natural' | 'inserted' | 'member';
   compound?: { definition: CompoundAction; completed: string[]; damage: number; hpLoss: number };
@@ -313,6 +319,8 @@ export class BattleRuntime {
         slot: unit.definition.slot, enemyOccurrence: unit.definition.enemyOccurrence,
         summonGeneration: unit.definition.summonGeneration,
         battleEvent: unit.definition.battleEvent, hp: unit.hp, maxHp: unit.maxHp, phase: unit.phase, lifecycle: unit.lifecycle,
+        ...(unit.actionAssociation === undefined ? {} : { actionAssociation: unit.actionAssociation }),
+        ...(unit.temporaryDepartures ? { temporaryDepartures: [...unit.temporaryDepartures], ag: unit.ag } : {}),
         energy: unit.energy, counters: { ...unit.counters },
       })) };
   }
@@ -437,6 +445,7 @@ export class BattleRuntime {
   ultimateOptions(): readonly UltimateOption[] {
     if (this.status !== 'running' && this.status !== 'waiting') return [];
     if (this.pending?.window.ultimate === 'unavailable' || !this.livingEnemy() ||
+        this.frames.some(frame => frame.kind === 'ability' && frame.holdUltimateReservation) ||
         this.store.view().entities.some(depletedPhase)) return [];
     const reserved = new Set(this.store.view().requests.filter(({ kind }) => kind === 'ultimate').map(({ actor }) => actor));
     return this.store.view().entities.flatMap((entity) => {
@@ -607,12 +616,12 @@ export class BattleRuntime {
 
   private livingEnemy(): boolean {
     return [...this.store.current().entities.values()].some(entity =>
-      entity.definition.team === 'enemy' && isLiving(entity));
+      entity.definition.team === 'enemy' && isActive(entity));
   }
 
   private teamContestsEncounter(team: Team): boolean {
     return [...this.store.current().entities.values()].some(entity =>
-      entity.definition.team === team && isPresent(entity));
+      entity.definition.team === team && contestsEncounter(entity));
   }
 
   private partyContestsEncounter(): boolean {
@@ -620,7 +629,7 @@ export class BattleRuntime {
     const { entities } = this.store.current();
     return this.partyMembers.some(id => {
       const member = entities.get(id);
-      return member !== undefined && isPresent(member);
+      return member !== undefined && contestsEncounter(member);
     });
   }
 
@@ -945,7 +954,7 @@ export class BattleRuntime {
       accept(actor);
       return;
     }
-    const targets = skill.targets?.(this.store.view(), actor);
+    const targets = skillTargets(this.store.view(), actor, skill);
     if (!targets) {
       accept();
       return;
@@ -969,7 +978,7 @@ export class BattleRuntime {
       return;
     }
     const entity = entityAt(this.store.current(), actor);
-    if (!this.store.view().entities.some(opponent => isLiving(opponent) && opponent.definition.team !== entity.definition.team)) {
+    if (!this.store.view().entities.some(opponent => isActive(opponent) && opponent.definition.team !== entity.definition.team)) {
       if (request) this.cancelRequest(request, '没有有效敌对目标');
       return;
     }
@@ -1032,17 +1041,20 @@ export class BattleRuntime {
       }
     }
     const result: Step[] = [];
+    const targets = use.abilityTargets?.(view, use.actor, use.target);
+    const resolvedUse = targets ? { ...use, resolvedTargets: targets } : use;
     if (!use.copied && use.pay) result.push(...use.pay(view, use.actor));
+    if (targets) result.push({ kind: 'skillTargeting', actor: use.actor, selection: { ...targets, timing: 'beforeUse' } });
     for (const { hook, owner } of hooks) {
-      if (hook.before) result.push({ kind: 'compute', run: next => hook.before!(next, use, owner, context) });
+      if (hook.before) result.push({ kind: 'compute', run: next => hook.before!(next, resolvedUse, owner, context) });
     }
-    result.push({ kind: 'compute', run: next => use.execute(next, use) });
+    result.push({ kind: 'compute', run: next => use.execute(next, resolvedUse) });
     const actor = entityAt(this.store.current(), use.actor).definition;
     if (actor.natural === false && this.profile(actor.profile).substituteTurnAfter === (use.gameplayType ?? use.category)) {
       result.push({ kind: 'substituteTurn', entity: use.actor });
     }
     for (const { hook, owner } of hooks) {
-      if (hook.after) result.push({ kind: 'compute', run: next => hook.after!(next, use, owner, context) });
+      if (hook.after) result.push({ kind: 'compute', run: next => hook.after!(next, resolvedUse, owner, context) });
     }
     return result;
   }
@@ -1051,8 +1063,10 @@ export class BattleRuntime {
     const cause = frame.id;
     switch (instruction.kind) {
       case 'selectSkill':
-        if (instruction.natural && (this.blockedTurn || this.inactive(instruction.actor))) this.skipNatural('无法行动');
-        else this.selection(instruction.actor, instruction.natural ?? false);
+        if (instruction.natural && (this.blockedTurn || this.inactive(instruction.actor) ||
+          this.store.view().modifiers.some(modifier => modifier.holder === instruction.actor && modifier.blocksNaturalAction))) {
+          this.skipNatural('无法行动');
+        } else this.selection(instruction.actor, instruction.natural ?? false);
         return;
       case 'settleTurnStart':
         this.settleTurnStart(instruction.actor);
@@ -1070,6 +1084,20 @@ export class BattleRuntime {
       case 'exitBreak':
         this.recoverToughness(instruction.target, cause, true);
         return;
+      case 'breakDamage': {
+        const { actor, target, element, ratio } = instruction;
+        if (!Number.isFinite(ratio) || ratio < 0) throw new Error('无效附加击破伤害倍率');
+        const state = this.store.current();
+        if (ratio === 0 || !alive(state, actor) || !alive(state, target)) return;
+        const origin = captureBreak(this.store.view(), { actor, target, element, attack: cause, hit: 1, cause },
+          entityAt(state, actor), entityAt(state, target));
+        const damage = this.applyBreakDamage({ ...origin, coefficient: ratio });
+        if (damage) {
+          const callbacks = this.modifierDamageCallbacks([damage]);
+          if (callbacks.length) this.push('附加击破伤害结算后', callbacks);
+        }
+        return;
+      }
       case 'selfBreak': {
         const { target, element } = instruction;
         const unit = entityAt(this.store.current(), target);
@@ -1122,11 +1150,15 @@ export class BattleRuntime {
           kind: 'skillUse', use: {
             actor, skill: skill.id, category: skill.category, gameplayType: skill.gameplayType ?? skill.category,
             ...(target === undefined ? {} : { target }), ...(skill.pay ? { pay: skill.pay } : {}),
+            ...(skill.abilityTargets ? { abilityTargets: skill.abilityTargets } : {}),
             ...(skill.copyable ? { copyable: true } : {}),
             execute: (view, use) => skill.plan(view, actor, use.target, this.progress(frame.context.compound)),
           },
         } : { kind: 'compute', run: view => skill.plan(view, actor, target) };
-        this.push(skill.name, [execute, { kind: 'finishSkill', intent: instruction.intent }]);
+        const targeting = subject.team !== 'ally' && !skill.managesUses && skill.abilityTargets
+          ? [declareSkillTargets(skill.abilityTargets, actor, target)] : [];
+        const execution = this.push(skill.name, [...targeting, execute, { kind: 'finishSkill', intent: instruction.intent }]);
+        if (skill.holdUltimateReservation) execution.holdUltimateReservation = true;
         return;
       }
       case 'restorePhase': {
@@ -1161,9 +1193,13 @@ export class BattleRuntime {
           id: `${frame.id}/skill-use/${frame.position}`, actor, skill, category,
           ...(copied ? { copied } : {}), ...(automatic ? { automatic } : {}),
         } };
-        const ability = this.push('技能结算', this.executeSkillUse(instruction.use, context), context);
+        const declared = this.profile(entityAt(this.store.current(), actor).definition.profile).skills.find(entry => entry.id === skill);
+        const abilityTargets = instruction.use.abilityTargets ?? declared?.abilityTargets;
+        const use = abilityTargets ? { ...instruction.use, abilityTargets } : instruction.use;
+        const ability = this.push('技能结算', this.executeSkillUse(use, context), context);
+        if (use.holdUltimateReservation || declared?.holdUltimateReservation) ability.holdUltimateReservation = true;
         ability.skillImplants = { actor, targets: new Set() };
-        ability.activeSkillUse = instruction.use;
+        ability.activeSkillUse = use;
         return;
       }
       case 'activateUltimates': {
@@ -1393,7 +1429,7 @@ export class BattleRuntime {
     const defeats = batching?.pendingDefeats ??
       this.frames.findLast(entry => entry.kind === 'ability' && entry.joint)?.joint?.defeats;
     const pendingDefeat = defeats?.has(target) === true;
-    if (!defender || defender.lifecycle === 'departed' ||
+    if (!defender || defender.temporaryDepartures !== undefined || defender.lifecycle === 'departed' ||
         (!isLiving(defender) && !frame.attack.allowDepletedTarget && !(batching === frame && pendingDefeat))) return;
     const protection = this.frames.findLast(entry => entry.kind === 'attack' && entry.transfers !== undefined);
     const protecting = protection?.kind === 'attack' ? protection : undefined;
@@ -1639,7 +1675,8 @@ export class BattleRuntime {
     const resolved = resolveBreak(this.store, this.profiles, origin, id, modifier, deferDefeat);
     if (!resolved) return;
     this.publish(resolved.facts);
-    const label = modifier ? '弱点击破 · ' + modifier.name : breakElements[origin.element] + '击破';
+    const label = origin.coefficient !== undefined ? '附加击破伤害'
+      : modifier ? '弱点击破 · ' + modifier.name : breakElements[origin.element] + '击破';
     this.recordDamage(label, modifier?.id ?? origin.cause, resolved.detail);
     return resolved.detail;
   }
@@ -1714,6 +1751,24 @@ export class BattleRuntime {
     const entity = entityAt(this.store.current(), actor);
     const toughness = entity.definition.toughness ?? 0;
     if (entity.hp <= 0 || !isBroken(entity) || toughness === 0 || (!forced && this.frozenTurn)) return;
+    if (!forced) {
+      const [delay] = this.behaviors((behavior, view, owner) => {
+        const steps = behavior.delayBreakRecovery?.(view, owner, actor);
+        return steps?.length ? [{ owner, steps }] : [];
+      });
+      if (delay) {
+        this.blockedTurn = true;
+        this.apply(cause, [{
+          kind: 'advanceBatch', targets: [{ entity: actor, ratio: 1 }], adjustCurrentTurn: true,
+        }]);
+        this.commit(cause, (_draft, publish) => publish({
+          kind: 'toughnessRecoveryDelayed', actor: delay.owner, target: actor,
+        }));
+        this.skipNatural('击破恢复延后');
+        this.push('击破恢复延后', delay.steps);
+        return;
+      }
+    }
     this.commit(cause, (draft, publish) => {
       const recovered = { ...entity, toughness, weaknessBroken: false };
       const extra = entity.extraToughness;
@@ -1731,6 +1786,7 @@ export class BattleRuntime {
 
   private requestEligible(entry: RequestRecord): boolean {
     const { actor, request } = entry;
+    if (this.store.current().entities.get(actor)?.temporaryDepartures !== undefined) return false;
     if (entry.phaseRecovery !== undefined) return canRecoverPhase(entityAt(this.store.current(), actor), entry);
     const actorPolicy = request.actorPolicy ?? 'ready';
     if (actorPolicy === 'ready' && this.inactive(actor)) return false;
@@ -2137,7 +2193,7 @@ export class BattleRuntime {
         }
       }
       const reset = new Set([...draft.entities.values()]
-        .filter(({ definition, departed, hp }) => !departed && hp > 0 && definition.waveProgress !== 'preserve')
+        .filter(unit => isActive(unit) && unit.definition.waveProgress !== 'preserve')
         .map(({ definition }) => definition.id));
       draft.timeline.resetForWave(reset);
       draft.wave++;

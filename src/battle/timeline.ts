@@ -60,6 +60,7 @@ interface Slot {
   readonly ordinal: number;
   readonly ownerAction?: string;
   readonly oneShot?: boolean;
+  readonly suspendedAt?: Fraction;
 }
 
 /** Mutable only inside a BattleState transaction. Public projections contain plain data. */
@@ -100,8 +101,8 @@ export class Timeline {
 
   moveToAV(av: number): void { this.move(decimal(av)); }
 
-  private remaining({ due, speed }: Slot): Fraction {
-    return multiply(subtract(due, this.clock), speed);
+  private remaining({ due, speed, suspendedAt }: Slot): Fraction {
+    return multiply(subtract(due, suspendedAt ?? this.clock), speed);
   }
 
   gauge(entity: string): number | undefined {
@@ -115,12 +116,14 @@ export class Timeline {
     const due = add(this.clock, divide(multiply(full, decimal(ratio)), speed));
     if (follow && (!Number.isSafeInteger(follow.interval) || follow.interval < 2 || follow.entity === entity))
       throw new Error('Invalid alternating action link');
-    if (follow && ordinal === 0 && this.isFollower(follow.entity)) this.slots.delete(follow.entity);
+    const previousFollower = follow && this.slots.get(follow.entity);
+    if (follow && ordinal === 0 && previousFollower?.oneShot && previousFollower.suspendedAt === undefined)
+      this.slots.delete(follow.entity);
     // A new action joins the back of an existing tie, even on a reused entity.
     this.slots.delete(entity);
     this.slots.set(entity, { id: 'natural:' + ++this.serial, entity, due, speed, effectiveSpeed, eligible,
       ordinal, ...(follow ? { follow } : {}) });
-    if (follow && ordinal % follow.interval === 0) this.link(entity, follow.entity);
+    if (follow && ordinal % follow.interval === 0 && previousFollower?.suspendedAt === undefined) this.link(entity, follow.entity);
     else this.stabilize();
   }
 
@@ -138,16 +141,24 @@ export class Timeline {
     this.stabilize();
   }
 
-  reconcile(speeds: ReadonlyMap<string, number>): void {
+  reconcile(speeds: ReadonlyMap<string, number>, absent?: ReadonlySet<string>): void {
     let changed = false;
     for (const [entity, slot] of this.slots) {
       const effectiveSpeed = speeds.get(entity);
       if (effectiveSpeed === undefined) {
         this.slots.delete(entity);
         changed = true;
-      } else if (!slot.oneShot && effectiveSpeed !== slot.effectiveSpeed) {
-        const speed = decimal(effectiveSpeed);
-        this.slots.set(entity, { ...slot, speed, effectiveSpeed, due: add(this.clock, divide(this.remaining(slot), speed)) });
+      } else if (slot.ownerAction) {
+        if (slot.suspendedAt !== undefined || absent?.has(entity)) changed = true;
+      } else {
+        const suspendedAt = absent?.has(entity) ? slot.suspendedAt ?? this.clock : undefined;
+        const nextSpeed = slot.oneShot ? slot.effectiveSpeed : effectiveSpeed;
+        if (suspendedAt === slot.suspendedAt && nextSpeed === slot.effectiveSpeed) continue;
+        const speed = decimal(nextSpeed);
+        const next = { ...slot, speed, effectiveSpeed: nextSpeed, due: add(suspendedAt ?? this.clock, divide(this.remaining(slot), speed)) };
+        if (suspendedAt === undefined) delete next.suspendedAt;
+        else next.suspendedAt = suspendedAt;
+        this.slots.set(entity, next);
         changed = true;
       }
     }
@@ -156,7 +167,14 @@ export class Timeline {
         if (!slot.ownerAction) continue;
         const source = [...this.slots.values()].find(s => s.id === slot.ownerAction);
         if (!source) this.slots.delete(entity);
-        else this.slots.set(entity, { ...slot, due: source.due, speed: source.speed, effectiveSpeed: source.effectiveSpeed });
+        else if (absent?.has(entity)) {
+          this.slots.set(entity, { ...slot, suspendedAt: slot.suspendedAt ?? this.clock });
+        } else {
+          const next = { ...slot, due: source.due, speed: source.speed, effectiveSpeed: source.effectiveSpeed };
+          if (source.suspendedAt === undefined) delete next.suspendedAt;
+          else next.suspendedAt = source.suspendedAt;
+          this.slots.set(entity, next);
+        }
       }
       this.retainTies();
       this.stabilize();
@@ -165,7 +183,8 @@ export class Timeline {
 
   begin(entity: string): string {
     const slot = this.slots.get(entity);
-    if (!slot || compare(slot.due, this.clock) !== 0 || !slot.eligible) throw new Error('Natural action is not ready');
+    if (!slot || slot.suspendedAt !== undefined || compare(slot.due, this.clock) !== 0 || !slot.eligible)
+      throw new Error('Natural action is not ready');
     // The due follower survives its owner's start, detached from the next turn.
     for (const [key, child] of this.slots) {
       if (child.ownerAction !== slot.id) continue;
@@ -192,7 +211,7 @@ export class Timeline {
     if (!this.timing.resetActionsOnWave) return;
     const reset = new Set<string>();
     for (const [entity, slot] of this.slots) {
-      if (!entities.has(entity)) continue;
+      if (!entities.has(entity) || slot.suspendedAt !== undefined) continue;
       this.slots.set(entity, { ...slot, due: add(this.clock, divide(full, slot.speed)) });
       reset.add(slot.id);
     }
@@ -209,8 +228,8 @@ export class Timeline {
     });
   }
 
-  private groups(reorder = false): Slot[][] {
-    const sorted = [...this.slots.values()];
+  private groups(reorder = false, activeOnly = false): Slot[][] {
+    const sorted = [...this.slots.values()].filter(slot => !activeOnly || slot.suspendedAt === undefined);
     if (reorder) sorted.sort((a, b) => compare(a.due, b.due));
     const groups: Slot[][] = [];
     for (const slot of sorted) {
@@ -244,7 +263,7 @@ export class Timeline {
   }
 
   project(): readonly NaturalActionGroup[] {
-    return this.groups().map((group) => {
+    return this.groups(false, true).map((group) => {
       const relations = this.groupRelations(group);
       const candidate = group.find(({ eligible }) => eligible);
       return {
@@ -257,7 +276,7 @@ export class Timeline {
   }
 
   next(allowUncontestedCycle = false) {
-    const slot = [...this.slots.values()].find(({ eligible }) => eligible);
+    const slot = [...this.slots.values()].find(({ eligible, suspendedAt }) => eligible && suspendedAt === undefined);
     if (!slot && allowUncontestedCycle) return { at: this.cycleAt, candidates: [], cycle: true };
     if (!slot) throw new Error('没有可调度的自然行动');
     if (compare(this.cycleAt, slot.due) < 0) return { at: this.cycleAt, candidates: [], cycle: true };
@@ -274,7 +293,7 @@ export class Timeline {
     this.clock = at;
   }
 
-  adjust(effect: TimelineAdjustment, living: (entity: string) => boolean) {
+  adjust(effect: TimelineAdjustment, active: (entity: string) => boolean, temporarilyDeparted?: (entity: string) => boolean) {
     const before = this.slots;
     const previous = this.relations;
     const touched = new Set<string>();
@@ -286,20 +305,23 @@ export class Timeline {
       if (targets.has(entity)) throw new Error('Duplicate action adjustment target: ' + entity);
       targets.add(entity);
       const slot = before.get(entity);
-      if (!slot || slot.oneShot || !living(entity) ||
+      if (!slot || slot.oneShot) continue;
+      const inQueue = slot.suspendedAt === undefined && active(entity);
+      if ((!inQueue && !temporarilyDeparted?.(entity)) ||
           (!slot.eligible && (effect.kind === 'advanceBatch' || effect.kind === 'setActionReady') &&
             !effect.adjustCurrentTurn)) continue;
       const gauge = this.remaining(slot);
       const ratio = 'ratio' in target ? target.ratio : undefined;
       const raw = ratio === undefined ? zero : subtract(gauge, multiply(decimal(ratio), full));
       const next = raw.n < 0n ? zero : raw;
-      const due = add(this.clock, divide(next, slot.speed));
+      const due = add(slot.suspendedAt ?? this.clock, divide(next, slot.speed));
       this.slots.set(entity, { ...slot, due });
       if (effect.kind !== 'breakDelay' && (ratio === undefined || ratio > 0)) touched.add(slot.id);
       const amount = asNumber(subtract(next, gauge));
       applied.push({ entity, action: slot.id, amount });
+      if (!inQueue) continue;
       for (const child of before.values()) {
-        if (child.ownerAction !== slot.id || !living(child.entity)) continue;
+        if (child.ownerAction !== slot.id || child.suspendedAt !== undefined || !active(child.entity)) continue;
         this.slots.set(child.entity, { ...child, due });
         if (touched.has(slot.id)) touched.add(child.id);
         applied.push({ entity: child.entity, action: child.id, amount });
@@ -307,9 +329,9 @@ export class Timeline {
     }
     const previousById = new Map([...before.values()].map((slot) => [slot.id, slot]));
     const previouslyOrdered = (a: string, b: string) => previous.some(({ before, after }) => before === a && after === b);
-    const declared = effect.kind === 'advanceBatch' ? effect.order ?? [] : [];
+    const declared = 'order' in effect ? effect.order ?? [] : [];
     const relations: ActionOrderRelation[] = [];
-    for (const group of this.groups(true)) {
+    for (const group of this.groups(true, true)) {
       const edges = new Map(group.map(({ id }) => [id, new Set<string>()]));
       for (const a of group) for (const b of group) {
         if (a === b) continue;

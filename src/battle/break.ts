@@ -27,6 +27,8 @@ export interface BreakOrigin {
   readonly attack: string;
   readonly hit: number;
   readonly cause: string;
+  /** Standalone break-formula damage follows the target's current toughness state. */
+  readonly coefficient?: number;
   readonly layer?: 'normal' | 'extra';
   readonly attackerLevel: number;
   readonly breakEffect: number;
@@ -199,11 +201,16 @@ export function resolveBreak(
   const base = { ...common, attackerLevel, maxToughness, breakEffect,
     breakBoosts: [...common.breakBoosts, ...damageTerms(origin.breakBoost)] };
   const request: BreakDamageRequest = delayed ? { ...base, ...delayed, ...(original.length ? { original } : {}) } : {
-    ...base, ...immediate, kind: 'direct', element, layer: origin.layer ?? 'normal',
-    original: [...original, ...damageTerms(...adjustments.flatMap(term => term.original ?? []))],
+    ...base, ...immediate, kind: 'direct', element,
+    layer: origin.coefficient !== undefined && toughnessState(defender) !== 'unbroken' ? 'extra' : origin.layer ?? 'normal',
+    original: [
+      ...original, ...damageTerms(...adjustments.flatMap(term => term.original ?? [])),
+      ...(origin.coefficient === undefined ? [] : [{ value: origin.coefficient }]),
+    ],
   };
   const result = calculateBreakDamage(request);
-  const { facts, credit } = commitDamage(state, id, actor, target, result.damage, deferDefeat, modifier ? undefined : origin.attack);
+  const attack = modifier || origin.coefficient !== undefined ? undefined : origin.attack;
+  const { facts, credit } = commitDamage(state, id, actor, target, result.damage, deferDefeat, attack);
   return {
     detail: {
       id, kind: 'break', element, ...(delayed?.kind === 'dot' ? { damageKind: 'dot' as const } : {}), origin, ...(modifier ? { modifier: modifier.id } : {}),

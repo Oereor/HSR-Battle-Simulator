@@ -1,4 +1,4 @@
-import { isLiving } from './lifecycle.js';
+import { isActive } from './lifecycle.js';
 import type { BattleView, Effect, Listener } from './types.js';
 
 export interface EnergyGainRequest {
@@ -8,6 +8,8 @@ export interface EnergyGainRequest {
   readonly rateOwner?: string;
   readonly amount: number;
   readonly scaling: 'base' | 'fixed' | 'resolved';
+  /** Source of a recovery attempt that is independently observable at settlement. */
+  readonly recovery?: { readonly effectSource: string; readonly tag?: 'skillRecovery' };
 }
 
 export interface EnergyGainTrace extends EnergyGainRequest {
@@ -15,8 +17,14 @@ export interface EnergyGainTrace extends EnergyGainRequest {
   readonly requested: number;
 }
 
+export interface EnergyRecoverySettlement {
+  readonly owner?: string;
+  readonly actual: number;
+  readonly overflow: number;
+}
+
 function active(view: BattleView, id: string) {
-  return view.entities.find(e => e.definition.id === id && isLiving(e))?.definition;
+  return view.entities.find(e => e.definition.id === id && isActive(e))?.definition;
 }
 
 // Instance IDs include the summon generation. Never follow a second ownership link.
@@ -36,8 +44,9 @@ export function teamEnergyTargets(view: BattleView): string[] {
 }
 
 export function energyGain(view: BattleView, request: EnergyGainRequest): Effect[] {
-  const entity = resolveEnergyOwner(view, request.affected);
-  if (!entity || !(request.amount > 0)) return [];
+  if (!Number.isFinite(request.amount) || request.amount < 0 || (!request.recovery && request.amount === 0)) return [];
+  const entity = resolveEnergyOwner(view, request.affected) ?? (request.recovery ? active(view, request.affected)?.id : undefined);
+  if (!entity) return [];
   const rateOwner = request.rateOwner ?? request.affected;
   const reader = active(view, rateOwner);
   if (request.scaling === 'base' && !reader) return [];

@@ -2,7 +2,7 @@ import { UnsupportedEquipmentError } from './equipment-error.js';
 import { canRecover, recoverableHp, splitLoss } from './recovery.js';
 export { recoverableHp } from './recovery.js';
 import { allocatePayment } from './payment.js';
-import { isLiving, isPresent, matchesAliveMask } from './lifecycle.js';
+import { isActive, isLiving, isPresent, matchesAliveMask } from './lifecycle.js';
 import { awaitingPhase, nextPhaseHp } from './phase.js';
 import { evaluateStats } from '../stat/evaluate.js';
 import type { StatFrame } from '../stat/types.js';
@@ -65,7 +65,7 @@ export function entityAt(state: State, id: string): EntityState {
 
 export function alive(state: State, id: string): boolean {
   const entity = state.entities.get(id);
-  return entity !== undefined && isLiving(entity);
+  return entity !== undefined && isActive(entity);
 }
 
 export function bounded(value: number, min: number, max: number): number {
@@ -353,7 +353,9 @@ export function settleDefeat(state: State, id: string, source: string, publish: 
     publish({ kind: 'phaseDepleted', actor: source, target: id });
     return;
   }
-  putEntity(state, { ...entity, lifecycle: 'dead' });
+  const defeated = { ...entity, lifecycle: 'dead' as const };
+  delete defeated.temporaryDepartures;
+  putEntity(state, defeated);
   for (const part of state.entities.values()) {
     if (part.definition.hpOwner === id) departEntity(state, part.definition.id, 'containerDefeated', publish);
   }
@@ -427,7 +429,9 @@ export function enterPhase(state: State, id: string, publish: Publish): number {
 function departEntity(state: State, id: string, reason: string, publish: Publish): void {
   const entity = entityAt(state, id);
   if (entity.lifecycle === 'departed') return;
-  putEntity(state, { ...entity, hp: 0, lifecycle: 'departed', departed: true });
+  const departed = { ...entity, hp: 0, lifecycle: 'departed' as const, departed: true };
+  delete departed.temporaryDepartures;
+  putEntity(state, departed);
   publish({ kind: 'entityDeparted', target: id, reason });
   for (const modifier of state.modifiers.values()) {
     if (modifier.holder === id) removeModifier(state, modifier.id, 'holderDeparted', publish);
@@ -437,6 +441,26 @@ function departEntity(state: State, id: string, reason: string, publish: Publish
     else if (child.definition.summoner === id && child.lifecycle !== 'departed')
       departEntity(state, child.definition.id, 'summonerDeparted', publish);
   }
+}
+
+function setTemporaryDeparture(state: State, id: string, key: string, absent: boolean, publish: Publish): void {
+  if (!key.trim()) throw new Error('Temporary departure requires a source key');
+  const entity = entityAt(state, id);
+  const before = entity.temporaryDepartures ?? [];
+  if (absent) {
+    if (!isLiving(entity) || before.includes(key)) return;
+    putEntity(state, { ...entity, temporaryDepartures: [...before, key] });
+    if (before.length === 0) publish({ kind: 'entityTemporarilyDeparted', target: id, reason: key });
+    return;
+  }
+  if (!before.includes(key)) return;
+  const remaining = before.filter(value => value !== key);
+  if (remaining.length === 0) {
+    const present = { ...entity };
+    delete present.temporaryDepartures;
+    putEntity(state, present);
+    publish({ kind: 'entityReturned', target: id, reason: key });
+  } else putEntity(state, { ...entity, temporaryDepartures: remaining });
 }
 
 function validateEnemyCapacity({ enemyCapacity, entities }: State): void {
@@ -546,11 +570,15 @@ export class BattleState {
 
   private syncTimeline(state: State, frame: StatFrame): void {
     const speeds = new Map<string, number>();
+    const muted = new Set([...state.modifiers.values()]
+      .filter(modifier => modifier.blocksNaturalAction).map(modifier => modifier.holder));
     for (const [id, entity] of state.entities) {
-      if (entity.definition.natural === false || (!alive(state, id) &&
+      if (entity.temporaryDepartures) muted.add(id);
+      if (entity.definition.natural === false || (!isLiving(entity) &&
           ![...state.modifiers.values()].some(m => m.holder === id && m.repeatRecovery?.pendingAttack !== undefined))) continue;
       const required = entity.definition.naturalActionResource;
-      if (required !== undefined && (state.fieldResources.get(required) ?? 0) <= 0) continue;
+      if (required !== undefined && (state.fieldResources.get(required) ?? 0) <= 0 &&
+          !(muted.has(id) && state.timeline.gauge(id) !== undefined)) continue;
       const speed = frame.read({ entity: id, stat: 'spd', view: 'effective' });
       if (!Number.isFinite(speed) || speed <= 0) throw new Error(`Invalid speed for ${id}`);
       speeds.set(id, speed);
@@ -560,11 +588,11 @@ export class BattleState {
     }
     // A follower can precede its owner in the formation, including on phase entry.
     for (const [id, unit] of state.entities) {
-      if (unit.definition.natural === false && alive(state, id) && state.timeline.isFollower(id))
+      if (unit.definition.natural === false && isLiving(unit) && state.timeline.isFollower(id))
         speeds.set(id, frame.read({ entity: id, stat: 'spd', view: 'effective' }));
     }
     state.timelineSeeds.clear();
-    state.timeline.reconcile(speeds);
+    state.timeline.reconcile(speeds, muted);
     for (const [id, entity] of state.entities) {
       const ag = state.timeline.gauge(id);
       if (ag !== undefined && ag !== entity.ag) putEntity(state, { ...entity, ag });
@@ -636,19 +664,49 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       state.pointLimit = effect.amount;
       state.points = Math.min(state.points, state.pointLimit);
       return;
+    case 'skillTargeting': {
+      const { actor, selection } = effect;
+      publish({ kind: 'skillTargetsResolved', actor, skillTargeting: selection });
+      return;
+    }
+    case 'associateAction': {
+      const entity = entityAt(state, effect.entity);
+      const { actionAssociation: previous, ...unit } = entity;
+      const current = effect.partner ?? undefined;
+      if (current === previous) return;
+      if (current !== undefined) {
+        const partner = entityAt(state, current);
+        if (current === effect.entity || !isLiving(entity) || !isLiving(partner)) {
+          throw new Error('Invalid action association for ' + effect.entity);
+        }
+      }
+      const next = current === undefined ? {} : { actionAssociation: current };
+      putEntity(state, { ...unit, ...next });
+      publish({ kind: 'actionAssociationChanged', target: effect.entity, actionAssociation: {
+        ...(previous === undefined ? {} : { previous }), ...(current === undefined ? {} : { current }),
+      } });
+      return;
+    }
     case 'energy': {
       const entity = entityAt(state, effect.entity);
-      if (!isLiving(entity)) return;
-      const energy = bounded(entity.energy + effect.amount, 0, entity.definition.energyMax ?? 0);
+      if (!isActive(entity)) return;
+      const capacity = entity.definition.energyMax ?? 0;
+      const energy = bounded(entity.energy + effect.amount, 0, capacity);
+      const actual = energy - entity.energy;
+      const overflow = Math.max(0, entity.energy + effect.amount - energy);
       putEntity(state, { ...entity, energy });
-      const overflow = entity.energy + effect.amount - energy;
-      if (entity.definition.trackEnergyOverflow && overflow > 0) publish({
+      if (entity.definition.trackEnergyOverflow && overflow > 0 && (capacity > 0 || !effect.gain?.recovery)) publish({
         kind: 'energyOverflow', target: effect.entity, amount: overflow,
         ...(effect.gain ? { gain: effect.gain } : {}),
         ...(effect.source === undefined ? {} : { actor: effect.source }),
       });
-      if (energy !== entity.energy) publish({
-        kind: 'energyChanged', ...(effect.gain ? { gain: effect.gain } : {}), target: effect.entity, amount: energy - entity.energy,
+      if (actual !== 0) publish({
+        kind: 'energyChanged', ...(effect.gain ? { gain: effect.gain } : {}), target: effect.entity, amount: actual,
+        ...(effect.source === undefined ? {} : { actor: effect.source }),
+      });
+      if (effect.gain?.recovery) publish({
+        kind: 'energyRecovery', target: effect.gain.affected, gain: effect.gain,
+        energyRecovery: capacity > 0 ? { owner: effect.entity, actual, overflow } : { actual: 0, overflow: 0 },
         ...(effect.source === undefined ? {} : { actor: effect.source }),
       });
       return;
@@ -690,6 +748,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
         ? healingAmount(state, effect.source, effect.target, effect.amount, effect.bonus) : effect.amount;
       const amount = changeHp(state, effect.target, requested, effect.source, publish, 'healing');
       publish({ kind: 'healed', actor: effect.source, target: effect.target, amount, nominalAmount: requested,
+        ...(effect.effectSource === undefined ? {} : { effectSource: effect.effectSource }),
         hp: { kind: 'healing', before, after: before + amount, requested, overflow: requested - amount } });
       return;
     }
@@ -770,6 +829,10 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
       if (modifier.hpShield !== undefined && (!Number.isFinite(modifier.hpShield) || modifier.hpShield <= 0)) {
         throw new Error(`Invalid HP shield for ${modifier.id}`);
       }
+      const cap = effect.shieldStackCap;
+      if (cap !== undefined && (modifier.hpShield === undefined || !Number.isFinite(cap) || cap <= 0)) {
+        throw new Error(`Invalid HP shield cap for ${modifier.id}`);
+      }
       if (modifier.values?.debuff === 1 && entityAt(state, modifier.holder).definition.immuneToDebuffs) return;
       if ((modifier.blocksAction || modifier.values?.control === 1) &&
           (entityAt(state, modifier.holder).definition.immuneToControl ||
@@ -803,6 +866,9 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
         }
         if (modifier.parent && !state.modifiers.has(modifier.parent)) throw new Error(`Replaced parent ${modifier.parent}`);
       }
+      if (cap !== undefined && modifier.hpShield !== undefined) {
+        record = { ...record, hpShield: Math.min(cap, (previous?.hpShield ?? 0) + modifier.hpShield) };
+      }
       state.modifiers.set(modifier.id, record);
       publish({ kind: previous ? 'modifierChanged' : 'modifierAdded', actor: modifier.source, target: modifier.holder, modifier: record });
       if (blocked !== undefined) {
@@ -820,16 +886,21 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     case 'breakDelay':
     case 'thawAdvance': {
       const batch = `advanceBatch:${++state.id}`;
+      const active = (id: string) => alive(state, id);
+      const temporarilyDeparted = 'includeTemporarilyDeparted' in effect && effect.includeTemporarilyDeparted ? (id: string) => {
+        const target = state.entities.get(id);
+        return target?.temporaryDepartures !== undefined && isLiving(target);
+      } : undefined;
       for (const { entity } of effect.targets) {
         entityAt(state, entity);
         const ratio = state.timelineSeeds.get(entity);
-        if (ratio !== undefined && alive(state, entity)) {
+        if (ratio !== undefined && (active(entity) || temporarilyDeparted?.(entity))) {
           state.timeline.add(entity, ratio, panel(state).read({ entity, stat: 'spd', view: 'effective' }),
             true, entityAt(state, entity).definition.actionFollower);
           state.timelineSeeds.delete(entity);
         }
       }
-      const applied = state.timeline.adjust(effect, (id) => alive(state, id));
+      const applied = state.timeline.adjust(effect, active, temporarilyDeparted);
       for (const { entity, action, amount } of applied) {
         publish({ kind: 'timelineAdjusted', target: entity, action, amount, batch, reason: effect.kind === 'breakDelay' ? effect.reason : effect.kind });
         if (amount !== 0) publish({ kind: 'agChanged', target: entity, action, amount, batch });
@@ -838,6 +909,10 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     }
     case 'depart':
       departEntity(state, effect.entity, effect.reason, publish);
+      return;
+    case 'temporarilyDepart':
+    case 'returnToBattle':
+      setTemporaryDeparture(state, effect.entity, effect.key, effect.kind === 'temporarilyDepart', publish);
       return;
     case 'extraToughness': {
       const entity = entityAt(state, effect.entity);

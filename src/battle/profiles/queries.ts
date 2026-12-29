@@ -1,6 +1,6 @@
 import type { StatKey } from '../../stat/types.js';
 import { isFormationTarget } from '../formation.js';
-import { isLiving } from '../lifecycle.js';
+import { isActive } from '../lifecycle.js';
 import type { PlayerData, SkillData } from '../scene-types.js';
 import type { BattleView, Effect, Lifetime, Modifier, Option, Team } from '../types.js';
 
@@ -45,7 +45,7 @@ export function entity(view: BattleView, id: string) {
 }
 
 export function living(view: BattleView, team: Team) {
-  return view.entities.filter(entry => entry.definition.team === team && !entry.definition.battleEvent && isLiving(entry));
+  return view.entities.filter(entry => entry.definition.team === team && !entry.definition.battleEvent && isActive(entry));
 }
 
 export function options(view: BattleView, team: Team): Option[] {

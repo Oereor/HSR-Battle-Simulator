@@ -8,6 +8,14 @@ export function isLiving(entity: EntityState): boolean {
   return matchesAliveMask(entity, 'alive');
 }
 
-export function isPresent(entity: EntityState): boolean {
+export function contestsEncounter(entity: EntityState): boolean {
   return matchesAliveMask(entity, 'aliveOrLimbo') || entity.lifecycle === 'depleted';
+}
+
+export function isPresent(entity: EntityState): boolean {
+  return entity.temporaryDepartures === undefined && contestsEncounter(entity);
+}
+
+export function isActive(entity: EntityState): boolean {
+  return entity.temporaryDepartures === undefined && isLiving(entity);
 }

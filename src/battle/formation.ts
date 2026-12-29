@@ -1,4 +1,4 @@
-import { isLiving, isPresent } from './lifecycle.js';
+import { isActive, isPresent } from './lifecycle.js';
 import type { EntityDefinition, EntityState, Team } from './types.js';
 
 export type FormationDirection = 'leftToRight' | 'rightToLeft';
@@ -8,7 +8,7 @@ export function formationPosition(definition: EntityDefinition): number {
 }
 
 export function isFormationTarget(entity: EntityState): boolean {
-  return isLiving(entity) && entity.definition.selectable !== false && !entity.unselectable;
+  return isActive(entity) && entity.definition.selectable !== false && !entity.unselectable;
 }
 
 export function isFormationOccupant(entity: EntityState): boolean {
