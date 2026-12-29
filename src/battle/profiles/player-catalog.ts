@@ -1,4 +1,5 @@
 import manifest from '../data/player-manifest.json' with { type: 'json' };
+import phaseSixFour from '../data/player-phase-six-four.json' with { type: 'json' };
 import { diagnostic, supportStatus, type NormalizedCharacterBuild, type PartyConfiguration,
   type ProgressionResolver, type ResolvedCharacterBuild, type Result, type SupportDiagnostic } from '../build-contract.js';
 import { parseBuild } from '../import-local.js';
@@ -17,6 +18,21 @@ import type { BattleDefinition } from '../types.js';
 const profileRegistry = new ProfileRegistry(characterDefinitions);
 const identity = inputFingerprint({ ...manifest, outputs: Object.entries(manifest.outputs)
   .filter(([file]) => file.startsWith('src/')) });
+export const phaseSixFourPlayerSource = {
+  identity: inputFingerprint({ baseline: identity, phaseSixFour }), upstream: phaseSixFour.upstream,
+};
+
+export function usesPhaseSixFourData(input: NormalizedCharacterBuild | undefined): boolean {
+  if (!input) return false;
+  if (Object.hasOwn(phaseSixFour.forms, `${input.avatarId}/${input.form}`)) return true;
+  const cones: Readonly<Record<number, { readonly path: string }>> = phaseSixFour.cones;
+  const cone = input.lightCone && cones[input.lightCone.id];
+  if (!cone) return false;
+  const parsed = parseBuild(input);
+  if (!parsed.ok) return false;
+  const skills = resolveSkills(parsed.value);
+  return skills.ok && skills.value.player.path === cone.path;
+}
 export const resolveCharacter: ProgressionResolver = (raw, worldLevel) => {
   const parsed = parseBuild(raw);
   if (!parsed.ok) return parsed;
@@ -39,7 +55,8 @@ const resolveNormalized: ProgressionResolver = (input, worldLevel) => {
   else if (definition.maxSupportedEidolon !== undefined && input.eidolon > definition.maxSupportedEidolon)
     diagnostics.push(diagnostic(input, 'partial', 'EIDOLON_BEHAVIOR', 'eidolon', input.avatarId,
       '星魂行为仅验证至 E' + definition.maxSupportedEidolon));
-  const inputKey = inputFingerprint({ identity, input, worldLevel, ...skills.value, player });
+  const source = usesPhaseSixFourData(input) ? phaseSixFourPlayerSource.identity : identity;
+  const inputKey = inputFingerprint({ identity: source, input, worldLevel, ...skills.value, player });
   return { ok: true, diagnostics, value: { ...skills.value, player, inputKey } };
 };
 

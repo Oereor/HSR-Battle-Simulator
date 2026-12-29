@@ -1,7 +1,7 @@
 import { diagnostic, type PartyConfiguration, type Result } from './build-contract.js';
 import { EnemyBindingError } from './enemy-registry.js';
 import { openingCapabilities, type OpeningConfiguration } from './opening.js';
-import { playerCatalog, composePlayerScenario } from './profiles/player-catalog.js';
+import { playerCatalog, composePlayerScenario, phaseSixFourPlayerSource, usesPhaseSixFourData } from './profiles/player-catalog.js';
 import { inputFingerprint } from './replay-identity.js';
 import { BattleRuntime } from './runtime.js';
 import { stageCatalog, type StageProfile, type StageSelection } from './stage-catalog.js';
@@ -39,10 +39,6 @@ export interface BattleSession {
 const defaultOpening: OpeningConfiguration = { techniques: [], initiation: { kind: 'entry' } };
 const activeRules = 'endgame-node-8';
 
-function rulesForStage(type?: StageProfile['type']): string {
-  return type === undefined ? activeRules : 'arbitration-node-2';
-}
-
 export interface BattleIdentity {
   readonly engine: string;
   readonly random: string;
@@ -55,13 +51,15 @@ export interface BattleIdentity {
   readonly playerDatabase: string;
 }
 
-export function currentBattleIdentity(stage?: StageSelection): BattleIdentity {
+export function currentBattleIdentity(stage?: StageSelection, party?: PartyConfiguration): BattleIdentity {
   const source = stageCatalog.provenance(stage);
-  const rules = rulesForStage(source.type);
+  const usesNewProfiles = Array.isArray(party) && party.some(member => usesPhaseSixFourData(member?.build));
+  const baseRules = source.type === undefined ? activeRules : 'arbitration-node-2';
+  const rules = usesNewProfiles ? `${baseRules}-profiles-6.4` : baseRules;
   return { engine: rules + '/stable-av-1/portable-1', random: 'lcg32-1664525-1013904223-1',
-    player: playerCatalog.identity, stage: source.identity, game: source.gameVersion,
+    player: usesNewProfiles ? phaseSixFourPlayerSource.identity : playerCatalog.identity, stage: source.identity, game: source.gameVersion,
     upstream: source.upstreamCommit, database: source.databaseCommit,
-    playerUpstream: playerManifest.upstream, playerDatabase: playerManifest.database };
+    playerUpstream: usesNewProfiles ? phaseSixFourPlayerSource.upstream : playerManifest.upstream, playerDatabase: playerManifest.database };
 }
 
 export function assemble(config: BattleConfiguration): Result<BattleSession> {
@@ -87,8 +85,8 @@ export function assembleBattle(config: BattleConfiguration, researchStop?: Resea
   const selected = stageCatalog.lookup(config.stage);
   if (!selected.ok) return selected;
   const stage = selected.value;
-  const identity = currentBattleIdentity(stage.stageId);
-  const version = rulesForStage(stage.type);
+  const identity = currentBattleIdentity(stage.stageId, config.party);
+  const version = identity.engine.split('/')[0]!;
   const key = { key: String(stage.stageId), version: identity.game };
   const { seed = 1, tickBudget = 100_000, actionBudget, opening = defaultOpening, worldLevel, activity, quadrant } = config;
   if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff ||
@@ -130,7 +128,7 @@ export function assembleBattle(config: BattleConfiguration, researchStop?: Resea
       ...(stopAfterPhase ? { stopAfterPhase } : {}),
       ...(researchStop?.kind === 'after-wave' ? { stopAfterWave: researchStop.wave } : {}),
       openingConfiguration: opening,
-      inputKey: inputFingerprint({ stage, rulesVersion: version, player: playerCatalog.identity,
+      inputKey: inputFingerprint({ stage, rulesVersion: version, player: identity.player,
         stageData: identity.stage, worldLevel, seed, tickBudget, actionBudget, activity, researchStop, quadrant }),
     });
     if (!result.ok) return { ok: false, diagnostics: [...result.diagnostics, ...selected.diagnostics] };

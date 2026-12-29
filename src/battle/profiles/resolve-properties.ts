@@ -5,6 +5,7 @@ import { diagnostic, type NormalizedCharacterBuild, type Result, type SupportDia
 import { coneFactories, coneIsEligible, setFactories } from './equipment.js';
 import type { LightConeData, PlayerData } from '../scene-types.js';
 import tables from '../data/player-properties.json' with { type: 'json' };
+import phaseSixFour from '../data/player-phase-six-four.json' with { type: 'json' };
 
 type StaticBuild = Pick<PlayerData, 'properties' | 'stats' | 'lightCone' | 'relics' | 'relicSets'>;
 type Bonuses = readonly Pick<PropertyContribution, 'propertyType' | 'value'>[];
@@ -34,6 +35,11 @@ const data: {
   sets: Index<SetTier[]>;
   traces: Index<Bonuses>;
 } = tables;
+
+const importedCones: Index<{ path: string; skillId: number; ranks: readonly (Cone['ranks'][number] & { rank: number })[] }> = phaseSixFour.cones;
+const phaseSixFourCones = Object.fromEntries(Object.entries(importedCones).map(([id, cone]) => [id, {
+  path: cone.path, skillId: cone.skillId, ranks: Object.fromEntries(cone.ranks.map(rank => [rank.rank, rank])),
+}]));
 
 export function relicSetId(tid: string): number | undefined {
   const relic = data.relics[tid];
@@ -77,7 +83,7 @@ export function resolveProperties(input: NormalizedCharacterBuild, path: string)
   const cone = input.lightCone;
   if (cone) {
     const id = String(cone.id);
-    const definition = data.cones[id];
+    const definition = phaseSixFourCones[id] ?? data.cones[id];
     const progression = data.lightConePromotions[id]?.[cone.promotion];
     const skill = definition?.ranks[cone.rank];
     if (!definition) {

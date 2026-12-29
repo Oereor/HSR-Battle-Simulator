@@ -119,6 +119,10 @@ export function train(view: BattleView, cerydra: PlayerData, target: string, pai
     ] },
     ...(cerydra.eidolon >= 1 ? [{ kind: 'compute' as const, run: (next: BattleView) => energyGain(next, {
       origin: 'skill', source: cerydra.id, affected: target, amount: rank(cerydra, '141201', 2), scaling: 'fixed',
+      // The native effect is tagged. Publish the new fact for the Phase 6.4 special resource consumer.
+      ...(entity(next, target)?.definition.avatarId === 1408 ? {
+        recovery: { effectSource: '141201', tag: 'skillRecovery' as const },
+      } : {}),
     }) }] : []),
     ...grantEnergy(cerydra.id, row),
     promote(cerydra),

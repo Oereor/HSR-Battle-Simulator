@@ -21,6 +21,10 @@ import { aeonAhaProfile, aeonTechnique } from './allies/aeon-aha.js';
 import { remembranceTrailblazerDefinition } from './allies/remembrance-trailblazer.js';
 import { seeleDefinition } from './allies/seele.js';
 import { weltDefinition } from './allies/welt.js';
+import { sundayDefinition } from './allies/sunday.js';
+import { ruanMeiDefinition } from './allies/ruan-mei.js';
+import { phainonDefinition } from './allies/phainon.js';
+import { danHengPermansorTerraeDefinition } from './allies/dan-heng-permansor-terrae.js';
 
 export function requireServant(servant: ServantData | undefined, owner: string): ServantData {
   if (!servant) throw new Error(`缺少忆灵数据 ${owner}`);
@@ -28,6 +32,7 @@ export function requireServant(servant: ServantData | undefined, owner: string):
 }
 
 export const characterDefinitions: readonly CharacterDefinition[] = [
+  phainonDefinition, danHengPermansorTerraeDefinition, sundayDefinition, ruanMeiDefinition,
   remembranceTrailblazerDefinition(8007), remembranceTrailblazerDefinition(8008), seeleDefinition, weltDefinition,
   acheronDefinition, mortenaxBladeDefinition,
   { openingRules: {}, avatarId: 1222, form: 0, maxSupportedEidolon: 6, profiles: lingshaProfiles,

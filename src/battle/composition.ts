@@ -3,6 +3,7 @@ import { inputFingerprint } from './replay-identity.js';
 import { createStatSeedFromPropertyContributions } from '../stat/database-seed.js';
 import { statKeys, whiteStatKeys } from '../stat/types.js';
 import { composeEquipment, coneIsEligible } from './profiles/equipment.js';
+import { withAbilityTargets, withEnemyAbilityTargets } from './profiles/ability-targets.js';
 import type { PlayerData, ServantData } from './scene-types.js';
 import type { BattleDefinition, EntityDefinition, EntityProfile, Step } from './types.js';
 
@@ -125,7 +126,7 @@ function validateBuild(build: PlayerData): void {
       build.lightCone.rank < 1 || build.lightCone.rank > 5)) throw new Error(`光锥叠影无效 ${build.id}`);
 }
 
-export function composeBuild(registry: ProfileRegistry, input: PartyMember, worldLevel?: number) {
+export function composeBuild(registry: ProfileRegistry, input: PartyMember, worldLevel?: number, observeTargets = false) {
   if (worldLevel !== undefined && (!Number.isSafeInteger(worldLevel) || worldLevel < 0 || worldLevel > 6)) {
     throw new Error('均衡等级无效');
   }
@@ -136,7 +137,9 @@ export function composeBuild(registry: ProfileRegistry, input: PartyMember, worl
   const definition = registry.character(normalized);
   const data = registry.verify?.(normalized, member.servant) ?? normalized;
   const equipment = composeEquipment(data);
-  const profiles = definition.profiles(data, member.servant, worldLevel);
+  const builtProfiles = definition.profiles(data, member.servant, worldLevel);
+  const profiles = observeTargets || data.lightCone?.id === 23034
+    ? builtProfiles.map(profile => withAbilityTargets(profile, data, observeTargets)) : builtProfiles;
   if (!profiles.some(profile => profile.id === data.id)) throw new Error(`角色 Profile 缺失 ${data.id}`);
   const energy = data.energyMax === undefined ? {} : {
     energyMax: data.energyMax, initialEnergy: member.initialEnergy ?? data.energyMax / 2,
@@ -195,7 +198,8 @@ export function composeScenario(registry: ProfileRegistry, scene: SceneCompositi
       duplicates.some(keys => new Set<number | string>(keys).size !== keys.length)) {
     throw new Error('编队角色或站位无效');
   }
-  const members = party.toSorted((a, b) => a.slot - b.slot).map(member => composeBuild(registry, member, scene.worldLevel));
+  const observeTargets = party.some(member => member.build.avatarId === 1408);
+  const members = party.toSorted((a, b) => a.slot - b.slot).map(member => composeBuild(registry, member, scene.worldLevel, observeTargets));
   const defaultOpening = members.flatMap(({ entity }): OpeningChoice[] => [
     { actor: entity.id, kind: 'passive' }, { actor: entity.id, kind: 'equipment' }, { actor: entity.id, kind: 'entry' },
   ]);
@@ -220,7 +224,8 @@ export function composeScenario(registry: ProfileRegistry, scene: SceneCompositi
     ...rules, inputKey: inputFingerprint({ scene: scene.inputKey, builds: members.map(m => m.inputKey),
       opening: (opening ?? defaultOpening).map(({ actor, kind, target }) => ({ actor, kind, target })) }),
     entities: [...members.map(member => member.entity), ...enemies],
-    profiles: [...members.flatMap(member => member.profiles), ...enemyProfiles],
+    profiles: [...members.flatMap(member => member.profiles),
+      ...(observeTargets ? enemyProfiles.map(withEnemyAbilityTargets) : enemyProfiles)],
     opening: [...(fieldOpening ?? []), ...steps],
   };
 }

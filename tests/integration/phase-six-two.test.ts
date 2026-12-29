@@ -4,6 +4,7 @@ import { acceptancePreset, assemble, exportPortableReplay, restorePortableReplay
   type BattleSession, type PortableReplay } from '../../src/index.js';
 import type { NormalizedCharacterBuild } from '../../src/battle/build-contract.js';
 import playerSkills from '../../src/battle/data/player-skills.json' with { type: 'json' };
+import phaseSixFour from '../../src/battle/data/player-phase-six-four.json' with { type: 'json' };
 import { characterDefinitions } from '../../src/battle/profiles/character-definitions.js';
 import { advanceSolver, applySolverAction } from '../../src/battle/solver-driver.js';
 import type { BattleDamageTrace } from '../../src/battle/types.js';
@@ -16,7 +17,7 @@ function rankParty(configuration: BattleConfiguration, ranks: Readonly<Record<nu
   }));
 }
 
-const forms = playerSkills.forms as Record<string, {
+const forms = { ...playerSkills.forms, ...phaseSixFour.forms } as Record<string, {
   id: string; skills: { point?: string }[]; servant?: { skills: { point?: string }[] };
 }>;
 

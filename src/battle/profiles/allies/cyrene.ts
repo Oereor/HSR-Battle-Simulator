@@ -1,4 +1,4 @@
-import { lifePoem, meritPoem, nightPoem, skyPoem, skyBeneficiary, icaHealing, type PoemValues } from './poems.js';
+import { lifePoem, meritPoem, nightPoem, realmPoem, skyPoem, skyBeneficiary, icaHealing, type PoemValues } from './poems.js';
 import type { SplitStatSeed } from '../../../stat/types.js';
 import type { PlayerData, ServantData, SkillData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, EntityState, Listener, Modifier, ModifierReference, Step } from '../../types.js';
@@ -131,7 +131,7 @@ function noteGift(view: BattleView, data: PlayerData, target: string): Effect[] 
 }
 
 const heirs: Readonly<Record<number, string>> = {
-  1407: '1141517', 1409: '1141519', 1412: '1141523', 1413: '1141524', 8007: '1141513', 8008: '1141513',
+  1407: '1141517', 1408: '1141521', 1409: '1141519', 1412: '1141523', 1413: '1141524', 8007: '1141513', 8008: '1141513',
 };
 
 export function cyrenePassive(data: PlayerData, servant: ServantData): Step[] {
@@ -340,6 +340,11 @@ function gift(view: BattleView, data: PlayerData, servant: ServantData, target: 
   }
   const row = servantRow(servant, giftId);
   const name = row.name ?? giftId;
+  if (avatar === 1408) return [buff(view, data.id, realmPoem, '境界专属赠诗', target, [], {
+    values: { damageBonus: param(row, 0), healthCost: param(row, 1), hits: param(row, 2), multiplier: param(row, 3),
+      kindlingNeeded: param(row, 4), critPerKindling: param(row, 5), critCap: param(row, 6),
+      kindling: param(row, 7), scourge: param(row, 8) } satisfies PoemValues<typeof realmPoem>,
+  })];
   if (avatar === 1407) return [buff(view, data.id, lifePoem, name, target, [], {
     values: { capRatio: param(row, 2), multiplierPerPercent: param(row, 1), sparseMultiplierPerPercent: param(row, 4),
       sparseThreshold: param(row, 5) } satisfies PoemValues<typeof lifePoem>,

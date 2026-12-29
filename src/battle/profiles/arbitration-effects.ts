@@ -64,7 +64,9 @@ function bleed(config: StageEffectConfig): EffectProfile {
   const run = ({ actor }: Fact, view: BattleView): Effect[] => {
     const unit = actor && entity(view, actor);
     const owner = unit && unit.definition.summoner && entity(view, unit.definition.summoner);
-    return unit && isLiving(unit) && unit.definition.team === 'ally' && !(owner && owner.definition.avatarId === 1407)
+    // The native modifier is installed by OnListenCharacterCreate. An assist event is only a clock.
+    return unit && isLiving(unit) && unit.definition.team === 'ally' && unit.definition.battleEventType !== 'assist' &&
+      !(owner && owner.definition.avatarId === 1407)
       ? [{ kind: 'loseHp', source: 'stage-effect/' + config.id, target: unit.definition.id, amount, consumeShield: true }]
       : [];
   };

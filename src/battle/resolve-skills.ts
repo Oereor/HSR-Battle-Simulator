@@ -1,6 +1,7 @@
 import { diagnostic, type NormalizedCharacterBuild, type ResolvedCharacterBuild, type Result } from './build-contract.js';
 import type { PlayerData, ServantData, SkillData } from './scene-types.js';
 import source from './data/player-skills.json' with { type: 'json' };
+import phaseSixFour from './data/player-phase-six-four.json' with { type: 'json' };
 
 type SkillSeries = { id: number, key: string, point?: string, levels: SkillData[] };
 type TraceRow = { promotion: number, requires: number[], params: number[] };
@@ -18,7 +19,7 @@ interface Form {
   servant?: Omit<ServantData, 'skills'> & { skills: SkillSeries[] };
 }
 
-const forms = source.forms as Record<string, Form>;
+const forms = { ...source.forms, ...phaseSixFour.forms } as Record<string, Form>;
 type Resolution = {
   player: Omit<PlayerData, 'properties' | 'stats' | 'lightCone' | 'relics' | 'relicSets'>;
   servant?: ServantData;

@@ -6,12 +6,14 @@ export const lifePoem = 'cyrene/castorice-poem';
 export const nightPoem = 'cyrene/evernight-poem';
 export const skyPoem = 'cyrene/sky-poem';
 export const meritPoem = 'cyrene/cerydra-poem';
+export const realmPoem = 'cyrene/phainon-poem';
 export const icaHealing = 'ica-healing';
 
 const fields = {
   [lifePoem]: ['capRatio', 'multiplierPerPercent', 'sparseMultiplierPerPercent', 'sparseThreshold'],
   [nightPoem]: ['servantDamage', 'memoria', 'critDamageRatio'],
   [meritPoem]: ['critDamage', 'raidCharge'],
+  [realmPoem]: ['damageBonus', 'healthCost', 'hits', 'multiplier', 'kindlingNeeded', 'critPerKindling', 'critCap', 'kindling', 'scourge'],
 } as const;
 
 export type PoemValues<K extends keyof typeof fields> = Record<(typeof fields)[K][number], number>;

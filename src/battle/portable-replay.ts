@@ -126,7 +126,7 @@ export function exportPortableReplay(session: BattleSession): PortableReplay {
 
 function prepare(raw: unknown) {
   const pack = checked(raw);
-  compare(currentBattleIdentity(pack.configuration.stage), pack.identity, 'identity');
+  compare(currentBattleIdentity(pack.configuration.stage, pack.configuration.party), pack.identity, 'identity');
   const assembled = assemble(pack.configuration);
   if (!assembled.ok) throw new ReplayValidationError('configuration', 'supported legal configuration', assembled.diagnostics, '无法组装回放');
   const session = assembled.value;

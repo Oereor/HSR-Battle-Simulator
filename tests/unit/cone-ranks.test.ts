@@ -7,15 +7,18 @@ import { entity } from '../../src/battle/profiles/queries.js';
 import { punchline } from '../../src/battle/profiles/elation.js';
 import type { NormalizedCharacterBuild } from '../../src/battle/build-contract.js';
 import type { BattleDamageTrace, BattleView, EntityDefinition, Fact, SkillCategory, Step } from '../../src/battle/types.js';
-import forms from '../../src/battle/data/player-skills.json' with { type: 'json' };
-import reference from './cone-reference.json' with { type: 'json' };
+import baseline from '../../src/battle/data/player-skills.json' with { type: 'json' };
+import phaseSixFour from '../../src/battle/data/player-phase-six-four.json' with { type: 'json' };
+import baselineCones from './cone-reference.json' with { type: 'json' };
 
-const wearers: Record<string, keyof typeof forms.forms> = {
+const forms = { ...baseline.forms, ...phaseSixFour.forms };
+const reference = [...baselineCones, ...Object.values(phaseSixFour.cones)];
+const wearers: Record<string, keyof typeof forms> = {
   Rogue: '1015/0', Warlock: '1308/0', Shaman: '1306/1', Priest: '1222/0',
-  Memory: '1409/0', Warrior: '1310/1', Elation: '1501/0',
+  Memory: '1409/0', Warrior: '1310/1', Elation: '1501/0', Knight: '1414/0',
 };
-function build(form: keyof typeof forms.forms, id: number, rank: number): NormalizedCharacterBuild {
-  const { skills, servant } = forms.forms[form] as {
+function build(form: keyof typeof forms, id: number, rank: number): NormalizedCharacterBuild {
+  const { skills, servant } = forms[form] as {
     skills: { point?: string }[]; servant?: { skills: { point?: string }[] };
   };
   const [avatarId, enhanced] = form.split('/').map(Number);
@@ -59,16 +62,25 @@ it.each([0, 6, 2.5])('rejects illegal superimposition %s', rank => {
   });
 });
 
+it.each(Object.values(phaseSixFour.cones))('leaves cone $id passive inactive on an incompatible Path', ({ id }) => {
+  const instance = instantiateCharacter(build('1015/0', id, 5), 1, 6);
+  if (!instance.ok) throw new Error(JSON.stringify(instance.diagnostics));
+  expect(instance.diagnostics.some(item => item.code === 'CONE_INACTIVE')).toBe(true);
+  expect(instance.value.profiles.every(profile => profile.behaviors?.every(behavior =>
+    !behavior.skillUse?.some(hook => hook.id === 'cone/' + id)) ?? true)).toBe(true);
+});
+
 const holder = 'holder';
 const ally = 'ally';
 const spirit = 'spirit';
 const foe = 'foe';
 const check = (inspect: (view: BattleView) => void): Step => ({ kind: 'compute', run(view) { inspect(view); return []; } });
 const cast = (category: SkillCategory, execute: readonly Step[] = [], options: {
-  actor?: string; skill?: string; target?: string; servant?: boolean;
+  actor?: string; skill?: string; target?: string; servant?: boolean; primary?: readonly string[];
 } = {}): Step => ({ kind: 'skillUse', use: {
   actor: options.actor ?? holder, category, skill: options.skill ?? category,
   ...(options.target ? { target: options.target } : {}), ...(options.servant ? { gameplayType: 'servant' } : {}),
+  ...(options.primary ? { abilityTargets: () => ({ ability: 'test', primary: options.primary! }) } : {}),
   execute: () => execute,
 } });
 const strike = (options: { actor?: string; dot?: boolean; elation?: boolean; toughness?: number; flat?: number;
@@ -188,6 +200,37 @@ it.each(rounds)('$id S$rank uses its rank-dependent parameters in battle', ({ id
       const hits = regular(run(gear, [cast('skill', [effect(holder, 'effect_hit', p[1]!), effect(holder, 'atk', 100 * (1 + p[2]!)),
         strike(), negative('def'), strike()]), effect(holder, 'effect_hit', 0), effect(holder, 'atk', 100)]));
       expect(hits.map(hit => hit.result.boost.sum)).toEqual([0, p[0]]);
+      break;
+    }
+    case 23019: {
+      const battle = run(gear, [power(holder, p[4]!), power(ally, p[4]!), cast('ultimate'), effect(ally, 'all_dmg', p[1]!)]);
+      expect(events(battle, 'energyRecovery').map(event => event.gain?.recovery)).toEqual(
+        expect.arrayContaining([{ effectSource: 'cone/23019' }]));
+      expect(events(battle, 'pointsGained')).toEqual([]);
+      break;
+    }
+    case 23034: {
+      const selected = { target: ally, primary: [ally] };
+      const battle = run(gear, [{ kind: 'points', amount: -2 },
+        cast('ultimate', [], { target: holder, primary: [holder, ally] }),
+        cast('skill', [], selected), cast('ultimate', [], selected), power(holder, 2 * p[0]!),
+        effect(ally, 'all_dmg', 2 * p[1]!), effect(holder, 'all_dmg', 0)]);
+      expect(battle.snapshot().points).toBe(4);
+      break;
+    }
+    case 23044: {
+      const hits = regular(run(gear, [strike(), cast('ultimate'), strike(), effect(holder, 'all_dmg', p[2]!)],
+        { skill: [effect(holder, 'all_dmg', 0), strike()] }));
+      expect(hits.map(hit => hit.result.defense.ignore)).toEqual(Array(3).fill(expect.closeTo(p[1]!)));
+      expect(hits.map(hit => hit.result.boost.sum)).toEqual([0, expect.closeTo(p[2]!), 0]);
+      expect(result.value.player.properties.some(property => property.propertyType === 'BaseSpeed' && property.value === p[0])).toBe(true);
+      break;
+    }
+    case 23051: {
+      const battle = run(gear, [lose(ally, 6000),
+        cast('ultimate', [effect(ally, 'all_dmg', p[1]!), check(v => expect(entity(v, ally)?.hp).toBeCloseTo(4000 + 10000 * (p[4]! + p[5]!)))])]);
+      expect(events(battle, 'healed').filter(event => event.target === ally).map(event => event.effectSource))
+        .toEqual(['cone/23051', 'cone/23051']);
       break;
     }
     case 23025: {
