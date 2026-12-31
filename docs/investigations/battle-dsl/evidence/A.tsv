@@ -1,0 +1,23 @@
+id	path	pointer	observation
+A-001	ExcelOutput/AvatarSkillConfig.json	/3708/SkillTriggerKey	130801 对应 Skill01
+A-001	Config/ConfigCharacter/Avatar/Avatar_Acheron_00_Config.json	/SkillList/0	技能名、目标与 EntryAbility 共存
+A-002	Config/ConfigCharacter/Avatar/Avatar_Acheron_00_Config.json	/SkillAbilityList/0/AbilityList	Camera 位于 Phase01 前
+A-002	Config/ConfigCharacter/Avatar/Avatar_Acheron_00_Config.json	/AbilityList/4	字符串形式的通用被动
+A-002	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/0/Name	命名定义与入口相同
+A-003	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/0/OnStart/1/AbilityName/Value	触发镜头能力
+A-003	Config/ConfigAbility/Avatar/Camera/Avatar_Acheron_00_Camera.json	/AbilityList/0/Name	镜头文件中的同名定义
+A-003	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/0/OnStart/2/AbilityName/Value	Phase02 名称
+A-003	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/1/Name	同文件 Phase02 定义
+A-002	Config/ConfigAbility/Avatar/Avatar_Common_Ability.json	/AbilityList/0/Name	共享被动定义有 OnStart
+A-004	Config/ConfigAbility/Activity/Activity_ExpeditionBattle_Ability.json	/AbilityList/0/OnAdd/0	向 Caster 加状态
+A-004	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/1/OnStart/3	DamagePerformFinish
+A-004	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/1/OnStart/5	SkillPerformFinish
+A-005	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/17/OnInsertAbort/0	选目标能力中止路径加状态
+A-005	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/17/OnStart/1	存活敌人条件有成功失败分支
+A-005	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Sam_00_Ability.json	/GlobalModifiers/MAvatar_Advanced_Sam_00_PassiveSkill_RedMode/_CallbackList/4/CallbackConfig/0/SuccessTaskList/2/OnInsertAbort/0	TurnInsertAction 任务内中止路径写 Rank02_CD
+A-006	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/GlobalTemplates/1/Name	Acheron_AddFlower_Skill
+A-006	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/3/OnStart/1/SuccessTaskList/2/SuccessTaskList/0/TaskList/1/SuccessTaskList/0/Name	分支内按名引用模板
+A-006	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/GlobalModifiers/MAvatar_Acheron_00_RuondDeBuffCD	共享状态候选
+A-006	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/15/Modifiers/MAvatar_Acheron_00_PassiveUltra/_CallbackList/8/CallbackConfig/0/Predicate/PredicateList/2/ModifierName/Value	局部监听条件命中全局名称
+A-006	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/GlobalTargetAlias/AcheronPassiveSkillTarget	目标序列定义
+A-006	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/15/Modifiers/MAvatar_Acheron_00_PassiveUltra/_CallbackList/10/CallbackConfig/5/SuccessTaskList/1/SuccessTaskList/0/TargetType/Alias	回调内重选目标时引用别名

@@ -1,0 +1,20 @@
+id	path	pointer	observation
+D-001	Config/ConfigAI/Adventure/FarmElement_XP_Elite01_00_Patrol.json	/DecisionList/4/ConsiderAxisList/0/Predicate/PredicateList/0	ByAnd 冒险条件
+D-001	Config/ConfigAI/Adventure/FarmElement_XP_Elite01_00_Patrol.json	/DecisionList/0/ConsiderAxisList/0/Predicate	ByAny 冒险条件
+D-001	Config/ConfigAI/Adventure/MazeMonster_Mecha01_Alarm.json	/DecisionList/4/ConsiderAxisList/0/Predicate/PredicateList/0/PredicateList/4	ByNot 冒险条件
+D-001	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/GlobalTargetAlias/AcheronPassiveModifierTarget/Sequence/6	过滤谓词带 Inverse
+D-002	Config/ConfigAI/Monster_W1_Svarog_00_AI_RL.json	/DecisionList/14/RootTask/TaskList/1/Predicate	ByCompareHPRatio 显式指定主体
+D-002	Config/ConfigAbility/Activity/Activity_FateChess_Ability.json	/AbilityList/9/Modifiers/MActivity_FateChess_Saber_05_High/_CallbackList/1/CallbackConfig/0/Predicate	ByCompareAbilityProperty 显式指定主体
+D-002	Config/ConfigAI/ComplexSkillAIGlobalGroup/Global_FactorGroups.json	/GroupsMap/AddPP_Common_1510Assist_1510Fake52WithSkill02Buff/Factors/0/Source/Value/Values/0/Predicate	ByIsContainModifier 显式指定主体
+D-003	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/1/OnStart/0/Predicate	星魂与行迹键
+D-003	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/1/OnStart/2/Predicate	星魂与行迹键
+D-003	ExcelOutput/AvatarRankConfig.json	/5	不同角色同星魂键
+D-003	ExcelOutput/AvatarRankConfig.json	/371	不同角色同星魂键
+D-003	ExcelOutput/AvatarSkillTreeConfig.json	/3088	PointB2 对应 1308102
+D-004	Config/ConfigAbility/Activity/Activity_FateBoss_Ability.json	/GlobalModifiers/MW2_Yanqing_00_FT_PassiveSkill/_CallbackList/0/CallbackConfig/0/Predicate/PredicateList/0	ByHasSummonRelation 召唤关系与类型判断
+D-004	Config/ConfigAI/ComplexSkillAIGlobalGroup/GridFight/4.7/Avatar_GridFight_S2_Mar_7th_10_ComplexSkillAI.json	/GroupsMap/Mul_GridFight_S2_Mar_7th_10_AvoidServant/Factors/0/Source/Value/Values/0/Predicate	ByTargetEntityType 召唤关系与类型判断
+D-004	Config/ConfigCharacter/Servant/Servant_Partner_RobinSServant_B_00_Config.json	/CustomTeamFormationConfigs/12/ActiveCondition	交集条件包含召唤者映射
+D-005	Config/ConfigAbility/Activity/Avatar/Avatar_AvatarChange_W2_Mecha02_02_Ability.json	/GlobalTargetAlias/Avatar_AvatarChange_W2_Mecha02_02_LightTeam	TargetCompute 集合差
+D-005	Config/ConfigAbility/Activity/Activity_FateRin_Card_Ability_Gilgamesh.json	/AbilityList/8/OnStart/0/CameraConfig/ShowEntityConfig/ShowTargetType	TargetConcat 镜头上下文
+D-005	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/GlobalTargetAlias/AcheronPassiveSkillTarget/Sequence/0	条件式选取与 Union
+D-006	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/GlobalTargetAlias/AcheronPassiveModifierTarget/Sequence	洗牌后多键排序过滤取一

@@ -1,0 +1,159 @@
+{
+  "sha": "dde48a7383175f4f12782d145f57c3054d3a5c93",
+  "id": "45de6b58b22cc1f61cce68cf920445a28243c0bdff39fc466bdc775f2393317a",
+  "files": 8859,
+  "failed": [],
+  "excluded": [],
+  "tables": [
+    "AvatarConfig",
+    "AvatarSkillConfig",
+    "AvatarSkillTreeConfig",
+    "AvatarRankConfig",
+    "AvatarSkillConfigLD",
+    "AvatarRankConfigLD",
+    "AvatarSkillTreeConfigLD",
+    "AvatarServantConfig",
+    "AvatarServantSkillConfig",
+    "AvatarServantSkillLink",
+    "AvatarSkillLink",
+    "EquipmentSkillConfig",
+    "RelicSetSkillConfig",
+    "MonsterConfig",
+    "MonsterSkillConfig",
+    "MonsterSkillUniqueConfig",
+    "MonsterTemplateConfig",
+    "BattleEventConfig",
+    "SummonUnitData",
+    "StageConfig"
+  ],
+  "groups": {
+    "config": {
+      "parsed": 5788,
+      "categories": {
+        "ConfigAI": 817,
+        "ConfigAbility/Activity": 55,
+        "ConfigAbility/Avatar": 279,
+        "ConfigAbility/BattleEvent": 417,
+        "ConfigAbility/root": 11,
+        "ConfigAbility/ElationBattle": 9,
+        "ConfigAbility/Equip": 20,
+        "ConfigAbility/FinalityBattle": 12,
+        "ConfigAbility/GridFight": 123,
+        "ConfigAbility/Level": 114,
+        "ConfigAbility/Monster": 687,
+        "ConfigAbility/Servant": 16,
+        "ConfigAbility/SpecialAvatar": 2,
+        "ConfigAbility/Story": 10,
+        "ConfigCharacter": 3063,
+        "ConfigCommonSkillPool": 49,
+        "ConfigGlobalModifier": 16,
+        "ConfigGlobalTaskListTemplate": 10,
+        "ConfigSummonUnit": 78
+      },
+      "types": 1430,
+      "nodes": 642640,
+      "events": 217,
+      "fields": 8279,
+      "groups": 55706,
+      "pairs": 43062,
+      "parents": 3404,
+      "references": {
+        "Ability": {
+          "definitions": 17179,
+          "uses": 40705,
+          "unmatched": 674,
+          "candidate": 10669,
+          "definitionOnly": 6349
+        },
+        "Alias": {
+          "definitions": 371,
+          "uses": 225041,
+          "unmatched": 795,
+          "candidate": 310,
+          "definitionOnly": 61
+        },
+        "Modifier": {
+          "definitions": 22831,
+          "uses": 59446,
+          "ambiguous": 789,
+          "candidate": 19167,
+          "unmatched": 160,
+          "definitionOnly": 1693
+        },
+        "Template": {
+          "definitions": 1704,
+          "uses": 6950,
+          "definitionOnly": 301,
+          "unmatched": 11,
+          "candidate": 1084,
+          "ambiguous": 80
+        },
+        "Skill": {
+          "definitions": 8836,
+          "uses": 6313,
+          "ambiguous": 83,
+          "candidate": 44,
+          "unmatched": 73,
+          "definitionOnly": 87
+        }
+      }
+    },
+    "layout": {
+      "parsed": 3051,
+      "categories": {
+        "ConfigAI": 666,
+        "ConfigAbility/Activity": 55,
+        "ConfigAbility/Avatar": 279,
+        "ConfigAbility/BattleEvent": 417,
+        "ConfigAbility/root": 11,
+        "ConfigAbility/ElationBattle": 9,
+        "ConfigAbility/Equip": 20,
+        "ConfigAbility/FinalityBattle": 12,
+        "ConfigAbility/GridFight": 123,
+        "ConfigAbility/Level": 114,
+        "ConfigAbility/Monster": 687,
+        "ConfigAbility/Servant": 16,
+        "ConfigAbility/SpecialAvatar": 2,
+        "ConfigAbility/Story": 10,
+        "ConfigCharacter": 524,
+        "ConfigCommonSkillPool": 6,
+        "ConfigGlobalModifier": 16,
+        "ConfigGlobalTaskListTemplate": 10,
+        "ConfigSummonUnit": 74
+      },
+      "types": 0,
+      "nodes": 0,
+      "events": 0,
+      "fields": 5,
+      "groups": 0,
+      "pairs": 0,
+      "parents": 0,
+      "references": {}
+    },
+    "excel": {
+      "parsed": 20,
+      "categories": {
+        "Excel": 20
+      },
+      "types": 0,
+      "nodes": 0,
+      "events": 0,
+      "fields": 247,
+      "groups": 0,
+      "pairs": 0,
+      "parents": 0,
+      "references": {
+        "Skill": {
+          "definitions": 0,
+          "uses": 11861,
+          "unmatched": 101
+        },
+        "Ability": {
+          "definitions": 0,
+          "uses": 1426,
+          "unmatched": 614
+        }
+      }
+    }
+  }
+}

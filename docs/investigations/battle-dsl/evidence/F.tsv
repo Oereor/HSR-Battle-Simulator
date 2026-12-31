@@ -1,0 +1,26 @@
+id	path	pointer	observation
+F-001	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_BlackSwan_00_Ability.json	/AbilityList/1/OnStart/1	DamageByAttackProperty × 6903（全库）。样本字段 TargetType,AttackProperty
+F-001	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_BlackSwan_00_Ability.json	/AbilityList/6/Modifiers/M_Advanced_BlackSwan_P01_ListenAddPoison/_CallbackList/0/CallbackConfig/0/SuccessTaskList/0	ModifyDamageData × 1624（全库）。样本字段 Defender_DefenceAddedRatio
+F-001	Config/ConfigAbility/Activity/Avatar/Avatar_AvatarChange_W2_Lycan_00_Ability.json	/AbilityList/1/OnStart/4	DamageStance × 130（全库）。样本字段 StanceDamageType,DefenderTargetType,StanceValue,IgnoreAttackerAddRatio,TriggerCountDown
+F-001	Config/ConfigAbility/Monster/Monster_AML_Boss_00_Ability_IF.json	/AbilityList/3/OnStart/6/EventList/5/TaskList/25	ResetStance × 244（全库）。样本字段 TargetType,ForbidWhenEmpty
+F-002	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Huohuo_00_Ability.json	/AbilityList/3/OnStart/3	HealHP × 620（全库）。样本字段 TargetType,FormulaType,HealPercentage,ModifyValue
+F-002	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Jingliu_00_Ability.json	/GlobalModifiers/MAvatar_AdvancedAvatar_Jingliu_Attack_Transfer/_CallbackList/3/CallbackConfig/0/TaskList/1	LoseHPByRatio × 293（全库）。样本字段 TargetType,RatioType,Ratio,Floor
+F-002	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Ren_00_Ability.json	/AbilityList/9/OnStart/7	SetHP × 137（全库）。样本字段 TargetType,ModifyValue,ClearNegativeHP,ShowText
+F-002	Config/ConfigAbility/Monster/Monster_SW_Boss_01_Ability.json	/AbilityList/15/Modifiers/Monster_SW_Boss_01_MainBattleLockHP/_CallbackList/0/CallbackConfig/0	LockHP × 359（全库）。样本字段 Threshold
+F-003	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Sparkle_00_Ability.json	/AbilityList/7/OnStart/5/SuccessTaskList/0	ModifyTeamBoostPoint × 292（全库）。样本字段 ModifyFunction,ModifyValue
+F-003	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Sam_00_Ability.json	/AbilityList/11/Modifiers/MAvatar_Advanced_Sam_00_PassiveSkill/_CallbackList/3/CallbackConfig/0/SuccessTaskList/1	ModifySP × 67（全库）。样本字段 TargetType,ModifyFunction,ModifyValue
+F-003	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/3/OnStart/1/SuccessTaskList/0	ModifySpecialSP × 118（全库）。样本字段 TargetType,FixedAddValue,IgnoreBlock
+F-003	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Huohuo_00_Ability.json	/AbilityList/7/OnStart/1/SuccessTaskList/0	SetEnergyBarState × 1064（全库）。样本字段 Active,BarType,CurrentState,IconPath,MaxCount,CurrentCount
+F-003	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_BlackSwan_00_Ability.json	/AbilityList/6/OnStart/1	SetDynamicValue × 20094（全库）。样本字段 ContextScope,Value,DynamicKey
+F-004	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Sam_00_Ability.json	/AbilityList/10/OnStart/3	ModifyActionDelay × 684（全库）。样本字段 TargetType,AddNormalizedValue
+F-004	Config/ConfigAbility/Avatar/Avatar_AetherDivide_AML_Elite01_00_Ability.json	/AbilityList/8/Modifiers/MAvatar_AML_Elite01_00_ListenDeath_Action_Wait/_CallbackList/1/CallbackConfig/1	SetActionDelay × 770（全库）。样本字段 TargetType,Value
+F-004	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Ren_00_Ability.json	/AbilityList/5/OnStart/6	TurnInsertAction × 361（全库）。样本字段 PrepareAbilityName,CanInsertUltraSkill
+F-004	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_BlackSwan_00_Ability.json	/AbilityList/7/Modifiers/StageAbility_Maze_BlackSwan_Modifier/_CallbackList/0/CallbackConfig/0/SuccessTaskList/0	TurnInsertAbility × 2125（全库）。样本字段 AbilityName,TargetType,AbilityTarget,InsertAbilityPriority,ShowInActionBar
+F-005	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Jingliu_00_Ability.json	/GlobalModifiers/MAvatar_AdvancedAvatar_Jingliu_Attack_Transfer/_CallbackList/0/CallbackConfig/1	SetControlSkillMapping × 312（全库）。样本字段 TargetType,ControlSkillType,SkillTriggerKey
+F-005	Config/ConfigAbility/Activity/Avatar/Avatar_AvatarChange_W2_Lycan_00_Ability.json	/GlobalModifiers/MAvatar_AvatarChange_W2_Lycan_00_PassiveSkill/_CallbackList/0/CallbackConfig/1	AttachSkillTypeDisable × 165（全库）。样本字段 TargetType,Types,TextmapID
+F-005	Config/ConfigAI/Avatar_ThreeSkill_AutoFight_AI.json	/DecisionList/0/RootTask/TaskList/0	UseSkill × 3608（全库）。样本除类型无其他字段
+F-006	Config/ConfigAbility/GridFight/3.5/Monster/Monster_GridFight_FireProwler_00_Ability.json	/AbilityList/3/OnStart/10/SuccessTaskList/0	SummonMonster × 1018（全库）。样本字段 SummonMonsterDataList,RefreshTeamLocation,AlignYawWithCaster
+F-006	Config/ConfigAbility/Avatar/Avatar_Common_Ability.json	/AbilityList/2/Modifiers/Servant_Common_PassiveModifier/_CallbackList/0/CallbackConfig/0/Predicate	ByHasSummonRelation × 102（全库）。样本字段 SummonerType,ServantType
+F-007	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_BlackSwan_00_Ability.json	/AbilityList/8/OnStart/12/TaskList/3/TaskList/0/Predicate/PredicateList/1	ByRandomChance × 384（全库）。样本字段 Chance
+F-007	Config/ConfigAbility/Activity/Avatar/Avatar_SwordTraining_Mar_7th_10_Ability.json	/AbilityList/7/Modifiers/MAvatar_Mar_7th_10_SwordTraining_Insert/_CallbackList/4/CallbackConfig/0/SuccessTaskList/0	SetDynamicValueByRandom × 113（全库）。样本字段 DynamicKey,ContextScope,Min,Max
+F-007	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_BlackSwan_00_Ability.json	/AbilityList/8/OnStart/12/TaskList/3	Retarget × 7439（全库）。样本字段 TargetType,Predicate,TaskList

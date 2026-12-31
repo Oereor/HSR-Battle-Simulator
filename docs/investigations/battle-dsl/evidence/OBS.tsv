@@ -1,0 +1,6 @@
+id	path	pointer	observation
+OBS-701	Config/ConfigAbility/Avatar/Avatar_Cyrene_00_Ability.json	/AbilityList/8/OnStart/7	CreateServant
+OBS-701	Config/ConfigAbility/Servant/Servant_CyreneServant_00_Ability.json	/AbilityList/3/OnStart/1	TurnInsertAction，Character_ChainSkill
+OBS-701	Config/ConfigAbility/Avatar/Avatar_Tribbie_00_Ability.json	/AbilityList/7/Modifiers/MAvatar_Tribbie_00_Passive_Listen/_CallbackList/1/Event	OnListenAfterSkillUse
+OBS-701	Config/ConfigAbility/Avatar/Avatar_Tribbie_00_Ability.json	/AbilityList/7/Modifiers/MAvatar_Tribbie_00_Passive_Listen/_CallbackList/1/CallbackConfig/0/SuccessTaskList/0/SuccessTaskList/2/SuccessTaskList/0	TurnInsertAbility，ShowInActionBar=true
+OBS-701	Config/ConfigAbility/Avatar/Avatar_Tribbie_00_Ability.json	/AbilityList/9/OnInsertAbort/0/SuccessTaskList/0/SuccessTaskList/0	另有重复发起入口

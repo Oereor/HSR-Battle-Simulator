@@ -1,0 +1,14 @@
+id	path	pointer	observation
+B-001	Config/ConfigGlobalModifier/GlobalModifier_Common_Specific.json	/ModifierMap/MCommon_DOT_Poison	MaxLayer=5，LayerAddWhenStack 固定 1，ReplaceByCaster，含忆灵标记、动态值及三个回调
+B-001	Config/ConfigGlobalModifier/GlobalModifier_Common_Specific.json	/ModifierMap/MCommon_DOT_Poison/_CallbackList/1/CallbackConfig/2	OnPhase1 中有 SetDynamicValueByModifierValue
+B-002	Config/ConfigGlobalModifier/GlobalModifier_Monster.json	/ModifierMap/MCommon_FastAction	Replace 同时有 OnCreate、OnDestroy、OnStack
+B-002	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Seele_00_Ability.json	/AbilityList/1/Modifiers/Avatar_Seele_SkillTree02_ModifyAction	Multiple 声明 OnListenTurnEnd
+B-002	Config/ConfigAbility/Avatar/Avatar_AetherDivide_W2_Mecha01_00_Ability.json	/GlobalModifiers/Avatar_AetherDivide_W2_Mecha01_00_CanRevive	Refresh 声明 OnStack
+B-003	Config/ConfigGlobalModifier/GlobalModifier_Common_Specific.json	/ModifierMap/OneMore	Merge，LifeTime=1，ActionPhaseEnd，含 LifeStepImmediately
+B-003	Config/ConfigGlobalModifier/GlobalModifier_Common_Specific.json	/ModifierMap/OneMorePerTurn	OnCreate、OnDestroy、OnPhase1、OnActionEnd、OnListenTurnEnd
+B-003	Config/ConfigAbility/Activity/ActivitySummon/ActivitySummon_Junk_BattleEvent_03_Ability.json	/AbilityList/10/Modifiers/Junk_BattleEvent_03_Tri_DOT_Electric/_CallbackList/0/CallbackConfig/4	AddModifier 指向 MCommon_DOT_Poison，传入 LifeStepImmediately、LifeTime、Chance 及 DynamicValues
+B-004	Config/ConfigAbility/Avatar/Avatar_Bailu_00_Ability.json	/GlobalModifiers/MAvatar_Bailu_00_PointB1/_CallbackList/1/CallbackConfig/0	AddModifier 目标 ParamEntity，InheritCaster 为 TargetSelf，指向 PointB1_Sub
+B-005	Config/ConfigGlobalModifier/GlobalModifier_Common_Specific.json	/ModifierMap/MCommon_Element_Confine/_CallbackList/1	OnStack 同时包含 SpeedAddedRatio 属性操作、表现、属性取值和行动延后
+B-005	Config/ConfigAbility/Avatar/Avatar_Robin_00_Ability.json	/GlobalModifiers/MAvatar_Robin_00_Skill03Area/_CallbackList/1/CallbackConfig/0/SuccessTaskList/0/SuccessTaskList/0	OnBeforeHitAll 嵌套分支内有 ModifyDamageData 固定暴击率与暴伤字段
+B-006	Config/ConfigAbility/Avatar/Avatar_Mar_7th_10_Ability.json	/GlobalModifiers/MAvatar_Mar_7th_10_Energy	UIConfig 含位置和优先级，另有 RetainCountZero、Count 与动态值
+B-006	Config/ConfigAbility/Avatar/Avatar_Robin_00_Ability.json	/GlobalModifiers/MAvatar_Robin_00_Skill03Area	UIConfig 与 OnBeforeHitAll、OnBeingLimbo、OnStack 等并存

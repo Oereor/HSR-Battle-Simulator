@@ -1,0 +1,348 @@
+{
+  "id": "45de6b58b22cc1f61cce68cf920445a28243c0bdff39fc466bdc775f2393317a",
+  "byClass": {
+    "unknown": {
+      "types": 707,
+      "nodes": 85377
+    },
+    "logic?": {
+      "types": 626,
+      "nodes": 514261
+    },
+    "mixed?": {
+      "types": 78,
+      "nodes": 29493
+    },
+    "presentation?": {
+      "types": 19,
+      "nodes": 13509
+    }
+  },
+  "opaque": {
+    "types": {
+      "keys": 215,
+      "instances": 2352
+    },
+    "fields": {
+      "keys": 358,
+      "instances": 5602
+    }
+  },
+  "links": {
+    "include": {
+      "unique": 4847,
+      "multiple": 643,
+      "none": 0,
+      "sameFile": 3958
+    },
+    "templateName": {
+      "unique": 0,
+      "multiple": 0,
+      "none": 1460,
+      "sameFile": 0
+    },
+    "entry": {
+      "unique": 7791,
+      "multiple": 0,
+      "none": 1125,
+      "sameFile": 0
+    },
+    "excelAbility": {
+      "unique": 782,
+      "multiple": 608,
+      "none": 36,
+      "sameFile": 0
+    },
+    "excelSkill": {
+      "unique": 163,
+      "multiple": 11697,
+      "none": 1,
+      "sameFile": 0
+    }
+  },
+  "callbacks": {
+    "names": 216,
+    "count": 35483,
+    "listen": 85,
+    "paired": 41
+  },
+  "fields": {
+    "SkillList": {
+      "n": 1767,
+      "files": 1746,
+      "kinds": {
+        "array": 1767
+      }
+    },
+    "SkillAbilityList": {
+      "n": 1272,
+      "files": 1272,
+      "kinds": {
+        "array": 1272
+      }
+    },
+    "EntryAbility": {
+      "n": 8916,
+      "files": 1650,
+      "kinds": {
+        "string": 8916
+      }
+    },
+    "GlobalModifiers": {
+      "n": 921,
+      "files": 921,
+      "kinds": {
+        "object": 921
+      }
+    },
+    "GlobalTemplates": {
+      "n": 394,
+      "files": 394,
+      "kinds": {
+        "array": 394
+      }
+    },
+    "GlobalTargetAlias": {
+      "n": 163,
+      "files": 163,
+      "kinds": {
+        "object": 163
+      }
+    },
+    "Stacking": {
+      "n": 6242,
+      "files": 826,
+      "kinds": {
+        "string": 6242
+      },
+      "values": {
+        "ReplaceByCaster": 3577,
+        "Replace": 2077,
+        "Refresh": 71,
+        "Multiple": 188,
+        "RetainGlobalLatest": 11,
+        "EntityUnique": 60,
+        "RetainGlobalLatestUnique": 9,
+        "Prolong": 5,
+        "ReplaceByCasterAbility": 211,
+        "Merge": 20,
+        "ReplaceByCasterOrUnStack": 10,
+        "ReplaceButKeepLifeTime": 3
+      }
+    },
+    "LifeStepMoment": {
+      "n": 403,
+      "files": 210,
+      "kinds": {
+        "string": 403
+      },
+      "values": {
+        "ModifierPhase1End": 368,
+        "Unknow": 18,
+        "ActionPhaseEnd": 4,
+        "TurnEnd": 1,
+        "RoundEnd": 12
+      }
+    },
+    "LifeTime": {
+      "n": 4874,
+      "files": 831,
+      "kinds": {
+        "number": 1797,
+        "object": 3077
+      }
+    },
+    "MaxLayer": {
+      "n": 1881,
+      "files": 424,
+      "kinds": {
+        "object": 1537,
+        "number": 344
+      }
+    },
+    "BehaviorFlagList": {
+      "n": 3186,
+      "files": 818,
+      "kinds": {
+        "array": 3186
+      }
+    },
+    "_CallbackList": {
+      "n": 20097,
+      "files": 1184,
+      "kinds": {
+        "array": 20097
+      }
+    },
+    "DynamicKey": {
+      "n": 54242,
+      "files": 1438,
+      "kinds": {
+        "object": 45440,
+        "string": 8802
+      }
+    },
+    "DynamicValues": {
+      "n": 27670,
+      "files": 2526,
+      "kinds": {
+        "object": 27670
+      }
+    },
+    "ContextScope": {
+      "n": 15969,
+      "files": 1028,
+      "kinds": {
+        "string": 15969
+      },
+      "values": {
+        "TargetEntity": 12197,
+        "ContextOwner": 460,
+        "ContextCaster": 1187,
+        "ContextModifier": 1383,
+        "ContextAbility": 510,
+        "AITag": 65,
+        "ContextTaskTemplate": 156,
+        "CallbackTemporary": 6,
+        "SummonerEntity": 5
+      }
+    },
+    "PostfixExpr": {
+      "n": 73355,
+      "files": 1293,
+      "kinds": {
+        "object": 73355
+      }
+    },
+    "OpCodes": {
+      "n": 73355,
+      "files": 1293,
+      "kinds": {
+        "string": 73355
+      }
+    },
+    "DynamicHashes": {
+      "n": 73355,
+      "files": 1293,
+      "kinds": {
+        "array": 73355
+      }
+    },
+    "FixedValues": {
+      "n": 73355,
+      "files": 1293,
+      "kinds": {
+        "array": 73355
+      }
+    }
+  },
+  "leaders": {
+    "pairs": [
+      [
+        "RPG.GameCore.AddModifier|RPG.GameCore.TargetAlias",
+        20908
+      ],
+      [
+        "RPG.GameCore.PredicateTaskList|RPG.GameCore.TargetAlias",
+        19662
+      ],
+      [
+        "RPG.GameCore.AddModifier|RPG.GameCore.PredicateTaskList",
+        10642
+      ],
+      [
+        "RPG.GameCore.SetDynamicValue|RPG.GameCore.TargetAlias",
+        7421
+      ],
+      [
+        "RPG.GameCore.ByCompareDynamicValue|RPG.GameCore.PredicateTaskList",
+        7295
+      ],
+      [
+        "RPG.GameCore.ByCompareDynamicValue|RPG.GameCore.TargetAlias",
+        6827
+      ],
+      [
+        "RPG.GameCore.PredicateTaskList|RPG.GameCore.SetDynamicValue",
+        6272
+      ],
+      [
+        "RPG.GameCore.ByAnd|RPG.GameCore.TargetAlias",
+        5555
+      ],
+      [
+        "RPG.GameCore.ByIsContainModifier|RPG.GameCore.TargetAlias",
+        5475
+      ],
+      [
+        "RPG.GameCore.ByAnd|RPG.GameCore.PredicateTaskList",
+        5405
+      ]
+    ],
+    "parents": [
+      [
+        "RPG.GameCore.AddModifier|RPG.GameCore.TargetAlias",
+        33468
+      ],
+      [
+        "RPG.GameCore.VCameraConfigChange|RPG.GameCore.TargetAlias",
+        19882
+      ],
+      [
+        "RPG.GameCore.PredicateTaskList|RPG.GameCore.AddModifier",
+        14146
+      ],
+      [
+        "RPG.GameCore.PredicateTaskList|RPG.GameCore.SetDynamicValue",
+        11573
+      ],
+      [
+        "RPG.GameCore.ByIsContainModifier|RPG.GameCore.TargetAlias",
+        11305
+      ],
+      [
+        "RPG.GameCore.PredicateTaskList|RPG.GameCore.PredicateTaskList",
+        11158
+      ],
+      [
+        "RPG.GameCore.TriggerEffect|RPG.GameCore.TargetAlias",
+        10987
+      ],
+      [
+        "RPG.GameCore.PredicateTaskList|RPG.GameCore.ByCompareDynamicValue",
+        10096
+      ],
+      [
+        "RPG.GameCore.RemoveModifier|RPG.GameCore.TargetAlias",
+        9737
+      ],
+      [
+        "RPG.GameCore.WaitAnimState|RPG.GameCore.TargetAlias",
+        9320
+      ]
+    ]
+  },
+  "groupMatch": {
+    "first": 2872,
+    "later": 2837,
+    "absent": 45,
+    "ambiguousGroup": 3,
+    "noGroup": 3052,
+    "empty": 19
+  },
+  "aiRoots": {
+    "DecisionList": 536,
+    "RootState": 57,
+    "GroupsMap": 277,
+    "SkillMap": 214
+  },
+  "pool": {
+    "wrapped": 98,
+    "named": 0,
+    "other": 0
+  },
+  "summonUnitData": {
+    "rows": 77,
+    "destroy": 68
+  }
+}

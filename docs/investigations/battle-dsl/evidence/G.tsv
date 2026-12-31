@@ -1,0 +1,20 @@
+id	path	pointer	observation
+G-001	Config/ConfigAI/Adventure/NPC/Special/NPC_Special_Pam_AI.json	/DecisionList/0/RootTask/TaskList	跟随与对话
+G-002	Config/ConfigAI/Avatar_ComplexSkilll_AutoFight_AI.json	/DecisionList/0	自动技能决策
+G-002	Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_Acheron_00_ComplexSkillAI.json	/SkillMap/Skill01	预检与评分组
+G-003	Config/ConfigAI/Monster_W1_CocoliaP1_00_AI_VS.json	/DecisionList/0	条件与 Skill01
+G-003	Config/ConfigAI/Monster_W1_CocoliaP1_00_AI_VS.json	/DecisionList/1/DecisionName	重复名称
+G-003	Config/ConfigAI/Monster_W1_CocoliaP1_00_AI_VS.json	/DecisionList/3/RootTask/TaskList/1	Skill05
+G-004	ExcelOutput/AvatarServantConfig.json	/0	11402 角色与 AI 路径
+G-004	Config/ConfigCharacter/Servant/Servant_AglaeaServant_00_Config.json	/SkillList/0/EntryAbility	Skill11 入口
+G-004	Config/ConfigCharacter/Servant/Servant_AglaeaServant_00_Config.json	/SyncPropertyExceptList	速度例外
+G-004	Config/ConfigAbility/Servant/Servant_AglaeaServant_00_Ability.json	/AbilityList/2	触发行为
+G-005	ExcelOutput/SummonUnitData.json	/0	入战销毁
+G-005	ExcelOutput/SummonUnitData.json	/8	未写入战销毁
+G-005	Config/ConfigSummonUnit/SummonUnit_Himeko_00_Config.json	/GroupConfigName	Field
+G-006	ExcelOutput/BattleEventConfig.json	/0	中立事件
+G-006	Config/ConfigAbility/BattleEventAbility.json	/AbilityList/9/OnAdd/0	添加回合状态
+G-006	Config/ConfigGlobalModifier/GlobalModifier_Common_Specific.json	/ModifierMap/MCommon_ChallengeTurnLimit/_CallbackList/0	累计与剩余轮次判断
+G-007	ExcelOutput/StageConfig.json	/12/StageAbilityConfig/0	301001
+G-007	Config/ConfigAbility/Level/Level_MazeChallengeBuff_Ability.json	/AbilityList/42/OnAdd/0	添加关卡状态
+G-007	Config/ConfigAbility/Level/Level_MazeChallengeBuff_Ability.json	/AbilityList/42/Modifiers/StageAbility_301001_Modifier/_CallbackList/0	角色创建后按队伍附加

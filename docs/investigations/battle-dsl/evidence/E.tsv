@@ -1,0 +1,16 @@
+id	path	pointer	observation
+E-001	Config/ConfigAI/GridFight/Monster_GridFight_FireProwler_00_AI.json	/DecisionList/0/RootTask/TaskList/0	AIFlag 对象键，显式目标和重置值
+E-001	Config/ConfigAI/GridFight/Monster_GridFight_FireProwler_00_AI.json	/DecisionList/0/RootTask/TaskList/1	比较 SkillFlag，两分支写值不同
+E-001	Config/ConfigAbility/Activity/ActivitySummon/ActivitySummon_Junk_BattleEvent_01_Ability.json	/AbilityList/10/Modifiers/Junk_BattleEvent_01_Status/_CallbackList/0/CallbackConfig/1	从持有者读取 MaxHP 的键为字符串
+E-002	Config/ConfigAbility/Avatar/Avatar_JingYuan_00_Ability.json	/GlobalModifiers/MAvatar_JingYuan_00_BattleEvent_SpeedUp/_CallbackList/0/CallbackConfig/2/Predicate/PredicateList/0	左右均可出现 PostfixExpr
+E-002	Config/ConfigAbility/Avatar/Avatar_Phainon_00_Ability.json	/AbilityList/24/Modifiers/MAvatar_Phainon_00_PassiveSkill01/_CallbackList/1/CallbackConfig/0/SuccessTaskList/0/Predicate	ByCurrentSkillTargetType 上 IsDynamic 是字符串
+E-003	Config/ConfigAbility/Avatar/Avatar_Anaxa_00_Ability.json	/GlobalTemplates/0/TaskList/0/SuccessTaskList/0/SuccessTaskList/0	Caster 和 ContextTaskTemplate 并列
+E-003	Config/ConfigAbility/Avatar/Avatar_Evanescia_00_Ability.json	/AbilityList/14/Modifiers/MAvatar_Evanescia_00_Passive/_CallbackList/6/CallbackConfig/0/SuccessTaskList/0	Caster 和 CallbackTemporary 并列
+E-004	Config/ConfigAbility/Activity/Activity_FateChess_Ability.json	/GlobalModifiers/MActivity_FateChess_Assassin_03_GlobalBuff_Avatar_BreakDamage/_CallbackList/0/CallbackConfig/0/TaskList/1/SuccessTaskList/2	含动态值、目标和参数序列的调用
+E-004	Config/ConfigGlobalTaskListTemplate/GlobalTaskListTemplate.json	/TaskListTemplate/47	同名候选，定义有 DynamicValues.Floats
+E-005	Config/ConfigAbility/Activity/Activity_RealityShow_Ability.json	/AbilityList/8/TaskListTemplate/0/Name	同名局部定义之一
+E-005	Config/ConfigAbility/Activity/Activity_RealityShow_Ability.json	/AbilityList/17/TaskListTemplate/1/Name	同名局部定义之二
+E-005	Config/ConfigAbility/Activity/Activity_RealityShow_Ability.json	/GlobalModifiers/StageAbility_RealityShow_09_Sub/_CallbackList/0/CallbackConfig/1/Name	同名引用
+E-005	Config/ConfigGlobalTaskListTemplate/GlobalTaskListTemplate_WaveMonsterPerform.json	/TaskListTemplate/23/TaskList/2/CameraConfig/NormalConfig/TemplateName	镜头配置中的模板名称
+E-006	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/AbilityList/3/OnStart/1/SuccessTaskList/2/SuccessTaskList/0/TaskList/1/SuccessTaskList/0	调用仅含类型和名称
+E-006	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/GlobalTemplates/1/TaskList	两次写入之间含状态条件
