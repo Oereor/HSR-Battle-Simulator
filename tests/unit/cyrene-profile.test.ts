@@ -429,6 +429,38 @@ it.each(['demiurge', 'ica', 'ordinary'])('advances only eligible clocks for %s',
   expect(snapshot.entities.find(e => e.definition.id === demiurge)?.turns).toBe(0);
 });
 
+// Simulator characterization for OBS-703. Only the resulting attack is visible in game.
+it.each([true, false])('recovers Story once with two new enemies (already queued: %s)', queued => {
+  const spirit = { ...unit(demiurge, 'ally', 7), profile: servant.id, summoner: player.id };
+  const clear: Step = { kind: 'attack', attack: { actor: player.id, category: 'ultimate', element: 'ice',
+    label: '清波', hits: [{ targets: ['enemy', 'old-2'], flat: 1_000_000, crit: false }] } };
+  const pending: string[][] = [];
+  const probe: Step = { kind: 'compute', run(view) {
+    pending.push(view.requests.filter(r => r.actor === demiurge && r.skill === 'story').map(r => r.id));
+    return [];
+  } };
+  // Exercise the real entitySpawned threshold check before or after the wave boundary.
+  const full: Step = { kind: 'counter', entity: demiurge, key: story, amount: 3 };
+  const spawn: Step = { kind: 'spawn', entity: { ...unit('old-2', 'enemy', 2), profile: 'enemy' } };
+  const scene = scenario([
+    ...(queued ? [full, spawn, clear] : [spawn, clear, full]), probe,
+  ], [spirit]);
+  const battle = new BattleRuntime({ ...scene, nextWaves: [{
+    entities: [1, 2].map(slot => ({ ...unit('new-' + slot, 'enemy', slot), profile: 'enemy' })),
+    opening: [probe],
+  }] });
+  const state = nextChoice(battle);
+  expect(state.status, state.diagnostic).toBe('waiting');
+  expect(state.wave).toBe(2);
+  expect(pending.map(ids => ids.length)).toEqual([queued ? 1 : 0, 1]);
+  if (queued) expect(pending[1]).toEqual(pending[0]);
+  const history = battle.history();
+  const starts = history.filter(e => e.kind === 'requestStarted' && e.label === '德谬歌·故事');
+  expect(starts.map(e => e.cause)).toEqual(pending[1]);
+  expect(damages(battle).filter(hit => hit.actor === demiurge).map(hit => hit.target)).toEqual(['new-1', 'new-2']);
+  expect(resource(battle, demiurge, story)).toBe(0);
+});
+
 it('recognizes a queued story by skill even when the display label changes', () => {
   const spirit = { ...unit(demiurge, 'ally', 7), profile: servant.id, summoner: player.id };
   const battle = new BattleRuntime(scenario([

@@ -1,0 +1,9 @@
+id	revision	path	lines	observation
+B71-01	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Tribbie_00_Ability.json	1618-1669,1709-1999	置位、验敌、请求；自定义事件、换波及插入完成均有检查入口
+B71-02	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Tribbie_00_Ability.json	2276-2387,2563-2572	中止重发分支列出清零；Insert.OnStart 另有清零
+B71-03	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Servant/Servant_CyreneServant_00_Ability.json	4698-4719,11146-11240	换波调用能量检查；排除已有准备状态；添加后请求；中止移除
+B71-04	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Servant/Servant_CyreneServant_00_Ability.json	4741-4800,196-304	准备提示、启动置位、Phase02 检查并清理
+B71-05	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Tingyun_00_Ability.json	388-445,560-672	自加速行迹；移除 AttackDelta 后按星魂条件添加
+B71-06	71a93f8de9d5a7389019d37b961f2b9f471c6c13	src/battle/runtime.ts	818-894,1708-1748,2006-2011	候选固定、ID 复核与实时读取；自然回合首尾
+B71-07	71a93f8de9d5a7389019d37b961f2b9f471c6c13	src/battle/state.ts	129-138,609-631,840-873	递归移除、补偿时钟、同 ID 扣时继承和异 ID 分组替换
+B71-08	71a93f8de9d5a7389019d37b961f2b9f471c6c13	tests/unit/battle-runtime.test.ts	57-80	移除和新增监听的既有对照

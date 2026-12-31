@@ -1,5 +1,7 @@
 # Phase 7.0 · Battle DSL
 
+后续研究见 [Phase 7.1 战斗语义验证](phase-7.1/README.md)，含跨波恢复、状态重施、目标与 Replay 对照。
+
 本地上游 4.8.0 静态研究。目标是为独立声明式 Profile 与自研引擎提供可验证的机制规格。阶段已交付，未知运行语义留作实验。
 
 首先阅读 [研究结论](report.md)、[普查](census.md)、[分类目录](taxonomy.md) 和 [引擎差距](engine-gap-analysis.md)。维护者补充的缇宝实测已收录在 [OBS-701 与待验证队列](OPEN-QUESTIONS.md)。

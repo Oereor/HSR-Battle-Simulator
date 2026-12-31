@@ -1,0 +1,12 @@
+id	revision	path	lines	finding	TextMapCHS_pointer
+W1	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Tribbie_00_Ability.json	1590-1669,1806-1899,2276-2387,2563-2572	触发资格消耗、置位、新波与中止、启动复位	/12215048322762120132
+W2	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Cyrene_00_Ability.json	2695-2726	终结技后给忆灵加一层	/12807517861119419956
+W2	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Servant/Servant_CyreneServant_00_Ability.json	196-375,4174-4200,4672-4719,4741-4800,11146-11240	初始能量、层数复查、准备互斥、中止、开始、移除	/7988707773089394394
+W3	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Servant/Servant_CyreneServant_00_Ability.json	6280-6387,6919-6939,6976-7196	开拓者路线准备与重试模板	-
+W4	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Servant/Servant_CyreneServant_00_Ability.json	3-45,196-304,379-459	手动准备和来源分流	-
+W5	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Himeko_00_Ability.json	1450-1556,2173-2282,2302-2316,2347-2445,2634-2648,2827-2842	追击许可、满层、执行移除及销毁归零	/12360235488913921722
+W6	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Aventurine_00_Ability.json	1693-1706,1903-1952,3127-3160,3210-3299,3515-3589	盲注、阈值、移除重加、插入次数条件	/3279493292822982077
+W7	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Dr_Ratio_00_Ability.json	2060-2110,3098-3196,3718-3732,4013-4027,5598-5765	波次与中止入口分离、目标回退	/1195181497213473831
+W8	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Moze_00_Ability.json	2103-2238,4270-4402,4788-4803,5948-5960,6120-6132	Rank06Extra 分支重试与其他插入入口分列	/4424802719648368193
+W9	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Archer_00_Ability.json	3446-3598,3920-4042,4398-4582,4605-4705,4870-4892,4973-4986	主目标标记、重新选择、充能和中止标记	/3598341562818487896
+W10	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Xueyi_00_Ability.json	2023-2123,2240-2255,2385-2435,4970-5088	攻击许可、业报层阈值、入场标志、移除与中止	/1858986479029347690

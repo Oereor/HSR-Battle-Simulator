@@ -1,0 +1,14 @@
+id	revision	path	anchor	finding
+A2-S	dde48a7383175f4f12782d145f57c3054d3a5c93	../evidence/A.tsv	A-005	原表 path + pointer 三项回读。中止可加状态或写动态变量
+A2-S	dde48a7	../evidence/C.tsv	C-002,C-004,C-005	十五项回读。命中、攻击、行动、插入有不同事件名
+A2-S	dde48a7	../evidence/F.tsv	F-004	四项回读。行动延迟和插入任务分列
+A2-01	71a93f8de9d5a7389019d37b961f2b9f471c6c13	src/battle/runtime.ts	199,1851-1872,1936-1958	边界筛选、资格检查、排序及无可用候选时的取消
+A2-01	71a93f8	src/battle/state.ts	472-483	入队身份与默认优先值
+A2-01	7.1 local	tests/unit/phase-seven-one-scheduling.test.ts	38-60	逆序与资格门控四组，核对请求 ID 和 Replay 历史
+A2-02	71a93f8	src/battle/runtime.ts	1788-1849	准备、启动扣费、完成与额外回合事件
+A2-02	71a93f8	src/battle/state.ts	967-974	执行中不可显式取消，清理依赖 onCancel
+A2-02	7.1 local	tests/unit/phase-seven-one-scheduling.test.ts	62-71	同一能量技能，资格变化影响能量和清理
+A2-03	71a93f8	src/battle/runtime.ts	1368-1405,1427-1434,1467-1496,1616-1656,2098-2111,2152-2165	逐击、死亡、回调、行动完成、无下一波清理
+A2-03	7.1 local	tests/unit/phase-seven-one-scheduling.test.ts	73-96	首击或末击致死与副目标存在性四组
+A2-04	71a93f8	tests/unit/battle-scheduler.test.ts	41-132,135-180,183-255,257-301	转阶段、同级 FIFO、附着、延迟保护、取消及自然回合
+A2-04	71a93f8	src/battle/runtime.ts	818-894,1891-1918	监听资格及等待投影

@@ -1,0 +1,9 @@
+id	revision	path	locator	scope
+C71-01	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/GlobalTargetAlias/AcheronPassiveModifierTarget/Sequence	D-006 存活、洗牌、排序、过滤、取一
+C71-02	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Avatar_Acheron_00_Ability.json	/GlobalTargetAlias/AcheronPassiveSkillTarget/Sequence/0	D-005 集合合并
+C71-03	dde48a7383175f4f12782d145f57c3054d3a5c93	Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_BlackSwan_00_Ability.json	/AbilityList/8/OnStart/12/TaskList/3	F-007 Retarget，嵌套 Predicate/PredicateList/1 为概率条件
+C71-04	71a93f8de9d5a7389019d37b961f2b9f471c6c13	src/battle/profiles/allies/acheron.ts	44-84	按层数、精英、负面状态数收窄，同优先级再抽
+C71-05	71a93f8de9d5a7389019d37b961f2b9f471c6c13	src/battle/runtime.ts	778-815,1262-1273,1406-1425	空集分流、单候选、概率、逐击过滤
+C71-06	71a93f8de9d5a7389019d37b961f2b9f471c6c13	src/battle/runtime.ts	552-602	按身份和输入重建，核对终点
+C71-07	71a93f8de9d5a7389019d37b961f2b9f471c6c13	src/battle/solver.ts	115-120,343,474-498,528-529,545-563	策略随机、战斗种子与前缀恢复
+C71-08	71a93f8de9d5a7389019d37b961f2b9f471c6c13	tests/unit/battle-runtime.test.ts	452-461	重复与空白标识阻断
