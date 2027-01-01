@@ -26,6 +26,36 @@ function scenario(player: PlayerData = build, afterOpening: readonly Step[] = []
   };
 }
 
+it.each(['1413101', '1413102', '1413103'])('disables only Evernight trace %s at level zero', point => {
+  const player = { ...build, traces: build.traces.map(row => row.pointId === point ? { ...row, rawLevel: 0 } : row) };
+  const runtime = new BattleRuntime(scenario(player));
+  expect(runtime.advance().diagnostic).toBeUndefined();
+  const opening = runtime.checkpoint('checkpoint:system:opening')!.snapshot;
+  const crit = opening.modifiers.filter(entry => entry.key === 'evernight-trace-crit');
+  expect(crit.map(entry => entry.holder).sort()).toEqual(point === '1413101' ? [] : [build.id, evey]);
+  expect(opening.entities.find(unit => unit.definition.id === build.id)?.counters.memoria)
+    .toBe(point === '1413102' ? 3 : 6);
+  expect(opening.modifiers.find(entry => entry.key === 'evernight-crit-aura')?.values?.bonus)
+    .toBe(point === '1413103' ? 0 : 0.05);
+});
+
+it.each([true, false])('uses the shared Skill02 conversion with Evey present = %s', present => {
+  const action = evernightProfiles(build, servant)[0]!.skills.find(skill => skill.id === 'skill')!;
+  const runtime = new BattleRuntime(scenario(build, [
+    present ? { kind: 'adjustHp', source: build.id, target: evey, amount: -100 }
+      : { kind: 'depart', entity: evey, reason: 'test replacement' },
+    { kind: 'skillUse', use: { actor: build.id, skill: action.id, category: action.category,
+      execute: view => action.plan(view, build.id) } },
+  ]));
+  expect(runtime.advance().diagnostic).toBeUndefined();
+  const opening = runtime.checkpoint('checkpoint:system:opening')!.snapshot;
+  const active = opening.entities.filter(unit => unit.definition.summoner === build.id && !unit.departed);
+  expect(active.map(unit => unit.definition.id)).toEqual([present ? evey : 'evernight:evey:2']);
+  expect(active[0]!.hp).toBe(active[0]!.maxHp);
+  expect(opening.modifiers.find(entry => entry.key === 'evernight-crit-aura')?.values?.ratio)
+    .toBe(build.skills.skill!.params[0]);
+});
+
 function enemyFormation(steps: readonly Step[] = [], hidden?: string): BattleDefinition {
   const fixture = scenario(build, steps);
   const [player, enemy] = fixture.entities;

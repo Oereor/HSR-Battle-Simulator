@@ -11,7 +11,7 @@ export interface ValidationResult {
 
 // Copy data properties without invoking accessors or toJSON. Expand shared subtrees
 // like JSON does, with a ceiling to bound expansion of deeply shared declarations.
-function snapshot(input: unknown, path: string): unknown {
+export function snapshot(input: unknown, path: string): unknown {
   const active = new Set<object>();
   let remaining = 250_000;
   function visit(value: unknown, p: string): unknown {

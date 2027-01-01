@@ -415,6 +415,7 @@ export interface AttackPresentation {
 }
 
 export interface Attack {
+  readonly skillId?: number;
   /** Display only. Never consumed by targeting, damage calculation or scheduling. */
   readonly presentation?: AttackPresentation;
   /** Overrides only damage classification, never attack hooks or scheduling. */
@@ -638,6 +639,8 @@ export interface ClosingReduction {
 }
 
 export interface ProfileBehavior {
+  /** Identity of the declaration and its resolved bindings. */
+  readonly inputKey?: string;
   readonly onNaturalStart?: (view: BattleView, owner: string) => readonly Step[];
   readonly preventCritical?: (attack: Attack, target: string, view: BattleView, owner: string) => boolean;
   /** Claim on first nonempty beforeHit for this owner and attack. */
@@ -670,8 +673,6 @@ export interface EntityProfile extends ProfileBehavior {
   readonly phaseRecovery?: { readonly id: string; readonly name: string };
   /** A turn-start request is the entire natural action. Its next gauge is immediately adjustable. */
   readonly naturalActionByRequest?: boolean;
-  /** Factory-bound inputs captured by callbacks. */
-  readonly inputKey?: string;
   /** Only actors without natural turns may opt into a skill-driven duration clock. */
   readonly substituteTurnAfter?: GameplaySkillType;
   readonly id: string;

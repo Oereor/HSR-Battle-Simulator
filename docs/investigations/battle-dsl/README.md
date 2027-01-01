@@ -1,5 +1,7 @@
 # Phase 7.0 · Battle DSL
 
+当前实现见 [Phase 7.3 完整实体迁移](phase-7.3/README.md) 与 [DSL v2 规格](phase-7.3/SPEC.md)。
+
 后续研究见 [Phase 7.1 战斗语义验证](phase-7.1/README.md)，含跨波恢复、状态重施、目标与 Replay 对照。
 
 本地上游 4.8.0 静态研究。目标是为独立声明式 Profile 与自研引擎提供可验证的机制规格。阶段已交付，未知运行语义留作实验。

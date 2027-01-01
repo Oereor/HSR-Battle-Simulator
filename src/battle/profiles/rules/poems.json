@@ -1,0 +1,92 @@
+{
+  "dslVersion": 2,
+  "id": "poems",
+  "constants": {
+    "lifePoem": "cyrene/castorice-poem",
+    "nightPoem": "cyrene/evernight-poem",
+    "skyPoem": "cyrene/sky-poem",
+    "meritPoem": "cyrene/cerydra-poem",
+    "realmPoem": "cyrene/phainon-poem",
+    "icaHealing": "ica-healing",
+    "fields": [
+      "@merge",
+      {},
+      ["@entry","$skyPoem",["extraHealRatio"]],
+      {},
+      ["@entry","$lifePoem",["capRatio","multiplierPerPercent","sparseMultiplierPerPercent","sparseThreshold"]],
+      {},
+      ["@entry","$nightPoem",["servantDamage","memoria","critDamageRatio"]],
+      {},
+      ["@entry","$meritPoem",["critDamage","raidCharge"]],
+      {},
+      [
+        "@entry",
+        "$realmPoem",
+        ["damageBonus","healthCost","hits","multiplier","kindlingNeeded","critPerKindling","critCap","kindling","scourge"]
+      ],
+      {}
+    ]
+  },
+  "templates": {
+    "poemValues": {
+      "params": ["view","holder","key","source"],
+      "steps": [
+        {
+          "let": "gift",
+          "value": [
+            "@find",
+            "$view.modifiers",
+            [
+              "@rule",
+              {
+                "params": ["m"],
+                "steps": [
+                  {
+                    "yield": [
+                      "@&&",
+                      ["@&&",["@===","$m.key","$key"],["@===","$m.holder","$holder"]],
+                      ["@||",["@===","$source",["@missing"]],["@===","$m.source","$source"]]
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {"when":["@not","$gift"],"then":[{"yield":["@missing"]}]},
+        {
+          "each": ["@get","$fields","$key"],
+          "as": "field",
+          "steps": [
+            {
+              "when": ["@not",["@isFinite",["@get","$gift.values","$field"]]],
+              "then": [{"reject":"invalid","args":[["@text","诗歌参数缺失或无效 ","$key","/","$field",""]]}]
+            }
+          ]
+        },
+        {"yield":"$gift.values"}
+      ]
+    },
+    "skyBeneficiary": {
+      "params": ["member"],
+      "steps": [
+        {
+          "yield": [
+            "@&&",
+            [
+              "@&&",
+              [
+                "@&&",
+                ["@&&",["@&&",["@not",["@not","$member"]],["@>","$member.hp",0]],["@not","$member.departed"]],
+                ["@===","$member.definition.team","ally"]
+              ],
+              ["@not","$member.definition.summoner"]
+            ],
+            ["@===","$member.definition.avatarId",1409]
+          ]
+        }
+      ]
+    }
+  },
+  "entries": {"poemValues":"poemValues","skyBeneficiary":"skyBeneficiary"}
+}

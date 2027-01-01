@@ -1,0 +1,2160 @@
+{
+  "dslVersion": 2,
+  "id": "castorice",
+  "constants": {
+    "newbud": "newbud",
+    "overflow": "newbud-overflow",
+    "techniqueReady": "castorice-technique",
+    "generations": "netherwing-generations",
+    "breaths": "netherwing-breaths",
+    "breathDamage": "netherwing-breath-damage",
+    "lifespan": "netherwing-lifespan",
+    "field": "netherworld",
+    "armedExplosion": "netherwing-armed-explosion",
+    "exploding": "netherwing-exploding",
+    "summonOverflow": "netherwing-summon-overflow",
+    "explosionBonus": "netherwing-explosion-bonus",
+    "protection": "netherwing-protection",
+    "temper": "netherwing-temper",
+    "budCredit": "castorice-rank-2-bud-credit",
+    "recoveryAura": "castorice-rank-4-aura",
+    "recoveryChild": "castorice-rank-4-heal-taken"
+  },
+  "templates": {
+    "character": {
+      "params": [],
+      "steps": [
+        {
+          "yield": {
+            "avatarId": 1407,
+            "form": 0,
+            "maxSupportedEidolon": 6,
+            "openingRules": {"fieldAttack":true,"requiresAttack":true},
+            "servant": true,
+            "profiles": "castoriceProfiles",
+            "entryParts": "opening",
+            "enter": "enter"
+          }
+        }
+      ]
+    },
+    "enter": {
+      "params": ["data","servant","worldLevel"],
+      "steps": [{"yield":["@call","castoriceEntry","$data","$servant",false,"$worldLevel"]}]
+    },
+    "opening": {
+      "params": ["choice","data","servant","worldLevel"],
+      "steps": [
+        {
+          "when": ["@===","$choice.kind","technique"],
+          "then": [{"yield":[{"phase":"start","steps":["@call","castoriceTechnique","$data"]}]}]
+        },
+        {
+          "when": ["@===","$choice.kind","attack"],
+          "then": [{"yield":["@call","castoriceEntryParts","$data","$servant",true,"$worldLevel"]}]
+        }
+      ]
+    },
+    "servantSkill": {
+      "params": ["servant","id"],
+      "steps": [
+        {"let":"row","value":["@get","$servant.skills","$id"]},
+        {"when":["@not","$row"],"then":[{"reject":"invalid","args":[["@text","Missing Netherwing skill ","$id",""]]}]},
+        {"yield":"$row"}
+      ]
+    },
+    "dragon": {
+      "params": ["view","owner","servant"],
+      "steps": [
+        {
+          "yield": [
+            "@find",
+            ["@call","living","$view","ally"],
+            [
+              "@rule",
+              {
+                "params": [{"definition":"definition"}],
+                "steps": [{"yield":["@&&",["@===","$definition.summoner","$owner"],["@===","$definition.profile","$servant.id"]]}]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "protect": {
+      "params": ["view","servant","receiver","target","parent"],
+      "steps": [
+        {
+          "let": "effect",
+          "value": ["@call","buff","$view","$receiver","$protection","死龙护佑","$target",[],{"parent":"$parent","dispellable":false}]
+        },
+        {
+          "yield": [
+            "@merge",
+            {},
+            "$effect",
+            {
+              "modifier": [
+                "@merge",
+                {},
+                "$effect.modifier",
+                {
+                  "lethalDamageTransfer": {
+                    "receiver": "$receiver",
+                    "floor": 1,
+                    "multiplier": ["@call","param",["@call","servantSkill","$servant","1140703"],0]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "newbudLimit": {
+      "params": ["view","worldLevel"],
+      "steps": [
+        {
+          "let": "highest",
+          "value": [
+            "@max",
+            0,
+            [
+              "@spread",
+              [
+                "@map",
+                [
+                  "@filter",
+                  ["@call","living","$view","ally"],
+                  [
+                    "@rule",
+                    {"params":[{"definition":"definition"}],"steps":[{"yield":["@===","$definition.summoner",["@missing"]]}]}
+                  ]
+                ],
+                ["@rule",{"params":[{"definition":"definition"}],"steps":[{"yield":"$definition.level"}]}]
+              ]
+            ]
+          ]
+        },
+        {"when":["@&&",["@===","$worldLevel",["@missing"]],["@<","$highest",80]],"then":[{"yield":["@missing"]}]},
+        {"let":"level","value":["@if",["@&&",["@!==","$worldLevel",["@missing"]],["@<","$worldLevel",5]],"$highest",80]},
+        {"yield":["@max",2000,["@floor",["@*",["@*","$level","$level"],5.3125]]]}
+      ]
+    },
+    "gainNewbud": {
+      "params": ["view","owner","amount","limit","source"],
+      "steps": [
+        {"let":"poem","value":["@call","poemValues","$view","$owner","$lifePoem"]},
+        {"let":"maxOverflow","value":["@*",["@max",0,["@-",["@??","$poem.capRatio",1],1]],"$limit"]},
+        {
+          "let": "excess",
+          "value": [
+            "@max",
+            0,
+            [
+              "@min",
+              ["@-","$maxOverflow",["@call","counter","$view","$owner","$overflow"]],
+              ["@-",["@+",["@call","counter","$view","$owner","$newbud"],"$amount"],"$limit"]
+            ]
+          ]
+        },
+        {
+          "yield": [
+            {
+              "kind": "counter",
+              "entity": "$owner",
+              "key": "$newbud",
+              "amount": "$amount",
+              "max": "$limit",
+              "resource": {"source":"$source"}
+            },
+            [
+              "@spread",
+              [
+                "@if",
+                ["@>","$excess",0],
+                [{"kind":"counter","entity":"$owner","key":"$overflow","amount":"$excess","resource":{"source":"$source"}}],
+                []
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "poemExplosionBonus": {
+      "params": ["view","owner"],
+      "steps": [
+        {"let":"poem","value":["@call","poemValues","$view","$owner","$lifePoem"]},
+        {"let":"percent","value":["@call","counter","$view","$owner","$summonOverflow"]},
+        {"when":["@||",["@not","$poem"],["@===","$percent",0]],"then":[{"yield":0}]},
+        {"let":"sparse","value":["@<=",["@get",["@call","options","$view","enemy"],"length"],"$poem.sparseThreshold"]},
+        {"yield":["@*","$percent",["@+","$poem.multiplierPerPercent",["@if","$sparse","$poem.sparseMultiplierPerPercent",0]]]}
+      ]
+    },
+    "hpLoss": {
+      "params": ["data","servant","ratio"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {"let":"except","value":["@get",["@get",["@call","dragon","$view","$data.id","$servant"],"definition"],"id"]},
+                  {
+                    "yield": [
+                      {
+                        "kind": "batch",
+                        "effects": [
+                          "@map",
+                          [
+                            "@filter",
+                            ["@call","living","$view","ally"],
+                            [
+                              "@rule",
+                              {
+                                "params": ["member"],
+                                "steps": [
+                                  {
+                                    "yield": ["@&&",["@!==","$member.definition.id","$except"],["@call","isFormationTarget","$member"]]
+                                  }
+                                ]
+                              }
+                            ]
+                          ],
+                          [
+                            "@rule",
+                            {
+                              "params": [{"definition":"definition","hp":"hp"}],
+                              "steps": [
+                                {
+                                  "yield": {
+                                    "kind": "loseHp",
+                                    "source": "$data.id",
+                                    "target": "$definition.id",
+                                    "amount": ["@*","$hp","$ratio"],
+                                    "floor": 1
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "hpCredit": {
+      "params": ["data","servant","view","amount","source","worldLevel"],
+      "steps": [
+        {"when":["@<=","$amount",0],"then":[{"yield":[]}]},
+        {"let":"spirit","value":["@call","dragon","$view","$data.id","$servant"]},
+        {
+          "when": "$spirit",
+          "then": [
+            {
+              "yield": [
+                "@if",
+                ["@===",["@call","counter","$view","$spirit.definition.id","$exploding"],0],
+                [{"kind":"adjustHp","source":"$source","target":"$spirit.definition.id","amount":"$amount"}],
+                []
+              ]
+            }
+          ]
+        },
+        {"let":"limit","value":["@call","newbudLimit","$view","$worldLevel"]},
+        {
+          "yield": ["@if",["@===","$limit",["@missing"]],[],["@call","gainNewbud","$view","$data.id","$amount","$limit","$source"]]
+        }
+      ]
+    },
+    "resistance": {
+      "params": ["view","data","target","parent"],
+      "steps": [
+        {
+          "yield": [
+            "@call",
+            "buff",
+            "$view",
+            "$data.id",
+            "netherworld-resistance",
+            "遗世冥域",
+            "$target",
+            [],
+            {"parent":"$parent","damageTaken":{"resistanceReduction":["@call","param",["@call","skill","$data","ultimate"],3]}}
+          ]
+        }
+      ]
+    },
+    "talentDamage": {
+      "params": ["view","data","holder","stacks"],
+      "steps": [
+        {"let":"row","value":["@call","skill","$data","talent"]},
+        {
+          "yield": [
+            "@call",
+            "buff",
+            "$view",
+            "$data.id",
+            "desolation",
+            "掌心淌过的荒芜",
+            "$holder",
+            [{"stat":"all_dmg","amount":["@*","$stacks",["@call","param","$row",1]]}],
+            {"stacks":"$stacks","lifetime":["@call","duration","$view","$holder",["@call","param","$row",3]]}
+          ]
+        }
+      ]
+    },
+    "updateTorchSpeed": {
+      "params": ["view","data","holder","hp","maxHp"],
+      "steps": [
+        {"when":["@not",["@call","activeTrace","$data","1407102"]],"then":[{"yield":[]}]},
+        {"let":"effect","value":["@call","findModifier","$view","$data.id","castorice-torch-speed","$holder"]},
+        {
+          "when": ["@>=","$hp",["@*","$maxHp",["@call","trace","$data","1407102",0]]],
+          "then": [
+            {
+              "yield": [
+                "@if",
+                "$effect",
+                [],
+                [
+                  [
+                    "@call",
+                    "buff",
+                    "$view",
+                    "$data.id",
+                    "castorice-torch-speed",
+                    "倒置的火炬",
+                    "$holder",
+                    [{"stat":"spd","amount":["@call","trace","$data","1407102",1],"operation":"whiteRatio"}]
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        {"yield":["@if","$effect",[{"kind":"removeModifier","id":"$effect.id","reason":"生命值低于行迹条件"}],[]]}
+      ]
+    },
+    "recoveryBonus": {
+      "params": ["view","data","target","parent"],
+      "steps": [
+        {
+          "yield": [
+            "@call",
+            "buff",
+            "$view",
+            "$data.id",
+            "$recoveryChild",
+            "遐蝶·星魂四",
+            "$target",
+            [{"stat":"heal_taken","amount":["@call","rank","$data","140704",0]}],
+            {"parent":"$parent"}
+          ]
+        }
+      ]
+    },
+    "summon": {
+      "params": ["data","servant","initialHp","worldLevel",{"bind":"opening","fallback":false}],
+      "steps": [
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {"let":"owner","value":["@call","entity","$view","$data.id"]},
+                  {"when":["@||",["@not","$owner.hp"],["@call","dragon","$view","$data.id","$servant"]],"then":[{"yield":[]}]},
+                  {"let":"limit","value":["@call","newbudLimit","$view","$worldLevel"]},
+                  {"when":["@===","$limit",["@missing"]],"then":[{"yield":[{"kind":"unsupported","reason":"新蕊上限需要均衡等级"}]}]},
+                  {"let":"ultimate","value":["@call","skill","$data","ultimate"]},
+                  {"let":"hp","value":["@*","$limit",["@call","param","$ultimate",2]]},
+                  {
+                    "let": "id",
+                    "value": ["@text","","$servant.id",":",["@+",["@call","counter","$view","$data.id","$generations"],1],""]
+                  },
+                  {"let":"ownerPosition","value":["@call","formationPosition","$owner.definition"]},
+                  {
+                    "let": "right",
+                    "value": [
+                      "@find",
+                      ["@call","formationOccupants","$view.entities","ally"],
+                      [
+                        "@rule",
+                        {
+                          "params": ["member"],
+                          "steps": [{"yield":["@>",["@call","formationPosition","$member.definition"],"$ownerPosition"]}]
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "let": "position",
+                    "value": [
+                      "@if",
+                      "$right",
+                      ["@/",["@+","$ownerPosition",["@call","formationPosition","$right.definition"]],2],
+                      ["@+","$ownerPosition",1]
+                    ]
+                  },
+                  {"let":"zero","value":{"mode":"split","convertible":0,"converted":0}},
+                  {"let":"speed","value":["@call","param","$ultimate",0]},
+                  {
+                    "let": "stats",
+                    "value": [
+                      "@merge",
+                      {},
+                      "$owner.definition.stats",
+                      {
+                        "hp": ["@merge",{},"$zero",{"white":"$hp","convertible":"$hp","effectiveOverride":"$hp"}],
+                        "spd": ["@merge",{},"$zero",{"white":"$speed","convertible":"$speed"}],
+                        "all_dmg": ["@??","$owner.definition.stats.all_dmg","$zero"]
+                      }
+                    ]
+                  },
+                  {"let":"parent","value":["@call","modifierId","$view","$data.id","$field","$data.id"]},
+                  {
+                    "let": "stacks",
+                    "value": ["@??",["@get",["@call","findModifier","$view","$data.id","desolation","$data.id"],"stacks"],0]
+                  },
+                  {"let":"bonus","value":["@call","poemExplosionBonus","$view","$data.id"]},
+                  {
+                    "yield": [
+                      {
+                        "kind": "batch",
+                        "effects": [
+                          {"kind":"counter","entity":"$data.id","key":"$generations","amount":1},
+                          ["@call","buff","$view","$data.id","$field","遗世冥域","$data.id",[]],
+                          [
+                            "@spread",
+                            [
+                              "@map",
+                              ["@call","living","$view","enemy"],
+                              [
+                                "@rule",
+                                {
+                                  "params": [{"definition":"definition"}],
+                                  "steps": [{"yield":["@call","resistance","$view","$data","$definition.id","$parent"]}]
+                                }
+                              ]
+                            ]
+                          ],
+                          {
+                            "kind": "spawn",
+                            "entity": {
+                              "id": "$id",
+                              "profile": "$servant.id",
+                              "team": "ally",
+                              "element": "$data.element",
+                              "name": "死龙•玻吕刻斯",
+                              "slot": "$owner.definition.slot",
+                              "level": "$owner.definition.level",
+                              "position": "$position",
+                              "summoner": "$data.id",
+                              "energyOwner": "summoner",
+                              "occupiesAfterDeath": false,
+                              "stats": "$stats"
+                            }
+                          },
+                          [
+                            "@spread",
+                            [
+                              "@map",
+                              [
+                                "@filter",
+                                ["@call","living","$view","ally"],
+                                [
+                                  "@rule",
+                                  {"params":[{"definition":"definition"}],"steps":[{"yield":["@not","$definition.summoner"]}]}
+                                ]
+                              ],
+                              [
+                                "@rule",
+                                {
+                                  "params": [{"definition":"definition"}],
+                                  "steps": [{"yield":["@call","protect","$view","$servant","$id","$definition.id","$parent"]}]
+                                }
+                              ]
+                            ]
+                          ],
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@>=","$data.eidolon",2],
+                              [
+                                {
+                                  "kind": "counter",
+                                  "entity": "$id",
+                                  "key": "$temper",
+                                  "amount": ["@call","rank","$data","140702",0],
+                                  "set": true,
+                                  "resource": {"source":"$data.id"}
+                                },
+                                {"kind":"counter","entity":"$data.id","key":"$budCredit","amount":1,"set":true},
+                                {
+                                  "kind": "advanceBatch",
+                                  "targets": [{"entity":"$data.id","ratio":1},{"entity":"$id","ratio":1}],
+                                  "order": [{"before":"$data.id","after":"$id"}]
+                                }
+                              ],
+                              [{"kind":"advanceBatch","targets":[{"entity":"$id","ratio":1}]}]
+                            ]
+                          ],
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@<","$initialHp",1],
+                              [
+                                {
+                                  "kind": "adjustHp",
+                                  "source": "$data.id",
+                                  "target": "$id",
+                                  "amount": ["@*",["@negate","$hp"],["@-",1,"$initialHp"]]
+                                }
+                              ],
+                              []
+                            ]
+                          ],
+                          {"kind":"counter","entity":"$id","key":"$lifespan","amount":["@call","param","$ultimate",1],"set":true},
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@>","$bonus",0],
+                              [
+                                {"kind":"counter","entity":"$id","key":"$explosionBonus","amount":"$bonus","set":true},
+                                {"kind":"counter","entity":"$data.id","key":"$summonOverflow","amount":0,"set":true}
+                              ],
+                              []
+                            ]
+                          ],
+                          ["@spread",["@if",["@>","$stacks",0],[["@call","talentDamage","$view","$data","$id","$stacks"]],[]]],
+                          ["@spread",["@if","$opening",[],["@call","warCryEffects","$view","$data","$servant","$id"]]]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "warCryEffects": {
+      "params": ["view","data","servant","id"],
+      "steps": [
+        {"let":"row","value":["@call","servantSkill","$servant","1140705"]},
+        {
+          "let": "holders",
+          "value": [
+            "@unique",
+            [
+              [
+                "@spread",
+                [
+                  "@map",
+                  ["@filter",["@call","living","$view","ally"],"$isFormationTarget"],
+                  ["@rule",{"params":["member"],"steps":[{"yield":"$member.definition.id"}]}]
+                ]
+              ],
+              "$id"
+            ]
+          ]
+        },
+        {
+          "yield": [
+            "@map",
+            [["@spread","$holders"]],
+            [
+              "@rule",
+              {
+                "params": ["holder"],
+                "steps": [
+                  {
+                    "yield": [
+                      "@call",
+                      "buff",
+                      "$view",
+                      "$data.id",
+                      "netherwing-war-cry",
+                      ["@??","$row.name","震彻寂壤的怒啸"],
+                      "$holder",
+                      [{"stat":"all_dmg","amount":["@call","param","$row",0]}],
+                      {"lifetime":["@call","duration","$view","$holder",["@call","param","$row",1]]}
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "ownerListeners": {
+      "params": ["data","servant","worldLevel"],
+      "steps": [
+        {"let":"source","value":"$data.id"},
+        {"let":"healingCredit","value":["@text","newbud-healing-credit/","$source",""]},
+        {
+          "yield": [
+            {
+              "kind": "hpChanged",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {
+                      "let": "owner",
+                      "value": ["@if",["@===","$event.target","$source"],["@call","entity","$view","$source"],["@missing"]]
+                    },
+                    {
+                      "yield": ["@if","$owner",["@call","updateTorchSpeed","$view","$data","$source","$owner.hp","$owner.maxHp"],[]]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "hpChanged",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"let":"target","value":["@if","$event.target",["@call","entity","$view","$event.target"],["@missing"]]},
+                    {
+                      "when": [
+                        "@||",
+                        [
+                          "@||",
+                          [
+                            "@||",
+                            [
+                              "@||",
+                              [
+                                "@||",
+                                ["@||",["@!==","$target.definition.team","ally"],"$target.definition.battleEvent"],
+                                ["@===","$event.hp.kind","adjustment"]
+                              ],
+                              ["@===","$event.hp.kind","maxHp"]
+                            ],
+                            ["@===","$event.hp.kind","summonerDeath"]
+                          ],
+                          ["@===","$event.reason","maxHpChanged"]
+                        ],
+                        ["@>=",["@??","$event.amount",0],0]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {"let":"spirit","value":["@get",["@get",["@call","dragon","$view","$source","$servant"],"definition"],"id"]},
+                    {"let":"holders","value":["@if",["@===","$spirit",["@missing"]],["$source"],["$source","$spirit"]]},
+                    {
+                      "let": "stacks",
+                      "value": [
+                        "@map",
+                        "$holders",
+                        [
+                          "@rule",
+                          {
+                            "params": ["holder"],
+                            "steps": [
+                              {
+                                "yield": [
+                                  "@call",
+                                  "talentDamage",
+                                  "$view",
+                                  "$data",
+                                  "$holder",
+                                  [
+                                    "@min",
+                                    ["@call","param",["@call","skill","$data","talent"],2],
+                                    [
+                                      "@+",
+                                      [
+                                        "@??",
+                                        ["@get",["@call","findModifier","$view","$source","desolation","$holder"],"stacks"],
+                                        0
+                                      ],
+                                      1
+                                    ]
+                                  ]
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "yield": [
+                        "@if",
+                        [
+                          "@&&",
+                          ["@===","$target.definition.summoner","$source"],
+                          ["@===","$target.definition.profile","$servant.id"]
+                        ],
+                        "$stacks",
+                        [
+                          ["@spread","$stacks"],
+                          [
+                            "@spread",
+                            [
+                              "@call",
+                              "hpCredit",
+                              "$data",
+                              "$servant",
+                              "$view",
+                              ["@negate",["@??","$event.amount",0]],
+                              "$target.definition.id",
+                              "$worldLevel"
+                            ]
+                          ]
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "healed",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"let":"target","value":["@if","$event.target",["@call","entity","$view","$event.target"],["@missing"]]},
+                    {
+                      "when": [
+                        "@||",
+                        [
+                          "@||",
+                          ["@||",["@not",["@call","activeTrace","$data","1407101"]],["@!==","$target.definition.team","ally"]],
+                          "$target.definition.battleEvent"
+                        ],
+                        [
+                          "@===",
+                          "$target.definition.id",
+                          ["@get",["@get",["@call","dragon","$view","$source","$servant"],"definition"],"id"]
+                        ]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {"let":"limit","value":["@call","newbudLimit","$view","$worldLevel"]},
+                    {"when":["@===","$limit",["@missing"]],"then":[{"yield":[]}]},
+                    {"let":"holder","value":"$target.definition.id"},
+                    {
+                      "let": "amount",
+                      "value": [
+                        "@min",
+                        ["@*",["@??",["@??","$event.nominalAmount","$event.amount"],0],["@call","trace","$data","1407101",0]],
+                        [
+                          "@-",
+                          ["@*","$limit",["@call","trace","$data","1407101",1]],
+                          ["@call","counter","$view","$holder","$healingCredit"]
+                        ]
+                      ]
+                    },
+                    {"when":["@<=","$amount",0],"then":[{"yield":[]}]},
+                    {
+                      "yield": [
+                        {"kind":"counter","entity":"$holder","key":"$healingCredit","amount":"$amount"},
+                        [
+                          "@spread",
+                          [
+                            "@call",
+                            "hpCredit",
+                            "$data",
+                            "$servant",
+                            "$view",
+                            "$amount",
+                            ["@??","$event.actor","$holder"],
+                            "$worldLevel"
+                          ]
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            [
+              "@spread",
+              [
+                "@map",
+                ["skillEnded","actionCompleted"],
+                [
+                  "@rule",
+                  {
+                    "params": ["kind"],
+                    "steps": [
+                      {
+                        "yield": {
+                          "kind": "$kind",
+                          "run": [
+                            "@rule",
+                            {
+                              "params": ["_event","view"],
+                              "steps": [
+                                {
+                                  "yield": [
+                                    "@flatMap",
+                                    "$view.entities",
+                                    [
+                                      "@rule",
+                                      {
+                                        "params": [{"definition":"definition","counters":"counters"}],
+                                        "steps": [
+                                          {
+                                            "yield": [
+                                              "@if",
+                                              ["@>",["@??",["@get","$counters","$healingCredit"],0],0],
+                                              [
+                                                {
+                                                  "kind": "counter",
+                                                  "entity": "$definition.id",
+                                                  "key": "$healingCredit",
+                                                  "amount": 0,
+                                                  "set": true
+                                                }
+                                              ],
+                                              []
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              ]
+            ],
+            {
+              "kind": "entitySpawned",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"let":"target","value":"$event.target"},
+                    {"let":"parent","value":["@call","findModifier","$view","$source","$field","$source"]},
+                    {
+                      "let": "spawned",
+                      "value": ["@if",["@===","$target",["@missing"]],["@missing"],["@call","entity","$view","$target"]]
+                    },
+                    {"when":["@||",["@not","$spawned"],["@not",["@call","isLiving","$spawned"]]],"then":[{"yield":[]}]},
+                    {"let":{"definition":"definition"},"value":"$spawned"},
+                    {
+                      "when": ["@===","$definition.team","enemy"],
+                      "then": [{"yield":["@if","$parent",[["@call","resistance","$view","$data","$definition.id","$parent.id"]],[]]}]
+                    },
+                    {"when":["@||",["@!==","$definition.team","ally"],"$definition.battleEvent"],"then":[{"yield":[]}]},
+                    {"let":"aura","value":["@call","findModifier","$view","$source","$recoveryAura","$source"]},
+                    {"let":"spirit","value":["@call","dragon","$view","$source","$servant"]},
+                    {
+                      "yield": [
+                        ["@spread",["@if","$aura",[["@call","recoveryBonus","$view","$data","$definition.id","$aura.id"]],[]]],
+                        [
+                          "@spread",
+                          [
+                            "@if",
+                            ["@&&",["@&&","$parent","$spirit"],["@not","$definition.summoner"]],
+                            [["@call","protect","$view","$servant","$spirit.definition.id","$definition.id","$parent.id"]],
+                            []
+                          ]
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "entityDeparted",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {
+                      "let": "target",
+                      "value": ["@if","$event.target",["@get",["@call","entity","$view","$event.target"],"definition"],["@missing"]]
+                    },
+                    {"let":"parent","value":["@call","findModifier","$view","$source","$field","$source"]},
+                    {
+                      "yield": [
+                        "@if",
+                        ["@&&",["@&&","$parent",["@===","$target.summoner","$source"]],["@===","$target.profile","$servant.id"]],
+                        [{"kind":"removeModifier","id":"$parent.id","reason":"死龙离场"}],
+                        []
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "dragonStrike": {
+      "params": ["data","actor","row","hits","timing"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "attack",
+            "attack": [
+              "@merge",
+              {
+                "actor": "$actor",
+                "skillId": "$row.id",
+                "label": ["@??","$row.name",["@call","String","$row.id"]],
+                "category": "extra",
+                "element": "$data.element",
+                "hits": [
+                  "@if",
+                  ["@>=","$data.eidolon",6],
+                  ["@map","$hits",["@rule",{"params":["hit"],"steps":[{"yield":["@merge",{},"$hit",{"ignoreWeakness":1}]}]}]],
+                  "$hits"
+                ]
+              },
+              ["@if",["@===","$timing","deferred"],{"completion":"action","deferDefeat":true},{}],
+              {},
+              ["@if",["@===","$timing","chainEnd"],{"completion":"chainEnd"},{}],
+              {},
+              ["@if",["@===","$timing","afterDefeat"],{"allowDefeatedSource":true},{}],
+              {}
+            ]
+          }
+        }
+      ]
+    },
+    "explosion": {
+      "params": ["data","servant","actor","active"],
+      "steps": [
+        {"let":"row","value":["@call","servantSkill","$servant",["@if","$active","1140712","1140706"]]},
+        {"let":"label","value":["@??","$row.name","灼掠幽墟的晦翼"]},
+        {
+          "yield": [
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {"let":"spirit","value":["@call","entity","$view","$actor"]},
+                    {
+                      "when": [
+                        "@||",
+                        ["@||",["@not","$spirit"],"$spirit.departed"],
+                        ["@>",["@call","counter","$view","$actor","$exploding"],0]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {
+                      "let": "hits",
+                      "value": [
+                        "@repeat",
+                        ["@+",["@call","param","$row",1],["@if",["@>=","$data.eidolon",6],["@call","rank","$data","140706",1],0]],
+                        [
+                          "@rule",
+                          {
+                            "params": ["_","index"],
+                            "steps": [
+                              {
+                                "yield": {
+                                  "targets": [],
+                                  "randomTarget": {
+                                    "label": ["@text","","$label","·弹射 ",["@+","$index",1],""],
+                                    "options": ["@rule",{"params":["next"],"steps":[{"yield":["@call","options","$next","enemy"]}]}]
+                                  },
+                                  "scaling": {
+                                    "entity": "$data.id",
+                                    "stat": "hp",
+                                    "ratio": ["@+",["@call","param","$row",0],["@call","counter","$view","$actor","$explosionBonus"]]
+                                  },
+                                  "toughness": ["@??",["@get","$row.toughness",0],0]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "yield": [
+                        {"kind":"counter","entity":"$actor","key":"$exploding","amount":1,"set":true},
+                        [
+                          "@spread",
+                          [
+                            "@if",
+                            "$active",
+                            [{"kind":"loseHp","source":"$actor","target":"$actor","amount":["@-","$spirit.hp",1],"floor":1}],
+                            []
+                          ]
+                        ],
+                        ["@call","dragonStrike","$data","$actor","$row","$hits",["@if","$active","chainEnd","afterDefeat"]],
+                        {
+                          "kind": "compute",
+                          "run": [
+                            "@rule",
+                            {
+                              "params": ["next"],
+                              "steps": [
+                                {
+                                  "let": "amount",
+                                  "value": [
+                                    "@+",
+                                    ["@*",["@stat","$next","$data.id","hp"],["@call","param","$row",2]],
+                                    ["@call","param","$row",3]
+                                  ]
+                                },
+                                {
+                                  "yield": [
+                                    "@map",
+                                    [
+                                      "@filter",
+                                      ["@call","living","$next","ally"],
+                                      [
+                                        "@rule",
+                                        {
+                                          "params": ["member"],
+                                          "steps": [
+                                            {
+                                              "yield": [
+                                                "@&&",
+                                                ["@!==","$member.definition.id","$actor"],
+                                                ["@call","isFormationTarget","$member"]
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    ],
+                                    [
+                                      "@rule",
+                                      {
+                                        "params": [{"definition":"definition"}],
+                                        "steps": [
+                                          {
+                                            "yield": {
+                                              "kind": "heal",
+                                              "source": "$actor",
+                                              "target": "$definition.id",
+                                              "scaling": "base",
+                                              "amount": "$amount"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "compute",
+                          "run": [
+                            "@rule",
+                            {
+                              "params": ["next"],
+                              "steps": [
+                                {"let":"parent","value":["@call","findModifier","$next","$data.id","$field","$data.id"]},
+                                {"yield":["@if","$parent",[{"kind":"removeModifier","id":"$parent.id","reason":"死龙消散"}],[]]}
+                              ]
+                            }
+                          ]
+                        },
+                        {"kind":"depart","entity":"$actor","reason":["@if","$active","主动引爆","死龙消散"]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "enqueueExplosion": {
+      "params": ["data","servant","actor","marks"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "enqueue",
+            "request": [
+              "@merge",
+              {
+                "kind": "ability",
+                "actor": "$actor",
+                "actorPolicy": "present",
+                "priority": "reaction",
+                "label": "死龙消散",
+                "exclusive": true,
+                "steps": ["@call","explosion","$data","$servant","$actor",false],
+                "observeAbilityStart": true
+              },
+              ["@if","$marks",{"holderModifiers":"$marks"},{}],
+              {}
+            ]
+          }
+        }
+      ]
+    },
+    "dragonListeners": {
+      "params": ["data","servant","actor"],
+      "steps": [
+        {
+          "yield": [
+            {
+              "kind": "hpChanged",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {
+                      "let": "spirit",
+                      "value": ["@if",["@===","$event.target","$actor"],["@call","entity","$view","$actor"],["@missing"]]
+                    },
+                    {
+                      "when": [
+                        "@||",
+                        [
+                          "@||",
+                          ["@not","$spirit"],
+                          ["@<=",["@??","$event.hp.after","$spirit.hp"],["@call","breathThreshold","$servant","$spirit.maxHp"]]
+                        ],
+                        ["@===",["@call","counter","$view","$actor","$armedExplosion"],0]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {"yield":[["@call","clearArmedExplosion","$actor"]]}
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "turnStarted",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@if",
+                        ["@===","$event.actor","$actor"],
+                        [{"kind":"counter","entity":"$actor","key":"$lifespan","amount":["@negate",1],"min":0}],
+                        []
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "turnEnded",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@if",
+                        [
+                          "@&&",
+                          ["@&&",["@===","$event.actor","$actor"],["@get",["@call","entity","$view","$actor"],"hp"]],
+                          ["@===",["@call","counter","$view","$actor","$lifespan"],0]
+                        ],
+                        [["@call","enqueueExplosion","$data","$servant","$actor"]],
+                        []
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "entityDied",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@if",
+                        ["@&&",["@===","$event.target","$actor"],["@!==","$event.reason","summonerDied"]],
+                        [["@call","enqueueExplosion","$data","$servant","$actor","$event.holderModifiers"]],
+                        []
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "breathThreshold": {
+      "params": ["servant","maxHp"],
+      "steps": [{"yield":["@*","$maxHp",["@call","param",["@call","servantSkill","$servant","1140702"],4]]}]
+    },
+    "clearArmedExplosion": {"params":["actor"],"steps":[{"yield":{"kind":"counter","entity":"$actor","key":"$armedExplosion","amount":0,"set":true}}]},
+    "canBreath": {
+      "params": ["view","actor"],
+      "steps": [
+        {"let":"spirit","value":["@call","entity","$view","$actor"]},
+        {
+          "yield": [
+            "@&&",
+            [
+              "@&&",
+              ["@&&",["@!==","$spirit",["@missing"]],["@call","isLiving","$spirit"]],
+              ["@===",["@call","counter","$view","$actor","$exploding"],0]
+            ],
+            ["@>",["@get",["@call","options","$view","enemy"],"length"],0]
+          ]
+        }
+      ]
+    },
+    "canClaw": {
+      "params": ["view","actor"],
+      "steps": [{"yield":["@&&",["@>",["@call","counter","$view","$actor","$lifespan"],0],["@call","canBreath","$view","$actor"]]}]
+    },
+    "claw": {
+      "params": ["data","servant","view","actor",{"bind":"afterBreath","fallback":false}],
+      "steps": [
+        {"let":"row","value":["@call","servantSkill","$servant","1140701"]},
+        {
+          "yield": [
+            "@call",
+            "dragonStrike",
+            "$data",
+            "$actor",
+            "$row",
+            [
+              {
+                "targets": ["@map",["@call","options","$view","enemy"],["@rule",{"params":["entry"],"steps":[{"yield":"$entry.id"}]}]],
+                "presentation": {"pattern":"aoe"},
+                "scaling": {"entity":"$data.id","stat":"hp","ratio":["@call","param","$row",0]},
+                "toughness": ["@??",["@get","$row.toughness",1],0]
+              }
+            ],
+            ["@if","$afterBreath","chainEnd",["@missing"]]
+          ]
+        }
+      ]
+    },
+    "breath": {
+      "params": ["data","servant","actor"],
+      "steps": [
+        {"let":"row","value":["@call","servantSkill","$servant","1140702"]},
+        {
+          "yield": [
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {"let":"spirit","value":["@call","entity","$view","$actor"]},
+                    {"when":["@||",["@not","$spirit"],["@not",["@call","isLiving","$spirit"]]],"then":[{"yield":[]}]},
+                    {
+                      "when": [
+                        "@&&",
+                        ["@>",["@call","counter","$view","$actor","$lifespan"],0],
+                        ["@===",["@get",["@call","options","$view","enemy"],"length"],0]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {"let":"free","value":["@>",["@call","counter","$view","$actor","$temper"],0]},
+                    {
+                      "let": "armed",
+                      "value": ["@&&",["@not","$free"],["@<=","$spirit.hp",["@call","breathThreshold","$servant","$spirit.maxHp"]]]
+                    },
+                    {"let":"used","value":["@call","counter","$view","$actor","$breaths"]},
+                    {
+                      "let": "stacks",
+                      "value": [
+                        "@min",
+                        ["@call","trace","$data","1407103",1],
+                        ["@+",["@??",["@get",["@call","findModifier","$view","$data.id","$breathDamage","$actor"],"stacks"],0],1]
+                      ]
+                    },
+                    {
+                      "yield": [
+                        [
+                          "@spread",
+                          [
+                            "@if",
+                            "$armed",
+                            [{"kind":"counter","entity":"$actor","key":"$armedExplosion","amount":1,"set":true}],
+                            []
+                          ]
+                        ],
+                        {"kind":"counter","entity":"$actor","key":"$breaths","amount":1,"max":2},
+                        [
+                          "@spread",
+                          [
+                            "@if",
+                            ["@>","$stacks",0],
+                            [
+                              [
+                                "@call",
+                                "buff",
+                                "$view",
+                                "$data.id",
+                                "$breathDamage",
+                                "燃过后的重量",
+                                "$actor",
+                                [{"stat":"all_dmg","amount":["@*","$stacks",["@call","trace","$data","1407103",0]]}],
+                                {
+                                  "stacks": "$stacks",
+                                  "lifetime": {"entity":"$actor","turns":1,"firstTurn":"$spirit.turns","boundary":"end"}
+                                }
+                              ]
+                            ],
+                            []
+                          ]
+                        ],
+                        [
+                          "@if",
+                          "$free",
+                          {
+                            "kind": "counter",
+                            "entity": "$actor",
+                            "key": "$temper",
+                            "amount": ["@negate",1],
+                            "resource": {"source":"$actor"}
+                          },
+                          {
+                            "kind": "loseHp",
+                            "source": "$actor",
+                            "target": "$actor",
+                            "amount": ["@*","$spirit.maxHp",["@call","param","$row",0]],
+                            "floor": 1
+                          }
+                        ],
+                        {
+                          "kind": "compute",
+                          "run": [
+                            "@rule",
+                            {
+                              "params": ["next"],
+                              "steps": [
+                                {
+                                  "let": "targets",
+                                  "value": [
+                                    "@map",
+                                    ["@call","options","$next","enemy"],
+                                    ["@rule",{"params":["entry"],"steps":[{"yield":"$entry.id"}]}]
+                                  ]
+                                },
+                                {
+                                  "let": "hit",
+                                  "value": {
+                                    "targets": "$targets",
+                                    "presentation": {"pattern":"aoe"},
+                                    "scaling": {"entity":"$data.id","stat":"hp","ratio":["@/",["@call","param","$row",["@+",1,"$used"]],10]},
+                                    "toughness": ["@/",["@??",["@get","$row.toughness",1],0],10]
+                                  }
+                                },
+                                {"yield":[["@call","dragonStrike","$data","$actor","$row",["@copies",10,"$hit"],"deferred"]]}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "compute",
+                          "run": [
+                            "@rule",
+                            {
+                              "params": ["next"],
+                              "steps": [
+                                {"let":"spirit","value":["@call","entity","$next","$actor"]},
+                                {"when":["@not","$spirit"],"then":[{"yield":[]}]},
+                                {
+                                  "let": "pendingExplosion",
+                                  "value": ["@>",["@call","counter","$next","$actor","$armedExplosion"],0]
+                                },
+                                {
+                                  "let": "cleanup",
+                                  "value": ["@if","$pendingExplosion",[["@call","clearArmedExplosion","$actor"]],[]]
+                                },
+                                {"when":["@not",["@call","isLiving","$spirit"]],"then":[{"yield":"$cleanup"}]},
+                                {"let":"expired","value":["@===",["@call","counter","$next","$actor","$lifespan"],0]},
+                                {
+                                  "when": ["@&&",["@not","$expired"],["@===",["@get",["@call","options","$next","enemy"],"length"],0]],
+                                  "then": [
+                                    {
+                                      "yield": [
+                                        ["@spread","$cleanup"],
+                                        [
+                                          "@spread",
+                                          [
+                                            "@if",
+                                            ["@call","activeTrace","$data","1407102"],
+                                            [
+                                              [
+                                                "@call",
+                                                "buff",
+                                                "$next",
+                                                "$data.id",
+                                                "netherwing-torch-speed",
+                                                "倒置的火炬",
+                                                "$actor",
+                                                [
+                                                  {
+                                                    "stat": "spd",
+                                                    "amount": ["@call","trace","$data","1407102",2],
+                                                    "operation": "whiteRatio"
+                                                  }
+                                                ],
+                                                {"lifetime":["@call","duration","$next","$actor",1]}
+                                              ]
+                                            ],
+                                            []
+                                          ]
+                                        ]
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "when": "$pendingExplosion",
+                                  "then": [
+                                    {
+                                      "yield": [["@spread","$cleanup"],["@spread",["@call","explosion","$data","$servant","$actor",true]]]
+                                    }
+                                  ]
+                                },
+                                {"when":"$expired","then":[{"yield":["@call","breath","$data","$servant","$actor"]}]},
+                                {
+                                  "yield": [
+                                    {
+                                      "kind": "choose",
+                                      "label": "死龙 · 选择后续技能",
+                                      "input": "player",
+                                      "ultimateWindow": "interrupt",
+                                      "options": [
+                                        "@rule",
+                                        {
+                                          "params": ["latest"],
+                                          "steps": [
+                                            {"when":["@not",["@call","canClaw","$latest","$actor"]],"then":[{"yield":[]}]},
+                                            {
+                                              "yield": [
+                                                {"id":"continue","label":["@??","$row.name","继续"]},
+                                                {
+                                                  "id": "claw",
+                                                  "label": ["@??",["@get",["@call","servantSkill","$servant","1140701"],"name"],"擘裂冥茫的爪痕"]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "select": [
+                                        "@rule",
+                                        {
+                                          "params": ["choice","latest"],
+                                          "steps": [
+                                            {
+                                              "yield": [
+                                                "@if",
+                                                ["@===","$choice","claw"],
+                                                [["@call","claw","$data","$servant","$latest","$actor",true]],
+                                                ["@call","breath","$data","$servant","$actor"]
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "onEmpty": ["@rule",{"params":[],"steps":[{"yield":[]}]}]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "breathUse": {
+      "params": ["data","servant","actor"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "skillUse",
+            "use": {
+              "actor": "$actor",
+              "skill": "skill",
+              "category": "skill",
+              "gameplayType": "servant",
+              "execute": ["@rule",{"params":[],"steps":[{"yield":["@call","breath","$data","$servant","$actor"]}]}]
+            }
+          }
+        }
+      ]
+    },
+    "castoriceAttack": {
+      "params": ["data","servant","view","worldLevel","target"],
+      "steps": [
+        {"let":"spirit","value":["@call","dragon","$view","$data.id","$servant"]},
+        {"let":"row","value":["@call","skill","$data",["@if","$spirit","enhancedSkill","skill"]]},
+        {
+          "let": "targets",
+          "value": ["@map",["@call","options","$view","enemy"],["@rule",{"params":["entry"],"steps":[{"yield":"$entry.id"}]}]]
+        },
+        {
+          "let": "damage",
+          "value": [
+            "@rule",
+            {
+              "params": ["ids","ratio","toughness"],
+              "steps": [{"yield":{"targets":"$ids","scaling":{"stat":"hp","ratio":"$ratio"},"toughness":"$toughness"}}]
+            }
+          ]
+        },
+        {
+          "when": ["@&&",["@not","$spirit"],["@!==","$target",["@missing"]]],
+          "then": [
+            {
+              "let": "adjacent",
+              "value": [
+                "@map",
+                ["@call","formationNeighbors","$view.entities","enemy","$target"],
+                ["@rule",{"params":[{"definition":"definition"}],"steps":[{"yield":"$definition.id"}]}]
+              ]
+            },
+            {
+              "yield": [
+                ["@call","hpLoss","$data","$servant",["@call","param","$row",0]],
+                {
+                  "kind": "attack",
+                  "attack": {
+                    "actor": "$data.id",
+                    "skillId": "$row.id",
+                    "label": ["@??","$row.name","缄默，幽蝶之轻抚"],
+                    "category": "skill",
+                    "element": "$data.element",
+                    "followUpTarget": "$target",
+                    "presentation": {"pattern":"blast","primary":"$target"},
+                    "hits": [
+                      ["@call","damage",["$target"],["@call","param","$row",1],["@??",["@get","$row.toughness",0],0]],
+                      ["@call","damage","$adjacent",["@call","param","$row",2],["@??",["@get","$row.toughness",2],0]]
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {"when":["@not","$spirit"],"then":[{"yield":[]}]},
+        {"let":"toughness","value":["@/",["@??",["@get","$row.toughness",1],0],2]},
+        {
+          "yield": [
+            ["@call","hpLoss","$data","$servant",["@call","param","$row",0]],
+            {
+              "kind": "jointAttack",
+              "label": ["@??","$row.name","骸爪，冥龙之环拥"],
+              "attacks": [
+                {
+                  "actor": "$data.id",
+                  "skillId": "$row.id",
+                  "label": ["@??","$row.name","骸爪，冥龙之环拥"],
+                  "category": "skill",
+                  "element": "$data.element",
+                  "presentation": {"pattern":"aoe"},
+                  "hits": [["@call","damage","$targets",["@call","param","$row",1],"$toughness"]]
+                },
+                {
+                  "actor": "$spirit.definition.id",
+                  "skillId": "$row.id",
+                  "label": ["@??","$row.name","骸爪，冥龙之环拥"],
+                  "category": "skill",
+                  "element": "$data.element",
+                  "presentation": {"pattern":"aoe"},
+                  "hits": [
+                    [
+                      "@merge",
+                      {
+                        "targets": "$targets",
+                        "scaling": {"entity":"$data.id","stat":"hp","ratio":["@call","param","$row",2]},
+                        "toughness": "$toughness"
+                      },
+                      ["@if",["@>=","$data.eidolon",6],{"ignoreWeakness":1},{}],
+                      {}
+                    ]
+                  ]
+                }
+              ]
+            },
+            [
+              "@spread",
+              [
+                "@if",
+                ["@>=","$data.eidolon",2],
+                [
+                  {
+                    "kind": "compute",
+                    "run": [
+                      "@rule",
+                      {
+                        "params": ["next"],
+                        "steps": [
+                          {
+                            "when": [
+                              "@||",
+                              ["@===",["@call","counter","$next","$data.id","$budCredit"],0],
+                              ["@not",["@get",["@call","entity","$next","$data.id"],"hp"]]
+                            ],
+                            "then": [{"yield":[]}]
+                          },
+                          {"let":"limit","value":["@call","newbudLimit","$next","$worldLevel"]},
+                          {
+                            "when": ["@===","$limit",["@missing"]],
+                            "then": [{"yield":[{"kind":"unsupported","reason":"新蕊上限需要均衡等级"}]}]
+                          },
+                          {
+                            "yield": [
+                              {"kind":"counter","entity":"$data.id","key":"$budCredit","amount":0,"set":true},
+                              [
+                                "@spread",
+                                [
+                                  "@call",
+                                  "gainNewbud",
+                                  "$next",
+                                  "$data.id",
+                                  ["@*","$limit",["@call","rank","$data","140702",2]],
+                                  "$limit",
+                                  "$data.id"
+                                ]
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                []
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "castoriceTechnique": {
+      "params": ["data"],
+      "steps": [{"yield":[{"kind":"counter","entity":"$data.id","key":"$techniqueReady","amount":1,"set":true}]}]
+    },
+    "castoriceEntry": {
+      "params": ["data","servant","openingAttack","worldLevel"],
+      "steps": [
+        {
+          "yield": [
+            "@flatMap",
+            ["@call","castoriceEntryParts","$data","$servant","$openingAttack","$worldLevel"],
+            ["@rule",{"params":["part"],"steps":[{"yield":"$part.steps"}]}]
+          ]
+        }
+      ]
+    },
+    "castoriceEntryParts": {
+      "params": ["data","servant","openingAttack","worldLevel"],
+      "steps": [
+        {"let":"technique","value":["@call","skill","$data","technique"]},
+        {
+          "let": "start",
+          "value": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {"let":"limit","value":["@call","newbudLimit","$view","$worldLevel"]},
+                  {"when":["@===","$limit",["@missing"]],"then":[{"yield":[{"kind":"unsupported","reason":"新蕊上限需要均衡等级"}]}]},
+                  {"let":"owner","value":["@call","entity","$view","$data.id"]},
+                  {
+                    "let": "speed",
+                    "value": ["@if","$owner",["@call","updateTorchSpeed","$view","$data","$data.id","$owner.hp","$owner.maxHp"],[]]
+                  },
+                  {
+                    "when": ["@&&","$owner.hp",["@>=","$data.eidolon",4]],
+                    "then": [
+                      {
+                        "let": "aura",
+                        "value": ["@call","buff","$view","$data.id","$recoveryAura","遐蝶·星魂四","$data.id",[],{"visible":false}]
+                      },
+                      {
+                        "append": "speed",
+                        "items": [
+                          "$aura",
+                          [
+                            "@spread",
+                            [
+                              "@map",
+                              ["@call","living","$view","ally"],
+                              [
+                                "@rule",
+                                {
+                                  "params": [{"definition":"definition"}],
+                                  "steps": [{"yield":["@call","recoveryBonus","$view","$data","$definition.id","$aura.modifier.id"]}]
+                                }
+                              ]
+                            ]
+                          ]
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "when": ["@||",["@not","$openingAttack"],["@===",["@call","counter","$view","$data.id","$techniqueReady"],0]],
+                    "then": [
+                      {
+                        "yield": [
+                          ["@spread","$speed"],
+                          [
+                            "@spread",
+                            [
+                              "@call",
+                              "gainNewbud",
+                              "$view",
+                              "$data.id",
+                              ["@*","$limit",["@call","param","$technique",3]],
+                              "$limit",
+                              "$data.id"
+                            ]
+                          ]
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "yield": [
+                      ["@spread","$speed"],
+                      ["@call","summon","$data","$servant",["@call","param","$technique",1],"$worldLevel",true]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {"when":["@not","$openingAttack"],"then":[{"yield":[{"phase":"enter","steps":["$start"]}]}]},
+        {
+          "yield": [
+            {"phase":"start","steps":["$start"]},
+            {
+              "phase": "enter",
+              "priority": ["@negate",81],
+              "steps": [
+                {
+                  "kind": "compute",
+                  "run": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {"let":"spirit","value":["@call","dragon","$view","$data.id","$servant"]},
+                        {
+                          "when": ["@||",["@not","$spirit"],["@not",["@call","counter","$view","$data.id","$techniqueReady"]]],
+                          "then": [{"yield":[]}]
+                        },
+                        {
+                          "yield": [
+                            {"kind":"counter","entity":"$data.id","key":"$techniqueReady","amount":0,"set":true},
+                            ["@spread",["@call","warCryEffects","$view","$data","$servant","$spirit.definition.id"]],
+                            ["@call","hpLoss","$data","$servant",["@call","param","$technique",0]]
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "castoriceProfiles": {
+      "params": ["data","servant","worldLevel"],
+      "steps": [
+        {"let":"standard","value":["@call","skill","$data","skill"]},
+        {"let":"enhanced","value":["@call","skill","$data","enhancedSkill"]},
+        {"let":"ultimate","value":["@call","skill","$data","ultimate"]},
+        {"let":"dragonBasic","value":["@call","servantSkill","$servant","1140701"]},
+        {"let":"dragonSkill","value":["@call","servantSkill","$servant","1140702"]},
+        {"let":"enhancedName","value":["@??","$enhanced.name","骸爪，冥龙之环拥"]},
+        {
+          "let": "penetration",
+          "value": [
+            "@rule",
+            {
+              "params": ["actor","element","view"],
+              "steps": [
+                {
+                  "yield": [
+                    "@if",
+                    [
+                      "@&&",
+                      ["@&&",["@>=","$data.eidolon",6],["@===","$element","quantum"]],
+                      [
+                        "@||",
+                        ["@===","$actor","$data.id"],
+                        [
+                          "@&&",
+                          ["@===",["@get",["@get",["@call","entity","$view","$actor"],"definition"],"profile"],"$servant.id"],
+                          ["@===",["@get",["@get",["@call","entity","$view","$actor"],"definition"],"summoner"],"$data.id"]
+                        ]
+                      ]
+                    ],
+                    {"penetration":["@call","rank","$data","140706",0]},
+                    {}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"let":"cost","value":["@rule",{"params":["row"],"steps":[{"yield":["@max",0,["@??","$row.cost",0]]}]}]},
+        {
+          "let": "pay",
+          "value": [
+            "@rule",
+            {
+              "params": ["row"],
+              "steps": [
+                {"let":"points","value":["@call","cost","$row"]},
+                {"yield":["@if",["@>","$points",0],[{"kind":"points","actor":"$data.id","amount":["@negate","$points"]}],[]]}
+              ]
+            }
+          ]
+        },
+        {
+          "yield": [
+            {
+              "id": "$data.id",
+              "listeners": ["@rule",{"params":[],"steps":[{"yield":["@call","ownerListeners","$data","$servant","$worldLevel"]}]}],
+              "hit": [
+                "@rule",
+                {
+                  "params": [{"attack":"attack","target":"target"},"view"],
+                  "steps": [
+                    {"let":"caster","value":["@get",["@call","entity","$view","$attack.actor"],"definition"]},
+                    {
+                      "let": "servantAttack",
+                      "value": ["@&&",["@===","$caster.profile","$servant.id"],["@===","$caster.summoner","$data.id"]]
+                    },
+                    {
+                      "let": "enhancedAttack",
+                      "value": [
+                        "@&&",
+                        ["@&&",["@===","$attack.actor","$data.id"],["@===","$attack.category","skill"]],
+                        ["@===","$attack.skillId","$enhanced.id"]
+                      ]
+                    },
+                    {"let":"defender","value":["@call","entity","$view","$target"]},
+                    {"let":"resistance","value":["@call","penetration","$attack.actor","$attack.element","$view"]},
+                    {
+                      "when": [
+                        "@||",
+                        [
+                          "@||",
+                          ["@||",["@||",["@<","$data.eidolon",1],["@not","$defender"]],"$attack.trueDamage"],
+                          ["@&&","$attack.damageKind",["@!==","$attack.damageKind","skill"]]
+                        ],
+                        ["@not",["@||","$servantAttack","$enhancedAttack"]]
+                      ],
+                      "then": [{"yield":"$resistance"}]
+                    },
+                    {"let":"health","value":["@/","$defender.hp","$defender.maxHp"]},
+                    {
+                      "let": "amount",
+                      "value": [
+                        "@if",
+                        ["@<=","$health",["@call","rank","$data","140701",1]],
+                        ["@call","rank","$data","140701",3],
+                        ["@if",["@<=","$health",["@call","rank","$data","140701",0]],["@call","rank","$data","140701",2],1]
+                      ]
+                    },
+                    {"yield":["@if",["@===","$amount",1],"$resistance",["@merge",{},"$resistance",{"original":["$amount"]}]]}
+                  ]
+                }
+              ],
+              "breakDamage": [
+                "@rule",
+                {
+                  "params": [{"actor":"actor","element":"element"},"view"],
+                  "steps": [{"yield":["@call","penetration","$actor","$element","$view"]}]
+                }
+              ],
+              "activateUltimate": [
+                "@rule",
+                {
+                  "params": ["view","owner","source"],
+                  "steps": [
+                    {"let":"limit","value":["@call","newbudLimit","$view","$worldLevel"]},
+                    {
+                      "yield": [
+                        "@if",
+                        ["@===","$limit",["@missing"]],
+                        [],
+                        [
+                          {
+                            "kind": "counter",
+                            "entity": "$owner",
+                            "key": "$newbud",
+                            "amount": "$limit",
+                            "set": true,
+                            "resource": {"source":"$source"}
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "inspection": [
+                "@rule",
+                {
+                  "params": ["owner","subject","view"],
+                  "steps": [
+                    {
+                      "let": "max",
+                      "value": ["@if",["@===","$owner","$subject"],["@call","newbudLimit","$view","$worldLevel"],["@missing"]]
+                    },
+                    {
+                      "yield": [
+                        "@if",
+                        ["@===","$max",["@missing"]],
+                        {},
+                        {
+                          "resources": [
+                            {
+                              "id": "$newbud",
+                              "name": "新蕊",
+                              "holder": "$owner",
+                              "value": ["@call","counter","$view","$owner","$newbud"],
+                              "max": "$max"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "skills": [
+                ["@call","basic","$data",[0.2,0.8],"hp"],
+                {
+                  "id": "skill",
+                  "name": ["@??","$standard.name","缄默，幽蝶之轻抚"],
+                  "category": "skill",
+                  "copyable": true,
+                  "legal": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {
+                          "yield": [
+                            "@&&",
+                            ["@>=","$view.points",["@call","cost","$standard"]],
+                            ["@not",["@call","dragon","$view","$data.id","$servant"]]
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "targets": ["@rule",{"params":["view"],"steps":[{"yield":["@call","options","$view","enemy"]}]}],
+                  "pay": ["@rule",{"params":[],"steps":[{"yield":["@call","pay","$standard"]}]}],
+                  "plan": [
+                    "@rule",
+                    {
+                      "params": ["view","_actor","target"],
+                      "steps": [{"yield":["@call","castoriceAttack","$data","$servant","$view","$worldLevel","$target"]}]
+                    }
+                  ]
+                },
+                {
+                  "id": "enhancedSkill",
+                  "name": "$enhancedName",
+                  "category": "skill",
+                  "copyable": true,
+                  "legal": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {
+                          "yield": [
+                            "@&&",
+                            [
+                              "@&&",
+                              ["@>=","$view.points",["@call","cost","$enhanced"]],
+                              ["@not",["@not",["@call","dragon","$view","$data.id","$servant"]]]
+                            ],
+                            ["@>",["@get",["@call","options","$view","enemy"],"length"],0]
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "pay": ["@rule",{"params":[],"steps":[{"yield":["@call","pay","$enhanced"]}]}],
+                  "plan": [
+                    "@rule",
+                    {"params":["view"],"steps":[{"yield":["@call","castoriceAttack","$data","$servant","$view","$worldLevel"]}]}
+                  ]
+                },
+                {
+                  "id": "ultimate",
+                  "name": ["@??","$ultimate.name","亡喉怒哮，苏生之颂铃"],
+                  "category": "ultimate",
+                  "legal": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {"let":"limit","value":["@call","newbudLimit","$view","$worldLevel"]},
+                        {
+                          "yield": [
+                            "@&&",
+                            [
+                              "@&&",
+                              ["@!==","$limit",["@missing"]],
+                              ["@>=",["@call","counter","$view","$data.id","$newbud"],"$limit"]
+                            ],
+                            ["@not",["@call","findModifier","$view","$data.id","$field","$data.id"]]
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "pay": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {"let":"limit","value":["@call","newbudLimit","$view","$worldLevel"]},
+                        {
+                          "let": "percent",
+                          "value": [
+                            "@if",
+                            ["@===","$limit",["@missing"]],
+                            0,
+                            [
+                              "@floor",
+                              ["@+",["@/",["@*",["@call","counter","$view","$data.id","$overflow"],100],"$limit"],0.0001]
+                            ]
+                          ]
+                        },
+                        {
+                          "yield": [
+                            {"kind":"counter","entity":"$data.id","key":"$summonOverflow","amount":"$percent","set":true},
+                            {
+                              "kind": "counter",
+                              "entity": "$data.id",
+                              "key": "$newbud",
+                              "amount": 0,
+                              "set": true,
+                              "resource": {"source":"$data.id"}
+                            },
+                            {
+                              "kind": "counter",
+                              "entity": "$data.id",
+                              "key": "$overflow",
+                              "amount": 0,
+                              "set": true,
+                              "resource": {"source":"$data.id"}
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "plan": ["@rule",{"params":[],"steps":[{"yield":[["@call","summon","$data","$servant",1,"$worldLevel"]]}]}]
+                }
+              ]
+            },
+            {
+              "id": "$servant.id",
+              "listeners": ["@rule",{"params":["actor"],"steps":[{"yield":["@call","dragonListeners","$data","$servant","$actor"]}]}],
+              "skills": [
+                {
+                  "id": "basic",
+                  "gameplayType": "servant",
+                  "name": ["@??","$dragonBasic.name","擘裂冥茫的爪痕"],
+                  "category": "basic",
+                  "legal": "$canClaw",
+                  "plan": [
+                    "@rule",
+                    {"params":["view","actor"],"steps":[{"yield":[["@call","claw","$data","$servant","$view","$actor"]]}]}
+                  ]
+                },
+                {
+                  "id": "skill",
+                  "name": ["@??","$dragonSkill.name","燎尽黯泽的焰息"],
+                  "category": "skill",
+                  "managesUses": true,
+                  "legal": "$canBreath",
+                  "plan": ["@rule",{"params":["_view","actor"],"steps":[{"yield":[["@call","breathUse","$data","$servant","$actor"]]}]}]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "entries": {
+    "castoriceTechnique": "castoriceTechnique",
+    "castoriceEntry": "castoriceEntry",
+    "castoriceEntryParts": "castoriceEntryParts",
+    "castoriceProfiles": "castoriceProfiles",
+    "character": "character",
+    "enter": "enter",
+    "opening": "opening"
+  }
+}

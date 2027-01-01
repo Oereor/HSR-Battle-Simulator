@@ -19,7 +19,7 @@ describe('v4.8 喜笑与悲泣', () => {
   ])('assembles and replays Stage %d in the same normal entry point', (stageId, quadrant, level, limitAV) => {
     const battle = session(stageId, quadrant);
     expect(battle.identity.game).toBe('4.8.0');
-    expect(battle.identity.engine).toBe('arbitration-node-2/stable-av-1/portable-1');
+    expect(battle.identity.engine).toBe('arbitration-node-3/stable-av-1/portable-1');
     expect(battle.stage.occurrences.every(occurrence => occurrence.data.level === level)).toBe(true);
     for (let input = 0; input < 5; input++) {
       const next = advanceSolver(battle.runtime);

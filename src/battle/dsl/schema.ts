@@ -55,7 +55,7 @@ const variant = (cases: Record<string, Fields>, tag = 'kind'): Rule => (v, p) =>
 const stat = oneOf(...statKeys);
 const category = oneOf('elation', 'basic', 'skill', 'ultimate', 'followUp', 'extra', 'technique');
 const inserts = ['followUp', 'ultimate', 'extra', 'extraAction', 'ability', 'recast'];
-const events = [
+export const events = [
   'compoundEnded', 'battleStarted', 'turnStarted', 'turnEnded', 'ultimatePrepared', 'insertAbilityStarted',
   'skillStarted', 'skillEnded', 'skillTargetsResolved', 'actionAssociationChanged', 'attackEnded', 'damage',
   'fixedDamage', 'pointsSpent', 'pointsGained', 'energyChanged', 'energyOverflow', 'energyRecovery', 'hpChanged',

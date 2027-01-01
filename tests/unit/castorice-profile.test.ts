@@ -73,6 +73,38 @@ function select(battle: BattleRuntime, id: string, actor = dragon) {
   return window;
 }
 
+it('identifies the E1 joint skill by ID independently of its display label', () => {
+  const { build } = rankScenario(1);
+  const strike = (skillId: number, label: string): Step => ({ kind: 'attack', attack: {
+    actor: owner.id, category: 'skill', skillId, label, element: 'quantum', hits: [{ targets: ['target'], flat: 50 }],
+  } });
+  const { fixture } = rankScenario(1, [
+    { kind: 'adjustHp', source: owner.id, target: 'target', amount: -500_000 },
+    strike(build.skills.skill!.id, build.skills.enhancedSkill!.name!),
+    strike(build.skills.enhancedSkill!.id, 'translated label'),
+  ]);
+  const battle = new BattleRuntime(fixture);
+  expect(battle.advance().diagnostic).toBeUndefined();
+  expect(battle.history().filter(entry => entry.kind === 'damage')
+    .map(entry => (entry.detail as DamageTrace).result.original.multiplier)).toEqual([1, 1.4]);
+});
+
+it.each(['1407101', '1407102', '1407103'])('disables only Castorice trace %s at level zero', point => {
+  const build = { ...data, traces: data.traces.map(row => row.pointId === point ? { ...row, rawLevel: 0 } : row) };
+  const profiles = [...castoriceProfiles(build, servant), { id: 'enemy', skills: [] }];
+  const opening = new BattleRuntime({ ...scenario([...castoriceEntry(build, servant, false),
+    { kind: 'heal', target: data.id, source: data.id, amount: 200 }]), profiles });
+  const start = opening.advance();
+  expect(start.diagnostic).toBeUndefined();
+  expect(state(opening, data.id).counters.newbud).toBe(point === '1407101' ? 10_200 : 10_400);
+  expect(start.modifiers.some(entry => entry.key === 'castorice-torch-speed')).toBe(point !== '1407102');
+  const battle = new BattleRuntime({ ...scenario([...castoriceTechnique(build), ...castoriceEntry(build, servant, true)]), profiles });
+  select(battle, 'skill');
+  const breath = battle.advance();
+  expect(breath.diagnostic).toBeUndefined();
+  expect(breath.modifiers.some(entry => entry.key === 'netherwing-breath-damage')).toBe(point !== '1407103');
+});
+
 it.each([0, 1, 6])('E%i uses the current target HP thresholds for the dragon claw', eidolon => {
   const { fixture } = rankScenario(eidolon, [
     { kind: 'adjustHp', source: owner.id, target: 'target', amount: -200_000 },

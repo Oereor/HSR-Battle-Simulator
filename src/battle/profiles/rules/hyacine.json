@@ -1,0 +1,1484 @@
+{
+  "dslVersion": 2,
+  "id": "hyacine",
+  "constants": {},
+  "templates": {
+    "character": {
+      "params": [],
+      "steps": [
+        {
+          "yield": {
+            "avatarId": 1409,
+            "form": 0,
+            "maxSupportedEidolon": 6,
+            "openingRules": {},
+            "servant": true,
+            "profiles": "hyacineProfiles",
+            "entryParts": "opening",
+            "passive": "hyacinePassive"
+          }
+        }
+      ]
+    },
+    "opening": {
+      "params": ["choice","data","servant","worldLevel"],
+      "steps": [
+        {
+          "when": ["@===","$choice.kind","technique"],
+          "then": [{"yield":[{"phase":"enter","priority":-80,"steps":["@call","hyacineOpening","$data"]}]}]
+        }
+      ]
+    },
+    "servantSkill": {
+      "params": ["servant","id"],
+      "steps": [
+        {"let":"row","value":["@get","$servant.skills","$id"]},
+        {"when":["@not","$row"],"then":[{"reject":"invalid","args":[["@text","Missing Ica skill ","$id",""]]}]},
+        {"yield":"$row"}
+      ]
+    },
+    "ica": {
+      "params": ["view","data"],
+      "steps": [
+        {
+          "yield": [
+            "@find",
+            ["@call","living","$view","ally"],
+            [
+              "@rule",
+              {
+                "params": ["entry"],
+                "steps": [{"yield":["@&&",["@===","$entry.definition.summoner","$data.id"],["@===","$entry.definition.profile","ica"]]}]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "healing": {
+      "params": ["view","data","source","target","ratio","flat"],
+      "steps": [
+        {"let":"defender","value":["@call","entity","$view","$target"]},
+        {
+          "when": [
+            "@||",
+            ["@||",["@not","$defender.hp"],"$defender.departed"],
+            ["@not",["@get",["@call","entity","$view","$source"],"hp"]]
+          ],
+          "then": [{"yield":[]}]
+        },
+        {
+          "let": "criticalHp",
+          "value": [
+            "@if",
+            ["@<=","$defender.hp",["@*","$defender.maxHp",["@call","trace","$data","1409101",1]]],
+            ["@call","trace","$data","1409101",2],
+            0
+          ]
+        },
+        {"let":"spirit","value":["@call","ica","$view","$data"]},
+        {
+          "yield": [
+            ["@spread",["@if","$spirit",[["@call","dawnHealing","$view","$data","$spirit.definition.id"]],[]]],
+            {
+              "kind": "heal",
+              "source": "$source",
+              "target": "$target",
+              "scaling": "base",
+              "bonus": "$criticalHp",
+              "amount": ["@+",["@*",["@stat","$view","$data.id","hp"],"$ratio"],"$flat"]
+            }
+          ]
+        }
+      ]
+    },
+    "healTarget": {
+      "params": ["data","source","target","ratio","flat"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {"let":"defender","value":["@call","entity","$view","$target"]},
+                  {
+                    "yield": [
+                      "@if",
+                      ["@&&","$defender",["@call","isFormationTarget","$defender"]],
+                      ["@call","healing","$view","$data","$source","$target","$ratio","$flat"],
+                      []
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "healingBuffs": {
+      "params": ["view","data","holder"],
+      "steps": [
+        {"let":"owner","value":"$data.id"},
+        {"let":"threshold","value":["@call","trace","$data","1409103",0]},
+        {
+          "let": "live",
+          "value": [
+            "@rule",
+            {
+              "params": ["key","stat","index","reads","evaluate",{"bind":"stage","fallback":"conversion"}],
+              "steps": [
+                {"let":"instanceId","value":["@call","modifierId","$view","$owner","$key","$holder"]},
+                {
+                  "yield": {
+                    "id": ["@text","","$instanceId","/","$index",""],
+                    "source": {"instanceId":"$instanceId","effectId":"$key","entity":"$owner"},
+                    "target": {"entity":"$holder","stat":"$stat"},
+                    "stage": "$stage",
+                    "reads": "$reads",
+                    "evaluate": "$evaluate"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {"let":"speed","value":{"entity":"$owner","stat":"spd","view":"convertible"}},
+        {"let":"storm","value":"storm-lull"},
+        {
+          "let": "overflow",
+          "value": [
+            "@rule",
+            {
+              "params": ["spd"],
+              "steps": [{"yield":["@min",["@call","trace","$data","1409103",4],["@max",0,["@-","$spd","$threshold"]]]}]
+            }
+          ]
+        },
+        {
+          "yield": [
+            [
+              "@spread",
+              [
+                "@if",
+                ["@call","activeTrace","$data","1409103"],
+                [
+                  [
+                    "@call",
+                    "buff",
+                    "$view",
+                    "$owner",
+                    "$storm",
+                    "暴风停歇",
+                    "$holder",
+                    [],
+                    {
+                      "live": [
+                        [
+                          "@call",
+                          "live",
+                          "$storm",
+                          "hp",
+                          0,
+                          [["@merge",{},"$speed",{"view":"effective"}],{"entity":"$holder","stat":"hp","view":"white"}],
+                          [
+                            "@rule",
+                            {
+                              "params": [{"0":"spd","1":"white"}],
+                              "steps": [
+                                {
+                                  "yield": ["@if",["@>=","$spd","$threshold"],["@*","$white",["@call","trace","$data","1409103",1]],0]
+                                }
+                              ]
+                            }
+                          ],
+                          "afterConversion"
+                        ],
+                        [
+                          "@call",
+                          "live",
+                          "$storm",
+                          "heal_rate",
+                          1,
+                          ["$speed"],
+                          [
+                            "@rule",
+                            {
+                              "params": [{"0":"spd"}],
+                              "steps": [
+                                {
+                                  "yield": [
+                                    "@*",
+                                    ["@floor",["@/",["@call","overflow","$spd"],["@call","trace","$data","1409103",2]]],
+                                    ["@call","trace","$data","1409103",3]
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        ],
+                        [
+                          "@spread",
+                          [
+                            "@if",
+                            ["@>=","$data.eidolon",4],
+                            [
+                              [
+                                "@call",
+                                "live",
+                                "$storm",
+                                "crit_dmg",
+                                2,
+                                ["$speed"],
+                                [
+                                  "@rule",
+                                  {
+                                    "params": [{"0":"spd"}],
+                                    "steps": [
+                                      {
+                                        "yield": [
+                                          "@*",
+                                          ["@floor",["@/",["@call","overflow","$spd"],["@call","rank","$data","140904",0]]],
+                                          ["@call","rank","$data","140904",1]
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ]
+                            ],
+                            []
+                          ]
+                        ]
+                      ]
+                    }
+                  ]
+                ],
+                []
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "smile": {
+      "params": ["view","data","holder"],
+      "steps": [
+        {
+          "yield": [
+            "@call",
+            "buff",
+            "$view",
+            "$data.id",
+            "smile",
+            "阴云莞尔",
+            "$holder",
+            [{"stat":"crit_rate","amount":["@call","trace","$data","1409101",0]}],
+            {"visible":false}
+          ]
+        }
+      ]
+    },
+    "hyacinePassive": {
+      "params": ["data"],
+      "steps": [
+        {
+          "yield": [
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {
+                      "yield": [
+                        [
+                          "@spread",
+                          [
+                            "@if",
+                            ["@call","activeTrace","$data","1409102"],
+                            [
+                              [
+                                "@call",
+                                "buff",
+                                "$view",
+                                "$data.id",
+                                "soft-thunder",
+                                "雷雨轻柔",
+                                "$data.id",
+                                [{"stat":"effect_res","amount":["@call","trace","$data","1409102",0]}]
+                              ]
+                            ],
+                            []
+                          ]
+                        ],
+                        [
+                          "@spread",
+                          ["@if",["@call","activeTrace","$data","1409101"],[["@call","smile","$view","$data","$data.id"]],[]]
+                        ],
+                        ["@spread",["@call","healingBuffs","$view","$data","$data.id"]]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hyacineOpening": {
+      "params": ["data"],
+      "steps": [
+        {"let":"technique","value":["@call","skill","$data","technique"]},
+        {
+          "yield": [
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@map",
+                        ["@call","living","$view","ally"],
+                        [
+                          "@rule",
+                          {
+                            "params": ["member"],
+                            "steps": [
+                              {
+                                "yield": [
+                                  "@call",
+                                  "healTarget",
+                                  "$data",
+                                  "$data.id",
+                                  "$member.definition.id",
+                                  ["@call","param","$technique",0],
+                                  ["@call","param","$technique",1]
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@map",
+                        ["@call","living","$view","ally"],
+                        [
+                          "@rule",
+                          {
+                            "params": ["member"],
+                            "steps": [
+                              {
+                                "yield": [
+                                  "@call",
+                                  "buff",
+                                  "$view",
+                                  "$data.id",
+                                  "sunny-day",
+                                  "天气正好，万物可爱！",
+                                  "$member.definition.id",
+                                  [{"stat":"hp","amount":["@call","param","$technique",2],"operation":"whiteRatio"}],
+                                  {
+                                    "lifetime": ["@call","duration","$view","$member.definition.id",["@call","param","$technique",3]]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "summon": {
+      "params": ["data","servant"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {"let":"owner","value":["@call","entity","$view","$data.id"]},
+                  {
+                    "when": [
+                      "@||",
+                      ["@||",["@||",["@not","$owner"],["@<=","$owner.hp",0]],"$owner.departed"],
+                      ["@call","ica","$view","$data"]
+                    ],
+                    "then": [{"yield":[]}]
+                  },
+                  {"let":"ownerPosition","value":["@call","formationPosition","$owner.definition"]},
+                  {
+                    "let": "right",
+                    "value": [
+                      "@find",
+                      ["@call","formationOccupants","$view.entities","ally"],
+                      [
+                        "@rule",
+                        {
+                          "params": [{"definition":"definition"}],
+                          "steps": [{"yield":["@>",["@call","formationPosition","$definition"],"$ownerPosition"]}]
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "let": "position",
+                    "value": [
+                      "@if",
+                      "$right",
+                      ["@/",["@+","$ownerPosition",["@call","formationPosition","$right.definition"]],2],
+                      ["@+","$ownerPosition",1]
+                    ]
+                  },
+                  {"let":"generation","value":["@+",["@call","counter","$view","$data.id","ica-generations"],1]},
+                  {"let":"id","value":["@text","","$servant.id",":","$generation",""]},
+                  {"let":"inherited","value":"$owner.definition.stats"},
+                  {"let":"ratio","value":["@call","param",["@call","skill","$data","talent"],0]},
+                  {"let":"hp","value":"$inherited.hp"},
+                  {
+                    "when": ["@||",["@!==","$hp.mode","split"],["@===","$hp.white",["@missing"]]],
+                    "then": [{"reject":"invalid","args":["Missing Hyacine HP seed"]}]
+                  },
+                  {"let":"zero","value":{"mode":"split","convertible":0,"converted":0}},
+                  {
+                    "let": "stats",
+                    "value": [
+                      "@merge",
+                      {},
+                      "$inherited",
+                      {
+                        "hp": [
+                          "@merge",
+                          {},
+                          "$hp",
+                          {
+                            "white": ["@*","$hp.white","$ratio"],
+                            "convertible": ["@*","$hp.convertible","$ratio"],
+                            "converted": ["@*","$hp.converted","$ratio"]
+                          },
+                          [
+                            "@if",
+                            ["@===","$hp.effectiveOverride",["@missing"]],
+                            {},
+                            {"effectiveOverride":["@*","$hp.effectiveOverride","$ratio"]}
+                          ],
+                          {
+                            "sources": [
+                              "@??",
+                              [
+                                "@map",
+                                "$hp.sources",
+                                [
+                                  "@rule",
+                                  {
+                                    "params": ["source"],
+                                    "steps": [
+                                      {
+                                        "yield": [
+                                          "@if",
+                                          ["@===","$source.bucket","ratio"],
+                                          "$source",
+                                          ["@merge",{},"$source",{"value":["@*","$source.value","$ratio"]}]
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        "spd": ["@merge",{},"$zero",{"white":0,"effectiveOverride":0}],
+                        "effect_hit": ["@??","$inherited.effect_hit","$zero"],
+                        "all_dmg": ["@??","$inherited.all_dmg","$zero"]
+                      }
+                    ]
+                  },
+                  {"let":"origin","value":["@call","servantSkill","$servant","1140905"]},
+                  {"let":"reserve","value":["@call","counter","$view","$data.id","ica-healing-reserve"]},
+                  {
+                    "yield": [
+                      {
+                        "kind": "batch",
+                        "effects": [
+                          {"kind":"counter","entity":"$data.id","key":"ica-generations","amount":1},
+                          {
+                            "kind": "spawn",
+                            "entity": {
+                              "id": "$id",
+                              "profile": "$servant.id",
+                              "team": "ally",
+                              "name": "小伊卡",
+                              "slot": 5,
+                              "level": "$data.level",
+                              "element": "$data.element",
+                              "stats": "$stats",
+                              "summoner": "$data.id",
+                              "energyOwner": "summoner",
+                              "position": "$position",
+                              "occupiesAfterDeath": false,
+                              "natural": false,
+                              "immuneToDebuffs": true,
+                              "panelEnergyMax": ["@call","energyMax","$data"]
+                            }
+                          },
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@>","$reserve",0],
+                              [
+                                {"kind":"counter","entity":"$id","key":"$icaHealing","amount":"$reserve","set":true},
+                                {"kind":"counter","entity":"$data.id","key":"ica-healing-reserve","amount":0,"set":true}
+                              ],
+                              []
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "kind": "compute",
+                        "run": [
+                          "@rule",
+                          {
+                            "params": ["current"],
+                            "steps": [
+                              {
+                                "yield": [
+                                  "@call",
+                                  "energyGain",
+                                  "$current",
+                                  {
+                                    "affected": "$data.id",
+                                    "source": "$id",
+                                    "origin": "talent",
+                                    "scaling": "base",
+                                    "amount": [
+                                      "@+",
+                                      ["@call","param","$origin",0],
+                                      ["@if",["@===","$generation",1],["@call","param","$origin",1],0]
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "afterRainHp": {
+      "params": ["view","data","row","holder","parent"],
+      "steps": [
+        {
+          "let": "ratio",
+          "value": ["@+",["@call","param","$row",2],["@if",["@>=","$data.eidolon",1],["@call","rank","$data","140901",0],0]]
+        },
+        {
+          "yield": [
+            "@call",
+            "buff",
+            "$view",
+            "$data.id",
+            "after-rain-hp",
+            "雨过天晴",
+            "$holder",
+            [{"stat":"hp","amount":"$ratio","operation":"whiteRatio"},{"stat":"hp","amount":["@call","param","$row",3]}],
+            {"parent":"$parent"}
+          ]
+        }
+      ]
+    },
+    "afterRain": {
+      "params": ["data","row"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {"let":"source","value":"$data.id"},
+                  {"let":"key","value":"after-rain"},
+                  {"let":"parent","value":["@call","modifierId","$view","$source","$key","$source"]},
+                  {
+                    "yield": [
+                      {
+                        "kind": "batch",
+                        "effects": [
+                          ["@call","buff","$view","$source","$key","雨过天晴","$source",[],{"stacks":["@call","param","$row",4]}],
+                          [
+                            "@spread",
+                            [
+                              "@map",
+                              ["@call","living","$view","ally"],
+                              [
+                                "@rule",
+                                {
+                                  "params": ["member"],
+                                  "steps": [{"yield":["@call","afterRainHp","$view","$data","$row","$member.definition.id","$parent"]}]
+                                }
+                              ]
+                            ]
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "healingSkill": {
+      "params": ["data","servant","ultimate"],
+      "steps": [
+        {"let":"row","value":["@call","skill","$data",["@if","$ultimate","ultimate","skill"]]},
+        {
+          "yield": [
+            ["@call","summon","$data","$servant"],
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@flatMap",
+                        ["@call","living","$view","ally"],
+                        [
+                          "@rule",
+                          {
+                            "params": ["member"],
+                            "steps": [
+                              {
+                                "yield": [
+                                  "@call",
+                                  "cleanDebuffs",
+                                  "$view",
+                                  "$member.definition.id",
+                                  "debuff",
+                                  ["@call","trace","$data","1409102",1]
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@map",
+                        ["@call","living","$view","ally"],
+                        [
+                          "@rule",
+                          {
+                            "params": [{"definition":"definition"}],
+                            "steps": [
+                              {
+                                "let": "index",
+                                "value": [
+                                  "@if",
+                                  ["@&&",["@===","$definition.profile","$servant.id"],["@===","$definition.summoner","$data.id"]],
+                                  ["@if","$ultimate",5,2],
+                                  0
+                                ]
+                              },
+                              {
+                                "yield": [
+                                  "@call",
+                                  "healTarget",
+                                  "$data",
+                                  "$data.id",
+                                  "$definition.id",
+                                  ["@call","param","$row","$index"],
+                                  ["@call","param","$row",["@+","$index",1]]
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            ["@spread",["@if","$ultimate",[["@call","afterRain","$data","$row"]],[]]],
+            ["@spread",["@call","grantEnergy","$data.id","$row"]]
+          ]
+        }
+      ]
+    },
+    "icaAttack": {
+      "params": ["data","servant","actor"],
+      "steps": [
+        {"let":"row","value":["@call","servantSkill","$servant","1140901"]},
+        {
+          "yield": [
+            {
+              "kind": "skillUse",
+              "use": {
+                "actor": "$actor",
+                "skill": "servant-skill",
+                "gameplayType": "servant",
+                "category": "extra",
+                "execute": [
+                  "@rule",
+                  {
+                    "params": ["view"],
+                    "steps": [
+                      {"when":["@not",["@get",["@call","entity","$view","$actor"],"hp"]],"then":[{"yield":[]}]},
+                      {
+                        "let": "cumulative",
+                        "value": [
+                          "@+",
+                          ["@call","counter","$view","$data.id","$icaHealing"],
+                          ["@call","counter","$view","$actor","$icaHealing"]
+                        ]
+                      },
+                      {
+                        "let": "spent",
+                        "value": ["@if",["@>=","$data.eidolon",6],["@call","rank","$data","140906",0],["@call","param","$row",1]]
+                      },
+                      {
+                        "let": "targets",
+                        "value": [
+                          "@map",
+                          ["@call","options","$view","enemy"],
+                          ["@rule",{"params":["target"],"steps":[{"yield":"$target.id"}]}]
+                        ]
+                      },
+                      {
+                        "yield": [
+                          {
+                            "kind": "batch",
+                            "effects": [
+                              {"kind":"counter","entity":"$data.id","key":"$icaHealing","amount":0,"set":true},
+                              {
+                                "kind": "counter",
+                                "entity": "$actor",
+                                "key": "$icaHealing",
+                                "amount": ["@*","$cumulative",["@-",1,"$spent"]],
+                                "set": true
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "attack",
+                            "attack": {
+                              "actor": "$actor",
+                              "label": ["@??","$row.name","乌云乌云快走开！"],
+                              "category": "extra",
+                              "element": "wind",
+                              "deferDefeat": true,
+                              "hits": [
+                                {
+                                  "targets": "$targets",
+                                  "flat": ["@*","$cumulative",["@call","param","$row",0]],
+                                  "toughness": ["@??",["@get","$row.toughness",1],0]
+                                }
+                              ]
+                            }
+                          },
+                          ["@spread",["@call","grantEnergy","$actor","$row","$actor"]]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "icaHealEvent": {
+      "params": ["data","servant","view","phase"],
+      "steps": [
+        {"let":"spirit","value":["@call","ica","$view","$data"]},
+        {"when":["@not","$spirit"],"then":[{"yield":[]}]},
+        {
+          "let": "marks",
+          "value": [
+            "@filter",
+            "$view.modifiers",
+            [
+              "@rule",
+              {
+                "params": ["modifier"],
+                "steps": [{"yield":["@&&",["@===","$modifier.key","ica-wound"],["@===","$modifier.source","$data.id"]]}]
+              }
+            ]
+          ]
+        },
+        {"when":["@===","$marks.length",0],"then":[{"yield":[]}]},
+        {"let":"row","value":["@call","servantSkill","$servant","1140903"]},
+        {"let":"id","value":"$spirit.definition.id"},
+        {
+          "yield": [
+            [
+              "@spread",
+              [
+                "@map",
+                "$marks",
+                ["@rule",{"params":["mark"],"steps":[{"yield":{"kind":"removeModifier","id":"$mark.id","reason":"治疗标记结算"}}]}]
+              ]
+            ],
+            {
+              "kind": "enqueue",
+              "request": [
+                "@merge",
+                {"kind":"ability","priority":"reaction","actor":"$id","label":"牵起晴空的手"},
+                ["@if",["@===","$phase",["@missing"]],{},{"phase":"$phase"}],
+                {
+                  "steps": [
+                    {
+                      "kind": "compute",
+                      "run": [
+                        "@rule",
+                        {
+                          "params": ["next"],
+                          "steps": [
+                            {"let":"current","value":["@call","entity","$next","$id"]},
+                            {"when":["@||",["@not","$current"],["@<=","$current.hp",0]],"then":[{"yield":[]}]},
+                            {
+                              "yield": [
+                                {
+                                  "kind": "loseHp",
+                                  "source": "$id",
+                                  "target": "$id",
+                                  "amount": ["@*","$current.maxHp",["@call","param","$row",0]]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "compute",
+                      "run": [
+                        "@rule",
+                        {
+                          "params": ["next"],
+                          "steps": [
+                            {
+                              "yield": [
+                                [
+                                  "@spread",
+                                  [
+                                    "@map",
+                                    "$marks",
+                                    [
+                                      "@rule",
+                                      {
+                                        "params": ["mark"],
+                                        "steps": [
+                                          {
+                                            "yield": [
+                                              "@call",
+                                              "healTarget",
+                                              "$data",
+                                              "$id",
+                                              "$mark.holder",
+                                              ["@call","param","$row",1],
+                                              ["@call","param","$row",2]
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  ]
+                                ],
+                                [
+                                  "@spread",
+                                  [
+                                    "@if",
+                                    ["@call","findModifier","$next","$data.id","after-rain","$data.id"],
+                                    [
+                                      "@map",
+                                      ["@call","living","$next","ally"],
+                                      [
+                                        "@rule",
+                                        {
+                                          "params": ["member"],
+                                          "steps": [
+                                            {
+                                              "yield": [
+                                                "@call",
+                                                "healTarget",
+                                                "$data",
+                                                "$id",
+                                                "$member.definition.id",
+                                                ["@call","param","$row",3],
+                                                ["@call","param","$row",4]
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    ],
+                                    []
+                                  ]
+                                ]
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "pointSpeed": {
+      "params": ["view","data","id"],
+      "steps": [
+        {
+          "yield": [
+            "@call",
+            "buff",
+            "$view",
+            "$data.id",
+            "garden",
+            "请来我的庭院坐坐",
+            "$id",
+            [{"stat":"spd","amount":["@call","rank","$data","140902",0],"operation":"whiteRatio"}],
+            {"lifetime":["@call","duration","$view","$id",["@call","rank","$data","140902",1]]}
+          ]
+        }
+      ]
+    },
+    "dawnHealing": {
+      "params": ["view","data","holder"],
+      "steps": [
+        {"let":"talent","value":["@call","skill","$data","talent"]},
+        {"let":"prior","value":["@??",["@get",["@call","findModifier","$view","$data.id","dawn-healing","$holder"],"stacks"],0]},
+        {"let":"stacks","value":["@min",["@+","$prior",1],["@call","param","$talent",4]]},
+        {
+          "yield": [
+            "@call",
+            "buff",
+            "$view",
+            "$data.id",
+            "dawn-healing",
+            "疗愈世间的晨曦",
+            "$holder",
+            [{"stat":"all_dmg","amount":["@*","$stacks",["@call","param","$talent",2]]}],
+            {"stacks":"$stacks","lifetime":["@call","duration","$view","$holder",["@call","param","$talent",3]]}
+          ]
+        }
+      ]
+    },
+    "healingListener": {
+      "params": ["data","event","view"],
+      "steps": [
+        {
+          "when": ["@||",["@||",["@not","$event.actor"],["@not","$event.target"]],["@===","$event.nominalAmount",["@missing"]]],
+          "then": [{"yield":[]}]
+        },
+        {"let":"source","value":["@call","entity","$view","$event.actor"]},
+        {
+          "when": [
+            "@&&",
+            ["@!==","$event.actor","$data.id"],
+            ["@not",["@&&",["@===","$source.definition.profile","ica"],["@===","$source.definition.summoner","$data.id"]]]
+          ],
+          "then": [{"yield":[]}]
+        },
+        {"yield":[{"kind":"counter","entity":"$event.actor","key":"$icaHealing","amount":"$event.nominalAmount"}]}
+      ]
+    },
+    "saveIcaHealing": {
+      "params": ["view","data","target"],
+      "steps": [
+        {"let":"carried","value":["@call","counter","$view","$target","$icaHealing"]},
+        {"when":["@===","$carried",0],"then":[{"yield":[]}]},
+        {
+          "yield": [
+            {"kind":"counter","entity":"$data.id","key":"ica-healing-reserve","amount":"$carried","set":true},
+            {"kind":"counter","entity":"$target","key":"$icaHealing","amount":0,"set":true}
+          ]
+        }
+      ]
+    },
+    "listeners": {
+      "params": ["data","servant"],
+      "steps": [
+        {
+          "yield": [
+            {
+              "kind": "healed",
+              "run": ["@rule",{"params":["event","view"],"steps":[{"yield":["@call","healingListener","$data","$event","$view"]}]}]
+            },
+            {
+              "kind": "entitySpawned",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"let":"target","value":"$event.target"},
+                    {
+                      "let": "spawned",
+                      "value": ["@if","$target",["@get",["@call","entity","$view","$target"],"definition"],["@missing"]]
+                    },
+                    {
+                      "when": ["@||",["@||",["@not","$target"],["@!==","$spawned.team","ally"]],"$spawned.battleEvent"],
+                      "then": [{"yield":[]}]
+                    },
+                    {"let":"rain","value":["@call","findModifier","$view","$data.id","after-rain","$data.id"]},
+                    {
+                      "let": "ownIca",
+                      "value": ["@&&",["@===","$spawned.profile","$servant.id"],["@===","$spawned.summoner","$data.id"]]
+                    },
+                    {
+                      "yield": [
+                        [
+                          "@spread",
+                          [
+                            "@if",
+                            "$ownIca",
+                            [
+                              [
+                                "@spread",
+                                [
+                                  "@if",
+                                  ["@call","activeTrace","$data","1409101"],
+                                  [["@call","smile","$view","$data","$target"]],
+                                  []
+                                ]
+                              ],
+                              ["@spread",["@call","healingBuffs","$view","$data","$target"]]
+                            ],
+                            []
+                          ]
+                        ],
+                        [
+                          "@spread",
+                          [
+                            "@if",
+                            "$rain",
+                            [["@call","afterRainHp","$view","$data",["@call","skill","$data","ultimate"],"$target","$rain.id"]],
+                            []
+                          ]
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "hpChanged",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"let":"id","value":"$event.target"},
+                    {"let":"target","value":["@if",["@===","$id",["@missing"]],["@missing"],["@call","entity","$view","$id"]]},
+                    {
+                      "when": [
+                        "@||",
+                        [
+                          "@||",
+                          [
+                            "@||",
+                            [
+                              "@||",
+                              ["@||",["@not","$id"],["@===","$event.reason","maxHpChanged"]],
+                              ["@>=",["@??","$event.amount",0],0]
+                            ],
+                            ["@!==","$target.definition.team","ally"]
+                          ],
+                          "$target.definition.battleEvent"
+                        ],
+                        ["@not","$target.hp"]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {"let":"spirit","value":["@call","ica","$view","$data"]},
+                    {"let":"grantSpeed","value":["@>=","$data.eidolon",2]},
+                    {
+                      "yield": [
+                        ["@spread",["@if","$grantSpeed",[["@call","pointSpeed","$view","$data","$id"]],[]]],
+                        [
+                          "@spread",
+                          [
+                            "@if",
+                            [
+                              "@&&",
+                              [
+                                "@&&",
+                                ["@&&","$spirit",["@!==","$id","$spirit.definition.id"]],
+                                ["@call","isFormationTarget","$target"]
+                              ],
+                              ["@not",["@call","findModifier","$view","$data.id","ica-wound","$id"]]
+                            ],
+                            [["@call","buff","$view","$data.id","ica-wound","小伊卡·待治疗","$id",[]]],
+                            []
+                          ]
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "turnStarted",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {
+                      "let": "mark",
+                      "value": [
+                        "@if",
+                        ["@===","$event.actor","$data.id"],
+                        ["@call","findModifier","$view","$data.id","after-rain","$data.id"],
+                        ["@missing"]
+                      ]
+                    },
+                    {"let":"turns","value":["@??","$mark.stacks",0]},
+                    {
+                      "let": "effects",
+                      "value": [
+                        "@if",
+                        ["@not","$mark"],
+                        [],
+                        [
+                          "@if",
+                          ["@<=","$turns",1],
+                          [{"kind":"removeModifier","id":"$mark.id","reason":"回合开始到期"}],
+                          [{"kind":"modifier","modifier":["@merge",{},"$mark",{"stacks":["@-","$turns",1]}]}]
+                        ]
+                      ]
+                    },
+                    {"yield":[["@spread","$effects"],["@spread",["@call","icaHealEvent","$data","$servant","$view"]]]}
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "waveClearing",
+              "run": [
+                "@rule",
+                {"params":["_event","view"],"steps":[{"yield":["@call","icaHealEvent","$data","$servant","$view","waveEnd"]}]}
+              ]
+            },
+            {
+              "kind": "skillEnded",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"let":"effects","value":["@call","icaHealEvent","$data","$servant","$view"]},
+                    {"let":"spirit","value":["@call","ica","$view","$data"]},
+                    {
+                      "when": [
+                        "@&&",
+                        ["@&&",["@===","$event.actor","$data.id"],"$spirit"],
+                        ["@call","findModifier","$view","$data.id","after-rain","$data.id"]
+                      ],
+                      "then": [
+                        {"let":"id","value":"$spirit.definition.id"},
+                        {
+                          "append": "effects",
+                          "items": [
+                            {
+                              "kind": "enqueue",
+                              "request": {
+                                "kind": "extra",
+                                "priority": "chain",
+                                "exclusive": true,
+                                "actor": "$id",
+                                "label": "小伊卡·额外回合",
+                                "steps": ["@call","icaAttack","$data","$servant","$id"]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {"yield":"$effects"}
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "attackEnded",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {
+                      "let": "actor",
+                      "value": ["@if","$event.actor",["@get",["@call","entity","$view","$event.actor"],"definition"],["@missing"]]
+                    },
+                    {
+                      "when": [
+                        "@||",
+                        ["@||",["@||",["@<","$data.eidolon",1],["@!==","$actor.team","ally"]],"$actor.battleEvent"],
+                        ["@not",["@call","findModifier","$view","$data.id","after-rain","$data.id"]]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {"yield":["@call","healing","$view","$data","$data.id","$actor.id",["@call","rank","$data","140901",1],0]}
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "entityDied",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"let":"target","value":"$event.target"},
+                    {
+                      "let": "definition",
+                      "value": ["@if","$target",["@get",["@call","entity","$view","$target"],"definition"],["@missing"]]
+                    },
+                    {
+                      "when": [
+                        "@||",
+                        ["@||",["@not","$target"],["@!==","$definition.profile","ica"]],
+                        ["@!==","$definition.summoner","$data.id"]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {
+                      "yield": [
+                        ["@spread",["@call","saveIcaHealing","$view","$data","$target"]],
+                        {
+                          "kind": "advanceBatch",
+                          "targets": [{"entity":"$data.id","ratio":["@call","param",["@call","servantSkill","$servant","1140906"],0]}]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "entityDeparted",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"let":"target","value":"$event.target"},
+                    {
+                      "let": "definition",
+                      "value": ["@if","$target",["@get",["@call","entity","$view","$target"],"definition"],["@missing"]]
+                    },
+                    {
+                      "yield": [
+                        "@if",
+                        ["@&&",["@&&","$target",["@===","$definition.profile","ica"]],["@===","$definition.summoner","$data.id"]],
+                        ["@call","saveIcaHealing","$view","$data","$target"],
+                        []
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hyacineProfiles": {
+      "params": ["data","servant"],
+      "steps": [
+        {"let":"basicMove","value":["@call","basic","$data",["@missing"],"hp"]},
+        {
+          "let": "penetration",
+          "value": [
+            "@rule",
+            {
+              "params": ["view","actor"],
+              "steps": [
+                {"let":"source","value":["@get",["@call","entity","$view","$actor"],"definition"]},
+                {
+                  "yield": [
+                    "@if",
+                    [
+                      "@&&",
+                      ["@&&",["@&&",["@>=","$data.eidolon",6],["@===","$source.team","ally"]],["@not","$source.battleEvent"]],
+                      ["@call","ica","$view","$data"]
+                    ],
+                    {"penetration":["@call","rank","$data","140906",1]},
+                    {}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "yield": [
+            {
+              "id": "$data.id",
+              "listeners": ["@rule",{"params":[],"steps":[{"yield":["@call","listeners","$data","$servant"]}]}],
+              "hit": [
+                "@rule",
+                {"params":[{"attack":"attack"},"view"],"steps":[{"yield":["@call","penetration","$view","$attack.actor"]}]}
+              ],
+              "breakDamage": ["@rule",{"params":[{"actor":"actor"},"view"],"steps":[{"yield":["@call","penetration","$view","$actor"]}]}],
+              "skills": [
+                "$basicMove",
+                {
+                  "id": "skill",
+                  "name": ["@??",["@get",["@call","skill","$data","skill"],"name"],"爱在虹光洒落时"],
+                  "category": "skill",
+                  "legal": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [{"yield":["@>=","$view.points",["@??",["@get",["@call","skill","$data","skill"],"cost"],0]]}]
+                    }
+                  ],
+                  "pay": [
+                    "@rule",
+                    {
+                      "params": ["_view","actor"],
+                      "steps": [
+                        {
+                          "yield": [
+                            {
+                              "kind": "points",
+                              "actor": "$actor",
+                              "amount": ["@negate",["@??",["@get",["@call","skill","$data","skill"],"cost"],0]]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "plan": ["@rule",{"params":[],"steps":[{"yield":["@call","healingSkill","$data","$servant",false]}]}]
+                },
+                {
+                  "id": "ultimate",
+                  "name": ["@??",["@get",["@call","skill","$data","ultimate"],"name"],"飞入晨昏的我们"],
+                  "category": "ultimate",
+                  "energyCost": ["@call","energyMax","$data"],
+                  "plan": ["@rule",{"params":[],"steps":[{"yield":["@call","healingSkill","$data","$servant",true]}]}]
+                }
+              ]
+            },
+            {
+              "id": "$servant.id",
+              "substituteTurnAfter": "servant",
+              "skills": [],
+              "inspection": [
+                "@rule",
+                {
+                  "params": ["owner","subject","view"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@if",
+                        ["@===","$owner","$subject"],
+                        {
+                          "resources": [
+                            {
+                              "id": "cumulative-healing",
+                              "name": "累计治疗",
+                              "holder": "$owner",
+                              "value": [
+                                "@+",
+                                ["@call","counter","$view","$data.id","$icaHealing"],
+                                ["@call","counter","$view","$owner","$icaHealing"]
+                              ],
+                              "display": "integer"
+                            }
+                          ]
+                        },
+                        {}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "entries": {
+    "hyacinePassive": "hyacinePassive",
+    "hyacineOpening": "hyacineOpening",
+    "hyacineProfiles": "hyacineProfiles",
+    "character": "character",
+    "opening": "opening"
+  }
+}

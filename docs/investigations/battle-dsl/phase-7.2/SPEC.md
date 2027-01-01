@@ -1,5 +1,7 @@
 # DSL v1 执行规格
 
+完整实体与装备请查阅 [DSL v2 执行规格](../phase-7.3/SPEC.md)。本页保留 v1 兼容语法。
+
 [公共类型](../../../../src/battle/dsl/ast.ts) 给出每个字段的类型与可选性。[结构校验](../../../../src/battle/dsl/schema.ts) 是运行时白名单。格式版本 1，解释语义版本 dsl-runtime-1。JSON 仅允许有限数字、布尔、字符串、普通数组和普通对象，具体约束见 [校验](validation.md)。
 
 ## 绑定与执行

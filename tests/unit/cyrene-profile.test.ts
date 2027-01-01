@@ -146,6 +146,21 @@ it('reproduces Evey’s first two attacks, Evey’s damage panel, and the first 
     definition.id === 'evernight')?.counters.memoria).toBe(14);
 });
 
+it.each(['1415101', '1415102', '1415103'])('gates Cyrene trace %s independently', disabled => {
+  const character = { ...player, traces: player.traces.filter(t => t.pointId !== disabled) };
+  const ally = { ...unit('ally', 'ally', 2), path: 'Memory' };
+  const spirit = { ...unit('spirit', 'ally', 3), summoner: ally.id };
+  const use: Step = { kind: 'skillUse', use: {
+    actor: spirit.id, skill: 'test', category: 'skill', execute: () => [],
+  } };
+  const battle = new BattleRuntime(scenario([use, use], [ally, spirit], whiteSeed(180), character));
+  const state = battle.advance();
+  expect(state.status, state.diagnostic).toBe('waiting');
+  expect(resource(battle, player.id, recollection)).toBe((disabled === '1415102' ? 0 : 2) + (disabled === '1415101' ? 1 : 2));
+  expect(state.modifiers.some(m => m.key === 'cyrene/triad-damage')).toBe(disabled !== '1415103');
+  expect(state.modifiers.some(m => m.key === 'cyrene/talent-damage')).toBe(true);
+});
+
 it('retains Future for servants and counts multiple generations as one contributor', () => {
   const ally = unit('ally', 'ally', 2);
   const first = { ...unit('spirit:1', 'ally', 3), profile: 'spirit', summoner: ally.id };
@@ -221,6 +236,9 @@ it('adds Sky Poem stacks across Demiurge uses and spends one after Hyacine heals
     expect(state.diagnostic).toBeUndefined();
     expect(state.window?.actor).toBe(healer.id);
     expect(state.modifiers.some(m => m.holder === imitation.id && m.key === 'cyrene/sky-poem')).toBe(false);
+    expect(state.modifiers.find(m => m.holder === healer.id && m.key === 'cyrene/sky-poem')).toMatchObject({
+      source: player.id, values: { extraHealRatio: servant.skills['1141519']!.params[0] },
+    });
     expect(battle.inspectEntity(healer.id).effects).toContainEqual(expect.objectContaining({
       name: '献予「天空」之诗', stacks,
     }));

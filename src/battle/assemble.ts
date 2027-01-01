@@ -37,7 +37,7 @@ export interface BattleSession {
 }
 
 const defaultOpening: OpeningConfiguration = { techniques: [], initiation: { kind: 'entry' } };
-const activeRules = 'endgame-node-8';
+const activeRules = 'endgame-node-9';
 
 export interface BattleIdentity {
   readonly engine: string;
@@ -54,7 +54,7 @@ export interface BattleIdentity {
 export function currentBattleIdentity(stage?: StageSelection, party?: PartyConfiguration): BattleIdentity {
   const source = stageCatalog.provenance(stage);
   const usesNewProfiles = Array.isArray(party) && party.some(member => usesPhaseSixFourData(member?.build));
-  const baseRules = source.type === undefined ? activeRules : 'arbitration-node-2';
+  const baseRules = source.type === undefined ? activeRules : 'arbitration-node-3';
   const rules = usesNewProfiles ? `${baseRules}-profiles-6.4` : baseRules;
   return { engine: rules + '/stable-av-1/portable-1', random: 'lcg32-1664525-1013904223-1',
     player: usesNewProfiles ? phaseSixFourPlayerSource.identity : playerCatalog.identity, stage: source.identity, game: source.gameVersion,

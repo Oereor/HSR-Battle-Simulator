@@ -1,0 +1,2365 @@
+{
+  "dslVersion": 2,
+  "id": "cyrene",
+  "constants": {
+    "future": "cyrene/future",
+    "realm": "cyrene/field",
+    "ripples": "cyrene/ripples",
+    "recollection": "cyrene/recollection",
+    "excessRecollection": "cyrene/extra-recollection",
+    "story": "cyrene/story",
+    "genericPoem": "cyrene/gift",
+    "teamAura": "cyrene/team-aura",
+    "teamDamage": "cyrene/talent-damage",
+    "triadDamage": "cyrene/triad-damage",
+    "giftCount": "cyrene/gift-recipients",
+    "dances": "cyrene/dance-count",
+    "storyHalo": "cyrene/story-defense",
+    "memoryPoem": "cyrene/trailblazer-poem",
+    "memoryPoemDance": "memory-poem-dance",
+    "heirs": {"1407":"1141517","1408":"1141521","1409":"1141519","1412":"1141523","1413":"1141524","8007":"1141513","8008":"1141513"}
+  },
+  "templates": {
+    "character": {
+      "params": [],
+      "steps": [
+        {
+          "yield": {
+            "avatarId": 1415,
+            "form": 0,
+            "maxSupportedEidolon": 6,
+            "openingRules": {"exclusiveGroup":"field"},
+            "servant": true,
+            "profiles": "cyreneProfiles",
+            "entryParts": "opening",
+            "passive": "cyrenePassive"
+          }
+        }
+      ]
+    },
+    "opening": {
+      "params": ["choice","data","servant","worldLevel"],
+      "steps": [
+        {
+          "when": ["@===","$choice.kind","technique"],
+          "then": [{"yield":[{"phase":"enter","priority":-80,"steps":["@call","cyreneTechnique","$data"]}]}]
+        }
+      ]
+    },
+    "triad": {
+      "params": ["view","data"],
+      "steps": [
+        {"let":"owner","value":["@call","entity","$view","$data.id"]},
+        {
+          "when": ["@||",["@||",["@not","$owner.hp"],"$owner.departed"],["@not",["@call","activeTrace","$data","1415103"]]],
+          "then": [{"yield":["@missing"]}]
+        },
+        {"let":"threshold","value":["@call","trace","$data","1415103",0]},
+        {"when":["@<",["@stat","$view","$data.id","spd"],"$threshold"],"then":[{"yield":["@missing"]}]},
+        {
+          "let": "excess",
+          "value": [
+            "@min",
+            ["@call","trace","$data","1415103",2],
+            ["@floor",["@-",["@stat","$view","$data.id","spd","convertible"],"$threshold"]]
+          ]
+        },
+        {
+          "yield": {
+            "boosts": ["@call","trace","$data","1415103",3],
+            "penetration": ["@*",["@max",0,"$excess"],["@call","trace","$data","1415103",1]]
+          }
+        }
+      ]
+    },
+    "damageAuras": {
+      "params": ["view","data","holder","parent"],
+      "steps": [
+        {"let":"talent","value":["@call","skill","$data","talent"]},
+        {
+          "let": "effects",
+          "value": [
+            [
+              "@call",
+              "buff",
+              "$view",
+              "$data.id",
+              "$teamDamage",
+              ["@??","$talent.name","众愿啊，汇流如歌"],
+              "$holder",
+              [{"stat":"all_dmg","amount":["@call","param","$talent",1]}],
+              {"parent":"$parent"}
+            ]
+          ]
+        },
+        {"when":["@not",["@call","activeTrace","$data","1415103"]],"then":[{"yield":"$effects"}]},
+        {"let":"id","value":["@call","modifierId","$view","$data.id","$triadDamage","$holder"]},
+        {"let":"minimumSpeed","value":["@call","trace","$data","1415103",0]},
+        {"let":"damage","value":["@call","trace","$data","1415103",3]},
+        {
+          "append": "effects",
+          "items": [
+            [
+              "@call",
+              "buff",
+              "$view",
+              "$data.id",
+              "$triadDamage",
+              "三相的因果",
+              "$holder",
+              [],
+              {
+                "parent": "$parent",
+                "visible": false,
+                "live": [
+                  {
+                    "id": ["@text","","$id","/all_dmg"],
+                    "source": {"entity":"$data.id","effectId":"$triadDamage","instanceId":"$id"},
+                    "stage": "afterConversion",
+                    "target": {"entity":"$holder","stat":"all_dmg"},
+                    "reads": [{"entity":"$data.id","stat":"spd","view":"effective"}],
+                    "evaluate": ["@rule",{"params":[{"0":"speed"}],"steps":[{"yield":["@if",["@>=","$speed","$minimumSpeed"],"$damage",0]}]}]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {"yield":"$effects"}
+      ]
+    },
+    "servantRow": {
+      "params": ["servant","key"],
+      "steps": [
+        {"let":"row","value":["@get","$servant.skills","$key"]},
+        {"when":["@not","$row"],"then":[{"reject":"invalid","args":[["@text","缺少德谬歌技能 ","$key",""]]}]},
+        {"yield":"$row"}
+      ]
+    },
+    "alliedDemiurge": {
+      "params": ["view","owner","servant"],
+      "steps": [
+        {
+          "yield": [
+            "@find",
+            ["@call","living","$view","ally"],
+            [
+              "@rule",
+              {
+                "params": [{"definition":"definition"}],
+                "steps": [{"yield":["@&&",["@===","$definition.profile","$servant.id"],["@===","$definition.summoner","$owner"]]}]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "gain": {
+      "params": ["view","data","amount","source"],
+      "steps": [
+        {"let":"changed","value":["@call","findModifier","$view","$data.id","$ripples","$data.id"]},
+        {"let":"talent","value":["@call","skill","$data","talent"]},
+        {"let":"max","value":["@call","param","$talent",["@if","$changed",2,3]]},
+        {
+          "let": "excess",
+          "value": ["@if","$changed",0,["@max",0,["@-",["@+",["@call","counter","$view","$data.id","$recollection"],"$amount"],"$max"]]]
+        },
+        {"let":"resource","value":["@merge",{},["@if",["@===","$source",["@missing"]],{},{"source":"$source"}],{}]},
+        {
+          "yield": [
+            {"kind":"counter","entity":"$data.id","key":"$recollection","amount":"$amount","max":"$max","resource":"$resource"},
+            [
+              "@spread",
+              [
+                "@if",
+                ["@>","$excess",0],
+                [
+                  {
+                    "kind": "counter",
+                    "entity": "$data.id",
+                    "key": "$excessRecollection",
+                    "amount": "$excess",
+                    "max": ["@-",["@call","param","$talent",2],"$max"],
+                    "resource": "$resource"
+                  }
+                ],
+                []
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "futureMark": {
+      "params": ["view","data","target"],
+      "steps": [
+        {
+          "let": "effect",
+          "value": ["@call","buff","$view","$data.id","$future","未来","$target",[],{"inspection":{"kind":"buff","recipients":["$target"]}}]
+        },
+        {"yield":["@merge",{},"$effect",{"modifier":["@merge",{},"$effect.modifier",{"rememberOnDeath":true}]}]}
+      ]
+    },
+    "grantFuture": {
+      "params": ["view","data","servant"],
+      "steps": [
+        {
+          "yield": [
+            "@map",
+            [
+              "@filter",
+              ["@call","living","$view","ally"],
+              [
+                "@rule",
+                {
+                  "params": [{"definition":"definition"}],
+                  "steps": [{"yield":["@&&",["@!==","$definition.id","$data.id"],["@!==","$definition.profile","$servant.id"]]}]
+                }
+              ]
+            ],
+            [
+              "@rule",
+              {
+                "params": [{"definition":"definition"}],
+                "steps": [{"yield":["@call","futureMark","$view","$data","$definition.id"]}]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "triggerFuture": {
+      "params": ["view","data","actor","holderModifiers"],
+      "steps": [
+        {"let":"mark","value":["@call","findModifier","$view","$data.id","$future","$actor"]},
+        {
+          "when": [
+            "@&&",
+            ["@not","$mark"],
+            [
+              "@not",
+              [
+                "@some",
+                "$holderModifiers",
+                [
+                  "@rule",
+                  {
+                    "params": ["m"],
+                    "steps": [
+                      {
+                        "yield": ["@&&",["@&&",["@===","$m.key","$future"],["@===","$m.holder","$actor"]],["@===","$m.source","$data.id"]]
+                      }
+                    ]
+                  }
+                ]
+              ]
+            ]
+          ],
+          "then": [{"yield":[]}]
+        },
+        {"let":"holder","value":["@get",["@call","entity","$view","$actor"],"definition"]},
+        {"let":"retain","value":["@&&",["@call","activeTrace","$data","1415101"],["@!==","$holder.summoner",["@missing"]]]},
+        {"let":"first","value":["@text","cyrene/future-seen/",["@??",["@??","$holder.avatarId","$holder.profile"],"$actor"],""]},
+        {
+          "yield": [
+            ["@spread",["@if",["@&&","$mark",["@not","$retain"]],[{"kind":"removeModifier","id":"$mark.id","reason":"未来消费"}],[]]],
+            ["@spread",["@call","gain","$view","$data",["@call","param",["@call","skill","$data","talent"],0],"$actor"]],
+            [
+              "@spread",
+              [
+                "@if",
+                ["@===",["@call","counter","$view","$data.id","$first"],0],
+                [
+                  {"kind":"counter","entity":"$data.id","key":"$first","amount":1,"set":true},
+                  {"kind":"counter","entity":"$data.id","key":"cyrene/future-actors","amount":1}
+                ],
+                []
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "fieldRatio": {
+      "params": ["data","gifts"],
+      "steps": [
+        {"let":"base","value":["@call","param",["@call","skill","$data","skill"],0]},
+        {
+          "yield": [
+            "@if",
+            ["@<","$data.eidolon",2],
+            "$base",
+            ["@+","$base",["@min",["@*","$gifts",["@call","rank","$data","141502",2]],["@call","rank","$data","141502",3]]]
+          ]
+        }
+      ]
+    },
+    "field": {
+      "params": ["data",{"bind":"indefinite","fallback":false}],
+      "steps": [
+        {"let":"skillRow","value":["@call","skill","$data","skill"]},
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {
+                    "yield": [
+                      [
+                        "@call",
+                        "buff",
+                        "$view",
+                        "$data.id",
+                        "$realm",
+                        ["@??","$skillRow.name","盛放吧，来世的乐土"],
+                        "$data.id",
+                        [],
+                        [
+                          "@merge",
+                          {},
+                          ["@if",["@not","$indefinite"],{"stacks":["@call","param","$skillRow",1]},{}],
+                          {
+                            "values": {"trueDamage":["@call","fieldRatio","$data",["@call","counter","$view","$data.id","$giftCount"]]},
+                            "inspection": {
+                              "kind": "buff",
+                              "recipients": [
+                                "@map",
+                                ["@call","living","$view","ally"],
+                                ["@rule",{"params":["e"],"steps":[{"yield":"$e.definition.id"}]}]
+                              ],
+                              "description": "我方造成伤害后，按结界比例结算独立真伤。"
+                            }
+                          }
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "noteGift": {
+      "params": ["view","data","target"],
+      "steps": [
+        {"when":["@<","$data.eidolon",2],"then":[{"yield":[]}]},
+        {"let":"recipient","value":["@get",["@call","entity","$view","$target"],"definition"]},
+        {"when":["@not","$recipient"],"then":[{"yield":[]}]},
+        {"let":"owner","value":"$data.id"},
+        {"let":"key","value":["@text","cyrene/gift-seen/",["@??","$recipient.avatarId","$recipient.id"],""]},
+        {"when":["@call","counter","$view","$owner","$key"],"then":[{"yield":[]}]},
+        {"let":"active","value":["@call","findModifier","$view","$owner","$realm","$owner"]},
+        {
+          "yield": [
+            {"kind":"counter","entity":"$owner","key":"$key","amount":1,"set":true},
+            {"kind":"counter","entity":"$owner","key":"$giftCount","amount":1},
+            [
+              "@spread",
+              [
+                "@if",
+                "$active",
+                [
+                  {
+                    "kind": "modifier",
+                    "modifier": [
+                      "@merge",
+                      {},
+                      "$active",
+                      {
+                        "values": {"trueDamage":["@call","fieldRatio","$data",["@+",["@call","counter","$view","$owner","$giftCount"],1]]}
+                      }
+                    ]
+                  }
+                ],
+                []
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "cyrenePassive": {
+      "params": ["data","servant"],
+      "steps": [
+        {
+          "yield": [
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {"let":"recipients","value":["@call","living","$view","ally"]},
+                    {"let":"parent","value":["@call","modifierId","$view","$data.id","$teamAura","$data.id"]},
+                    {"let":"talent","value":["@call","skill","$data","talent"]},
+                    {
+                      "let": "count",
+                      "value": [
+                        "@get",
+                        [
+                          "@filter",
+                          "$recipients",
+                          [
+                            "@rule",
+                            {
+                              "params": [{"definition":"definition"}],
+                              "steps": [
+                                {
+                                  "yield": [
+                                    "@&&",
+                                    ["@&&",["@!==","$definition.id","$data.id"],["@not","$definition.summoner"]],
+                                    [
+                                      "@||",
+                                      ["@===","$definition.path","Memory"],
+                                      ["@get","$heirs",["@??","$definition.avatarId",0]]
+                                    ]
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        ],
+                        "length"
+                      ]
+                    },
+                    {
+                      "let": "opening",
+                      "value": [
+                        "@if",
+                        ["@&&",["@call","activeTrace","$data","1415102"],["@>","$count",0]],
+                        ["@call","trace","$data","1415102",["@min",2,["@-","$count",1]]],
+                        0
+                      ]
+                    },
+                    {
+                      "yield": [
+                        {
+                          "kind": "batch",
+                          "effects": [
+                            [
+                              "@call",
+                              "buff",
+                              "$view",
+                              "$data.id",
+                              "$teamAura",
+                              ["@??","$talent.name","众愿啊，汇流如歌"],
+                              "$data.id",
+                              [],
+                              {"visible":false}
+                            ],
+                            [
+                              "@spread",
+                              [
+                                "@flatMap",
+                                "$recipients",
+                                [
+                                  "@rule",
+                                  {
+                                    "params": [{"definition":"definition"}],
+                                    "steps": [{"yield":["@call","damageAuras","$view","$data","$definition.id","$parent"]}]
+                                  }
+                                ]
+                              ]
+                            ]
+                          ]
+                        },
+                        ["@spread",["@call","grantFuture","$view","$data","$servant"]],
+                        ["@spread",["@if",["@>","$opening",0],["@call","gain","$view","$data","$opening","$data.id"],[]]],
+                        [
+                          "@spread",
+                          [
+                            "@if",
+                            ["@>=","$data.eidolon",2],
+                            [
+                              {
+                                "kind": "compute",
+                                "run": [
+                                  "@rule",
+                                  {
+                                    "params": ["current"],
+                                    "steps": [
+                                      {
+                                        "yield": ["@call","gain","$current","$data",["@call","rank","$data","141502",0],"$data.id"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            []
+                          ]
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cyreneTechnique": {"params":["data"],"steps":[{"yield":[["@call","field","$data"]]}]},
+    "extraDemiurge": {
+      "params": ["actor"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "enqueue",
+            "request": {"actor":"$actor","kind":"extra","priority":"chain","label":"德谬歌·额外回合","acrossWave":"retain"}
+          }
+        }
+      ]
+    },
+    "advanceTeam": {
+      "params": ["ratio"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {
+                    "yield": [
+                      {
+                        "kind": "advanceBatch",
+                        "targets": [
+                          "@map",
+                          ["@call","living","$view","ally"],
+                          [
+                            "@rule",
+                            {
+                              "params": [{"definition":"definition"}],
+                              "steps": [{"yield":{"entity":"$definition.id","ratio":"$ratio"}}]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "summon": {
+      "params": ["view","data","servant"],
+      "steps": [
+        {"let":"owner","value":["@call","entity","$view","$data.id"]},
+        {"when":["@||",["@not","$owner"],["@call","alliedDemiurge","$view","$data.id","$servant"]],"then":[{"yield":[]}]},
+        {"let":"ultimate","value":["@call","skill","$data","ultimate"]},
+        {"let":"hp","value":"$owner.definition.stats.hp"},
+        {"when":["@not","$hp"],"then":[{"reject":"invalid","args":["Missing Cyrene HP seed"]}]},
+        {"let":"hpRatio","value":["@call","param","$ultimate",0]},
+        {"let":"talent","value":["@call","servantRow","$servant","1141503"]},
+        {"let":"passiveHp","value":["@call","param","$talent",0]},
+        {"let":"id","value":["@text","","$servant.id",":1"]},
+        {
+          "let": "split",
+          "value": [
+            "@rule",
+            {"params":["value"],"steps":[{"yield":{"mode":"split","white":"$value","convertible":"$value","converted":0}}]}
+          ]
+        },
+        {
+          "let": "staticHp",
+          "value": [
+            "@if",
+            ["@===","$hp.mode","split"],
+            "$hp",
+            ["@merge",{},"$hp",{},["@call","split","$hp.effective"],{"white":["@??","$hp.white","$hp.effective"]}]
+          ]
+        },
+        {
+          "let": "base",
+          "value": [
+            "@merge",
+            {},
+            "$owner.definition.stats",
+            {
+              "hp": [
+                "@merge",
+                {},
+                "$staticHp",
+                {
+                  "white": ["@*",["@??","$staticHp.white",0],"$hpRatio"],
+                  "convertible": ["@*","$staticHp.convertible","$hpRatio"],
+                  "converted": ["@*","$staticHp.converted","$hpRatio"]
+                },
+                [
+                  "@if",
+                  ["@===","$staticHp.effectiveOverride",["@missing"]],
+                  {},
+                  {"effectiveOverride":["@*","$staticHp.effectiveOverride","$hpRatio"]}
+                ],
+                {
+                  "sources": [
+                    "@??",
+                    [
+                      "@map",
+                      "$staticHp.sources",
+                      [
+                        "@rule",
+                        {
+                          "params": ["source"],
+                          "steps": [
+                            {
+                              "yield": [
+                                "@if",
+                                ["@===","$source.bucket","ratio"],
+                                "$source",
+                                ["@merge",{},"$source",{"value":["@*","$source.value","$hpRatio"]}]
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    ],
+                    []
+                  ]
+                }
+              ],
+              "spd": ["@merge",{},["@call","split",0],{"effectiveOverride":0}]
+            }
+          ]
+        },
+        {"let":"critUp","value":["@call","param","$ultimate",2]},
+        {"let":"excess","value":["@call","counter","$view","$data.id","$excessRecollection"]},
+        {
+          "yield": [
+            [
+              "@spread",
+              [
+                "@if",
+                ["@>","$excess",0],
+                [
+                  {
+                    "kind": "counter",
+                    "entity": "$data.id",
+                    "key": "$excessRecollection",
+                    "amount": 0,
+                    "set": true,
+                    "resource": {"source":"$data.id"}
+                  },
+                  {
+                    "kind": "counter",
+                    "entity": "$data.id",
+                    "key": "$recollection",
+                    "amount": "$excess",
+                    "max": ["@call","param",["@call","skill","$data","talent"],2],
+                    "resource": {"source":"$data.id"}
+                  }
+                ],
+                []
+              ]
+            ],
+            {
+              "kind": "spawn",
+              "entity": {
+                "id": "$id",
+                "team": "ally",
+                "profile": "$servant.id",
+                "name": "德谬歌",
+                "level": "$data.level",
+                "slot": 7,
+                "natural": false,
+                "selectable": false,
+                "occupiesFormation": false,
+                "occupiesAfterDeath": false,
+                "element": "ice",
+                "summoner": "$data.id",
+                "energyOwner": "summoner",
+                "stats": "$base"
+              }
+            },
+            {"kind":"syncHp","source":"$data.id","target":"$id"},
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["next"],
+                  "steps": [
+                    {
+                      "yield": [
+                        {
+                          "kind": "batch",
+                          "effects": [
+                            "@map",
+                            ["$data.id","$id"],
+                            [
+                              "@rule",
+                              {
+                                "params": ["target"],
+                                "steps": [
+                                  {
+                                    "yield": [
+                                      "@call",
+                                      "buff",
+                                      "$next",
+                                      "$data.id",
+                                      "cyrene/demiurge-hp",
+                                      ["@??","$talent.name","等待，在所有的过去"],
+                                      "$target",
+                                      [
+                                        {"stat":"hp","amount":"$passiveHp","operation":"whiteRatio"},
+                                        {"stat":"crit_rate","amount":"$critUp"}
+                                      ]
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["next"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@flatMap",
+                        ["@call","living","$next","ally"],
+                        [
+                          "@rule",
+                          {
+                            "params": [{"definition":"definition"}],
+                            "steps": [{"yield":["@call","cleanDebuffs","$next","$definition.id","control","$next.modifiers.length"]}]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {"params":["next"],"steps":[{"yield":[["@call","buff","$next","$data.id","$ripples","往昔的涟漪","$data.id",[]]]}]}
+              ]
+            },
+            {"kind":"activateUltimates","source":"$data.id"},
+            ["@call","field","$data",true],
+            {"kind":"counter","entity":"$id","key":"$story","amount":1,"resource":{"source":"$data.id"}},
+            ["@spread",["@if",["@>=","$data.eidolon",6],[["@call","advanceTeam",["@call","rank","$data","141506",0]]],[]]],
+            ["@call","extraDemiurge","$id"]
+          ]
+        }
+      ]
+    },
+    "nextStory": {
+      "params": ["view","actor","data","servant",{"bind":"amount","fallback":1}],
+      "steps": [
+        {"let":"max","value":["@call","param",["@call","servantRow","$servant","1141526"],1]},
+        {
+          "let": "effects",
+          "value": [
+            "@if",
+            "$amount",
+            [{"kind":"counter","entity":"$actor","key":"$story","amount":"$amount","resource":{"source":"$data.id"}}],
+            []
+          ]
+        },
+        {
+          "when": [
+            "@&&",
+            [
+              "@&&",
+              ["@>=",["@+",["@call","counter","$view","$actor","$story"],"$amount"],"$max"],
+              ["@get",["@call","options","$view","enemy"],"length"]
+            ],
+            [
+              "@not",
+              [
+                "@some",
+                "$view.requests",
+                [
+                  "@rule",
+                  {
+                    "params": ["request"],
+                    "steps": [
+                      {
+                        "yield": [
+                          "@&&",
+                          ["@&&",["@===","$request.actor","$actor"],["@===","$request.kind","extra"]],
+                          ["@===","$request.skill","story"]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              ]
+            ]
+          ],
+          "then": [
+            {
+              "append": "effects",
+              "items": [
+                {
+                  "kind": "enqueue",
+                  "request": {"actor":"$actor","kind":"extra","priority":"chain","label":"德谬歌·故事","skill":"story","acrossWave":"retain"}
+                }
+              ]
+            }
+          ]
+        },
+        {"yield":"$effects"}
+      ]
+    },
+    "storyDefense": {
+      "params": ["view","data","actor","parent","target"],
+      "steps": [
+        {
+          "yield": [
+            "@call",
+            "buff",
+            "$view",
+            "$actor",
+            ["@text","","$storyHalo","/recipient"],
+            "防御力降低",
+            "$target",
+            [{"stat":"def","operation":"whiteRatio","amount":["@negate",["@call","rank","$data","141506",1]]}],
+            {"parent":"$parent","dispellable":false,"values":{"debuff":1}}
+          ]
+        }
+      ]
+    },
+    "storyRankSix": {
+      "params": ["view","data","actor"],
+      "steps": [
+        {
+          "when": ["@call","findModifier","$view","$actor","$storyHalo","$actor"],
+          "then": [{"yield":[["@call","advanceTeam",["@call","rank","$data","141506",2]]]}]
+        },
+        {"let":"parent","value":["@call","modifierId","$view","$actor","$storyHalo","$actor"]},
+        {
+          "yield": [
+            {
+              "kind": "batch",
+              "effects": [
+                ["@call","buff","$view","$actor","$storyHalo","真我诗","$actor",[],{"visible":false,"dispellable":false}],
+                [
+                  "@spread",
+                  [
+                    "@map",
+                    ["@call","living","$view","enemy"],
+                    [
+                      "@rule",
+                      {
+                        "params": [{"definition":"definition"}],
+                        "steps": [{"yield":["@call","storyDefense","$view","$data","$actor","$parent","$definition.id"]}]
+                      }
+                    ]
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "listeners": {
+      "params": ["data","servant"],
+      "steps": [
+        {
+          "let": "updateStoryDefense",
+          "value": [
+            "@rule",
+            {
+              "params": ["view","target"],
+              "steps": [
+                {
+                  "let": "actor",
+                  "value": ["@get",["@get",["@call","alliedDemiurge","$view","$data.id","$servant"],"definition"],"id"]
+                },
+                {"let":"parent","value":["@&&","$actor",["@call","findModifier","$view","$actor","$storyHalo","$actor"]]},
+                {
+                  "yield": [
+                    "@if",
+                    [
+                      "@&&",
+                      [
+                        "@&&",
+                        ["@&&",["@&&","$actor","$parent"],"$target"],
+                        ["@===",["@get",["@get",["@call","entity","$view","$target"],"definition"],"team"],"enemy"]
+                      ],
+                      ["@not",["@call","findModifier","$view","$actor",["@text","","$storyHalo","/recipient"],"$target"]]
+                    ],
+                    [["@call","storyDefense","$view","$data","$actor","$parent.id","$target"]],
+                    []
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "yield": [
+            {
+              "kind": "entitySpawned",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"let":"target","value":["@if","$event.target",["@call","entity","$view","$event.target"],["@missing"]]},
+                    {
+                      "when": ["@===","$target.definition.team","enemy"],
+                      "then": [
+                        {"let":"spirit","value":["@call","alliedDemiurge","$view","$data.id","$servant"]},
+                        {
+                          "yield": [
+                            "@if",
+                            "$spirit",
+                            [
+                              ["@spread",["@call","updateStoryDefense","$view","$target.definition.id"]],
+                              ["@spread",["@call","nextStory","$view","$spirit.definition.id","$data","$servant",0]]
+                            ],
+                            []
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "when": ["@||",["@!==","$target.definition.team","ally"],"$target.definition.battleEvent"],
+                      "then": [{"yield":[]}]
+                    },
+                    {"let":"aura","value":["@call","findModifier","$view","$data.id","$teamAura","$data.id"]},
+                    {
+                      "let": "boosts",
+                      "value": ["@if","$aura",["@call","damageAuras","$view","$data","$target.definition.id","$aura.id"],[]]
+                    },
+                    {
+                      "when": [
+                        "@&&",
+                        ["@===","$target.definition.profile","$servant.id"],
+                        ["@===","$target.definition.summoner","$data.id"]
+                      ],
+                      "then": [{"yield":[["@spread","$boosts"],["@spread",["@call","noteGift","$view","$data","$data.id"]]]}]
+                    },
+                    {"when":["@not","$target.definition.summoner"],"then":[{"yield":"$boosts"}]},
+                    {
+                      "let": "parent",
+                      "value": ["@call","findModifier","$view","$data.id","$genericPoem","$target.definition.summoner"]
+                    },
+                    {
+                      "let": "memory",
+                      "value": ["@call","findModifier","$view","$data.id","$memoryPoem","$target.definition.summoner"]
+                    },
+                    {
+                      "yield": [
+                        ["@spread","$boosts"],
+                        [
+                          "@spread",
+                          [
+                            "@if",
+                            ["@call","activeTrace","$data","1415101"],
+                            [["@call","futureMark","$view","$data","$target.definition.id"]],
+                            []
+                          ]
+                        ],
+                        ["@spread",["@if","$parent",[["@call","genericGiftChild","$view","$target.definition.id","$parent"]],[]]],
+                        [
+                          "@spread",
+                          [
+                            "@if",
+                            "$memory",
+                            [
+                              [
+                                "@call",
+                                "memoryGift",
+                                "$view",
+                                "$data",
+                                ["@call","servantRow","$servant","1141513"],
+                                "$target.definition.id",
+                                "$memory.id"
+                              ]
+                            ],
+                            []
+                          ]
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "phaseStarted",
+              "run": ["@rule",{"params":["event","view"],"steps":[{"yield":["@call","updateStoryDefense","$view","$event.target"]}]}]
+            },
+            {
+              "kind": "actionCompleted",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [{"yield":["@if",["@===","$event.actor","$data.id"],["@call","grantFuture","$view","$data","$servant"],[]]}]
+                }
+              ]
+            },
+            {
+              "kind": "insertAbilityStarted",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {
+                      "yield": ["@if","$event.actor",["@call","triggerFuture","$view","$data","$event.actor","$event.holderModifiers"],[]]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "resourceChanged",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"let":"current","value":"$event.resource"},
+                    {"let":"threshold","value":["@call","param",["@call","skill","$data","talent"],3]},
+                    {
+                      "yield": [
+                        "@if",
+                        [
+                          "@&&",
+                          [
+                            "@&&",
+                            [
+                              "@&&",
+                              ["@&&",["@===","$event.target","$data.id"],["@===","$current.key","$recollection"]],
+                              ["@<","$current.before","$threshold"]
+                            ],
+                            ["@>=","$current.after","$threshold"]
+                          ],
+                          ["@not",["@call","findModifier","$view","$data.id","$ripples","$data.id"]]
+                        ],
+                        ["@call","cleanDebuffs","$view","$data.id","debuff","$view.modifiers.length"],
+                        []
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "turnStarted",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"let":"active","value":["@call","findModifier","$view","$data.id","$realm","$data.id"]},
+                    {"when":["@||",["@!==","$event.actor","$data.id"],["@not","$active.stacks"]],"then":[{"yield":[]}]},
+                    {
+                      "yield": [
+                        "@if",
+                        ["@===","$active.stacks",1],
+                        [{"kind":"removeModifier","id":"$active.id","reason":"昔涟回合开始"}],
+                        [{"kind":"modifier","modifier":["@merge",{},"$active",{"stacks":["@-","$active.stacks",1]}]}]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "hpChanged",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"when":["@||",["@!==","$event.target","$data.id"],["@===","$event.hp.kind","maxHp"]],"then":[{"yield":[]}]},
+                    {"let":"demiurge","value":["@call","alliedDemiurge","$view","$data.id","$servant"]},
+                    {
+                      "yield": [
+                        "@if",
+                        ["@&&","$demiurge",["@get",["@call","entity","$view","$data.id"],"hp"]],
+                        [{"kind":"syncHp","source":"$data.id","target":"$demiurge.definition.id"}],
+                        []
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "healed",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {
+                      "when": [
+                        "@||",
+                        ["@||",["@not","$event.actor"],["@===","$event.nominalAmount",["@missing"]]],
+                        ["@not",["@call","skyBeneficiary",["@call","entity","$view","$event.actor"]]]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {"let":"gift","value":["@call","poemValues","$view","$event.actor","$skyPoem","$data.id"]},
+                    {
+                      "yield": [
+                        "@if",
+                        "$gift",
+                        [
+                          {
+                            "kind": "counter",
+                            "entity": "$event.actor",
+                            "key": "$icaHealing",
+                            "amount": ["@*","$event.nominalAmount","$gift.extraHealRatio"]
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "skillEnded",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {
+                      "when": [
+                        "@||",
+                        ["@not","$event.actor"],
+                        ["@&&",["@!==","$event.category","ultimate"],["@!==","$event.category","skill"]]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {"let":"sky","value":["@call","findModifier","$view","$data.id","$skyPoem","$event.actor"]},
+                    {"let":"effects","value":[]},
+                    {
+                      "when": "$sky.stacks",
+                      "then": [
+                        {
+                          "append": "effects",
+                          "items": [
+                            [
+                              "@if",
+                              ["@===","$sky.stacks",1],
+                              {"kind":"removeModifier","id":"$sky.id","reason":"天空之诗消耗"},
+                              {"kind":"modifier","modifier":["@merge",{},"$sky",{"stacks":["@-","$sky.stacks",1]}]}
+                            ]
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "when": ["@&&",["@===","$event.actor","$data.id"],["@===","$event.category","ultimate"]],
+                      "then": [
+                        {"let":"spirit","value":["@call","alliedDemiurge","$view","$data.id","$servant"]},
+                        {
+                          "when": "$spirit",
+                          "then": [
+                            {
+                              "append": "effects",
+                              "items": [["@spread",["@call","nextStory","$view","$spirit.definition.id","$data","$servant"]]]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {"yield":"$effects"}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "genericGiftChild": {
+      "params": ["view","target","parent"],
+      "steps": [
+        {
+          "yield": [
+            "@call",
+            "buff",
+            "$view",
+            "$parent.source",
+            ["@text","","$genericPoem","/servant"],
+            "$parent.name",
+            "$target",
+            [{"stat":"all_dmg","amount":["@??","$parent.values.amount",0]}],
+            {"parent":"$parent.id"}
+          ]
+        }
+      ]
+    },
+    "memoryGift": {
+      "params": ["view","data","row","holder","parent"],
+      "steps": [
+        {"let":"id","value":["@call","modifierId","$view","$data.id","$memoryPoem","$holder"]},
+        {"let":"source","value":{"entity":"$data.id","effectId":"$memoryPoem","instanceId":"$id"}},
+        {
+          "yield": [
+            "@call",
+            "buff",
+            "$view",
+            "$data.id",
+            "$memoryPoem",
+            ["@??","$row.name","献予「创世」之诗"],
+            "$holder",
+            [],
+            {
+              "parent": "$parent",
+              "live": [
+                {
+                  "id": ["@text","","$id","/atk"],
+                  "source": "$source",
+                  "target": {"entity":"$holder","stat":"atk"},
+                  "stage": "conversion",
+                  "reads": [{"entity":"$data.id","stat":"hp","view":"convertible"}],
+                  "evaluate": ["@rule",{"params":[{"0":"hp"}],"steps":[{"yield":["@*","$hp",["@call","param","$row",0]]}]}]
+                },
+                {
+                  "id": ["@text","","$id","/crit"],
+                  "source": "$source",
+                  "target": {"entity":"$holder","stat":"crit_rate"},
+                  "stage": "conversion",
+                  "reads": [{"entity":"$data.id","stat":"crit_rate","view":"convertible"}],
+                  "evaluate": ["@rule",{"params":[{"0":"crit"}],"steps":[{"yield":["@*","$crit",["@call","param","$row",1]]}]}]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "gift": {
+      "params": ["view","data","servant","target"],
+      "steps": [
+        {"let":"holder","value":["@call","entity","$view","$target"]},
+        {"when":["@not","$holder"],"then":[{"yield":[]}]},
+        {"let":"avatar","value":"$holder.definition.avatarId"},
+        {"let":"giftId","value":["@if",["@===","$avatar",["@missing"]],["@missing"],["@get","$heirs","$avatar"]]},
+        {
+          "when": ["@not","$giftId"],
+          "then": [
+            {"let":"row","value":["@call","servantRow","$servant","1141502"]},
+            {"let":"amount","value":["@call","param","$row",1]},
+            {
+              "let": "parent",
+              "value": [
+                "@call",
+                "buff",
+                "$view",
+                "$data.id",
+                "$genericPoem",
+                ["@??","$row.name","此诗，献予一切生命"],
+                "$target",
+                [{"stat":"all_dmg","amount":"$amount"}],
+                {"lifetime":["@call","duration","$view","$target",["@call","param","$row",2]],"values":{"amount":"$amount"}}
+              ]
+            },
+            {"when":["@!==","$parent.kind","modifier"],"then":[{"yield":[]}]},
+            {
+              "yield": [
+                "$parent",
+                [
+                  "@spread",
+                  [
+                    "@map",
+                    [
+                      "@filter",
+                      ["@call","living","$view","ally"],
+                      ["@rule",{"params":["member"],"steps":[{"yield":["@===","$member.definition.summoner","$target"]}]}]
+                    ],
+                    [
+                      "@rule",
+                      {
+                        "params": ["member"],
+                        "steps": [{"yield":["@call","genericGiftChild","$view","$member.definition.id","$parent.modifier"]}]
+                      }
+                    ]
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        {"let":"row","value":["@call","servantRow","$servant","$giftId"]},
+        {"let":"name","value":["@??","$row.name","$giftId"]},
+        {
+          "when": ["@===","$avatar",1408],
+          "then": [
+            {
+              "yield": [
+                [
+                  "@call",
+                  "buff",
+                  "$view",
+                  "$data.id",
+                  "$realmPoem",
+                  "境界专属赠诗",
+                  "$target",
+                  [],
+                  {
+                    "values": {
+                      "damageBonus": ["@call","param","$row",0],
+                      "healthCost": ["@call","param","$row",1],
+                      "hits": ["@call","param","$row",2],
+                      "multiplier": ["@call","param","$row",3],
+                      "kindlingNeeded": ["@call","param","$row",4],
+                      "critPerKindling": ["@call","param","$row",5],
+                      "critCap": ["@call","param","$row",6],
+                      "kindling": ["@call","param","$row",7],
+                      "scourge": ["@call","param","$row",8]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "when": ["@===","$avatar",1407],
+          "then": [
+            {
+              "yield": [
+                [
+                  "@call",
+                  "buff",
+                  "$view",
+                  "$data.id",
+                  "$lifePoem",
+                  "$name",
+                  "$target",
+                  [],
+                  {
+                    "values": {
+                      "capRatio": ["@call","param","$row",2],
+                      "multiplierPerPercent": ["@call","param","$row",1],
+                      "sparseMultiplierPerPercent": ["@call","param","$row",4],
+                      "sparseThreshold": ["@call","param","$row",5]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "when": ["@===","$avatar",1413],
+          "then": [
+            {
+              "yield": [
+                [
+                  "@call",
+                  "buff",
+                  "$view",
+                  "$data.id",
+                  "$nightPoem",
+                  "$name",
+                  "$target",
+                  [],
+                  {
+                    "values": {
+                      "servantDamage": ["@call","param","$row",0],
+                      "memoria": ["@call","param","$row",1],
+                      "critDamageRatio": ["@call","param","$row",2]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "when": ["@===","$avatar",1409],
+          "then": [{"yield":[{"kind":"energy","entity":"$target","amount":["@call","param","$row",1],"source":"$data.id"}]}]
+        },
+        {
+          "when": ["@===","$avatar",1412],
+          "then": [
+            {
+              "yield": [
+                [
+                  "@call",
+                  "buff",
+                  "$view",
+                  "$data.id",
+                  "$meritPoem",
+                  "$name",
+                  "$target",
+                  [],
+                  {"values":{"critDamage":["@call","param","$row",0],"raidCharge":["@call","param","$row",1]}}
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "when": ["@||",["@===","$avatar",8007],["@===","$avatar",8008]],
+          "then": [
+            {"let":"spirit","value":["@call","alliedDemiurge","$view","$data.id","$servant"]},
+            {"when":["@not","$spirit"],"then":[{"yield":[]}]},
+            {
+              "let": "anchor",
+              "value": [
+                "@call",
+                "buff",
+                "$view",
+                "$data.id",
+                ["@text","","$memoryPoem","/anchor"],
+                "$name",
+                "$spirit.definition.id",
+                [],
+                {"visible":false}
+              ]
+            },
+            {"let":"parent","value":["@call","memoryGift","$view","$data","$row","$target","$anchor.modifier.id"]},
+            {"let":"id","value":["@call","modifierId","$view","$data.id","$memoryPoem","$target"]},
+            {
+              "yield": [
+                "$anchor",
+                "$parent",
+                [
+                  "@spread",
+                  [
+                    "@map",
+                    [
+                      "@filter",
+                      ["@call","living","$view","ally"],
+                      ["@rule",{"params":["member"],"steps":[{"yield":["@===","$member.definition.summoner","$target"]}]}]
+                    ],
+                    [
+                      "@rule",
+                      {
+                        "params": ["member"],
+                        "steps": [{"yield":["@call","memoryGift","$view","$data","$row","$member.definition.id","$id"]}]
+                      }
+                    ]
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        {"yield":[{"kind":"unsupported","reason":["@text","尚未支持昔涟联动 ","$name",""]}]}
+      ]
+    },
+    "demiurgeMove": {
+      "params": ["data","servant","actor","target",{"bind":"fromStory","fallback":false}],
+      "steps": [
+        {"let":"skillId","value":["@if",["@===","$target",["@missing"]],"1141501","1141502"]},
+        {
+          "yield": {
+            "kind": "skillUse",
+            "use": [
+              "@merge",
+              {"actor":"$actor","skill":"servant-skill","gameplayType":"servant","category":"extra"},
+              ["@if",["@===","$target",["@missing"]],{},{"target":"$target"}],
+              {
+                "execute": [
+                  "@rule",
+                  {
+                    "params": ["view"],
+                    "steps": [
+                      {
+                        "when": ["@!==","$target",["@missing"]],
+                        "then": [
+                          {"let":"gifted","value":["@call","gift","$view","$data","$servant","$target"]},
+                          {
+                            "yield": [
+                              "@if",
+                              [
+                                "@some",
+                                "$gifted",
+                                ["@rule",{"params":["step"],"steps":[{"yield":["@===","$step.kind","unsupported"]}]}]
+                              ],
+                              "$gifted",
+                              [["@spread","$gifted"],["@spread",["@call","noteGift","$view","$data","$target"]]]
+                            ]
+                          }
+                        ]
+                      },
+                      {"let":"row","value":["@call","servantRow","$servant","$skillId"]},
+                      {"let":"bounce","value":["@call","servantRow","$servant","1141526"]},
+                      {
+                        "let": "targets",
+                        "value": [
+                          "@map",
+                          ["@call","options","$view","enemy"],
+                          ["@rule",{"params":["option"],"steps":[{"yield":"$option.id"}]}]
+                        ]
+                      },
+                      {
+                        "let": "bonusBounces",
+                        "value": ["@if",["@&&","$fromStory",["@>=","$data.eidolon",1]],["@call","rank","$data","141501",1],0]
+                      },
+                      {
+                        "let": "bounceRatio",
+                        "value": [
+                          "@+",
+                          ["@call","param","$bounce",0],
+                          [
+                            "@if",
+                            ["@>=","$data.eidolon",4],
+                            ["@*",["@call","counter","$view","$data.id","$dances"],["@call","rank","$data","141504",0]],
+                            0
+                          ]
+                        ]
+                      },
+                      {
+                        "let": "hits",
+                        "value": [
+                          {
+                            "targets": "$targets",
+                            "presentation": {"pattern":"aoe"},
+                            "scaling": {"stat":"hp","ratio":["@call","param","$row",0]},
+                            "toughness": ["@??",["@get","$row.toughness",1],0]
+                          },
+                          [
+                            "@spread",
+                            [
+                              "@repeat",
+                              ["@+",["@call","counter","$view","$data.id","cyrene/future-actors"],"$bonusBounces"],
+                              [
+                                "@rule",
+                                {
+                                  "params": [],
+                                  "steps": [
+                                    {
+                                      "yield": {
+                                        "targets": [],
+                                        "randomTarget": {
+                                          "label": "花与箭的舞曲·弹射目标",
+                                          "options": ["@rule",{"params":["next"],"steps":[{"yield":["@call","options","$next","enemy"]}]}]
+                                        },
+                                        "scaling": {"stat":"hp","ratio":"$bounceRatio"},
+                                        "toughness": ["@??",["@get","$row.toughness",0],0]
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "yield": [
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@>","$bonusBounces",0],
+                              ["@call","gain","$view","$data",["@call","rank","$data","141501",0],"$actor"],
+                              []
+                            ]
+                          ],
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@&&","$fromStory",["@>=","$data.eidolon",6]],
+                              ["@call","storyRankSix","$view","$data","$actor"],
+                              []
+                            ]
+                          ],
+                          {
+                            "kind": "attack",
+                            "attack": {
+                              "actor": "$actor",
+                              "element": "ice",
+                              "category": "extra",
+                              "label": ["@??","$row.name","花与箭的舞曲"],
+                              "hits": "$hits"
+                            }
+                          },
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@>=","$data.eidolon",4],
+                              [
+                                {
+                                  "kind": "counter",
+                                  "entity": "$data.id",
+                                  "key": "$dances",
+                                  "amount": 1,
+                                  "max": ["@call","rank","$data","141504",1]
+                                }
+                              ],
+                              []
+                            ]
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "cyreneProfiles": {
+      "params": ["data","servant"],
+      "steps": [
+        {"let":"ultimate","value":["@call","skill","$data","ultimate"]},
+        {"let":"enhanced","value":["@call","skill","$data","enhancedBasic"]},
+        {"let":"repeated","value":["@call","skill","$data","enhancedUltimate"]},
+        {"let":"standard","value":["@call","skill","$data","skill"]},
+        {"let":"regularBasic","value":["@call","basic","$data",["@missing"],"hp"]},
+        {
+          "let": "inRipples",
+          "value": [
+            "@rule",
+            {
+              "params": ["view"],
+              "steps": [{"yield":["@not",["@not",["@call","findModifier","$view","$data.id","$ripples","$data.id"]]]}]
+            }
+          ]
+        },
+        {
+          "yield": [
+            {
+              "id": "$data.id",
+              "listeners": ["@rule",{"params":[],"steps":[{"yield":["@call","listeners","$data","$servant"]}]}],
+              "inspection": [
+                "@rule",
+                {
+                  "params": ["owner","subject","view"],
+                  "steps": [
+                    {"let":"target","value":["@call","entity","$view","$subject"]},
+                    {"let":"active","value":["@call","triad","$view","$data"]},
+                    {"let":"triadStatus","value":["@call","findModifier","$view","$data.id","$triadDamage","$subject"]},
+                    {
+                      "let": "penetration",
+                      "value": [
+                        "@||",
+                        ["@===","$subject","$owner"],
+                        [
+                          "@&&",
+                          ["@===","$target.definition.summoner","$owner"],
+                          ["@===","$target.definition.profile","$servant.id"]
+                        ]
+                      ]
+                    },
+                    {
+                      "yield": [
+                        "@merge",
+                        {},
+                        [
+                          "@if",
+                          ["@===","$subject","$owner"],
+                          {
+                            "resources": [
+                              {
+                                "id": "$recollection",
+                                "name": "追忆",
+                                "holder": "$subject",
+                                "value": ["@call","counter","$view","$subject","$recollection"],
+                                "max": ["@call","param",["@call","skill","$data","talent"],["@if",["@call","inRipples","$view"],4,3]]
+                              },
+                              [
+                                "@spread",
+                                [
+                                  "@if",
+                                  ["@call","inRipples","$view"],
+                                  [],
+                                  [
+                                    {
+                                      "id": "$excessRecollection",
+                                      "name": "溢出追忆",
+                                      "holder": "$subject",
+                                      "value": ["@call","counter","$view","$subject","$excessRecollection"],
+                                      "max": [
+                                        "@-",
+                                        ["@call","param",["@call","skill","$data","talent"],2],
+                                        ["@call","param",["@call","skill","$data","talent"],3]
+                                      ]
+                                    }
+                                  ]
+                                ]
+                              ]
+                            ]
+                          },
+                          {}
+                        ],
+                        {},
+                        [
+                          "@if",
+                          ["@&&","$active","$triadStatus"],
+                          {
+                            "effects": [
+                              {
+                                "id": "$triadStatus.id",
+                                "kind": "buff",
+                                "name": "三相的因果",
+                                "source": "$owner",
+                                "holder": "$subject",
+                                "recipients": ["$subject"],
+                                "values": [
+                                  {"label":"all_dmg","value":"$active.boosts","format":"percent"},
+                                  [
+                                    "@spread",
+                                    [
+                                      "@if",
+                                      ["@&&","$penetration","$active.penetration"],
+                                      [{"label":"冰属性抗性穿透","value":"$active.penetration","format":"percent"}],
+                                      []
+                                    ]
+                                  ]
+                                ]
+                              }
+                            ]
+                          },
+                          {}
+                        ],
+                        {}
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "hit": [
+                "@rule",
+                {
+                  "params": [{"attack":"attack"},"view","owner"],
+                  "steps": [
+                    {"let":"actor","value":["@get",["@call","entity","$view","$attack.actor"],"definition"]},
+                    {
+                      "when": [
+                        "@||",
+                        ["@!==","$attack.element","ice"],
+                        [
+                          "@&&",
+                          ["@!==","$attack.actor","$owner"],
+                          ["@not",["@&&",["@===","$actor.summoner","$owner"],["@===","$actor.profile","$servant.id"]]]
+                        ]
+                      ],
+                      "then": [{"yield":{}}]
+                    },
+                    {"let":"penetration","value":["@get",["@call","triad","$view","$data"],"penetration"]},
+                    {"yield":["@if","$penetration",{"penetration":"$penetration"},{}]}
+                  ]
+                }
+              ],
+              "breakDamage": [
+                "@rule",
+                {
+                  "params": [{"actor":"actor","element":"element"},"view","owner"],
+                  "steps": [
+                    {"let":"source","value":["@get",["@call","entity","$view","$actor"],"definition"]},
+                    {"let":"active","value":["@call","triad","$view","$data"]},
+                    {
+                      "yield": [
+                        "@if",
+                        [
+                          "@&&",
+                          [
+                            "@&&",
+                            ["@===","$element","ice"],
+                            [
+                              "@||",
+                              ["@===","$actor","$owner"],
+                              ["@&&",["@===","$source.summoner","$owner"],["@===","$source.profile","$servant.id"]]
+                            ]
+                          ],
+                          "$active.penetration"
+                        ],
+                        {"penetration":"$active.penetration"},
+                        {}
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "afterDamage": [
+                "@rule",
+                {
+                  "params": ["detail","original","view"],
+                  "steps": [
+                    {"let":"active","value":["@call","findModifier","$view","$data.id","$realm","$data.id"]},
+                    {"let":"attacker","value":["@get",["@call","entity","$view","$detail.actor"],"definition"]},
+                    {"let":"pendingDefeat","value":["@&&",["@===","$detail.kind","regular"],"$detail.targetPendingDefeat"]},
+                    {
+                      "when": [
+                        "@||",
+                        [
+                          "@||",
+                          [
+                            "@||",
+                            [
+                              "@||",
+                              ["@not","$active"],
+                              ["@&&",["@not","$pendingDefeat"],["@<=","$detail.hpBefore","$detail.hpAfter"]]
+                            ],
+                            ["@!==","$attacker.team","ally"]
+                          ],
+                          "$attacker.battleEvent"
+                        ],
+                        ["@!==",["@get",["@get",["@call","entity","$view","$detail.target"],"definition"],"team"],"enemy"]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {
+                      "yield": [
+                        {
+                          "kind": "attack",
+                          "attack": [
+                            "@merge",
+                            {
+                              "actor": "$attacker.id",
+                              "category": "extra",
+                              "element": "$data.element",
+                              "label": "盛放吧，来世的乐土·真实伤害",
+                              "damageKind": "additional",
+                              "trueDamage": true,
+                              "allowDepletedTarget": true
+                            },
+                            ["@if","$original.allowDefeatedSource",{"allowDefeatedSource":true},{}],
+                            {
+                              "hits": [
+                                {
+                                  "targets": ["$detail.target"],
+                                  "flat": [
+                                    "@*",
+                                    ["@??","$detail.creditedDamage","$detail.result.damage"],
+                                    ["@??","$active.values.trueDamage",0]
+                                  ],
+                                  "crit": false
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "skillUse": [
+                {
+                  "id": "cyrene/future",
+                  "before": ["@rule",{"params":["view","use"],"steps":[{"yield":["@call","triggerFuture","$view","$data","$use.actor"]}]}]
+                },
+                {
+                  "id": "$memoryPoem",
+                  "after": [
+                    "@rule",
+                    {
+                      "params": ["view","use"],
+                      "steps": [
+                        {
+                          "when": [
+                            "@||",
+                            ["@!==","$use.skill","enhancedBasic"],
+                            ["@not",["@call","findModifier","$view","$data.id","$memoryPoem","$use.actor"]]
+                          ],
+                          "then": [{"yield":[]}]
+                        },
+                        {"let":"spirit","value":["@call","alliedDemiurge","$view","$data.id","$servant"]},
+                        {
+                          "let": "label",
+                          "value": ["@text","德谬歌·",["@??",["@get",["@call","servantRow","$servant","1141513"],"name"],"献予「创世」之诗"],""]
+                        },
+                        {
+                          "yield": [
+                            "@if",
+                            "$spirit",
+                            [
+                              {
+                                "kind": "enqueue",
+                                "request": {
+                                  "actor": "$spirit.definition.id",
+                                  "kind": "extra",
+                                  "skill": "$memoryPoemDance",
+                                  "label": "$label",
+                                  "priority": "chain",
+                                  "acrossWave": "retain"
+                                }
+                              }
+                            ],
+                            []
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "skills": [
+                [
+                  "@merge",
+                  {},
+                  "$regularBasic",
+                  {
+                    "legal": ["@rule",{"params":["view"],"steps":[{"yield":["@not",["@call","inRipples","$view"]]}]}],
+                    "plan": [
+                      "@rule",
+                      {
+                        "params": ["view","actor","target"],
+                        "steps": [
+                          {
+                            "yield": [
+                              [
+                                "@spread",
+                                ["@call","gain","$view","$data",["@call","param",["@call","skill","$data","basic"],1],"$actor"]
+                              ],
+                              ["@spread",["@plan","$regularBasic","$view","$actor","$target"]]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                {
+                  "id": "skill",
+                  "name": ["@??","$standard.name","盛放吧，来世的乐土"],
+                  "category": "skill",
+                  "legal": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {
+                          "yield": ["@&&",["@not",["@call","inRipples","$view"]],["@>=","$view.points",["@??","$standard.cost",0]]]
+                        }
+                      ]
+                    }
+                  ],
+                  "pay": [
+                    "@rule",
+                    {
+                      "params": [],
+                      "steps": [{"yield":[{"kind":"points","actor":"$data.id","amount":["@negate",["@??","$standard.cost",0]]}]}]
+                    }
+                  ],
+                  "plan": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {
+                          "yield": [
+                            ["@spread",["@call","gain","$view","$data",["@call","param","$standard",2],"$data.id"]],
+                            ["@call","field","$data"]
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "enhancedBasic",
+                  "name": ["@??","$enhanced.name","向着爱与明天♪"],
+                  "category": "basic",
+                  "legal": "$inRipples",
+                  "targets": ["@rule",{"params":["view"],"steps":[{"yield":["@call","options","$view","enemy"]}]}],
+                  "plan": [
+                    "@rule",
+                    {
+                      "params": ["view","actor","target"],
+                      "steps": [
+                        {"when":["@not","$target"],"then":[{"yield":[]}]},
+                        {
+                          "let": "targets",
+                          "value": [
+                            "@map",
+                            ["@call","options","$view","enemy"],
+                            ["@rule",{"params":["option"],"steps":[{"yield":"$option.id"}]}]
+                          ]
+                        },
+                        {
+                          "yield": [
+                            ["@spread",["@call","gain","$view","$data",["@call","param","$enhanced",1],"$actor"]],
+                            {
+                              "kind": "attack",
+                              "attack": {
+                                "actor": "$actor",
+                                "label": ["@??","$enhanced.name","向着爱与明天♪"],
+                                "category": "basic",
+                                "element": "ice",
+                                "hits": [
+                                  {
+                                    "targets": ["$target"],
+                                    "scaling": {"stat":"hp","ratio":["@call","param","$enhanced",2]},
+                                    "toughness": 15
+                                  },
+                                  [
+                                    "@spread",
+                                    [
+                                      "@map",
+                                      [0.3,0.7],
+                                      [
+                                        "@rule",
+                                        {
+                                          "params": ["ratio"],
+                                          "steps": [
+                                            {
+                                              "yield": {
+                                                "targets": "$targets",
+                                                "scaling": {"stat":"hp","ratio":["@*",["@call","param","$enhanced",0],"$ratio"]},
+                                                "toughness": ["@*",["@??",["@get","$enhanced.toughness",1],0],"$ratio"]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    ]
+                                  ]
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ultimate",
+                  "name": ["@??","$ultimate.name","诗的「◦」誓约的「∞」"],
+                  "category": "ultimate",
+                  "legal": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {
+                          "yield": [
+                            "@&&",
+                            ["@not",["@call","inRipples","$view"]],
+                            ["@>=",["@call","counter","$view","$data.id","$recollection"],["@call","param","$ultimate",1]]
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "pay": [
+                    "@rule",
+                    {
+                      "params": [],
+                      "steps": [
+                        {
+                          "yield": [
+                            {
+                              "kind": "counter",
+                              "entity": "$data.id",
+                              "key": "$recollection",
+                              "amount": ["@negate",["@call","param","$ultimate",3]],
+                              "resource": {"source":"$data.id"}
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "plan": ["@rule",{"params":["view"],"steps":[{"yield":["@call","summon","$view","$data","$servant"]}]}]
+                },
+                {
+                  "id": "enhancedUltimate",
+                  "name": ["@??","$repeated.name","一如初见的重逢"],
+                  "category": "ultimate",
+                  "legal": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {
+                          "yield": [
+                            "@&&",
+                            [
+                              "@&&",
+                              ["@call","inRipples","$view"],
+                              ["@>=",["@call","counter","$view","$data.id","$recollection"],["@call","param","$repeated",0]]
+                            ],
+                            ["@not",["@not",["@call","alliedDemiurge","$view","$data.id","$servant"]]]
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "pay": [
+                    "@rule",
+                    {
+                      "params": [],
+                      "steps": [
+                        {
+                          "yield": [
+                            {
+                              "kind": "counter",
+                              "entity": "$data.id",
+                              "key": "$recollection",
+                              "amount": ["@negate",["@call","param","$repeated",0]],
+                              "resource": {"source":"$data.id"}
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "plan": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {"let":"spirit","value":["@call","alliedDemiurge","$view","$data.id","$servant"]},
+                        {"yield":["@if","$spirit",[["@call","extraDemiurge","$spirit.definition.id"]],[]]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "$servant.id",
+              "inspection": [
+                "@rule",
+                {
+                  "params": ["owner","subject","view"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@if",
+                        ["@===","$owner","$subject"],
+                        {
+                          "resources": [
+                            {
+                              "id": "$story",
+                              "name": "故事",
+                              "holder": "$owner",
+                              "value": ["@call","counter","$view","$owner","$story"],
+                              "max": ["@call","param",["@call","servantRow","$servant","1141526"],1]
+                            }
+                          ]
+                        },
+                        {}
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "substituteTurnAfter": "servant",
+              "skillUse": [
+                {
+                  "id": "cyrene/demiurge-after-use",
+                  "after": [
+                    "@rule",
+                    {
+                      "params": ["view","use","owner"],
+                      "steps": [
+                        {
+                          "when": ["@||",["@!==","$use.actor","$owner"],["@!==","$use.gameplayType","servant"]],
+                          "then": [{"yield":[]}]
+                        },
+                        {
+                          "yield": [
+                            [
+                              "@spread",
+                              [
+                                "@map",
+                                ["@filter",["@call","living","$view","ally"],"$skyBeneficiary"],
+                                [
+                                  "@rule",
+                                  {
+                                    "params": ["member"],
+                                    "steps": [
+                                      {"let":"target","value":"$member.definition.id"},
+                                      {
+                                        "let": "stacks",
+                                        "value": [
+                                          "@+",
+                                          [
+                                            "@??",
+                                            ["@get",["@call","findModifier","$view","$data.id","$skyPoem","$target"],"stacks"],
+                                            0
+                                          ],
+                                          2
+                                        ]
+                                      },
+                                      {
+                                        "yield": [
+                                          "@call",
+                                          "buff",
+                                          "$view",
+                                          "$data.id",
+                                          "$skyPoem",
+                                          "献予「天空」之诗",
+                                          "$target",
+                                          [],
+                                          {
+                                            "stacks": "$stacks",
+                                            "values": {"extraHealRatio":["@call","param",["@call","servantRow","$servant","1141519"],0]}
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ]
+                            ]
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "skills": [
+                {
+                  "id": "basic",
+                  "name": ["@??",["@get",["@call","servantRow","$servant","1141501"],"name"],"花与箭的舞曲"],
+                  "category": "basic",
+                  "managesUses": true,
+                  "plan": [
+                    "@rule",
+                    {"params":["_view","actor"],"steps":[{"yield":[["@call","demiurgeMove","$data","$servant","$actor"]]}]}
+                  ]
+                },
+                {
+                  "id": "skill",
+                  "name": ["@??",["@get",["@call","servantRow","$servant","1141502"],"name"],"此诗，献予一切生命"],
+                  "category": "skill",
+                  "managesUses": true,
+                  "targets": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {
+                          "yield": [
+                            "@filter",
+                            ["@call","options","$view","ally"],
+                            [
+                              "@rule",
+                              {
+                                "params": ["option"],
+                                "steps": [
+                                  {
+                                    "yield": [
+                                      "@&&",
+                                      ["@!==","$option.id","$data.id"],
+                                      ["@not",["@get",["@get",["@call","entity","$view","$option.id"],"definition"],"summoner"]]
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "plan": [
+                    "@rule",
+                    {
+                      "params": ["_view","actor","target"],
+                      "steps": [{"yield":["@if","$target",[["@call","demiurgeMove","$data","$servant","$actor","$target"]],[]]}]
+                    }
+                  ]
+                },
+                {
+                  "id": "story",
+                  "name": ["@??",["@get",["@call","servantRow","$servant","1141501"],"name"],"花与箭的舞曲"],
+                  "category": "extra",
+                  "managesUses": true,
+                  "legal": [
+                    "@rule",
+                    {
+                      "params": ["view","actor"],
+                      "steps": [
+                        {
+                          "yield": [
+                            "@&&",
+                            [
+                              "@>=",
+                              ["@call","counter","$view","$actor","$story"],
+                              ["@call","param",["@call","servantRow","$servant","1141526"],1]
+                            ],
+                            ["@>",["@get",["@call","options","$view","enemy"],"length"],0]
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "plan": [
+                    "@rule",
+                    {
+                      "params": ["_view","actor"],
+                      "steps": [
+                        {
+                          "yield": [
+                            {
+                              "kind": "counter",
+                              "entity": "$actor",
+                              "key": "$story",
+                              "amount": 0,
+                              "set": true,
+                              "resource": {"source":"$data.id"}
+                            },
+                            ["@call","demiurgeMove","$data","$servant","$actor",["@missing"],true]
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "$memoryPoemDance",
+                  "name": ["@??",["@get",["@call","servantRow","$servant","1141501"],"name"],"花与箭的舞曲"],
+                  "category": "extra",
+                  "managesUses": true,
+                  "legal": [
+                    "@rule",
+                    {"params":["view"],"steps":[{"yield":["@>",["@get",["@call","options","$view","enemy"],"length"],0]}]}
+                  ],
+                  "plan": [
+                    "@rule",
+                    {"params":["_view","actor"],"steps":[{"yield":[["@call","demiurgeMove","$data","$servant","$actor"]]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "entries": {
+    "cyrenePassive": "cyrenePassive",
+    "cyreneTechnique": "cyreneTechnique",
+    "cyreneProfiles": "cyreneProfiles",
+    "character": "character",
+    "opening": "opening"
+  }
+}

@@ -2,6 +2,16 @@
 
 Profile 描述可复用的单位行为和装备效果。实际角色养成来自 `NormalizedCharacterBuild`，敌人数值与站位来自 Stage 的敌方出现实例（Enemy Occurrence）。新增内容时，先确定这一能力由单位、装备、环境或调度器中的哪一层拥有。[架构与数据流](architecture.md)
 
+## 新增完整实体
+
+使用 [Phase 7.3 DSL v2 规格](investigations/battle-dsl/phase-7.3/SPEC.md) 和 [迁移矩阵](investigations/battle-dsl/phase-7.3/MIGRATION-MATRIX.md)。[风堇](../src/battle/profiles/rules/hyacine.json) 展示常驻、秘技、技能、关联实体、延迟请求和实时属性。[装备](../src/battle/profiles/rules/memory-equipment.json) 通过独立 Behavior 接入。未迁移实体仍可沿用原接口。
+
+1. 在锁定数据版本下查明完整技能、变体、行迹、星魂、召唤与跨实体契约。参数取自装配结果，避免写入队伍、场景或固定轴。
+2. 声明 constants、templates、entries。通过 compileRules 校验并预编译。角色注册使用 createRuleCharacter，开场相位、优先级及分支放在 character 指向的入口。装备按目录键装配，并将 bind 返回值附到 inputKey。
+3. 在判定点读取视图。明确区分请求预约时捕获的值与执行时重验的资格。技能身份用 ID，状态用来源、持有者和实例 ID，禁止依赖翻译名。
+4. 使用合成模块验证新原语。运行实体分支、交叉装配、严格 Replay 与 Solver 回溯。变更公共语义时更新规则身份与差异记录。正式装配不得回调旧实体专用代码。
+
+
 ## 配置研究
 
 从目录或运行时注册表确认单位、形态、技能触发键和 ID，再在 `TurnBasedGameData` 锁定提交内追踪实际引用。每条机制证据记录提交、路径和 JSON Pointer 或行号。静态数值、动态参数与触发条件各自注明来源。

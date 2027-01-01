@@ -9,10 +9,10 @@ import type { CharacterDefinition } from '../composition.js';
 import type { ServantData } from '../scene-types.js';
 import { archerOpening, archerPassive, archerProfile } from './allies/archer.js';
 import { cerydraOpening, cerydraPassive, cerydraProfile } from './allies/cerydra.js';
-import { castoriceEntry, castoriceEntryParts, castoriceProfiles, castoriceTechnique } from './allies/castorice.js';
-import { cyrenePassive, cyreneProfiles, cyreneTechnique } from './allies/cyrene.js';
-import { evernightEntryParts, evernightProfiles, evernightTechnique } from './allies/evernight.js';
-import { hyacineOpening, hyacinePassive, hyacineProfiles } from './allies/hyacine.js';
+import { castoriceDefinition } from './allies/castorice.js';
+import { cyreneDefinition } from './allies/cyrene.js';
+import { evernightDefinition } from './allies/evernight.js';
+import { hyacineDefinition } from './allies/hyacine.js';
 import { sparkleOpening, sparklePassive, sparkleProfile } from './allies/sparkle.js';
 import { silverWolf, silverPassive, silverTechnique } from './allies/silver-wolf-lv999.js';
 import { sparxieOpening, sparxieProfile } from './allies/sparxie.js';
@@ -48,28 +48,7 @@ export const characterDefinitions: readonly CharacterDefinition[] = [
       if (!target) throw new Error('先手优势需要场景指定合法目标');
       return [cerydraOpening(data, target)];
     } },
-  { openingRules: {}, avatarId: 1409, form: 0, maxSupportedEidolon: 6, profiles: (data, servant) => hyacineProfiles(data, requireServant(servant, data.id)),
-    entryParts: (choice, data) => choice.kind === 'technique'
-      ? [{ phase: 'enter', priority: -80, steps: hyacineOpening(data) }] : undefined,
-    passive: hyacinePassive },
-  { openingRules: { fieldAttack: true, requiresAttack: true }, avatarId: 1407, form: 0, maxSupportedEidolon: 6,
-    profiles: (data, servant, worldLevel) => castoriceProfiles(data, requireServant(servant, data.id), worldLevel),
-    enter: (data, servant, worldLevel) => castoriceEntry(data, requireServant(servant, data.id), false, worldLevel),
-    entryParts(choice, data, servant, worldLevel) {
-      if (choice.kind === 'technique') return [{ phase: 'start', steps: castoriceTechnique(data) }];
-      if (choice.kind === 'attack') return castoriceEntryParts(data, requireServant(servant, data.id), true, worldLevel);
-      return undefined;
-    } },
-  { openingRules: {}, avatarId: 1413, form: 0, maxSupportedEidolon: 6, profiles: (data, servant) => evernightProfiles(data, requireServant(servant, data.id)),
-    entryParts(choice, data, servant) {
-      if (choice.kind === 'passive') return evernightEntryParts(data, requireServant(servant, data.id));
-      if (choice.kind === 'technique') return [{ phase: 'enter', priority: -80, steps: evernightTechnique(data) }];
-      return undefined;
-    } },
-  { openingRules: { exclusiveGroup: 'field' }, avatarId: 1415, form: 0, maxSupportedEidolon: 6, profiles: (data, servant) => cyreneProfiles(data, requireServant(servant, data.id)),
-    entryParts: (choice, data) => choice.kind === 'technique'
-      ? [{ phase: 'enter', priority: -80, steps: cyreneTechnique(data) }] : undefined,
-    passive: (data, servant) => cyrenePassive(data, requireServant(servant, data.id)) },
+  hyacineDefinition, castoriceDefinition, evernightDefinition, cyreneDefinition,
   { openingRules: { fieldAttack: true }, avatarId: 1506, form: 0, maxSupportedEidolon: 6, profiles: data => [silverWolf(data)],
     passive: silverPassive, technique: silverTechnique, attack: () => [] },
   { openingRules: {}, avatarId: 1501, form: 0, maxSupportedEidolon: 6, profiles: data => [sparxieProfile(data)],
