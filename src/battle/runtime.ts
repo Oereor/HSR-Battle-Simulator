@@ -213,6 +213,7 @@ export class BattleRuntime {
   private readonly profiles = new Map<string, EntityProfile>();
   private readonly listeners = new Map<string, readonly Listener[]>();
   private readonly events: Fact[] = [];
+  private lastRulePath?: string;
   private readonly attackClaims = new Map<string, Set<string>>();
   private readonly frames: Frame[] = [];
   private readonly trace: TraceEntry[] = [];
@@ -878,19 +879,23 @@ export class BattleRuntime {
     }
     else if (candidate.active()) {
       const { listener } = candidate;
+      if (listener.originPath) this.lastRulePath = listener.originPath;
       const effects = listener.run(fact, this.store.view());
       const attack = fact.context?.attack;
-      if (effects.length && attack && listener.oncePerAttack) {
+      const claim = (once: Listener['oncePerAttack']) => {
+        if (!attack || !once) return true;
         const claims = this.attackClaims.get(attack) ?? new Set<string>();
-        const { source, effect, target } = listener.oncePerAttack(fact);
+        const { source, effect, target } = once(fact);
         const key = JSON.stringify([source, effect, target]);
-        if (claims.has(key)) return true;
+        if (claims.has(key)) return false;
         claims.add(key);
         this.attackClaims.set(attack, claims);
-      }
+        return true;
+      };
+      if (effects.length && !claim(listener.oncePerAttack)) return true;
       this.apply(fact.id, ownBattleData(effects), fact.context);
       const steps = listener.steps?.(fact, this.store.view());
-      if (steps?.length) this.push('事件结算', steps, fact.context);
+      if (steps?.length && claim(listener.onceStepsPerAttack)) this.push('事件结算', steps, fact.context);
     }
     return true;
   }
@@ -957,6 +962,14 @@ export class BattleRuntime {
     const targets = skillTargets(this.store.view(), actor, skill);
     if (!targets) {
       accept();
+      return;
+    }
+    const policy = request?.request.targetPolicy;
+    if (request && policy) {
+      if (policy.original && targets.some(option => option.id === policy.original)) accept(policy.original);
+      else if (policy.fallback === 'abort') this.cancelRequest(request, '原目标不再合法');
+      else if (policy.fallback === 'random') this.random(skill.name, targets, accept);
+      else accept(targets[0]!.id);
       return;
     }
     if (skill.targetSelection === 'random') {
@@ -1131,6 +1144,12 @@ export class BattleRuntime {
         const { actor, skill, target } = instruction.intent;
         const request = this.currentRequest(frame.context.request);
         if (!this.legal(actor, skill, instruction.intent, request) || request && !this.requestEligible(request)) {
+          const policy = request?.request.targetPolicy;
+          if (request && policy && policy.fallback !== 'abort' && this.requestEligible(request) &&
+              this.legal(actor, skill, undefined, request)) {
+            this.prepare(actor, skill, frame);
+            return;
+          }
           if (request) this.cancelRequest(request, '技能或目标不再合法');
           else throw new Error(`技能或目标不再合法：${skill.name}`);
           return;
@@ -1214,6 +1233,7 @@ export class BattleRuntime {
         return;
       }
       case 'compute': {
+        if (instruction.originPath) this.lastRulePath = instruction.originPath;
         const steps = instruction.run(this.store.view());
         if (steps.length > 0) this.push('规则', steps);
         return;
@@ -1884,6 +1904,9 @@ export class BattleRuntime {
   }
 
   private canStart(entry: RequestRecord, skill = this.requestSkill(entry)): boolean {
+    const policy = entry.request.targetPolicy;
+    if (policy?.fallback === 'abort' && (!skill || !skillTargets(this.store.view(), entry.actor, skill)
+      ?.some(option => option.id === policy.original))) return false;
     return this.requestEligible(entry) &&
       (entry.request.skill === undefined || skill !== undefined && this.legal(entry.actor, skill, undefined, entry));
   }
@@ -2159,6 +2182,13 @@ export class BattleRuntime {
     const stale = state.requests.find(entry => entry.stage === 'queued' &&
       (typeof entry.phase === 'object' || entry.request.acrossWave === 'cancel' ||
        (!hasNext && (entry.request.acrossWave === 'retain' || entry.kind === 'ultimate' || entry.kind === 'followUp'))));
+    if (!stale && !hasNext) {
+      const marker = [...state.modifiers.values()].find(m => m.clearOnFinalWave);
+      if (marker) {
+        this.apply('waveEnd', [{ kind: 'removeModifier', id: marker.id, reason: 'finalWave' }]);
+        return true;
+      }
+    }
     if (!stale) return false;
     this.cancelRequest(stale, '波次清除后请求已失效');
     return true;
@@ -2212,7 +2242,7 @@ export class BattleRuntime {
     try {
       if (++this.tick > this.budget) {
         this.nodeEnd = 'execution-budget';
-        throw new Error(`超出战斗执行预算 ${this.budget}`);
+        throw new Error(`超出战斗执行预算 ${this.budget}` + (this.lastRulePath ? `，最近规则 ${this.lastRulePath}` : ''));
       }
       if (this.notify()) return;
       if (this.checkpointDue) {

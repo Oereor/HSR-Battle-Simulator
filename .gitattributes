@@ -13,3 +13,4 @@ scripts/verify-elation-*.mjs text eol=lf
 src/battle/data/player-*.json text eol=lf
 src/battle/data/stage-manifest.json text eol=lf
 tests/unit/property-reference.json text eol=lf
+src/battle/data/arbitration-manifest.json text eol=lf

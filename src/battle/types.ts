@@ -105,6 +105,8 @@ export interface Lifetime {
 }
 
 export interface Modifier {
+  /** Pending markers expire after the final wave's requests have drained. */
+  readonly clearOnFinalWave?: boolean;
   readonly implant?: Element;
   readonly ignoreWeakness?: number;
   readonly dot?: boolean;
@@ -173,6 +175,8 @@ export interface Modifier {
 export type ModifierReference = Pick<Modifier, 'key' | 'holder' | 'source'>;
 
 export interface Request {
+  readonly dedupeKey?: string;
+  readonly targetPolicy?: { readonly original?: string; readonly fallback: 'abort' | 'first' | 'random' };
   readonly acrossWave?: 'retain' | 'cancel';
   readonly kind: InsertKind;
   readonly actor: string;
@@ -192,6 +196,7 @@ export interface Request {
 }
 
 export interface PendingRequest {
+  readonly dedupeKey?: string;
   readonly skill?: string;
   readonly id: string;
   readonly kind: InsertKind;
@@ -282,9 +287,11 @@ export interface HpChange {
 }
 
 export interface Listener {
+  readonly originPath?: string;
   /** Factory-bound inputs captured by callbacks. */
   readonly inputKey?: string;
   /** Claim only nonempty reactions in this attack. Omit for per-event listeners. */
+  readonly onceStepsPerAttack?: (event: Fact) => { source: string; effect: string; target?: string };
   readonly oncePerAttack?: (event: Fact) => { source: string; effect: string; target?: string };
   readonly kind: Fact['kind'];
   readonly ownerMask?: AliveMask;
@@ -343,7 +350,7 @@ export type Effect =
   | { readonly kind: 'fieldResource'; readonly reason?: string; readonly floor?: number; readonly key: string; readonly amount: number; readonly source?: string }
   | { readonly kind: 'clearCounter'; readonly entity: string; readonly key: string }
   | { readonly kind: 'counter'; readonly entity: string; readonly key: string; readonly amount: number;
-      readonly set?: boolean; readonly min?: number; readonly max?: number; readonly resource?: { readonly source?: string } }
+      readonly set?: boolean; readonly initial?: number; readonly min?: number; readonly max?: number; readonly resource?: { readonly source?: string } }
   | { readonly kind: 'heal'; readonly source: string; readonly target: string; readonly amount: number;
       readonly effectSource?: string;
       /** Omit for already resolved HP restoration. Base heals read both rates at settlement. */
@@ -461,7 +468,7 @@ export type Step = Effect | CompoundAction
   | { readonly kind: 'exitBreak'; readonly target: string }
   | { readonly kind: 'activateUltimates'; readonly source: string }
   | { readonly kind: 'skillUse'; readonly use: SkillUse }
-  | { readonly kind: 'compute'; readonly run: (view: BattleView) => readonly Step[] }
+  | { readonly kind: 'compute'; readonly originPath?: string; readonly run: (view: BattleView) => readonly Step[] }
   | { readonly kind: 'batch'; readonly effects: readonly Effect[] }
   | { readonly kind: 'attack'; readonly attack: Attack }
   | { readonly kind: 'jointAttack'; readonly label: string; readonly attacks: readonly Attack[] }

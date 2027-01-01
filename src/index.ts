@@ -15,6 +15,12 @@ export type {
   StatBreakdown, StatContributionDetail, StatEffectSource, StatFrame, StatKey, StatLayer, StatRead, StatReading,
   StatSeed, StatSeedSource, StatSnapshot, StatTarget, StatView, TotalStatSeed, WhiteStatKey,
 } from './stat/types.js';
+export { defineProfile, expr, task, target } from './battle/dsl/builders.js';
+export { compileProfile, validateProfile, type ValidationResult } from './battle/dsl/validation.js';
+export { createEntityProfile, createProfileBehavior } from './battle/dsl/adapter.js';
+export { DslError } from './battle/dsl/diagnostics.js';
+export type { DslProfile, DslModifier, DslSkill, DslBindings, CompiledProfile, Expr, Predicate, Selector,
+  Ability, Task, Tasks, Immediate, Trigger } from './battle/dsl/ast.js';
 export { BattleRuntime } from './battle/runtime.js';
 export { openingCapabilities, validateOpening } from './battle/opening.js';
 export type { OpeningConfiguration, TechniqueUse, BattleInitiation, OpeningMember, TechniqueRules } from './battle/opening.js';

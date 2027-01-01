@@ -472,9 +472,12 @@ function validateEnemyCapacity({ enemyCapacity, entities }: State): void {
 export function enqueueRequest(state: State, request: Request, cause: string, publish: Publish,
   context?: Fact['context'], phaseRecovery?: number): void {
   entityAt(state, request.actor);
+  if (request.dedupeKey !== undefined && state.requests.some(entry =>
+    activeRequest(entry) && entry.actor === request.actor && entry.dedupeKey === request.dedupeKey)) return;
   const sequence = ++state.id;
   const id = `request:${sequence}`;
   state.requests.push({
+    ...(request.dedupeKey === undefined ? {} : { dedupeKey: request.dedupeKey }),
     id, sequence, kind: request.kind, actor: request.actor, label: request.label, cause, request,
     ...(context ? { context } : {}), ...(phaseRecovery === undefined ? {} : { phaseRecovery }),
     stage: 'queued', phase: request.phase ?? 'open',
@@ -532,7 +535,8 @@ export class BattleState {
       modifiers: [...state.modifiers.values()],
       requests: state.requests.filter(activeRequest)
         .map(({ id, kind, actor, label, cause, sequence, stage, phase, priority, context, request }) =>
-          ({ id, kind, actor, label, cause, sequence, stage, phase, priority, ...(request.skill ? { skill: request.skill } : {}), ...(context ? { context } : {}) })),
+          ({ id, kind, actor, label, cause, sequence, stage, phase, priority,
+            ...(request.dedupeKey === undefined ? {} : { dedupeKey: request.dedupeKey }), ...(request.skill ? { skill: request.skill } : {}), ...(context ? { context } : {}) })),
       stat: (entity, stat, view = 'effective') => frame.read({ entity, stat, view }),
       explain: (ref) => frame.explain(ref),
     };
@@ -731,7 +735,7 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
     }
     case 'counter': {
       const entity = entityAt(state, effect.entity);
-      const before = entity.counters[effect.key] ?? 0;
+      const before = entity.counters[effect.key] ?? effect.initial ?? 0;
       const requested = (effect.set ? 0 : before) + effect.amount;
       const next = bounded(requested, effect.min ?? 0, effect.max ?? Infinity);
       putEntity(state, { ...entity, counters: { ...entity.counters, [effect.key]: next } });
