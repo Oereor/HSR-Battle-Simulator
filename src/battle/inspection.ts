@@ -1,4 +1,5 @@
 import { whiteStatKeys } from '../stat/types.js';
+import { effectiveShield } from './shield.js';
 import type { StatBreakdown, StatKey } from '../stat/types.js';
 import type { BattleCheckpoint, BattleView, EntityProfile, EntityState, InputWindow, Lifetime, Modifier } from './types.js';
 
@@ -22,6 +23,9 @@ export interface InspectedAttribute {
 export interface InspectionValue {
   /** Original resolved coefficient. The value below remains the actual stat delta. */
   readonly whiteRatio?: number;
+  readonly aggregation?: import('../stat/aggregation.js').Aggregation;
+  readonly rawAmount?: number;
+  readonly suppressed?: boolean;
   readonly label: string;
   readonly value: number;
   readonly format?: 'percent' | 'number';
@@ -95,13 +99,19 @@ function inspectModifier(modifier: Modifier, attributes: readonly InspectedAttri
   const recipients = new Set(modifier.inspection?.recipients ?? [modifier.holder]);
   for (const stat of [...modifier.resolved ?? [], ...modifier.live ?? []]) recipients.add(stat.target.entity);
   const values: InspectionValue[] = statTerms.map(term => ({
-    ...(term.kind === 'resolved' && term.operation === 'whiteRatio' ? { whiteRatio: term.value } : {}),
+    ...(term.kind === 'resolved' && term.operation === 'whiteRatio' ? { whiteRatio: term.suppressed ? 0 : term.value } : {}),
+    ...(term.aggregation && { aggregation: term.aggregation, rawAmount: term.rawAmount ?? term.amount }),
+    ...(term.suppressed && { suppressed: true }),
     label: term.target.stat, value: term.amount, format: numericStats.has(term.target.stat) ? 'number' : 'percent',
   }));
-  if (damage?.vulnerabilities !== undefined) values.push({ label: '易伤', value: damage.vulnerabilities, format: 'percent' });
-  if (damage?.reductions !== undefined) values.push({ label: '免伤', value: damage.reductions, format: 'percent' });
-  if (damage?.resistanceBoost !== undefined) values.push({ label: '抗性提高', value: damage.resistanceBoost, format: 'percent' });
-  if (damage?.resistanceReduction !== undefined) values.push({ label: '抗性降低', value: damage.resistanceReduction, format: 'percent' });
+  // Damage eligibility depends on the concrete attack. Show the source value and its group here.
+  for (const [key, label] of [['vulnerabilities', '易伤'], ['reductions', '免伤'],
+    ['resistanceBoost', '抗性提高'], ['resistanceReduction', '抗性降低']] as const) {
+    const value = damage?.[key];
+    const aggregation = damage?.aggregation?.[key];
+    if (value !== undefined) values.push({ label, value, format: 'percent', ...(aggregation && { aggregation }) });
+  }
+  if (modifier.hpShield !== undefined) values.push({ label: '剩余护盾', value: modifier.hpShield, format: 'number' });
   if (modifier.hpRecoveryBlockedRatio !== undefined) {
     values.push({ label: '可回复生命上限降低', value: modifier.hpRecoveryBlockedRatio, format: 'percent' });
   }
@@ -134,6 +144,8 @@ export function projectEntityInspection(view: BattleView, entity: EntityState,
     effects.set(modifier.id, inspectModifier(modifier, attributes));
   }
   const resources: InspectionResource[] = [];
+  const protection = effectiveShield(view.modifiers, id);
+  if (protection > 0) resources.push({ id: 'effective-shield', name: '有效护盾', holder: id, value: protection });
   const cap = recoverableHp(view.modifiers, entity);
   if (cap < entity.maxHp) resources.push({ id: 'recoverable-hp', name: '可回复生命上限', value: cap, holder: id, max: entity.maxHp });
   if (energyMax !== undefined && energyMax > 0) {

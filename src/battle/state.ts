@@ -1,5 +1,5 @@
-import { UnsupportedEquipmentError } from './equipment-error.js';
 import { canRecover, recoverableHp, splitLoss } from './recovery.js';
+import { effectiveShield } from './shield.js';
 export { recoverableHp } from './recovery.js';
 import { allocatePayment } from './payment.js';
 import { isActive, isLiving, isPresent, matchesAliveMask } from './lifecycle.js';
@@ -127,48 +127,66 @@ function panel(state: State): StatFrame {
   );
 }
 
-export function removeModifier(state: State, id: string, reason: string, publish: Publish): void {
+export function removeModifier(state: State, id: string, reason: string, publish: Publish,
+  depleted?: ReadonlySet<string>): void {
   const modifier = state.modifiers.get(id);
   if (!modifier) return;
   state.modifiers.delete(id);
   state.retired.add(id);
-  publish({ kind: 'modifierRemoved', actor: modifier.source, target: modifier.holder, reason, modifier });
+  publish({ kind: 'modifierRemoved', actor: modifier.source, target: modifier.holder, reason, modifier,
+    ...(depleted?.has(id) ? { amount: -modifier.hpShield! } : {}) });
   for (const child of state.modifiers.values()) {
-    if (child.parent === id) removeModifier(state, child.id, 'parentRemoved', publish);
+    if (child.parent === id) removeModifier(state, child.id, depleted?.has(child.id) ? 'shieldDepleted' : 'parentRemoved', publish, depleted);
   }
 }
 
-export function changeHp(state: State, id: string, amount: number, source: string, publish: Publish,
+function absorbShields(state: State, shields: Modifier[], id: string, source: string, damage: number, publish: Publish) {
+  // Freeze the hit's protection before parent cleanup can remove any participating child.
+  const absorbed = Math.min(damage, effectiveShield(shields, id));
+  const depleted = new Set<string>();
+  shields.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  for (const shield of shields) {
+    const remaining = shield.hpShield! - damage;
+    if (remaining <= 0) depleted.add(shield.id);
+    else state.modifiers.set(shield.id, { ...shield, hpShield: remaining });
+  }
+  for (const key of depleted) removeModifier(state, key, 'shieldDepleted', publish, depleted);
+  for (const shield of shields) {
+    const modifier = state.modifiers.get(shield.id);
+    if (modifier) publish({ kind: 'modifierChanged', actor: source, target: id,
+      reason: 'shieldDamaged', amount: -damage, modifier });
+  }
+  return absorbed;
+}
+
+export function changeHp(...args: Parameters<typeof settleHp>): number {
+  return settleHp(...args).change;
+}
+
+function settleHp(state: State, id: string, amount: number, source: string, publish: Publish,
   kind: HpChange['kind'] = 'damage', requested = amount, consumeShield = kind === 'damage' || kind === 'fixedDamage',
   deferDefeat = false, excludeFromTotal = false, includeOverkill = false, attack?: string, elation = false,
-  transfer?: Modifier['lethalDamageTransfer'], nonlethal = false): number {
+  transfer?: Modifier['lethalDamageTransfer'], nonlethal = false): { change: number; absorbed: number } {
   const entity = entityAt(state, id);
-  if (!isLiving(entity)) return 0;
+  if (!isLiving(entity)) return { change: 0, absorbed: 0 };
   let absorbed = 0;
   let floor = nonlethal ? 1 : 0;
   if (amount < 0 && (kind === 'damage' || consumeShield)) {
+    const shields: Modifier[] = [];
     for (const modifier of state.modifiers.values()) {
       if (modifier.holder !== id) continue;
       floor = Math.max(floor, entity.maxHp * (modifier.hpFloorRatio ?? 0));
-      if (!consumeShield || !modifier.hpShield || absorbed === -amount) continue;
-      const spent = Math.min(-amount - absorbed, modifier.hpShield);
-      absorbed += spent;
-      const hpShield = modifier.hpShield - spent;
-      if (hpShield === 0) removeModifier(state, modifier.id, 'shieldDepleted', publish);
-      else {
-        const updated = { ...modifier, hpShield };
-        state.modifiers.set(modifier.id, updated);
-        publish({ kind: 'modifierChanged', actor: source, target: id, reason: 'shieldDamaged', modifier: updated });
-      }
+      if (consumeShield && modifier.hpShield !== undefined) shields.push(modifier);
     }
+    if (shields.length) absorbed = absorbShields(state, shields, id, source, -amount, publish);
   }
-  const rawHp = entity.hp + amount + absorbed;
+  const rawHp = entity.hp + (amount + absorbed);
   const receiver = transfer && transfer.receiver !== id ? state.entities.get(transfer.receiver) : undefined;
   const redirected = transfer && receiver && (isLiving(receiver) || receiver.lifecycle === 'depleted') && rawHp <= 0 &&
     floor === 0 ? (Math.min(entity.hp, transfer.floor) - rawHp) * transfer.multiplier : 0;
   if (redirected > 0) floor = transfer!.floor;
   const ceiling = amount > 0 ? recoverableHp(state.modifiers.values(), entity) : entity.maxHp;
-  let hp = bounded(entity.hp + amount + absorbed, Math.min(entity.hp, floor), ceiling);
+  let hp = bounded(rawHp, Math.min(entity.hp, floor), ceiling);
   const container = entity.definition.hpOwner ?? id;
   let converted = 0;
   let rescue: Modifier | undefined;
@@ -232,10 +250,10 @@ export function changeHp(state: State, id: string, amount: number, source: strin
     state.modifiers.set(current.id, pending);
     publish({ kind: 'modifierChanged', actor: current.source, target: id, modifier: pending });
     if (!pendingAttack) finishRecovery(state, '', publish);
-    return change;
+    return { change, absorbed };
   }
   if (hp === 0 && !deferDefeat) settleDefeat(state, id, source, publish, kind === 'summonerDeath');
-  return change;
+  return { change, absorbed };
 }
 
 function blockRecovery(state: State, m: Modifier, delta: number, publish: Publish): void {
@@ -282,12 +300,13 @@ export function finishRecovery(state: State, attack: string, publish: Publish): 
   }
 }
 
+/** Returns actual shield absorption, including hits that did not change HP. */
 export function applyAttackDamage(state: State, target: string, damage: number, source: string, publish: Publish,
   deferDefeat: boolean, attackView?: BattleView, attack?: string, elation = false,
-  transfer?: Modifier['lethalDamageTransfer'], nonlethal = false): void {
+  transfer?: Modifier['lethalDamageTransfer'], nonlethal = false): number {
   const wasAlive = entityAt(state, target).hp > 0;
-  changeHp(state, target, -damage, source, publish, 'damage', -damage, true, true, false, false, attack, elation, transfer, nonlethal);
-  if (!wasAlive || entityAt(state, target).hp > 0) return;
+  const { absorbed } = settleHp(state, target, -damage, source, publish, 'damage', -damage, true, true, false, false, attack, elation, transfer, nonlethal);
+  if (!wasAlive || entityAt(state, target).hp > 0) return absorbed;
   if (attackView) {
     for (const m of attackView.modifiers) {
       if (m.holder !== target || !m.beforeLethalHit || !state.modifiers.has(m.id)) continue;
@@ -295,6 +314,7 @@ export function applyAttackDamage(state: State, target: string, damage: number, 
     }
   }
   if (!deferDefeat) settleDefeat(state, target, source, publish);
+  return absorbed;
 }
 
 function healingAmount(state: State, source: string, target: string, amount: number, bonus = 0): number {
@@ -857,15 +877,12 @@ export function applyEffect(state: State, effect: Effect, cause: string, publish
         } };
       }
       const rule = modifier.stacking;
-      if (previous && (previous.stacking?.group !== rule?.group || previous.stacking?.variant !== rule?.variant)) {
+      if (previous && previous.stacking?.group !== rule?.group) {
         throw new Error(`Inconsistent stacking identity ${modifier.id}`);
       }
       if (rule?.policy === 'replace') {
         for (const other of state.modifiers.values()) {
           if (other.id === modifier.id || other.holder !== modifier.holder || other.stacking?.group !== rule.group) continue;
-          if (other.stacking.variant !== rule.variant) {
-            throw new UnsupportedEquipmentError(modifier.source, modifier.holder, rule.group, other.stacking.variant, rule.variant);
-          }
           removeModifier(state, other.id, 'replaced', publish);
         }
         if (modifier.parent && !state.modifiers.has(modifier.parent)) throw new Error(`Replaced parent ${modifier.parent}`);

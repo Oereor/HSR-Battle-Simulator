@@ -1,3 +1,4 @@
+import { damageSource, settleDamageTerms } from './damage-aggregation.js';
 import { damageCredit } from './recovery.js';
 import { calculateSuperBreakDamage } from '../damage/special.js';
 import type { BreakDamageHookContext, Conversion, SuperBreakDamageTrace, ToughnessRecord } from './types.js';
@@ -99,14 +100,30 @@ function breakTerms(view: BattleView, profiles: ReadonlyMap<string, EntityProfil
   const { actor, target, element } = damageContext;
   const defense = view.explain({ entity: target, stat: 'def', view: 'effective' });
   const targetTerms = targetDamageTerms(view, actor, target, element);
-  const outgoing = view.modifiers.flatMap(({ holder, damageDealt }) =>
-    holder === actor && damageDealt && !damageDealt.categories ? [damageDealt] : []);
-  const original = damageTerms(...outgoing.map(term => term.original));
-  const adjustments = view.entities.flatMap(({ definition, hp }) => {
-    const profile = hp > 0 ? profiles.get(definition.profile) : undefined;
-    return profile ? [profile, ...(profile.behaviors ?? [])].flatMap(({ breakDamage }) =>
-      breakDamage ? [breakDamage(damageContext, view, definition.id)] : []) : [];
+  const outgoing = view.modifiers.flatMap(({ id, holder, damageDealt }) => {
+    if (holder !== actor || !damageDealt || damageDealt.categories) return [];
+    const { original, ...rest } = damageDealt;
+    return [damageSource(id, original === undefined ? rest : { ...rest, original: [original] })];
   });
+  const hooks = view.entities.flatMap(({ definition, hp }) => {
+    const profile = hp > 0 ? profiles.get(definition.profile) : undefined;
+    return profile ? [profile, ...(profile.behaviors ?? [])].flatMap(behavior => {
+      if (!behavior.breakDamage) return [];
+      const term = { ...behavior.breakDamage(damageContext, view, definition.id) };
+      // Only direct break accepts hook-supplied original multipliers.
+      if (damageContext.kind !== 'direct' && term.original) {
+        delete term.original;
+        if (term.aggregation) {
+          const aggregation = { ...term.aggregation };
+          delete aggregation.original;
+          term.aggregation = aggregation;
+        }
+      }
+      return [damageSource(definition.id + '/' + behavior.id, term)];
+    }) : [];
+  });
+  const adjustments = settleDamageTerms([...targetTerms, ...outgoing, ...hooks]);
+  const original = damageTerms(...adjustments.flatMap(term => term.original ?? []));
   const defenseInputs = getDefense(defense);
   const common = {
     defense: { ...defenseInputs, reductions: [
@@ -114,16 +131,16 @@ function breakTerms(view: BattleView, profiles: ReadonlyMap<string, EntityProfil
     ] },
     resistance: {
       base: defender.definition.resistances?.[element] ?? 0,
-      boosts: damageTerms(...targetTerms.map((term) => term.resistanceBoost)),
-      reductions: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.resistanceReduction)),
+      boosts: damageTerms(...adjustments.map((term) => term.resistanceBoost)),
+      reductions: damageTerms(...adjustments.map((term) => term.resistanceReduction)),
     },
-    vulnerabilities: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.vulnerabilities)),
-    reductions: damageTerms(...[...targetTerms, ...adjustments].map((term) => term.reductions)),
+    vulnerabilities: damageTerms(...adjustments.map((term) => term.vulnerabilities)),
+    reductions: damageTerms(...adjustments.map((term) => term.reductions)),
     breakBoosts: damageTerms(...adjustments.map((term) => term.breakBoost)),
   };
   return { defense, common, adjustments, original, immediate: {
     defense: { ...common.defense, ignores: damageTerms(...adjustments.map(term => term.defenseIgnore)) },
-    resistance: { ...common.resistance, penetrations: damageTerms(...outgoing.map(term => term.penetration), ...adjustments.map(term => term.penetration)) },
+    resistance: { ...common.resistance, penetrations: damageTerms(...adjustments.map(term => term.penetration)) },
   } };
 }
 
@@ -131,11 +148,12 @@ function commitDamage(state: BattleState, id: string, actor: string, target: str
   deferDefeat: boolean, attack?: string) {
   const attackView = attack ? state.view() : undefined;
   const credit = damageCredit(state.current().modifiers.values(), entityAt(state.current(), target), damage, false);
+  let shieldAbsorbed = 0;
   const facts = state.commit(id, (draft, publish) => {
     publish({ kind: 'damage', actor, target, damageId: id, amount: credit.creditedDamage ?? damage, ...(attack ? { attack } : {}) });
-    applyAttackDamage(draft, target, damage, actor, publish, deferDefeat, attackView, attack);
+    shieldAbsorbed = applyAttackDamage(draft, target, damage, actor, publish, deferDefeat, attackView, attack);
   });
-  return { facts, credit };
+  return { facts, credit: { ...credit, ...(shieldAbsorbed > 0 ? { shieldAbsorbed } : {}) } };
 }
 
 export interface ConversionBatch {
@@ -197,14 +215,14 @@ export function resolveBreak(
   const breakEffect = liveBurn ? view.stat(actor, 'break_dmg') : origin.breakEffect;
   const damageContext = { actor, target, element, kind: delayed?.kind ?? 'direct',
     ...(modifier && origin.attackerModifiers ? { attackerModifiers: origin.attackerModifiers } : {}) } as const;
-  const { defense, common, immediate, adjustments, original } = breakTerms(view, profiles, defender, damageContext);
+  const { defense, common, immediate, original } = breakTerms(view, profiles, defender, damageContext);
   const base = { ...common, attackerLevel, maxToughness, breakEffect,
     breakBoosts: [...common.breakBoosts, ...damageTerms(origin.breakBoost)] };
   const request: BreakDamageRequest = delayed ? { ...base, ...delayed, ...(original.length ? { original } : {}) } : {
     ...base, ...immediate, kind: 'direct', element,
     layer: origin.coefficient !== undefined && toughnessState(defender) !== 'unbroken' ? 'extra' : origin.layer ?? 'normal',
     original: [
-      ...original, ...damageTerms(...adjustments.flatMap(term => term.original ?? [])),
+      ...original,
       ...(origin.coefficient === undefined ? [] : [{ value: origin.coefficient }]),
     ],
   };

@@ -48,8 +48,11 @@ Modifier 管理战斗状态实例及其施加、叠层、刷新、到期和移�
 验证花火快照在来源改变后仍保持，重施才更新。验证刻律德菈军功的实时读取在来源改变后的下一份一致面板中生效。合成一组同名不同施加者、跨实体依赖子状态及动态受益者，分别移除一个实例与其父实例，核对 ID、属性、销毁次数及其余实例。使用同回合新施加、零 AV 推进、再现期间保留及重复刷新用例检查计时分支。刷新用例的游戏预期随对应 Profile 证据补齐。 [属性实测](in-combat-stat.md#代表机制与证据) · [刻律德菈配置审计](../../../HSR-Battle-Engine-Audit/07-case-studies/09-cerydra.md)
 
 ## 按目标互斥的状态组
-实例 id、来源和持有者仍决定实例身份。未声明 stacking 的实例沿用原有更新语义。显式声明 replace 的组按 holder 和 group 互斥。同一实例重施按原刷新契约处理，跨来源替换会走普通移除路径，清理依赖子状态并退役旧 ID。不同 variant 的覆盖优先级尚未确认，事务拒绝混用。
-虹光以 MEquip_23042_AllDamageTypeTakenRatio 为组，叠影为 variant。双 S1 在同一敌人上仅 18%，不同装备者的消费账本仍独立。该规则不影响其他易伤乘区。
+实例 id、来源和持有者仍决定实例身份。未声明 stacking 的实例沿用原有更新语义。显式声明 replace 的组按 holder 和 group 互斥。同一实例重施按原刷新契约处理，跨来源替换会走普通移除路径，清理依赖子状态并退役旧 ID。
+
+## 数值贡献与独立护盾
+
+独立实例的同类数值使用 [aggregation](../investigations/battle-dsl/phase-7.3.1/AGGREGATION.md)。虹光按来源保留易伤实例，MEquip_23042_AllDamageTypeTakenRatio 组内取高。S1 与 S5 同时有效为 36%，S5 失效后仍在时限内的 S1 恢复为 18%。两本消费账独立。不同护盾实例同步承伤，总保护量取最高余量，详见 [护盾结算](../investigations/battle-dsl/phase-7.3.1/SHIELDS.md)。
 
 ## 自然时钟与施技补偿
 有限状态由 lifetime.entity 指定实际时钟，来源和受益者独立。自然回合保留 start/end 和 firstTurn；无自然回合的 Profile 可显式声明 substituteTurnAfter。每次对应施技完成仅推进一次独立 substituteTurns，按同一 firstTurn 规则筛选，调用相同的扣时与移除逻辑，不发自然回合事件。外部施加而自身计时仍扣；由其他实体计时、无限持续及依赖父状态且无独立计时的光环不扣。

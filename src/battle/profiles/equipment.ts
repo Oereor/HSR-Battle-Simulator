@@ -67,7 +67,7 @@ function bloom(owner: string, cone: LightConeData): EquipmentBehavior {
     return allies.filter(({ definition }) => definition.path &&
       allies.filter(ally => ally.definition.path === definition.path).length > 1)
       .map(({ definition }) => buff(view, owner, 'bloom', '芳华待灼', definition.id,
-        [{ stat: 'crit_dmg', amount: read(1) }]));
+        [{ stat: 'crit_dmg', amount: read(1), aggregation: { group: id, policy: 'max' } }]));
   } }] };
 }
 

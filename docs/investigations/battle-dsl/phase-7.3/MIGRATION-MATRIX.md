@@ -83,5 +83,5 @@
 ## 核销结果
 
 - 四组角色的 character 和 opening 已进入同一声明，角色定义注册由 createRuleCharacter 读取。装备动态入口由独立注册器解析。命令式角色通过 poems.ts 共享同一个诗篇读取模板。
-- 小伊卡的 converted、effectiveOverride、同类异主和复召余额已补四项独立回归。23049 异叠影与低等级遐蝶均衡等级未知的边界见 [不确定项](OPEN-QUESTIONS.md)。
+- 小伊卡的 converted、effectiveOverride、同类异主和复召余额已补四项独立回归。23049 异叠影已在 Phase 7.3.1 裁定。低等级遐蝶均衡等级未知的边界见 [不确定项](OPEN-QUESTIONS.md)。
 - 分组原始测试成绩仅标记转换前状态。最终执行、超时复查和历史重投以 [验收](VALIDATION.md) 为准。

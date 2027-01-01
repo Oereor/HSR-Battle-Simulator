@@ -1,6 +1,6 @@
 # 战斗 Profile DSL v2 正式规格
 
-格式 `dslVersion: 2`，执行语义 `dsl-runtime-2`。完整角色参考 [风堇](../../../../src/battle/profiles/rules/hyacine.json)，独立装备参考 [memory-equipment](../../../../src/battle/profiles/rules/memory-equipment.json)，最小可执行样例见 [合成测试](../../../../tests/unit/dsl-rules.test.ts)。v1 的技能、Modifier 与 Trigger 语法继续由 [原规范](../phase-7.2/SPEC.md) 描述。
+格式 `dslVersion: 2`，执行语义 `dsl-runtime-2.1`。完整角色参考 [风堇](../../../../src/battle/profiles/rules/hyacine.json)，独立装备参考 [memory-equipment](../../../../src/battle/profiles/rules/memory-equipment.json)，最小可执行样例见 [合成测试](../../../../tests/unit/dsl-rules.test.ts)。v1 的技能、Modifier 与 Trigger 语法继续由 [原规范](../phase-7.2/SPEC.md) 描述。
 
 ## 模块与装配
 
@@ -40,7 +40,7 @@
 |each、as、steps|按输入顺序遍历，迭代帧独立，最多 256 项|
 |append、items|只向本次模板内 let 建立的局部列表追加。使用新数组，禁止修改跨调用捕获和外部输入|
 |yield|返回值并结束当前模板，含条件或遍历中的提前返回。未返回时无值|
-|reject、args|invalid 报配置错误，equipment 抛出既有异叠影诊断|
+|reject、args|invalid 报配置错误|
 
 `["@rule", {"params":[...],"steps":[...]}]` 是延迟求值规则。捕获声明位置的词法环境，在实际回调时创建独立帧。若需召唤前快照，先绑定数值或实体 ID。若需逐击重算，在 hit、run、evaluate 等规则内部读取当前视图。每次同步调用链深度最多 32、模板调用最多 10000 次。跨行动额度和可变状态由 counters、Modifier.values、持有者时钟及请求维护。
 
@@ -60,6 +60,38 @@
 |@stat、@plan|在战斗视图上按属性层读取。@plan 只可调用通用 basic 生成的技能计划|
 
 白名单在 [rules.ts](../../../../src/battle/dsl/rules.ts) 的 primitives 定义。包含技能与养成参数、实体和编队查询、目标评分、属性与状态构造、治疗量汇总、能量和通用普攻。禁止执行配置中的代码、动态方法名和未登记函数。
+
+## 数值聚合与护盾
+
+维护者于 Phase 7.3.1 裁定，同一不可叠加数值组取实际有效贡献的最大值。不同实例保留自己的计时、触发资格和其他作用。详见 [聚合规格](../phase-7.3.1/AGGREGATION.md) 和 [护盾规格](../phase-7.3.1/SHIELDS.md)。
+
+### 声明位置
+
+属性 changes、resolved、live 以及 v1 的 Modifier.stats 项可附加单个 aggregation。以下两项由同一实例提供，第二项独立生效。
+
+```json
+[
+  {"stat":"spd","operation":"whiteRatio","amount":-0.15,"aggregation":{"group":"shared-slow","policy":"max","direction":"decrease"}},
+  {"stat":"break_dmg","amount":0.2}
+]
+```
+
+Hit、damageTaken、damageDealt、hit 和 breakDamage 的伤害贡献按字段指定规则。例如仅对易伤取高，另一项降低抗性仍按原公式结算。
+
+```json
+{
+  "vulnerabilities": ["@call","read",3],
+  "resistanceReduction": 0.1,
+  "aggregation": {"vulnerabilities":{"group":"shared-vulnerability","policy":"max"}}
+}
+```
+
+- group 为非空标识符，policy 为 sum 或 max。负数表示的减益可指定 direction 为 decrease，使更负的量优先。缺省按正常数值方向。元数据使用字面量，贡献数值允许在模板内计算。使用 @merge 时把规则与对应字段放在同一记录片段。
+- sum 合并同组有效值，max 只计入最强值。未分组项和不同组继续走原乘区组合。同域同组必须使用一致的策略和方向。禁止把叠影、来源位置或遍历次序作为强度。
+- 先过滤目标、元素、伤害类别和来源资格。每次命中或击破重新收集当前贡献。防御无视和易伤即使同名也分开比较。不同属性、层和求值阶段分别结算。护盾、伤害缓冲和独占状态各有独立生命周期。
+- 适用场景包括原伤、增伤、易伤、减伤、暴击率和暴伤、穿透、抗性、减防、无视防御、击破与超击破加成、欢愉有效笑点增量。具体可用字段以各领域接口为准。显式分组的原伤数组逐项参加同组比较。对乘算的减伤组，sum 先形成一项再与其他组连乘。
+- 技能和装备的延迟规则只决定是否提供一个来源的贡献。数值比较由公共层完成。单次群体回能等事件型效果先选择有效贡献再提交实际事件，不能先逐来源发放后回滚。
+- hpShield 表示单个实例的当前余量。同实例设置 shieldStackCap 时在余量上累加并封顶。不设置时按原重施规则更新。独立护盾同时承受同一段伤害。effectiveShield 取目标最大余量，shieldAbsorbed 记录实际阻止的伤害，absorbedDamage 仍表示其他缓冲。
 
 ## 结算与诊断
 

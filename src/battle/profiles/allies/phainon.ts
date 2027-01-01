@@ -2,6 +2,7 @@ import type { CharacterDefinition } from '../../composition.js';
 import { energyGain, teamEnergyTargets } from '../../energy.js';
 import { formationNeighbors } from '../../formation.js';
 import { isActive } from '../../lifecycle.js';
+import { isShieldGrant } from '../../shield.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Hit, Modifier, Skill, Step } from '../../types.js';
 import { activeTrace, buff, cleanDebuffs, counter, duration, entity, findModifier, need, options, param, rank, skill, trace } from '../queries.js';
@@ -462,10 +463,10 @@ function profiles(data: PlayerData): EntityProfile[] {
           const poem = poemEffects(view);
           return poem ? gainPhainonKindling(view, data, poem.kindling, event.actor) : [];
         }
-        return event.target === owner && event.modifier?.hpShield && livingAlly(view, event.actor) ? allyBenefit(view) : [];
+        return event.target === owner && isShieldGrant(event) && livingAlly(view, event.actor) ? allyBenefit(view) : [];
       } },
       { kind: 'modifierChanged', run(event, view) {
-        return event.target === owner && event.modifier?.hpShield && livingAlly(view, event.actor) ? allyBenefit(view) : [];
+        return event.target === owner && isShieldGrant(event) && livingAlly(view, event.actor) ? allyBenefit(view) : [];
       } },
     ],
   }, {

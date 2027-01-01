@@ -28,6 +28,15 @@ function team(...avatars: number[]) {
 }
 
 describe('general player assembly', () => {
+  it.each([[21056, 1306, 1412], [23042, 1409, 1413], [23049, 1413, 1415]])(
+    'allows mixed S1 and S5 wearers of %i through party assembly', (id, a, b) => {
+      const party = team(a, b).map(({ slot, build }) => ({ slot, build: {
+        ...build, lightCone: { id, rank: slot === 1 ? 1 : 5, promotion: 6, level: 80 },
+      } }));
+      const result = composePlayerScenario(party, stage());
+      expect(result.ok, JSON.stringify(result.diagnostics)).toBe(true);
+      expect(supportStatus(result.diagnostics)).toBe('full');
+    });
   it.each(ids)('runs a non-preset E0 solo and isolates a second runtime for %i', avatar => {
     const definition = unwrap(composePlayerScenario(team(avatar), stage()));
     const a = new BattleRuntime(definition);

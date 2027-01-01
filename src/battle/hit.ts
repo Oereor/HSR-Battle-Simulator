@@ -1,3 +1,4 @@
+import { damageSource, settleDamageTerms, type DamageTerm } from './damage-aggregation.js';
 import { hasDamageCategory } from './attack-category.js';
 import { damageCredit } from './recovery.js';
 import { energyGain } from './energy.js';
@@ -21,19 +22,23 @@ export function criticalChance(state: BattleState, actor: string, hit: Hit, adju
 }
 
 export function damageAdjustments(view: BattleView, profiles: ReadonlyMap<string, EntityProfile>,
-  attack: Attack, hit: Hit, target: string): DamageAdjustment[] {
-  const modifiers = view.modifiers.flatMap(({ holder, damageDealt }): DamageAdjustment[] => {
+  attack: Attack, hit: Hit, target: string): DamageTerm[] {
+  const modifiers = view.modifiers.flatMap(({ id, holder, damageDealt }): DamageTerm[] => {
     if (holder !== attack.actor || !damageDealt ||
       damageDealt.categories && !damageDealt.categories.some(category => hasDamageCategory(attack, category))) return [];
-    const { original, penetration } = damageDealt;
-    return [{ ...(original === undefined ? {} : { original: [original] }), ...(penetration === undefined ? {} : { penetration }) }];
+    const { original, penetration, aggregation } = damageDealt;
+    return [damageSource(id, { ...(aggregation && { aggregation }),
+      ...(original === undefined ? {} : { original: [original] }), ...(penetration === undefined ? {} : { penetration }) })];
   });
-  return [...modifiers, ...view.entities.flatMap(entity => {
+  const targetTerms = targetDamageTerms(view, attack.actor, target, attack.element, attack);
+  const direct = hit.aggregation ? [damageSource('hit/' + attack.actor, hit)] : [];
+  return settleDamageTerms([...direct, ...targetTerms, ...modifiers, ...view.entities.flatMap(entity => {
     const profile = entity.hp > 0 ? profiles.get(entity.definition.profile) : undefined;
     if (!profile) return [];
     return [profile, ...(profile.behaviors ?? [])].flatMap(behavior =>
-      behavior.hit ? [behavior.hit({ attack, hit, target }, view, entity.definition.id)] : []);
-  })];
+      behavior.hit ? [damageSource(entity.definition.id + '/' + behavior.id,
+        behavior.hit({ attack, hit, target }, view, entity.definition.id))] : []);
+  })]);
 }
 
 function readOptional(state: BattleState, id: string, key: StatKey): number {
@@ -47,17 +52,17 @@ export function getDefense(detail: StatBreakdown): DamageRequest['defense'] {
   const seededRatio = seed.sources?.filter((source) => source.bucket === 'ratio')
     .reduce((sum, source) => sum + source.value, 0) ?? 0;
   const ratio = detail.contributions.reduce((sum, entry) =>
-    sum + (entry.kind === 'resolved' && entry.operation === 'whiteRatio' ? entry.value : 0), seededRatio);
+    sum + (!entry.suppressed && entry.kind === 'resolved' && entry.operation === 'whiteRatio' ? entry.value : 0), seededRatio);
   const flat = detail.value - base * (1 + ratio);
   return { base, flat: damageTerms(flat), boosts: damageTerms(Math.max(0, ratio)), reductions: damageTerms(Math.max(0, -ratio)) };
 }
 
 export function targetDamageTerms(view: BattleView, actor: string, target: string, element: Element, attack?: Attack) {
   const attackerTeam = view.entities.find(({ definition }) => definition.id === actor)?.definition.team;
-  return view.modifiers.flatMap(({ holder, damageTaken }) =>
+  return view.modifiers.flatMap(({ id, holder, damageTaken }) =>
     holder === target && damageTaken && (damageTaken.element === undefined || damageTaken.element === element) &&
       (damageTaken.damageCategory === undefined || attack && hasDamageCategory(attack, damageTaken.damageCategory)) &&
-      (damageTaken.attackerTeam === undefined || damageTaken.attackerTeam === attackerTeam) ? [damageTaken] : []);
+      (damageTaken.attackerTeam === undefined || damageTaken.attackerTeam === attackerTeam) ? [damageSource(id, damageTaken)] : []);
 }
 
 export function resolveHit(
@@ -90,35 +95,36 @@ export function resolveHit(
   const toughness = planToughness(view, defender, attack.actor, attack.element, hit.toughness ?? 0,
     hit.ignoreWeakness ?? 0, !!hit.fixedToughness);
   const maxToughness = defender.definition.toughness ?? 0;
-  const targetTerms = targetDamageTerms(view, attack.actor, target, attack.element, attack);
   if (hit.elation && (attack.trueDamage || hit.flat !== undefined || hit.scaling)) {
     throw new Error('欢愉伤害不能同时使用真伤或普通基础伤害');
   }
   const reference = hit.scaling ? read(hit.scaling.entity ?? attack.actor, hit.scaling.stat) * hit.scaling.ratio : 0;
   if (hit.crit !== false) read(statSource, 'crit_rate');
   const elementBoost: StatKey = `${attack.element}_dmg`;
+  // A grouped hit already contributed its scalar fields to the same pool as live hooks.
+  const direct = hit.aggregation ? undefined : hit;
   const request: DamageRequest = {
     kind: attack.damageKind ?? 'skill',
     base: { mode: 'evaluated', value: reference + (hit.flat ?? 0) },
-    original: damageTerms(...(hit.original ?? []), ...adjustment.flatMap(entry => entry.original ?? [])),
+    original: damageTerms(...(direct?.original ?? []), ...adjustment.flatMap(entry => entry.original ?? [])),
     critical: hit.crit === false ? { mode: 'disabled' } : {
       mode: 'normal', didCrit, critRate: criticalChance(state, attack.actor, hit, adjustment),
-      critDamage: read(statSource, 'crit_dmg') + (hit.critDamage ?? 0)
+      critDamage: read(statSource, 'crit_dmg') + (direct?.critDamage ?? 0)
         + adjustment.reduce((sum, entry) => sum + (entry.critDamage ?? 0), 0),
     },
     boosts: hit.elation ? [] :
-      damageTerms(read(attack.actor, 'all_dmg'), read(attack.actor, elementBoost), hit.boosts,
+      damageTerms(read(attack.actor, 'all_dmg'), read(attack.actor, elementBoost), direct?.boosts,
         ...adjustment.map((entry) => entry.boosts)),
     effectiveWeaken: bounded(view.modifiers.reduce((ratio, modifier) =>
       modifier.holder === attack.actor ? ratio + (modifier.values?.effectiveWeaken ?? 0) : ratio, 0), 0, 1),
     attackerLevel: attacker.definition.level,
-    defense: { ...getDefense(defense), ignores: damageTerms(hit.defenseIgnore, ...adjustment.map((entry) => entry.defenseIgnore)) },
+    defense: { ...getDefense(defense), ignores: damageTerms(direct?.defenseIgnore, ...adjustment.map((entry) => entry.defenseIgnore)) },
     resistance: { base: defender.definition.resistances?.[attack.element] ?? 0,
-      boosts: damageTerms(...targetTerms.map((entry) => entry.resistanceBoost)),
-      reductions: damageTerms(...[...targetTerms, ...adjustment].map((entry) => entry.resistanceReduction)),
-      penetrations: damageTerms(hit.penetration, ...adjustment.map((entry) => entry.penetration)) },
-    vulnerabilities: damageTerms(hit.vulnerabilities, ...[...targetTerms, ...adjustment].map((entry) => entry.vulnerabilities)),
-    reductions: damageTerms(...[...targetTerms, ...adjustment].map((entry) => entry.reductions)),
+      boosts: damageTerms(...adjustment.map((entry) => entry.resistanceBoost)),
+      reductions: damageTerms(...adjustment.map((entry) => entry.resistanceReduction)),
+      penetrations: damageTerms(direct?.penetration, ...adjustment.map((entry) => entry.penetration)) },
+    vulnerabilities: damageTerms(direct?.vulnerabilities, ...adjustment.map((entry) => entry.vulnerabilities)),
+    reductions: damageTerms(...adjustment.map((entry) => entry.reductions)),
     toughness: maxToughness === 0 ? 'none' : toughness.brokenBefore ? 'broken' : 'unbroken',
   };
   const calculation = hit.elation ? {
@@ -155,6 +161,7 @@ export function resolveHit(
     ...(absorbedDamage > 0 ? { creditedDamage: remainingDamage } : {}),
     ...damageCredit(view.modifiers, defender, remainingDamage, elationRecovery),
   };
+  let shieldAbsorbed = 0;
   const facts = state.commit(damageId, (draft, publish) => {
     const event: FactInput = {
       kind: 'damage', actor: attack.actor, target, category: attack.damageCategory ?? attack.category, amount: credit.creditedDamage ?? remainingDamage, damageId, attack: attackId,
@@ -162,7 +169,7 @@ export function resolveHit(
     };
     publish(event);
     for (const cost of bufferCosts) applyEffect(draft, cost, damageId, publish);
-    applyAttackDamage(draft, target, remainingDamage, attack.actor, publish, settlement === 'deferred',
+    shieldAbsorbed = applyAttackDamage(draft, target, remainingDamage, attack.actor, publish, settlement === 'deferred',
       attack.damageKind === 'additional' || attack.damageKind === 'dot' ? undefined : view, attackId, elationRecovery, transfer, hit.nonlethal);
     const entity = entityAt(draft, target);
     if (entity.hp <= 0 && attack.deferDefeat !== 'chain') return;
@@ -183,6 +190,7 @@ export function resolveHit(
       ...(presentation ? { attackPresentation: presentation } : {}),
       id: damageId, ...credit, ...calculation, attack: attackId, hit: hitNumber, actor: attack.actor, target, reads,
       ...(absorbedDamage > 0 ? { absorbedDamage } : {}),
+      ...(shieldAbsorbed > 0 ? { shieldAbsorbed } : {}),
       ...(settlement === 'pendingDefeat' ? { targetPendingDefeat: true } : {}),
       hpBefore: defender.hp, hpAfter: updated.hp,
       toughnessBefore: toughness.before, toughnessAfter: updated.toughness,

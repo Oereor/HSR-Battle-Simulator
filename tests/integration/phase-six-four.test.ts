@@ -69,7 +69,7 @@ function play(session: BattleSession, budget = 100): void {
 it('clears an existing Memory of Chaos node with the four Phase 6.4 Profiles and verifies Portable Replay independently', () => {
   const session = ready(configuration(30127122));
   expect(session.identity.playerUpstream).toBe(phaseData.upstream);
-  expect(session.identity.engine).toBe('endgame-node-9-profiles-6.4/stable-av-1/portable-1');
+  expect(session.identity.engine).toBe('endgame-node-10-profiles-6.4/stable-av-1/portable-1');
   play(session);
   const { runtime } = session;
   expect(runtime.snapshot().diagnostic).toBeUndefined();
@@ -92,7 +92,7 @@ it('clears an existing Memory of Chaos node with the four Phase 6.4 Profiles and
 
 it('keeps the Arbitration clock and the independent transformation countdown in the same Replay', () => {
   const session = ready(configuration(30512011));
-  expect(session.identity.engine).toBe('arbitration-node-3-profiles-6.4/stable-av-1/portable-1');
+  expect(session.identity.engine).toBe('arbitration-node-4-profiles-6.4/stable-av-1/portable-1');
   play(session);
   const snapshot = session.runtime.snapshot();
   expect(snapshot.status, snapshot.diagnostic).not.toBe('blocked');

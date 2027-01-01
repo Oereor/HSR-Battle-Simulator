@@ -2,7 +2,7 @@
 // The battle engine additionally gates light cone effects by path.
 import { createStatSeedFromPropertyContributions, type PropertyContribution } from '../../stat/database-seed.js';
 import { diagnostic, type NormalizedCharacterBuild, type Result, type SupportDiagnostic } from '../build-contract.js';
-import { coneFactories, coneIsEligible, setFactories } from './equipment.js';
+import { coneFactories, setFactories } from './equipment.js';
 import type { LightConeData, PlayerData } from '../scene-types.js';
 import tables from '../data/player-properties.json' with { type: 'json' };
 import phaseSixFour from '../data/player-phase-six-four.json' with { type: 'json' };
@@ -178,14 +178,4 @@ export function resolveProperties(input: NormalizedCharacterBuild, path: string)
     [key, stat.mode === 'split' ? stat.convertible : stat.effective]));
   return { ok: true, diagnostics, value: { properties, stats, relicSets, relics: structuredClone(input.relics),
     ...(lightCone ? { lightCone } : {}) } };
-}
-
-// Only 21056 necessarily overlaps at opening. Other replace groups check their actual
-// holder at application, so an encounter without the conflicting effect stays legal.
-export function preflightEquipment(members: readonly { input: NormalizedCharacterBuild; player: PlayerData }[]):
-readonly SupportDiagnostic[] {
-  const active = members.filter(({ player }) => player.lightCone?.id === 21056 && coneIsEligible(player));
-  if (new Set(active.map(({ player }) => player.lightCone?.rank)).size <= 1) return [];
-  return active.map(({ input }) => diagnostic(input, 'partial', 'MIXED_SUPERIMPOSITION', 'lightCone.rank', 21056,
-    '开场全队击破增伤存在未验证的异叠影替换顺序', '使用相同叠影或移除冲突来源'));
 }

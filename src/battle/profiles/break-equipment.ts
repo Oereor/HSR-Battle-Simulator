@@ -40,9 +40,9 @@ function watchmaker(owner: string, values: readonly number[]): EquipmentBehavior
     if (use.actor !== owner || use.category !== 'ultimate' || !use.target ||
         entity(view, use.target)?.definition.team !== 'ally') return [];
     return living(view, 'ally').map(({ definition: { id: target } }) =>
-      buff(view, owner, id, '机心戏梦的钟表匠', target, [{ stat: 'break_dmg', amount: read(0) }], {
-        lifetime: duration(view, target, read(1)), stacking: { policy: 'replace', group: 'MRelic_118_Sub' },
-      }));
+      buff(view, owner, id, '机心戏梦的钟表匠', target, [{
+        stat: 'break_dmg', amount: read(0), aggregation: { group: 'MRelic_118_Sub', policy: 'max' },
+      }], { lifetime: duration(view, target, read(1)) }));
   } }] };
 }
 
@@ -55,13 +55,15 @@ function dream(owner: string, cone: LightConeData): EquipmentBehavior {
     return effect ? { parameters: [{ modifier: effect.id, values: { breakVulnerability: read(1) } }] } : {};
   }, beforeBreakDamage({ actor, target, kind }, view) {
     if (actor !== owner || !isImmediateBreak(kind) || entity(view, target)?.definition.team !== 'enemy') return [];
-    return [buff(view, owner, key, '溃败', target, [{ stat: 'spd', operation: 'whiteRatio', amount: -read(2) }], {
+    return [buff(view, owner, key, '溃败', target, [{
+      stat: 'spd', operation: 'whiteRatio', amount: -read(2),
+      aggregation: { group: key, policy: 'max', direction: 'decrease' },
+    }], {
       values: { debuff: 1, speedDown: 1 }, lifetime: duration(view, target, read(3)),
-      stacking: { policy: 'replace', group: key, variant: String(cone.rank) },
     })];
   }, breakDamage({ actor, target, kind }, view) {
     return actor === owner && isImmediateBreak(kind) && findModifier(view, owner, key, target)
-      ? { vulnerabilities: read(1) } : {};
+      ? { vulnerabilities: read(1), aggregation: { vulnerabilities: { group: key, policy: 'max' } } } : {};
   } };
 }
 
@@ -110,8 +112,8 @@ function chasingWind(owner: string, cone: LightConeData): EquipmentBehavior {
   const group = 'MEquip_EquipUnique_BreakExrtaAddedRatio';
   const amount = need(cone.params[0], id);
   const cover = (view: BattleView, target: string, parent: string): Effect =>
-    buff(view, owner, group, '追逐风的时候', target, [{ stat: 'break_boost', amount }],
-      { parent, stacking: { policy: 'replace', group, variant: String(cone.rank) } });
+    buff(view, owner, group, '追逐风的时候', target,
+      [{ stat: 'break_boost', amount, aggregation: { group, policy: 'max' } }], { parent });
   return { id, opening: [{ kind: 'compute', run(view) {
     const parent = modifierId(view, owner, id, owner);
     return [buff(view, owner, id, '追逐风的时候', owner, [], { visible: false, dispellable: false }),

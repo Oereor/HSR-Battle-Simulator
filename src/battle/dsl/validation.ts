@@ -226,7 +226,7 @@ export function compileProfile(input: unknown, bindings: DslBindings = {}): Comp
     checkReferences(profile, values);
     // Feed canonical JSON as a string to preserve otherwise stripped dictionary
     // keys such as "name", "presentation" and "description".
-    const inputKey = inputFingerprint(JSON.stringify(['dsl-runtime-1', profile, values]));
+    const inputKey = inputFingerprint(JSON.stringify(['dsl-runtime-1.1', profile, values]));
     return Object.freeze({ profile, bindings: values, inputKey });
   } catch (error) {
     throw new DslError('validation', id, error instanceof Error ? error.message : String(error), error);

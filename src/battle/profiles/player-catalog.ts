@@ -8,7 +8,7 @@ import { composeBuild, composeScenario, ProfileRegistry, type PartyMember, type 
 import { openingCapabilities, openingChoices, validateOpening, type OpeningConfiguration } from '../opening.js';
 import type { EntityProfile, Listener, Step } from '../types.js';
 import { resolveSkills } from '../resolve-skills.js';
-import { preflightEquipment, resolveProperties } from './resolve-properties.js';
+import { resolveProperties } from './resolve-properties.js';
 import { coneFactories, setFactories } from './equipment.js';
 import { characterDefinitions } from './character-definitions.js';
 import { performersFor } from './performers.js';
@@ -97,7 +97,6 @@ function prepare(party: PartyConfiguration, worldLevel?: number): Result<Prepare
     if (result.ok) members.push({ slot, input, ...result.value });
   }
   members.sort((a, b) => a.slot - b.slot);
-  diagnostics.push(...preflightEquipment(members));
   for (const { input } of members) {
     if (input.avatarId === 1407 && worldLevel === undefined && members.every(m => m.player.level < 80))
       diagnostics.push(diagnostic(input, 'partial', 'NEWBUD_LIMIT', 'worldLevel', 1407,

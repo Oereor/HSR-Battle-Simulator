@@ -2,6 +2,7 @@ import type { CharacterDefinition } from '../../composition.js';
 import { energyGain } from '../../energy.js';
 import { formationPosition } from '../../formation.js';
 import { isActive, isLiving } from '../../lifecycle.js';
+import { effectiveShield } from '../../shield.js';
 import type { PlayerData, SkillData } from '../../scene-types.js';
 import type { Attack, BattleView, Effect, EntityProfile, EntityState, Step } from '../../types.js';
 import { activeTrace, buff, counter, duration, energyMax, entity, findModifier, living, modifierId, need, options, param, rank, skill, trace } from '../queries.js';
@@ -131,11 +132,9 @@ function dragonAction(data: PlayerData, dragonId: string, boosted: boolean): Eff
     } },
     shieldParty(data, row, 0, multiplier),
     ...(activeTrace(data, '1414103') ? [{ kind: 'compute' as const, run(view: BattleView) {
-      const shieldTotals = new Map<string, number>();
-      for (const { holder, hpShield } of view.modifiers) if (hpShield !== undefined)
-        shieldTotals.set(holder, (shieldTotals.get(holder) ?? 0) + hpShield);
-      const holder = living(view, 'ally').toSorted((a, b) =>
-        (shieldTotals.get(a.definition.id) ?? 0) - (shieldTotals.get(b.definition.id) ?? 0) ||
+      const holder = living(view, 'ally').map(({ definition }) => ({
+        definition, protection: effectiveShield(view.modifiers, definition.id),
+      })).toSorted((a, b) => a.protection - b.protection ||
         formationPosition(a.definition) - formationPosition(b.definition))[0]?.definition.id;
       if (!holder) return [];
       const amount = view.stat(data.id, 'atk') * trace(data, '1414103', 1) + trace(data, '1414103', 2);

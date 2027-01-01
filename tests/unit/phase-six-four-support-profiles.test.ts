@@ -94,6 +94,29 @@ it('reassigns the same dragon during legal skill use and stacks the original shi
   expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(after);
 });
 
+it('chooses the least protected ally by the largest independent shield for the dragon bonus', () => {
+  const { build, data, opening } = support(danHengPermansorTerraeDefinition, 0, ['1414103']);
+  const { id } = build.entity;
+  const ally = combatant('leader', 1);
+  const enemy = { ...combatant('enemy', 1), team: 'enemy' as const };
+  const barrier = (holder: string, source: string, hpShield: number): Step => ({
+    kind: 'modifier', modifier: { id: holder + '/' + source, key: 'other', name: 'Other', holder, source, hpShield },
+  });
+  const definition: BattleDefinition = {
+    id: 'dragon-protection', version: '1', points: 3, pointLimit: 5,
+    entities: [ally, { ...build.entity, initialAgRatio: 1 }, enemy],
+    profiles: [...build.profiles, { id: ally.id, skills: [wait] }, { id: enemy.id, skills: [] }],
+    opening: [...opening, barrier(ally.id, ally.id, 1000), barrier(ally.id, id, 900), barrier(id, ally.id, 1500)],
+  };
+  const battle = new BattleRuntime(definition);
+  const result = continuePostActions(battle);
+  expect(result.window?.actor, result.diagnostic).toBe(id);
+  const own = (holder: string) => result.modifiers.find(m => m.holder === holder && m.key === 'dan-heng-shield')!.hpShield!;
+  const attack = battle.inspect(id).find(({ effective }) => effective.ref.stat === 'atk')!.effective.value;
+  const params = data.traceParameters['1414103']!;
+  expect(own(ally.id) - own(id)).toBeCloseTo(attack * params[1]! + params[2]!);
+});
+
 it('applies an automatic free buff, then delays recovery without producing a new break', () => {
   const { build, data, opening } = support(ruanMeiDefinition, 0, ['1303101', '1303102']);
   const { id } = build.entity;

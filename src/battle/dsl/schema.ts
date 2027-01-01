@@ -1,3 +1,4 @@
+import { validateAggregation } from '../../stat/aggregation.js';
 import { statKeys } from '../../stat/types.js';
 import type { Fact } from '../types.js';
 import { limits, type DslProfile, type Expr, type Immediate, type Predicate, type Selector, type Task } from './ast.js';
@@ -136,7 +137,7 @@ const modifier = shape({
   maxStacks: optional(integer()), refresh: optional(bool), pending: optional(bool), values: optional(bindingsSchema),
   lifetime: optional(shape({ turns: integer(), clock: oneOf('source', 'holder'), boundary: oneOf('start', 'end'),
     first: oneOf('current', 'next') })),
-  stats: optional(array(shape({ stat, amount: expr }))), triggers, onRemove: optional(sync), onExpire: optional(sync),
+  stats: optional(array(shape({ stat, amount: expr, aggregation: optional(validateAggregation) }))), triggers, onRemove: optional(sync), onExpire: optional(sync),
 });
 const skill = shape({ id: key, name: text, category, ability: key, targets: optional(selector), legal: optional(predicate),
   energyCost: optional(number), insertOnly: optional(bool), random: optional(bool), pay: optional(sync) });

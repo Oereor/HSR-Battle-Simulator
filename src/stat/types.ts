@@ -1,3 +1,5 @@
+import type { Aggregation } from './aggregation.js';
+
 export const whiteStatKeys = ['hp', 'atk', 'def', 'spd'] as const;
 export const statKeys = [
   ...whiteStatKeys, 'crit_rate', 'crit_dmg', 'break_dmg', 'break_efficiency', 'effect_hit', 'effect_res',
@@ -67,6 +69,7 @@ export interface ContributionIdentity {
   readonly id: string;
   readonly source: StatEffectSource;
   readonly target: StatTarget;
+  readonly aggregation?: Aggregation;
 }
 
 export interface StatSnapshot {
@@ -87,14 +90,20 @@ export interface LiveContribution extends ContributionIdentity {
   readonly evaluate: (values: readonly number[]) => number;
 }
 
-export type StatContributionDetail =
-  | Readonly<ResolvedContribution & { kind: 'resolved'; amount: number }>
+interface ContributionAmount {
+  readonly amount: number;
+  /** Grouped contributions retain the actual pre-selection amount, including white scaling. */
+  readonly rawAmount?: number;
+  readonly suppressed?: boolean;
+}
+
+export type StatContributionDetail = ContributionAmount & (
+  | Readonly<ResolvedContribution & { kind: 'resolved' }>
   | Readonly<Omit<LiveContribution, 'evaluate' | 'reads'> & {
       kind: 'live';
       layer: 'converted';
       reads: readonly StatReading[];
-      amount: number;
-    }>;
+    }>);
 
 export interface StatBreakdown {
   readonly ref: StatRead;

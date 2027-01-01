@@ -74,13 +74,11 @@
                                         "$target.definition.id",
                                         [],
                                         {
-                                          "stacking": {
-                                            "policy": "replace",
-                                            "group": "MEquip_23042_AllDamageTypeTakenRatio",
-                                            "variant": ["@call","String","$cone.rank"]
-                                          },
                                           "lifetime": ["@call","duration","$view","$target.definition.id",["@call","read",4]],
-                                          "damageTaken": {"vulnerabilities":["@call","read",3]},
+                                          "damageTaken": {
+                                            "vulnerabilities": ["@call","read",3],
+                                            "aggregation": {"vulnerabilities":{"group":"MEquip_23042_AllDamageTypeTakenRatio","policy":"max"}}
+                                          },
                                           "inspection": {"kind":"debuff","recipients":["$target.definition.id"]}
                                         }
                                       ]
@@ -708,46 +706,6 @@
         {"let":"id","value":"cone/23049"},
         {"let":"read","value":["@call","params","$cone.params","$id"]},
         {"let":"key","value":"nightfall"},
-        {
-          "let": "firstNight",
-          "value": [
-            "@rule",
-            {
-              "params": ["view"],
-              "steps": [
-                {
-                  "yield": [
-                    "@get",
-                    [
-                      "@get",
-                      [
-                        "@find",
-                        "$view.entities",
-                        [
-                          "@rule",
-                          {
-                            "params": ["member"],
-                            "steps": [
-                              {
-                                "yield": [
-                                  "@&&",
-                                  ["@>","$member.hp",0],
-                                  ["@call","findModifier","$view","$member.definition.id","$key","$member.definition.id"]
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      ],
-                      "definition"
-                    ],
-                    "id"
-                  ]
-                }
-              ]
-            }
-          ]
-        },
         {"let":"damage","value":[{"stat":"all_dmg","amount":["@call","read",2]}]},
         {
           "let": "cover",
@@ -795,28 +753,16 @@
                   "when": [
                     "@||",
                     ["@||",["@||",["@!==","$source.team","ally"],["@not","$source.summoner"]],"$source.battleEvent"],
-                    ["@!==",["@call","firstNight","$view"],"$owner"]
+                    ["@not",["@call","findModifier","$view","$owner","$key","$owner"]]
                   ],
                   "then": [{"yield":{}}]
                 },
                 {
-                  "each": ["@call","living","$view","ally"],
-                  "as": "member",
-                  "steps": [
-                    {"let":"id","value":"$member.definition.id"},
-                    {"let":"rank","value":["@get",["@get",["@call","findModifier","$view","$id","$key","$id"],"values"],"rank"]},
-                    {
-                      "when": ["@&&",["@!==","$rank",["@missing"]],["@!==","$rank","$cone.rank"]],
-                      "then": [
-                        {
-                          "reject": "equipment",
-                          "args": ["$owner","$actor","MEquip_23049_Sub3",["@call","String","$rank"],["@call","String","$cone.rank"]]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {"yield":{"defenseIgnore":["@call","read",1]}}
+                  "yield": {
+                    "defenseIgnore": ["@call","read",1],
+                    "aggregation": {"defenseIgnore":{"group":"MEquip_23049_Sub3","policy":"max"}}
+                  }
+                }
               ]
             }
           ]
@@ -898,7 +844,7 @@
                             [
                               "@if",
                               ["@not","$marker"],
-                              [["@call","buff","$view","$owner","$key","未眠","$owner","$damage",{"values":{"rank":"$cone.rank"}}]],
+                              [["@call","buff","$view","$owner","$key","未眠","$owner","$damage"]],
                               []
                             ]
                           ],

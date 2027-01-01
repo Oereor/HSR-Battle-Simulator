@@ -1,4 +1,3 @@
-import { UnsupportedEquipmentError } from './equipment-error.js';
 import { awaitingPhase, depletedPhase } from './phase.js';
 import { contestsEncounter, isActive, isLiving, matchesAliveMask } from './lifecycle.js';
 import { skillEligible, skillTargets, validateSkills } from './eligibility.js';
@@ -242,7 +241,6 @@ export class BattleRuntime {
   private searchBoundary = true;
   private status: BattleStatus = 'running';
   private diagnostic: string | undefined;
-  private supportDiagnostic?: UnsupportedEquipmentError['diagnostic'];
   private nodeEnd?: 'execution-budget' | 'action-budget' | 'game-time-limit';
 
   private readonly definition: BattleDefinition;
@@ -339,8 +337,7 @@ export class BattleRuntime {
     if (this.status === 'scenarioCompleted') return { ...progress, status: 'stopped', reason: 'research' };
     if (this.nodeEnd === 'execution-budget' || this.nodeEnd === 'action-budget')
       return { ...progress, status: 'stopped', reason: this.nodeEnd };
-    if (this.status === 'blocked') return { ...progress, status: 'unsupported', reason: this.diagnostic ?? '战斗未能结算',
-      ...(this.supportDiagnostic ? { diagnostic: { ...this.supportDiagnostic } } : {}) };
+    if (this.status === 'blocked') return { ...progress, status: 'unsupported', reason: this.diagnostic ?? '战斗未能结算' };
     if (interruption && (this.status === 'running' || this.status === 'waiting'))
       return { ...progress, status: 'stopped', reason: interruption };
     const objective = this.definition.nodeObjective ?? this.definition.reportedNodeObjective;
@@ -382,7 +379,6 @@ export class BattleRuntime {
       }),
       ...(this.pending ? { window: this.pending.window } : {}),
       ...(this.diagnostic ? { diagnostic: this.diagnostic } : {}),
-      ...(this.supportDiagnostic ? { supportDiagnostic: { ...this.supportDiagnostic } } : {}),
     };
   }
 
@@ -737,7 +733,6 @@ export class BattleRuntime {
 
   private stop(error: unknown): void {
     this.status = 'blocked';
-    if (error instanceof UnsupportedEquipmentError) this.supportDiagnostic = error.diagnostic;
     this.diagnostic = error instanceof Error ? error.message : String(error);
     this.record('blocked', this.diagnostic, this.dispatch?.fact.id ?? this.frames.at(-1)?.id ?? 'battle');
   }

@@ -61,7 +61,7 @@ export interface DslModifier {
   name: string; match: 'holder' | 'source' | 'independent'; reapply: 'replace' | 'refresh' | 'stack';
   pending?: boolean; maxStacks?: number; refresh?: boolean; values?: DslBindings;
   lifetime?: { turns: number; clock: 'source' | 'holder'; boundary: 'start' | 'end'; first: 'current' | 'next' };
-  stats?: readonly { stat: StatKey; amount: Expr }[];
+  stats?: readonly { stat: StatKey; amount: Expr; aggregation?: import('../../stat/aggregation.js').Aggregation }[];
   triggers?: readonly Trigger[]; onRemove?: readonly Immediate[]; onExpire?: readonly Immediate[];
 }
 export interface DslSkill {

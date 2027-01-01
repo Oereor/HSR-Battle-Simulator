@@ -313,7 +313,7 @@ it('settles Rainbow once for Evey and ignores unrelated attacks', () => {
   expect(hits[4]!.detail).toMatchObject({ actor: evey, target: 'enemy' });
 });
 
-it.each([1, 2])('keeps Rainbow ledgers independent and checks replacement at rank %i', rank => {
+it.each([1, 5])('keeps Rainbow ledgers and refreshed vulnerabilities independent at rank %i', rank => {
   const lightCone = (data.players.find(p => p.id === 'hyacine') as PlayerData).lightCone!;
   const use = (actor: string): Step => ({ kind: 'skillUse', use: {
     actor, skill: 'renamed', category: 'extra', gameplayType: 'servant', execute: () => [],
@@ -325,22 +325,20 @@ it.each([1, 2])('keeps Rainbow ledgers independent and checks replacement at ran
   ]);
   const owner = fixture.entities[0]!;
   const equipment = (id: string, level: number) => composeEquipment({ ...build, id,
-    lightCone: { ...lightCone, rank: level } }).filter(b => b.id === 'cone/23042');
+    lightCone: { ...lightCone, rank: level, params: level === 1 ? lightCone.params : [0.3, 0.02, 0, 0.36, 2, 5] } })
+    .filter(b => b.id === 'cone/23042');
   const battle = new BattleRuntime({ ...fixture, entities: [...fixture.entities,
     { ...owner, id: 'other', slot: 2, profile: 'other', natural: false },
     { ...owner, id: 'spirit', slot: 3, profile: 'spirit', summoner: 'other', natural: false }],
     profiles: [...fixture.profiles.map(p => p.id === build.id ? { ...p, behaviors: equipment(build.id, 1) } : p),
       { id: 'other', skills: [], behaviors: equipment('other', rank) }, { id: 'spirit', skills: [] }] });
   const state = battle.advance();
-  if (rank !== 1) {
-    expect(state.diagnostic).toContain('尚未支持不同规格的叠加组替换');
-    return;
-  }
   expect(state.diagnostic).toBeUndefined();
   const snapshot = battle.checkpoint('checkpoint:system:opening')!.snapshot;
-  expect(snapshot.modifiers.filter(m => m.key === 'cone-vulnerability')).toEqual([expect.objectContaining({
-    holder: 'enemy', source: 'other', damageTaken: { vulnerabilities: 0.18 },
-  })]);
+  expect(snapshot.modifiers.filter(m => m.key === 'cone-vulnerability')).toMatchObject([
+    { holder: 'enemy', source: build.id, damageTaken: { vulnerabilities: 0.18 } },
+    { holder: 'enemy', source: 'other', damageTaken: { vulnerabilities: rank === 1 ? 0.18 : 0.36 } },
+  ]);
   for (const [id, amount] of [[build.id, 100], ['other', 200]] as const) {
     expect(snapshot.entities.find(e => e.definition.id === id)!.counters['cone-hp']).toBe(amount);
   }
@@ -367,7 +365,7 @@ it('observes each actual Eater clamp without borrowing an attack identity', () =
 });
 
 it.each([[1, true], [2, false], [2, true]] as const)(
-  'checks 23049 mixed rank %i only while two active copies affect the hit (second active %s)', (rank, activate) => {
+  'uses only active 23049 contributions at rank %i (second active %s)', (rank, activate) => {
     const use = (actor: string): Step => ({ kind: 'skillUse', use: {
       actor, skill: 'probe', category: 'extra', gameplayType: 'servant', execute: () => [],
     } });
@@ -386,6 +384,7 @@ it.each([[1, true], [2, false], [2, true]] as const)(
       profiles: [...fixture.profiles.map(p => p.id === build.id ? { ...p, behaviors: behavior(build.id, 1) } : p),
         { id: 'other', skills: [], behaviors: behavior('other', rank) }, { id: 'spirit', skills: [] }] });
     const state = battle.advance();
-    if (activate && rank !== 1) expect(state.diagnostic).toContain('MEquip_23049_Sub3');
-    else expect(state.diagnostic).toBeUndefined();
+    expect(state.diagnostic).toBeUndefined();
+    const hit = battle.history().find(e => e.kind === 'damage' && e.label === 'nightfall')!.detail as DamageTrace;
+    expect(hit.result.defense.ignore).toBeCloseTo(activate && rank === 2 ? 0.225 : 0.2);
   });

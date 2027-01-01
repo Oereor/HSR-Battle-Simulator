@@ -71,4 +71,6 @@ export type { StageTiming } from './battle/timeline.js';
 export type { NodeInterruption, NodeObjective, NodeResult, NodeTimeLimit } from './battle/node-objective.js';
 export { bindEnemyWave, enemyRegistry, type EnemyOccurrence, type EnemyRelations } from './battle/enemy-registry.js';
 export { compileRules, ruleSemantics, type RuleProfile, type RuleTemplate, type RuleClause, type RuleValue } from './battle/dsl/rules.js';
+export type { Aggregation } from './stat/aggregation.js';
+export { effectiveShield } from './battle/shield.js';
 export { createRuleCharacter } from './battle/dsl/character.js';

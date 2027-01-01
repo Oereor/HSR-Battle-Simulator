@@ -51,7 +51,9 @@ Profile 描述可复用的单位行为和装备效果。实际角色养成来自
 
 光锥和遗器套装通过装备注册与实例化层启用。以光锥 ID 或套装 ID、件数为键，将资格、叠影等级或套装门槛解析到效果工厂。区分属性解析已计入的静态贡献，以及监听器或技能行为产生的动态效果。重复应用会使同一贡献计算两次。[装备组合](../src/battle/profiles/equipment.ts) · [属性解析](../src/battle/profiles/resolve-properties.ts) · [装备支持清单](roadmap/general-solver-transition/audits/equipment-support.tsv)
 
-测试错命途、换装、套装件数不足和不同叠影。按来源及实例登记贡献，避免效果被错误合并。针对仍待实测的异叠影交互，沿用预检和运行时互斥诊断，保留区分同名效果挑选方式的最小实机方案。[互斥规格](design/modifier-system.md) · [Q2 验证](roadmap/general-solver-transition/maintainer-questions.md)
+测试错命途、换装、套装件数不足和不同叠影。按来源及实例登记贡献，避免效果被错误合并。对同类不可叠加数值，在单条属性贡献或伤害字段上声明 aggregation 的 group 与 max。来源独立计时，强者失效后允许弱者接管。同组可叠加时用 sum，未分组项保留原公式。只有真正的状态互斥才使用 stacking.policy 的 replace。禁止按叠影、站位或先后顺序选择贡献。[DSL 示例](investigations/battle-dsl/phase-7.3/SPEC.md#数值聚合与护盾) · [机制审计](investigations/battle-dsl/phase-7.3.1/AUDIT.md)
+
+同机制护盾应复用稳定实例 ID，并按需要声明 shieldStackCap。查询实际保护量使用 effectiveShield(modifiers, holder)。判断获得护盾时使用 isShieldGrant，过滤扣盾与计时更新。为多来源组合加入反向施加、独立到期、同值、重复命中和实际伤害断言。[护盾规格](investigations/battle-dsl/phase-7.3.1/SHIELDS.md)
 
 ## Enemy Profile
 

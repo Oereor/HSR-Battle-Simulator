@@ -1,3 +1,5 @@
+import { validateAggregation } from '../../stat/aggregation.js';
+import { damageFields } from '../damage-aggregation.js';
 import type { Step } from '../types.js';
 import { events } from './schema.js';
 
@@ -18,6 +20,23 @@ const nested = new Set(['ability','extra','buff','debuff']);
 const facts = new Set<string>(events);
 
 export function checkRuleRecord(record: Record<string, unknown>, path: string) {
+  if (Object.hasOwn(record, 'aggregation')) {
+    const rules = record.aggregation;
+    const at = path + '.aggregation';
+    if ('stat' in record || 'reads' in record || 'operation' in record || 'layer' in record) {
+      validateAggregation(rules, at);
+    } else {
+      if (!rules || typeof rules !== 'object' || Array.isArray(rules) || !Object.keys(rules).length) {
+        throw new Error(at + ' 需要伤害乘区映射');
+      }
+      for (const [channel, rule] of Object.entries(rules)) {
+        if (!damageFields.some(field => field === channel) || !Object.hasOwn(record, channel)) {
+          throw new Error(at + ' 未声明的伤害贡献 ' + channel);
+        }
+        validateAggregation(rule, at + '.' + channel);
+      }
+    }
+  }
   const { kind } = record;
   if (!Object.hasOwn(record, 'kind')) return;
   if (typeof kind !== 'string') throw new Error(path + ' 需要 kind 字符串');

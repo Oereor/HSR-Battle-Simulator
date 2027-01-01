@@ -1,3 +1,4 @@
+import type { Aggregation } from '../stat/aggregation.js';
 import type { EnergyGainTrace, EnergyRecoverySettlement } from './energy.js';
 import type { BreakDamageResult } from '../damage/break.js';
 import type { BreakOrigin } from './break.js';
@@ -112,8 +113,8 @@ export interface Modifier {
   readonly dot?: boolean;
   /** Targets may convert eligible potential even before the first break. */
   readonly allowPreBreak?: boolean;
-  /** Distinct instances in this holder-local group replace each other. Mixed variants require evidence. */
-  readonly stacking?: { readonly policy: 'replace'; readonly group: string; readonly variant?: string };
+  /** Distinct instances in this holder-local group replace each other. */
+  readonly stacking?: { readonly policy: 'replace'; readonly group: string };
   readonly id: string;
   readonly key: string;
   readonly name: string;
@@ -159,6 +160,7 @@ export interface Modifier {
   readonly unselectable?: boolean;
   readonly damageTaken?: TargetDamageAdjustment;
   readonly damageDealt?: {
+    readonly aggregation?: DamageAggregation<'penetration' | 'original'>;
     readonly categories?: readonly SkillCategory[];
     readonly penetration?: number;
     readonly original?: number;
@@ -376,6 +378,7 @@ export type Effect =
   | { readonly kind: 'unsupported'; readonly reason: string };
 
 export interface Hit {
+  readonly aggregation?: DamageAggregation<'original' | 'boosts' | 'vulnerabilities' | 'defenseIgnore' | 'penetration' | 'critDamage'>;
   /** Overrides display semantics for mixed attacks, without changing hit targets. */
   readonly presentation?: AttackPresentation;
   readonly elation?: { readonly skillMultiplier: number; readonly effectivePunchline: number; readonly statSource?: string };
@@ -558,7 +561,13 @@ export interface AttackClassificationContext {
   readonly use?: Pick<SkillUse, 'actor' | 'category' | 'target' | 'gameplayType'>;
 }
 
+export type DamageField = 'original' | 'boosts' | 'critRate' | 'critDamage' | 'effectivePunchlineDelta' |
+  'vulnerabilities' | 'reductions' | 'defenseIgnore' | 'defenseReduction' | 'resistanceBoost' |
+  'resistanceReduction' | 'penetration' | 'breakBoost' | 'superBreakBoost';
+export type DamageAggregation<K extends DamageField = DamageField> = Readonly<Partial<Record<K, Aggregation>>>;
+
 export interface DamageAdjustment {
+  readonly aggregation?: DamageAggregation;
   readonly original?: readonly number[];
   readonly resistanceReduction?: number;
   readonly boosts?: number;
@@ -578,6 +587,7 @@ export interface DamageAdjustment {
 }
 
 export interface TargetDamageAdjustment {
+  readonly aggregation?: DamageAggregation<'resistanceReduction' | 'resistanceBoost' | 'vulnerabilities' | 'reductions'>;
   readonly element?: Element;
   readonly attackerTeam?: Team;
   readonly damageCategory?: SkillCategory;
@@ -597,7 +607,7 @@ export interface BreakDamageHookContext {
 }
 
 export type BreakDamageHook = (context: BreakDamageHookContext, view: BattleView, owner: string) =>
-  Pick<DamageAdjustment, 'original' | 'vulnerabilities' | 'reductions' | 'defenseIgnore' | 'penetration' | 'resistanceReduction'> &
+  Pick<DamageAdjustment, 'aggregation' | 'original' | 'vulnerabilities' | 'reductions' | 'defenseIgnore' | 'penetration' | 'resistanceReduction'> &
   { readonly breakBoost?: number; readonly superBreakBoost?: number; readonly defenseReduction?: number };
 
 export type DamageHook = (context: DamageHookContext, view: BattleView, owner: string) => DamageAdjustment;
@@ -806,6 +816,8 @@ interface DamageIdentity {
   readonly reads: readonly StatBreakdown[];
   /** Damage credited after an optional life-bar cap. Formula output remains in result. */
   readonly creditedDamage?: number;
+  /** Damage stopped by HP shields at settlement, after any separate damage buffer. */
+  readonly shieldAbsorbed?: number;
   readonly hpBefore: number;
   readonly hpAfter: number;
   readonly toughnessBefore: number;
@@ -862,7 +874,6 @@ export interface BattleSnapshot extends Omit<BattleView, 'stat' | 'explain' | 'm
     readonly context: ExecutionContext }[];
   readonly modifiers: readonly Omit<Modifier, 'resolved' | 'live' | 'listeners' | 'onRemove' | 'beforeLethalHit' | 'damageSettled'>[];
   readonly diagnostic?: string;
-  readonly supportDiagnostic?: import('./build-contract.js').SupportDiagnostic;
 }
 
 export type ActionKind = 'natural' | 'system' | InsertKind;

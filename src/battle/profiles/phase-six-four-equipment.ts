@@ -1,3 +1,4 @@
+import { aggregateContributions } from '../../stat/aggregation.js';
 import { energyGain, resolveEnergyOwner } from '../energy.js';
 import { isActive } from '../lifecycle.js';
 import type { LightConeData } from '../scene-types.js';
@@ -12,9 +13,14 @@ function mirror(owner: string, cone: LightConeData): EquipmentBehavior {
   const turns = need(cone.params[2], id);
   const breakThreshold = need(cone.params[3], id);
   const energy = need(cone.params[4], id);
+  const group = id + '/wave-energy';
   function recover(view: BattleView): Effect[] {
-    const wearer = entity(view, owner);
-    if (!wearer || !isActive(wearer)) return [];
+    const candidates = living(view, 'ally').flatMap(({ definition: { id: source } }) => {
+      const amount = findModifier(view, source, group, source)?.values?.energy;
+      return amount === undefined ? [] : [{ id: source, amount, aggregation: { group, policy: 'max' as const } }];
+    });
+    const selected = aggregateContributions(candidates);
+    if (!selected[candidates.findIndex(candidate => candidate.id === owner)]) return [];
     return living(view, 'ally').flatMap(({ definition: unit }) => {
       const gauge = resolveEnergyOwner(view, unit.id);
       if (gauge !== unit.id && (gauge !== undefined || unit.summoner)) return [];
@@ -22,7 +28,13 @@ function mirror(owner: string, cone: LightConeData): EquipmentBehavior {
         recovery: { effectSource: id } });
     });
   }
-  return { id, opening: [{ kind: 'compute', run: recover }], listeners: () => [{ kind: 'waveStarted', run: (_, view) => recover(view) }],
+  return { id, opening: [{ kind: 'compute', run: recover }], listeners: () => [
+    // Register every wearer before the opening steps can award the first wave's fixed energy.
+    { kind: 'battleStarted', run: (_, view) => [buff(view, owner, group, name, owner, [], {
+      visible: false, dispellable: false, values: { energy },
+    })] },
+    { kind: 'waveStarted', run: (_, view) => recover(view) },
+  ],
     skillUse: [{ id, after(view, use) {
       if (use.actor !== owner || (use.gameplayType ?? use.category) !== 'ultimate') return [];
       return [

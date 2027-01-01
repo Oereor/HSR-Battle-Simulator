@@ -57,17 +57,26 @@ function stream(owner: string, cone: LightConeData): EquipmentBehavior {
   const read = params(cone.params, id);
   const turn = id + '/turn';
   const group = id + '/team';
+  const limit = id + '/limit';
   const cover = (view: BattleView, target: string) => buff(view, owner, group, '推流', target,
-    [{ stat: 'elation_dmg', amount: read(3) }], { parent: modifierId(view, owner, id, owner),
-      stacking: { policy: 'replace', group, variant: String(cone.rank) } });
+    [{ stat: 'elation_dmg', amount: read(3), aggregation: { group, policy: 'max' } }],
+    { parent: modifierId(view, owner, id, owner) });
   return { id, opening: [{ kind: 'compute', run(view) {
-    if (view.modifiers.some(m => m.key === id + '/limit')) return [];
+    // All ranks grant the same team limit. Release the recorded delta only once,
+    // even when the last two holders are removed by the same settlement.
+    const marker = buff(view, owner, limit, '花花世界迷人眼', owner, [], {
+      onRemove: (_, next) => {
+        const delta = next.fieldResources?.[limit] ?? 0;
+        if (!delta || next.modifiers.some(m => m.key === limit)) return [];
+        return [{ kind: 'fieldResource', key: limit, amount: -delta },
+          { kind: 'pointLimit', amount: next.pointLimit - delta }];
+      },
+    });
+    if (view.modifiers.some(m => m.key === limit)) return [marker];
     const count = living(view, 'ally').filter(e => !e.definition.summoner && e.definition.path === 'Elation').length;
     const delta = Math.min(read(2), count * read(1));
     return [{ kind: 'pointLimit', amount: view.pointLimit + delta },
-      buff(view, owner, id + '/limit', '花花世界迷人眼', owner, [], {
-        onRemove: (_, next) => [{ kind: 'pointLimit', amount: next.pointLimit - delta }],
-      })];
+      { kind: 'fieldResource', key: limit, amount: delta }, marker];
   } }], listeners: () => [
     { kind: 'turnStarted', run: () => [{ kind: 'clearCounter', entity: owner, key: turn }] },
     { kind: 'entitySpawned', run: ({ target }, view) => target && !entity(view, target)?.definition.battleEvent && entity(view, target)?.definition.team === 'ally' &&

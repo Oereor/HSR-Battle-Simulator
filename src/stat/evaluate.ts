@@ -1,3 +1,4 @@
+import { aggregateContributions, validateAggregation } from './aggregation.js';
 import type {
   ContributionIdentity, EntityId, EntityStatSeed, LiveContribution, ResolvedContribution,
   StatBreakdown, StatContributionDetail, StatFrame, StatKey, StatLayer, StatRead,
@@ -118,6 +119,7 @@ function copyIdentity(entry: ContributionIdentity): ContributionIdentity {
   const { effectId, instanceId, entity } = entry.source;
   return {
     id: entry.id,
+    ...(entry.aggregation === undefined ? {} : { aggregation: Object.freeze({ ...entry.aggregation }) }),
     source: Object.freeze({ effectId, instanceId, ...(entity === undefined ? {} : { entity }) }),
     target: Object.freeze({ entity: entry.target.entity, stat: entry.target.stat }),
   };
@@ -151,6 +153,7 @@ function validateIdentity(entry: ContributionIdentity, path: string, ids: Set<st
   if (ids.has(entry.id)) throw new StatError(`${path}.id`, `duplicate contribution ${entry.id}`);
   ids.add(entry.id);
   validateTarget(entry.target, `${path}.target`);
+  if (entry.aggregation !== undefined) validateAggregation(entry.aggregation, `${path}.aggregation`);
   requireObject(entry.source, `${path}.source`);
   requireId(entry.source.effectId, `${path}.source.effectId`);
   requireId(entry.source.instanceId, `${path}.source.instanceId`);
@@ -168,16 +171,55 @@ function applyDetail(cell: StatCell, detail: StatContributionDetail, path: strin
   cell.contributions.push(detail);
 }
 
-function applyResolved(stats: BattleStats, entry: ResolvedContribution): void {
+interface PendingContribution {
+  readonly cell: StatCell;
+  readonly detail: StatContributionDetail;
+  readonly path: string;
+}
+
+function applyStage(pending: readonly PendingContribution[]): void {
+  if (!pending.some(({ detail }) => detail.aggregation !== undefined)) {
+    for (const { cell, detail, path } of pending) applyDetail(cell, detail, path);
+    return;
+  }
+  // Each cell represents one (entity, stat). Resolved and both live stages call this separately.
+  const buckets = new Map<StatCell, Record<StatLayer, StatContributionDetail[]>>();
+  for (const { cell, detail } of pending) {
+    if (!detail.aggregation) continue;
+    let layers = buckets.get(cell);
+    if (!layers) {
+      layers = { convertible: [], converted: [] };
+      buckets.set(cell, layers);
+    }
+    layers[detail.layer].push(detail);
+  }
+  const suppressed = new Set<StatContributionDetail>();
+  for (const layers of buckets.values()) {
+    for (const group of [layers.convertible, layers.converted]) {
+      if (group.length < 2) continue;
+      const selected = aggregateContributions(group);
+      group.forEach((detail, index) => { if (!selected[index]) suppressed.add(detail); });
+    }
+  }
+  // Preserve the existing stable summation and explanation order across groups.
+  for (const { cell, detail, path } of pending) {
+    applyDetail(cell, detail.aggregation ? Object.freeze({
+      ...detail, rawAmount: detail.amount, ...(suppressed.has(detail) ? { suppressed: true, amount: 0 } : {}),
+    }) : detail, path);
+  }
+}
+
+function resolveContribution(stats: BattleStats, entry: ResolvedContribution): PendingContribution {
   const path = contributionPath(entry);
   const cell = getCell(stats, entry.target, path);
   const value = finite(entry.value, `${path}.value`);
   const amount = entry.operation === 'add' ? value : finite(value * requireWhite(cell, path), `${path}.amount`);
   const snapshot = entry.snapshot === undefined ? {} : { snapshot: copySnapshot(entry.snapshot, `${path}.snapshot`) };
-  applyDetail(cell, Object.freeze({
+  const detail: StatContributionDetail = Object.freeze({
     ...copyIdentity(entry), ...snapshot, kind: 'resolved',
     layer: entry.layer, operation: entry.operation, value, amount,
-  }), path);
+  });
+  return { cell, detail, path };
 }
 
 function applyLiveStage(stats: BattleStats, entries: readonly LiveContribution[]): void {
@@ -218,7 +260,7 @@ function applyLiveStage(stats: BattleStats, entries: readonly LiveContribution[]
   });
 
   // Every formula in the stage reads the same pre-stage values.
-  for (const { cell, detail, path } of pending) applyDetail(cell, detail, path);
+  applyStage(pending);
 }
 
 export function evaluateStats(
@@ -245,7 +287,7 @@ export function evaluateStats(
     if (typeof entry.evaluate !== 'function') throw new StatError(`${path}.evaluate`, 'expected a function');
   }
 
-  for (const entry of resolved.toSorted(inIdOrder)) applyResolved(stats, entry);
+  applyStage(resolved.toSorted(inIdOrder).map(entry => resolveContribution(stats, entry)));
   const orderedLive = live.toSorted(inIdOrder);
   applyLiveStage(stats, orderedLive.filter(entry => entry.stage === 'conversion'));
   applyLiveStage(stats, orderedLive.filter(entry => entry.stage === 'afterConversion'));

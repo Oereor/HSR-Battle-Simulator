@@ -11,10 +11,10 @@ const ally = 'teammate';
 const target = 'foe';
 const cone = (id: keyof typeof breakCones, holder = owner) =>
   breakCones[id](holder, scene.players.find(p => p.lightCone.id === id)!.lightCone);
-const set = (key: keyof typeof breakSets) => {
+const set = (key: keyof typeof breakSets, holder = owner) => {
   const [id, required] = key.split('/').map(Number);
   const data = scene.players.flatMap(p => p.relicSets).find(s => s.id === id)!;
-  return breakSets[key](owner, data.bonuses.find(b => b.required === required)!.params);
+  return breakSets[key](holder, data.bonuses.find(b => b.required === required)!.params);
 };
 
 const white = (value: number) => ({ mode: 'split' as const, convertible: value, converted: 0, white: value });
@@ -119,16 +119,65 @@ describe('击破队的可移植装备', () => {
     expect(runtime.snapshot().modifiers.filter(m => m.name === '攻陷')).toHaveLength(1);
   });
 
-  it('钟表匠只在友方目标终结技前生效，双份替换', () => {
+  it('攻陷按施加者检查资格，队友可独立施加，同一持有者的后续段不再重复', () => {
+    const runtime = battle([cone(21015)], [strike(owner, [0, 0]), strike(ally, [0, 0]), strike(owner, [0])],
+      { other: [cone(21015, ally)] });
+    expect(runtime.snapshot().status).toBe('waiting');
+    expect(runtime.snapshot().modifiers.filter(m => m.key === 'MEquip_21015_Sub').map(m => m.source)).toEqual([owner, ally]);
+    expect(damage(runtime).map(d => d.result.defense.reduction)).toEqual([0, 0.16, 0.16, 0.32, 0.32]);
+  });
+
+  it('非装备者虽命中已有溃败的目标，不能借用易伤或重新施加溃败', () => {
+    const gear = cone(23025);
+    const runtime = battle([gear], [
+      { kind: 'compute', run: view => gear.beforeBreakDamage!(
+        { actor: owner, target, kind: 'direct', element: 'fire' }, view, owner) },
+      strike(ally),
+    ]);
+    expect(damage(runtime)[1]!.result.vulnerability.sum).toBe(0);
+    expect(runtime.snapshot().modifiers.filter(m => m.key === 'MEquip_23025_Sub').map(m => m.source)).toEqual([owner]);
+    expect(runtime.history().filter(e => e.label === 'modifierChanged')).toHaveLength(0);
+  });
+
+  it('钟表匠只在友方目标终结技前生效，同源刷新、异源分别计时', () => {
     expect(battle([set('118/4')], [ultimate(target)]).snapshot().modifiers).toHaveLength(0);
-    const runtime = battle([set('118/4')], [ultimate(owner), ultimate(ally), strike(ally)]);
+    const runtime = battle([set('118/4')], [ultimate(owner), ultimate(ally), ultimate(owner, ally), strike(ally)],
+      { other: [set('118/4', ally)] });
     expect(damage(runtime)[1]).toMatchObject({ origin: { breakEffect: 0.3 } });
-    expect(runtime.snapshot().modifiers.filter(m => m.key === 'set/118/4')).toHaveLength(2);
+    expect(runtime.snapshot().modifiers.filter(m => m.key === 'set/118/4')).toHaveLength(4);
   });
 
   it('追逐风的时候提供不可叠加团队击破增伤', () => {
     const runtime = battle([cone(21056)], [strike(ally)], { other: [cone(21056, ally)] });
     expect(damage(runtime)[1]).toMatchObject({ result: { breakEffect: 0, breakBoost: { sum: 0.18 } } });
+  });
+
+  it.each([true, false])('追逐风双来源按最高值生效，移除强来源 %s 后按剩余值结算', strong => {
+    const gear = (source: string, rank: number, amount: number) =>
+      breakCones[21056](source, { id: 21056, rank, level: 80, params: [amount] });
+    const runtime = battle([gear(owner, 5, 0.24)], [
+      { kind: 'compute', run(view) {
+        expect(view.stat(ally, 'break_boost')).toBeCloseTo(0.24);
+        const root = view.modifiers.find(m => m.key === 'cone/21056' && m.source === (strong ? owner : ally))!;
+        return [{ kind: 'removeModifier', id: root.id, reason: 'test' }];
+      } },
+      strike(ally),
+    ], { other: [gear(ally, 1, 0.16)] });
+    expect(damage(runtime)[1]).toMatchObject({ result: { breakBoost: { sum: strong ? 0.16 : 0.24 } } });
+  });
+
+  it.each([true, false])('双溃败减速只取一份，实际击破易伤限定各自施加者，强者攻击 %s', strong => {
+    const first = cone(23025);
+    const second = breakCones[23025](ally, { id: 23025, level: 80, rank: 5, params: [1, 0.4, 0.2, 2] });
+    const other = strong ? owner : ally;
+    const runtime = battle([first], [
+      { kind: 'compute', run: view => (strong ? first : second).beforeBreakDamage!(
+        { actor: other, target, kind: 'direct', element: 'fire' }, view, other) },
+      strike(strong ? ally : owner),
+    ], { other: [second] });
+    expect(runtime.snapshot().modifiers.filter(m => m.key === 'MEquip_23025_Sub')).toHaveLength(2);
+    expect(runtime.inspectEntity(target).attributes.find(a => a.effective.ref.stat === 'spd')?.effective.value).toBe(80);
+    expect(damage(runtime)[1]!.result.vulnerability.sum).toBeCloseTo(strong ? 0.4 : 0.24);
   });
 
   it('孤独的疗愈区分普通持续伤害与击破，死亡时追溯持续伤害来源', () => {

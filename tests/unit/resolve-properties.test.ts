@@ -3,7 +3,7 @@ import vectors from './property-reference.json' with { type: 'json' };
 import { createStatSeedFromPropertyContributions } from '../../src/stat/database-seed.js';
 import { supportStatus, type NormalizedCharacterBuild } from '../../src/battle/build-contract.js';
 import { composeEquipment } from '../../src/battle/profiles/equipment.js';
-import { preflightEquipment, relicSetId, resolveProperties } from '../../src/battle/profiles/resolve-properties.js';
+import { relicSetId, resolveProperties } from '../../src/battle/profiles/resolve-properties.js';
 import type { PlayerData } from '../../src/battle/scene-types.js';
 
 const naked: NormalizedCharacterBuild = { key: 'probe', avatarId: 1015, level: 72, promotion: 6,
@@ -82,10 +82,8 @@ it('reports only active missing effects and catches invalid rolls and slots', ()
   expect(supportStatus(resolveProperties(input, 'Memory').diagnostics)).toBe('full');
 });
 
-it('preflights guaranteed shared replacement without blocking other mixed ranks', () => {
-  const pair = (id: number, path: string) => [1, 2].map(rank =>
-    member({ ...naked, key: 'wearer-' + rank, lightCone: { ...cone, id, rank } }, path));
-  expect(preflightEquipment(pair(21056, 'Shaman')).map(d => d.key)).toEqual(['wearer-1', 'wearer-2']);
-  expect(preflightEquipment(pair(21056, 'Rogue'))).toEqual([]);
-  expect(preflightEquipment(pair(23042, 'Memory'))).toEqual([]);
+it.each([1, 5])('binds 21056 S%i only for eligible wearers', rank => {
+  const input = { ...naked, lightCone: { ...cone, id: 21056, rank } };
+  expect(composeEquipment(member(input, 'Shaman').player).map(e => e.id)).toEqual(['cone/21056']);
+  expect(composeEquipment(member(input, 'Rogue').player)).toEqual([]);
 });

@@ -6,7 +6,7 @@
 |---|---|---|
 |23040|Equip32.json /AbilityList/1|Main 分开检查失血者和回合归属，主从共享一次触发。当前模型把死亡和退场都映射为拉条机会，终结技重开。Main02、Sub 在命中前提供无视防御。|
 |23042|Equip33.json /AbilityList/0|Main 在持有者施技前依次处理可选我方，按当前生命扣血保一，累计扣血量。Sub 在忆灵施技前施加易伤，攻击后按命中列表结算附加伤害并清除累计值。|
-|23049|Equip36.json /AbilityList/0|Listen 在忆灵施技前对主人建立未眠，死亡时检查未眠后回能。Sub2 按施加者替换，Sub3 为全局替换。多持有者异叠影的胜出顺序尚不确定，保留显式诊断。|
+|23049|Equip36.json /AbilityList/0|Listen 在忆灵施技前对主人建立未眠，死亡时检查未眠后回能。Sub2 按施加者替换，Sub3 为全局替换。当时保留异叠影诊断。[Phase 7.3.1](../phase-7.3.1/README.md) 已据维护者裁定改为按有效贡献取高。|
 |24005|Equip31.json /AbilityList/0|战技后取 AllLightTeam，按持有者刷新，持续时间跟随各受益者。|
 |124|Equip30.json /AbilityList/1|四件套 Main 在 OnStack 用两档严格小于判断速度，Sub 在召唤时传递开场暴击率快照。|
 |125|Equip33.json /AbilityList/2|四件套 Sub 与 Sub2 共用主人回合的 Flag，治疗主从以外队友时触发。Buff 加速，Buff2 随父效果移除。|

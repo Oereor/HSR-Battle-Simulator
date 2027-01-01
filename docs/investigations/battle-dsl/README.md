@@ -1,6 +1,6 @@
 # Phase 7.0 · Battle DSL
 
-当前实现见 [Phase 7.3 完整实体迁移](phase-7.3/README.md) 与 [DSL v2 规格](phase-7.3/SPEC.md)。
+当前实现见 [Phase 7.3.1 数值聚合与护盾](phase-7.3.1/README.md)、 [Phase 7.3 完整实体迁移](phase-7.3/README.md) 与 [DSL v2 规格](phase-7.3/SPEC.md)。
 
 后续研究见 [Phase 7.1 战斗语义验证](phase-7.1/README.md)，含跨波恢复、状态重施、目标与 Replay 对照。
 

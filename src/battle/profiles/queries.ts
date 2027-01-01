@@ -66,6 +66,7 @@ export function findModifier(view: BattleView, source: string, key: string, hold
 }
 
 export interface Change {
+  readonly aggregation?: import('../../stat/aggregation.js').Aggregation;
   readonly stat: StatKey;
   readonly amount: number;
   readonly operation?: 'add' | 'whiteRatio';
@@ -80,9 +81,10 @@ export function buff(view: BattleView, source: string, key: string, name: string
   const id = modifierId(view, source, key, holder);
   return { kind: 'modifier', modifier: {
     id, key, name, holder, source, ...extra,
-    resolved: changes.map(({ stat, amount, operation, converted }, index) => ({
+    resolved: changes.map(({ stat, amount, operation, converted, aggregation }, index) => ({
       id: `${id}/${index}`, source: { instanceId: id, effectId: key, entity: source },
       target: { entity: holder, stat }, operation: operation ?? 'add', value: amount,
+      ...(aggregation && { aggregation }),
       layer: converted === true ? 'converted' : 'convertible',
     })),
   } };

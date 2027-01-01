@@ -104,7 +104,7 @@ const power = (unit: string, value: number) => check(v => expect(entity(v, unit)
 
 function run(gear: EquipmentBehavior, steps: readonly Step[], supplied: {
   avatarId?: number; skill?: readonly Step[]; allySkill?: readonly Step[];
-  second?: EquipmentBehavior; pointLimit?: number;
+  second?: EquipmentBehavior; pointLimit?: number; nextWave?: boolean; spRate?: number;
 } = {}) {
   const split = (amount: number) => ({ mode: 'split' as const, convertible: amount, converted: 0 });
   const white = (amount: number) => ({ ...split(amount), white: amount });
@@ -117,12 +117,13 @@ function run(gear: EquipmentBehavior, steps: readonly Step[], supplied: {
     stats: {
       hp: white(10000), spd: white(150 - 20 * n), atk: white(100), def: white(1000),
       crit_rate: split(0), crit_dmg: split(0.5), all_dmg: split(0), effect_hit: split(0), effect_res: split(0),
-      break_dmg: split(0), break_boost: split(0), sp_rate: split(0),
+      break_dmg: split(0), break_boost: split(0), sp_rate: split(supplied.spRate ?? 0),
       elation_dmg: split(0), merrymake: split(0),
     },
   }));
   const runtime = new BattleRuntime({
     id: 'cone-ranks', version: '1', entities, pointLimit: supplied.pointLimit ?? 5, points: 5,
+    ...(supplied.nextWave ? { nextWaves: [{ entities: [{ ...entities[3]!, id: 'second-foe' }] }] } : {}),
     profiles: entities.map(({ id }) => ({ id, behaviors: id === holder ? [gear] : id === ally && supplied.second ? [supplied.second] : [],
       skills: [{ id: 'wait', name: 'Wait', category: 'basic',
         plan: () => id === holder ? supplied.skill ?? [] : id === ally ? supplied.allySkill ?? [] : [] }] })),
@@ -144,6 +145,30 @@ const damage = (run: BattleRuntime) => run.history().filter(row => row.kind === 
 const regular = (run: BattleRuntime) => damage(run).filter(row => row.kind === 'regular');
 const events = (run: BattleRuntime, kind: Fact['kind']) => run.history().filter(row => row.kind === 'event' &&
   (row.detail as Fact).kind === kind).map(row => row.detail as Fact);
+
+it.each([[1, 5], [5, 1], [5, 5]])('芳华待灼 S%i/S%i 同命途暴伤按最高值结算', (a, b) => {
+  const bloom = (owner: string, rank: number) => coneFactories[21046]!(owner, {
+    id: 21046, rank, level: 80, params: rank === 1 ? [0.16, 0.16] : [0.32, 0.32],
+  });
+  run(bloom(holder, a), [effect(holder, 'crit_dmg', 0.82), effect(ally, 'crit_dmg', 0.82),
+    effect(spirit, 'crit_dmg', 0.5)], { second: bloom(ally, b) });
+});
+
+it.each([[1, 5], [5, 1], [5, 5]])('镜中故我 S%i/S%i 每波只固定回能一次，强来源退场后重新计算', (a, b) => {
+  const mirror = (owner: string, rank: number) => coneFactories[23019]!(owner, {
+    id: 23019, rank, level: 80, params: rank === 1 ? [0.6, 0.24, 3, 1.5, 10] : [1, 0.4, 3, 1.5, 20],
+  });
+  const removed = a === 5 ? holder : ally;
+  const survivor = removed === holder ? ally : holder;
+  const battle = run(mirror(holder, a), [
+    power(holder, 20), power(ally, 20), lose(removed, 10000), lose(foe, 10000), lose('reserve', 10000),
+  ], { second: mirror(ally, b), nextWave: true, spRate: 0.5 });
+  expect(battle.snapshot().wave).toBe(2);
+  const gains = events(battle, 'energyRecovery').filter(event => event.target === survivor);
+  expect(gains.map(event => event.gain?.requested)).toEqual([20, a === b ? 20 : 10]);
+  expect(gains.every(event => event.gain?.scaling === 'fixed' && event.gain.rate === 0)).toBe(true);
+  expect(gains[1]?.actor).toBe(survivor);
+});
 
 it.each(rounds)('$id S$rank uses its rank-dependent parameters in battle', ({ id, rank, path, params: p }) => {
   const input = build(wearers[path]!, id, rank);

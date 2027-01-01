@@ -56,7 +56,8 @@ function apply(task: Extract<Immediate, { kind: 'apply' }>, holder: string, ctx:
   const active = { ...base, modifier: instance };
   const modifier: Modifier = {
     ...instance,
-    resolved: def.stats?.map(({ stat, amount }, index) => ({
+    resolved: def.stats?.map(({ stat, amount, aggregation }, index) => ({
+      ...(aggregation && { aggregation }),
       id: `${id}/${index}`, source: { instanceId: id, effectId: key, entity: source },
       target: { entity: holder, stat }, operation: 'add', layer: 'convertible',
       value: evaluate(amount, { ...active, path: `${base.path}/stats/${index}` }, view),

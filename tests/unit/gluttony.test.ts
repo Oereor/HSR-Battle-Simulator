@@ -168,7 +168,12 @@ it('部件命中沿用宿主的新条、压制和截断，部件护盾先吸收'
     id: 'shield', key: 'shield', name: '盾', holder: 'part', source: id, hpShield: 20,
   } }]);
   expect(damageCredit(state.current().modifiers.values(), part(), 5000, true).creditedDamage).toBe(270);
+  state.effects('weaker-shield', [{ kind: 'modifier', modifier: {
+    id: 'other', key: 'other', name: '另一护盾', holder: 'part', source: 'part', hpShield: 15,
+  } }]);
+  expect(damageCredit(state.current().modifiers.values(), part(), 5000, true).creditedDamage).toBe(270);
   const facts = strike();
+  expect(facts.find(e => e.hp?.kind === 'damage' && e.target === 'part')?.hp?.absorbed).toBe(20);
   expect(facts.filter(e => e.kind === 'entityDied')).toHaveLength(1);
   expect(facts.find(f => f.hp?.kind === "convertedLoss")?.amount).toBe(-750);
   expect(part().departed).toBe(true);

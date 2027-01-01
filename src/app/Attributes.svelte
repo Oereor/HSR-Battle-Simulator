@@ -60,7 +60,7 @@
               · {source.bucket === 'ratio' ? formatBattlePercent(source.value) : formatStat(key, source.value)}</p>
           {/each}
           {#each stat.contributions as term, i (i)}
-            <p>{term.source.effectId} · {term.source.instanceId} · {term.layer} · {formatStat(key,term.amount)}</p>
+            <p>{term.source.effectId} · {term.source.instanceId} · {term.layer} · {#if term.aggregation}{term.aggregation.group} ({term.aggregation.policy}) · {formatStat(key,term.rawAmount ?? term.amount)} → {/if}{formatStat(key,term.amount)}</p>
           {/each}
           <details><summary>{t('explain')}</summary><pre>{JSON.stringify(stat,null,2)}</pre></details>
         </details>

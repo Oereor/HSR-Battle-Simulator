@@ -1,4 +1,5 @@
 import { isPresent } from './lifecycle.js';
+import { effectiveShield } from './shield.js';
 import type { BattleRuntime } from './runtime.js';
 import { actionDamageEntry } from './presentation.js';
 import type { BattleDamageTrace, BattleSnapshot, ExecutionContext, Fact, InputWindow } from './types.js';
@@ -233,6 +234,7 @@ function snapshotMetrics(snapshot: BattleSnapshot): SimulationPoint['metrics'] {
     ...snapshot.entities.flatMap(({ definition: { id: entity }, hp, maxHp, energy, toughness, weaknessBroken, extraToughness, counters }) => [
       { metric: 'hp', entity, value: hp },
       { metric: 'maxHp', entity, value: maxHp },
+      { metric: 'effectiveShield', entity, value: effectiveShield(snapshot.modifiers, entity) },
       { metric: 'hpRatio', entity, value: hp / maxHp },
       { metric: 'energy', entity, value: energy },
       { metric: 'toughness', entity, value: toughness },
@@ -332,6 +334,7 @@ export function projectSimulationPoints(battle: BattleRuntime): readonly Simulat
       damageActor = damage.actor;
       targetHpDepleted = damage.hpBefore > 0 && damage.hpAfter === 0;
       metrics.push({ metric: 'hitDamage', entity: target, value: (damage.creditedDamage ?? damage.result.damage) },
+        { metric: 'shieldAbsorbed', entity: target, value: damage.shieldAbsorbed ?? 0 },
         { metric: 'hp', entity: target, value: damage.hpAfter }, { metric: 'toughness', entity: target, value: damage.toughnessAfter });
       if (damage.kind === 'super-break') metrics.push(
         { metric: 'conversion', entity: target, value: damage.conversion },

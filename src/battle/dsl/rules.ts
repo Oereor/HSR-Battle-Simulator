@@ -1,4 +1,3 @@
-import { UnsupportedEquipmentError } from '../equipment-error.js';
 import { inputFingerprint } from '../replay-identity.js';
 import type { BattleView, Skill } from '../types.js';
 import { checkRuleRecord } from './rule-record.js';
@@ -32,7 +31,7 @@ export type RuleClause =
   | { when: RuleValue; then: readonly RuleClause[]; else?: readonly RuleClause[] }
   | { each: RuleValue; as: Binding; steps: readonly RuleClause[] }
   | { append: string; items: readonly RuleValue[] }
-  | { reject: 'equipment' | 'invalid'; args: readonly RuleValue[] }
+  | { reject: 'invalid'; args: readonly RuleValue[] }
   | { yield: RuleValue };
 export interface RuleProfile {
   dslVersion: 2;
@@ -173,12 +172,11 @@ function block(input: unknown, names: Set<string>, parent: string, outputs = new
         return undefined;
       };
     }
-    if (step.reject === 'equipment' || step.reject === 'invalid') {
+    if (step.reject === 'invalid') {
       record(item, path, ['reject', 'args']);
       const args = read(list(step.args, path));
       return f => {
         const values = list(args(f), path);
-        if (step.reject === 'equipment') throw new UnsupportedEquipmentError(...values as [string,string,string,string,string]);
         throw new Error(path + ' ' + values[0]);
       };
     }
@@ -321,7 +319,7 @@ function expression(input: unknown, names: Set<string>, path: string): Read {
   }
 }
 
-export const ruleSemantics = 'dsl-runtime-2';
+export const ruleSemantics = 'dsl-runtime-2.1';
 
 export function compileRules(input: unknown, library?: unknown) {
   const module = (v: unknown) => {

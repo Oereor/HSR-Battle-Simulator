@@ -6,19 +6,20 @@ import { elationCones, elationSets } from '../../src/battle/profiles/elation-equ
 import { punchline } from '../../src/battle/profiles/elation.js';
 import { buff, entity } from '../../src/battle/profiles/queries.js';
 
-function run(gear: EquipmentBehavior[], steps: Step[]) {
+function run(gear: EquipmentBehavior[], steps: Step[], other: EquipmentBehavior[] = []) {
+  const split = (convertible: number) => ({ mode: 'split' as const, convertible, converted: 0 });
   const entities = ['holder', 'ally', 'enemy'].map((id, i): EntityDefinition => ({
     id, name: id, profile: id, team: i === 2 ? 'enemy' : 'ally', slot: i + 1, level: 80,
     path: 'Elation', energyMax: 100, initialEnergy: 0,
     stats: { hp: { mode: 'total', effective: 100 }, spd: { mode: 'total', effective: 100 },
-      crit_dmg: { mode: 'total', effective: 0.5 }, elation_dmg: { mode: 'total', effective: 0.4 },
-      crit_rate: { mode: 'total', effective: 0 }, sp_rate: { mode: 'total', effective: 0 } },
+      crit_dmg: split(0.5), elation_dmg: split(0.4), crit_rate: split(0), sp_rate: split(0) },
   }));
   const runtime = new BattleRuntime({ id: 'gear', version: '1', entities, points: 5, pointLimit: 5,
-    profiles: entities.map(({ id }) => ({ id, behaviors: id === 'holder' ? gear : [],
+    profiles: entities.map(({ id }) => ({ id, behaviors: id === 'holder' ? gear : id === 'ally' ? other : [],
       skills: [{ id: 'wait', name: 'Wait', category: 'basic', plan: () => [] }] })),
-    opening: [...gear.flatMap(g => g.opening ?? []), ...steps] }, { mode: 'observed' });
-  runtime.advance();
+    opening: [...gear, ...other].flatMap(g => g.opening ?? []).concat(steps) }, { mode: 'observed' });
+  const state = runtime.advance();
+  expect(state.status, state.diagnostic).toBe('waiting');
 }
 
 const cast = (category: SkillCategory, target = 'holder'): Step => ({ kind: 'skillUse',
@@ -59,6 +60,25 @@ it('推流按支付次数累计，欢愉度高档暴伤替换低档', () => {
     expect(v.stat('holder', 'crit_dmg')).toBeCloseTo(0.82);
     expect(adjust(light, v).defenseIgnore).toBe(0.2);
   })]);
+});
+
+it.each([true, false])('双推流独立触发，战技点上限仅在最后来源移除时扣回一次，同时清理 %s', together => {
+  const high = elationCones[23053]('holder', { id: 23053, level: 80, rank: 5, params: [0.8, 1, 3, 0.36, 4, 0.09, 4] });
+  const low = elationCones[23053]('ally', { id: 23053, level: 80, rank: 1, params: [0.48, 1, 3, 0.2, 4, 0.05, 4] });
+  const remove = (...sources: string[]): Step => ({ kind: 'compute', run: view => [{ kind: 'batch',
+    effects: view.modifiers.filter(m => sources.includes(m.source) && ['cone/23053', 'cone/23053/limit'].includes(m.key))
+      .map(m => ({ kind: 'removeModifier', id: m.id, reason: 'test' })),
+  }] });
+  const verify = (limit: number, bonus: number) => check(view => {
+    expect(view.pointLimit).toBe(limit);
+    expect(view.stat('ally', 'elation_dmg')).toBeCloseTo(0.4 + bonus);
+  });
+  run([high], [
+    verify(7, 0), { kind: 'points', actor: 'holder', amount: -4 }, verify(7, 0.36),
+    { kind: 'points', actor: 'ally', amount: 4 }, { kind: 'points', actor: 'ally', amount: -4 }, verify(7, 0.36),
+    ...(together ? [remove('holder', 'ally')] : [remove('holder'), verify(7, 0.2), remove('ally')]),
+    verify(5, 0),
+  ], [low]);
 });
 
 it('上上签固定回能与神的瞬息欢愉首波提前', () => {

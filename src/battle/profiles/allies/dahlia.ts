@@ -2,6 +2,7 @@ import { energyGain } from '../../energy.js';
 import type { CharacterDefinition } from '../../composition.js';
 import { formationNeighbors } from '../../formation.js';
 import { matchesAliveMask } from '../../lifecycle.js';
+import { isShieldGrant } from '../../shield.js';
 import type { PlayerData } from '../../scene-types.js';
 import type { BattleView, ClosingReduction, Effect, EntityProfile, Fact, Listener, Step } from '../../types.js';
 import { activeTrace, buff, counter, duration, energyMax, entity, findModifier, living, modifierId, need, options, param, rank, skill, trace } from '../queries.js';
@@ -128,7 +129,7 @@ function listeners(data: PlayerData): Listener[] {
   const refresh = (event: Fact, view: BattleView): Effect[] => {
     if (!activeTrace(data, '1321101') || event.actor === owner || event.target !== owner ||
         !event.actor || entity(view, event.actor)?.definition.team !== 'ally' ||
-        (event.kind !== 'healed' && !event.modifier?.hpShield) || counter(view, owner, 'inspired')) return [];
+        (event.kind !== 'healed' && !isShieldGrant(event)) || counter(view, owner, 'inspired')) return [];
     return [{ kind: 'counter', entity: owner, key: 'inspired', amount: 1 },
       ...inspire(view, data, trace(data, '1321101', 3))];
   };

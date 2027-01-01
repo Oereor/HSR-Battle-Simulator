@@ -1,4 +1,5 @@
 import { inputFingerprint } from '../../replay-identity.js';
+import { isShieldGrant } from '../../shield.js';
 import type { PlayerData, SkillData } from '../../scene-types.js';
 import type { BattleView, Effect, EntityProfile, Fact, Hit, Step } from '../../types.js';
 import { certifiedBanger, neutral, pointsFor, punchline } from '../elation.js';
@@ -77,7 +78,7 @@ export function aeonAhaProfile(data: PlayerData & { readonly ascension?: readonl
       ...(['healed', 'modifierAdded', 'modifierChanged'] as const).map(kind => ({
         kind, run: (event: Fact, v: BattleView) => {
           const source = event.actor;
-          if (kind !== 'healed' && (!event.modifier?.hpShield || event.reason)) return [];
+          if (kind !== 'healed' && !isShieldGrant(event)) return [];
           return event.target === actor && source && source !== actor && activeTrace(data, '1511102') &&
             entity(v, source)?.definition.team === 'ally' && counter(v, actor, aid) < trace(data, '1511102', 1)
             ? [gain(trace(data, '1511102', 0), source), { kind: 'counter' as const, entity: actor, key: aid, amount: 1 }] : [];
