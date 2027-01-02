@@ -1,0 +1,98 @@
+{
+  "dslVersion": 2,
+  "id": "seele-equipment",
+  "constants": {},
+  "templates": {
+    "cruising": {
+      "params": ["owner","cone"],
+      "steps": [
+        {"let":"id","value":"cone/24001"},
+        {"let":"threshold","value":["@call","need",["@get","$cone.params",1],"$id"]},
+        {"let":"critRate","value":["@call","need",["@get","$cone.params",2],"$id"]},
+        {"let":"attack","value":["@call","need",["@get","$cone.params",3],"$id"]},
+        {"let":"turns","value":["@call","need",["@get","$cone.params",4],"$id"]},
+        {
+          "yield": {
+            "id": "$id",
+            "hit": [
+              "@rule",
+              {
+                "params": [{"attack":"hit","target":"target"},"view"],
+                "steps": [
+                  {"let":"defender","value":["@call","entity","$view","$target"]},
+                  {
+                    "yield": [
+                      "@if",
+                      [
+                        "@&&",
+                        ["@&&",["@===","$hit.actor","$owner"],"$defender"],
+                        ["@<=","$defender.hp",["@*","$defender.maxHp","$threshold"]]
+                      ],
+                      {"critRate":"$critRate"},
+                      {}
+                    ]
+                  }
+                ]
+              }
+            ],
+            "listeners": [
+              "@rule",
+              {
+                "params": [],
+                "steps": [
+                  {
+                    "yield": [
+                      {
+                        "kind": "entityDied",
+                        "run": [
+                          "@rule",
+                          {
+                            "params": ["event","view"],
+                            "steps": [
+                              {
+                                "when": [
+                                  "@||",
+                                  [
+                                    "@||",
+                                    ["@||",["@!==","$event.actor","$owner"],["@not","$event.target"]],
+                                    ["@===","$event.reason","summonerDied"]
+                                  ],
+                                  [
+                                    "@!==",
+                                    ["@get",["@get",["@call","entity","$view","$event.target"],"definition"],"team"],
+                                    "enemy"
+                                  ]
+                                ],
+                                "then": [{"yield":[]}]
+                              },
+                              {
+                                "yield": [
+                                  [
+                                    "@call",
+                                    "buff",
+                                    "$view",
+                                    "$owner",
+                                    "$id",
+                                    "星海巡航",
+                                    "$owner",
+                                    [{"stat":"atk","operation":"whiteRatio","amount":"$attack"}],
+                                    {"lifetime":["@call","duration","$view","$owner","$turns"]}
+                                  ]
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "entries": {"24001":"cruising"}
+}

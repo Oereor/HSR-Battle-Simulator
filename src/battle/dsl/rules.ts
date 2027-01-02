@@ -1,3 +1,11 @@
+import { isImmediateBreak } from '../../damage/special.js';
+import { aggregateContributions } from '../../stat/aggregation.js';
+import { hasAttackCategory, hasDamageCategory } from '../attack-category.js';
+import { effectProbability } from '../break.js';
+import { quotePayment } from '../payment.js';
+import { depletedPhase } from '../phase.js';
+import { effectiveShield, isShieldGrant } from '../shield.js';
+import { hasWeakness, isBroken } from '../toughness.js';
 import { inputFingerprint } from '../replay-identity.js';
 import type { BattleView, Skill } from '../types.js';
 import { checkRuleRecord } from './rule-record.js';
@@ -5,12 +13,12 @@ import { snapshot } from './validation.js';
 import { DslError } from './diagnostics.js';
 import { limits } from './ast.js';
 import { activeTrace, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier, living,
-  modifierId, need, options, param, rank, skill, trace } from '../profiles/queries.js';
+  modifierId, need, options, param, pointLimitAura, rank, skill, trace } from '../profiles/queries.js';
 import { attack, basic, grantEnergy } from '../profiles/skill-steps.js';
 import { highestScoringEnemy } from '../profiles/target-scoring.js';
 import { formationNeighbors, formationOccupants, formationPosition, isFormationTarget } from '../formation.js';
-import { isLiving } from '../lifecycle.js';
-import { energyGain } from '../energy.js';
+import { isActive, isLiving, matchesAliveMask } from '../lifecycle.js';
+import { energyGain, resolveEnergyOwner, teamEnergyTargets } from '../energy.js';
 
 // A rule builds values, Effects and Steps. Only the runtime can commit them.
 type Dict = Record<string, unknown>;
@@ -44,6 +52,14 @@ export interface RuleProfile {
 const primitives = { activeTrace, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier,
   living, modifierId, need, options, param, rank, skill, trace, attack, basic, grantEnergy, highestScoringEnemy,
   formationNeighbors, formationOccupants, formationPosition, isFormationTarget, isLiving, energyGain, String,
+  pointLimitAura, hasAttackCategory, hasDamageCategory, effectProbability, hasWeakness, isBroken,
+  isImmediateBreak, aggregateContributions, resolveEnergyOwner, isActive, matchesAliveMask, effectiveShield,
+  isShieldGrant, depletedPhase, quotePayment, Number, teamEnergyTargets,
+  fromPairs: (pairs: unknown) => Object.fromEntries(list(pairs, 'fromPairs').map(pair => {
+    const row = list(pair, 'fromPairs');
+    if (row.length !== 2) throw new Error('fromPairs 需要键值对');
+    return [key(row[0]), row[1]];
+  })),
   totalAmount: (rows: { amount: number }[]) => rows.reduce((acc, row) => acc + row.amount, 0) };
 const callable = new WeakSet<object>(Object.values(primitives));
 const basics = new WeakSet<object>();
@@ -129,7 +145,9 @@ function block(input: unknown, names: Set<string>, parent: string, outputs = new
     }
     if ('let' in step) {
       record(item, path, ['let', 'value']);
-      const value = read(step.value);
+      // A delayed local rule may refer to itself. Ordinary let values see only earlier bindings.
+      const recursive = typeof step.let === 'string' && Array.isArray(step.value) && step.value[0] === '@rule';
+      const value = recursive ? expression(step.value, new Set([...names, key(step.let)]), path) : read(step.value);
       const bind = declare(step.let, names, path);
       if (typeof step.let === 'string') outputs.add(step.let);
       return f => { bind(f, value(f)); return undefined; };
@@ -258,6 +276,17 @@ function expression(input: unknown, names: Set<string>, path: string): Read {
     case '@merge': return f => Object.assign({}, ...all(f));
     case '@negate': arity(1); return f => -Number(a(f));
     case '@not': arity(1); return f => !a(f);
+    case '@slice':
+      if (args.length !== 2) arity(3);
+      return f => list(a(f), path).slice(Number(b(f)), args.length === 3 ? Number(at(2, f)) : undefined);
+    case '@reduce':
+      arity(3);
+      return f => list(a(f), path).reduce(invoke(b(f), path), at(2, f));
+    case '@flat': arity(1); return f => list(a(f), path).flat();
+    case '@toReversed': arity(1); return f => list(a(f), path).toReversed();
+    case '@abs': arity(1); return f => Math.abs(Number(a(f)));
+    case '@ceil': arity(1); return f => Math.ceil(Number(a(f)));
+    case '@currentDamage': arity(1); return f => (a(f) as { currentDamage(): number } | undefined)?.currentDamage();
     case '@floor': arity(1); return f => Math.floor(Number(a(f)));
     case '@isFinite': arity(1); return f => Number.isFinite(a(f));
     case '@unique': arity(1); return f => [...new Set(list(a(f), path))];
@@ -275,6 +304,9 @@ function expression(input: unknown, names: Set<string>, path: string): Read {
   }
   arity(2);
   switch (op) {
+    case '@%': return f => Number(a(f)) % Number(b(f));
+    case '@**': return f => Number(a(f)) ** Number(b(f));
+    case '@startsWith': return f => String(a(f)).startsWith(String(b(f)));
     case '@get': return f => field(a(f), b(f));
     case '@entry': return f => ({ [key(a(f))]: b(f) });
     case '@&&': return f => a(f) && b(f);
@@ -298,6 +330,8 @@ function expression(input: unknown, names: Set<string>, path: string): Read {
       const value = b(f);
       return op === '@copies' ? Array(count).fill(value) : Array.from({ length: count }, invoke(value, path));
     };
+    case '@toSorted':
+    case '@findIndex':
     case '@some':
     case '@find':
     case '@map':
@@ -308,6 +342,8 @@ function expression(input: unknown, names: Set<string>, path: string): Read {
       const rows = list(source, path);
       const rule = invoke(b(f), path);
       switch (op) {
+        case '@toSorted': return rows.toSorted((left, right) => Number(rule(left, right)));
+        case '@findIndex': return rows.findIndex(rule);
         case '@some': return rows.some(rule);
         case '@find': return rows.find(rule);
         case '@filter': return rows.filter(rule);
@@ -319,7 +355,7 @@ function expression(input: unknown, names: Set<string>, path: string): Read {
   }
 }
 
-export const ruleSemantics = 'dsl-runtime-2.1';
+export const ruleSemantics = 'dsl-runtime-2.2';
 
 export function compileRules(input: unknown, library?: unknown) {
   const module = (v: unknown) => {

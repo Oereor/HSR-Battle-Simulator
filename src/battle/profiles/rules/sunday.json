@@ -1,0 +1,849 @@
+{
+  "dslVersion": 2,
+  "id": "sunday",
+  "constants": {
+    "link": "sunday/ultimate-link",
+    "linked": "sunday/ultimate-recipient",
+    "critical": "sunday/critical-rate",
+    "defense": "sunday/defense-ignore",
+    "techniqueReady": "sunday/technique-ready",
+    "firstUltimate": "sunday/first-ultimate"
+  },
+  "templates": {
+    "selectableAllies": {
+      "params": ["view"],
+      "steps": [
+        {
+          "yield": [
+            "@map",
+            [
+              "@filter",
+              "$view.entities",
+              [
+                "@rule",
+                {
+                  "params": ["unit"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@&&",
+                        [
+                          "@&&",
+                          ["@&&",["@===","$unit.definition.team","ally"],["@not","$unit.definition.battleEvent"]],
+                          ["@call","isFormationTarget","$unit"]
+                        ],
+                        [
+                          "@||",
+                          ["@not","$unit.definition.summoner"],
+                          [
+                            "@not",
+                            [
+                              "@some",
+                              "$view.entities",
+                              [
+                                "@rule",
+                                {
+                                  "params": ["owner"],
+                                  "steps": [
+                                    {
+                                      "yield": [
+                                        "@&&",
+                                        ["@===","$owner.definition.id","$unit.definition.summoner"],
+                                        ["@call","isFormationTarget","$owner"]
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            ],
+            [
+              "@rule",
+              {"params":[{"definition":"definition"}],"steps":[{"yield":{"id":"$definition.id","label":"$definition.name"}}]}
+            ]
+          ]
+        }
+      ]
+    },
+    "servants": {
+      "params": ["view","target"],
+      "steps": [
+        {
+          "yield": [
+            "@map",
+            [
+              "@filter",
+              "$view.entities",
+              [
+                "@rule",
+                {
+                  "params": ["unit"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@&&",
+                        [
+                          "@&&",
+                          ["@&&",["@===","$unit.definition.team","ally"],["@not","$unit.definition.battleEvent"]],
+                          ["@===","$unit.definition.summoner","$target"]
+                        ],
+                        ["@call","isActive","$unit"]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            ],
+            ["@rule",{"params":[{"definition":"definition"}],"steps":[{"yield":"$definition.id"}]}]
+          ]
+        }
+      ]
+    },
+    "actionUnits": {
+      "params": ["view","target"],
+      "steps": [
+        {
+          "yield": [
+            "@map",
+            [
+              "@filter",
+              "$view.entities",
+              [
+                "@rule",
+                {
+                  "params": ["unit"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@&&",
+                        [
+                          "@&&",
+                          ["@&&",["@===","$unit.definition.team","ally"],["@!==","$unit.definition.natural",false]],
+                          ["@call","isActive","$unit"]
+                        ],
+                        ["@===",["@??","$unit.actionAssociation","$unit.definition.summoner"],"$target"]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            ],
+            ["@rule",{"params":[{"definition":"definition"}],"steps":[{"yield":"$definition.id"}]}]
+          ]
+        }
+      ]
+    },
+    "targetFacts": {
+      "params": ["row"],
+      "steps": [
+        {
+          "yield": [
+            "@rule",
+            {
+              "params": ["view","_actor","target"],
+              "steps": [
+                {"when":["@===","$target",["@missing"]],"then":[{"yield":{"ability":["@call","String","$row.id"],"primary":[]}}]},
+                {"let":"source","value":["@get",["@call","entity","$view","$target"],"definition"]},
+                {
+                  "let": "secondary",
+                  "value": [
+                    "@if",
+                    "$source.summoner",
+                    [
+                      "@filter",
+                      ["$source.summoner"],
+                      [
+                        "@rule",
+                        {
+                          "params": ["id"],
+                          "steps": [
+                            {"let":"owner","value":["@call","entity","$view","$id"]},
+                            {"yield":["@&&",["@!==","$owner",["@missing"]],["@call","isActive","$owner"]]}
+                          ]
+                        }
+                      ]
+                    ],
+                    ["@call","servants","$view","$target"]
+                  ]
+                },
+                {"yield":{"ability":["@call","String","$row.id"],"primary":["$target"],"secondary":"$secondary"}}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "energy": {
+      "params": ["data","amount"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {
+                    "yield": [
+                      "@call",
+                      "energyGain",
+                      "$view",
+                      {"origin":"talent","affected":"$data.id","source":"$data.id","amount":"$amount","scaling":"base"}
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "techniqueBonus": {
+      "params": ["view","data","recipients"],
+      "steps": [
+        {"when":["@===",["@call","counter","$view","$data.id","$techniqueReady"],0],"then":[{"yield":[]}]},
+        {"let":"row","value":["@call","skill","$data","technique"]},
+        {
+          "yield": [
+            {"kind":"clearCounter","entity":"$data.id","key":"$techniqueReady"},
+            [
+              "@spread",
+              [
+                "@map",
+                "$recipients",
+                [
+                  "@rule",
+                  {
+                    "params": ["holder"],
+                    "steps": [
+                      {
+                        "yield": [
+                          "@call",
+                          "buff",
+                          "$view",
+                          "$data.id",
+                          "sunday/technique-damage",
+                          "秘技增伤",
+                          "$holder",
+                          [{"stat":"all_dmg","amount":["@call","param","$row",0]}],
+                          {"lifetime":["@call","duration","$view","$holder",["@call","param","$row",1]]}
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "criticalBonus": {
+      "params": ["view","data","holder"],
+      "steps": [
+        {"let":"talent","value":["@call","skill","$data","talent"]},
+        {"let":"e6","value":["@>=","$data.eidolon",6]},
+        {
+          "let": "stacks",
+          "value": [
+            "@if",
+            "$e6",
+            [
+              "@min",
+              ["@call","rank","$data","131306",0],
+              ["@+",["@??",["@get",["@call","findModifier","$view","$data.id","$critical","$holder"],"stacks"],0],1]
+            ],
+            1
+          ]
+        },
+        {"let":"turns","value":["@+",["@call","param","$talent",1],["@if","$e6",["@call","rank","$data","131306",2],0]]},
+        {"let":"instanceId","value":["@call","modifierId","$view","$data.id","$critical","$holder"]},
+        {
+          "yield": [
+            "@call",
+            "buff",
+            "$view",
+            "$data.id",
+            "$critical",
+            "暴击率提高",
+            "$holder",
+            [{"stat":"crit_rate","amount":["@*",["@call","param","$talent",0],"$stacks"]}],
+            [
+              "@merge",
+              {"stacks":"$stacks","lifetime":["@call","duration","$view","$holder","$turns"]},
+              [
+                "@if",
+                "$e6",
+                {
+                  "live": [
+                    {
+                      "id": ["@+","$instanceId","/overflow"],
+                      "source": {"entity":"$data.id","effectId":"$critical","instanceId":"$instanceId"},
+                      "target": {"entity":"$holder","stat":"crit_dmg"},
+                      "stage": "conversion",
+                      "reads": [{"entity":"$holder","stat":"crit_rate","view":"convertible"}],
+                      "evaluate": [
+                        "@rule",
+                        {
+                          "params": [{"0":"rate"}],
+                          "steps": [{"yield":["@*",["@*",["@max",0,["@-","$rate",1]],["@call","rank","$data","131306",1]],100]}]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {}
+              ],
+              {}
+            ]
+          ]
+        }
+      ]
+    },
+    "linkRecipient": {
+      "params": ["view","data","holder","parent"],
+      "steps": [
+        {"let":"ultimate","value":["@call","skill","$data","ultimate"]},
+        {"let":"instanceId","value":["@call","modifierId","$view","$data.id","$linked","$holder"]},
+        {
+          "yield": [
+            "@call",
+            "buff",
+            "$view",
+            "$data.id",
+            "$linked",
+            "终结技受益者",
+            "$holder",
+            ["@if",["@>=","$data.eidolon",2],[{"stat":"all_dmg","amount":["@call","rank","$data","131302",0]}],[]],
+            {
+              "parent": "$parent",
+              "dispellable": false,
+              "live": [
+                {
+                  "id": ["@+","$instanceId","/crit-damage"],
+                  "source": {"entity":"$data.id","effectId":"$linked","instanceId":"$instanceId"},
+                  "target": {"entity":"$holder","stat":"crit_dmg"},
+                  "stage": "conversion",
+                  "reads": [{"entity":"$data.id","stat":"crit_dmg","view":"convertible"}],
+                  "evaluate": [
+                    "@rule",
+                    {
+                      "params": [{"0":"value"}],
+                      "steps": [{"yield":["@+",["@*","$value",["@call","param","$ultimate",1]],["@call","param","$ultimate",3]]}]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "sundayProfile": {
+      "params": ["data"],
+      "steps": [
+        {"let":"owner","value":"$data.id"},
+        {"let":"standard","value":["@call","skill","$data","skill"]},
+        {"let":"ultimate","value":["@call","skill","$data","ultimate"]},
+        {"let":"attackSkill","value":["@call","basic","$data"]},
+        {"let":"cost","value":["@??","$standard.cost",1]},
+        {
+          "let": "linkMarker",
+          "value": ["@rule",{"params":["view"],"steps":[{"yield":["@call","findModifier","$view","$owner","$link","$owner"]}]}]
+        },
+        {
+          "let": "e1Defense",
+          "value": [
+            "@rule",
+            {
+              "params": ["view","holder"],
+              "steps": [
+                {
+                  "let": "defenseIgnore",
+                  "value": ["@get",["@get",["@call","findModifier","$view","$owner","$defense","$holder"],"values"],"ignore"]
+                },
+                {"yield":["@if",["@===","$defenseIgnore",["@missing"]],{},{"defenseIgnore":"$defenseIgnore"}]}
+              ]
+            }
+          ]
+        },
+        {
+          "yield": {
+            "id": "$owner",
+            "skills": [
+              ["@merge",{},"$attackSkill",{"abilityTargets":["@call","targetFacts",["@call","skill","$data","basic"]]}],
+              {
+                "id": "skill",
+                "name": "定向支援",
+                "category": "skill",
+                "targets": "$selectableAllies",
+                "abilityTargets": ["@call","targetFacts","$standard"],
+                "legal": ["@rule",{"params":["view"],"steps":[{"yield":["@>=","$view.points","$cost"]}]}],
+                "pay": [
+                  "@rule",
+                  {
+                    "params": ["_view","actor"],
+                    "steps": [{"yield":[{"kind":"points","actor":"$actor","amount":["@negate","$cost"]}]}]
+                  }
+                ],
+                "plan": [
+                  "@rule",
+                  {
+                    "params": ["view","_actor","target"],
+                    "steps": [
+                      {"when":["@===","$target",["@missing"]],"then":[{"yield":[]}]},
+                      {"let":"companions","value":["@call","actionUnits","$view","$target"]},
+                      {"let":"recipients","value":["$target",["@spread",["@call","servants","$view","$target"]]]},
+                      {
+                        "let": "damage",
+                        "value": [
+                          "@+",
+                          ["@call","param","$standard",1],
+                          [
+                            "@if",
+                            ["@||",["@>","$recipients.length",1],["@>","$companions.length",0]],
+                            ["@call","param","$standard",3],
+                            0
+                          ]
+                        ]
+                      },
+                      {
+                        "let": "effects",
+                        "value": [
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@call","activeTrace","$data","1313103"],
+                              [
+                                "@flatMap",
+                                "$recipients",
+                                [
+                                  "@rule",
+                                  {
+                                    "params": ["holder"],
+                                    "steps": [
+                                      {
+                                        "yield": [
+                                          "@call",
+                                          "cleanDebuffs",
+                                          {"modifiers":["@toReversed","$view.modifiers"]},
+                                          "$holder",
+                                          "debuff",
+                                          ["@call","trace","$data","1313103",0]
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ],
+                              []
+                            ]
+                          ],
+                          [
+                            "@spread",
+                            [
+                              "@map",
+                              "$recipients",
+                              [
+                                "@rule",
+                                {
+                                  "params": ["holder"],
+                                  "steps": [
+                                    {
+                                      "yield": [
+                                        "@call",
+                                        "buff",
+                                        "$view",
+                                        "$owner",
+                                        "sunday/skill-damage",
+                                        "战技增伤",
+                                        "$holder",
+                                        [{"stat":"all_dmg","amount":"$damage"}],
+                                        {"lifetime":["@call","duration","$view","$holder",["@call","param","$standard",2]]}
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            ]
+                          ],
+                          ["@spread",["@call","techniqueBonus","$view","$data","$recipients"]],
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@call","findModifier","$view","$owner","$linked","$target"],
+                              [{"kind":"points","actor":"$owner","amount":1}],
+                              []
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "when": ["@!==",["@get",["@get",["@call","entity","$view","$target"],"definition"],"path"],"Shaman"],
+                        "then": [
+                          {
+                            "append": "effects",
+                            "items": [
+                              {
+                                "kind": "setActionReady",
+                                "targets": [
+                                  "@map",
+                                  ["$target",["@spread","$companions"]],
+                                  ["@rule",{"params":["id"],"steps":[{"yield":{"entity":"$id"}}]}]
+                                ],
+                                "order": [
+                                  "@map",
+                                  "$companions",
+                                  ["@rule",{"params":["id"],"steps":[{"yield":{"before":"$target","after":"$id"}}]}]
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "append": "effects",
+                        "items": [
+                          [
+                            "@spread",
+                            [
+                              "@map",
+                              "$recipients",
+                              [
+                                "@rule",
+                                {"params":["holder"],"steps":[{"yield":["@call","criticalBonus","$view","$data","$holder"]}]}
+                              ]
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "when": ["@>=","$data.eidolon",1],
+                        "then": [
+                          {
+                            "append": "effects",
+                            "items": [
+                              [
+                                "@spread",
+                                [
+                                  "@map",
+                                  [["@spread",["@unique",[["@spread","$recipients"],["@spread","$companions"]]]]],
+                                  [
+                                    "@rule",
+                                    {
+                                      "params": ["holder"],
+                                      "steps": [
+                                        {
+                                          "yield": [
+                                            "@call",
+                                            "buff",
+                                            "$view",
+                                            "$owner",
+                                            "$defense",
+                                            "无视防御",
+                                            "$holder",
+                                            [],
+                                            {
+                                              "lifetime": ["@call","duration","$view","$target",["@call","rank","$data","131301",0]],
+                                              "values": {
+                                                "ignore": [
+                                                  "@call",
+                                                  "rank",
+                                                  "$data",
+                                                  "131301",
+                                                  [
+                                                    "@if",
+                                                    [
+                                                      "@&&",
+                                                      ["@===","$holder","$target"],
+                                                      [
+                                                        "@not",
+                                                        [
+                                                          "@get",
+                                                          ["@get",["@call","entity","$view","$target"],"definition"],
+                                                          "summoner"
+                                                        ]
+                                                      ]
+                                                    ],
+                                                    1,
+                                                    2
+                                                  ]
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                ]
+                              ]
+                            ]
+                          }
+                        ]
+                      },
+                      {"yield":[["@spread","$effects"],["@spread",["@call","grantEnergy","$owner","$standard"]]]}
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "ultimate",
+                "name": "回能与暴击伤害支援",
+                "category": "ultimate",
+                "energyCost": ["@call","energyMax","$data"],
+                "targets": "$selectableAllies",
+                "abilityTargets": ["@call","targetFacts","$ultimate"],
+                "holdUltimateReservation": true,
+                "plan": [
+                  "@rule",
+                  {
+                    "params": ["view","_actor","target"],
+                    "steps": [
+                      {"when":["@===","$target",["@missing"]],"then":[{"yield":[]}]},
+                      {"let":"current","value":["@call","entity","$view","$target"]},
+                      {
+                        "let": "targetMax",
+                        "value": ["@??",["@??","$current.definition.panelEnergyMax","$current.definition.energyMax"],0]
+                      },
+                      {
+                        "let": "amount",
+                        "value": ["@max",["@call","trace","$data","1313101",0],["@*","$targetMax",["@call","param","$ultimate",0]]]
+                      },
+                      {"let":"recipients","value":["$target",["@spread",["@call","servants","$view","$target"]]]},
+                      {"let":"marker","value":["@call","linkMarker","$view"]},
+                      {
+                        "yield": [
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@&&",["@>=","$data.eidolon",2],["@>",["@call","counter","$view","$owner","$firstUltimate"],0]],
+                              [
+                                {"kind":"clearCounter","entity":"$owner","key":"$firstUltimate"},
+                                {"kind":"points","actor":"$owner","amount":["@call","rank","$data","131302",1]}
+                              ],
+                              []
+                            ]
+                          ],
+                          [
+                            "@spread",
+                            [
+                              "@call",
+                              "energyGain",
+                              "$view",
+                              {
+                                "origin": "skill",
+                                "source": "$owner",
+                                "affected": "$target",
+                                "amount": "$amount",
+                                "scaling": "fixed",
+                                "recovery": {"effectSource":["@call","String","$ultimate.id"],"tag":"skillRecovery"}
+                              }
+                            ]
+                          ],
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@===","$target","$owner"],
+                              [],
+                              [
+                                [
+                                  "@spread",
+                                  ["@if","$marker",[{"kind":"removeModifier","id":"$marker.id","reason":"retarget"}],[]]
+                                ],
+                                {
+                                  "kind": "compute",
+                                  "run": [
+                                    "@rule",
+                                    {
+                                      "params": ["current"],
+                                      "steps": [
+                                        {
+                                          "let": "root",
+                                          "value": [
+                                            "@call",
+                                            "buff",
+                                            "$current",
+                                            "$owner",
+                                            "$link",
+                                            "终结技持续时间",
+                                            "$owner",
+                                            [],
+                                            {
+                                              "lifetime": [
+                                                "@merge",
+                                                {},
+                                                ["@call","duration","$current","$owner",["@call","param","$ultimate",2]],
+                                                {"boundary":"start"}
+                                              ],
+                                              "dispellable": false
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "yield": [
+                                            "$root",
+                                            [
+                                              "@spread",
+                                              [
+                                                "@map",
+                                                "$recipients",
+                                                [
+                                                  "@rule",
+                                                  {
+                                                    "params": ["holder"],
+                                                    "steps": [
+                                                      {
+                                                        "yield": [
+                                                          "@call",
+                                                          "linkRecipient",
+                                                          "$current",
+                                                          "$data",
+                                                          "$holder",
+                                                          "$root.modifier.id"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              ]
+                                            ]
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            ]
+                          ],
+                          ["@spread",["@call","techniqueBonus","$view","$data","$recipients"]],
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@>=","$data.eidolon",6],
+                              [
+                                "@map",
+                                "$recipients",
+                                [
+                                  "@rule",
+                                  {"params":["holder"],"steps":[{"yield":["@call","criticalBonus","$view","$data","$holder"]}]}
+                                ]
+                              ],
+                              []
+                            ]
+                          ],
+                          ["@spread",["@call","grantEnergy","$owner","$ultimate"]]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "listeners": [
+              "@rule",
+              {
+                "params": [],
+                "steps": [
+                  {
+                    "yield": [
+                      "@if",
+                      ["@<","$data.eidolon",4],
+                      [],
+                      [
+                        {
+                          "kind": "turnStarted",
+                          "steps": [
+                            "@rule",
+                            {
+                              "params": ["event"],
+                              "steps": [
+                                {
+                                  "yield": [
+                                    "@if",
+                                    ["@===","$event.actor","$owner"],
+                                    [["@call","energy","$data",["@call","rank","$data","131304",0]]],
+                                    []
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "run": ["@rule",{"params":[],"steps":[{"yield":[]}]}]
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "hit": ["@rule",{"params":[{"attack":"attack"},"view"],"steps":[{"yield":["@call","e1Defense","$view","$attack.actor"]}]}],
+            "breakDamage": ["@rule",{"params":[{"actor":"actor"},"view"],"steps":[{"yield":["@call","e1Defense","$view","$actor"]}]}]
+          }
+        }
+      ]
+    },
+    "bindProfiles": {"params":["data"],"steps":[{"yield":[["@call","sundayProfile","$data"]]}]},
+    "bindEntryParts": {
+      "params": ["choice","data"],
+      "steps": [
+        {
+          "when": ["@===","$choice.kind","technique"],
+          "then": [
+            {
+              "yield": [
+                {
+                  "phase": "enter",
+                  "priority": ["@negate",80],
+                  "steps": [{"kind":"counter","entity":"$data.id","key":"$techniqueReady","amount":1,"set":true}]
+                }
+              ]
+            }
+          ]
+        },
+        {"when":["@!==","$choice.kind","entry"],"then":[{"yield":["@missing"]}]},
+        {"let":"steps","value":[]},
+        {
+          "when": ["@call","activeTrace","$data","1313102"],
+          "then": [{"append":"steps","items":[["@call","energy","$data",["@call","trace","$data","1313102",0]]]}]
+        },
+        {
+          "when": ["@>=","$data.eidolon",2],
+          "then": [{"append":"steps","items":[{"kind":"counter","entity":"$data.id","key":"$firstUltimate","amount":1,"set":true}]}]
+        },
+        {"yield":[{"phase":"enter","priority":["@negate",80],"steps":"$steps"}]}
+      ]
+    },
+    "character": {
+      "params": [],
+      "steps": [
+        {
+          "yield": {
+            "servant": false,
+            "avatarId": 1313,
+            "form": 0,
+            "maxSupportedEidolon": 6,
+            "profiles": "bindProfiles",
+            "openingRules": {},
+            "entryParts": "bindEntryParts"
+          }
+        }
+      ]
+    }
+  },
+  "entries": {"bindProfiles":"bindProfiles","bindEntryParts":"bindEntryParts","character":"character"}
+}

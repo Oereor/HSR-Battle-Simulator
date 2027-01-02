@@ -1,6 +1,6 @@
 # 战斗 Profile DSL v2 正式规格
 
-格式 `dslVersion: 2`，执行语义 `dsl-runtime-2.1`。完整角色参考 [风堇](../../../../src/battle/profiles/rules/hyacine.json)，独立装备参考 [memory-equipment](../../../../src/battle/profiles/rules/memory-equipment.json)，最小可执行样例见 [合成测试](../../../../tests/unit/dsl-rules.test.ts)。v1 的技能、Modifier 与 Trigger 语法继续由 [原规范](../phase-7.2/SPEC.md) 描述。
+格式 `dslVersion: 2`，执行语义 `dsl-runtime-2.2`，场景规则 `endgame-node-11` 和 `arbitration-node-5`。完整角色参考 [风堇](../../../../src/battle/profiles/rules/hyacine.json)，独立装备参考 [memory-equipment](../../../../src/battle/profiles/rules/memory-equipment.json)，最小可执行样例见 [合成测试](../../../../tests/unit/dsl-rules.test.ts)。v1 的技能、Modifier 与 Trigger 语法继续由 [原规范](../phase-7.2/SPEC.md) 描述。
 
 ## 模块与装配
 
@@ -26,7 +26,9 @@
 
 `run('after', 'unit', 3)` 构造一条回复 6 能量的 Effect。执行器负责提交。模板的参数按位置绑定，缺省值由 `{"bind":"level","fallback":1}` 表达。对象参数可写为 `{"actor":"source"}`，数组位置可写为 `{"0":"speed"}`。常量优先解析标量再解析组合表，同组按规范化键顺序。常量必须求值为无损 JSON。
 
-- `createRuleCharacter(compiled)` 读取 `character` 入口。返回值包含 avatarId、form、maxSupportedEidolon、openingRules、servant 布尔值和 profiles 入口名。entryParts、enter、passive 为可选入口名。指定 servant 时必须提供关联模板数据。角色与各代召唤物共享一组定义，实例标识由生成动作和 Runtime 管理。
+- `createRuleCharacter(compiled, variant?)` 读取 `character` 入口。多个注册形态共用声明时，传入数值 variant 作为入口首参，返回的 avatarId 必须与之相等。返回值还包含 form、maxSupportedEidolon、openingRules、servant 布尔值和 profiles 入口名。指定 servant 为 true 时必须提供关联模板数据。角色与各代召唤物共享一组定义，实例标识由生成动作和 Runtime 管理。
+- 角色元数据 observeTargets 为可选布尔值。任一成员启用时，全队和敌方按锁定的 targets 表解析技能目标。装备行为上的同名开关只启用持有者一侧的解析。关联技能可声明正整数 targetRuleId 指定表行。技能的布尔值 holdWhenObserved 仅在全队观测且命中目标表时让终结技预约等待本技能结算完成。
+- 可选布尔值 trackEnergyOverflow 启用角色能量溢出跟踪。entryParts、enter、passive、technique、attack 均为可选入口名，装配前检查引用。passive、attack 接收角色和忆灵，technique 另接收可选目标 ID，enter 的第三参为均衡等级。上述四个常规开场入口均返回 Step 列表。
 - profiles 入口依次接收已解析的角色、忆灵、均衡等级，返回 EntityProfile 数组。entryParts 接收开场选择、角色、忆灵、均衡等级，按相位返回 OpeningPart 或无值，未匹配时沿用通用开场流程。技能合法性、目标、支付、计划、技能前后钩子和监听按照领域接口取参。
 - 装备入口以光锥编号或套装编号/件数注册。参数为持有者 ID、光锥数据或套装参数数组。输出独立的 EquipmentBehavior，支持 opening。命途和件数过滤在上游装配层进行，静态属性不在装备行为重复注入。
 - `identity` 包括语义版本、规范化完整声明及共享库。用 `bind(...args)` 合入实际输入，装配到实体或装备的 inputKey。变更表达式语义时同步更新身份与严格回放测试。
@@ -35,7 +37,7 @@
 
 |子句|语义|
 |---|---|
-|let、value|按当前帧求值，建立局部绑定。右侧可读外层同名值|
+|let、value|按当前帧求值，建立局部绑定。普通右值只读已有绑定。单个名称直接绑定 @rule 时，延迟规则体可用 @call 递归调用自身，受同一深度与调用次数限制|
 |when、then、else|只运行选中分支，分支局部变量不外泄|
 |each、as、steps|按输入顺序遍历，迭代帧独立，最多 256 项|
 |append、items|只向本次模板内 let 建立的局部列表追加。使用新数组，禁止修改跨调用捕获和外部输入|
@@ -54,12 +56,32 @@
 |@if、@&&、@\|\|、@??|短路求值。@missing 表示无值|
 |@===、@!==、@<、@<=、@>、@>=、@not|严格相等、关系比较和取反|
 |@+、@-、@*、@/、@negate、@min、@max、@floor、@isFinite|数值运算和边界条件|
+|`@**`、`@%`、`@abs`、`@ceil`|幂、按被除数符号取余、绝对值、向上取整|
+|@startsWith|将两个参数转为字符串，判断第一项是否以第二项开头|
 |@get、@entry、@merge、@text|动态字段读取、单键记录、后项覆盖前项、拼接文本|
 |@map、@flatMap、@filter、@find、@some、@includes、@unique|保持集合顺序。回调只能来自编译规则和白名单|
+|@slice、@flat、@toReversed|按起点和可选终点截取列表，含起点不含终点，负索引从尾部计。后两项分别展开一层和反转顺序。均返回新列表|
+|@toSorted、@findIndex|使用二元比较规则稳定排序并返回新列表，或返回首个满足条件的索引。无匹配为 -1。列表为 null 或无值时两者均返回无值|
+|@reduce|依次传入列表、归约规则和初值。规则接收累计值、当前项、索引和原列表。空列表返回初值|
+|@currentDamage|读取复合行动进度提供的实时累计伤害。进度缺省时返回无值|
 |@spread、@copies、@repeat|列表展开、重复同值、逐项构造。后两种最多 256 项|
 |@stat、@plan|在战斗视图上按属性层读取。@plan 只可调用通用 basic 生成的技能计划|
 
 白名单在 [rules.ts](../../../../src/battle/dsl/rules.ts) 的 primitives 定义。包含技能与养成参数、实体和编队查询、目标评分、属性与状态构造、治疗量汇总、能量和通用普攻。禁止执行配置中的代码、动态方法名和未登记函数。
+
+### 2.2 新增的 @call 原语
+
+|领域|接口与语义|
+|---|---|
+|数据转换|Number(value) 按数值转换。fromPairs(pairs) 接收二元组列表，键遵循动态字段限制，重复键取最后一项|
+|在场与阶段|isActive(unit) 排除暂离单位。matchesAliveMask(unit, mask) 只检测生命周期。depletedPhase(unit) 检查独立生命池处于耗尽或待结算状态并且有下一阶段|
+|伤害与效果|hasAttackCategory(attack, category) 按行动攻击分类，hasDamageCategory(attack, category) 尊重伤害分类覆盖，两者均检查附加分类。effectProbability(base, hit, resistance, specialResistance?) 计算概率，随机决策交给 chance|
+|弱点与击破|hasWeakness(view, target, element) 含植入弱点。isBroken(unit) 查询击破状态。isImmediateBreak(kind) 判断即时击破类型|
+|战技点|pointLimitAura(view, holder, name, delta) 返回点数上限及持有者状态。quotePayment(view, actor, cost, key, priority) 返回可支付的 points 效果或无值，执行时重新核算|
+|能量|resolveEnergyOwner(view, id) 查找自身或直接召唤者的有效能量条。teamEnergyTargets(view) 按实体顺序返回在场且持有自身能量条的友方 ID，避免共享能量条重复受益|
+|贡献与护盾|aggregateContributions(rows) 接收含 id、amount 和可选 aggregation 的候选列表，返回同序的选中标记。effectiveShield(modifiers, holder) 读取有效保护量。isShieldGrant(event) 判断新增或补充护盾的事件|
+
+[合成样例](../../../../tests/unit/dsl-v2-extensions.test.ts) 覆盖列表顺序、字段限制、资源归属、复合行动和注册形态。[领域记录表](../phase-7.4/RECORDS.md) 列出新增结算、行动请求和必填字段。
 
 ## 数值聚合与护盾
 

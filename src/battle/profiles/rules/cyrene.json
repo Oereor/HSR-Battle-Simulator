@@ -17,7 +17,7 @@
     "storyHalo": "cyrene/story-defense",
     "memoryPoem": "cyrene/trailblazer-poem",
     "memoryPoemDance": "memory-poem-dance",
-    "heirs": {"1407":"1141517","1408":"1141521","1409":"1141519","1412":"1141523","1413":"1141524","8007":"1141513","8008":"1141513"}
+    "heirs": {"1407":"1141517","1408":"1141521","1409":"1141519","1412":"1141523","1413":"1141524","1414":"1141525","8007":"1141513","8008":"1141513"}
   },
   "templates": {
     "character": {
@@ -1259,12 +1259,50 @@
         }
       ]
     },
+    "earthGift": {
+      "params": ["view","data","servant","target"],
+      "steps": [
+        {
+          "let": "member",
+          "value": ["@find",["@call","living","$view","ally"],
+            ["@rule",{"params":["unit"],"steps":[{"yield":["@===","$unit.definition.avatarId",1414]}]}]]
+        },
+        {"when":["@not","$member"],"then":[{"yield":[]}]},
+        {"let":"holder","value":"$member.definition.id"},
+        {"let":"row","value":["@call","servantRow","$servant","1141525"]},
+        {"let":"name","value":["@??","$row.name","献予「大地」之诗"]},
+        {"let":"anchor","value":["@call","buff","$view","$data.id","cyrene/earth-poem/anchor","$name","$data.id",[],{"visible":false}]},
+        {
+          "let": "poem",
+          "value": ["@call","buff","$view","$data.id","$earthPoem","$name","$holder",[],{
+            "parent": "$anchor.modifier.id",
+            "onRemove": ["@rule",{"params":[],"steps":[{"yield":[{"kind":"clearCounter","entity":"$holder","key":"cyrene/earth-poem/count"}]}]}],
+            "values": {
+              "damageBonus": ["@call","param","$row",0],
+              "shieldDamage": ["@call","param","$row",3],
+              "shieldMultiplier": ["@call","param","$row",4]
+            }
+          }]
+        },
+        {
+          "yield": [
+            "$anchor",
+            "$poem",
+            {"kind":"counter","entity":"$holder","key":"cyrene/earth-poem/count","amount":["@call","param","$row",2],"set":true},
+            ["@spread",["@if",["@===","$target","$holder"],[
+              ["@call","buff","$view","$data.id","cyrene/earth-poem/free","龙灵·免费强化","$holder",[],{"parent":"$poem.modifier.id"}]
+            ],[]]]
+          ]
+        }
+      ]
+    },
     "gift": {
       "params": ["view","data","servant","target"],
       "steps": [
         {"let":"holder","value":["@call","entity","$view","$target"]},
         {"when":["@not","$holder"],"then":[{"yield":[]}]},
         {"let":"avatar","value":"$holder.definition.avatarId"},
+        {"when":["@===","$avatar",1414],"then":[{"yield":[]}]},
         {"let":"giftId","value":["@if",["@===","$avatar",["@missing"]],["@missing"],["@get","$heirs","$avatar"]]},
         {
           "when": ["@not","$giftId"],
@@ -1502,7 +1540,8 @@
                                 ["@rule",{"params":["step"],"steps":[{"yield":["@===","$step.kind","unsupported"]}]}]
                               ],
                               "$gifted",
-                              [["@spread","$gifted"],["@spread",["@call","noteGift","$view","$data","$target"]]]
+                              [["@spread",["@call","earthGift","$view","$data","$servant","$target"]],
+                                ["@spread","$gifted"],["@spread",["@call","noteGift","$view","$data","$target"]]]
                             ]
                           }
                         ]
@@ -1591,6 +1630,7 @@
                               []
                             ]
                           ],
+                          ["@spread",["@call","earthGift","$view","$data","$servant","$target"]],
                           {
                             "kind": "attack",
                             "attack": {
@@ -2238,6 +2278,7 @@
               "skills": [
                 {
                   "id": "basic",
+                  "targetRuleId": 1141501,
                   "name": ["@??",["@get",["@call","servantRow","$servant","1141501"],"name"],"花与箭的舞曲"],
                   "category": "basic",
                   "managesUses": true,
@@ -2248,6 +2289,7 @@
                 },
                 {
                   "id": "skill",
+                  "targetRuleId": 1141502,
                   "name": ["@??",["@get",["@call","servantRow","$servant","1141502"],"name"],"此诗，献予一切生命"],
                   "category": "skill",
                   "managesUses": true,

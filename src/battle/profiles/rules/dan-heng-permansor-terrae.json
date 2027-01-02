@@ -1,0 +1,1317 @@
+{
+  "dslVersion": 2,
+  "id": "dan-heng-permansor-terrae",
+  "constants": {
+    "companionMarker": "dan-heng-companion",
+    "shieldKey": "dan-heng-shield",
+    "generations": "dan-heng-dragon-generation",
+    "empoweredTurns": "dan-heng-dragon-empowered",
+    "earthCompanion": "dan-heng-earth-companion",
+    "earthCount": "cyrene/earth-poem/count",
+    "earthFree": "cyrene/earth-poem/free",
+    "rankOne": "dan-heng-companion-penetration"
+  },
+  "templates": {
+    "dragonProfileId": {"params":["owner"],"steps":[{"yield":["@+","$owner","/dragon"]}]},
+    "dragon": {
+      "params": ["view","owner"],
+      "steps": [
+        {
+          "yield": [
+            "@find",
+            "$view.entities",
+            [
+              "@rule",
+              {
+                "params": ["unit"],
+                "steps": [
+                  {
+                    "yield": ["@&&",["@===","$unit.definition.profile",["@call","dragonProfileId","$owner"]],["@call","isLiving","$unit"]]
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "partyTargets": {
+      "params": ["view"],
+      "steps": [
+        {
+          "yield": [
+            "@filter",
+            ["@call","options","$view","ally"],
+            [
+              "@rule",
+              {
+                "params": [{"id":"id"}],
+                "steps": [{"yield":["@not",["@get",["@get",["@call","entity","$view","$id"],"definition"],"summoner"]]}]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "addShield": {
+      "params": ["view","data","holder","amount","turns"],
+      "steps": [
+        {"let":"owner","value":"$data.id"},
+        {"let":"row","value":["@call","skill","$data","skill"]},
+        {
+          "let": "cap",
+          "value": [
+            "@*",
+            ["@+",["@*",["@stat","$view","$owner","atk"],["@call","param","$row",0]],["@call","param","$row",1]],
+            ["@call","param","$row",3]
+          ]
+        },
+        {
+          "let": {"modifier":"modifier"},
+          "value": [
+            "@call",
+            "buff",
+            "$view",
+            "$owner",
+            "$shieldKey",
+            "叠加护盾",
+            "$holder",
+            [],
+            {"lifetime":["@call","duration","$view","$holder","$turns"]}
+          ]
+        },
+        {"yield":{"kind":"modifier","modifier":["@merge",{},"$modifier",{"hpShield":"$amount"}],"shieldStackCap":"$cap"}}
+      ]
+    },
+    "shieldParty": {
+      "params": ["data","row","offset",{"bind":"multiplier","fallback":1}],
+      "steps": [
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {
+                    "let": "amount",
+                    "value": [
+                      "@*",
+                      [
+                        "@+",
+                        ["@*",["@stat","$view","$data.id","atk"],["@call","param","$row","$offset"]],
+                        ["@call","param","$row",["@+","$offset",1]]
+                      ],
+                      "$multiplier"
+                    ]
+                  },
+                  {
+                    "yield": [
+                      {
+                        "kind": "batch",
+                        "effects": [
+                          "@map",
+                          ["@call","living","$view","ally"],
+                          [
+                            "@rule",
+                            {
+                              "params": [{"definition":"definition"}],
+                              "steps": [
+                                {
+                                  "yield": [
+                                    "@call",
+                                    "addShield",
+                                    "$view",
+                                    "$data",
+                                    "$definition.id",
+                                    "$amount",
+                                    ["@call","param","$row",["@+","$offset",2]]
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "earthBonus": {
+      "params": ["view","owner","target"],
+      "steps": [
+        {
+          "let": "parent",
+          "value": [
+            "@find",
+            "$view.modifiers",
+            ["@rule",{"params":["m"],"steps":[{"yield":["@&&",["@===","$m.key","$earthPoem"],["@===","$m.holder","$owner"]]}]}]
+          ]
+        },
+        {"let":"gift","value":["@call","poemValues","$view","$owner","$earthPoem"]},
+        {
+          "yield": [
+            "@if",
+            ["@&&","$parent","$gift"],
+            [
+              [
+                "@call",
+                "buff",
+                "$view",
+                "$owner",
+                "$earthCompanion",
+                "同袍·大地之诗",
+                "$target",
+                [{"stat":"all_dmg","amount":"$gift.damageBonus"}],
+                {"parent":"$parent.id"}
+              ]
+            ],
+            []
+          ]
+        }
+      ]
+    },
+    "recruit": {
+      "params": ["view","data","target"],
+      "steps": [
+        {"let":"owner","value":"$data.id"},
+        {"let":"row","value":["@call","skill","$data","skill"]},
+        {"let":"caster","value":["@call","entity","$view","$owner"]},
+        {"let":"existing","value":["@call","dragon","$view","$owner"]},
+        {
+          "let": "id",
+          "value": [
+            "@??",
+            "$existing.definition.id",
+            ["@text","",["@call","dragonProfileId","$owner"],"/",["@+",["@call","counter","$view","$owner","$generations"],1],""]
+          ]
+        },
+        {
+          "let": "previous",
+          "value": [
+            "@find",
+            "$view.modifiers",
+            [
+              "@rule",
+              {
+                "params": ["m"],
+                "steps": [
+                  {
+                    "yield": [
+                      "@&&",
+                      ["@&&",["@===","$m.source","$owner"],["@===","$m.key","$companionMarker"]],
+                      ["@!==","$m.holder","$target"]
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {"let":"effects","value":["@if","$previous",[{"kind":"removeModifier","id":"$previous.id","reason":"retarget"}],[]]},
+        {
+          "let": "oldBonus",
+          "value": ["@&&","$previous",["@call","findModifier","$view","$owner","$earthCompanion","$previous.holder"]]
+        },
+        {
+          "when": "$oldBonus",
+          "then": [{"append":"effects","items":[{"kind":"removeModifier","id":"$oldBonus.id","reason":"retarget"}]}]
+        },
+        {"append":"effects","items":[["@spread",["@call","earthBonus","$view","$owner","$target"]]]},
+        {"let":"marker","value":["@call","modifierId","$view","$owner","$companionMarker","$target"]},
+        {
+          "append": "effects",
+          "items": [
+            [
+              "@call",
+              "buff",
+              "$view",
+              "$owner",
+              "$companionMarker",
+              "同袍关联",
+              "$target",
+              [],
+              [
+                "@merge",
+                {},
+                ["@if",["@>=","$data.eidolon",4],{"damageTaken":{"reductions":["@call","rank","$data","141404",0]}},{}],
+                {},
+                [
+                  "@if",
+                  ["@call","activeTrace","$data","1414101"],
+                  {
+                    "live": [
+                      {
+                        "id": ["@+","$marker","/atk"],
+                        "source": {"instanceId":"$marker","effectId":"$companionMarker","entity":"$owner"},
+                        "stage": "conversion",
+                        "target": {"entity":"$target","stat":"atk"},
+                        "reads": [{"entity":"$owner","stat":"atk","view":"convertible"}],
+                        "evaluate": [
+                          "@rule",
+                          {"params":[{"0":"atk"}],"steps":[{"yield":["@*","$atk",["@call","trace","$data","1414101",0]]}]}
+                        ]
+                      }
+                    ]
+                  },
+                  {}
+                ],
+                {}
+              ]
+            ]
+          ]
+        },
+        {
+          "when": ["@not","$existing"],
+          "then": [
+            {
+              "append": "effects",
+              "items": [
+                {"kind":"counter","entity":"$owner","key":"$generations","amount":1},
+                {
+                  "kind": "spawn",
+                  "entity": {
+                    "id": "$id",
+                    "name": "关联战斗事件",
+                    "profile": ["@call","dragonProfileId","$owner"],
+                    "team": "ally",
+                    "slot": "$caster.definition.slot",
+                    "level": "$data.level",
+                    "element": "$data.element",
+                    "summoner": "$owner",
+                    "summonSource": "$owner",
+                    "battleEvent": true,
+                    "battleEventType": "dummy",
+                    "selectable": false,
+                    "occupiesFormation": false,
+                    "immuneToDebuffs": true,
+                    "immuneToControl": true,
+                    "stats": {
+                      "hp": {"mode":"total","effective":1},
+                      "spd": {"mode":"total","effective":["@call","param",["@call","skill","$data","talent"],4]}
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {"append":"effects","items":[{"kind":"associateAction","entity":"$id","partner":"$target"}]},
+        {
+          "yield": [
+            {"kind":"batch","effects":"$effects"},
+            ["@call","shieldParty","$data","$row",0],
+            ["@spread",["@call","grantEnergy","$owner","$row"]]
+          ]
+        }
+      ]
+    },
+    "technique": {
+      "params": ["data"],
+      "steps": [
+        {
+          "yield": [
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {
+                      "let": "target",
+                      "value": [
+                        "@get",
+                        [
+                          "@get",
+                          [
+                            "@toSorted",
+                            ["@call","partyTargets","$view"],
+                            [
+                              "@rule",
+                              {
+                                "params": ["a","b"],
+                                "steps": [
+                                  {
+                                    "yield": [
+                                      "@-",
+                                      ["@get",["@get",["@call","entity","$view","$a.id"],"definition"],"slot"],
+                                      ["@get",["@get",["@call","entity","$view","$b.id"],"definition"],"slot"]
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          ],
+                          0
+                        ],
+                        "id"
+                      ]
+                    },
+                    {
+                      "yield": [
+                        "@if",
+                        ["@===","$target",["@missing"]],
+                        [],
+                        [
+                          {
+                            "kind": "skillUse",
+                            "use": {
+                              "actor": "$data.id",
+                              "skill": "skill",
+                              "category": "skill",
+                              "target": "$target",
+                              "automatic": true,
+                              "copyable": false,
+                              "abilityTargets": [
+                                "@rule",
+                                {
+                                  "params": [],
+                                  "steps": [{"yield":{"ability":"Avatar_DanHengPT_00_Skill02_Phase02","primary":["$target"]}}]
+                                }
+                              ],
+                              "execute": [
+                                "@rule",
+                                {"params":["current"],"steps":[{"yield":["@call","recruit","$current","$data","$target"]}]}
+                              ]
+                            }
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "additional": {
+      "params": ["partner","targets","ratio"],
+      "steps": [
+        {
+          "yield": {
+            "actor": "$partner.definition.id",
+            "label": "同袍附加伤害",
+            "category": "extra",
+            "damageKind": "additional",
+            "element": ["@??","$partner.definition.element","physical"],
+            "hits": [{"targets":"$targets","scaling":{"stat":"atk","ratio":"$ratio"}}]
+          }
+        }
+      ]
+    },
+    "dragonAttack": {
+      "params": ["data","dragonId"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {"let":"owner","value":"$data.id"},
+                  {"let":"row","value":["@call","skill","$data","ultimate"]},
+                  {"let":"partnerId","value":["@get",["@call","entity","$view","$dragonId"],"actionAssociation"]},
+                  {"let":"partner","value":["@&&","$partnerId",["@call","entity","$view","$partnerId"]]},
+                  {
+                    "let": "foes",
+                    "value": ["@map",["@call","options","$view","enemy"],["@rule",{"params":[{"id":"id"}],"steps":[{"yield":"$id"}]}]]
+                  },
+                  {"when":["@not","$foes.length"],"then":[{"yield":[]}]},
+                  {
+                    "let": "leading",
+                    "value": [
+                      "@call",
+                      "attack",
+                      "$owner",
+                      "$row",
+                      "extra",
+                      "$foes",
+                      {"aoe":true,"ratio":["@call","param","$row",1],"split":[0.25,0.25,0.25,0.25]}
+                    ]
+                  },
+                  {"when":["@||",["@not","$partner"],["@not",["@call","isActive","$partner"]]],"then":[{"yield":["$leading"]}]},
+                  {"let":"extraMultiplier","value":["@if",["@>=","$data.eidolon",2],["@call","rank","$data","141402",1],1]},
+                  {"let":"gift","value":["@call","poemValues","$view","$owner","$earthPoem"]},
+                  {"let":"bonus","value":["@&&","$gift",["@>",["@call","counter","$view","$owner","$earthCount"],0]]},
+                  {
+                    "let": "attacks",
+                    "value": [
+                      "$leading.attack",
+                      ["@call","additional","$partner","$foes",["@*",["@call","param","$row",7],"$extraMultiplier"]]
+                    ]
+                  },
+                  {
+                    "when": "$bonus",
+                    "then": [
+                      {
+                        "append": "attacks",
+                        "items": [
+                          {
+                            "actor": "$partner.definition.id",
+                            "label": "大地之诗·护盾附伤",
+                            "category": "extra",
+                            "damageKind": "additional",
+                            "element": ["@??","$partner.definition.element","physical"],
+                            "hits": [
+                              {
+                                "targets": "$foes",
+                                "flat": [
+                                  "@*",
+                                  ["@call","effectiveShield","$view.modifiers","$partner.definition.id"],
+                                  "$gift.shieldDamage"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {"let":"combo","value":{"kind":"jointAttack","label":"龙灵强化攻击","attacks":"$attacks"}},
+                  {
+                    "yield": [
+                      {
+                        "kind": "call",
+                        "label": "龙灵强化伤害",
+                        "exclusive": true,
+                        "steps": [
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              "$bonus",
+                              [{"kind":"counter","entity":"$owner","key":"$earthCount","amount":["@negate",1],"min":0}],
+                              []
+                            ]
+                          ],
+                          "$combo",
+                          [
+                            "@spread",
+                            [
+                              "@if",
+                              ["@call","activeTrace","$data","1414103"],
+                              [
+                                {
+                                  "kind": "compute",
+                                  "run": [
+                                    "@rule",
+                                    {
+                                      "params": ["next"],
+                                      "steps": [
+                                        {
+                                          "let": "target",
+                                          "value": [
+                                            "@get",
+                                            [
+                                              "@toSorted",
+                                              ["@call","living","$next","enemy"],
+                                              [
+                                                "@rule",
+                                                {
+                                                  "params": ["a","b"],
+                                                  "steps": [
+                                                    {
+                                                      "yield": [
+                                                        "@||",
+                                                        ["@-","$b.hp","$a.hp"],
+                                                        [
+                                                          "@-",
+                                                          ["@call","formationPosition","$a.definition"],
+                                                          ["@call","formationPosition","$b.definition"]
+                                                        ]
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            ],
+                                            0
+                                          ]
+                                        },
+                                        {"let":"current","value":["@call","entity","$next","$partner.definition.id"]},
+                                        {
+                                          "yield": [
+                                            "@if",
+                                            ["@&&",["@&&","$target","$current"],["@call","isActive","$current"]],
+                                            [
+                                              {
+                                                "kind": "attack",
+                                                "attack": [
+                                                  "@call",
+                                                  "additional",
+                                                  "$current",
+                                                  ["$target.definition.id"],
+                                                  ["@*",["@call","trace","$data","1414103",0],"$extraMultiplier"]
+                                                ]
+                                              }
+                                            ],
+                                            []
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              []
+                            ]
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "dragonAction": {
+      "params": ["data","dragonId","boosted","free",{"bind":"shieldRatio","fallback":1}],
+      "steps": [
+        {"let":"row","value":["@call","skill","$data","talent"]},
+        {"let":"label","value":["@if","$boosted","龙灵强化行动","龙灵护盾行动"]},
+        {
+          "let": "multiplier",
+          "value": ["@*",["@if",["@&&","$boosted",["@>=","$data.eidolon",2]],["@call","rank","$data","141402",2],1],"$shieldRatio"]
+        },
+        {
+          "let": "steps",
+          "value": [
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {
+                      "let": "targets",
+                      "value": [
+                        "@map",
+                        ["@call","living","$view","ally"],
+                        ["@rule",{"params":[{"definition":"definition"}],"steps":[{"yield":"$definition.id"}]}]
+                      ]
+                    },
+                    {
+                      "yield": [
+                        {
+                          "kind": "skillTargeting",
+                          "actor": "$dragonId",
+                          "selection": {
+                            "ability": [
+                              "@if",
+                              "$boosted",
+                              "Avatar_DanHengPT_00_BE_InsertAttack_Phase01",
+                              "Avatar_DanHengPT_00_BE_InsertShield_Phase01"
+                            ],
+                            "timing": "beforeUse",
+                            "primary": [
+                              "@if",
+                              "$boosted",
+                              [
+                                "@map",
+                                ["@call","options","$view","enemy"],
+                                ["@rule",{"params":[{"id":"id"}],"steps":[{"yield":"$id"}]}]
+                              ],
+                              "$targets"
+                            ]
+                          }
+                        },
+                        [
+                          "@spread",
+                          [
+                            "@flatMap",
+                            "$targets",
+                            [
+                              "@rule",
+                              {
+                                "params": ["target"],
+                                "steps": [
+                                  {
+                                    "yield": [
+                                      "@map",
+                                      [
+                                        "@slice",
+                                        [
+                                          "@filter",
+                                          ["@toReversed","$view.modifiers"],
+                                          [
+                                            "@rule",
+                                            {
+                                              "params": ["modifier"],
+                                              "steps": [
+                                                {
+                                                  "yield": [
+                                                    "@&&",
+                                                    [
+                                                      "@&&",
+                                                      ["@===","$modifier.holder","$target"],
+                                                      ["@!==","$modifier.dispellable",false]
+                                                    ],
+                                                    ["@===","$modifier.values.debuff",1]
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        ],
+                                        0,
+                                        ["@call","param","$row",5]
+                                      ],
+                                      [
+                                        "@rule",
+                                        {
+                                          "params": ["m"],
+                                          "steps": [{"yield":{"kind":"removeModifier","id":"$m.id","reason":"dispelled"}}]
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          ]
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            ["@call","shieldParty","$data","$row",0,"$multiplier"],
+            [
+              "@spread",
+              [
+                "@if",
+                ["@call","activeTrace","$data","1414103"],
+                [
+                  {
+                    "kind": "compute",
+                    "run": [
+                      "@rule",
+                      {
+                        "params": ["view"],
+                        "steps": [
+                          {
+                            "let": "holder",
+                            "value": [
+                              "@get",
+                              [
+                                "@get",
+                                [
+                                  "@get",
+                                  [
+                                    "@toSorted",
+                                    [
+                                      "@map",
+                                      ["@call","living","$view","ally"],
+                                      [
+                                        "@rule",
+                                        {
+                                          "params": [{"definition":"definition"}],
+                                          "steps": [
+                                            {
+                                              "yield": {
+                                                "definition": "$definition",
+                                                "protection": ["@call","effectiveShield","$view.modifiers","$definition.id"]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    ],
+                                    [
+                                      "@rule",
+                                      {
+                                        "params": ["a","b"],
+                                        "steps": [
+                                          {
+                                            "yield": [
+                                              "@||",
+                                              ["@-","$a.protection","$b.protection"],
+                                              [
+                                                "@-",
+                                                ["@call","formationPosition","$a.definition"],
+                                                ["@call","formationPosition","$b.definition"]
+                                              ]
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  ],
+                                  0
+                                ],
+                                "definition"
+                              ],
+                              "id"
+                            ]
+                          },
+                          {"when":["@not","$holder"],"then":[{"yield":[]}]},
+                          {
+                            "let": "amount",
+                            "value": [
+                              "@+",
+                              ["@*",["@stat","$view","$data.id","atk"],["@call","trace","$data","1414103",1]],
+                              ["@call","trace","$data","1414103",2]
+                            ]
+                          },
+                          {
+                            "yield": [
+                              [
+                                "@call",
+                                "addShield",
+                                "$view",
+                                "$data",
+                                "$holder",
+                                ["@*","$amount","$multiplier"],
+                                ["@call","param","$row",2]
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                []
+              ]
+            ],
+            [
+              "@spread",
+              [
+                "@if",
+                "$boosted",
+                [
+                  [
+                    "@if",
+                    "$free",
+                    {"kind":"removeModifier","id":"$free","reason":"consumed"},
+                    {
+                      "kind": "counter",
+                      "entity": "$data.id",
+                      "key": "$empoweredTurns",
+                      "amount": ["@negate",1],
+                      "resource": {"source":"$dragonId"}
+                    }
+                  ],
+                  ["@call","dragonAttack","$data","$dragonId"]
+                ],
+                []
+              ]
+            ]
+          ]
+        },
+        {
+          "yield": {
+            "kind": "enqueue",
+            "request": {
+              "kind": "ability",
+              "actor": "$dragonId",
+              "label": "$label",
+              "steps": "$steps",
+              "observeAbilityStart": true,
+              "eligible": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {"let":"caster","value":["@call","entity","$view","$data.id"]},
+                    {"yield":["@&&",["@not",["@not","$caster"]],["@call","isLiving","$caster"]]}
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "profiles": {
+      "params": ["data"],
+      "steps": [
+        {"let":"owner","value":"$data.id"},
+        {"let":"row","value":["@call","skill","$data","skill"]},
+        {"let":"ultimate","value":["@call","skill","$data","ultimate"]},
+        {"let":"cost","value":["@call","need","$row.cost","141402/cost"]},
+        {
+          "let": "markActive",
+          "value": [
+            "@rule",
+            {
+              "params": ["view"],
+              "steps": [
+                {"let":"id","value":["@get",["@call","dragon","$view","$owner"],"actionAssociation"]},
+                {
+                  "yield": [
+                    "@&&",
+                    ["@!==","$id",["@missing"]],
+                    ["@!==",["@call","findModifier","$view","$owner","$companionMarker","$id"],["@missing"]]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "let": "vulnerability",
+          "value": [
+            "@rule",
+            {
+              "params": ["view","target"],
+              "steps": [
+                {
+                  "yield": [
+                    "@if",
+                    [
+                      "@&&",
+                      ["@&&",["@>=","$data.eidolon",6],["@call","markActive","$view"]],
+                      ["@===",["@get",["@get",["@call","entity","$view","$target"],"definition"],"team"],"enemy"]
+                    ],
+                    ["@call","rank","$data","141406",0],
+                    0
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "let": "defenseIgnore",
+          "value": [
+            "@rule",
+            {
+              "params": ["view","actor"],
+              "steps": [
+                {
+                  "yield": [
+                    "@if",
+                    ["@&&",["@>=","$data.eidolon",6],["@call","findModifier","$view","$owner","$companionMarker","$actor"]],
+                    ["@call","rank","$data","141406",2],
+                    0
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "yield": [
+            {
+              "id": "$owner",
+              "skills": [
+                ["@call","basic","$data",[0.3,0.7]],
+                {
+                  "id": "skill",
+                  "name": ["@??","$row.name","指定同袍与护盾"],
+                  "category": "skill",
+                  "targets": "$partyTargets",
+                  "legal": ["@rule",{"params":["view"],"steps":[{"yield":["@>=","$view.points","$cost"]}]}],
+                  "pay": ["@rule",{"params":[],"steps":[{"yield":[{"kind":"points","actor":"$owner","amount":["@negate","$cost"]}]}]}],
+                  "abilityTargets": [
+                    "@rule",
+                    {
+                      "params": ["_view","_actor","selected"],
+                      "steps": [
+                        {
+                          "yield": {
+                            "ability": "Avatar_DanHengPT_00_Skill02_Phase02",
+                            "primary": ["@if",["@===","$selected",["@missing"]],[],["$selected"]]
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "plan": [
+                    "@rule",
+                    {
+                      "params": ["view","_actor","target"],
+                      "steps": [{"yield":["@if","$target",["@call","recruit","$view","$data","$target"],[]]}]
+                    }
+                  ]
+                },
+                {
+                  "id": "ultimate",
+                  "name": ["@??","$ultimate.name","全体攻击与护盾"],
+                  "category": "ultimate",
+                  "energyCost": ["@call","energyMax","$data"],
+                  "abilityTargets": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {
+                          "yield": {
+                            "ability": "Avatar_DanHengPT_00_Skill03_Phase02",
+                            "primary": ["@map",["@call","options","$view","enemy"],["@rule",{"params":["t"],"steps":[{"yield":"$t.id"}]}]]
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "plan": [
+                    "@rule",
+                    {
+                      "params": ["view"],
+                      "steps": [
+                        {
+                          "let": "targets",
+                          "value": ["@map",["@call","options","$view","enemy"],["@rule",{"params":["t"],"steps":[{"yield":"$t.id"}]}]]
+                        },
+                        {"let":"main","value":["@call","attack","$owner","$ultimate","ultimate","$targets",{"aoe":true}]},
+                        {"let":"linked","value":["@call","dragon","$view","$owner"]},
+                        {
+                          "let": "partner",
+                          "value": ["@&&","$linked.actionAssociation",["@call","entity","$view","$linked.actionAssociation"]]
+                        },
+                        {
+                          "let": "damage",
+                          "value": [
+                            "@if",
+                            ["@&&",["@&&",["@>=","$data.eidolon",6],"$partner"],["@call","isActive","$partner"]],
+                            {
+                              "kind": "jointAttack",
+                              "label": "终结技与同袍附伤",
+                              "attacks": ["$main.attack",["@call","additional","$partner","$targets",["@call","rank","$data","141406",1]]]
+                            },
+                            "$main"
+                          ]
+                        },
+                        {
+                          "yield": [
+                            [
+                              "@spread",
+                              [
+                                "@if",
+                                ["@>=","$data.eidolon",1],
+                                [
+                                  {"kind":"points","actor":"$owner","amount":["@call","rank","$data","141401",0]},
+                                  [
+                                    "@spread",
+                                    [
+                                      "@if",
+                                      ["@&&","$partner",["@call","isActive","$partner"]],
+                                      [
+                                        [
+                                          "@call",
+                                          "buff",
+                                          "$view",
+                                          "$owner",
+                                          "$rankOne",
+                                          "同袍抗性穿透",
+                                          "$partner.definition.id",
+                                          [],
+                                          {
+                                            "lifetime": [
+                                              "@call",
+                                              "duration",
+                                              "$view",
+                                              "$partner.definition.id",
+                                              ["@call","rank","$data","141401",2]
+                                            ],
+                                            "damageDealt": {"penetration":["@call","rank","$data","141401",1]}
+                                          }
+                                        ]
+                                      ],
+                                      []
+                                    ]
+                                  ]
+                                ],
+                                []
+                              ]
+                            ],
+                            "$damage",
+                            {
+                              "kind": "counter",
+                              "entity": "$owner",
+                              "key": "$empoweredTurns",
+                              "amount": [
+                                "@+",
+                                ["@call","param","$ultimate",2],
+                                ["@if",["@>=","$data.eidolon",2],["@call","rank","$data","141402",0],0]
+                              ],
+                              "resource": {"source":"$owner"}
+                            },
+                            ["@call","shieldParty","$data","$ultimate",3],
+                            ["@spread",["@call","grantEnergy","$owner","$ultimate"]],
+                            [
+                              "@spread",
+                              [
+                                "@if",
+                                ["@&&","$linked",["@>=","$data.eidolon",2]],
+                                [{"kind":"setActionReady","targets":[{"entity":"$linked.definition.id"}]}],
+                                []
+                              ]
+                            ]
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "beforeHitOnce": "dan-heng-companion-before-attack",
+              "beforeHit": [
+                "@rule",
+                {
+                  "params": [{"attack":"attack"},"view"],
+                  "steps": [
+                    {"let":"linked","value":["@call","dragon","$view","$owner"]},
+                    {
+                      "when": [
+                        "@||",
+                        [
+                          "@||",
+                          [
+                            "@||",
+                            [
+                              "@||",
+                              [
+                                "@||",
+                                ["@||",["@not",["@call","activeTrace","$data","1414102"]],["@not","$linked"]],
+                                ["@not",["@call","isActive","$linked"]]
+                              ],
+                              ["@!==","$attack.actor","$linked.actionAssociation"]
+                            ],
+                            ["@===","$attack.damageKind","additional"]
+                          ],
+                          ["@===","$attack.damageKind","dot"]
+                        ],
+                        "$attack.trueDamage"
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {
+                      "yield": [
+                        [
+                          "@spread",
+                          [
+                            "@call",
+                            "energyGain",
+                            "$view",
+                            {
+                              "origin": "talent",
+                              "source": "$attack.actor",
+                              "affected": "$owner",
+                              "scaling": "base",
+                              "amount": ["@call","trace","$data","1414102",1]
+                            }
+                          ]
+                        ],
+                        {
+                          "kind": "advanceBatch",
+                          "targets": [{"entity":"$linked.definition.id","ratio":["@call","trace","$data","1414102",2]}]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "hit": [
+                "@rule",
+                {
+                  "params": [{"attack":"attack","target":"target"},"view"],
+                  "steps": [
+                    {
+                      "yield": {
+                        "vulnerabilities": ["@call","vulnerability","$view","$target"],
+                        "defenseIgnore": ["@call","defenseIgnore","$view","$attack.actor"]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "breakDamage": [
+                "@rule",
+                {
+                  "params": [{"actor":"actor","target":"target","kind":"kind"},"view"],
+                  "steps": [
+                    {
+                      "yield": {
+                        "vulnerabilities": ["@call","vulnerability","$view","$target"],
+                        "defenseIgnore": [
+                          "@if",
+                          ["@||",["@===","$kind","direct"],["@===","$kind","super-break"]],
+                          ["@call","defenseIgnore","$view","$actor"],
+                          0
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "listeners": [
+                "@rule",
+                {
+                  "params": [],
+                  "steps": [
+                    {
+                      "yield": [
+                        {
+                          "kind": "turnStarted",
+                          "run": [
+                            "@rule",
+                            {
+                              "params": ["event","view"],
+                              "steps": [
+                                {"let":"linked","value":["@call","dragon","$view","$owner"]},
+                                {
+                                  "when": ["@||",["@not","$linked"],["@!==","$event.actor","$linked.definition.id"]],
+                                  "then": [{"yield":[]}]
+                                },
+                                {
+                                  "let": "free",
+                                  "value": [
+                                    "@find",
+                                    "$view.modifiers",
+                                    [
+                                      "@rule",
+                                      {
+                                        "params": ["m"],
+                                        "steps": [{"yield":["@&&",["@===","$m.key","$earthFree"],["@===","$m.holder","$owner"]]}]
+                                      }
+                                    ]
+                                  ]
+                                },
+                                {
+                                  "let": "ratio",
+                                  "value": [
+                                    "@if",
+                                    "$free",
+                                    ["@get",["@call","poemValues","$view","$owner","$earthPoem"],"shieldMultiplier"],
+                                    1
+                                  ]
+                                },
+                                {
+                                  "yield": [
+                                    [
+                                      "@call",
+                                      "dragonAction",
+                                      "$data",
+                                      "$linked.definition.id",
+                                      [
+                                        "@||",
+                                        ["@not",["@not","$free"]],
+                                        ["@>",["@call","counter","$view","$owner","$empoweredTurns"],0]
+                                      ],
+                                      "$free.id",
+                                      "$ratio"
+                                    ]
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "modifierAdded",
+                          "run": [
+                            "@rule",
+                            {
+                              "params": ["event","view"],
+                              "steps": [
+                                {
+                                  "when": ["@||",["@!==","$event.target","$owner"],["@!==","$event.modifier.key","$earthPoem"]],
+                                  "then": [{"yield":[]}]
+                                },
+                                {"let":"partner","value":["@get",["@call","dragon","$view","$owner"],"actionAssociation"]},
+                                {"yield":["@if","$partner",["@call","earthBonus","$view","$owner","$partner"],[]]}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "modifierAdded",
+                          "run": [
+                            "@rule",
+                            {
+                              "params": ["event","view"],
+                              "steps": [
+                                {
+                                  "when": ["@||",["@!==","$event.target","$owner"],["@!==","$event.modifier.key","$earthFree"]],
+                                  "then": [{"yield":[]}]
+                                },
+                                {"let":"linked","value":["@call","dragon","$view","$owner"]},
+                                {
+                                  "yield": ["@if","$linked",[{"kind":"setActionReady","targets":[{"entity":"$linked.definition.id"}]}],[]]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {"id":["@call","dragonProfileId","$owner"],"naturalActionByRequest":true,"skills":[]}
+          ]
+        }
+      ]
+    },
+    "bindEntryParts": {
+      "params": ["choice","data"],
+      "steps": [
+        {
+          "yield": [
+            "@if",
+            ["@===","$choice.kind","technique"],
+            [{"phase":"enter","priority":["@negate",55],"steps":["@call","technique","$data"]}],
+            ["@missing"]
+          ]
+        }
+      ]
+    },
+    "bindPassive": {
+      "params": ["data"],
+      "steps": [
+        {
+          "yield": [
+            "@if",
+            ["@call","activeTrace","$data","1414102"],
+            [{"kind":"advanceBatch","targets":[{"entity":"$data.id","ratio":["@call","trace","$data","1414102",0]}]}],
+            []
+          ]
+        }
+      ]
+    },
+    "character": {
+      "params": [],
+      "steps": [
+        {
+          "yield": {
+            "servant": false,
+            "avatarId": 1414,
+            "form": 0,
+            "maxSupportedEidolon": 6,
+            "openingRules": {},
+            "profiles": "profiles",
+            "technique": "technique",
+            "entryParts": "bindEntryParts",
+            "passive": "bindPassive"
+          }
+        }
+      ]
+    }
+  },
+  "entries": {
+    "profiles": "profiles",
+    "technique": "technique",
+    "bindEntryParts": "bindEntryParts",
+    "bindPassive": "bindPassive",
+    "character": "character"
+  }
+}

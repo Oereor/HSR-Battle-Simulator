@@ -497,6 +497,10 @@ export interface AbilityTargets {
 type ResolveAbilityTargets = (view: BattleView, actor: string, selected?: string) => AbilityTargets;
 
 export interface Skill {
+  /** Explicit lookup for associated units without a player skill row. */
+  readonly targetRuleId?: number;
+  /** Reserve ultimates through settlement only when the party observes target selection. */
+  readonly holdWhenObserved?: boolean;
   readonly insertOnly?: boolean;
   readonly targetSelection?: 'random';
   readonly gameplayType?: GameplaySkillType;

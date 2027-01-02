@@ -7,6 +7,7 @@
     "skyPoem": "cyrene/sky-poem",
     "meritPoem": "cyrene/cerydra-poem",
     "realmPoem": "cyrene/phainon-poem",
+    "earthPoem": "cyrene/earth-poem",
     "icaHealing": "ica-healing",
     "fields": [
       "@merge",
@@ -18,6 +19,7 @@
       ["@entry","$nightPoem",["servantDamage","memoria","critDamageRatio"]],
       {},
       ["@entry","$meritPoem",["critDamage","raidCharge"]],
+      ["@entry","$earthPoem",["damageBonus","shieldDamage","shieldMultiplier"]],
       {},
       [
         "@entry",

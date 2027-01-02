@@ -15,6 +15,7 @@ export interface OpeningPart {
 
 export interface CharacterDefinition {
   readonly trackEnergyOverflow?: boolean;
+  readonly observeTargets?: boolean;
   readonly openingRules?: import('./opening.js').TechniqueRules;
   readonly entryParts?: (choice: OpeningChoice, build: PlayerData, servant?: ServantData, worldLevel?: number) => readonly OpeningPart[] | undefined;
   readonly avatarId: number;
@@ -138,7 +139,7 @@ export function composeBuild(registry: ProfileRegistry, input: PartyMember, worl
   const data = registry.verify?.(normalized, member.servant) ?? normalized;
   const equipment = composeEquipment(data);
   const builtProfiles = definition.profiles(data, member.servant, worldLevel);
-  const profiles = observeTargets || data.lightCone?.id === 23034
+  const profiles = observeTargets || equipment.some(behavior => behavior.observeTargets)
     ? builtProfiles.map(profile => withAbilityTargets(profile, data, observeTargets)) : builtProfiles;
   if (!profiles.some(profile => profile.id === data.id)) throw new Error(`角色 Profile 缺失 ${data.id}`);
   const energy = data.energyMax === undefined ? {} : {
@@ -198,7 +199,7 @@ export function composeScenario(registry: ProfileRegistry, scene: SceneCompositi
       duplicates.some(keys => new Set<number | string>(keys).size !== keys.length)) {
     throw new Error('编队角色或站位无效');
   }
-  const observeTargets = party.some(member => member.build.avatarId === 1408);
+  const observeTargets = party.some(member => registry.character(member.build).observeTargets);
   const members = party.toSorted((a, b) => a.slot - b.slot).map(member => composeBuild(registry, member, scene.worldLevel, observeTargets));
   const defaultOpening = members.flatMap(({ entity }): OpeningChoice[] => [
     { actor: entity.id, kind: 'passive' }, { actor: entity.id, kind: 'equipment' }, { actor: entity.id, kind: 'entry' },

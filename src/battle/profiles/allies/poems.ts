@@ -9,6 +9,7 @@ export const nightPoem = 'cyrene/evernight-poem';
 export const skyPoem = 'cyrene/sky-poem';
 export const meritPoem = 'cyrene/cerydra-poem';
 export const realmPoem = 'cyrene/phainon-poem';
+export const earthPoem = 'cyrene/earth-poem';
 export const icaHealing = 'ica-healing';
 
 type Fields = {
@@ -16,6 +17,7 @@ type Fields = {
   [lifePoem]: ['capRatio', 'multiplierPerPercent', 'sparseMultiplierPerPercent', 'sparseThreshold'],
   [nightPoem]: ['servantDamage', 'memoria', 'critDamageRatio'],
   [meritPoem]: ['critDamage', 'raidCharge'],
+  [earthPoem]: ['damageBonus', 'shieldDamage', 'shieldMultiplier'],
   [realmPoem]: ['damageBonus', 'healthCost', 'hits', 'multiplier', 'kindlingNeeded', 'critPerKindling', 'critCap', 'kindling', 'scourge'],
 };
 

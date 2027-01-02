@@ -7,13 +7,13 @@ import { entity, living } from './queries.js';
 const rules: Readonly<Record<number, { ability: string; primary: string; secondary?: string }>> = data.targets;
 
 function withTargets(profile: EntityProfile, skillId: (id: string) => number | undefined,
-  holdAfterTargeting?: (id: string) => boolean): EntityProfile {
+  observeTargets = false): EntityProfile {
   return { ...profile, skills: profile.skills.map(skill => {
-    const id = skillId(skill.id);
+    const id = skill.targetRuleId ?? skillId(skill.id);
     const rule = id === undefined ? undefined : rules[id];
     if (!rule || skill.abilityTargets) return skill;
     const { ability, primary, secondary } = rule;
-    return { ...skill, ...(holdAfterTargeting?.(skill.id) ? { holdUltimateReservation: true as const } : {}),
+    return { ...skill, ...(observeTargets && skill.holdWhenObserved ? { holdUltimateReservation: true as const } : {}),
       abilityTargets(view, actor, selected) {
       const team = entity(view, actor)?.definition.team ?? 'ally';
       const otherTeam = team === 'enemy' ? 'ally' : 'enemy';
@@ -30,12 +30,7 @@ function withTargets(profile: EntityProfile, skillId: (id: string) => number | u
 
 /** Resolve declared native target lists separately from damage hits and effect recipients. */
 export function withAbilityTargets(profile: EntityProfile, player: PlayerData, observeTargets: boolean): EntityProfile {
-  if (profile.id === player.id) return withTargets(profile, id => player.skills[id]?.id,
-    id => observeTargets && player.avatarId === 1412 && player.eidolon >= 1 && id === 'skill');
-  const companion: Readonly<Record<string, number>> | undefined = profile.id === 'mimi'
-    ? { 'servant-basic': 1800701, 'servant-skill': 1800707 } : profile.id === 'demiurge'
-      ? { basic: 1141501, skill: 1141502 } : undefined;
-  return companion ? withTargets(profile, id => companion[id]) : profile;
+  return withTargets(profile, id => profile.id === player.id ? player.skills[id]?.id : undefined, observeTargets);
 }
 
 export function withEnemyAbilityTargets(profile: EntityProfile): EntityProfile {

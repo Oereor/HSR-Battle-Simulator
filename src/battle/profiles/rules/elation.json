@@ -1,0 +1,701 @@
+{
+  "dslVersion": 2,
+  "id": "elation",
+  "constants": {
+    "punchline": "moc/30149/punchline",
+    "echo": "elation/echo",
+    "neutral": "aha",
+    "priorities": {"1501":144,"1503":104,"1506":999,"1511":9007199254740991}
+  },
+  "templates": {
+    "rankedSpeed": {
+      "params": ["values"],
+      "steps": [
+        {
+          "yield": [
+            "@reduce",
+            ["@slice",["@toSorted","$values",["@rule",{"params":["a","b"],"steps":[{"yield":["@-","$b","$a"]}]}]],0,4],
+            ["@rule",{"params":["sum","speed","i"],"steps":[{"yield":["@+","$sum",["@/","$speed",["@*",5,["@**",2,"$i"]]]]}]}],
+            0
+          ]
+        }
+      ]
+    },
+    "cast": {
+      "params": ["view"],
+      "steps": [
+        {
+          "yield": [
+            "@filter",
+            ["@call","living","$view","ally"],
+            ["@rule",{"params":["e"],"steps":[{"yield":["@===","$e.definition.path","Elation"]}]}]
+          ]
+        }
+      ]
+    },
+    "certifiedBanger": {
+      "params": ["view","actor"],
+      "steps": [
+        {
+          "yield": [
+            "@reduce",
+            "$view.modifiers",
+            [
+              "@rule",
+              {
+                "params": ["n","m"],
+                "steps": [
+                  {
+                    "yield": [
+                      "@if",
+                      ["@&&",["@===","$m.holder","$actor"],["@===","$m.key","$echo"]],
+                      ["@+","$n",["@??","$m.stacks",0]],
+                      "$n"
+                    ]
+                  }
+                ]
+              }
+            ],
+            0
+          ]
+        }
+      ]
+    },
+    "pointsFor": {
+      "params": ["view","progress"],
+      "steps": [
+        {
+          "let": "fixed",
+          "value": [
+            "@&&",
+            "$progress",
+            [
+              "@get",
+              [
+                "@get",
+                ["@find","$view.modifiers",["@rule",{"params":["m"],"steps":[{"yield":["@===","$m.key","elation/fixed"]}]}]],
+                "values"
+              ],
+              "points"
+            ]
+          ]
+        },
+        {
+          "yield": [
+            "@??",
+            "$fixed",
+            [
+              "@+",
+              ["@??",["@get","$view.fieldResources","$punchline"],0],
+              [
+                "@reduce",
+                "$view.modifiers",
+                [
+                  "@rule",
+                  {
+                    "params": ["n","m"],
+                    "steps": [{"yield":["@if",["@===","$m.key","elation/temporary"],["@+","$n",["@??","$m.stacks",0]],"$n"]}]
+                  }
+                ],
+                0
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "permanentEcho": {
+      "params": ["view","holder","amount","limits"],
+      "steps": [
+        {
+          "let": "level",
+          "value": [
+            "@??",
+            [
+              "@get",
+              ["@get",["@find","$view.modifiers",["@rule",{"params":["m"],"steps":[{"yield":"$m.values.ascension"}]}]],"values"],
+              "ascension"
+            ],
+            0
+          ]
+        },
+        {"let":"cap","value":["@??",["@get","$limits","$level"],["@get","$limits",0]]},
+        {"when":["@===","$cap",["@missing"]],"then":[{"reject":"invalid","args":["Missing permanent echo cap"]}]},
+        {"let":"id","value":["@+",["@+",["@+","$echo","/"],"$holder"],"/permanent"]},
+        {
+          "let": "previous",
+          "value": [
+            "@??",
+            ["@get",["@find","$view.modifiers",["@rule",{"params":["m"],"steps":[{"yield":["@===","$m.id","$id"]}]}]],"stacks"],
+            0
+          ]
+        },
+        {
+          "yield": {
+            "kind": "modifier",
+            "modifier": {
+              "id": "$id",
+              "source": "$neutral",
+              "holder": "$holder",
+              "key": "$echo",
+              "name": "好活当赏",
+              "stacks": ["@min","$cap",["@max",0,["@+","$previous","$amount"]]]
+            }
+          }
+        }
+      ]
+    },
+    "award": {
+      "params": ["view","members","recipients","points","id"],
+      "steps": [
+        {
+          "yield": [
+            "@flatMap",
+            ["@call","cast","$view"],
+            [
+              "@rule",
+              {
+                "params": ["member"],
+                "steps": [
+                  {"let":"holder","value":"$member.definition.id"},
+                  {"when":["@||",["@not",["@includes","$recipients","$holder"]],["@not","$points"]],"then":[{"yield":[]}]},
+                  {
+                    "let": "limit",
+                    "value": [
+                      "@get",
+                      ["@find","$members",["@rule",{"params":["m"],"steps":[{"yield":["@===","$m.actor","$holder"]}]}]],
+                      "permanentCap"
+                    ]
+                  },
+                  {"when":"$limit","then":[{"yield":[["@call","permanentEcho","$view","$holder","$points","$limit"]]}]},
+                  {
+                    "yield": [
+                      {
+                        "kind": "modifier",
+                        "modifier": {
+                          "id": ["@+",["@+",["@+",["@+","$echo","/"],"$holder"],"/"],"$id"],
+                          "key": "$echo",
+                          "holder": "$holder",
+                          "source": "$neutral",
+                          "name": "好活当赏",
+                          "stacks": "$points",
+                          "lifetime": {"entity":"$holder","turns":2}
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "instant": {
+      "params": ["members","fixed"],
+      "steps": [
+        {
+          "when": ["@&&",["@!==","$fixed",["@missing"]],["@||",["@not",["@isFinite","$fixed"]],["@<","$fixed",0]]],
+          "then": [{"reject":"invalid","args":["Invalid fixed punchline"]}]
+        },
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {
+                    "let": "order",
+                    "value": [
+                      "@rule",
+                      {
+                        "params": ["id"],
+                        "steps": [
+                          {
+                            "yield": ["@??",["@get",["@get",["@call","entity","$view","$id"],"definition"],"slot"],9007199254740991]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "let": "sorted",
+                    "value": [
+                      "@toSorted",
+                      "$members",
+                      [
+                        "@rule",
+                        {
+                          "params": ["a","b"],
+                          "steps": [
+                            {
+                              "yield": [
+                                "@||",
+                                [
+                                  "@||",
+                                  [
+                                    "@-",
+                                    ["@call","Number",["@not",["@not","$a.last"]]],
+                                    ["@call","Number",["@not",["@not","$b.last"]]]
+                                  ],
+                                  ["@-","$a.priority","$b.priority"]
+                                ],
+                                ["@-",["@call","order","$a.actor"],["@call","order","$b.actor"]]
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "let": "start",
+                    "value": [
+                      "@map",
+                      [
+                        "@filter",
+                        "$view.modifiers",
+                        [
+                          "@rule",
+                          {
+                            "params": ["m"],
+                            "steps": [
+                              {
+                                "yield": [
+                                  "@&&",
+                                  ["@&&","$m.blocksAction",["@!==","$m.dispellable",false]],
+                                  [
+                                    "@some",
+                                    ["@call","cast","$view"],
+                                    ["@rule",{"params":["e"],"steps":[{"yield":["@===","$e.definition.id","$m.holder"]}]}]
+                                  ]
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      ],
+                      ["@rule",{"params":["m"],"steps":[{"yield":{"kind":"removeModifier","id":"$m.id","reason":"dispelled"}}]}]
+                    ]
+                  },
+                  {
+                    "let": "bonus",
+                    "value": [
+                      "@reduce",
+                      "$view.modifiers",
+                      [
+                        "@rule",
+                        {
+                          "params": ["sum","modifier"],
+                          "steps": [
+                            {
+                              "yield": [
+                                "@if",
+                                ["@===","$modifier.holder","$neutral"],
+                                ["@+","$sum",["@??","$modifier.values.punchlineOnElationStart",0]],
+                                "$sum"
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      0
+                    ]
+                  },
+                  {
+                    "when": "$bonus",
+                    "then": [
+                      {
+                        "append": "start",
+                        "items": [
+                          {
+                            "kind": "fieldResource",
+                            "key": "$punchline",
+                            "amount": "$bonus",
+                            "reason": "elation-start",
+                            "source": "$neutral"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {"let":"marker","value":["@+","elation/fixed/","$view.revision"]},
+                  {
+                    "when": ["@!==","$fixed",["@missing"]],
+                    "then": [
+                      {
+                        "append": "start",
+                        "items": [
+                          {
+                            "kind": "modifier",
+                            "modifier": {
+                              "id": "$marker",
+                              "key": "elation/fixed",
+                              "name": "固定笑点",
+                              "source": "$neutral",
+                              "holder": "$neutral",
+                              "values": {"points":"$fixed"}
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "yield": [
+                      ["@spread","$start"],
+                      {
+                        "kind": "compound",
+                        "label": "阿哈时刻",
+                        "members": "$sorted",
+                        "finish": [
+                          "@rule",
+                          {
+                            "params": ["current","progress"],
+                            "steps": [
+                              {"let":"amount","value":["@??",["@??","$fixed",["@get","$current.fieldResources","$punchline"]],0]},
+                              {
+                                "yield": [
+                                  {
+                                    "kind": "batch",
+                                    "effects": [
+                                      [
+                                        "@spread",
+                                        ["@call","award","$current","$members","$progress.completed","$amount","$progress.id"]
+                                      ],
+                                      [
+                                        "@spread",
+                                        [
+                                          "@if",
+                                          ["@!==","$fixed",["@missing"]],
+                                          [
+                                            {"kind":"removeModifier","id":"$marker","reason":"completed"},
+                                            {
+                                              "kind": "fieldResource",
+                                              "key": "$punchline",
+                                              "amount": ["@get",["@call","cast","$current"],"length"],
+                                              "reason": "gain",
+                                              "source": "$neutral"
+                                            }
+                                          ],
+                                          [
+                                            "@if",
+                                            [
+                                              "@some",
+                                              "$current.modifiers",
+                                              [
+                                                "@rule",
+                                                {
+                                                  "params": ["modifier"],
+                                                  "steps": [{"yield":["@===","$modifier.values.retainPunchline",1]}]
+                                                }
+                                              ]
+                                            ],
+                                            [],
+                                            [
+                                              {
+                                                "kind": "fieldResource",
+                                                "key": "$punchline",
+                                                "amount": ["@negate","$amount"],
+                                                "floor": ["@if",["@get",["@call","cast","$current"],"length"],1,0],
+                                                "reason": "settlement",
+                                                "source": "$neutral"
+                                              }
+                                            ]
+                                          ]
+                                        ]
+                                      ]
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "neutralProfile": {
+      "params": ["members"],
+      "steps": [
+        {
+          "let": "performers",
+          "value": [
+            "@map",
+            "$members",
+            [
+              "@rule",
+              {
+                "params": ["member"],
+                "steps": [
+                  {
+                    "yield": [
+                      "@merge",
+                      {},
+                      "$member",
+                      {},
+                      ["@if","$member.permanentCap",{"permanentCap":["@merge",{},"$member.permanentCap",{}]},{}],
+                      {}
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "yield": {
+            "id": "$neutral",
+            "autoSelectSkill": true,
+            "inspection": [
+              "@rule",
+              {
+                "params": ["owner","subject","view"],
+                "steps": [
+                  {
+                    "let": "raised",
+                    "value": ["@some","$view.modifiers",["@rule",{"params":["m"],"steps":[{"yield":"$m.values.ascension"}]}]]
+                  },
+                  {
+                    "when": ["@===","$owner","$subject"],
+                    "then": [
+                      {
+                        "yield": {
+                          "resources": [
+                            {
+                              "id": "$punchline",
+                              "holder": "$owner",
+                              "name": ["@if","$raised","爽点","笑点"],
+                              "value": ["@call","pointsFor","$view"]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "yield": [
+                      "@if",
+                      ["@some","$performers",["@rule",{"params":["p"],"steps":[{"yield":["@===","$p.actor","$subject"]}]}]],
+                      {
+                        "resources": [
+                          {
+                            "id": "$echo",
+                            "holder": "$subject",
+                            "name": ["@if","$raised","绝活共赏","好活当赏"],
+                            "value": ["@call","certifiedBanger","$view","$subject"]
+                          }
+                        ]
+                      },
+                      {}
+                    ]
+                  }
+                ]
+              }
+            ],
+            "skills": [
+              {
+                "id": "instant",
+                "name": "阿哈时刻",
+                "category": "skill",
+                "plan": [
+                  "@rule",
+                  {
+                    "params": ["view"],
+                    "steps": [
+                      {
+                        "let": "entry",
+                        "value": [
+                          "@find",
+                          "$view.modifiers",
+                          [
+                            "@rule",
+                            {
+                              "params": ["m"],
+                              "steps": [{"yield":["@&&",["@===","$m.holder","$neutral"],["@===","$m.key","elation/entry"]]}]
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "yield": [
+                          "@if",
+                          "$entry",
+                          [
+                            {"kind":"removeModifier","id":"$entry.id","reason":"completed"},
+                            ["@call","instant","$performers","$entry.values.points"]
+                          ],
+                          [["@call","instant","$performers"]]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "elationOpening": {
+      "params": ["members",{"bind":"base","fallback":80}],
+      "steps": [
+        {
+          "yield": [
+            {
+              "kind": "spawn",
+              "entity": {
+                "id": "$neutral",
+                "name": "阿哈",
+                "profile": "$neutral",
+                "team": "neutral",
+                "slot": 1,
+                "level": 80,
+                "waveProgress": "preserve",
+                "selectable": false,
+                "battleEvent": true,
+                "occupiesAfterDeath": false,
+                "naturalActionResource": "$punchline",
+                "stats": {"hp":{"mode":"total","effective":1},"spd":{"mode":"split","white":"$base","convertible":"$base","converted":0}}
+              }
+            },
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {
+                      "let": "ids",
+                      "value": ["@map",["@call","cast","$view"],["@rule",{"params":["e"],"steps":[{"yield":"$e.definition.id"}]}]]
+                    },
+                    {"let":"speed","value":"elation/speed"},
+                    {
+                      "yield": [
+                        {
+                          "kind": "batch",
+                          "effects": [
+                            {
+                              "kind": "modifier",
+                              "modifier": {
+                                "id": "$speed",
+                                "key": "$speed",
+                                "holder": "$neutral",
+                                "source": "$neutral",
+                                "name": "阿哈速度",
+                                "live": [
+                                  {
+                                    "id": "$speed",
+                                    "source": {"effectId":"$speed","instanceId":"$speed"},
+                                    "target": {"entity":"$neutral","stat":"spd"},
+                                    "stage": "afterConversion",
+                                    "reads": [
+                                      "@map",
+                                      "$ids",
+                                      [
+                                        "@rule",
+                                        {"params":["id"],"steps":[{"yield":{"entity":"$id","stat":"spd","view":"effective"}}]}
+                                      ]
+                                    ],
+                                    "evaluate": "$rankedSpeed"
+                                  }
+                                ]
+                              }
+                            },
+                            ["@spread",["@call","award","$view","$members","$ids",20,"opening"]],
+                            {
+                              "kind": "fieldResource",
+                              "key": "$punchline",
+                              "amount": "$ids.length",
+                              "reason": "opening",
+                              "source": "$neutral"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "performersFor": {
+      "params": ["players"],
+      "steps": [
+        {
+          "yield": [
+            "@map",
+            ["@filter","$players",["@rule",{"params":["player"],"steps":[{"yield":["@===","$player.path","Elation"]}]}]],
+            [
+              "@rule",
+              {
+                "params": ["player"],
+                "steps": [
+                  {"let":"priority","value":["@get","$priorities","$player.avatarId"]},
+                  {
+                    "when": ["@===","$priority",["@missing"]],
+                    "then": [{"reject":"invalid","args":[["@+","缺少欢愉参演定义 ","$player.avatarId"]]}]
+                  },
+                  {
+                    "yield": [
+                      "@merge",
+                      {"actor":"$player.id","skill":"elation","priority":"$priority"},
+                      ["@if",["@===","$player.avatarId",1503],{"permanentCap":["@call","permanentCaps","$player"]},{}],
+                      {},
+                      ["@if",["@===","$player.avatarId",1511],{"last":true},{}],
+                      {}
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "permanentCaps": {
+      "params": ["data"],
+      "steps": [
+        {
+          "yield": [
+            "@merge",
+            {"0":["@call","param",["@call","skill","$data","talent"],2]},
+            [
+              "@call",
+              "fromPairs",
+              [
+                "@map",
+                ["@??","$data.ascension",[]],
+                ["@rule",{"params":["row"],"steps":[{"yield":["$row.level",["@call","param","$row",0]]}]}]
+              ]
+            ],
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "entries": {
+    "rankedSpeed": "rankedSpeed",
+    "certifiedBanger": "certifiedBanger",
+    "pointsFor": "pointsFor",
+    "permanentEcho": "permanentEcho",
+    "instant": "instant",
+    "neutralProfile": "neutralProfile",
+    "elationOpening": "elationOpening",
+    "performersFor": "performersFor"
+  }
+}

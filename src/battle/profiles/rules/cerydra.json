@@ -1,0 +1,1070 @@
+{
+  "dslVersion": 2,
+  "id": "cerydra",
+  "constants": {},
+  "templates": {
+    "meritTarget": {
+      "params": ["view","source"],
+      "steps": [
+        {
+          "let": "target",
+          "value": [
+            "@get",
+            [
+              "@find",
+              "$view.modifiers",
+              [
+                "@rule",
+                {
+                  "params": ["entry"],
+                  "steps": [{"yield":["@&&",["@===","$entry.source","$source"],["@===","$entry.key","military-merit"]]}]
+                }
+              ]
+            ],
+            "holder"
+          ]
+        },
+        {
+          "yield": ["@if",["@&&","$target",["@>",["@??",["@get",["@call","entity","$view","$target"],"hp"],0],0]],"$target",["@missing"]]
+        }
+      ]
+    },
+    "poemMerit": {
+      "params": ["view","cerydra","target","parent"],
+      "steps": [
+        {"let":"poem","value":["@call","poemValues","$view","$cerydra.id","$meritPoem"]},
+        {
+          "yield": [
+            "@if",
+            "$poem",
+            [
+              [
+                "@call",
+                "buff",
+                "$view",
+                "$cerydra.id",
+                ["@text","","$meritPoem","/recipient"],
+                "军功·暴击伤害提高",
+                "$target",
+                [{"stat":"crit_dmg","amount":"$poem.critDamage"}],
+                {"parent":"$parent"}
+              ]
+            ],
+            []
+          ]
+        }
+      ]
+    },
+    "merit": {
+      "params": ["view","cerydra","target"],
+      "steps": [
+        {"let":"key","value":"military-merit"},
+        {"let":"id","value":["@call","modifierId","$view","$cerydra.id","$key","$target"]},
+        {"let":"ratio","value":["@call","param",["@call","skill","$cerydra","talent"],1]},
+        {
+          "let": "base",
+          "value": [
+            "@call",
+            "buff",
+            "$view",
+            "$cerydra.id",
+            "$key",
+            "军功",
+            "$target",
+            ["@if",["@>=","$cerydra.eidolon",2],[{"stat":"all_dmg","amount":["@call","rank","$cerydra","141202",0]}],[]],
+            {
+              "listeners": [
+                {
+                  "kind": "entityDied",
+                  "run": [
+                    "@rule",
+                    {
+                      "params": ["event"],
+                      "steps": [
+                        {
+                          "yield": [
+                            "@if",
+                            ["@===","$event.target","$cerydra.id"],
+                            [{"kind":"removeModifier","id":"$id","reason":"sourceDied"}],
+                            []
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "live": [
+                {
+                  "id": ["@text","","$id","/atk"],
+                  "source": {"instanceId":"$id","entity":"$cerydra.id","effectId":"$key"},
+                  "target": {"entity":"$target","stat":"atk"},
+                  "stage": "conversion",
+                  "reads": [{"entity":"$cerydra.id","stat":"atk","view":"convertible"}],
+                  "evaluate": ["@rule",{"params":["values"],"steps":[{"yield":["@*",["@??",["@get","$values",0],0],"$ratio"]}]}]
+                }
+              ]
+            }
+          ]
+        },
+        {"let":"effects","value":["$base",["@spread",["@call","poemMerit","$view","$cerydra","$target","$id"]]]},
+        {"when":["@||",["@<","$cerydra.eidolon",2],["@===","$target","$cerydra.id"]],"then":[{"yield":"$effects"}]},
+        {
+          "yield": [
+            ["@spread","$effects"],
+            [
+              "@call",
+              "buff",
+              "$view",
+              "$cerydra.id",
+              ["@text","military-merit/self-damage/","$target",""],
+              "军功·伤害提高",
+              "$cerydra.id",
+              [{"stat":"all_dmg","amount":["@call","rank","$cerydra","141202",1]}],
+              {"parent":"$id"}
+            ]
+          ]
+        }
+      ]
+    },
+    "charge": {
+      "params": ["cerydra","amount"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "counter",
+            "entity": "$cerydra.id",
+            "key": "military-charge",
+            "amount": "$amount",
+            "min": 0,
+            "max": ["@call","param",["@call","skill","$cerydra","skill"],2]
+          }
+        }
+      ]
+    },
+    "title": {
+      "params": ["view","cerydra","target"],
+      "steps": [
+        {"let":"parent","value":["@call","modifierId","$view","$cerydra.id","military-merit","$target"]},
+        {"yield":["@call","buff","$view","$cerydra.id","peerage","爵位","$target",[],{"parent":"$parent"}]}
+      ]
+    },
+    "promotion": {
+      "params": ["view","cerydra"],
+      "steps": [
+        {"let":"target","value":["@call","meritTarget","$view","$cerydra.id"]},
+        {
+          "when": [
+            "@||",
+            ["@||",["@not","$target"],["@call","findModifier","$view","$cerydra.id","peerage","$target"]],
+            [
+              "@<",
+              ["@call","counter","$view","$cerydra.id","military-charge"],
+              ["@call","param",["@call","skill","$cerydra","skill"],3]
+            ]
+          ],
+          "then": [{"yield":[]}]
+        },
+        {
+          "yield": [
+            ["@call","title","$view","$cerydra","$target"],
+            ["@spread",["@call","cleanDebuffs","$view","$target","control","$view.modifiers.length"]]
+          ]
+        }
+      ]
+    },
+    "promote": {
+      "params": ["cerydra"],
+      "steps": [
+        {
+          "yield": {"kind":"compute","run":["@rule",{"params":["view"],"steps":[{"yield":["@call","promotion","$view","$cerydra"]}]}]}
+        }
+      ]
+    },
+    "ensureMerit": {
+      "params": ["cerydra"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {
+                    "when": [
+                      "@some",
+                      "$view.modifiers",
+                      [
+                        "@rule",
+                        {
+                          "params": ["item"],
+                          "steps": [{"yield":["@&&",["@===","$item.key","military-merit"],["@===","$item.source","$cerydra.id"]]}]
+                        }
+                      ]
+                    ],
+                    "then": [{"yield":[]}]
+                  },
+                  {
+                    "let": "allies",
+                    "value": [
+                      "@filter",
+                      ["@call","living","$view","ally"],
+                      ["@rule",{"params":[{"definition":"definition"}],"steps":[{"yield":["@not","$definition.summoner"]}]}]
+                    ]
+                  },
+                  {
+                    "let": "first",
+                    "value": [
+                      "@find",
+                      "$allies",
+                      ["@rule",{"params":[{"definition":"definition"}],"steps":[{"yield":["@===","$definition.slot",1]}]}]
+                    ]
+                  },
+                  {"when":"$first","then":[{"yield":["@call","merit","$view","$cerydra","$first.definition.id"]}]},
+                  {"when":["@===","$allies.length",0],"then":[{"yield":[]}]},
+                  {
+                    "yield": [
+                      {
+                        "kind": "choose",
+                        "input": "random",
+                        "label": "军功·备用目标",
+                        "options": [
+                          "@rule",
+                          {
+                            "params": [],
+                            "steps": [
+                              {
+                                "yield": [
+                                  "@map",
+                                  "$allies",
+                                  [
+                                    "@rule",
+                                    {
+                                      "params": [{"definition":"definition"}],
+                                      "steps": [{"yield":{"id":"$definition.id","label":"$definition.name"}}]
+                                    }
+                                  ]
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "select": ["@rule",{"params":["target","next"],"steps":[{"yield":["@call","merit","$next","$cerydra","$target"]}]}]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "finishRaid": {
+      "params": ["view","cerydra","target"],
+      "steps": [
+        {"let":"militaryTitle","value":["@call","findModifier","$view","$cerydra.id","peerage","$target"]},
+        {"when":["@not","$militaryTitle"],"then":[{"yield":[]}]},
+        {"let":"restored","value":["@??",["@get",["@call","poemValues","$view","$cerydra.id","$meritPoem"],"raidCharge"],0]},
+        {
+          "yield": [
+            {
+              "kind": "batch",
+              "effects": [
+                ["@call","charge","$cerydra",["@-","$restored",["@call","param",["@call","skill","$cerydra","skill"],3]]],
+                {"kind":"removeModifier","id":"$militaryTitle.id","reason":"奇袭完成"},
+                {"kind":"counter","entity":"$cerydra.id","key":"raid","amount":0,"set":true}
+              ]
+            },
+            ["@call","promote","$cerydra"]
+          ]
+        }
+      ]
+    },
+    "meritUse": {
+      "params": ["view","cerydra","actor",{"bind":"copied","fallback":false}],
+      "steps": [
+        {
+          "when": [
+            "@||",
+            ["@!==",["@call","meritTarget","$view","$cerydra.id"],"$actor"],
+            ["@not",["@get",["@call","entity","$view","$cerydra.id"],"hp"]]
+          ],
+          "then": [{"yield":[]}]
+        },
+        {
+          "yield": [
+            [
+              "@spread",
+              [
+                "@if",
+                ["@&&",["@not","$copied"],["@===",["@call","counter","$view","$cerydra.id","raid"],0]],
+                [["@call","charge","$cerydra",["@call","param",["@call","skill","$cerydra","talent"],0]]],
+                []
+              ]
+            ],
+            [
+              "@spread",
+              [
+                "@if",
+                ["@call","activeTrace","$cerydra","1412103"],
+                [{"kind":"energy","entity":"$cerydra.id","amount":["@call","trace","$cerydra","1412103",0]}],
+                []
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "train": {
+      "params": ["view","cerydra","target",{"bind":"paid","fallback":false}],
+      "steps": [
+        {"let":"row","value":["@call","skill","$cerydra","skill"]},
+        {"let":"prior","value":["@call","meritTarget","$view","$cerydra.id"]},
+        {
+          "let": "previous",
+          "value": [
+            "@find",
+            "$view.modifiers",
+            [
+              "@rule",
+              {
+                "params": ["item"],
+                "steps": [{"yield":["@&&",["@===","$item.key","military-merit"],["@===","$item.source","$cerydra.id"]]}]
+              }
+            ]
+          ]
+        },
+        {"let":"speed","value":["@call","trace","$cerydra","1412103",1]},
+        {"let":"turns","value":["@call","trace","$cerydra","1412103",2]},
+        {
+          "yield": [
+            [
+              "@spread",
+              ["@if","$paid",[{"kind":"points","actor":"$cerydra.id","amount":["@negate",["@call","paramCost","$row.cost"]]}],[]]
+            ],
+            {
+              "kind": "batch",
+              "effects": [
+                [
+                  "@spread",
+                  [
+                    "@if",
+                    ["@&&","$previous",["@!==","$prior","$target"]],
+                    [
+                      {"kind":"removeModifier","id":"$previous.id","reason":"军功转移"},
+                      {"kind":"counter","entity":"$cerydra.id","key":"military-charge","amount":0,"set":true}
+                    ],
+                    []
+                  ]
+                ],
+                ["@spread",["@call","merit","$view","$cerydra","$target"]],
+                [
+                  "@spread",
+                  [
+                    "@if",
+                    ["@call","activeTrace","$cerydra","1412103"],
+                    [
+                      "@map",
+                      [["@spread",["@unique",["$cerydra.id","$target"]]]],
+                      [
+                        "@rule",
+                        {
+                          "params": ["holder"],
+                          "steps": [
+                            {
+                              "yield": [
+                                "@call",
+                                "buff",
+                                "$view",
+                                "$cerydra.id",
+                                "conqueror",
+                                "征服者",
+                                "$holder",
+                                [{"stat":"spd","amount":"$speed"}],
+                                {"lifetime":["@call","duration","$view","$holder","$turns"]}
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    ],
+                    []
+                  ]
+                ],
+                ["@call","charge","$cerydra",["@call","param","$row",1]]
+              ]
+            },
+            [
+              "@spread",
+              [
+                "@if",
+                ["@>=","$cerydra.eidolon",1],
+                [
+                  {
+                    "kind": "compute",
+                    "run": [
+                      "@rule",
+                      {
+                        "params": ["next"],
+                        "steps": [
+                          {
+                            "yield": [
+                              "@call",
+                              "energyGain",
+                              "$next",
+                              [
+                                "@merge",
+                                {
+                                  "origin": "skill",
+                                  "source": "$cerydra.id",
+                                  "affected": "$target",
+                                  "amount": ["@call","rank","$cerydra","141201",2],
+                                  "scaling": "fixed"
+                                },
+                                [
+                                  "@if",
+                                  ["@===",["@get",["@get",["@call","entity","$next","$target"],"definition"],"avatarId"],1408],
+                                  {"recovery":{"effectSource":"141201","tag":"skillRecovery"}},
+                                  {}
+                                ],
+                                {}
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                []
+              ]
+            ],
+            ["@spread",["@call","grantEnergy","$cerydra.id","$row"]],
+            ["@call","promote","$cerydra"]
+          ]
+        }
+      ]
+    },
+    "paramCost": {
+      "params": ["value"],
+      "steps": [
+        {
+          "when": ["@not",["@&&","$value",["@>","$value",0]]],
+          "then": [{"reject":"invalid","args":["Missing Cerydra skill point cost"]}]
+        },
+        {"yield":"$value"}
+      ]
+    },
+    "listeners": {
+      "params": ["cerydra"],
+      "steps": [
+        {"let":"unit","value":"$cerydra.id"},
+        {"let":"talent","value":["@call","skill","$cerydra","talent"]},
+        {
+          "let": "bonus",
+          "value": ["@+",["@call","param","$talent",2],["@if",["@>=","$cerydra.eidolon",6],["@call","rank","$cerydra","141206",1],0]]
+        },
+        {
+          "yield": [
+            [
+              "@spread",
+              [
+                "@map",
+                ["modifierAdded","modifierChanged"],
+                [
+                  "@rule",
+                  {
+                    "params": ["kind"],
+                    "steps": [
+                      {
+                        "yield": {
+                          "kind": "$kind",
+                          "run": [
+                            "@rule",
+                            {
+                              "params": ["event","view"],
+                              "steps": [
+                                {
+                                  "when": ["@||",["@!==","$event.modifier.key","$meritPoem"],["@!==","$event.target","$unit"]],
+                                  "then": [{"yield":[]}]
+                                },
+                                {"let":"target","value":["@call","meritTarget","$view","$unit"]},
+                                {
+                                  "let": "parent",
+                                  "value": ["@&&","$target",["@call","findModifier","$view","$unit","military-merit","$target"]]
+                                },
+                                {
+                                  "yield": [
+                                    "@if",
+                                    ["@&&","$target","$parent"],
+                                    ["@call","poemMerit","$view","$cerydra","$target","$parent.id"],
+                                    []
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              ]
+            ],
+            {
+              "kind": "attackEnded",
+              "priority": 10,
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {
+                      "when": [
+                        "@||",
+                        ["@||",["@not","$event.attack"],["@not","$event.actor"]],
+                        ["@!==","$event.actor",["@call","meritTarget","$view","$unit"]]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {"let":"promoted","value":["@call","promotion","$view","$cerydra"]},
+                    {
+                      "when": ["@>=",["@call","counter","$view","$unit","pursued"],["@call","param","$talent",3]],
+                      "then": [{"yield":"$promoted"}]
+                    },
+                    {
+                      "let": "targets",
+                      "value": [["@spread",["@unique",["@??","$event.targets",["@if","$event.target",["$event.target"],[]]]]]]
+                    },
+                    {
+                      "let": "resolve",
+                      "value": {
+                        "kind": "compute",
+                        "run": [
+                          "@rule",
+                          {
+                            "params": ["next"],
+                            "steps": [
+                              {
+                                "let": "valid",
+                                "value": [
+                                  "@filter",
+                                  "$targets",
+                                  [
+                                    "@rule",
+                                    {
+                                      "params": ["target"],
+                                      "steps": [{"yield":["@>",["@??",["@get",["@call","entity","$next","$target"],"hp"],0],0]}]
+                                    }
+                                  ]
+                                ]
+                              },
+                              {
+                                "let": "damage",
+                                "value": [
+                                  "@rule",
+                                  {
+                                    "params": ["target"],
+                                    "steps": [
+                                      {
+                                        "yield": [
+                                          {
+                                            "kind": "counter",
+                                            "entity": "$unit",
+                                            "key": "pursued",
+                                            "amount": 1,
+                                            "max": ["@call","param","$talent",3]
+                                          },
+                                          {
+                                            "kind": "attack",
+                                            "attack": {
+                                              "actor": "$unit",
+                                              "label": "军功·附加伤害",
+                                              "category": "extra",
+                                              "element": "wind",
+                                              "damageKind": "additional",
+                                              "hits": [{"targets":["$target"],"scaling":{"stat":"atk","ratio":"$bonus"}}]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "when": ["@<","$valid.length",2],
+                                "then": [{"yield":["@if",["@get","$valid",0],["@call","damage",["@get","$valid",0]],[]]}]
+                              },
+                              {
+                                "yield": [
+                                  {
+                                    "kind": "choose",
+                                    "input": "random",
+                                    "label": "军功附加伤害目标",
+                                    "options": [
+                                      "@rule",
+                                      {
+                                        "params": ["state"],
+                                        "steps": [
+                                          {
+                                            "yield": [
+                                              "@filter",
+                                              ["@call","options","$state","enemy"],
+                                              [
+                                                "@rule",
+                                                {"params":["option"],"steps":[{"yield":["@includes","$valid","$option.id"]}]}
+                                              ]
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "select": "$damage"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "yield": [
+                        ["@spread","$promoted"],
+                        {
+                          "kind": "enqueue",
+                          "request": {
+                            "actor": "$unit",
+                            "kind": "ability",
+                            "label": "军功·附加伤害",
+                            "phase": {"afterAttack":"$event.attack"},
+                            "actorPolicy": "living",
+                            "steps": ["$resolve"]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "skillStarted",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {
+                      "when": [
+                        "@||",
+                        [
+                          "@||",
+                          [
+                            "@||",
+                            ["@||",["@not",["@call","activeTrace","$cerydra","1412102"]],["@!==","$event.category","ultimate"]],
+                            ["@!==","$event.actor",["@call","meritTarget","$view","$unit"]]
+                          ],
+                          ["@!==",["@call","counter","$view","$unit","seer"],0]
+                        ],
+                        [
+                          "@>=",
+                          ["@call","counter","$view","$unit","military-charge"],
+                          ["@call","param",["@call","skill","$cerydra","skill"],2]
+                        ]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {
+                      "yield": [
+                        ["@call","charge","$cerydra",["@call","trace","$cerydra","1412102",0]],
+                        {"kind":"counter","entity":"$unit","key":"seer","amount":1,"set":true}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cerydraPassive": {
+      "params": ["data"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {"let":{"0":"source","1":"key"},"value":["$data.id","advent"]},
+                  {"let":"id","value":["@call","modifierId","$view","$source","$key","$source"]},
+                  {"let":"threshold","value":["@call","trace","$data","1412101",0]},
+                  {"let":"interval","value":["@call","trace","$data","1412101",1]},
+                  {"let":"gain","value":["@call","trace","$data","1412101",2]},
+                  {"let":"maximum","value":["@call","trace","$data","1412101",3]},
+                  {
+                    "yield": [
+                      [
+                        "@spread",
+                        [
+                          "@if",
+                          ["@call","activeTrace","$data","1412101"],
+                          [
+                            [
+                              "@call",
+                              "buff",
+                              "$view",
+                              "$source",
+                              "$key",
+                              "来者",
+                              "$source",
+                              [],
+                              {
+                                "live": [
+                                  {
+                                    "id": ["@text","","$id","/crit-dmg"],
+                                    "source": {"entity":"$source","effectId":"$key","instanceId":"$id"},
+                                    "target": {"entity":"$source","stat":"crit_dmg"},
+                                    "stage": "conversion",
+                                    "reads": [{"entity":"$source","stat":"atk","view":"convertible"}],
+                                    "evaluate": [
+                                      "@rule",
+                                      {
+                                        "params": [{"0":"attack"}],
+                                        "steps": [
+                                          {
+                                            "yield": [
+                                              "@min",
+                                              "$maximum",
+                                              [
+                                                "@*",
+                                                ["@floor",["@/",["@max",0,["@-","$attack","$threshold"]],"$interval"]],
+                                                "$gain"
+                                              ]
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          ],
+                          []
+                        ]
+                      ],
+                      [
+                        "@spread",
+                        [
+                          "@if",
+                          ["@call","activeTrace","$data","1412102"],
+                          [["@call","buff","$view","$source","seer","见者","$source",[{"stat":"crit_rate","amount":1}]]],
+                          []
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "cerydraOpening": {
+      "params": ["data","target"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "skillUse",
+            "use": {
+              "actor": "$data.id",
+              "skill": "skill",
+              "category": "skill",
+              "target": "$target",
+              "execute": [
+                "@rule",
+                {
+                  "params": ["view","use"],
+                  "steps": [{"yield":["@if","$use.target",["@call","train","$view","$data","$use.target"],[]]}]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "cerydraProfile": {
+      "params": ["cerydra"],
+      "steps": [
+        {"let":"standard","value":["@call","skill","$cerydra","skill"]},
+        {"let":"ultimate","value":["@call","skill","$cerydra","ultimate"]},
+        {
+          "let": "adjustments",
+          "value": [
+            "@rule",
+            {
+              "params": ["view","actor","isSkill"],
+              "steps": [
+                {"let":"holder","value":["@call","meritTarget","$view","$cerydra.id"]},
+                {"let":"hasMerit","value":["@===","$holder","$actor"]},
+                {
+                  "let": "titled",
+                  "value": ["@&&","$hasMerit",["@not",["@not",["@call","findModifier","$view","$cerydra.id","peerage","$actor"]]]]
+                },
+                {
+                  "yield": {
+                    "defenseIgnore": [
+                      "@if",
+                      ["@&&",["@>=","$cerydra.eidolon",1],"$hasMerit"],
+                      [
+                        "@+",
+                        ["@call","rank","$cerydra","141201",0],
+                        ["@if",["@&&","$titled","$isSkill"],["@call","rank","$cerydra","141201",1],0]
+                      ],
+                      0
+                    ],
+                    "penetration": [
+                      "@+",
+                      ["@if","$titled",["@call","param","$standard",4],0],
+                      [
+                        "@if",
+                        [
+                          "@&&",
+                          ["@&&",["@>=","$cerydra.eidolon",6],"$holder"],
+                          ["@||","$hasMerit",["@===","$actor","$cerydra.id"]]
+                        ],
+                        ["@call","rank","$cerydra","141206",0],
+                        0
+                      ]
+                    ],
+                    "critDamage": ["@if",["@&&","$titled","$isSkill"],["@call","param","$standard",0],0]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "yield": {
+            "id": "$cerydra.id",
+            "skills": [
+              ["@call","basic","$cerydra"],
+              {
+                "id": "skill",
+                "holdWhenObserved": ["@>=","$cerydra.eidolon",1],
+                "name": ["@??","$standard.name","升变，士皆可帅"],
+                "category": "skill",
+                "legal": ["@rule",{"params":["view"],"steps":[{"yield":["@>=","$view.points",["@call","paramCost","$standard.cost"]]}]}],
+                "targets": [
+                  "@rule",
+                  {
+                    "params": ["view"],
+                    "steps": [
+                      {
+                        "yield": [
+                          "@filter",
+                          ["@call","options","$view","ally"],
+                          [
+                            "@rule",
+                            {
+                              "params": ["option"],
+                              "steps": [
+                                {
+                                  "yield": ["@not",["@get",["@get",["@call","entity","$view","$option.id"],"definition"],"summoner"]]
+                                }
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "pay": [
+                  "@rule",
+                  {
+                    "params": ["_view","actor"],
+                    "steps": [{"yield":[{"kind":"points","actor":"$actor","amount":["@negate",["@call","paramCost","$standard.cost"]]}]}]
+                  }
+                ],
+                "plan": [
+                  "@rule",
+                  {
+                    "params": ["view","_actor","target"],
+                    "steps": [{"yield":["@if","$target",["@call","train","$view","$cerydra","$target"],[]]}]
+                  }
+                ]
+              },
+              {
+                "id": "ultimate",
+                "name": ["@??","$ultimate.name","世事如棋，四步堪杀"],
+                "category": "ultimate",
+                "energyCost": ["@call","energyMax","$cerydra"],
+                "plan": [
+                  "@rule",
+                  {
+                    "params": ["view","actor"],
+                    "steps": [
+                      {
+                        "yield": [
+                          {"kind":"counter","entity":"$actor","key":"pursued","amount":0,"set":true},
+                          ["@call","ensureMerit","$cerydra"],
+                          ["@call","charge","$cerydra",["@call","param","$ultimate",1]],
+                          ["@call","promote","$cerydra"],
+                          [
+                            "@call",
+                            "attack",
+                            "$actor",
+                            "$ultimate",
+                            "ultimate",
+                            [
+                              "@map",
+                              ["@call","options","$view","enemy"],
+                              ["@rule",{"params":["option"],"steps":[{"yield":"$option.id"}]}]
+                            ],
+                            {
+                              "aoe": true,
+                              "ratio": [
+                                "@+",
+                                ["@call","param","$ultimate",0],
+                                ["@if",["@>=","$cerydra.eidolon",4],["@call","rank","$cerydra","141204",0],0]
+                              ]
+                            }
+                          ],
+                          ["@spread",["@call","grantEnergy","$actor","$ultimate"]]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "listeners": ["@rule",{"params":[],"steps":[{"yield":["@call","listeners","$cerydra"]}]}],
+            "skillUse": [
+              {
+                "id": "cerydra/military-merit",
+                "before": [
+                  "@rule",
+                  {
+                    "params": ["view","use"],
+                    "steps": [
+                      {"let":"type","value":["@??","$use.gameplayType","$use.category"]},
+                      {
+                        "yield": [
+                          "@if",
+                          ["@||",["@===","$type","basic"],["@===","$type","skill"]],
+                          ["@call","meritUse","$view","$cerydra","$use.actor","$use.copied"],
+                          []
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "copy": [
+                  "@rule",
+                  {
+                    "params": ["view","use"],
+                    "steps": [
+                      {
+                        "when": [
+                          "@||",
+                          [
+                            "@||",
+                            ["@!==",["@??","$use.gameplayType","$use.category"],"skill"],
+                            ["@>",["@call","counter","$view","$cerydra.id","raid"],0]
+                          ],
+                          ["@not",["@call","findModifier","$view","$cerydra.id","peerage","$use.actor"]]
+                        ],
+                        "then": [{"yield":["@missing"]}]
+                      },
+                      {
+                        "yield": {
+                          "label": "奇袭",
+                          "begin": [{"kind":"counter","entity":"$cerydra.id","key":"raid","amount":1,"set":true}],
+                          "finish": [
+                            "@rule",
+                            {"params":["next"],"steps":[{"yield":["@call","finishRaid","$next","$cerydra","$use.actor"]}]}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "hit": [
+              "@rule",
+              {
+                "params": [{"attack":"move"},"view"],
+                "steps": [{"yield":["@call","adjustments","$view","$move.actor",["@call","hasAttackCategory","$move","skill"]]}]
+              }
+            ],
+            "breakDamage": [
+              "@rule",
+              {
+                "params": [{"actor":"actor"},"view"],
+                "steps": [
+                  {"when":["@<","$cerydra.eidolon",1],"then":[{"yield":{}}]},
+                  {
+                    "let": {"defenseIgnore":"defenseIgnore","penetration":"penetration"},
+                    "value": ["@call","adjustments","$view","$actor",false]
+                  },
+                  {
+                    "yield": {"defenseIgnore":"$defenseIgnore","penetration":["@if",["@>=","$cerydra.eidolon",6],"$penetration",0]}
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "bindProfiles": {"params":["data"],"steps":[{"yield":[["@call","cerydraProfile","$data"]]}]},
+    "bindPassive": {"params":["data"],"steps":[{"yield":[["@call","cerydraPassive","$data"]]}]},
+    "bindTechnique": {
+      "params": ["data","_servant","target"],
+      "steps": [
+        {"when":["@not","$target"],"then":[{"reject":"invalid","args":["先手优势需要场景指定合法目标"]}]},
+        {"yield":[["@call","cerydraOpening","$data","$target"]]}
+      ]
+    },
+    "character": {
+      "params": [],
+      "steps": [
+        {
+          "yield": {
+            "servant": false,
+            "openingRules": {"target":"party","afterAttack":true},
+            "avatarId": 1412,
+            "form": 0,
+            "maxSupportedEidolon": 6,
+            "profiles": "bindProfiles",
+            "passive": "bindPassive",
+            "technique": "bindTechnique"
+          }
+        }
+      ]
+    }
+  },
+  "entries": {
+    "meritTarget": "meritTarget",
+    "train": "train",
+    "cerydraPassive": "cerydraPassive",
+    "cerydraOpening": "cerydraOpening",
+    "cerydraProfile": "cerydraProfile",
+    "bindProfiles": "bindProfiles",
+    "bindPassive": "bindPassive",
+    "bindTechnique": "bindTechnique",
+    "character": "character"
+  }
+}

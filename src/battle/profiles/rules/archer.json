@@ -1,0 +1,633 @@
+{
+  "dslVersion": 2,
+  "id": "archer",
+  "constants": {},
+  "templates": {
+    "resetCircuit": {
+      "params": ["actor"],
+      "steps": [
+        {
+          "yield": [
+            "@map",
+            ["circuit-attacks","circuit-manual"],
+            [
+              "@rule",
+              {"params":["key"],"steps":[{"yield":{"kind":"counter","entity":"$actor","key":"$key","amount":0,"set":true}}]}
+            ]
+          ]
+        }
+      ]
+    },
+    "archerListeners": {
+      "params": ["data"],
+      "steps": [
+        {
+          "yield": [
+            {
+              "kind": "turnStarted",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event"],
+                  "steps": [
+                    {
+                      "yield": [
+                        "@if",
+                        ["@&&",["@>=","$data.eidolon",6],["@===","$event.actor","$data.id"]],
+                        [{"kind":"points","actor":"$data.id","amount":1}],
+                        []
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pointsGained",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {
+                      "when": [
+                        "@||",
+                        ["@||",["@not",["@call","activeTrace","$data","1015103"]],["@not","$event.amount"]],
+                        ["@<","$view.points",["@call","trace","$data","1015103",2]]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {
+                      "yield": [
+                        [
+                          "@call",
+                          "buff",
+                          "$view",
+                          "$data.id",
+                          "guardian",
+                          "守护者",
+                          "$data.id",
+                          [{"stat":"crit_dmg","amount":["@call","trace","$data","1015103",0]}],
+                          {"lifetime":["@call","duration","$view","$data.id",["@call","trace","$data","1015103",1]]}
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "attackEnded",
+              "run": [
+                "@rule",
+                {
+                  "params": ["event","view"],
+                  "steps": [
+                    {"let":"attacker","value":["@if","$event.actor",["@call","entity","$view","$event.actor"],["@missing"]]},
+                    {
+                      "when": [
+                        "@||",
+                        [
+                          "@||",
+                          [
+                            "@||",
+                            ["@||",["@not","$attacker"],["@!==","$attacker.definition.team","ally"]],
+                            ["@===","$event.actor","$data.id"]
+                          ],
+                          [
+                            "@<=",
+                            ["@call","counter","$view","$data.id","charge"],
+                            ["@call","counter","$view","$data.id","pending-followups"]
+                          ]
+                        ],
+                        ["@===",["@get",["@call","options","$view","enemy"],"length"],0]
+                      ],
+                      "then": [{"yield":[]}]
+                    },
+                    {"let":"row","value":["@call","skill","$data","talent"]},
+                    {
+                      "let": "execute",
+                      "value": [
+                        "@rule",
+                        {
+                          "params": ["target"],
+                          "steps": [
+                            {
+                              "yield": [
+                                {"kind":"counter","entity":"$data.id","key":"charge","amount":["@negate",1],"min":0},
+                                ["@call","attack","$data.id","$row","followUp",["$target"]],
+                                {"kind":"points","actor":"$data.id","amount":1},
+                                ["@spread",["@call","grantEnergy","$data.id","$row"]]
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {"let":"struck","value":["@unique","$event.targets"]},
+                    {
+                      "let": "retarget",
+                      "value": {
+                        "kind": "compute",
+                        "run": [
+                          "@rule",
+                          {
+                            "params": ["next"],
+                            "steps": [
+                              {"let":"enemies","value":["@call","options","$next","enemy"]},
+                              {"when":["@===","$enemies.length",0],"then":[{"yield":[]}]},
+                              {
+                                "when": [
+                                  "@&&",
+                                  "$event.target",
+                                  [
+                                    "@some",
+                                    "$enemies",
+                                    ["@rule",{"params":[{"id":"id"}],"steps":[{"yield":["@===","$id","$event.target"]}]}]
+                                  ]
+                                ],
+                                "then": [{"yield":["@call","execute","$event.target"]}]
+                              },
+                              {
+                                "let": "struckEnemies",
+                                "value": [
+                                  "@filter",
+                                  "$enemies",
+                                  ["@rule",{"params":[{"id":"id"}],"steps":[{"yield":["@includes","$struck","$id"]}]}]
+                                ]
+                              },
+                              {
+                                "yield": [
+                                  {
+                                    "kind": "choose",
+                                    "label": "心眼（真）·目标",
+                                    "input": "random",
+                                    "options": [
+                                      "@rule",
+                                      {
+                                        "params": [],
+                                        "steps": [{"yield":["@if","$struckEnemies.length","$struckEnemies","$enemies"]}]
+                                      }
+                                    ],
+                                    "select": "$execute"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "yield": [
+                        {"kind":"counter","entity":"$data.id","key":"pending-followups","amount":1},
+                        {
+                          "kind": "enqueue",
+                          "request": {
+                            "actor": "$data.id",
+                            "kind": "followUp",
+                            "label": "心眼（真）",
+                            "exclusive": true,
+                            "onCancel": [{"kind":"counter","entity":"$data.id","key":"pending-followups","amount":["@negate",1],"min":0}],
+                            "steps": [
+                              {"kind":"counter","entity":"$data.id","key":"pending-followups","amount":["@negate",1],"min":0},
+                              "$retarget"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "fire": {
+      "params": ["data","view","target","copied"],
+      "steps": [
+        {"let":"actor","value":"$data.id"},
+        {"let":"row","value":["@call","skill","$data","skill"]},
+        {"let":"used","value":["@call","counter","$view","$actor","circuit-attacks"]},
+        {
+          "let": "limit",
+          "value": ["@+",["@call","param","$row",2],["@if",["@>=","$data.eidolon",6],["@call","rank","$data","101506",0],0]]
+        },
+        {"let":"extra","value":["@*",["@min","$used","$limit"],["@call","param","$row",1]]},
+        {"let":"counterAfter","value":["@+","$used",1]},
+        {
+          "yield": [
+            ["@call","attack","$actor","$row","skill",["$target"],{"boosts":"$extra"}],
+            {
+              "kind": "batch",
+              "effects": [
+                {"kind":"counter","entity":"$actor","key":"circuit-attacks","amount":1},
+                ["@spread",["@if","$copied",[],[{"kind":"counter","entity":"$actor","key":"circuit-manual","amount":1}]]]
+              ]
+            },
+            ["@spread",["@call","grantEnergy","$actor","$row"]],
+            [
+              "@spread",
+              [
+                "@if",
+                ["@&&",["@>=","$data.eidolon",1],["@===","$counterAfter",["@call","rank","$data","101501",0]]],
+                [{"kind":"points","actor":"$actor","amount":["@call","rank","$data","101501",1]}],
+                []
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "shot": {
+      "params": ["data","target"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "skillUse",
+            "use": {
+              "actor": "$data.id",
+              "skill": "skill",
+              "category": "skill",
+              "target": "$target",
+              "copyable": true,
+              "pay": [
+                "@rule",
+                {
+                  "params": [],
+                  "steps": [
+                    {
+                      "yield": [
+                        {
+                          "kind": "points",
+                          "actor": "$data.id",
+                          "amount": ["@negate",["@??",["@get",["@call","skill","$data","skill"],"cost"],0]]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "execute": [
+                "@rule",
+                {
+                  "params": ["view","use"],
+                  "steps": [{"yield":["@if","$use.target",["@call","fire","$data","$view","$use.target",["@===","$use.copied",true]],[]]}]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "continuation": {
+      "params": ["data"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "compute",
+            "run": [
+              "@rule",
+              {
+                "params": ["view"],
+                "steps": [
+                  {"let":"row","value":["@call","skill","$data","skill"]},
+                  {
+                    "when": ["@>=",["@call","counter","$view","$data.id","circuit-manual"],["@call","param","$row",4]],
+                    "then": [{"yield":["@call","resetCircuit","$data.id"]}]
+                  },
+                  {
+                    "yield": [
+                      {
+                        "kind": "choose",
+                        "label": "回路连接·继续或结束",
+                        "input": "player",
+                        "ultimateWindow": "interrupt",
+                        "options": [
+                          "@rule",
+                          {
+                            "params": ["next"],
+                            "steps": [
+                              {
+                                "when": [
+                                  "@||",
+                                  ["@not",["@get",["@call","entity","$next","$data.id"],"hp"]],
+                                  [
+                                    "@some",
+                                    "$next.modifiers",
+                                    [
+                                      "@rule",
+                                      {
+                                        "params": ["mod"],
+                                        "steps": [{"yield":["@&&",["@===","$mod.holder","$data.id"],"$mod.blocksAction"]}]
+                                      }
+                                    ]
+                                  ]
+                                ],
+                                "then": [{"yield":[]}]
+                              },
+                              {"let":"targets","value":["@call","options","$next","enemy"]},
+                              {"when":["@===","$targets.length",0],"then":[{"yield":[]}]},
+                              {"let":"end","value":{"id":"end","label":"结束连发"}},
+                              {
+                                "yield": ["@if",["@<","$next.points",["@??","$row.cost",0]],["$end"],[["@spread","$targets"],"$end"]]
+                              }
+                            ]
+                          }
+                        ],
+                        "onEmpty": ["@rule",{"params":[],"steps":[{"yield":["@call","resetCircuit","$data.id"]}]}],
+                        "select": [
+                          "@rule",
+                          {
+                            "params": ["target"],
+                            "steps": [
+                              {
+                                "yield": [
+                                  "@if",
+                                  ["@===","$target","end"],
+                                  ["@call","resetCircuit","$data.id"],
+                                  [["@call","shot","$data","$target"],["@call","continuation","$data"]]
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "archerProfile": {
+      "params": ["data"],
+      "steps": [
+        {"let":"standard","value":["@call","skill","$data","skill"]},
+        {"let":"ultimate","value":["@call","skill","$data","ultimate"]},
+        {
+          "yield": {
+            "id": "$data.id",
+            "skills": [
+              ["@call","basic","$data",[0.3,0.35,0.35]],
+              {
+                "id": "skill",
+                "name": ["@??","$standard.name","伪•螺旋剑"],
+                "category": "skill",
+                "managesUses": true,
+                "legal": ["@rule",{"params":["view"],"steps":[{"yield":["@>=","$view.points",["@??","$standard.cost",0]]}]}],
+                "targets": ["@rule",{"params":["view"],"steps":[{"yield":["@call","options","$view","enemy"]}]}],
+                "plan": [
+                  "@rule",
+                  {
+                    "params": ["_view","actor","target"],
+                    "steps": [
+                      {
+                        "yield": [
+                          "@if",
+                          "$target",
+                          [
+                            ["@spread",["@call","resetCircuit","$actor"]],
+                            ["@call","shot","$data","$target"],
+                            ["@call","continuation","$data"]
+                          ],
+                          []
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "ultimate",
+                "name": ["@??","$ultimate.name","无限剑制"],
+                "category": "ultimate",
+                "energyCost": ["@call","energyMax","$data"],
+                "targets": ["@rule",{"params":["view"],"steps":[{"yield":["@call","options","$view","enemy"]}]}],
+                "plan": [
+                  "@rule",
+                  {
+                    "params": ["view","actor","target"],
+                    "steps": [
+                      {
+                        "yield": [
+                          "@if",
+                          "$target",
+                          [
+                            [
+                              "@spread",
+                              ["@if",["@>=","$data.eidolon",2],[["@call","quantumWeakness","$data","$view","$target"]],[]]
+                            ],
+                            [
+                              "@call",
+                              "attack",
+                              "$actor",
+                              "$ultimate",
+                              "ultimate",
+                              ["$target"],
+                              {"split":[["@spread",["@copies",14,0.04]],0.44]}
+                            ],
+                            {
+                              "kind": "counter",
+                              "entity": "$actor",
+                              "key": "charge",
+                              "amount": ["@call","param","$ultimate",1],
+                              "max": ["@call","param","$ultimate",2]
+                            },
+                            ["@spread",["@call","grantEnergy","$actor","$ultimate"]]
+                          ],
+                          []
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "listeners": ["@rule",{"params":[],"steps":[{"yield":["@call","archerListeners","$data"]}]}],
+            "hit": [
+              "@rule",
+              {
+                "params": [{"attack":"move"}],
+                "steps": [
+                  {"when":["@!==","$move.actor","$data.id"],"then":[{"yield":{}}]},
+                  {
+                    "yield": [
+                      "@merge",
+                      {},
+                      [
+                        "@if",
+                        ["@&&",["@>=","$data.eidolon",4],["@call","hasAttackCategory","$move","ultimate"]],
+                        {"boosts":["@call","rank","$data","101504",0]},
+                        {}
+                      ],
+                      {},
+                      [
+                        "@if",
+                        ["@&&",["@>=","$data.eidolon",6],["@call","hasAttackCategory","$move","skill"]],
+                        {"defenseIgnore":["@call","rank","$data","101506",1]},
+                        {}
+                      ],
+                      {}
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "quantumWeakness": {
+      "params": ["data","view","holder"],
+      "steps": [
+        {"let":"source","value":"$data.id"},
+        {"let":"key","value":"archer-quantum-weakness"},
+        {
+          "yield": {
+            "kind": "modifier",
+            "modifier": {
+              "id": ["@call","modifierId","$view","$source","$key","$holder"],
+              "key": "$key",
+              "name": "量子属性弱点",
+              "holder": "$holder",
+              "source": "$source",
+              "implant": "quantum",
+              "lifetime": ["@call","duration","$view","$holder",["@call","rank","$data","101502",1]],
+              "damageTaken": {"element":"quantum","resistanceReduction":["@call","rank","$data","101502",0]},
+              "values": {"debuff":1}
+            }
+          }
+        }
+      ]
+    },
+    "archerPassive": {
+      "params": ["data"],
+      "steps": [
+        {
+          "yield": [
+            [
+              "@spread",
+              [
+                "@if",
+                ["@call","activeTrace","$data","1015101"],
+                [
+                  {
+                    "kind": "compute",
+                    "run": [
+                      "@rule",
+                      {
+                        "params": ["view"],
+                        "steps": [
+                          {
+                            "yield": [
+                              {
+                                "kind": "batch",
+                                "effects": ["@call","pointLimitAura","$view","$data.id","投影魔术",["@call","trace","$data","1015101",0]]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                []
+              ]
+            ],
+            [
+              "@spread",
+              [
+                "@if",
+                ["@call","activeTrace","$data","1015102"],
+                [
+                  {
+                    "kind": "counter",
+                    "entity": "$data.id",
+                    "key": "charge",
+                    "amount": ["@call","trace","$data","1015102",0],
+                    "max": ["@call","param",["@call","skill","$data","ultimate"],2]
+                  }
+                ],
+                []
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "archerOpening": {
+      "params": ["data"],
+      "steps": [
+        {"let":"technique","value":["@call","skill","$data","technique"]},
+        {
+          "yield": [
+            {
+              "kind": "compute",
+              "run": [
+                "@rule",
+                {
+                  "params": ["view"],
+                  "steps": [
+                    {
+                      "yield": [
+                        [
+                          "@call",
+                          "attack",
+                          "$data.id",
+                          "$technique",
+                          "technique",
+                          [
+                            "@map",
+                            ["@call","options","$view","enemy"],
+                            ["@rule",{"params":["option"],"steps":[{"yield":"$option.id"}]}]
+                          ]
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "counter",
+              "entity": "$data.id",
+              "key": "charge",
+              "amount": ["@call","param","$technique",1],
+              "max": ["@call","param",["@call","skill","$data","ultimate"],2]
+            }
+          ]
+        }
+      ]
+    },
+    "bindProfiles": {"params":["data"],"steps":[{"yield":[["@call","archerProfile","$data"]]}]},
+    "character": {
+      "params": [],
+      "steps": [
+        {
+          "yield": {
+            "servant": false,
+            "openingRules": {"initiates":true},
+            "avatarId": 1015,
+            "form": 0,
+            "maxSupportedEidolon": 6,
+            "profiles": "bindProfiles",
+            "passive": "archerPassive",
+            "technique": "archerOpening"
+          }
+        }
+      ]
+    }
+  },
+  "entries": {
+    "archerProfile": "archerProfile",
+    "archerPassive": "archerPassive",
+    "archerOpening": "archerOpening",
+    "bindProfiles": "bindProfiles",
+    "character": "character"
+  }
+}

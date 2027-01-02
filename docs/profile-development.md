@@ -4,13 +4,25 @@ Profile 描述可复用的单位行为和装备效果。实际角色养成来自
 
 ## 新增完整实体
 
-使用 [Phase 7.3 DSL v2 规格](investigations/battle-dsl/phase-7.3/SPEC.md) 和 [迁移矩阵](investigations/battle-dsl/phase-7.3/MIGRATION-MATRIX.md)。[风堇](../src/battle/profiles/rules/hyacine.json) 展示常驻、秘技、技能、关联实体、延迟请求和实时属性。[装备](../src/battle/profiles/rules/memory-equipment.json) 通过独立 Behavior 接入。未迁移实体仍可沿用原接口。
+使用 [DSL v2 正式规格](investigations/battle-dsl/phase-7.3/SPEC.md) 和 [Phase 7.4 迁移矩阵](investigations/battle-dsl/phase-7.4/MIGRATION-MATRIX.md)。[风堇](../src/battle/profiles/rules/hyacine.json) 展示常驻、秘技、技能、关联实体、延迟请求和实时属性。[装备](../src/battle/profiles/rules/memory-equipment.json) 通过独立 Behavior 接入。敌方继续使用现有接口。
 
 1. 在锁定数据版本下查明完整技能、变体、行迹、星魂、召唤与跨实体契约。参数取自装配结果，避免写入队伍、场景或固定轴。
 2. 声明 constants、templates、entries。通过 compileRules 校验并预编译。角色注册使用 createRuleCharacter，开场相位、优先级及分支放在 character 指向的入口。装备按目录键装配，并将 bind 返回值附到 inputKey。
 3. 在判定点读取视图。明确区分请求预约时捕获的值与执行时重验的资格。技能身份用 ID，状态用来源、持有者和实例 ID，禁止依赖翻译名。
 4. 使用合成模块验证新原语。运行实体分支、交叉装配、严格 Replay 与 Solver 回溯。变更公共语义时更新规则身份与差异记录。正式装配不得回调旧实体专用代码。
 
+
+### 共用模板与开场装配
+
+多个注册 ID 共用机制时，用同一份编译结果调用 `createRuleCharacter(rules, avatarId)`。在 character 入口接收该参数，返回对应 avatarId 和 form。角色及关联实体共用当前养成、关联模板和均衡等级绑定的 inputKey。分别验证每个注册项，覆盖缺失关联数据和错误元数据。[合成装配示例](../tests/unit/dsl-v2-extensions.test.ts)
+
+常规秘技使用 technique 入口，第三个参数接收开场选择的目标。常规主动攻击使用 attack 入口。需要跨相位安排时使用 entryParts，未接管的选择返回无值，让通用装配继续处理。返回空列表表示该选择已经处理。需要观测能量溢出的角色在元数据声明 `trackEnergyOverflow: true`。
+
+### 调度与资源
+
+使用 [领域记录表](investigations/battle-dsl/phase-7.4/RECORDS.md) 检查必填字段。追击预约时记录来源和取消补偿，执行时重新检查目标。连续选择用 choose 提交合法候选，玩家选项与随机决策分别测试。局部递归规则用具名 let 直接绑定 @rule，并声明终止条件。复合行动中读取实时累计伤害使用 @currentDamage。
+
+使用 quotePayment 预检替代资源，支付时重读视图。群体回能按 teamEnergyTargets 选取独立能量条，单个受益者用 resolveEnergyOwner 核对归属。事件型不可叠加效果先按资格过滤，再使用 aggregateContributions 的同序标记决定哪些来源提交。不要在运行时重复计入已由养成解析贡献的装备属性。
 
 ## 配置研究
 

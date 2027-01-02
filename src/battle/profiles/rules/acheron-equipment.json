@@ -1,0 +1,451 @@
+{
+  "dslVersion": 2,
+  "id": "acheron-equipment",
+  "constants": {},
+  "templates": {
+    "params": {
+      "params": ["values","id"],
+      "steps": [
+        {
+          "yield": [
+            "@rule",
+            {
+              "params": ["index"],
+              "steps": [{"yield":["@call","need",["@get","$values","$index"],["@text","","$id","/","$index",""]]}]
+            }
+          ]
+        }
+      ]
+    },
+    "reduced": {
+      "params": ["view","target","stat"],
+      "steps": [
+        {
+          "yield": [
+            "@some",
+            "$view.modifiers",
+            [
+              "@rule",
+              {
+                "params": ["m"],
+                "steps": [
+                  {
+                    "yield": [
+                      "@&&",
+                      ["@===","$m.holder","$target"],
+                      [
+                        "@some",
+                        "$m.resolved",
+                        [
+                          "@rule",
+                          {
+                            "params": ["term"],
+                            "steps": [
+                              {
+                                "yield": [
+                                  "@&&",
+                                  ["@&&",["@===","$term.target.entity","$target"],["@===","$term.target.stat","$stat"]],
+                                  ["@<","$term.value",0]
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "exchange": {
+      "params": ["owner","cone"],
+      "steps": [
+        {"let":"id","value":"cone/21021"},
+        {"let":"read","value":["@call","params","$cone.params","$id"]},
+        {
+          "yield": {
+            "id": "$id",
+            "onNaturalStart": [
+              "@rule",
+              {
+                "params": [],
+                "steps": [
+                  {
+                    "yield": [
+                      {
+                        "kind": "choose",
+                        "input": "random",
+                        "label": "等价交换",
+                        "options": [
+                          "@rule",
+                          {
+                            "params": ["view"],
+                            "steps": [
+                              {
+                                "yield": [
+                                  "@flatMap",
+                                  ["@call","living","$view","ally"],
+                                  [
+                                    "@rule",
+                                    {
+                                      "params": [{"definition":"d","energy":"energy"}],
+                                      "steps": [
+                                        {
+                                          "yield": [
+                                            "@if",
+                                            [
+                                              "@&&",
+                                              ["@&&",["@&&",["@!==","$d.id","$owner"],["@not","$d.summoner"]],"$d.energyMax"],
+                                              ["@<","$energy",["@*","$d.energyMax",["@call","read",0]]]
+                                            ],
+                                            [{"id":"$d.id","label":"$d.name"}],
+                                            []
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "onEmpty": ["@rule",{"params":[],"steps":[{"yield":[]}]}],
+                        "select": [
+                          "@rule",
+                          {
+                            "params": ["affected","view"],
+                            "steps": [
+                              {
+                                "yield": [
+                                  "@call",
+                                  "energyGain",
+                                  "$view",
+                                  {
+                                    "origin": "equipment",
+                                    "affected": "$affected",
+                                    "source": "$owner",
+                                    "amount": ["@call","read",1],
+                                    "scaling": "base"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "boundless": {
+      "params": ["owner","cone"],
+      "steps": [
+        {"let":"id","value":"cone/21044"},
+        {
+          "yield": {
+            "id": "$id",
+            "hit": [
+              "@rule",
+              {
+                "params": [{"attack":"attack","target":"target"},"view"],
+                "steps": [
+                  {
+                    "yield": [
+                      "@if",
+                      [
+                        "@&&",
+                        ["@===","$attack.actor","$owner"],
+                        ["@||",["@call","reduced","$view","$target","spd"],["@call","reduced","$view","$target","def"]]
+                      ],
+                      {"critDamage":["@call","need",["@get","$cone.params",1],["@+","$id","/1"]]},
+                      {}
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "tutorial": {
+      "params": ["owner","cone"],
+      "steps": [
+        {"let":"id","value":"cone/22000"},
+        {
+          "yield": {
+            "id": "$id",
+            "afterAttack": [
+              "@rule",
+              {
+                "params": ["view","attack","targets"],
+                "steps": [
+                  {
+                    "yield": [
+                      "@if",
+                      [
+                        "@&&",
+                        ["@===","$attack.actor","$owner"],
+                        [
+                          "@some",
+                          "$targets",
+                          ["@rule",{"params":["target"],"steps":[{"yield":["@call","reduced","$view","$target","def"]}]}]
+                        ]
+                      ],
+                      [
+                        "@call",
+                        "energyGain",
+                        "$view",
+                        {
+                          "origin": "equipment",
+                          "affected": "$owner",
+                          "source": "$owner",
+                          "amount": ["@call","need",["@get","$cone.params",1],["@+","$id","/1"]],
+                          "scaling": "base"
+                        }
+                      ],
+                      []
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "world": {
+      "params": ["owner","cone"],
+      "steps": [
+        {"let":"id","value":"cone/23004"},
+        {"let":"boosts","value":["@call","need",["@get","$cone.params",0],"$id"]},
+        {"let":"effectHit","value":["@call","need",["@get","$cone.params",1],"$id"]},
+        {"let":"attack","value":["@call","need",["@get","$cone.params",2],"$id"]},
+        {
+          "let": "usesSkill",
+          "value": [
+            "@rule",
+            {
+              "params": ["use"],
+              "steps": [{"yield":["@&&",["@===","$use.actor","$owner"],["@===",["@??","$use.gameplayType","$use.category"],"skill"]]}]
+            }
+          ]
+        },
+        {
+          "yield": {
+            "id": "$id",
+            "hit": [
+              "@rule",
+              {
+                "params": [{"attack":"hit","target":"target"},"view"],
+                "steps": [
+                  {
+                    "yield": [
+                      "@if",
+                      [
+                        "@&&",
+                        ["@===","$hit.actor","$owner"],
+                        [
+                          "@some",
+                          "$view.modifiers",
+                          [
+                            "@rule",
+                            {
+                              "params": ["m"],
+                              "steps": [
+                                {
+                                  "yield": [
+                                    "@&&",
+                                    ["@===","$m.holder","$target"],
+                                    [
+                                      "@||",
+                                      [
+                                        "@||",
+                                        [
+                                          "@||",
+                                          ["@||",["@===","$m.values.debuff",1],["@===","$m.inspection.kind","debuff"]],
+                                          "$m.dot"
+                                        ],
+                                        "$m.breakEffect"
+                                      ],
+                                      "$m.implant"
+                                    ]
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        ]
+                      ],
+                      {"boosts":"$boosts"},
+                      {}
+                    ]
+                  }
+                ]
+              }
+            ],
+            "skillUse": [
+              {
+                "id": "$id",
+                "before": [
+                  "@rule",
+                  {
+                    "params": ["view","use","_owner","context"],
+                    "steps": [
+                      {
+                        "yield": [
+                          "@if",
+                          ["@call","usesSkill","$use"],
+                          [
+                            [
+                              "@call",
+                              "buff",
+                              "$view",
+                              "$owner",
+                              ["@text","","$id","/","$context.skillUse.id",""],
+                              "以世界之名",
+                              "$owner",
+                              [
+                                {"stat":"effect_hit","amount":"$effectHit"},
+                                {"stat":"atk","operation":"whiteRatio","amount":"$attack"}
+                              ]
+                            ]
+                          ],
+                          []
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "after": [
+                  "@rule",
+                  {
+                    "params": ["view","use","_owner","context"],
+                    "steps": [
+                      {"when":["@not",["@call","usesSkill","$use"]],"then":[{"yield":[]}]},
+                      {
+                        "let": "modifier",
+                        "value": ["@call","findModifier","$view","$owner",["@text","","$id","/","$context.skillUse.id",""],"$owner"]
+                      },
+                      {"yield":["@if","$modifier",[{"kind":"removeModifier","id":"$modifier.id","reason":"completed"}],[]]}
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "eagle": {
+      "params": ["owner","values"],
+      "steps": [
+        {"let":"id","value":"set/110/4"},
+        {
+          "yield": {
+            "id": "$id",
+            "skillUse": [
+              {
+                "id": "$id",
+                "after": [
+                  "@rule",
+                  {
+                    "params": ["_","use"],
+                    "steps": [
+                      {
+                        "yield": [
+                          "@if",
+                          ["@&&",["@===","$use.actor","$owner"],["@===","$use.category","ultimate"]],
+                          [
+                            {
+                              "kind": "advanceBatch",
+                              "targets": [{"entity":"$owner","ratio":["@call","need",["@get","$values",0],["@+","$id","/0"]]}]
+                            }
+                          ],
+                          []
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "izumo": {
+      "params": ["owner","values"],
+      "steps": [
+        {"let":"id","value":"set/314/2"},
+        {
+          "yield": {
+            "id": "$id",
+            "opening": [
+              {
+                "kind": "compute",
+                "run": [
+                  "@rule",
+                  {
+                    "params": ["view"],
+                    "steps": [
+                      {"let":"path","value":["@get",["@get",["@call","entity","$view","$owner"],"definition"],"path"]},
+                      {
+                        "yield": [
+                          "@if",
+                          [
+                            "@&&",
+                            "$path",
+                            [
+                              "@some",
+                              ["@call","living","$view","ally"],
+                              [
+                                "@rule",
+                                {
+                                  "params": [{"definition":"d"}],
+                                  "steps": [
+                                    {
+                                      "yield": ["@&&",["@&&",["@!==","$d.id","$owner"],["@not","$d.summoner"]],["@===","$d.path","$path"]]
+                                    }
+                                  ]
+                                }
+                              ]
+                            ]
+                          ],
+                          [
+                            [
+                              "@call",
+                              "buff",
+                              "$view",
+                              "$owner",
+                              "$id",
+                              "出云显世与高天神国",
+                              "$owner",
+                              [{"stat":"crit_rate","amount":["@call","need",["@get","$values",1],["@+","$id","/1"]]}]
+                            ]
+                          ],
+                          []
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "entries": {"21021":"exchange","21044":"boundless","22000":"tutorial","23004":"world","110/4":"eagle","314/2":"izumo"}
+}

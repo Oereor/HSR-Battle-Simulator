@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { importLocal } from '../../src/battle/import-local.js';
 import { BattleRuntime } from '../../src/battle/runtime.js';
-import { coneFactories, type EquipmentBehavior } from '../../src/battle/profiles/equipment.js';
+import { coneFactories, setFactories, type EquipmentBehavior } from '../../src/battle/profiles/equipment.js';
 import { instantiateCharacter, playerCatalog } from '../../src/battle/profiles/player-catalog.js';
 import { entity } from '../../src/battle/profiles/queries.js';
 import { punchline } from '../../src/battle/profiles/elation.js';
@@ -338,4 +338,34 @@ it('re-equips from a fresh normalized build and isolates concurrent ranks', () =
     effect(holder, 'atk', 110), effect(ally, 'atk', 120)], { second: s5 });
   run(cone(holder, 5), [effect(holder, 'atk', 100), cast('skill'), effect(holder, 'atk', 120)]);
   run(s1, [cast('skill'), effect(holder, 'atk', 110)]);
+});
+
+it('露莎卡仅为非装备者的首位角色提供攻击力', () => {
+  const lushaka = (wearer: string) => setFactories['317/2']!(wearer, [0.05, 0.12]);
+  run(lushaka(holder), [effect(holder, 'atk', 100), effect(ally, 'atk', 100)]);
+  run(lushaka(ally), [effect(holder, 'atk', 112), effect(ally, 'atk', 100)]);
+});
+
+it('天才按目标量子弱点判定追加无视防御，竞技场逐击检查暴击率和技能类型', () => {
+  const genius = setFactories['108/4']!(holder, [0.1, 0.1]);
+  const arena = setFactories['309/2']!(holder, [0.08, 0.7, 0.2]);
+  const result = run(genius, [
+    check(view => {
+      const hit = { targets: [foe], flat: 10 };
+      const inspect = (category: 'skill' | 'ultimate', actor = holder) =>
+        ({ attack: { actor, label: 'probe', category, element: 'fire' as const, hits: [hit] }, hit, target: foe });
+      const weakness = (quantum: boolean): BattleView => ({
+        ...view, entities: view.entities.map(unit => unit.definition.id !== foe ? unit :
+          { ...unit, definition: { ...unit.definition, weaknesses: quantum ? ['quantum'] : [] } }),
+      });
+      expect(genius.hit!(inspect('skill'), weakness(false), holder)).toEqual({ defenseIgnore: 0.1 });
+      expect(genius.hit!(inspect('skill'), weakness(true), holder)).toEqual({ defenseIgnore: 0.2 });
+      expect(genius.hit!(inspect('skill', ally), weakness(true), holder)).toEqual({});
+      const critical = (value: number): BattleView => ({ ...view, stat: () => value });
+      expect(arena.hit!(inspect('skill'), critical(0.699), holder)).toEqual({});
+      expect(arena.hit!(inspect('skill'), critical(0.7), holder)).toEqual({ boosts: 0.2 });
+      expect(arena.hit!(inspect('ultimate'), critical(0.7), holder)).toEqual({});
+    }),
+  ]);
+  expect(result.snapshot().window?.actor).toBe(holder);
 });
