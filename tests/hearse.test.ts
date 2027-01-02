@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import locked from '../src/battle/data/acheron-moc.json' with { type: 'json' };
+import { enemyCandidates } from '../src/battle/enemy-ai.js';
+import { skillEligible } from '../src/battle/eligibility.js';
 import { formationOccupants, formationTargets } from '../src/battle/formation.js';
 import { actionDamageEntry } from '../src/battle/presentation.js';
 import { BattleRuntime } from '../src/battle/runtime.js';
@@ -35,6 +37,31 @@ it('keeps one HP pool while tracing each cause and discards overkill on phase en
   expect(s.current().timeline.project()[0]).toMatchObject({ remainingAV: 0, actions: [{ entity: 'nikadory' }, { entity: 'hearse' }] });
   expect(() => new BattleState({ ...fixture, entities: fixture.entities.map(d => d.hpOwner ?
     { ...d, stats: { ...d.stats, hp: stat(1) } } : d) })).toThrow('Invalid shared HP');
+});
+
+it.each([
+  { charged: false, skill: '401401206' },
+  { charged: true, skill: '401401210' },
+])('天谴之矛二阶段 AIFlag=3，蛮神按实际蓄力状态选择 $skill 后推进至 4', ({ charged, skill }) => {
+  const state = new BattleState(fixture);
+  const actor = 'nikadory';
+  state.commit('deplete', (draft, emit) => changeHp(draft, actor, -wave.enemies[0]!.hp, 'unit1', emit, 'damage'));
+  state.commit('recover', (draft, emit) => enterPhase(draft, 'hearse', emit));
+  // Breaking Titan Corpus removes the damage buff independently of UltraPrepare.
+  state.effects('sequence', [
+    { kind: 'counter', entity: actor, key: 'AIFlag', amount: 3, set: true },
+    { kind: 'counter', entity: actor, key: 'chargingAction', amount: Number(charged), set: true },
+  ]);
+
+  const view = state.view();
+  const unit = entityAt(state.current(), actor);
+  expect(unit.phase).toBe(2);
+  const profile = kit.profiles.find(row => row.id === unit.definition.profile)!;
+  const candidates = enemyCandidates(profile.skills.filter(row => skillEligible(view, unit, row)), view, actor);
+  expect(candidates.map(row => row.id)).toEqual([skill]);
+  expect(candidates[0]!.plan(view, actor)).toContainEqual({
+    kind: 'counter', entity: actor, key: 'AIFlag', amount: 4, set: true,
+  });
 });
 
 it('lets the fighter attack twice before binding the party in mirrored order', () => {

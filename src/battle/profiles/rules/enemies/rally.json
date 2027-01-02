@@ -1,0 +1,11 @@
+{
+  "dslVersion": 2,
+  "id": "enemy-rally",
+  "constants": {},
+  "templates": {
+    "exposerallyAmount": {"params":["v","target"],"steps":[{"yield":["@call","rallyAmount","$v","$target"]}]},
+    "exposeclearRally": {"params":["v","target"],"steps":[{"yield":["@call","clearRally","$v","$target"]}]},
+    "exposerallyListener": {"params":["owner","row","offset","skill"],"steps":[{"yield":["@call","rallyListener","$owner","$row","$offset","$skill"]}]}
+  },
+  "entries": {"rallyAmount":"exposerallyAmount","clearRally":"exposeclearRally","rallyListener":"exposerallyListener"}
+}

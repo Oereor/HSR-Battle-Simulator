@@ -19,7 +19,7 @@ describe('v4.8 喜笑与悲泣', () => {
   ])('assembles and replays Stage %d in the same normal entry point', (stageId, quadrant, level, limitAV) => {
     const battle = session(stageId, quadrant);
     expect(battle.identity.game).toBe('4.8.0');
-    expect(battle.identity.engine).toBe('arbitration-node-5/stable-av-1/portable-1');
+    expect(battle.identity.engine).toBe('arbitration-node-6/stable-av-1/portable-1');
     expect(battle.stage.occurrences.every(occurrence => occurrence.data.level === level)).toBe(true);
     for (let input = 0; input < 5; input++) {
       const next = advanceSolver(battle.runtime);
@@ -82,7 +82,7 @@ describe('v4.8 喜笑与悲泣', () => {
   });
 });
 
-it('prioritizes Sanction Mode and sets the delayed Aurumaton ready for Fetter followed by Blade', () => {
+it('prioritizes Sanction Mode and sets the delayed Aurumaton ready for Blade followed by Fetter', () => {
   const assembled = assemble({ stage: 30512011, party: [party[0]!], seed: 1 });
   if (!assembled.ok) throw new Error(JSON.stringify(assembled.diagnostics));
   const { definition } = assembled.value;
@@ -125,12 +125,57 @@ it('prioritizes Sanction Mode and sets the delayed Aurumaton ready for Fetter fo
   expect(skills.slice(0, 2).map(entry => ({
     av: entry.av, action: entry.context.actionKind, skill: (entry.detail as { readonly skill?: string }).skill,
   }))).toEqual([
-    { av: 30, action: 'natural', skill: '201301004' },
-    { av: 30, action: 'extraAction', skill: '201301003' },
+    { av: 30, action: 'natural', skill: '201301003' },
+    { av: 30, action: 'extraAction', skill: '201301004' },
   ]);
 });
 
 describe('King captive execution', () => {
+  it('captures on the second action and leaves a rescue window until the next natural turn', () => {
+    const battle = assemble({ stage: 30512021, party: party.slice(0, 2), quadrant: 3033066, seed: 1 });
+    if (!battle.ok) throw new Error(JSON.stringify(battle.diagnostics));
+    const { definition } = battle.value;
+    const boss = definition.entities.find(unit => unit.monsterId === 503501202)!;
+    const fixture: BattleDefinition = {
+      ...definition, entities: definition.entities.map(unit => unit.team === 'ally' ? {
+        ...unit, profile: 'hold-position', stats: { ...unit.stats, hp: { mode: 'total', effective: 1_000_000 },
+          spd: { mode: 'split', white: 350, convertible: 350, converted: 0 } },
+      } : unit),
+      profiles: [...definition.profiles, {
+        id: 'hold-position', skills: [{ id: 'wait', name: 'Wait', category: 'basic', plan: () => [] }],
+      }],
+    };
+    const runtime = new BattleRuntime(fixture);
+    let rescueWindow = false;
+    for (let i = 0; i < 24; i++) {
+      const state = runtime.advance();
+      const skills = runtime.history().filter(entry => entry.kind === 'event' && entry.label === 'skillStarted' &&
+        (entry.detail as { actor: string }).actor === boss.id);
+      if (skills.length >= 3) {
+        const captureAV = skills[0]!.av;
+        expect(skills.slice(0, 3).map(row => [row.context.actionKind, (row.detail as { skill: string }).skill]))
+          .toEqual([['natural', '503501201'], ['extraAction', '503501203'], ['natural', '503501204']]);
+        expect(skills[1]!.av).toBe(captureAV);
+        expect(skills[2]!.av).toBeGreaterThan(captureAV);
+        expect(rescueWindow).toBe(true);
+        expect(state.modifiers.some(m => m.key === 'king-captive' || m.key === 'king-hidden-hand')).toBe(false);
+        expect(BattleRuntime.replay(fixture, runtime.exportReplay()).snapshot()).toEqual(state);
+        return;
+      }
+      const window = state.window;
+      if (!window) throw new Error(state.diagnostic ?? state.status);
+      if (skills.length === 2 && window.kind === 'skill') {
+        const captive = state.modifiers.find(m => m.key === 'king-captive');
+        expect(captive).toBeDefined();
+        expect(window.actor).not.toBe(captive!.holder);
+        expect(state.modifiers.filter(m => m.key === 'king-hidden-hand')).toHaveLength(2);
+        rescueWindow = true;
+      }
+      runtime.submit(window.id, window.options[0]!.id);
+    }
+    throw new Error('The King did not execute the captive on the next turn');
+  });
+
   it('inserts the execution at the capture AV when the last free avatar is taken', () => {
     const battle = assemble({ stage: 30512021, party: [party[0]!], quadrant: 3033066, seed: 1 });
     if (!battle.ok) throw new Error(JSON.stringify(battle.diagnostics));

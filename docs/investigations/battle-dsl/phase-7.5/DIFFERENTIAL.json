@@ -1,0 +1,423 @@
+[
+  {
+    "id": "archer-moc",
+    "baseline": {
+      "version": "wave-one-19:recorded-opening:957e082a26122ad5a9f41d7b7746a363c7fcef25:7363a288361423b5c2f92d23da1457e66c460dbddbb19449b5262b4fe383fed4:bc25295616fdffd6be6e29de159a56ddda2a7669152ee9cd300842710dfc1251:56a22f8ac0589b8fd7cabf36b12b5cb4698a31b50ceefe8ab92409d133dca4ef:phase-5.2:stable-av-1:inputs-2-010c47c0f903ad6c",
+      "strict": true,
+      "end": {
+        "status": "waveCleared",
+        "wave": 1,
+        "cycle": 1,
+        "av": 235.2597928617327,
+        "points": 1,
+        "pointLimit": 9,
+        "fieldResources": {
+          "moc/30149/punchline": 20
+        },
+        "node": {
+          "wavesCleared": 1,
+          "cycle": 1,
+          "actionValue": 235.2597928617327,
+          "status": "unsupported",
+          "reason": "关卡缺少正式节点目标"
+        }
+      },
+      "choices": 78,
+      "windows": 78,
+      "actions": 87,
+      "events": 1843,
+      "hits": 168,
+      "random": 215,
+      "damage": 8136285.413820072
+    },
+    "candidate": {
+      "version": "wave-one-19:recorded-opening:957e082a26122ad5a9f41d7b7746a363c7fcef25:7363a288361423b5c2f92d23da1457e66c460dbddbb19449b5262b4fe383fed4:bc25295616fdffd6be6e29de159a56ddda2a7669152ee9cd300842710dfc1251:56a22f8ac0589b8fd7cabf36b12b5cb4698a31b50ceefe8ab92409d133dca4ef:phase-5.2:stable-av-1:inputs-2-dcf86fa4703750a9",
+      "strict": true,
+      "end": {
+        "status": "waveCleared",
+        "wave": 1,
+        "cycle": 1,
+        "av": 235.2597928617327,
+        "points": 1,
+        "pointLimit": 9,
+        "fieldResources": {
+          "moc/30149/punchline": 20
+        },
+        "node": {
+          "wavesCleared": 1,
+          "cycle": 1,
+          "actionValue": 235.2597928617327,
+          "status": "unsupported",
+          "reason": "关卡缺少正式节点目标"
+        }
+      },
+      "choices": 78,
+      "windows": 78,
+      "actions": 87,
+      "events": 1843,
+      "hits": 168,
+      "random": 215,
+      "damage": 8136285.413820072
+    },
+    "crossVersionError": "回放场景、版本或执行范围不匹配",
+    "rejected": true,
+    "differences": {}
+  },
+  {
+    "id": "remembrance-moc",
+    "baseline": {
+      "version": "remembrance-38:957e082a26122ad5a9f41d7b7746a363c7fcef25:7363a288361423b5c2f92d23da1457e66c460dbddbb19449b5262b4fe383fed4:bc25295616fdffd6be6e29de159a56ddda2a7669152ee9cd300842710dfc1251:56a22f8ac0589b8fd7cabf36b12b5cb4698a31b50ceefe8ab92409d133dca4ef:c46a18ef817529b75fd59d0b42ceb19a94e8c9106f5a8b5f0aa3a6eba666a454:phase-5.2:stable-av-1:inputs-2-12784f2c264483f1",
+      "strict": true,
+      "end": {
+        "status": "scenarioCompleted",
+        "wave": 2,
+        "cycle": 1,
+        "av": 316.05917501495423,
+        "points": 2,
+        "pointLimit": 5,
+        "fieldResources": {
+          "moc/30149/punchline": 5
+        },
+        "node": {
+          "wavesCleared": 1,
+          "cycle": 1,
+          "actionValue": 316.05917501495423,
+          "status": "stopped",
+          "reason": "research"
+        }
+      },
+      "choices": 119,
+      "windows": 119,
+      "actions": 173,
+      "events": 8605,
+      "hits": 1770,
+      "random": 1893,
+      "damage": 26374237.158802778
+    },
+    "candidate": {
+      "version": "remembrance-38:957e082a26122ad5a9f41d7b7746a363c7fcef25:7363a288361423b5c2f92d23da1457e66c460dbddbb19449b5262b4fe383fed4:bc25295616fdffd6be6e29de159a56ddda2a7669152ee9cd300842710dfc1251:56a22f8ac0589b8fd7cabf36b12b5cb4698a31b50ceefe8ab92409d133dca4ef:c46a18ef817529b75fd59d0b42ceb19a94e8c9106f5a8b5f0aa3a6eba666a454:phase-5.2:stable-av-1:inputs-2-58a369c90b358c1e",
+      "strict": true,
+      "end": {
+        "status": "scenarioCompleted",
+        "wave": 2,
+        "cycle": 1,
+        "av": 316.05917501495423,
+        "points": 2,
+        "pointLimit": 5,
+        "fieldResources": {
+          "moc/30149/punchline": 5
+        },
+        "node": {
+          "wavesCleared": 1,
+          "cycle": 1,
+          "actionValue": 316.05917501495423,
+          "status": "stopped",
+          "reason": "research"
+        }
+      },
+      "choices": 119,
+      "windows": 119,
+      "actions": 173,
+      "events": 8605,
+      "hits": 1770,
+      "random": 1893,
+      "damage": 26374237.158802778
+    },
+    "crossVersionError": "回放场景、版本或执行范围不匹配",
+    "rejected": true,
+    "differences": {}
+  },
+  {
+    "id": "acheron-moc",
+    "baseline": {
+      "version": "acheron-8:1989b24d75e5b67a:phase-5.2:stable-av-1:inputs-2-aad12f368fe2d306",
+      "strict": true,
+      "end": {
+        "status": "victory",
+        "wave": 2,
+        "cycle": 4,
+        "av": 671.0145003525973,
+        "points": 7,
+        "pointLimit": 7,
+        "fieldResources": {
+          "moc/30150/attacks": 3
+        },
+        "node": {
+          "wavesCleared": 2,
+          "cycle": 4,
+          "actionValue": 671.0145003525973,
+          "status": "won"
+        }
+      },
+      "choices": 190,
+      "windows": 190,
+      "actions": 261,
+      "events": 6069,
+      "hits": 928,
+      "random": 1176,
+      "damage": 51210401.57638462
+    },
+    "candidate": {
+      "version": "acheron-8:1989b24d75e5b67a:phase-5.2:stable-av-1:inputs-2-d03c64446e69425b",
+      "strict": true,
+      "end": {
+        "status": "victory",
+        "wave": 2,
+        "cycle": 4,
+        "av": 671.0145003525973,
+        "points": 7,
+        "pointLimit": 7,
+        "fieldResources": {
+          "moc/30150/attacks": 3
+        },
+        "node": {
+          "wavesCleared": 2,
+          "cycle": 4,
+          "actionValue": 671.0145003525973,
+          "status": "won"
+        }
+      },
+      "choices": 190,
+      "windows": 190,
+      "actions": 261,
+      "events": 6069,
+      "hits": 928,
+      "random": 1176,
+      "damage": 51210401.57638462
+    },
+    "crossVersionError": "回放场景、版本或执行范围不匹配",
+    "rejected": true,
+    "differences": {
+      "states": {
+        "path": "states/137/entities/13/counters/chargingAction",
+        "a": 1,
+        "b": 0
+      }
+    }
+  },
+  {
+    "id": "break-moc",
+    "baseline": {
+      "version": "break-4:6b457c4369f1cbd7:phase-5.2:stable-av-1:inputs-2-fa597dfd56c1d4ca",
+      "strict": true,
+      "end": {
+        "status": "victory",
+        "wave": 2,
+        "cycle": 4,
+        "av": 598.4970437874206,
+        "points": 4,
+        "pointLimit": 5,
+        "fieldResources": {
+          "moc/30150/attacks": 2
+        },
+        "node": {
+          "wavesCleared": 2,
+          "cycle": 4,
+          "actionValue": 598.4970437874206,
+          "status": "won"
+        }
+      },
+      "choices": 124,
+      "windows": 124,
+      "actions": 150,
+      "events": 3332,
+      "hits": 663,
+      "random": 543,
+      "damage": 36228871.192049995
+    },
+    "candidate": {
+      "version": "break-4:6b457c4369f1cbd7:phase-5.2:stable-av-1:inputs-2-b8db4da516c52a94",
+      "strict": true,
+      "end": {
+        "status": "victory",
+        "wave": 2,
+        "cycle": 4,
+        "av": 598.4970437874206,
+        "points": 4,
+        "pointLimit": 5,
+        "fieldResources": {
+          "moc/30150/attacks": 2
+        },
+        "node": {
+          "wavesCleared": 2,
+          "cycle": 4,
+          "actionValue": 598.4970437874206,
+          "status": "won"
+        }
+      },
+      "choices": 124,
+      "windows": 124,
+      "actions": 150,
+      "events": 3332,
+      "hits": 663,
+      "random": 543,
+      "damage": 36228871.192049995
+    },
+    "crossVersionError": "回放场景、版本或执行范围不匹配",
+    "rejected": true,
+    "differences": {}
+  },
+  {
+    "id": "elation-moc",
+    "baseline": {
+      "version": "elation-30150-4:957e082a26122ad5a9f41d7b7746a363c7fcef25:ec9a83803df11f64:2f7f4bcfe6b95b69:ff84ad748271be22:phase-5.2:stable-av-1:inputs-2-394990efd46b00af",
+      "strict": true,
+      "end": {
+        "status": "victory",
+        "wave": 2,
+        "cycle": 0,
+        "av": 195.2326075516992,
+        "points": 8,
+        "pointLimit": 8,
+        "fieldResources": {
+          "moc/30149/punchline": 39,
+          "moc/30150/attacks": 15,
+          "cone/23053/limit": 3
+        },
+        "node": {
+          "wavesCleared": 2,
+          "cycle": 0,
+          "actionValue": 195.2326075516992,
+          "status": "won"
+        }
+      },
+      "choices": 53,
+      "windows": 53,
+      "actions": 96,
+      "events": 5682,
+      "hits": 1182,
+      "random": 2234,
+      "damage": 56517685.661421806
+    },
+    "candidate": {
+      "version": "elation-30150-4:957e082a26122ad5a9f41d7b7746a363c7fcef25:ec9a83803df11f64:2f7f4bcfe6b95b69:ff84ad748271be22:phase-5.2:stable-av-1:inputs-2-b5ffb5399b070106",
+      "strict": true,
+      "end": {
+        "status": "victory",
+        "wave": 2,
+        "cycle": 0,
+        "av": 206.8325039446107,
+        "points": 8,
+        "pointLimit": 8,
+        "fieldResources": {
+          "moc/30149/punchline": 36,
+          "moc/30150/attacks": 15,
+          "cone/23053/limit": 3
+        },
+        "node": {
+          "wavesCleared": 2,
+          "cycle": 0,
+          "actionValue": 206.8325039446107,
+          "status": "won"
+        }
+      },
+      "choices": 55,
+      "windows": 55,
+      "actions": 101,
+      "events": 5776,
+      "hits": 1207,
+      "random": 2260,
+      "damage": 55944333.602818474
+    },
+    "crossVersionError": "回放场景、版本或执行范围不匹配",
+    "rejected": true,
+    "differences": {
+      "states": {
+        "path": "states/7/entities/5/counters/extraActionTurn",
+        "b": 1
+      },
+      "choices": {
+        "path": "choices/32/0",
+        "a": "ultimate",
+        "b": "target"
+      },
+      "actions": {
+        "path": "actions/25/kind",
+        "a": "system",
+        "b": "extraAction"
+      },
+      "events": {
+        "path": "events/420/kind",
+        "a": "actionCompleted",
+        "b": "requestEnqueued"
+      },
+      "hits": {
+        "path": "hits/170/kind",
+        "a": "elation",
+        "b": "regular"
+      },
+      "random": {
+        "path": "random/317/selected",
+        "a": "reveler",
+        "b": "silver-wolf-lv999"
+      },
+      "end": {
+        "path": "end/av",
+        "a": 195.2326075516992,
+        "b": 206.8325039446107
+      }
+    }
+  },
+  {
+    "id": "remembrance-black-echo-moc",
+    "baseline": {
+      "version": "remembrance-echo-9:df756082862a34d9:phase-5.2:stable-av-1:inputs-2-9bf449b505858b79",
+      "strict": true,
+      "end": {
+        "status": "victory",
+        "wave": 2,
+        "cycle": 1,
+        "av": 235.3680261126706,
+        "points": 3,
+        "pointLimit": 5,
+        "fieldResources": {
+          "moc/30150/attacks": 0
+        },
+        "node": {
+          "wavesCleared": 2,
+          "cycle": 1,
+          "actionValue": 235.3680261126706,
+          "status": "won"
+        }
+      },
+      "choices": 120,
+      "windows": 120,
+      "actions": 161,
+      "events": 12348,
+      "hits": 2412,
+      "random": 2497,
+      "damage": 53888053.3628192
+    },
+    "candidate": {
+      "version": "remembrance-echo-9:df756082862a34d9:phase-5.2:stable-av-1:inputs-2-0fdcde5215ee29e0",
+      "strict": true,
+      "end": {
+        "status": "victory",
+        "wave": 2,
+        "cycle": 1,
+        "av": 235.3680261126706,
+        "points": 3,
+        "pointLimit": 5,
+        "fieldResources": {
+          "moc/30150/attacks": 0
+        },
+        "node": {
+          "wavesCleared": 2,
+          "cycle": 1,
+          "actionValue": 235.3680261126706,
+          "status": "won"
+        }
+      },
+      "choices": 120,
+      "windows": 120,
+      "actions": 161,
+      "events": 12348,
+      "hits": 2412,
+      "random": 2497,
+      "damage": 53888053.3628192
+    },
+    "crossVersionError": "回放场景、版本或执行范围不匹配",
+    "rejected": true,
+    "differences": {}
+  }
+]

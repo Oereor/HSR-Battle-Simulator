@@ -1,3 +1,4 @@
+import { enemyCatalog, type EnemyBinding } from './profiles/enemy-catalog.js';
 import { acheronEnemyProfile } from './profiles/acheron-wave.js';
 import { blackSamProfiles } from './profiles/black-sam.js';
 import { breakEnemyProfile } from './profiles/break-wave.js';
@@ -41,31 +42,55 @@ export class EnemyBindingError extends Error {
   }
 }
 
-const summonIds = new Map<number, readonly number[]>([
-  [402301001, [402201001]], [5034010, [503201002]], [4033030, [403205002]], [3024030, [8022012]],
-  [5023010, [5023011]], [5023011, [5023012]], [5014020, [5012120]], [4013010, [4012010]], [4014020, [4012060]],
-  [2013010, [2012010]], [503501202, [503202201, 503203201, 503202301, 503203301]],
-]);
-const kingParts = [503202201, 503203201, 503202301, 503203301];
+type Node = Omit<EnemyOccurrence, 'data'> & { readonly data: BoundEnemyData; readonly binding: EnemyBinding };
 
-type Node = Omit<EnemyOccurrence, 'data'> & { readonly data: BoundEnemyData };
-type SimpleFactory = (data: EnemyData, dependent?: EnemyData) => EntityProfile;
+interface Assembly {
+  readonly node: Node;
+  readonly summons: readonly BoundEnemyData[];
+  readonly partner: BoundEnemyData | undefined;
+  readonly proxy: Node | undefined;
+  readonly context: EnemyWaveContext;
+}
 
-const simpleFactories = new Map<number, SimpleFactory>([
-  [4013010, acheronEnemyProfile], [4012010, acheronEnemyProfile], [5023020, acheronEnemyProfile],
-  [5013010, breakEnemyProfile], [4033030, breakEnemyProfile], [403205002, breakEnemyProfile],
-  [5023010, elationEnemyProfile], [5023011, elationEnemyProfile], [5023012, elationEnemyProfile],
-  [3003050, elationEnemyProfile],
-  [2013010, (data, child) => aurumatonProfile(data, child!)], [2012010, dragonfishProfile],
-  [3013010, shellProfile], [3024020, stellaronSamProfile],
-]);
+interface Encounter {
+  readonly profiles: readonly EntityProfile[];
+  readonly entities?: readonly EntityDefinition[];
+  readonly opening?: readonly Step[];
+}
+
+// Adapters only bind validated data to rule entry points. The catalog decides
+// which occurrences share an entry point and which need their own profile.
+const factories: Record<Exclude<EnemyBinding['factory'], 'member'>, (input: Assembly) => Encounter> = {
+  acheron: ({ node, summons }) => ({ profiles: [acheronEnemyProfile(node.data, summons[0])] }),
+  break: ({ node, summons }) => ({ profiles: [breakEnemyProfile(node.data, summons[0])] }),
+  elation: ({ node, summons }) => ({ profiles: [elationEnemyProfile(node.data, summons[0])] }),
+  aurumaton: ({ node, summons }) => ({ profiles: [aurumatonProfile(node.data, summons[0]!)] }),
+  dragonfish: ({ node }) => ({ profiles: [dragonfishProfile(node.data)] }),
+  shell: ({ node }) => ({ profiles: [shellProfile(node.data)] }),
+  stellaronSam: ({ node }) => ({ profiles: [stellaronSamProfile(node.data)] }),
+  brand: ({ node, partner, summons }) => ({ profiles: [brandEnemyProfile(node.data, partner, summons[0])] }),
+  blackSam: ({ node, summons }) => ({ profiles: blackSamProfiles(node.data, summons[0]!) }),
+  arbitrationKing: ({ node, summons }) => bindArbitrationKing(node.data, summons.slice(0, 2), summons.slice(2)),
+  fallen({ node, summons, context }) {
+    const speed = context.fallenSummonEventSpeed;
+    if (speed === undefined) throw new EnemyBindingError('ENEMY_FALLEN_EVENTS', node.id, '亚婆离缺少破胞分生速度');
+    return { profiles: fallenProfiles(node.data, summons[0]!), opening: fallenOpening(node.data, summons[0]!, speed) };
+  },
+  pamKing({ node, summons, context }) {
+    if (!context.pamEvents) throw new EnemyBindingError('ENEMY_PAM_EVENTS', node.id, '帕姆王缺少会场事件');
+    return pamKingWave(node.data, summons[0]!, context.pamEvents, node.slot);
+  },
+  hearse({ node, summons, proxy }) {
+    if (proxy?.slot === undefined || proxy.relations?.hpOwner !== node.id ||
+        proxy.relations.actionFollower?.entity !== node.id)
+      throw new EnemyBindingError('ENEMY_HEARSE_LINK', node.id, '天谴之矛缺少代理的共享 HP 或关联行动');
+    return hearseEncounter(node.data, proxy.data, summons[0]!, node.slot!, proxy.slot, node.data.id,
+      { entity: node.data.id, interval: proxy.relations.actionFollower.interval });
+  },
+};
 
 export const enemyRegistry = Object.freeze({
-  has(id: number) {
-    return simpleFactories.has(id) ||
-      [402301001, 402302001, 402201001, 3024030, 8022012, 5034010, 503201002, 4014020, 4014012, 4012060,
-        5014020, 5012120, 503501202, ...kingParts].includes(id);
-  },
+  has: (id: number) => enemyCatalog.get(id) !== undefined,
 });
 
 export function bindEnemyWave(occurrences: readonly EnemyOccurrence[], context: EnemyWaveContext = {}) {
@@ -74,12 +99,13 @@ export function bindEnemyWave(occurrences: readonly EnemyOccurrence[], context: 
   for (const occurrence of structuredClone(occurrences)) {
     const { id, data, slot } = occurrence;
     if (!id || nodes.has(id)) throw new EnemyBindingError('ENEMY_OCCURRENCE_ID', id, '敌方 occurrence ID 为空或重复');
-    if (!enemyRegistry.has(data.monsterId))
+    const binding = enemyCatalog.get(data.monsterId);
+    if (!binding)
       throw new EnemyBindingError('NO_ENEMY_PROFILE', id, `未注册敌方行为 ${data.monsterId}`);
     if (slot !== undefined && (!Number.isInteger(slot) || slot < 1 || slot > capacity))
       throw new EnemyBindingError('ENEMY_SLOT', id, `敌方站位 ${slot} 超出容量 ${capacity}`);
     const key = encodeURIComponent(id);
-    nodes.set(id, { ...occurrence, data: context.namespace === undefined ? { ...data, id } : {
+    nodes.set(id, { ...occurrence, binding, data: context.namespace === undefined ? { ...data, id } : {
       ...data, id: `${context.namespace}/entity/${key}`, profileId: `${context.namespace}/profile/${key}`, occurrenceId: id,
     } });
   }
@@ -100,17 +126,17 @@ export function bindEnemyWave(occurrences: readonly EnemyOccurrence[], context: 
   const occupied = new Set<number>();
   const dependents = new Map<string, string>();
   for (const node of nodes.values()) {
-    const { id, slot, relations, data } = node;
-    if (slot !== undefined && data.monsterId !== 4014020) {
+    const { id, slot, relations, binding } = node;
+    if (slot !== undefined && binding.occupiesFormation !== false) {
       if (occupied.has(slot)) throw new EnemyBindingError('ENEMY_SLOT_CONFLICT', id, `敌方站位 ${slot} 重复`);
       occupied.add(slot);
     }
-    const expected = summonIds.get(data.monsterId) ?? [];
+    const expected = binding.summons ?? [];
     const summons = relations?.summons ?? [];
     if (expected.length !== summons.length || summons.some(target => !expected.includes(linked(node, target).data.monsterId)))
       throw new EnemyBindingError('ENEMY_SUMMON', id, '召唤关联与敌方行为要求不符');
     const proxy = relations?.proxy;
-    if (proxy && (data.monsterId !== 4014020 || linked(node, proxy).data.monsterId !== 4014012))
+    if (proxy && (binding.proxy === undefined || linked(node, proxy).data.monsterId !== binding.proxy))
       throw new EnemyBindingError('ENEMY_PROXY', id, '敌方行为不支持此在场代理');
     for (const target of [...summons, ...(proxy ? [proxy] : [])]) {
       if (target === id || dependents.has(target))
@@ -118,8 +144,8 @@ export function bindEnemyWave(occurrences: readonly EnemyOccurrence[], context: 
       dependents.set(target, id);
     }
     if (relations?.markPartner) {
-      const other = linked(node, relations.markPartner, data.monsterId === 402301001 ? 402302001 : 402301001);
-      if (![402301001, 402302001].includes(data.monsterId) || slot === undefined || other.slot === undefined ||
+      const other = linked(node, relations.markPartner, binding.markPartner);
+      if (binding.markPartner === undefined || slot === undefined || other.slot === undefined ||
           other.relations?.markPartner !== id)
         throw new EnemyBindingError('ENEMY_MARK_PARTNER', id, '双精英印记关联须指向彼此且同时在场');
     }
@@ -143,7 +169,9 @@ export function bindEnemyWave(occurrences: readonly EnemyOccurrence[], context: 
 
   const ordered = [...nodes.values()].sort((a, b) =>
     (a.slot ?? capacity + 1) - (b.slot ?? capacity + 1) || a.id.localeCompare(b.id, 'en'));
-  const inputKey = inputFingerprint(ordered);
+  // Retain the compiled rule identity even when the wave supplies its own
+  // occurrence links. Both can affect the replay independently.
+  const waveKey = inputFingerprint({ ordered, capacity });
   const entities: EntityDefinition[] = [];
   const profiles = new Map<string, EntityProfile>();
   const opening: Step[] = [];
@@ -151,68 +179,37 @@ export function bindEnemyWave(occurrences: readonly EnemyOccurrence[], context: 
     const node = ordered.find(candidate => candidate.data.id === profile.id);
     const id = node ? enemyProfileId(node.data) : profile.id;
     if (profiles.has(id)) throw new EnemyBindingError('ENEMY_PROFILE_ID', id, '重复敌方绑定 Profile');
-    profiles.set(id, { ...profile, id,
-      ...(profile.inputKey || context.namespace === undefined ? {} : { inputKey }) });
+    profiles.set(id, { ...profile, id, inputKey: inputFingerprint({ binding: waveKey, profile: profile.inputKey }) });
   }
 
   for (const node of ordered) {
-    const { data, slot, relations } = node;
-    const monster = data.monsterId;
-    if ([4014012, 4012060, 8022012, 503201002, 5012120, ...kingParts].includes(monster)) {
+    const { data, slot, relations, binding } = node;
+    if (binding.factory === 'member') {
       if (!dependents.has(node.id)) throw new EnemyBindingError('ENEMY_RELATION', node.id, '敌方从属行为缺少来源');
       continue;
     }
-    if ([4014020, 3024030, 5034010, 5014020, 503501202].includes(monster) && slot === undefined)
+    if (binding.requiresSlot && slot === undefined)
       throw new EnemyBindingError('ENEMY_ENCOUNTER_SLOT', node.id, '遭遇的主实体缺少初始站位');
 
-    if (monster === 4014020) {
-      const proxy = linked(node, relations?.proxy, 4014012);
-      if (proxy.slot === undefined || proxy.relations?.hpOwner !== node.id ||
-          proxy.relations.actionFollower?.entity !== node.id)
-        throw new EnemyBindingError('ENEMY_HEARSE_LINK', node.id, '天谴之矛缺少代理的共享 HP 或关联行动');
-      const encounter = hearseEncounter(data, proxy.data, summon(node, 4012060).data, slot!, proxy.slot, data.id,
-        { entity: data.id, interval: proxy.relations.actionFollower.interval });
-      entities.push(...encounter.entities);
-      encounter.profiles.forEach(register);
-      opening.push(...encounter.opening);
-      continue;
-    }
-    if (monster === 5014020) {
-      if (!context.pamEvents) throw new EnemyBindingError('ENEMY_PAM_EVENTS', node.id, '帕姆王缺少会场事件');
-      const encounter = pamKingWave(data, summon(node, 5012120).data, context.pamEvents, slot);
-      entities.push(...encounter.entities);
-      encounter.profiles.forEach(register);
-      opening.push(...encounter.opening);
-      continue;
-    }
-    if (slot !== undefined) {
+    const encounter = factories[binding.factory]({
+      node, context,
+      summons: (binding.summons ?? []).map(expected => summon(node, expected).data),
+      partner: relations?.markPartner ? linked(node, relations.markPartner, binding.markPartner).data : undefined,
+      proxy: binding.proxy === undefined ? undefined : linked(node, relations?.proxy, binding.proxy),
+    });
+    if (encounter.entities) entities.push(...encounter.entities);
+    else if (slot !== undefined) {
       const hp = data.phases?.slice(1).map(phase => phase.hp);
       entities.push({ ...enemyDefinition(data, slot), ...(hp?.length ? { phaseHp: hp } : {}),
-        ...(monster === 5034010 ? { natural: false } : {}),
+        ...(binding.natural === false ? { natural: false } : {}),
         ...(relations?.hpOwner ? { hpOwner: linked(node, relations.hpOwner).data.id } : {}),
         ...(relations?.actionFollower ? { actionFollower: {
           interval: relations.actionFollower.interval, entity: linked(node, relations.actionFollower.entity).data.id,
         } } : {}),
       });
     }
-    if (monster === 503501202) {
-      const parts = kingParts.map(id => summon(node, id).data);
-      bindArbitrationKing(data, parts.slice(0, 2), parts.slice(2)).profiles.forEach(register);
-    } else if (monster === 3024030) {
-      blackSamProfiles(data, summon(node, 8022012).data).forEach(register);
-    } else if (monster === 5034010) {
-      const speed = context.fallenSummonEventSpeed;
-      if (speed === undefined) throw new EnemyBindingError('ENEMY_FALLEN_EVENTS', node.id, '亚婆离缺少破胞分生速度');
-      const sprout = summon(node, 503201002).data;
-      fallenProfiles(data, sprout).forEach(register);
-      opening.push(...fallenOpening(data, sprout, speed));
-    } else if ([402301001, 402302001, 402201001].includes(monster)) {
-      const partner = relations?.markPartner ? linked(node, relations.markPartner, monster === 402301001 ? 402302001 : 402301001).data : undefined;
-      register(brandEnemyProfile(data, partner, monster === 402301001 ? summon(node, 402201001).data : undefined));
-    } else {
-      const [dependent] = summonIds.get(monster) ?? [];
-      register(simpleFactories.get(monster)!(data, dependent === undefined ? undefined : summon(node, dependent).data));
-    }
+    encounter.profiles.forEach(register);
+    if (encounter.opening) opening.push(...encounter.opening);
   }
   return { entities: entities.sort((a, b) => a.slot - b.slot || a.id.localeCompare(b.id, 'en')), profiles: [...profiles.values()],
     opening, enemyData: ordered.map(({ data }) => ({ ...data, id: enemyProfileId(data) })) };

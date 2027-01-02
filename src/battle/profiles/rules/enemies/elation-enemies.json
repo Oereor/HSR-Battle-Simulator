@@ -1,0 +1,1291 @@
+{
+  "dslVersion": 2,
+  "id": "enemy-elation-enemies",
+  "constants": {"flag":"AIFlag","charge":"chargingAction","bliss":"Modifier_Monster_XP_Elite02_03_ElationControl"},
+  "templates": {
+    "row": {
+      "params": ["data","n"],
+      "steps": [
+        {"let":"skill","value":["@get","$data.skills",["@+",["@*","$data.monsterId",100],"$n"]]},
+        {"when":["@not","$skill.name"],"then":[{"reject":"invalid","args":[["@+",["@+",["@+","缺失技能 ","$data.id"],"/"],"$n"]]}]},
+        {"yield":["@merge","$skill",{"name":"$skill.name"}]}
+      ]
+    },
+    "set": {
+      "params": ["actor","amount",{"bind":"key","fallback":"$flag"}],
+      "steps": [{"yield":{"kind":"counter","entity":"$actor","key":"$key","amount":"$amount","set":true}}]
+    },
+    "split": {
+      "params": ["v","actor","child","p","stage"],
+      "steps": [
+        {"let":"center","value":["@call","formationPosition",["@get",["@call","entity","$v","$actor"],"definition"]]},
+        {"let":"occupied","value":["@call","formationOccupants","$v.entities","enemy"]},
+        {
+          "let": "slots",
+          "value": [
+            "@filter",
+            ["@repeat",["@??","$v.enemyCapacity",5],["@rule",{"params":["_","i"],"steps":[{"yield":["@+","$i",1]}]}]],
+            [
+              "@rule",
+              {
+                "params": ["slot"],
+                "steps": [
+                  {
+                    "yield": [
+                      "@not",
+                      ["@some","$occupied",["@rule",{"params":["e"],"steps":[{"yield":["@===","$e.definition.slot","$slot"]}]}]]
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "let": "effects",
+          "value": [{"kind":"fieldResource","key":"$punchline","amount":["@call","param","$p",6],"source":"$actor","reason":"邪愿裂变"}]
+        },
+        {
+          "each": ["@map",["@slice","$slots",0,2],["@rule",{"params":["slot","i"],"steps":[{"yield":["$i","$slot"]}]}]],
+          "as": {"0":"i","1":"slot"},
+          "steps": [
+            {"let":"id","value":["@+",["@+","$actor","/"],"$i"]},
+            {"let":"sign","value":["@if","$i",1,["@negate",1]]},
+            {
+              "let": "gap",
+              "value": [
+                "@min",
+                2,
+                [
+                  "@spread",
+                  [
+                    "@filter",
+                    [
+                      "@map",
+                      "$occupied",
+                      [
+                        "@rule",
+                        {
+                          "params": ["e"],
+                          "steps": [{"yield":["@*","$sign",["@-",["@call","formationPosition","$e.definition"],"$center"]]}]
+                        }
+                      ]
+                    ],
+                    ["@rule",{"params":["x"],"steps":[{"yield":["@>","$x",0]}]}]
+                  ]
+                ]
+              ]
+            },
+            {
+              "append": "effects",
+              "items": [
+                {
+                  "kind": "spawn",
+                  "entity": [
+                    "@merge",
+                    ["@call","enemyDefinition","$child","$slot","$id",["@missing"],["@+","$stage",1],"$actor"],
+                    {
+                      "position": ["@+","$center",["@/",["@*","$sign","$gap"],2]],
+                      "initialAgRatio": ["@call","param","$p",["@+",["@+",["@*","$stage",3],"$i"],1]],
+                      "initialToughness": ["@*","$child.toughness",["@call","param","$p",["@+",7,"$stage"]]]
+                    }
+                  ]
+                },
+                {
+                  "kind": "loseHp",
+                  "source": "$actor",
+                  "target": "$id",
+                  "amount": ["@*","$child.hp",["@-",1,["@call","param","$p",["@*","$stage",3]]]]
+                },
+                ["@call","set","$id",7]
+              ]
+            }
+          ]
+        },
+        {"yield":"$effects"}
+      ]
+    },
+    "mark": {
+      "params": ["v","actor","target","skill"],
+      "steps": [
+        {"when":["@not",["@get",["@call","entity","$v","$target"],"hp"]],"then":[{"yield":[]}]},
+        {
+          "let": "old",
+          "value": [
+            "@find",
+            "$v.modifiers",
+            ["@rule",{"params":["m"],"steps":[{"yield":["@&&",["@===","$m.key","$bliss"],["@===","$m.holder","$target"]]}]}]
+          ]
+        },
+        {"when":"$old","then":[{"yield":[]}]},
+        {
+          "yield": [
+            [
+              "@call",
+              "buff",
+              "$v",
+              "$actor",
+              "$bliss",
+              "极乐",
+              "$target",
+              [],
+              {
+                "values": {"debuff":1},
+                "listeners": [
+                  {
+                    "kind": "skillEnded",
+                    "run": [
+                      "@rule",
+                      {
+                        "params": ["e","current"],
+                        "steps": [
+                          {"let":"m","value":["@call","findModifier","$current","$actor","$bliss","$target"]},
+                          {
+                            "when": ["@||",["@||",["@not","$m"],["@!==","$e.actor","$target"]],["@!==","$e.category","basic"]],
+                            "then": [{"yield":[]}]
+                          },
+                          {
+                            "yield": [
+                              {"kind":"removeModifier","id":"$m.id","reason":"basic"},
+                              {
+                                "kind": "enqueue",
+                                "request": {
+                                  "actor": "$target",
+                                  "kind": "ability",
+                                  "label": "极乐",
+                                  "scope": "attached",
+                                  "steps": [
+                                    {
+                                      "kind": "chance",
+                                      "label": "极乐·战技点",
+                                      "probability": ["@rule",{"params":[],"steps":[{"yield":["@call","param","$skill",3]}]}],
+                                      "success": [
+                                        "@rule",
+                                        {"params":[],"steps":[{"yield":[{"kind":"points","amount":1,"actor":"$target"}]}]}
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "celestialLaugh": {
+      "params": ["view","actor","skill"],
+      "steps": [
+        {
+          "let": "assists",
+          "value": [
+            "@min",
+            4,
+            [
+              "@get",
+              [
+                "@filter",
+                ["@call","living","$view","enemy"],
+                [
+                  "@rule",
+                  {
+                    "params": ["e"],
+                    "steps": [
+                      {"let":{"id":"id","monsterId":"monsterId"},"value":"$e.definition"},
+                      {
+                        "yield": [
+                          "@&&",
+                          [
+                            "@&&",
+                            [
+                              "@&&",
+                              [
+                                "@&&",
+                                ["@&&",["@!==","$id","$actor"],["@!==","$monsterId",["@missing"]]],
+                                ["@>=","$monsterId",5023010]
+                              ],
+                              ["@<=","$monsterId",5023012]
+                            ],
+                            ["@not",["@call","isBroken","$e"]]
+                          ],
+                          [
+                            "@not",
+                            [
+                              "@some",
+                              "$view.modifiers",
+                              [
+                                "@rule",
+                                {
+                                  "params": ["m"],
+                                  "steps": [{"yield":["@&&",["@===","$m.holder","$id"],["@||","$m.blocksAction","$m.values.control"]]}]
+                                }
+                              ]
+                            ]
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              ],
+              "length"
+            ]
+          ]
+        },
+        {"let":"assistRatio","value":["@call","param","$skill",2]},
+        {
+          "let": "hit",
+          "value": [
+            "@rule",
+            {
+              "params": ["ratio","targets","randomTarget"],
+              "steps": [
+                {
+                  "yield": [
+                    "@merge",
+                    {"targets":"$targets"},
+                    ["@if","$randomTarget",{"randomTarget":"$randomTarget"},{}],
+                    {
+                      "scaling": {"stat":"atk","ratio":["@*",["@call","param","$skill",0],"$ratio"]},
+                      "crit": false,
+                      "energyOnHit": ["@*",["@??","$skill.energy",0],"$ratio"],
+                      "after": [
+                        "@rule",
+                        {
+                          "params": ["_current","target"],
+                          "steps": [
+                            {
+                              "yield": [
+                                {
+                                  "kind": "chance",
+                                  "label": "极乐",
+                                  "probability": ["@rule",{"params":[],"steps":[{"yield":["@*",["@call","param","$skill",1],"$ratio"]}]}],
+                                  "success": [
+                                    "@rule",
+                                    {
+                                      "params": ["latest"],
+                                      "steps": [{"yield":["@call","mark","$latest","$actor","$target","$skill"]}]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "yield": [
+            "@repeat",
+            4,
+            [
+              "@rule",
+              {
+                "params": ["_","index"],
+                "steps": [
+                  {
+                    "yield": {
+                      "kind": "choose",
+                      "input": "random",
+                      "label": "$skill.name",
+                      "options": [
+                        "@rule",
+                        {
+                          "params": ["current"],
+                          "steps": [
+                            {"let":"candidates","value":["@call","options","$current","ally"]},
+                            {"when":["@===","$index",3],"then":[{"yield":"$candidates"}]},
+                            {
+                              "when": ["@===","$index",0],
+                              "then": [
+                                {
+                                  "let": "taunt",
+                                  "value": [
+                                    "@find",
+                                    ["@toReversed","$current.modifiers"],
+                                    [
+                                      "@rule",
+                                      {
+                                        "params": ["m"],
+                                        "steps": [
+                                          {
+                                            "yield": [
+                                              "@&&",
+                                              ["@&&",["@===","$m.holder","$actor"],"$m.values.taunt"],
+                                              [
+                                                "@some",
+                                                "$candidates",
+                                                [
+                                                  "@rule",
+                                                  {"params":["target"],"steps":[{"yield":["@===","$target.id","$m.source"]}]}
+                                                ]
+                                              ]
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  ]
+                                },
+                                {
+                                  "when": "$taunt",
+                                  "then": [
+                                    {
+                                      "yield": [
+                                        "@filter",
+                                        "$candidates",
+                                        ["@rule",{"params":["target"],"steps":[{"yield":["@===","$target.id","$taunt.source"]}]}]
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "let": "unmarked",
+                              "value": [
+                                "@filter",
+                                "$candidates",
+                                [
+                                  "@rule",
+                                  {
+                                    "params": ["target"],
+                                    "steps": [
+                                      {
+                                        "yield": [
+                                          "@not",
+                                          [
+                                            "@some",
+                                            "$current.modifiers",
+                                            [
+                                              "@rule",
+                                              {
+                                                "params": ["m"],
+                                                "steps": [{"yield":["@&&",["@===","$m.key","$bliss"],["@===","$m.holder","$target.id"]]}]
+                                              }
+                                            ]
+                                          ]
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ]
+                            },
+                            {"yield":["@if","$unmarked.length","$unmarked","$candidates"]}
+                          ]
+                        }
+                      ],
+                      "onEmpty": ["@rule",{"params":[],"steps":[{"yield":[]}]}],
+                      "select": [
+                        "@rule",
+                        {
+                          "params": ["target"],
+                          "steps": [
+                            {
+                              "let": "extra",
+                              "value": [
+                                "@repeat",
+                                "$assists",
+                                [
+                                  "@rule",
+                                  {
+                                    "params": [],
+                                    "steps": [
+                                      {
+                                        "yield": [
+                                          "@call",
+                                          "hit",
+                                          "$assistRatio",
+                                          [],
+                                          {
+                                            "label": ["@text","","$skill.name","·协攻"],
+                                            "options": [
+                                              "@rule",
+                                              {
+                                                "params": ["current"],
+                                                "steps": [
+                                                  {"let":"candidates","value":["@call","options","$current","ally"]},
+                                                  {
+                                                    "let": "secondary",
+                                                    "value": [
+                                                      "@filter",
+                                                      "$candidates",
+                                                      [
+                                                        "@rule",
+                                                        {
+                                                          "params": ["candidate"],
+                                                          "steps": [{"yield":["@!==","$candidate.id","$target"]}]
+                                                        }
+                                                      ]
+                                                    ]
+                                                  },
+                                                  {"yield":["@if","$secondary.length","$secondary","$candidates"]}
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              ]
+                            },
+                            {
+                              "yield": [
+                                {
+                                  "kind": "attack",
+                                  "attack": {
+                                    "actor": "$actor",
+                                    "label": "$skill.name",
+                                    "category": "skill",
+                                    "element": "wind",
+                                    "presentation": {"pattern":"bounce"},
+                                    "completion": "action",
+                                    "hits": [["@call","hit",1,["$target"]],["@spread","$extra"]]
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "celestial": {
+      "params": ["data","stage","child"],
+      "steps": [
+        {
+          "let": "decision",
+          "value": [
+            "@rule",
+            {
+              "params": ["v","actor"],
+              "steps": [
+                {
+                  "let": "second",
+                  "value": [
+                    "@===",
+                    ["@get",["@get",["@call","entity","$v","$actor"],"counters"],"extraActionTurn"],
+                    ["@get",["@call","entity","$v","$actor"],"turns"]
+                  ]
+                },
+                {"when":["@===",["@||",["@call","counter","$v","$actor","$flag"],1],1],"then":[{"yield":[1,2]}]},
+                {
+                  "when": ["@===",["@||",["@call","counter","$v","$actor","$flag"],1],2],
+                  "then": [{"yield":["@if","$second",[2,3],[1,2]]}]
+                },
+                {"when":["@===",["@||",["@call","counter","$v","$actor","$flag"],1],3],"then":[{"yield":[2,4]}]},
+                {
+                  "when": ["@===",["@||",["@call","counter","$v","$actor","$flag"],1],4],
+                  "then": [{"yield":["@if","$second",[3,5],[1,4]]}]
+                },
+                {"when":["@===",["@||",["@call","counter","$v","$actor","$flag"],1],5],"then":[{"yield":[4,6]}]},
+                {
+                  "when": ["@===",["@||",["@call","counter","$v","$actor","$flag"],1],6],
+                  "then": [{"yield":["@if","$second",[1,7],[2,8]]}]
+                },
+                {"when":["@===",["@||",["@call","counter","$v","$actor","$flag"],1],7],"then":[{"yield":[2,8]}]},
+                {"yield":["@if","$second",[3,5],[2,8]]}
+              ]
+            }
+          ]
+        },
+        {
+          "let": "skills",
+          "value": [
+            "@map",
+            [1,2,3,4],
+            [
+              "@rule",
+              {
+                "params": ["n"],
+                "steps": [
+                  {"let":"s","value":["@call","row","$data","$n"]},
+                  {
+                    "yield": {
+                      "id": ["@call","String","$s.id"],
+                      "name": "$s.name",
+                      "category": "skill",
+                      "legal": [
+                        "@rule",
+                        {
+                          "params": ["v","actor"],
+                          "steps": [{"yield":["@===",["@not",["@not",["@call","counter","$v","$actor","$charge"]]],["@===","$n",4]]}]
+                        }
+                      ],
+                      "plan": [
+                        "@rule",
+                        {
+                          "params": ["v","actor"],
+                          "steps": [
+                            {"let":"steps","value":[]},
+                            {
+                              "when": ["@===","$n",3],
+                              "then": [
+                                {
+                                  "yield": [
+                                    ["@spread","$steps"],
+                                    ["@call","set","$actor",1,"$charge"],
+                                    ["@call","buff","$v","$actor","$charge","含苞","$actor",[]]
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "when": ["@===","$n",4],
+                              "then": [
+                                {"let":"m","value":["@call","findModifier","$v","$actor","$charge","$actor"]},
+                                {
+                                  "when": "$m",
+                                  "then": [{"append":"steps","items":[{"kind":"removeModifier","id":"$m.id","reason":"release"}]}]
+                                },
+                                {
+                                  "let": "targets",
+                                  "value": ["@map",["@call","options","$v","ally"],["@rule",{"params":["t"],"steps":[{"yield":"$t.id"}]}]]
+                                },
+                                {
+                                  "append": "steps",
+                                  "items": [
+                                    ["@call","set","$actor",0,"$charge"],
+                                    {
+                                      "kind": "attack",
+                                      "attack": {
+                                        "actor": "$actor",
+                                        "label": "$s.name",
+                                        "category": "skill",
+                                        "element": "wind",
+                                        "hits": [
+                                          {
+                                            "targets": "$targets",
+                                            "scaling": {"stat":"atk","ratio":["@call","param","$s",0]},
+                                            "crit": false,
+                                            "energyOnHit": ["@??","$s.energy",0],
+                                            "after": [
+                                              "@rule",
+                                              {
+                                                "params": ["next","t"],
+                                                "steps": [
+                                                  {
+                                                    "let": "mark",
+                                                    "value": [
+                                                      "@find",
+                                                      "$next.modifiers",
+                                                      [
+                                                        "@rule",
+                                                        {
+                                                          "params": ["m"],
+                                                          "steps": [
+                                                            {
+                                                              "yield": ["@&&",["@===","$m.holder","$t"],["@===","$m.key","$bliss"]]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    ]
+                                                  },
+                                                  {
+                                                    "when": [
+                                                      "@||",
+                                                      ["@not","$mark"],
+                                                      ["@not",["@get",["@call","entity","$next","$t"],"hp"]]
+                                                    ],
+                                                    "then": [{"yield":[]}]
+                                                  },
+                                                  {
+                                                    "yield": [
+                                                      {"kind":"removeModifier","id":"$mark.id","reason":"release"},
+                                                      {
+                                                        "kind": "advanceBatch",
+                                                        "targets": [{"entity":"$t","ratio":["@negate",["@call","param","$s",1]]}]
+                                                      },
+                                                      {
+                                                        "kind": "points",
+                                                        "amount": ["@negate",["@min","$next.points",["@call","param","$s",2]]],
+                                                        "actor": "$actor"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                },
+                                {"yield":"$steps"}
+                              ]
+                            },
+                            {
+                              "when": ["@===","$n",2],
+                              "then": [{"yield":[["@spread","$steps"],["@spread",["@call","celestialLaugh","$v","$actor","$s"]]]}]
+                            },
+                            {
+                              "yield": [
+                                ["@spread","$steps"],
+                                {
+                                  "kind": "choose",
+                                  "input": "random",
+                                  "label": "$s.name",
+                                  "options": ["@rule",{"params":["next"],"steps":[{"yield":["@call","aggroTargets","$next","$actor"]}]}],
+                                  "onEmpty": ["@rule",{"params":[],"steps":[{"yield":[]}]}],
+                                  "select": [
+                                    "@rule",
+                                    {
+                                      "params": ["target"],
+                                      "steps": [
+                                        {
+                                          "yield": [
+                                            {
+                                              "kind": "attack",
+                                              "attack": {
+                                                "actor": "$actor",
+                                                "label": "$s.name",
+                                                "category": "skill",
+                                                "element": "wind",
+                                                "hits": [
+                                                  {
+                                                    "targets": ["$target"],
+                                                    "scaling": {"stat":"atk","ratio":["@call","param","$s",0]},
+                                                    "crit": false,
+                                                    "energyOnHit": ["@??","$s.energy",0]
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "ai": {
+                        "when": [
+                          "@rule",
+                          {
+                            "params": ["v","actor"],
+                            "steps": [{"yield":["@===",["@get",["@call","decision","$v","$actor"],0],"$n"]}]
+                          }
+                        ],
+                        "transition": {
+                          "key": "$flag",
+                          "next": ["@rule",{"params":["v","actor"],"steps":[{"yield":["@get",["@call","decision","$v","$actor"],1]}]}]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "yield": {
+            "id": "$data.id",
+            "autoSelectSkill": true,
+            "skills": "$skills",
+            "listeners": [
+              "@rule",
+              {
+                "params": ["actor"],
+                "steps": [
+                  {
+                    "yield": [
+                      ["@call","repeatEnemyAction","$actor"],
+                      {
+                        "kind": "entityDied",
+                        "run": [
+                          "@rule",
+                          {
+                            "params": ["e","v"],
+                            "steps": [
+                              {
+                                "yield": [
+                                  "@if",
+                                  ["@&&","$child",["@===","$e.target","$actor"]],
+                                  [
+                                    {
+                                      "kind": "enqueue",
+                                      "request": {
+                                        "kind": "ability",
+                                        "actor": "$actor",
+                                        "actorPolicy": "present",
+                                        "priority": "reaction",
+                                        "phase": ["@if",["@get",["@call","living","$v","enemy"],"length"],"actionEnd","waveEnd"],
+                                        "label": "邪愿裂变",
+                                        "steps": [
+                                          {
+                                            "kind": "compute",
+                                            "run": [
+                                              "@rule",
+                                              {
+                                                "params": ["v"],
+                                                "steps": [
+                                                  {
+                                                    "yield": ["@call","split","$v","$actor","$child",["@call","row","$data",5],"$stage"]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  []
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "toughnessBroken",
+                        "run": [
+                          "@rule",
+                          {
+                            "params": ["e","v"],
+                            "steps": [
+                              {"let":"m","value":["@call","findModifier","$v","$actor","$charge","$actor"]},
+                              {
+                                "yield": [
+                                  "@if",
+                                  ["@&&",["@&&","$m",["@===","$e.target","$actor"]],["@!==","$e.breakLayer","extra"]],
+                                  [
+                                    ["@call","set","$actor",1],
+                                    ["@call","set","$actor",0,"$charge"],
+                                    {"kind":"removeModifier","id":"$m.id","reason":"break"}
+                                  ],
+                                  []
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "dot": {
+      "params": ["actor","target","wind","amount"],
+      "steps": [
+        {
+          "yield": {
+            "kind": "attack",
+            "attack": {
+              "actor": "$actor",
+              "label": ["@if","$wind","荒宴醉","欢宴罪"],
+              "element": ["@if","$wind","wind","thunder"],
+              "category": "extra",
+              "damageKind": "dot",
+              "allowDefeatedSource": true,
+              "hits": [{"targets":["$target"],"flat":"$amount","crit":false}]
+            }
+          }
+        }
+      ]
+    },
+    "reveler": {
+      "params": ["data"],
+      "steps": [
+        {"let":"basic","value":["@call","row","$data",1]},
+        {
+          "let": "apply",
+          "value": [
+            "@rule",
+            {
+              "params": ["actor","target","skill","wind"],
+              "steps": [
+                {"let":"key","value":["@+","MMonster_W3_Figure_01_",["@if","$wind","Poison","Electric"]]},
+                {
+                  "yield": {
+                    "kind": "chance",
+                    "label": ["@if","$wind","荒宴醉","欢宴罪"],
+                    "probability": [
+                      "@rule",
+                      {
+                        "params": ["v"],
+                        "steps": [
+                          {
+                            "yield": [
+                              "@call",
+                              "effectProbability",
+                              ["@call","param","$skill",0],
+                              ["@stat","$v","$actor","effect_hit"],
+                              [
+                                "@if",
+                                ["@get",["@get",["@get",["@call","entity","$v","$target"],"definition"],"stats"],"effect_res"],
+                                ["@stat","$v","$target","effect_res"],
+                                0
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "success": [
+                      "@rule",
+                      {
+                        "params": ["v"],
+                        "steps": [
+                          {
+                            "let": "stacks",
+                            "value": [
+                              "@min",
+                              ["@call","param","$basic",["@if","$wind",3,4]],
+                              ["@+",["@??",["@get",["@call","findModifier","$v","$actor","$key","$target"],"stacks"],0],1]
+                            ]
+                          },
+                          {
+                            "let": "amount",
+                            "value": ["@*",["@*","$stacks",["@call","param","$skill",2]],["@stat","$v","$actor","atk"]]
+                          },
+                          {
+                            "yield": [
+                              {
+                                "kind": "modifier",
+                                "modifier": {
+                                  "key": "$key",
+                                  "source": "$actor",
+                                  "holder": "$target",
+                                  "name": ["@if","$wind","荒宴醉","欢宴罪"],
+                                  "id": [
+                                    "@??",
+                                    ["@get",["@call","findModifier","$v","$actor","$key","$target"],"id"],
+                                    ["@+",["@+",["@+",["@+",["@+",["@+","$actor","/"],"$target"],"/"],"$key"],"/"],"$v.revision"]
+                                  ],
+                                  "dot": true,
+                                  "values": {"debuff":1,"amount":"$amount","wind":["@call","Number","$wind"]},
+                                  "stacks": "$stacks",
+                                  "lifetime": ["@call","duration","$v","$target",["@call","param","$skill",1]],
+                                  "listeners": [
+                                    {
+                                      "kind": "turnStarted",
+                                      "run": [
+                                        "@rule",
+                                        {
+                                          "params": ["e"],
+                                          "steps": [
+                                            {
+                                              "yield": [
+                                                "@if",
+                                                ["@===","$e.actor","$target"],
+                                                [
+                                                  {
+                                                    "kind": "enqueue",
+                                                    "request": {
+                                                      "actor": "$target",
+                                                      "kind": "ability",
+                                                      "scope": "attached",
+                                                      "actorPolicy": "living",
+                                                      "label": "持续伤害",
+                                                      "steps": [["@call","dot","$actor","$target","$wind","$amount"]]
+                                                    }
+                                                  }
+                                                ],
+                                                []
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "let": "decision",
+          "value": [
+            "@rule",
+            {
+              "params": ["v","actor"],
+              "steps": [
+                {"when":["@===",["@||",["@call","counter","$v","$actor","$flag"],1],1],"then":[{"yield":[2,2]}]},
+                {
+                  "when": ["@===",["@||",["@call","counter","$v","$actor","$flag"],1],2],
+                  "then": [
+                    {
+                      "yield": [
+                        "@if",
+                        [
+                          "@!==",
+                          ["@call","counter","$v","$actor","extraActionTurn"],
+                          ["@get",["@call","entity","$v","$actor"],"turns"]
+                        ],
+                        [2,2],
+                        [
+                          "@if",
+                          [
+                            "@some",
+                            "$v.modifiers",
+                            [
+                              "@rule",
+                              {
+                                "params": ["m"],
+                                "steps": [
+                                  {
+                                    "yield": [
+                                      "@&&",
+                                      "$m.dot",
+                                      ["@===",["@get",["@get",["@call","entity","$v","$m.holder"],"definition"],"team"],"ally"]
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          ],
+                          [4,3],
+                          [1,1]
+                        ]
+                      ]
+                    }
+                  ]
+                },
+                {"when":["@===",["@||",["@call","counter","$v","$actor","$flag"],1],3],"then":[{"yield":[5,4]}]},
+                {"when":["@===",["@||",["@call","counter","$v","$actor","$flag"],1],7],"then":[{"yield":[2,6]}]},
+                {"yield":[1,1]}
+              ]
+            }
+          ]
+        },
+        {
+          "let": "skills",
+          "value": [
+            "@map",
+            [1,2,4,5],
+            [
+              "@rule",
+              {
+                "params": ["n"],
+                "steps": [
+                  {"let":"s","value":["@call","row","$data","$n"]},
+                  {
+                    "yield": {
+                      "id": ["@call","String","$s.id"],
+                      "name": "$s.name",
+                      "category": "skill",
+                      "legal": [
+                        "@rule",
+                        {
+                          "params": ["v","actor"],
+                          "steps": [{"yield":["@===",["@===",["@call","counter","$v","$actor","$flag"],3],["@===","$n",5]]}]
+                        }
+                      ],
+                      "plan": [
+                        "@rule",
+                        {
+                          "params": ["v","actor"],
+                          "steps": [
+                            {"let":"steps","value":[]},
+                            {
+                              "let": "select",
+                              "value": [
+                                "@rule",
+                                {
+                                  "params": ["target"],
+                                  "steps": [
+                                    {
+                                      "let": "effects",
+                                      "value": [
+                                        "@call",
+                                        "energyGain",
+                                        "$v",
+                                        {
+                                          "origin": "hit",
+                                          "affected": "$target",
+                                          "source": "$actor",
+                                          "amount": ["@??","$s.energy",0],
+                                          "scaling": "base"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "when": ["@===","$n",5],
+                                      "then": [
+                                        {
+                                          "each": [
+                                            "@filter",
+                                            "$v.modifiers",
+                                            [
+                                              "@rule",
+                                              {
+                                                "params": ["m"],
+                                                "steps": [{"yield":["@&&",["@===","$m.holder","$target"],"$m.dot"]}]
+                                              }
+                                            ]
+                                          ],
+                                          "as": "m",
+                                          "steps": [
+                                            {
+                                              "when": ["@&&","$m.values.amount",["@startsWith","$m.key","MMonster_W3_Figure_01_"]],
+                                              "then": [
+                                                {
+                                                  "append": "effects",
+                                                  "items": [
+                                                    [
+                                                      "@call",
+                                                      "dot",
+                                                      "$m.source",
+                                                      "$target",
+                                                      ["@not",["@not","$m.values.wind"]],
+                                                      ["@*","$m.values.amount",["@call","param","$s",0]]
+                                                    ]
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "append": "effects",
+                                              "items": [{"kind":"removeModifier","id":"$m.id","reason":"detonate"}]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "when": ["@===","$n",4],
+                                          "then": [
+                                            {
+                                              "append": "effects",
+                                              "items": [
+                                                ["@call","apply","$actor","$target","$s",true],
+                                                ["@call","apply","$actor","$target","$s",false]
+                                              ]
+                                            }
+                                          ],
+                                          "else": [
+                                            {
+                                              "append": "effects",
+                                              "items": [
+                                                {
+                                                  "kind": "chance",
+                                                  "label": "$s.name",
+                                                  "probability": ["@rule",{"params":[],"steps":[{"yield":0.5}]}],
+                                                  "success": [
+                                                    "@rule",
+                                                    {
+                                                      "params": [],
+                                                      "steps": [{"yield":[["@call","apply","$actor","$target","$s",true]]}]
+                                                    }
+                                                  ],
+                                                  "failure": [
+                                                    "@rule",
+                                                    {
+                                                      "params": [],
+                                                      "steps": [{"yield":[["@call","apply","$actor","$target","$s",false]]}]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {"yield":"$effects"}
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "when": ["@===","$n",1],
+                              "then": [
+                                {
+                                  "append": "steps",
+                                  "items": [
+                                    {
+                                      "kind": "choose",
+                                      "input": "random",
+                                      "label": "$s.name",
+                                      "options": ["@rule",{"params":["next"],"steps":[{"yield":["@call","aggroTargets","$next","$actor"]}]}],
+                                      "onEmpty": ["@rule",{"params":[],"steps":[{"yield":[]}]}],
+                                      "select": "$select"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "append": "steps",
+                                  "items": [
+                                    [
+                                      "@spread",
+                                      [
+                                        "@flatMap",
+                                        ["@call","options","$v","ally"],
+                                        ["@rule",{"params":["t"],"steps":[{"yield":["@call","select","$t.id"]}]}]
+                                      ]
+                                    ]
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "when": ["@===","$n",4],
+                              "then": [{"append":"steps","items":[["@call","buff","$v","$actor","$charge","蓄力","$actor",[]]]}]
+                            },
+                            {"let":"m","value":["@call","findModifier","$v","$actor","$charge","$actor"]},
+                            {
+                              "when": ["@&&",["@===","$n",5],"$m"],
+                              "then": [{"append":"steps","items":[{"kind":"removeModifier","id":"$m.id","reason":"release"}]}]
+                            },
+                            {"yield":"$steps"}
+                          ]
+                        }
+                      ],
+                      "ai": {
+                        "when": [
+                          "@rule",
+                          {
+                            "params": ["v","actor"],
+                            "steps": [{"yield":["@===",["@get",["@call","decision","$v","$actor"],0],"$n"]}]
+                          }
+                        ],
+                        "transition": {
+                          "key": "$flag",
+                          "next": ["@rule",{"params":["v","actor"],"steps":[{"yield":["@get",["@call","decision","$v","$actor"],1]}]}]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "yield": {
+            "id": "$data.id",
+            "autoSelectSkill": true,
+            "skills": "$skills",
+            "listeners": [
+              "@rule",
+              {
+                "params": ["actor"],
+                "steps": [
+                  {
+                    "yield": [
+                      ["@call","repeatEnemyAction","$actor"],
+                      {
+                        "kind": "toughnessBroken",
+                        "run": [
+                          "@rule",
+                          {
+                            "params": ["e","v"],
+                            "steps": [
+                              {"let":"m","value":["@call","findModifier","$v","$actor","$charge","$actor"]},
+                              {
+                                "yield": [
+                                  "@if",
+                                  ["@&&",["@&&","$m",["@===","$e.target","$actor"]],["@!==","$e.breakLayer","extra"]],
+                                  [["@call","set","$actor",7],{"kind":"removeModifier","id":"$m.id","reason":"break"}],
+                                  []
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "elationEnemyProfile": {
+      "params": ["data","child"],
+      "steps": [
+        {"when":["@===","$data.monsterId",3003050],"then":[{"yield":["@call","reveler","$data"]}]},
+        {"let":"stage","value":["@-","$data.monsterId",5023010]},
+        {
+          "when": ["@&&",["@&&",["@>=","$stage",0],["@<=","$stage",2]],["@||",["@===","$stage",2],"$child"]],
+          "then": [{"yield":["@call","celestial","$data","$stage","$child"]}]
+        },
+        {"reject":"invalid","args":[["@text","欠缺天人分裂绑定 ","$data.id",""]]}
+      ]
+    },
+    "elationWaveOne": {
+      "params": ["enemies","summons"],
+      "steps": [
+        {
+          "let": "find",
+          "value": [
+            "@rule",
+            {
+              "params": ["id"],
+              "steps": [
+                {
+                  "let": "data",
+                  "value": [
+                    "@find",
+                    [["@spread","$enemies"],["@spread","$summons"]],
+                    ["@rule",{"params":["e"],"steps":[{"yield":["@===","$e.monsterId","$id"]}]}]
+                  ]
+                },
+                {"when":["@not","$data"],"then":[{"reject":"invalid","args":[["@+","缺少天人或盛会数据 ","$id"]]}]},
+                {"yield":"$data"}
+              ]
+            }
+          ]
+        },
+        {
+          "yield": [
+            ["@call","elationEnemyProfile",["@call","find",5023010],["@call","find",5023011]],
+            ["@call","elationEnemyProfile",["@call","find",5023011],["@call","find",5023012]],
+            ["@call","elationEnemyProfile",["@call","find",5023012]],
+            ["@call","elationEnemyProfile",["@call","find",3003050]]
+          ]
+        }
+      ]
+    }
+  },
+  "entries": {"elationEnemyProfile":"elationEnemyProfile","elationWaveOne":"elationWaveOne"}
+}

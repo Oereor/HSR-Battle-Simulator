@@ -16,7 +16,8 @@ import { activeTrace, buff, cleanDebuffs, counter, duration, energyMax, entity, 
   modifierId, need, options, param, pointLimitAura, rank, skill, trace } from '../profiles/queries.js';
 import { attack, basic, grantEnergy } from '../profiles/skill-steps.js';
 import { highestScoringEnemy } from '../profiles/target-scoring.js';
-import { formationNeighbors, formationOccupants, formationPosition, isFormationTarget } from '../formation.js';
+import { aggroTargets } from '../profiles/aggro.js';
+import { availableEnemySlots, formationTargets, isFormationOccupant, formationNeighbors, formationOccupants, formationPosition, isFormationTarget } from '../formation.js';
 import { isActive, isLiving, matchesAliveMask } from '../lifecycle.js';
 import { energyGain, resolveEnergyOwner, teamEnergyTargets } from '../energy.js';
 
@@ -51,6 +52,9 @@ export interface RuleProfile {
 
 const primitives = { activeTrace, buff, cleanDebuffs, counter, duration, energyMax, entity, findModifier,
   living, modifierId, need, options, param, rank, skill, trace, attack, basic, grantEnergy, highestScoringEnemy,
+  formationTargets, isFormationOccupant, aggroTargets,
+  availableEnemySlots: (units: BattleView['entities'], capacity?: number, releasing?: readonly string[]) =>
+    availableEnemySlots(units, capacity, releasing && new Set(releasing)),
   formationNeighbors, formationOccupants, formationPosition, isFormationTarget, isLiving, energyGain, String,
   pointLimitAura, hasAttackCategory, hasDamageCategory, effectProbability, hasWeakness, isBroken,
   isImmediateBreak, aggregateContributions, resolveEnergyOwner, isActive, matchesAliveMask, effectiveShield,
@@ -288,6 +292,7 @@ function expression(input: unknown, names: Set<string>, path: string): Read {
     case '@ceil': arity(1); return f => Math.ceil(Number(a(f)));
     case '@currentDamage': arity(1); return f => (a(f) as { currentDamage(): number } | undefined)?.currentDamage();
     case '@floor': arity(1); return f => Math.floor(Number(a(f)));
+    case '@isSafeInteger': arity(1); return f => Number.isSafeInteger(a(f));
     case '@isFinite': arity(1); return f => Number.isFinite(a(f));
     case '@unique': arity(1); return f => [...new Set(list(a(f), path))];
     case '@if': arity(3); return f => a(f) ? b(f) : at(2,f);
@@ -322,6 +327,7 @@ function expression(input: unknown, names: Set<string>, path: string): Read {
     case '@>': return f => Number(a(f)) > Number(b(f));
     case '@<=': return f => Number(a(f)) <= Number(b(f));
     case '@>=': return f => Number(a(f)) >= Number(b(f));
+    case '@indexOf': return f => list(a(f), path).indexOf(b(f));
     case '@includes': return f => list(a(f), path).includes(b(f));
     case '@copies':
     case '@repeat': return f => {
@@ -355,7 +361,7 @@ function expression(input: unknown, names: Set<string>, path: string): Read {
   }
 }
 
-export const ruleSemantics = 'dsl-runtime-2.2';
+export const ruleSemantics = 'dsl-runtime-2.3';
 
 export function compileRules(input: unknown, library?: unknown) {
   const module = (v: unknown) => {

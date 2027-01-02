@@ -509,6 +509,13 @@ export interface Skill {
   readonly category: SkillCategory;
   readonly legal?: (view: BattleView, actor: string) => boolean;
   /** Selection policy for enemy turns. Skill and target legality are checked separately. */
+  readonly ai?: {
+    readonly when: (view: BattleView, actor: string) => boolean;
+    readonly priority?: number;
+    /** A fixed sequence also constrains steering and revalidation. */
+    readonly required?: boolean;
+    readonly transition?: { readonly key: string; readonly next: (view: BattleView, actor: string) => number };
+  };
   readonly enemyAi?: (view: BattleView, actor: string) => boolean;
   readonly targets?: (view: BattleView, actor: string) => readonly Option[];
   readonly abilityTargets?: ResolveAbilityTargets;

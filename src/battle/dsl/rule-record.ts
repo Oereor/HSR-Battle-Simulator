@@ -17,6 +17,9 @@ const required = {
   syncHp: ['source','target'], fixedDamage: ['source','target','amount'],
   counter: ['entity','key','amount'], clearCounter: ['entity','key'], fieldResource: ['key','amount'],
   points: ['amount'], pointLimit: ['amount'], energy: ['entity','amount'], modifier: ['modifier'], removeModifier: ['id','reason'],
+  cancelRequest: ['id','reason'], breakDelay: ['targets','reason'],
+  lockToughness: ['entity','locked'], restoreToughness: ['entity'], depleteToughness: ['entity','source'],
+  selfBreak: ['target','element'], exitBreak: ['target'],
   unsupported: ['reason'],
 } satisfies Partial<{ [S in Step as S['kind']]: readonly (keyof S)[] }>;
 

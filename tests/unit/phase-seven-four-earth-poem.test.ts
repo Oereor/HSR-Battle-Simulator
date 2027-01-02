@@ -65,6 +65,43 @@ function give(battle: BattleRuntime, move: string, target: string, ranked = fals
   return state;
 }
 
+function remainingShield(battle: BattleRuntime) {
+  return battle.snapshot().modifiers.find(m => m.holder === dan && m.key === 'dan-heng-shield')!.hpShield!;
+}
+
+it.each([
+  [false, false, 1], [true, false, 2], [false, true, 1.5], [true, true, 3],
+] as const)('multiplies only the new dragon grant with E2 %s and direct gift %s by %s', (ranked, direct, multiplier) => {
+  const definition = scene(true, ranked);
+  // Without a gift, let the dragon take its first natural turn before either character.
+  const battle = new BattleRuntime(direct ? definition : {
+    ...definition, entities: definition.entities.map(entity => ({ ...entity, initialAgRatio: 1 })),
+  });
+  if (direct) {
+    const state = give(battle, 'skill', dan, ranked);
+    battle.submit(state.window!.id, 'basic');
+    battle.submit(battle.advance().window!.id, 'foe');
+  }
+  const after = continuePostActions(battle);
+  expect(after.diagnostic).toBeUndefined();
+  const attack = battle.inspect(dan).find(({ effective }) => effective.ref.stat === 'atk')!.effective.value;
+  const opening = attack * 0.14 + 100;
+  const grant = attack * 0.07 + 50;
+  expect(remainingShield(battle) - opening).toBeCloseTo(grant * multiplier);
+});
+
+it('retains the skill shield cap when E2 and the direct gift enhance the same action', () => {
+  const battle = new BattleRuntime(scene(true, true));
+  const state = give(battle, 'skill', dan, true);
+  const opening = remainingShield(battle);
+  battle.submit(state.window!.id, 'skill');
+  battle.submit(battle.advance().window!.id, 'cyrene');
+  const after = continuePostActions(battle);
+  expect(after.diagnostic).toBeUndefined();
+  // Two skill grants plus the boosted dragon would reach 3.5 skill grants before capping.
+  expect(remainingShield(battle)).toBeCloseTo(opening * 3);
+});
+
 it('applies the poem before recruitment while gifting a different party member', () => {
   const battle = new BattleRuntime(scene(false));
   const initial = give(battle, 'skill', 'ally');
@@ -82,9 +119,8 @@ it.each([['basic', false], ['skill', false], ['skill', true]] as const)(
   'applies the earth poem through Demiurge %s with ranked builds %s', (move, ranked) => {
     const definition = scene(true, ranked);
     const battle = new BattleRuntime(definition);
-    const shield = () => battle.snapshot().modifiers.find(m => m.holder === dan && m.key === 'dan-heng-shield')!.hpShield!;
     battle.advance();
-    const original = shield();
+    const original = remainingShield(battle);
     let state = give(battle, move, dan, ranked);
     expect(state.modifiers.find(m => m.key === companion)?.holder).toBe('cyrene');
     expect(battle.inspectEntity('cyrene').effects.find(effect => effect.key === companion)?.values)
@@ -102,7 +138,7 @@ it.each([['basic', false], ['skill', false], ['skill', true]] as const)(
     const counters = state.entities.find(m => m.definition.id === dan)!.counters;
     expect(counters[empowered]).toBe(1);
     expect(counters[poem + '/count']).toBe(direct ? 2 : 3);
-    expect(shield()).toBeCloseTo(original * (ranked ? 2.5 : direct ? 1.75 : 1));
+    expect(remainingShield(battle)).toBeCloseTo(original * (ranked ? 2.5 : direct ? 1.75 : 1));
     const extras = battle.history().filter(m => m.kind === 'damage').map(m => m.detail as DamageTrace)
       .filter(m => m.actor === 'cyrene' && m.damageKind === 'additional' && m.result.base.damage === (ranked ? 2400 : 2000));
     expect(extras).toHaveLength(direct ? 1 : 0);

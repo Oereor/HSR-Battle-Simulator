@@ -77,6 +77,35 @@ it('resolves Ica’s cone damage on the original targets before settling sprout 
   expect(deaths[0]!.sequence).toBeGreaterThan(cone.at(-1)!.sequence);
 });
 
+it('胚芽攻击轮因幻身无可选目标而改为治疗，目标恢复后仍先治疗再攻击', () => {
+  const [ally, boss] = definition.entities;
+  const actor = 'sprout:1';
+  const runtime = new BattleRuntime({ ...definition,
+    entities: [
+      { ...ally!, initialAgRatio: 1, stats: { ...ally!.stats, spd: { mode: 'split', white: 80, convertible: 80, converted: 0 } } },
+      boss!, { ...enemyDefinition(sprout, 2, actor, fallen.id), initialAgRatio: 0 },
+    ],
+    opening: [
+      { kind: 'counter', entity: actor, key: 'sprout-attack-next', amount: 1, set: true },
+      { kind: 'modifier', modifier: { id: 'phantom', key: 'fallen-phantom', source: fallen.id, holder: ally!.id, name: '幻身' } },
+    ],
+    fieldListeners: [{ kind: 'skillEnded', run: (fact, view) =>
+      fact.actor === actor && view.modifiers.some(m => m.id === 'phantom')
+        ? [{ kind: 'removeModifier', id: 'phantom', reason: 'test' }] : [] }],
+  }, { mode: 'seeded', seed: 1 });
+  const snapshot = runtime.advance();
+  expect(snapshot.diagnostic).toBeUndefined();
+  expect(snapshot.window?.actor).toBe(ally!.id);
+  // The event log records modifier IDs rather than the live modifier objects.
+  type LoggedEvent = Pick<Fact, 'kind' | 'actor' | 'skill'> & { modifier?: string };
+  const events = runtime.history().filter(row => row.kind === 'event').map(row => row.detail as LoggedEvent);
+  const moves = events.filter(event => event.actor === actor && event.kind === 'skillStarted');
+  expect(moves.map(event => event.skill)).toEqual(['heal', 'heal', 'bite']);
+  const removed = events.findIndex(event => event.kind === 'modifierRemoved' && event.modifier === 'phantom');
+  expect(removed).toBeGreaterThan(events.indexOf(moves[0]!));
+  expect(removed).toBeLessThan(events.indexOf(moves[1]!));
+});
+
 it('can steer a sprout to attack instead of healing when both skills have valid targets', () => {
   const [ally, ...enemies] = definition.entities;
   const battle = new BattleRuntime({ ...definition, enemySteering: true,

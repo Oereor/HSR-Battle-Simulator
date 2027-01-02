@@ -15,8 +15,8 @@ it.each([
   [2, 2, false, 2, 3], [2, 3, false, 2, 4], [2, 4, true, 2, 4], [2, 4, false, 5, 5],
   [2, 5, false, 6, 6], [2, 6, true, 1, 8], [2, 6, false, 1, 7], [2, 7, false, 4, 8],
   [2, 8, false, 2, 3],
-] as const)('帕姆王阶段 %i AIFlag %i（second=%s）匹配原生技能与下一标志 %i/%i', (phase, flag, second, skill, next) => {
-  expect(pamKingDecision(phase, flag, second)).toEqual([skill, next]);
+] as const)('帕姆王阶段 %i AIFlag %i（OneMore=%s）匹配原生技能与下一标志 %i/%i', (phase, flag, oneMore, skill, next) => {
+  expect(pamKingDecision(phase, flag, oneMore)).toEqual([skill, next]);
 });
 
 function unit(id: string, slot: number, team: 'ally' | 'enemy', hp: number, spd: number): EntityDefinition {
@@ -24,6 +24,40 @@ function unit(id: string, slot: number, team: 'ally' | 'enemy', hp: number, spd:
     stats: { hp: split(hp, true), atk: split(100, true), def: split(100, true), spd: split(spd, true),
       crit_rate: split(0), crit_dmg: split(0) } };
 }
+
+it.each([
+  { phase: 1, turns: [[1, 3, 3], [1, 2, 3], [1, 2, 3]] },
+  { phase: 2, turns: [[4, 2, 3], [2, 5, 5], [6, 1, 7]] },
+])('帕姆王阶段 $phase 首动有 OneMore，二动消耗后按无 OneMore 分支推进', ({ phase, turns }) => {
+  const definition: BattleDefinition = {
+    id: 'pam-sequence', version: '1', points: 0, pointLimit: 5,
+    entities: [unit('hero', 1, 'ally', 1_000_000, 100),
+      { ...unit(boss.id, 1, 'enemy', 1_000_000, 125), natural: true, phaseHp: [1_000_000] }],
+    profiles: [pamKingProfile(boss), { id: 'hero', skills: [
+      { id: 'wait', name: '等待', category: 'basic', plan: () => [] },
+    ] }],
+    opening: phase === 1 ? [] : [{ kind: 'fixedDamage', source: 'hero', target: boss.id, amount: 1_000_000 }],
+  };
+  const battle = new BattleRuntime(definition, { mode: 'seeded', seed: 1 });
+  const expected = phase === 2 ? [[0, 'ability', 'phase-recovery']] : [];
+  for (const [index, [first, second, next]] of turns.entries()) {
+    const state = continuePostActions(battle);
+    expect(state.window?.actor, state.diagnostic).toBe('hero');
+    const skills = battle.history().filter(row => row.kind === 'event' && row.label === 'skillStarted' &&
+      (row.detail as { actor: string }).actor === boss.id);
+    const av = (index + 1) * 80;
+    expected.push([av, 'natural', '50140200' + first], [av, 'extraAction', '50140200' + second]);
+    expect(skills.map(row => [row.av, row.context.actionKind, (row.detail as { skill: string }).skill]))
+      .toEqual(expected);
+    const charging = phase === 2 && index === 1;
+    const pam = state.entities.find(e => e.definition.id === boss.id)!;
+    expect(pam).toMatchObject({ phase, turns: index + 1, counters: { AIFlag: next } });
+    expect(pam.toughnessLocked ?? false).toBe(charging);
+    expect(state.modifiers.some(m => m.key === 'pam-charge')).toBe(charging);
+    if (index + 1 < turns.length) battle.submit(state.window!.id, 'wait');
+  }
+  expect(BattleRuntime.replay(definition, battle.exportReplay()).snapshot()).toEqual(battle.snapshot());
+});
 
 function scenario(category: 'basic' | 'skill'): BattleDefinition {
   const enemies = ['pam-king', 'target-2'].map((id, index) => id === boss.id

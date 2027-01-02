@@ -1,3 +1,4 @@
+import { enemyCandidates } from './enemy-ai.js';
 import { awaitingPhase, depletedPhase } from './phase.js';
 import { contestsEncounter, isActive, isLiving, matchesAliveMask } from './lifecycle.js';
 import { skillEligible, skillTargets, validateSkills } from './eligibility.js';
@@ -994,7 +995,7 @@ export class BattleRuntime {
     const legal = profile.skills
       .filter((skill) => !skill.insertOnly && (skill.category === 'basic' || skill.category === 'skill') && this.legal(actor, skill));
     const isEnemy = entity.definition.team === 'enemy';
-    const aiOptions = isEnemy ? legal.filter(skill => skill.enemyAi?.(this.store.view(), actor) ?? true) : legal;
+    const aiOptions = isEnemy ? enemyCandidates(legal, this.store.view(), actor) : legal;
     const steering = isEnemy && natural && this.definition.enemySteering === true && aiOptions.length !== legal.length;
     const available = steering ? legal : aiOptions;
     if (available.length === 0) {
